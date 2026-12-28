@@ -9,7 +9,7 @@ IDs tragen den Dateinamen als Präfix (z. B. `vulkan_svg__Ebene_6`). Gruppen und
 | `logos/wortmarke-weiss.svg`, `logos/wortmarke-gruen.svg`                | Wortmarke „Jeff Dich Festival“ (weiß für dunkle, grün für helle Flächen) |
 | `logos/monogramm-weiss.svg`, `logos/monogramm-gruen.svg`                | Monogramm „JD“                                                           |
 | `band/bass.svg`, `band/drums.svg`, `band/gitarre.svg`, `band/voice.svg` | Band-Figuren, je eine Ebene (~0,5–1 MB)                                  |
-| [`figuren/`](figuren/README.md)                                         | 92 Motive der Band-Figuren: Posen, Mimik, Ansichten (SVG, PNG, WebP)     |
+| [`figuren/`](figuren/README.md)                                         | 91 Motive der Band-Figuren im vereinfachten Stil, Einzelteile, Farben    |
 | `szenen/vulkan.svg`, `szenen/vulkan-landschaft.svg`                     | Vulkan mit Herzen, ohne bzw. mit grüner Landschaft                       |
 
 Nicht übernommen: PNG-Varianten der Logos (die SVGs sind gleichwertig), `Voice.png` (als `band/voice.svg`

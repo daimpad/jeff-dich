@@ -1,93 +1,92 @@
-﻿Figur	Datei	Ansicht	Instrument	Pfade	Farben	Animation	Gespiegelte Fassung	Helle Kontur	Anmerkung
-saengerin	huefte_ohne	fast frontal, Blick rechts	ohne	2372	63	ruhe	ja	ja	Gürtelschnalle leicht unterbrochen
-saengerin	arme_unten_ohne	fast frontal, Blick rechts	ohne	2554	68	ruhe	ja	ja	
-saengerin	mikro_ruhig	fast frontal, Blick rechts	Mikrofon	2144	65	nicken	ja	ja	
-saengerin	mikro_singend	fast frontal, Blick rechts	Mikrofon	2250	66	nicken	ja	ja	
-saengerin	sprung_mikro	Dreiviertel rechts	Mikrofon	3498	65	–	ja	ja	keine Animation
-saengerin	buehne_mikro	Dreiviertel rechts	Mikrofon	2424	73	nicken	ja	ja	unscharfe Vorlage; Mikrofonkabel entfernt
-saengerin	gesang_gitarre	Dreiviertel rechts	Gitarre schwarz, Mikrofon	1101	57	nicken	nein	ja	Vorlage flächiger gezeichnet als die übrigen
-saengerin	instrument_gitarre_schwarz	Aufsicht	Gitarre schwarz	168	8	–	nein	ja	verdeckte Teile rekonstruiert
-saengerin	instrument_mikrofon	diagonal	Mikrofon	28	6	–	nein	ja	frei gezeichnet
-saengerin	jeffi_stand_neutral	Dreiviertel rechts	ohne	477	61	ruhe, nicken	ja	ja	Gesicht: neutral
-saengerin	jeffi_faust_neutral	Dreiviertel rechts	ohne	498	63	–	ja	ja	Gesicht: neutral, Faust oben
-saengerin	huefte_ohne_lachen	fast frontal, Blick rechts	ohne	2246	95	ruhe	ja	ja	Gesicht: lachen; Kopf aus mikro_singend
-saengerin	huefte_ohne_schreien	fast frontal, Blick rechts	ohne	3479	94	ruhe	ja	ja	Gesicht: schreien; Kopf aus sprung_mikro
-saengerin	huefte_ohne_zwinkern	fast frontal, Blick rechts	ohne	2283	95	ruhe	ja	ja	Gesicht: zwinkern; Kopf aus mikro_singend, ein Auge aus einer zweiten Originalvorlage
-saengerin	arme_unten_ohne_lachen	fast frontal, Blick rechts	ohne	2274	104	ruhe	ja	ja	Gesicht: lachen; Kopf aus mikro_singend
-saengerin	arme_unten_ohne_schreien	fast frontal, Blick rechts	ohne	3520	102	ruhe	ja	ja	Gesicht: schreien; Kopf aus sprung_mikro
-saengerin	arme_unten_ohne_zwinkern	fast frontal, Blick rechts	ohne	2313	103	ruhe	ja	ja	Gesicht: zwinkern; Kopf aus mikro_singend, ein Auge aus einer zweiten Originalvorlage
-saengerin	jeffi_stand_singen	Dreiviertel rechts	ohne	846	72	ruhe	ja	ja	Gesicht: singen; Kopf aus gesang_gitarre
-saengerin	jeffi_stand_lachen	Dreiviertel rechts	ohne	1995	82	ruhe	ja	ja	Gesicht: lachen; Kopf aus mikro_singend
-saengerin	jeffi_stand_zwinkern	Dreiviertel rechts	ohne	2032	81	ruhe	ja	ja	Gesicht: zwinkern; Kopf aus mikro_singend, ein Auge aus einer zweiten Originalvorlage
-saengerin	jeffi_faust_singen	Dreiviertel rechts	ohne	854	75	ruhe, nicken	ja	ja	Gesicht: singen; Kopf aus gesang_gitarre
-saengerin	jeffi_faust_lachen	Dreiviertel rechts	ohne	2003	85	ruhe	ja	ja	Gesicht: lachen; Kopf aus mikro_singend
-saengerin	jeffi_faust_zwinkern	Dreiviertel rechts	ohne	2040	84	–	ja	ja	Gesicht: zwinkern; Kopf aus mikro_singend, ein Auge aus einer zweiten Originalvorlage
-saengerin	neu_front_ohne	frontal	ohne	4115	80	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus huefte_ohne
-saengerin	neu_profil_links_ohne	Körper im Profil nach links	ohne	2745	83	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus mikro_ruhig, gespiegelt
-saengerin	neu_profil_rechts_ohne	Körper im Profil nach rechts	ohne	3214	84	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus arme_unten_ohne
-saengerin	neu_ruecken_ohne	von hinten	ohne	1649	30	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Haar aus der neuen Vorlage, kein Gesicht sichtbar
-saengerin	neu_ruecken_singend	Dreiviertel von hinten, Kopf über die Schulter	Gitarre schwarz, Mikrofon	3043	88	nicken	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus buehne_mikro
-saengerin	neu_ruecken_gitarre	von hinten	Gitarre schwarz, Mikrofon	1300	30	nicken	ja	ja	Körper neu (Gemini), Farben angeglichen; Haar aus der neuen Vorlage, kein Gesicht sichtbar
-saengerin	neu_profil_rechts_gitarre	Körper im Profil nach rechts	Gitarre schwarz, Mikrofon	3001	82	nicken	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus mikro_ruhig
-saengerin	neu_profil_links_gitarre	Körper im Profil nach links	Gitarre schwarz, Mikrofon	3392	82	nicken	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus mikro_singend, gespiegelt
-gitarrist	stand_frontal_ohne	frontal, Blick links	ohne	3497	72	ruhe	ja	ja	Sohle rechts gerade abgeschnitten
-gitarrist	breitbeinig_ohne	Dreiviertel rechts	ohne	3765	71	ruhe	ja	ja	
-gitarrist	stand_locker_ohne	Dreiviertel rechts	ohne	2698	74	ruhe	ja	ja	
-gitarrist	stand_gitarre	Dreiviertel rechts	Gitarre rot/creme	2921	78	nicken	nein	ja	Halsende und Kopfplatte ergänzt
-gitarrist	gitarre_tief	Dreiviertel rechts	Gitarre rot	1024	60	nicken	nein	ja	Vorlage flächiger als die übrigen; Augen wie im Original ohne Pupillen
-gitarrist	solo_gitarre	Dreiviertel rechts	Gitarre rot, spitze Kopfplatte	461	53	nicken	nein	ja	Augen wie im Original ohne Pupillen
-gitarrist	spielt_lachend	Dreiviertel rechts	Gitarre rot/creme	2737	73	nicken	nein	ja	Halsende und Kopfplatte ergänzt
-gitarrist	sprung_gitarre	Dreiviertel rechts	Gitarre rot/creme	2903	70	–	nein	ja	Oberkörper wie spielt_lachend; keine Animation
-gitarrist	buehne_gitarre	Dreiviertel rechts	Gitarre rot	2344	72	nicken	nein	ja	schwächste Vorlage, gröbere Schatten; Augen wie im Original ohne Pupillen
-gitarrist	instrument_gitarre_rot	Aufsicht	Gitarre rot	66	12	–	nein	ja	passt genau zu gitarre_tief
-gitarrist	stand_locker_ohne_lachen	Dreiviertel rechts	ohne	2813	95	ruhe	ja	ja	Gesicht: lachen; Kopf aus spielt_lachend
-gitarrist	stand_locker_ohne_schreien	Dreiviertel rechts	ohne	1107	81	ruhe	ja	ja	Gesicht: schreien; Kopf aus gitarre_tief
-gitarrist	stand_locker_ohne_zwinkern	Dreiviertel rechts	ohne	3043	98	ruhe	ja	ja	Gesicht: zwinkern; Kopf aus stand_gitarre, ein Auge aus einer zweiten Originalvorlage
-gitarrist	stand_frontal_ohne_lachen	frontal, Blick links	ohne	2864	103	ruhe	ja	ja	Gesicht: lachen; Kopf aus spielt_lachend, gespiegelt
-gitarrist	stand_frontal_ohne_schreien	frontal, Blick links	ohne	1158	89	ruhe	ja	ja	Gesicht: schreien; Kopf aus gitarre_tief, gespiegelt
-gitarrist	stand_frontal_ohne_zwinkern	frontal, Blick links	ohne	3095	108	ruhe	ja	ja	Gesicht: zwinkern; Kopf aus stand_gitarre, ein Auge aus einer zweiten Originalvorlage, gespiegelt
-gitarrist	neu_front_ohne	frontal	ohne	7171	92	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus stand_gitarre
-gitarrist	neu_profil_links_ohne	Körper im Profil nach links	ohne	5871	90	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus stand_frontal_ohne
-gitarrist	neu_profil_rechts_ohne	Körper im Profil nach rechts	ohne	5040	91	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus stand_locker_ohne
-gitarrist	neu_ruecken_ohne	von hinten	ohne	4320	30	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Haar aus der neuen Vorlage, kein Gesicht sichtbar
-bassistin	huefte_ohne	Dreiviertel links	ohne	2311	56	ruhe	ja	ja	
-bassistin	arme_unten_ohne	Dreiviertel links	ohne	2238	61	ruhe	ja	ja	
-bassistin	verschraenkt_ohne	Dreiviertel links	ohne	2411	65	ruhe	ja	ja	
-bassistin	stand_bass	Dreiviertel links	Bass	2225	50	nicken	nein	ja	
-bassistin	spielt_lachend	Dreiviertel links	Bass	2424	60	nicken	nein	ja	Körper wie stand_bass
-bassistin	rockt_bass	Dreiviertel links	Bass	2723	70	nicken	nein	ja	Körper wie stand_bass
-bassistin	spielt_augen_zu	Dreiviertel links, Hals links	Bass	341	55	nicken	nein	ja	Haut dunkler als in den übrigen Posen
-bassistin	buehne_bass	Dreiviertel links, breiter Stand	Bass	2389	69	nicken	nein	ja	Kontur an den Armen leicht uneben
-bassistin	instrument_bass	Aufsicht diagonal	Bass	64	9	–	nein	ja	
-bassistin	huefte_ohne_lachen	Dreiviertel links	ohne	2327	89	ruhe	ja	ja	Gesicht: lachen; Kopf aus spielt_lachend
-bassistin	huefte_ohne_grinsen	Dreiviertel links	ohne	2221	96	ruhe	ja	ja	Gesicht: grinsen; Kopf aus buehne_bass
-bassistin	huefte_ohne_zwinkern	Dreiviertel links	ohne	2364	90	ruhe	ja	ja	Gesicht: zwinkern; Kopf aus verschraenkt_ohne, ein Auge aus einer zweiten Originalvorlage
-bassistin	arme_unten_ohne_lachen	Dreiviertel links	ohne	2385	87	ruhe	ja	ja	Gesicht: lachen; Kopf aus spielt_lachend
-bassistin	arme_unten_ohne_grinsen	Dreiviertel links	ohne	2278	96	ruhe	ja	ja	Gesicht: grinsen; Kopf aus buehne_bass
-bassistin	arme_unten_ohne_zwinkern	Dreiviertel links	ohne	2423	88	ruhe	ja	ja	Gesicht: zwinkern; Kopf aus verschraenkt_ohne, ein Auge aus einer zweiten Originalvorlage
-bassistin	neu_front_ohne	frontal	ohne	3026	74	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus huefte_ohne
-bassistin	neu_profil_links_ohne	Körper im Profil nach links	ohne	2326	76	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus arme_unten_ohne
-bassistin	neu_profil_rechts_ohne	Körper im Profil nach rechts	ohne	2477	80	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus verschraenkt_ohne, gespiegelt
-bassistin	neu_ruecken_ohne	von hinten	ohne	1178	30	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Haar aus der neuen Vorlage, kein Gesicht sichtbar
-schlagzeuger	verschraenkt_frontal_ohne	frontal	ohne	2581	71	ruhe	ja	ja	
-schlagzeuger	verschraenkt_frontal_sticks	frontal	Sticks	2595	71	nicken	nein	ja	
-schlagzeuger	verschraenkt_dreiviertel_ohne	Dreiviertel links	ohne	2122	64	ruhe	ja	ja	
-schlagzeuger	verschraenkt_kette_ohne	Dreiviertel links	ohne	2264	74	ruhe	ja	ja	mit Gürtelkette, Ohrring und Hauern
-schlagzeuger	spielt_schreiend	Dreiviertel links	Schlagzeug rot	1621	63	nicken	nein	ja	
-schlagzeuger	spielt_flach	Dreiviertel links	Schlagzeug rot	2183	68	nicken	nein	ja	gleiche Pose wie spielt_schreiend, kaum Schatten
-schlagzeuger	vor_schlagzeug_sticks	frontal	Schlagzeug rot, Sticks	3116	72	nicken	nein	ja	
-schlagzeuger	spielt_lachend	fast frontal	Schlagzeug rot, Sticks	2705	77	nicken	nein	ja	Aufbau mit zwei Hängetoms, linke Becken fehlen
-schlagzeuger	sticks_hoch	fast frontal	Schlagzeug rot, Sticks	2813	73	nicken	nein	ja	Aufbau mit zwei Hängetoms, linke Becken fehlen
-schlagzeuger	buehne_drums	Dreiviertel links	Schlagzeug rot, Sticks	2775	78	nicken	nein	ja	Beine und Schlagzeug aus anderer Vorlage ergänzt
-schlagzeuger	instrument_schlagzeug	Dreiviertel	Schlagzeug rot	576	15	–	nein	ja	verdeckte Teile gezeichnet
-schlagzeuger	instrument_sticks	gekreuzt	Sticks	38	5	–	nein	ja	
-schlagzeuger	verschraenkt_dreiviertel_ohne_lachen	Dreiviertel links	ohne	2448	96	ruhe	ja	ja	Gesicht: lachen; Kopf aus spielt_lachend
-schlagzeuger	verschraenkt_dreiviertel_ohne_schreien	Dreiviertel links	ohne	1935	87	ruhe	ja	ja	Gesicht: schreien; Kopf aus spielt_flach
-schlagzeuger	verschraenkt_dreiviertel_ohne_zwinkern	Dreiviertel links	ohne	2469	98	ruhe	ja	ja	Gesicht: zwinkern; Kopf aus spielt_lachend, ein Auge aus einer zweiten Originalvorlage
-schlagzeuger	verschraenkt_frontal_ohne_lachen	frontal	ohne	2535	94	ruhe	ja	ja	Gesicht: lachen; Kopf aus spielt_lachend
-schlagzeuger	verschraenkt_frontal_ohne_schreien	frontal	ohne	2049	85	ruhe	ja	ja	Gesicht: schreien; Kopf aus spielt_flach
-schlagzeuger	verschraenkt_frontal_ohne_zwinkern	frontal	ohne	2557	97	ruhe	ja	ja	Gesicht: zwinkern; Kopf aus spielt_lachend, ein Auge aus einer zweiten Originalvorlage
-schlagzeuger	neu_front_ohne	frontal	ohne	4448	84	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus verschraenkt_frontal_ohne
-schlagzeuger	neu_profil_links_ohne	Körper im Profil nach links	ohne	3135	80	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus verschraenkt_dreiviertel_ohne
-schlagzeuger	neu_profil_rechts_ohne	Körper im Profil nach rechts	ohne	3149	89	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Kopf aus verschraenkt_kette_ohne, gespiegelt
-schlagzeuger	neu_ruecken_ohne	von hinten	ohne	1688	30	ruhe	ja	ja	Körper neu (Gemini), Farben angeglichen; Haar aus der neuen Vorlage, kein Gesicht sichtbar
+﻿Figur	Datei	Pose	Mimik	Ansicht	Instrument	Farben	Animation
+saengerin	buehne_mikro_lachen	buehne_mikro	lachen	Dreiviertelansicht	Mikrofon	11	–
+saengerin	buehne_mikro_neutral	buehne_mikro	neutral	Dreiviertelansicht	Mikrofon	10	ja
+saengerin	buehne_mikro_singen	buehne_mikro	singen	Dreiviertelansicht	Mikrofon	11	–
+saengerin	buehne_mikro_zwinkern	buehne_mikro	zwinkern	Dreiviertelansicht	Mikrofon	12	–
+saengerin	faeuste_lachen	faeuste	lachen	Dreiviertelansicht	ohne	11	–
+saengerin	faeuste_neutral	faeuste	neutral	Dreiviertelansicht	ohne	10	ja
+saengerin	faeuste_singen	faeuste	singen	Dreiviertelansicht	ohne	11	–
+saengerin	faeuste_zwinkern	faeuste	zwinkern	Dreiviertelansicht	ohne	12	–
+saengerin	faust_hoch_lachen	faust_hoch	lachen	Dreiviertelansicht	ohne	11	–
+saengerin	faust_hoch_neutral	faust_hoch	neutral	Dreiviertelansicht	ohne	10	ja
+saengerin	faust_hoch_singen	faust_hoch	singen	Dreiviertelansicht	ohne	11	–
+saengerin	faust_hoch_zwinkern	faust_hoch	zwinkern	Dreiviertelansicht	ohne	12	–
+saengerin	front_lachen	front	lachen	von vorn, Kopf im Dreiviertelblick	ohne	11	–
+saengerin	front_neutral	front	neutral	von vorn, Kopf im Dreiviertelblick	ohne	10	ja
+saengerin	front_singen	front	singen	von vorn, Kopf im Dreiviertelblick	ohne	11	–
+saengerin	front_zwinkern	front	zwinkern	von vorn, Kopf im Dreiviertelblick	ohne	12	–
+saengerin	haende_huefte_lachen	haende_huefte	lachen	Dreiviertelansicht	ohne	11	–
+saengerin	haende_huefte_neutral	haende_huefte	neutral	Dreiviertelansicht	ohne	10	ja
+saengerin	haende_huefte_singen	haende_huefte	singen	Dreiviertelansicht	ohne	11	–
+saengerin	haende_huefte_zwinkern	haende_huefte	zwinkern	Dreiviertelansicht	ohne	12	–
+saengerin	mikro_ruhig_lachen	mikro_ruhig	lachen	Dreiviertelansicht	Mikrofon	11	–
+saengerin	mikro_ruhig_neutral	mikro_ruhig	neutral	Dreiviertelansicht	Mikrofon	10	ja
+saengerin	mikro_ruhig_singen	mikro_ruhig	singen	Dreiviertelansicht	Mikrofon	11	–
+saengerin	mikro_ruhig_zwinkern	mikro_ruhig	zwinkern	Dreiviertelansicht	Mikrofon	12	–
+saengerin	mikro_singend_lachen	mikro_singend	lachen	Dreiviertelansicht	Mikrofon	11	–
+saengerin	mikro_singend_neutral	mikro_singend	neutral	Dreiviertelansicht	Mikrofon	10	ja
+saengerin	mikro_singend_singen	mikro_singend	singen	Dreiviertelansicht	Mikrofon	11	–
+saengerin	mikro_singend_zwinkern	mikro_singend	zwinkern	Dreiviertelansicht	Mikrofon	12	–
+saengerin	ruecken	ruecken	–	von hinten	ohne	7	–
+saengerin	sprung_mikro_lachen	sprung_mikro	lachen	Dreiviertelansicht	Mikrofon	11	–
+saengerin	sprung_mikro_neutral	sprung_mikro	neutral	Dreiviertelansicht	Mikrofon	10	ja
+saengerin	sprung_mikro_singen	sprung_mikro	singen	Dreiviertelansicht	Mikrofon	11	–
+saengerin	sprung_mikro_zwinkern	sprung_mikro	zwinkern	Dreiviertelansicht	Mikrofon	12	–
+gitarrist	front_grinsen	front	grinsen	von vorn, Kopf im Dreiviertelblick	ohne	7	–
+gitarrist	front_lachen	front	lachen	von vorn, Kopf im Dreiviertelblick	ohne	6	–
+gitarrist	front_neutral	front	neutral	von vorn, Kopf im Dreiviertelblick	ohne	7	ja
+gitarrist	front_zwinkern	front	zwinkern	von vorn, Kopf im Dreiviertelblick	ohne	7	–
+gitarrist	gitarre_rockt_grinsen	gitarre_rockt	grinsen	Dreiviertelansicht	Gitarre	10	–
+gitarrist	gitarre_rockt_lachen	gitarre_rockt	lachen	Dreiviertelansicht	Gitarre	9	–
+gitarrist	gitarre_rockt_neutral	gitarre_rockt	neutral	Dreiviertelansicht	Gitarre	10	ja
+gitarrist	gitarre_rockt_zwinkern	gitarre_rockt	zwinkern	Dreiviertelansicht	Gitarre	10	–
+gitarrist	gitarre_ruhig_grinsen	gitarre_ruhig	grinsen	Dreiviertelansicht	Gitarre	10	–
+gitarrist	gitarre_ruhig_lachen	gitarre_ruhig	lachen	Dreiviertelansicht	Gitarre	9	–
+gitarrist	gitarre_ruhig_neutral	gitarre_ruhig	neutral	Dreiviertelansicht	Gitarre	10	ja
+gitarrist	gitarre_ruhig_zwinkern	gitarre_ruhig	zwinkern	Dreiviertelansicht	Gitarre	10	–
+gitarrist	gitarre_solo_grinsen	gitarre_solo	grinsen	Dreiviertelansicht	Gitarre	10	–
+gitarrist	gitarre_solo_lachen	gitarre_solo	lachen	Dreiviertelansicht	Gitarre	9	–
+gitarrist	gitarre_solo_neutral	gitarre_solo	neutral	Dreiviertelansicht	Gitarre	10	ja
+gitarrist	gitarre_solo_zwinkern	gitarre_solo	zwinkern	Dreiviertelansicht	Gitarre	10	–
+gitarrist	gitarre_sprung_grinsen	gitarre_sprung	grinsen	Dreiviertelansicht	Gitarre	10	–
+gitarrist	gitarre_sprung_lachen	gitarre_sprung	lachen	Dreiviertelansicht	Gitarre	9	–
+gitarrist	gitarre_sprung_neutral	gitarre_sprung	neutral	Dreiviertelansicht	Gitarre	10	ja
+gitarrist	gitarre_sprung_zwinkern	gitarre_sprung	zwinkern	Dreiviertelansicht	Gitarre	10	–
+gitarrist	ruecken	ruecken	–	von hinten	ohne	5	–
+gitarrist	stehend_grinsen	stehend	grinsen	Dreiviertelansicht	ohne	7	–
+gitarrist	stehend_lachen	stehend	lachen	Dreiviertelansicht	ohne	6	–
+gitarrist	stehend_neutral	stehend	neutral	Dreiviertelansicht	ohne	7	ja
+gitarrist	stehend_zwinkern	stehend	zwinkern	Dreiviertelansicht	ohne	7	–
+bassistin	bass_buehne_lachen	bass_buehne	lachen	Dreiviertelansicht	Bass	11	–
+bassistin	bass_buehne_neutral	bass_buehne	neutral	Dreiviertelansicht	Bass	11	ja
+bassistin	bass_buehne_zwinkern	bass_buehne	zwinkern	Dreiviertelansicht	Bass	11	–
+bassistin	bass_ruhig_lachen	bass_ruhig	lachen	Dreiviertelansicht	Bass	11	–
+bassistin	bass_ruhig_neutral	bass_ruhig	neutral	Dreiviertelansicht	Bass	11	ja
+bassistin	bass_ruhig_zwinkern	bass_ruhig	zwinkern	Dreiviertelansicht	Bass	11	–
+bassistin	faeuste_lachen	faeuste	lachen	Dreiviertelansicht	ohne	9	–
+bassistin	faeuste_neutral	faeuste	neutral	Dreiviertelansicht	ohne	9	ja
+bassistin	faeuste_zwinkern	faeuste	zwinkern	Dreiviertelansicht	ohne	9	–
+bassistin	front_lachen	front	lachen	von vorn, Kopf im Dreiviertelblick	ohne	9	–
+bassistin	front_neutral	front	neutral	von vorn, Kopf im Dreiviertelblick	ohne	9	ja
+bassistin	front_zwinkern	front	zwinkern	von vorn, Kopf im Dreiviertelblick	ohne	9	–
+bassistin	ruecken	ruecken	–	von hinten	ohne	6	–
+bassistin	verschraenkt_lachen	verschraenkt	lachen	Dreiviertelansicht	ohne	9	–
+bassistin	verschraenkt_neutral	verschraenkt	neutral	Dreiviertelansicht	ohne	9	ja
+bassistin	verschraenkt_zwinkern	verschraenkt	zwinkern	Dreiviertelansicht	ohne	9	–
+schlagzeuger	am_schlagzeug_lachen	am_schlagzeug	lachen	Dreiviertelansicht	Schlagzeug	14	–
+schlagzeuger	am_schlagzeug_neutral	am_schlagzeug	neutral	Dreiviertelansicht	Schlagzeug	13	ja
+schlagzeuger	am_schlagzeug_schreien	am_schlagzeug	schreien	Dreiviertelansicht	Schlagzeug	15	–
+schlagzeuger	am_schlagzeug_zwinkern	am_schlagzeug	zwinkern	Dreiviertelansicht	Schlagzeug	14	–
+schlagzeuger	front_lachen	front	lachen	von vorn, Kopf im Dreiviertelblick	ohne	9	–
+schlagzeuger	front_neutral	front	neutral	von vorn, Kopf im Dreiviertelblick	ohne	8	ja
+schlagzeuger	front_schreien	front	schreien	von vorn, Kopf im Dreiviertelblick	ohne	10	–
+schlagzeuger	front_zwinkern	front	zwinkern	von vorn, Kopf im Dreiviertelblick	ohne	9	–
+schlagzeuger	ruecken	ruecken	–	von hinten	ohne	6	–
+schlagzeuger	sticks_hoch_lachen	sticks_hoch	lachen	Dreiviertelansicht	Schlagzeug	14	–
+schlagzeuger	sticks_hoch_neutral	sticks_hoch	neutral	Dreiviertelansicht	Schlagzeug	13	ja
+schlagzeuger	sticks_hoch_schreien	sticks_hoch	schreien	Dreiviertelansicht	Schlagzeug	15	–
+schlagzeuger	sticks_hoch_zwinkern	sticks_hoch	zwinkern	Dreiviertelansicht	Schlagzeug	14	–
+schlagzeuger	verschraenkt_lachen	verschraenkt	lachen	Dreiviertelansicht	ohne	9	–
+schlagzeuger	verschraenkt_neutral	verschraenkt	neutral	Dreiviertelansicht	ohne	8	ja
+schlagzeuger	verschraenkt_schreien	verschraenkt	schreien	Dreiviertelansicht	ohne	10	–
+schlagzeuger	verschraenkt_zwinkern	verschraenkt	zwinkern	Dreiviertelansicht	ohne	9	–

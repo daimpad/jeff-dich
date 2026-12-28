@@ -139,11 +139,11 @@
         bassistin: 'Bassistin',
         schlagzeuger: 'Schlagzeuger',
       };
-      const MERCH = 'https://github.com/daimpad/jeff-dich/blob/main/merch/figuren';
       const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const wahl = {
         figur: 'alle',
         motiv: 'alle',
+        mimik: 'neutral',
         bewegung: ruhig ? 'aus' : 'an',
         kontur: 'schwarz',
         grund: '#ffffff',
@@ -157,7 +157,17 @@
             ['alle', 'Alle'],
             ['ohne', 'Ohne Instrument'],
             ['mit', 'Mit Instrument'],
-            ['nur', 'Nur Instrument'],
+          ],
+        ],
+        [
+          'mimik',
+          'Mimik',
+          [
+            ['neutral', 'Neutral'],
+            ['froh', 'Lachen, Grinsen'],
+            ['laut', 'Singen, Schreien'],
+            ['zwinkern', 'Zwinkern'],
+            ['alle', 'Alle'],
           ],
         ],
         [
@@ -217,26 +227,30 @@
         filter.append(feld);
       }
 
-      const art = (d) =>
-        d.Datei.startsWith('instrument') ? 'nur' : d.Instrument === 'ohne' ? 'ohne' : 'mit';
+      const art = (d) => (d.Instrument === 'ohne' ? 'ohne' : 'mit');
+      const GRUPPE = {
+        '–': 'neutral',
+        lachen: 'froh',
+        grinsen: 'froh',
+        singen: 'laut',
+        schreien: 'laut',
+      };
+      const mimik = (d) => GRUPPE[d.Mimik] ?? d.Mimik;
 
       function karte(d) {
-        const { Figur: f, Datei: n } = d;
-        const webp = d.Animation === '–' ? [] : d.Animation.split(', ');
+        const { Figur: f, Datei: n, Pose: p } = d;
+        const animiert = d.Animation === 'ja';
         const bild =
           wahl.kontur === 'hell'
-            ? `${f}/hell/${n}_hell.png`
-            : wahl.bewegung === 'an' && webp.length
-              ? `${f}/webp/${n}_${webp[0]}.webp`
-              : `${f}/png/${n}.png`;
+            ? `${f}/hell/${n}.svg`
+            : wahl.bewegung === 'an' && animiert
+              ? `${f}/animiert/${p}.svg`
+              : `${f}/svg/${n}.svg`;
         const links = [
           [`${f}/svg/${n}.svg`, 'SVG'],
           [`${f}/png/${n}.png`, 'PNG'],
-          ...webp.map((w) => [
-            `${f}/webp/${n}_${w}.webp`,
-            w === 'ruhe' ? 'Dauerschleife' : 'Kopfnicken',
-          ]),
-          [`${MERCH}/${f}/hell/${n}_hell.svg`, 'helle Kontur (SVG)'],
+          [`${f}/hell/${n}.svg`, 'helle Kontur'],
+          ...(animiert ? [[`${f}/animiert/${p}.svg`, 'animiert']] : []),
         ];
         return `<figure>
           <div><img loading="lazy" src="${bild}" alt="${NAMEN[f]}, ${n.replaceAll('_', ' ')}" /></div>
@@ -252,7 +266,8 @@
         const treffer = daten.filter(
           (d) =>
             (wahl.figur === 'alle' || wahl.figur === d.Figur) &&
-            (wahl.motiv === 'alle' || wahl.motiv === art(d)),
+            (wahl.motiv === 'alle' || wahl.motiv === art(d)) &&
+            (wahl.mimik === 'alle' || wahl.mimik === mimik(d)),
         );
         document.getElementById('anzahl').textContent =
           `${treffer.length} von ${daten.length} Motiven`;
