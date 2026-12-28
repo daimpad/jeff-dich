@@ -1,46 +1,52 @@
-# Band-Figuren: Posen, Mimik, Ansichten
+# Band-Figuren: eine Fassung je Figur
 
-92 Motive der vier Bandfiguren: Sängerin, Gitarrist, Bassistin, Schlagzeuger. Die Liste mit Ansicht,
-Instrument, Animation und Anmerkung steht in [`Inventar.tsv`](Inventar.tsv). Zum Durchsehen:
+Sängerin, Gitarrist, Bassistin und Schlagzeuger in vereinfachtem Comicstil: Jede Figur hat einen Kopf und je
+Material genau eine Farbe, ohne Schatten und Verläufe. Vorlage ist das gemeinsame Bandbild. Zum Durchsehen:
 [`uebersicht.html`](https://daimpad.github.io/jeff-dich/brand/figuren/uebersicht.html) (nach dem Deploy).
 
-| Gruppe         | Anzahl | Herkunft                                                                  |
-| -------------- | -----: | ------------------------------------------------------------------------- |
-| Originalposen  |     36 | Körper und Kopf aus den Originalvorlagen                                  |
-| Mimik          |     30 | Originalkopf mit anderem Ausdruck auf einer Originalpose                  |
-| Neue Ansichten |     20 | neuer Körper (`neu_…`), Farben angeglichen, Originalkopf außer von hinten |
-| Instrumente    |      6 | einzeln: Gitarren, Bass, Mikrofon, Schlagzeug, Sticks (`instrument_…`)    |
+| Figur        | Posen | Mimik                               | Motive |
+| ------------ | ----: | ----------------------------------- | -----: |
+| Sängerin     |     9 | neutral, lachen, singen, zwinkern   |     33 |
+| Gitarrist    |     7 | neutral, grinsen, lachen, zwinkern  |     25 |
+| Bassistin    |     6 | neutral, lachen, zwinkern           |     16 |
+| Schlagzeuger |     5 | neutral, lachen, schreien, zwinkern |     17 |
+
+Die Rückansicht (`ruecken`) gibt es einmal je Figur. Alle Motive stehen in [`Inventar.tsv`](Inventar.tsv).
 
 ## Dateien
 
-| Ordner          | Inhalt                                                                  |
-| --------------- | ----------------------------------------------------------------------- |
-| `<figur>/svg/`  | Vektor, transparent, im Schnitt knapp 1 MB                              |
-| `<figur>/png/`  | transparent, 1600 px hoch                                               |
-| `<figur>/webp/` | animiert: `_ruhe` (Dauerschleife, 4 s) oder `_nicken` (Kopfnicken, 2 s) |
-| `<figur>/hell/` | PNG mit heller Kontur für dunkle Flächen, zum Beispiel Dunkelgrün       |
-| `band/`         | alle vier zusammen, animiert und als Standbild                          |
+| Ordner              | Inhalt                                                                       |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `<figur>/svg/`      | Vektor, transparent: `<pose>_<mimik>.svg`                                    |
+| `<figur>/hell/`     | Vektor mit heller Kontur für dunkle Flächen, zum Beispiel Dunkelgrün         |
+| `<figur>/animiert/` | Vektor mit Kopfnicken (CSS), `<pose>.svg`                                    |
+| `<figur>/png/`      | transparent, 1600 px hoch                                                    |
+| `teile/<figur>/`    | Köpfe und Körper getrennt, dazu `posen.json` mit der Lage des Kopfes je Pose |
+| `instrumente/`      | Gitarre, Bass, Mikrofon, Schlagzeug, Sticks                                  |
+| `band/`             | alle vier zusammen: stehend und auf der Bühne                                |
 
-Druckdaten (SVG mit heller Kontur, gespiegelte Fassungen) liegen in [`merch/figuren`](../../../merch/figuren/README.md).
+## Farben
+
+Verbindlich sind die Werte in [`Farbpalette.tsv`](Farbpalette.tsv), abgebildet in
+[`Farbpalette.png`](Farbpalette.png). Im SVG ist jede Farbe ein Pfad mit eigener `id` (`haut`, `haar`, `jeans`, …),
+die schwarzen Linien liegen als eigener Pfad `linien` darüber. Umfärben geht so mit einer einzigen Änderung.
 
 ## Verwenden
 
 ```js
 import { brandUrl } from '../../shared/brand.js';
 
-img.src = brandUrl('figuren/saengerin/webp/huefte_ohne_ruhe.webp');
+img.src = brandUrl('figuren/saengerin/svg/mikro_singend_singen.svg');
 ```
 
-- Auf der Website WebP oder PNG nehmen, das SVG ist für Druck und Weiterverarbeitung gedacht.
-- Bei `prefers-reduced-motion` das PNG statt des animierten WebP zeigen.
-- Spiegeln geht im Web per CSS: `transform: scaleX(-1)`.
-- Diese Figuren sind nicht gerigt. Für einzeln bewegliche Teile weiterhin `band/*.svg` mit `mountRig()` verwenden.
+- `animiert/` berücksichtigt `prefers-reduced-motion`.
+- Spiegeln geht per CSS: `transform: scaleX(-1)`.
+- Neue Kombination aus Teilen: Körper laden, den Kopf mit `transform="matrix(…)"` aus `posen.json` (`kopf`, zeilenweise
+  a c e / b d f) darüberlegen. Drehpunkt für Bewegungen ist `nacken`.
+- Mehrere Figuren inline auf einer Seite teilen sich `id`-Namen. Dann als `<img>` einbinden oder IDs mit Präfix versehen.
 
 ## Grenzen
 
-- Es gibt keine Originalvorlage mit reinem Profilgesicht. In den Profilansichten schaut der Kopf im
-  Dreiviertelblick zur Kamera.
-- Von hinten stammt die Frisur aus der neuen Vorlage. Beim Gitarristen weicht sie deutlich vom Original ab.
-- Beim Zwinkern stammt ein Auge aus einer zweiten Originalvorlage derselben Figur.
-- Der Schlagzeuger ist überall ohne Hörner. Sein Haar stammt dafür in allen Posen aus dem Bandbild.
-- Ein Motiv hat bis etwa 100 Farben. Für Siebdruck müssen die Farben reduziert werden.
+- Der Kopf schaut in allen Vorderansichten im Dreiviertelblick. Reine Profilansichten gibt es nicht.
+- Arme und Beine sind je Pose fest. Beweglich ist nur der Kopf.
+- Stiefel und Falten sind je Pose etwas unterschiedlich fein gezeichnet.

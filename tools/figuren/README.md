@@ -6,21 +6,17 @@ nicht im Repo.
 
 ## Ablauf
 
-1. **Körper der Originalposen:** `set/vektor.py` vektorisiert einen Ausschnitt mit fester Farbpalette
-   (Beschreibungen in `set/spez/`; für die Bassistin liegt keine vor).
-2. **Köpfe:** `kopf/reg.py` legt jede Pose passgenau auf ihre Originalvorlage. `kopf/einbau.py` und
-   `kopf/drum.py` zeichnen den Kopf direkt aus den Originalpixeln nach. Kein Gesicht ist von Hand gezeichnet.
-3. **Mimik:** `kopf/tausch.py` setzt einen Originalkopf auf einen anderen Körper, `kopf/mimik.py` enthält die
-   Zuordnung. `kopf/zwinkern.py` erzeugt das Zwinkern aus zwei Originalen.
-4. **Neue Ansichten:** `kopf/neu.py` vektorisiert neue Körper und gleicht die Farben an, `kopf/neukopf.py` setzt
-   den Originalkopf auf.
-5. **Ausgabe:** `kopf/fertig.py` und `kopf/rahmen.py` schreiben die SVG, `set/anim/` die WebP,
-   `set/kontur.py` die helle Kontur, `set/paket.py` Spiegelungen und Inventar.
+1. **Verbindliche Figuren:** `master.py` zerlegt das Bandbild in Materialien. Jedes Pixel bekommt genau ein Material
+   (`karte.py`), die Farben stehen dort in `FARBE` und `FEST`.
+2. **Mimik:** `kopfreg.py` legt Köpfe aus Bildern derselben Serie auf den verbindlichen Kopf, `ausdruck.py` tauscht nur
+   das Gesicht. Haar, Ohren und Umriss bleiben gleich.
+3. **Posen:** `koerper.py` entfernt den alten Kopf, `motive.py` enthält je Pose die Farbregeln, `setbau.py` setzt den
+   verbindlichen Kopf auf.
+4. **Instrumente:** `instrumente.py` zeichnet Gitarre, Bass und Mikrofon je einmal, `kit.py` Schlagzeug und Sticks.
+5. **Ausgabe:** `paket.py` schreibt SVG, PNG, helle Kontur, Animation und Einzelteile und prüft, dass nur Farben der
+   Palette vorkommen. `blaetter.py` erzeugt Bandbilder, Übersicht, Farbpalette und Inventar.
 
-Voraussetzungen: Python 3 mit OpenCV, NumPy, Shapely, Pillow, vtracer, PyTorch und Playwright, dazu `rsvg-convert`, SVGO
-und das Modell `RealESRGAN_x4plus_anime_6B` (nicht im Repo).
+Voraussetzungen: Python 3 mit OpenCV, NumPy, Pillow, potracer und PyTorch, dazu `rsvg-convert`, SVGO und das Modell
+`RealESRGAN_x4plus_anime_6B` (nicht im Repo). In `vorlage/` liegen Hilfen für Bildquellen und Passung.
 
-## Weitere Dateien
-
-- [`Gemini-Prompts.md`](Gemini-Prompts.md): Anleitung für neue Körperposen
-- [`Gesichter_Original_Vektor.png`](Gesichter_Original_Vektor.png): Gesichter neben ihrer Vorlage
+[`Gemini-Prompts.md`](Gemini-Prompts.md): Anleitung für neue Körperposen.
