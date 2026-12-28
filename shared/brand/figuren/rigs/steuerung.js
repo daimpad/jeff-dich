@@ -119,10 +119,19 @@ export const POSEN = {
   },
 };
 
-/** Breite Schultern, kurze Reichweite: Gitarrist und Schlagzeuger halten das Mikrofon weiter vom Mund. */
+/** Breite Schultern, kurze Reichweite: Mikrofon weiter vom Mund, erhobene Faust weiter vor dem Gesicht. */
+const FAUST_FREI = { oberarm_fern: 116, unterarm_fern: 4 };
 const JE_FIGUR = {
-  gitarrist: { singen: { oberarm_nah: 67, unterarm_nah: 54, hand_nah: 14 } },
-  schlagzeuger: { singen: { oberarm_nah: 71, unterarm_nah: 53, hand_nah: 12 } },
+  gitarrist: {
+    singen: { oberarm_nah: 67, unterarm_nah: 54, hand_nah: 14 },
+    faust: FAUST_FREI,
+    sprung: FAUST_FREI,
+  },
+  schlagzeuger: {
+    singen: { oberarm_nah: 71, unterarm_nah: 53, hand_nah: 12 },
+    faust: FAUST_FREI,
+    sprung: FAUST_FREI,
+  },
 };
 
 /** Gespeicherte Pose, passend zur Figur. */
@@ -168,6 +177,22 @@ function oeffneMund(svg, winkel) {
   zaehne.setAttribute('d', `M${linie(versetzt(1))}L${linie(versetzt(1 + hoehe).reverse())}Z`);
 }
 
+/** Schwingt das vordere Bein nach hinten, endet die Beckenlinie dort, wo der Umriss des Oberschenkels sie schneidet. */
+function kuerzeBeckenlinie(svg, winkel) {
+  const linie = svg.querySelector('[data-beckenlinie]');
+  if (!linie) return;
+  linie.removeAttribute('stroke-dasharray');
+  if (winkel >= 0) return;
+  const laenge = linie.getTotalLength();
+  // 4 Einheiten Zugabe, damit sich beide Linien sicher überdecken
+  const weg = Number(linie.dataset.beckenlinie) * Math.tan((-winkel * Math.PI) / 360) - 4;
+  if (weg <= 0) return;
+  linie.setAttribute(
+    'stroke-dasharray',
+    `${Math.max(laenge * 0.2, laenge - weg).toFixed(1)} ${Math.ceil(laenge) + 9}`,
+  );
+}
+
 /** Pose auf ein geladenes Rig-SVG anwenden; nicht genannte Gelenke gehen in die Ruhelage. */
 export function setzePose(svg, pose = {}) {
   for (const g of svg.querySelectorAll('[data-teil]')) {
@@ -177,6 +202,7 @@ export function setzePose(svg, pose = {}) {
     g.setAttribute('transform', `${lage}rotate(${winkel} ${px} ${py})`);
   }
   oeffneMund(svg, pose.kiefer ?? 0);
+  kuerzeBeckenlinie(svg, pose.oberschenkel_nah ?? 0);
   const zeige = (auswahl, an) => {
     for (const e of svg.querySelectorAll(auswahl)) {
       if (an) e.removeAttribute('display');

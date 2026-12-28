@@ -30,14 +30,19 @@ def zeichne(fig):
     hz=achse((hx,hy-100),hu,kn); a,b,w=rand(hu,hz,hr); t=N(); bo=bogen(hx,hy,hr,w+90,w-90,13)
     t.fl('schwarz',pts(d['becken'][0])+bo+pts(d['becken'][1])); T['becken']=t
     # hintere Haelfte noch einmal ueber dem Bein, damit der Oberschenkel beim Schritt nach hinten geschlossen ansetzt
-    q=pts(d['becken'][1]); t=N(); t.f('schwarz',[(hx,hy,1),e(b),*q[:-1],e(q[-1]),(hx,q[-1][1],1)]).l([b,*q],WK); T['becken_hinten']=t
+    q=pts(d['becken'][1]); t=N(); t.f('schwarz',[(hx,hy,1),e(b),*q[:-1],e(q[-1]),(hx,q[-1][1],1)]); T['becken_hinten']=t
+    # laeuft vom Bund zur Huefte; steuerung.js kuerzt sie, wenn das Bein nach hinten schwingt
+    t.roh(f'<path data-beckenlinie="{hr:g}" fill="none" stroke="{pal["linie"]}" stroke-width="{WK:g}" d="{kurve([*q[::-1],b])}"/>')
     # Oberschenkel; der abgewandte beginnt etwas schmaler, damit er ganz hinter dem Becken ansetzt
     kz=achse(hu,kn,d['knoechel']); ua,ub,kap=oberes(kn,kr,kz); v,h=pts(d['schenkel'][0]),pts(d['schenkel'][1])
     for name,rr in(('oberschenkel',hr),('oberschenkel_fern',hr-6)):
         t=N(); a,b,w=rand(hu,hz,rr); ka=bogen(hx,hy,rr-WK/2+.2,w-90,w-270,13)
         t.f('schwarz',[e(ka[0]),*ka[1:-1],e(ka[-1])]+v+kap+h[::-1]); t.ls(d['hosenlinien']['schenkel'])
-        for r in d['risse']['schenkel']: t.fl('haut',r,2)
-        t.l([a,*v,ua],WK).l([b,*h,ub],WK); T[name]=t
+        # der kleine Riss (zweiter Eintrag) nur vorn: hinten bliebe in der Ruhehaltung nur ein Splitter sichtbar
+        for r in d['risse']['schenkel'][:2 if rr==hr else 1]: t.fl('haut',r,2)
+        # erst in Richtung der Gliedachse weiter, dann zum naechsten Punkt: der Umriss knickt an der Huefte nicht
+        dx,dy=math.cos(math.radians(w))*7,math.sin(math.radians(w))*7; ab=lambda p:(p[0]+dx,p[1]+dy,False)
+        t.l([a,ab(a),*v,ua],WK).l([b,ab(b),*h,ub],WK); T[name]=t
     # Unterschenkel mit Stiefelschaft
     f=N(); arc=bogen(*kc,r2,0,-180); f.fl('schwarz',arc+B('106,919 95,931 81,942 63,949 47,955 38.5,964 35,972! 60,980 90,981 120,975.5 150,966.5 181,959! 179,944 175,929'))
     f.ls([B(s) for s in('77,944 86,957 88,981','176,934 160,943 152,966','119.5,927 110,938 95,946','95,946 101,957 120,957 141,969','101,925 115,932.5','92,934 106,941')])
