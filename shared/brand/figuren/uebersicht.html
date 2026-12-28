@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Band-Figuren · Jeff Dich Festival</title>
+    <style>
+      :root {
+        --gruen: #002808;
+        --gold: #e9b628;
+        --flaeche: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--gruen);
+        color: #fff;
+        font:
+          16px/1.45 'Alata Regular',
+          Alata,
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      header,
+      main,
+      .leiste > div {
+        max-width: 1500px;
+        margin: auto;
+        padding: 20px 24px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 30px;
+        font-weight: 400;
+        color: var(--gold);
+      }
+      p {
+        margin: 0;
+      }
+      .leiste {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--gruen);
+        border-bottom: 1px solid rgb(255 255 255 / 0.25);
+      }
+      .leiste > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 22px;
+        padding-block: 10px;
+      }
+      fieldset {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      legend {
+        float: left;
+        margin-right: 6px;
+        color: rgb(255 255 255 / 0.8);
+      }
+      button {
+        padding: 5px 12px;
+        border: 1px solid rgb(255 255 255 / 0.5);
+        border-radius: 999px;
+        background: none;
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--gold);
+        background: var(--gold);
+        color: var(--gruen);
+      }
+      :is(button, a):focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 20px;
+        padding-bottom: 60px;
+      }
+      figure {
+        margin: 0;
+      }
+      figure > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 340px;
+        padding: 14px;
+        border: 1px solid rgb(255 255 255 / 0.25);
+        border-radius: 8px;
+        background: var(--flaeche);
+      }
+      img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+      figcaption {
+        padding-top: 8px;
+        font-size: 14px;
+      }
+      figcaption strong {
+        display: block;
+        font-size: 15px;
+        font-weight: 400;
+        color: var(--gold);
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Band-Figuren</h1>
+      <p id="anzahl" aria-live="polite">Lädt …</p>
+    </header>
+    <div class="leiste"><div id="filter"></div></div>
+    <main id="motive"></main>
+    <script type="module">
+      const NAMEN = {
+        saengerin: 'Sängerin',
+        gitarrist: 'Gitarrist',
+        bassistin: 'Bassistin',
+        schlagzeuger: 'Schlagzeuger',
+      };
+      const MERCH = 'https://github.com/daimpad/jeff-dich/blob/main/merch/figuren';
+      const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const wahl = {
+        figur: 'alle',
+        motiv: 'alle',
+        bewegung: ruhig ? 'aus' : 'an',
+        kontur: 'schwarz',
+        grund: '#ffffff',
+      };
+      const FILTER = [
+        ['figur', 'Figur', [['alle', 'Alle'], ...Object.entries(NAMEN)]],
+        [
+          'motiv',
+          'Motiv',
+          [
+            ['alle', 'Alle'],
+            ['ohne', 'Ohne Instrument'],
+            ['mit', 'Mit Instrument'],
+            ['nur', 'Nur Instrument'],
+          ],
+        ],
+        [
+          'bewegung',
+          'Animation',
+          [
+            ['an', 'An'],
+            ['aus', 'Aus'],
+          ],
+        ],
+        [
+          'kontur',
+          'Kontur',
+          [
+            ['schwarz', 'Schwarz'],
+            ['hell', 'Hell (Standbild)'],
+          ],
+        ],
+        [
+          'grund',
+          'Hintergrund',
+          [
+            ['#ffffff', 'Weiß'],
+            ['#002808', 'Dunkelgrün'],
+            ['#e9b628', 'Gold'],
+            ['#8300e9', 'Lila'],
+          ],
+        ],
+      ];
+
+      const text = await fetch('./Inventar.tsv').then((r) => r.text());
+      const [kopf, ...zeilen] = text
+        .replace(/^\uFEFF/, '')
+        .trim()
+        .split(/\r?\n/)
+        .map((z) => z.split('\t'));
+      const daten = zeilen.map((z) => Object.fromEntries(kopf.map((k, i) => [k, z[i]])));
+
+      const filter = document.getElementById('filter');
+      for (const [schluessel, titel, optionen] of FILTER) {
+        const feld = document.createElement('fieldset');
+        const legende = document.createElement('legend');
+        legende.textContent = titel;
+        feld.append(legende);
+        for (const [wert, beschriftung] of optionen) {
+          const knopf = document.createElement('button');
+          knopf.type = 'button';
+          knopf.textContent = beschriftung;
+          knopf.dataset.schluessel = schluessel;
+          knopf.dataset.wert = wert;
+          knopf.addEventListener('click', () => {
+            wahl[schluessel] = wert;
+            zeigen();
+          });
+          feld.append(knopf);
+        }
+        filter.append(feld);
+      }
+
+      const art = (d) =>
+        d.Datei.startsWith('instrument') ? 'nur' : d.Instrument === 'ohne' ? 'ohne' : 'mit';
+
+      function karte(d) {
+        const { Figur: f, Datei: n } = d;
+        const webp = d.Animation === '–' ? [] : d.Animation.split(', ');
+        const bild =
+          wahl.kontur === 'hell'
+            ? `${f}/hell/${n}_hell.png`
+            : wahl.bewegung === 'an' && webp.length
+              ? `${f}/webp/${n}_${webp[0]}.webp`
+              : `${f}/png/${n}.png`;
+        const links = [
+          [`${f}/svg/${n}.svg`, 'SVG'],
+          [`${f}/png/${n}.png`, 'PNG'],
+          ...webp.map((w) => [
+            `${f}/webp/${n}_${w}.webp`,
+            w === 'ruhe' ? 'Dauerschleife' : 'Kopfnicken',
+          ]),
+          [`${MERCH}/${f}/hell/${n}_hell.svg`, 'helle Kontur (SVG)'],
+        ];
+        return `<figure>
+          <div><img loading="lazy" src="${bild}" alt="${NAMEN[f]}, ${n.replaceAll('_', ' ')}" /></div>
+          <figcaption><strong>${n}</strong>${NAMEN[f]} · ${d.Ansicht}<br />
+          ${links.map(([url, name]) => `<a href="${url}">${name}</a>`).join(' · ')}</figcaption>
+        </figure>`;
+      }
+
+      function zeigen() {
+        for (const k of filter.querySelectorAll('button'))
+          k.setAttribute('aria-pressed', String(wahl[k.dataset.schluessel] === k.dataset.wert));
+        document.documentElement.style.setProperty('--flaeche', wahl.grund);
+        const treffer = daten.filter(
+          (d) =>
+            (wahl.figur === 'alle' || wahl.figur === d.Figur) &&
+            (wahl.motiv === 'alle' || wahl.motiv === art(d)),
+        );
+        document.getElementById('anzahl').textContent =
+          `${treffer.length} von ${daten.length} Motiven`;
+        document.getElementById('motive').innerHTML = treffer.map(karte).join('');
+      }
+      zeigen();
+    </script>
+  </body>
+</html>
