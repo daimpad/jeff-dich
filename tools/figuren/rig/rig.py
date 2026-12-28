@@ -1,20 +1,122 @@
-import json,sys,subprocess
-from daten import F
-FERN=dict(arm=(-9,-3),bein=(-2,-9)) # Versatz der abgewandten Glieder
-def g(teil,p,inh,extra=''): return f'<g data-teil="{teil}" data-px="{p[0]}" data-py="{p[1]}"{extra}>{inh}</g>'
+"""Setzt die gezeichneten Teile zu einer beweglichen Figur (SVG mit Gelenken) zusammen."""
+import math,pathlib,sys
+from form import Teil,pts,kurve,abtasten,bogen,WK,WI
+from figuren import F,PAL,ALLG
+import haende,rumpf
+BOOT_REF=(33,181,857,994)
+SCHRITT=5.5 # Grad, um die das abgewandte Bein in der Ruhehaltung vorn steht
+FERN=dict(arm=(-2,-4),bein=(0,-5)) # Versatz der abgewandten Glieder
+def rand(c,ziel,r):
+    """Beruehrpunkte links/rechts auf dem Gelenkkreis, quer zur Gliedachse c->ziel, und der Winkel der Achse"""
+    dx,dy=ziel[0]-c[0],ziel[1]-c[1]; l=math.hypot(dx,dy); n=(-dy/l*r,dx/l*r)
+    return (c[0]+n[0],c[1]+n[1]),(c[0]-n[0],c[1]-n[1]),math.degrees(math.atan2(dy,dx))
+def e(p): return (p[0],p[1],True)
+def achse(p,c,q):
+    """gemeinsame Querrichtung zweier Glieder p-c-q in der Ruhehaltung: beide Umrisse treffen sich im selben Punkt"""
+    u,v=(c[0]-p[0],c[1]-p[1]),(q[0]-c[0],q[1]-c[1]); a,b=math.hypot(*u),math.hypot(*v); return (c[0]+u[0]/a+v[0]/b,c[1]+u[1]/a+v[1]/b)
+def unteres(T,farbe,c,r,ziel,v,h):
+    """unteres Glied: Gelenkkreis oben mit Linie, Seiten, geschlossenes Ende"""
+    T.fl(farbe,bogen(*c,r,rand(c,ziel,r)[2]-90,rand(c,ziel,r)[2]-270)+pts(v)+pts(h)[::-1])
+def oberes(c,r,ziel):
+    """oberes Glied: Kappe am unteren Gelenk ohne Linie, Seitenlinien enden auf dem Gelenkkreis"""
+    a,b,w=rand(c,ziel,r); kap=bogen(*c,r-WK/2+.2,w+90,w-90); return a,b,[e(kap[0]),*kap[1:-1],e(kap[-1])]
+def zeichne(fig):
+    d=F[fig]; pal={**ALLG,**PAL[fig]}; N=lambda:Teil(pal); T={}
+    hx,hy,hr=d['huefte']; kx,ky,kr=d['knie']; hu,kn=(hx,hy),(kx,ky)
+    bx=d['boot']; sx,sy=(bx[1]-bx[0])/(BOOT_REF[1]-BOOT_REF[0]),(bx[3]-bx[2])/(BOOT_REF[3]-BOOT_REF[2])
+    B=lambda s:[(bx[0]+(x-BOOT_REF[0])*sx,bx[2]+(y-BOOT_REF[2])*sy,c) for x,y,c in pts(s)]
+    kc=B('141.5,906')[0][:2]; r2=30.2*(sx+sy)/2; d['knoechel']=(*kc,r2)
+    # Becken: Seiten laufen in den Hueftkreis
+    hz=achse((hx,hy-100),hu,kn); a,b,w=rand(hu,hz,hr); t=N(); bo=bogen(hx,hy,hr,w+90,w-90,13)
+    t.fl('schwarz',pts(d['becken'][0])+bo+pts(d['becken'][1])); T['becken']=t
+    # hintere Haelfte noch einmal ueber dem Bein, damit der Oberschenkel beim Schritt nach hinten geschlossen ansetzt
+    q=pts(d['becken'][1]); t=N(); t.f('schwarz',[(hx,hy,1),e(b),*q[:-1],e(q[-1]),(hx,q[-1][1],1)]).l([b,*q],WK); T['becken_hinten']=t
+    # Oberschenkel; der abgewandte beginnt etwas schmaler, damit er ganz hinter dem Becken ansetzt
+    kz=achse(hu,kn,d['knoechel']); ua,ub,kap=oberes(kn,kr,kz); v,h=pts(d['schenkel'][0]),pts(d['schenkel'][1])
+    for name,rr in(('oberschenkel',hr),('oberschenkel_fern',hr-6)):
+        t=N(); a,b,w=rand(hu,hz,rr); ka=bogen(hx,hy,rr-WK/2+.2,w-90,w-270,13)
+        t.f('schwarz',[e(ka[0]),*ka[1:-1],e(ka[-1])]+v+kap+h[::-1]); t.ls(d['hosenlinien']['schenkel'])
+        for r in d['risse']['schenkel']: t.fl('haut',r,2)
+        t.l([a,*v,ua],WK).l([b,*h,ub],WK); T[name]=t
+    # Unterschenkel mit Stiefelschaft
+    f=N(); arc=bogen(*kc,r2,0,-180); f.fl('schwarz',arc+B('106,919 95,931 81,942 63,949 47,955 38.5,964 35,972! 60,980 90,981 120,975.5 150,966.5 181,959! 179,944 175,929'))
+    f.ls([B(s) for s in('77,944 86,957 88,981','176,934 160,943 152,966','119.5,927 110,938 95,946','95,946 101,957 120,957 141,969','101,925 115,932.5','92,934 106,941')])
+    f.fl('schwarz',B('35,972! 60,980 90,981 120,975.5 150,966.5 181,959! 182,980! 166,985 148,988! 134,982! 112,990 90,994 62,992 42,988 33,982!')); T['fuss']=f
+    t=N(); t.fl('schwarz',B('172,866! 179,845! 189,849! 182,868!'),2)
+    ks=bogen(*kc,r2-WK/2+.2,180,0); t.f('schwarz',B('118.5,850! 120,872 116,890')+[e(ks[0]),*ks[1:-1],e(ks[-1])]+B('174,888 175.5,870 177,850!'))
+    t.ls([B(s) for s in('137,862 138.5,882 134,905 120,926.5','119,875 137.5,879','116.5,887.5 137,892','112,900 135,905','113,912 127,918','119.5,866 148,869 175,866')])
+    t.l(B('118.5,850 120,872 116,890')+[(kc[0]-r2,kc[1])],WK).l(B('177,850 175.5,870 174,888')+[(kc[0]+r2,kc[1])],WK)
+    unteres(t,'schwarz',kn,kr,kz,*d['schiene']); t.ls(d['hosenlinien']['schiene'])
+    for r in d['risse'].get('schiene',[]): t.fl('haut',r,2)
+    T['unterschenkel']=t
+    # Arm
+    ex,ey,er=d['ellbogen']; el=(ex,ey); sch=d['schulter']; hd=d['hand']; t=N()
+    ez=achse(sch,el,hd); ua,ub,kap=oberes(el,er,ez); v,h=pts(d['oberarm'][0]),pts(d['oberarm'][1])
+    t.f('haut',list(reversed(kap))[0:0]+v+h+list(reversed(kap)))
+    t.ls(d['armlinien']['ober']) if d['armlinien']['ober'] else None
+    if 'aermel' in d: t.l(v[::-1]+[ua],WK).l(h+[ub],WK).fl('shirt',d['aermel'][0]).ls(d['aermel'][1])
+    else: t.l([ua]+v+h+[ub],WK)
+    T['oberarm']=t
+    t=N(); unteres(t,'haut',el,er,ez,*[s+'!' for s in d['unterarm']]); t.ls(d['armlinien']['unter'])
+    bd=d['band']; t.fl('schwarz',bd[0])
+    for x,y in bd[1]: t.k('metall',x,y,bd[2])
+    if len(bd)>3: t.ls(bd[3])
+    T['unterarm']=t
+    H=lambda fern=False:haende.Hand(pal,hd[:2],hd[2],hd[3],hd[4])
+    for s,fe in(('nah',False),('fern',True)): T['hand_'+s]=haende.offen(H(),fe).T; T['faust_'+s]=haende.faust(H(),fe).T
+    T['mikro']=haende.mikro(H()).T; T['stick']=haende.stick(H()).T
+    # Guertel
+    if 'guertel' in d:
+        g=d['guertel']; t=N(); t.fl('schwarz',g['form'])
+        for x,y in g['nieten']: t.k('metall',x,y,g['r'])
+        for x,y in g['nieten'] if fig=='bassistin' else []: t.k('metall',x+1.2,y+10,g['r'])
+        for x,y in g['nieten'] if fig=='saengerin' else []: t.k('metall',x+1,y+8.6,g['r'])
+        t.fl('metall',g['schnalle'],2); q=pts(g['schnalle']); m=(sum(p[0] for p in q)/4,sum(p[1] for p in q)/4); t.fl('schwarz',[(m[0]+(p[0]-m[0])*.52,m[1]+(p[1]-m[1])*.62,True) for p in q],2)
+        if 'kette' in g: t.roh(kette(g['kette'],pal))
+        T['guertel']=t
+    # Kopf
+    t=N(); t.f('haut',d['gesicht']).l(d['gesichtlinie'],WK)
+    if 'lippen' in d: t.f('lippen',d['lippen'][0])
+    if d.get('gebiss'): t.fl('weiss',d['gebiss'],2).ls(d['gebisslinien'],1.5)
+    t.ls(d['nase'])
+    if 'schopf' in d: t.fl('haar',d['schopf'])
+    t.fl('haar',d['haar']).ls(d['haarlinien']).fl('haut',d['ohr']).ls(d['ohrlinien'])
+    for x,y,r in d.get('ohrschmuck',[]): t.k('metall',x,y,r)
+    T['kopf']=t
+    t=N(); t.f('haut',d['kiefer']); 
+    if 'lippen' in d: t.f('lippen',d['lippen'][1])
+    t.l(d['kieferlinie'],WK); 
+    if d.get('kieferlinien'): t.ls(d['kieferlinien'])
+    T['kiefer']=t
+    P=lambda s:' '.join(f'{x:.1f},{y:.1f}' for x,y in abtasten(s,5)); ob=abtasten(d['oben'],5); ku='M'+' '.join(f'{x:.1f} {y:.1f}' for x,y in ob)
+    T['mund']=f'<g data-mund="" data-farbe="{pal["mund"]}" data-oben="{P(d["oben"])}" data-unten="{P(d["unten"])}" data-zaehne="{d.get("zaehne",0)}"><path fill="none" stroke="{pal["linie"]}" stroke-width="{WI:g}" d="{ku}"/><path data-farbe="weiss" fill="{pal["weiss"]}" d=""/></g>'+(str(N().fl('weiss',d['fang'],1.5)) if d.get('fang') else '')
+    t=N(); x,y,r,ry=d['iris']; t.f('weiss',d['weiss']).k('iris',x,y,r,0,ry).k('linie',x-.4,y,r*.5,0,ry*.55).l(d['unten_lid'],1.5).l(d['lid'],3); T['auge']=t
+    T['auge_zu']=N().l(d['zu'],3).l(' '.join(d['lid'].split()[:3]),1.5)
+    T['braue']=N().f('linie',d['braue'])
+    t=N(); getattr(rumpf,fig)(t); T['oberkoerper']=t
+    return T
+def kette(s,pal):
+    """Kettenglieder: abwechselnd breite und schmale geschlossene Ovale entlang der Linie"""
+    p=abtasten(s,14); L=[0]
+    for a,b in zip(p,p[1:]): L.append(L[-1]+math.dist(a,b))
+    n=round(L[-1]/7.6); o=''
+    for i in range(n+1):
+        z=L[-1]*i/n; j=max(k for k in range(len(p)-1) if L[k]<=z+1e-6); q=(z-L[j])/max(L[j+1]-L[j],1e-6); x=p[j][0]+(p[j+1][0]-p[j][0])*q; y=p[j][1]+(p[j+1][1]-p[j][1])*q
+        w=math.degrees(math.atan2(p[j+1][1]-p[j][1],p[j+1][0]-p[j][0])); o+=f'<ellipse data-farbe="metall" cx="{x:.1f}" cy="{y:.1f}" rx="5" ry="{3.2 if i%2==0 else 1.9}" fill="{pal["metall"]}" stroke="{pal["linie"]}" stroke-width="1.5" transform="rotate({w:.0f} {x:.1f} {y:.1f})"/>'
+    return o
+def g(teil,p,inh): return f'<g data-teil="{teil}" data-px="{p[0]:g}" data-py="{p[1]:g}">{inh}</g>'
 def baue(fig):
-    d=F[fig]; T=json.load(open(fig+'_teile.json')); v=lambda n,t,an=True:f'<g data-variante="{n}"{"" if an else " display=\"none\""}>{t}</g>'
-    hx,hy,gr=d['hand']; ex,ey,_=d['ellbogen']
-    mik=f'<g data-instrument="mikro" display="none" transform="translate({hx-27} {hy+gr*1.3:.1f}) scale(1.05)"><path fill="#3A3F47" stroke="#131211" stroke-width="2.4" stroke-linejoin="round" d="M-6-6L48-4 48 4-6 6Z"/><path fill="none" stroke="#131211" stroke-width="1.6" d="M38-4.5V4.5"/><circle cx="-15" cy="0" r="12" fill="#C9CED2" stroke="#131211" stroke-width="2.4"/><path fill="none" stroke="#131211" stroke-width="1.3" d="M-15-12V12M-27 0H-3M-23-8Q-15-3-7-8M-23 8Q-15 3-7 8"/><path fill="#131211" d="M-6-8H0V8H-6Z"/></g>'
-    st=f'<g data-instrument="stick" display="none" transform="translate({hx-3} {hy+gr*1.35:.1f})"><path fill="#A8682F" stroke="#131211" stroke-width="2.2" stroke-linejoin="round" d="M38-3.6L-92-2.6Q-97-5-104-3-109 0-104 3-97 5-92 2.6L38 3.6Q42 0 38-3.6Z"/></g>'
-    hand=lambda s:g('hand_'+s,(hx,hy),v('offen',T['hand'])+v('faust',mik+st+T['faust'],False))
-    arm=lambda s:g('oberarm_'+s,d['schulter'],g('unterarm_'+s,(ex,ey),hand(s)+T['unterarm'])+T['oberarm'])
-    bein=lambda s:g('oberschenkel_'+s,d['huefte'][:2],g('unterschenkel_'+s,d['knie'][:2],T['unterschenkel']+g('fuss_'+s,d['knoechel'][:2],T['fuss']))+T['oberschenkel'])
-    taille=(round((d['huefte'][0])),d['huefte'][1]-60); hals=d['hals']; nk={'saengerin':(108,198),'gitarrist':(132,205),'bassistin':(132,275),'schlagzeuger':(146,215)}[fig]
-    bx=[p[0] for p in d['braue']]; by=[p[1] for p in d['braue']]
-    kopf=g('kopf',nk,T['mund']+g('kiefer',d['kieferpunkt'],T['kiefer'])+T['kopf']+v('auge_offen',T['auge'])+v('auge_zu',T['auge_zu'],False)+g('braue',(max(bx),sum(by)/len(by)),T['braue']))
+    d=F[fig]; T=zeichne(fig); hu,kn,el=d['huefte'][:2],d['knie'][:2],d['ellbogen'][:2]; ho=d['hand'][:2]; kc=tuple(round(v,1) for v in d['knoechel'][:2])
+    v=lambda n,t,an=True:f'<g data-variante="{n}"{"" if an else " display=\"none\""}>{t}</g>'
+    ins=lambda n:f'<g data-instrument="{n}" display="none">{T[n]}</g>'
+    hand=lambda s:g('hand_'+s,ho,v('offen',T['hand_'+s])+v('faust',ins('mikro')+ins('stick')+str(T['faust_'+s]),False))
+    arm=lambda s:g('oberarm_'+s,d['schulter'],g('unterarm_'+s,el,hand(s)+str(T['unterarm']))+str(T['oberarm']))
+    bein=lambda s:g('oberschenkel_'+s,hu,g('unterschenkel_'+s,kn,g('fuss_'+s,kc,T['fuss'] if s=='nah' else f'<g transform="rotate({-SCHRITT} {kc[0]} {kc[1]})">{T["fuss"]}</g>')+str(T['unterschenkel']))+str(T['oberschenkel' if s=='nah' else 'oberschenkel_fern']))
+    taille=(hu[0],hu[1]-60); br=pts(d['braue']); bx=max(p[0] for p in br); by=sum(p[1] for p in br)/len(br)
+    kopf=g('kopf',d['nacken'],g('kiefer',d['kieferpunkt'],T['kiefer'])+str(T['kopf'])+T['mund']+v('auge_offen',T['auge'])+v('auge_zu',T['auge_zu'],False)+g('braue',(bx,round(by,1)),T['braue']))
     ver=lambda q,i,n:f'<g data-ebene="{n}" transform="translate({q[0]} {q[1]})">{i}</g>'
-    korp=(ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+ver(FERN['bein'],f'<g transform="rotate(3.2 {d["huefte"][0]} {d["huefte"][1]})">'+bein('fern')+'</g>','bein_fern')+T['becken']+bein('nah')+T['guertel']+g('oberkoerper',taille,T['oberkoerper']+kopf+arm('nah')))
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-190 -120 640 1160" data-figur="{fig}"><g data-teil="figur" data-px="{d["huefte"][0]}" data-py="{d["huefte"][1]}">{korp}</g></svg>'
+    korp=(ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+str(T.get('guertel',''))+g('oberkoerper',taille,str(T['oberkoerper'])+kopf+arm('nah')))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-190 -120 640 1160" data-figur="{fig}" stroke-linejoin="round" stroke-linecap="round">{g("figur",hu,korp)}</svg>'
 if __name__=='__main__':
-    for f in sys.argv[1:] or F: open(f+'.svg','w').write(baue(f))
+    ziel=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else '.')
+    for f in F: (ziel/f'{f}.svg').write_text(baue(f))

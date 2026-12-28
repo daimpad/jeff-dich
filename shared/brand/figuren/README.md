@@ -35,7 +35,9 @@ speichern: [`rigs.html`](https://daimpad.github.io/jeff-dich/brand/figuren/rigs.
 - Jedes Gelenk ist eine Gruppe mit `data-teil` und Drehpunkt `data-px`/`data-py`. Gesteuert wird über
   [`rigs/steuerung.js`](rigs/steuerung.js) mit `setzePose()`; fertige Posen, Gehen und Kopfnicken liegen dort bei.
 - Das Profilgesicht folgt einer neuen Vorlage, weil es im Bandbild kein Profil gibt.
-- Der hintere Arm und das hintere Bein sind Kopien der vorderen.
+- Der hintere Arm und das hintere Bein sind Kopien der vorderen; die hintere Hand ist eigens gezeichnet (Handfläche statt
+  Handrücken).
+- Alle Flächen sind geschlossen und haben eine einheitliche Strichstärke: 3 außen, 2 innen, 1,5 für sehr kleine Details.
 - Gitarre, Bass und Schlagzeug fehlen im Profil, dazu gibt es noch keine Seitenansicht mit passenden Griffen.
 
 ## Farben

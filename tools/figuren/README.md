@@ -23,6 +23,12 @@ Voraussetzungen: Python 3 mit OpenCV, NumPy, Pillow, potracer und PyTorch, dazu 
 
 ## Rigs im Profil (`rig/`)
 
-`vek.py` ordnet der Profilvorlage die Materialien zu, `daten.py` enthält je Figur Umrisse, Gelenke und
-Gesichtszüge in Bildpunkten, `bau.py` zerlegt in Teile und ergänzt verdeckte Flächen, `rig.py` setzt daraus das SVG
-zusammen. An jedem Gelenk überlappen sich zwei Teile kreisförmig, deshalb entstehen beim Drehen keine Lücken.
+Die Profile sind als Vektoren gezeichnet, nicht nachverfolgt. `figuren.py` enthält je Figur Umrisse, Gelenke und
+Gesichtszüge, `rumpf.py` die Oberkörper, `haende.py` die Hände (offen, Faust, Griff um Mikrofon und Stick), `form.py`
+die Zeichenhilfen. `rig.py` setzt daraus die SVGs zusammen: `python3 tools/figuren/rig/rig.py shared/brand/figuren/rigs`
+(nur Python-Standardbibliothek).
+
+- Jede Fläche ist eine geschlossene Kurve. Strichstärken: 3 für Konturen, 2 für Innenlinien, 1,5 für sehr kleine
+  Details wie Zähne, Mikrofonkorb und Kette.
+- An jedem Gelenk teilen sich beide Glieder denselben Kreis, die Konturen treffen sich auf ihm. Deshalb bleibt der Umriss
+  auch beim Beugen geschlossen.

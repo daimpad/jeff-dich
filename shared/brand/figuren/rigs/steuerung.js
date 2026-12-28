@@ -47,8 +47,8 @@ export const POSEN = {
     braue: 8,
     kiefer: 11,
     oberkoerper: 3,
-    oberarm_nah: 62,
-    unterarm_nah: 80,
+    oberarm_nah: 57,
+    unterarm_nah: 82,
     oberarm_fern: -24,
     unterarm_fern: 30,
     oberschenkel_nah: 9,
@@ -61,12 +61,12 @@ export const POSEN = {
   sticks: {
     kopf: 4,
     kiefer: 6,
-    oberarm_nah: 66,
-    unterarm_nah: 62,
-    hand_nah: -20,
-    oberarm_fern: 112,
-    unterarm_fern: 36,
-    hand_fern: -25,
+    oberarm_nah: 50,
+    unterarm_nah: 52,
+    hand_nah: -10,
+    oberarm_fern: 100,
+    unterarm_fern: 42,
+    hand_fern: -10,
     oberschenkel_nah: 8,
     oberschenkel_fern: -9,
     y: 3,
@@ -121,14 +121,52 @@ export const POSEN = {
 
 /** Breite Schultern, kurze Reichweite: Gitarrist und Schlagzeuger halten das Mikrofon weiter vom Mund. */
 const JE_FIGUR = {
-  gitarrist: { singen: { oberarm_nah: 76, unterarm_nah: 50, hand_nah: 12 } },
-  schlagzeuger: { singen: { oberarm_nah: 76, unterarm_nah: 50, hand_nah: 12 } },
+  gitarrist: { singen: { oberarm_nah: 67, unterarm_nah: 54, hand_nah: 14 } },
+  schlagzeuger: { singen: { oberarm_nah: 71, unterarm_nah: 53, hand_nah: 12 } },
 };
 
 /** Gespeicherte Pose, passend zur Figur. */
 export const poseFuer = (figur, name) => ({ ...POSEN[name], ...JE_FIGUR[figur]?.[name] });
 
 const GEGENLAEUFIG = /^(kiefer|braue|unterschenkel_)/;
+
+/** Mundhöhle als geschlossene Form zwischen Oberlippe (fest) und Unterlippe (dreht mit dem Kiefer). */
+function oeffneMund(svg, winkel) {
+  const mund = svg.querySelector('[data-mund]');
+  const kiefer = svg.querySelector('[data-teil="kiefer"]');
+  if (!mund || !kiefer) return;
+  const lies = (text) => text.split(' ').map((p) => p.split(',').map(Number));
+  const text = (p) => p.map((v) => v.toFixed(1)).join(' ');
+  const linie = (punkte) => punkte.map(text).join('L');
+  const [hoehle, zaehne] = mund.children;
+  const oben = lies(mund.dataset.oben);
+  zaehne.setAttribute('d', '');
+  if (winkel < 1) {
+    hoehle.setAttribute('fill', 'none');
+    hoehle.setAttribute('d', `M${linie(oben)}`);
+    return;
+  }
+  const [px, py] = [Number(kiefer.dataset.px), Number(kiefer.dataset.py)];
+  const a = (-winkel * Math.PI) / 180;
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  const unten = lies(mund.dataset.unten).map(([x, y]) => [
+    px + (x - px) * c - (y - py) * s,
+    py + (x - px) * s + (y - py) * c,
+  ]);
+  const n = oben.length - 1;
+  const weite = Math.hypot(oben[0][0] - unten[0][0], oben[0][1] - unten[0][1]);
+  const bogen = (p, q, dx) => `Q${text([(p[0] + q[0]) / 2 + dx, (p[1] + q[1]) / 2])} ${text(q)}`;
+  hoehle.setAttribute('fill', mund.dataset.farbe);
+  hoehle.setAttribute(
+    'd',
+    `M${linie(oben)}${bogen(oben[n], unten[n], weite * 0.35)}L${linie(unten.slice(0, n).reverse())}${bogen(unten[0], oben[0], weite * 0.55)}Z`,
+  );
+  if (mund.dataset.zaehne !== '1' || weite < 4) return;
+  const hoehe = Math.min(3.4, weite * 0.3);
+  const kante = oben.slice(Math.round(n * 0.4), Math.round(n * 0.85) + 1);
+  const versetzt = (dy) => kante.map(([x, y]) => [x, y + dy]);
+  zaehne.setAttribute('d', `M${linie(versetzt(1))}L${linie(versetzt(1 + hoehe).reverse())}Z`);
+}
 
 /** Pose auf ein geladenes Rig-SVG anwenden; nicht genannte Gelenke gehen in die Ruhelage. */
 export function setzePose(svg, pose = {}) {
@@ -138,6 +176,7 @@ export function setzePose(svg, pose = {}) {
     const lage = teil === 'figur' ? `translate(${pose.x ?? 0} ${pose.y ?? 0}) ` : '';
     g.setAttribute('transform', `${lage}rotate(${winkel} ${px} ${py})`);
   }
+  oeffneMund(svg, pose.kiefer ?? 0);
   const zeige = (auswahl, an) => {
     for (const e of svg.querySelectorAll(auswahl)) {
       if (an) e.removeAttribute('display');
