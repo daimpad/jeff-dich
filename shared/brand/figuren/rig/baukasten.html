@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Figuren-Baukasten · Jeff Dich Festival</title>
+    <link rel="stylesheet" href="./baukasten.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Figuren-Baukasten</h1>
+      <div id="figuren" class="reihe" role="group" aria-label="Figur"></div>
+      <a href="../uebersicht.html">Fertige Motive</a>
+    </header>
+    <main>
+      <section class="buehne" aria-label="Bühne">
+        <svg id="lager" width="0" height="0" aria-hidden="true"><defs></defs></svg>
+        <svg id="bild" role="img" aria-label="Figur in der gewählten Pose">
+          <g id="rand"></g>
+          <g id="figur"></g>
+          <g id="griffe"></g>
+        </svg>
+        <p id="hinweis">
+          An den Punkten ziehen. Doppelt auf eine Hand oder einen Fuß tippen dreht Ellbogen oder
+          Knie um.
+        </p>
+        <div class="leiste">
+          <button id="zurueck" type="button">Rückgängig</button>
+          <button id="spiegeln" type="button">Spiegeln</button>
+          <label><input id="punkte" type="checkbox" checked /> Punkte</label>
+          <label><input id="hell" type="checkbox" /> Helle Kontur</label>
+          <span class="gruende" role="group" aria-label="Hintergrund" id="gruende"></span>
+        </div>
+        <div class="leiste ausgabe">
+          <button id="svg" type="button" class="haupt">SVG speichern</button>
+          <button id="png" type="button" class="haupt">PNG speichern</button>
+          <button id="link" type="button">Link zur Pose kopieren</button>
+          <span id="meldung" role="status"></span>
+        </div>
+      </section>
+      <section class="wahl" aria-label="Einstellungen">
+        <div id="wahl"></div>
+      </section>
+      <section class="posen" aria-label="Posen und Variationen">
+        <h2>Fertige Posen</h2>
+        <div id="posen" class="raster"></div>
+        <h2>
+          Variationen
+          <button id="wuerfeln" type="button">Neu würfeln</button>
+        </h2>
+        <div id="variationen" class="raster"></div>
+      </section>
+    </main>
+    <script type="module" src="./baukasten.js"></script>
+  </body>
+</html>

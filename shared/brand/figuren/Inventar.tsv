@@ -28,6 +28,12 @@ saengerin	mikro_singend_neutral	mikro_singend	neutral	Dreiviertelansicht	Mikrofo
 saengerin	mikro_singend_singen	mikro_singend	singen	Dreiviertelansicht	Mikrofon	11	–
 saengerin	mikro_singend_zwinkern	mikro_singend	zwinkern	Dreiviertelansicht	Mikrofon	12	–
 saengerin	ruecken	ruecken	–	von hinten	ohne	7	–
+saengerin	ruecken_jubel	ruecken_jubel	–	von hinten	ohne	7	–
+saengerin	seite_gehen	seite_gehen	–	von der Seite	ohne	10	–
+saengerin	seite_links	seite_links	–	von der Seite	ohne	10	–
+saengerin	seite_mikro	seite_mikro	–	von der Seite	Mikrofon	10	–
+saengerin	seite_rechts	seite_rechts	–	von der Seite	ohne	10	–
+saengerin	seite_rennen	seite_rennen	–	von der Seite	ohne	10	–
 saengerin	sprung_mikro_lachen	sprung_mikro	lachen	Dreiviertelansicht	Mikrofon	11	–
 saengerin	sprung_mikro_neutral	sprung_mikro	neutral	Dreiviertelansicht	Mikrofon	10	ja
 saengerin	sprung_mikro_singen	sprung_mikro	singen	Dreiviertelansicht	Mikrofon	11	–
@@ -53,6 +59,11 @@ gitarrist	gitarre_sprung_lachen	gitarre_sprung	lachen	Dreiviertelansicht	Gitarre
 gitarrist	gitarre_sprung_neutral	gitarre_sprung	neutral	Dreiviertelansicht	Gitarre	10	ja
 gitarrist	gitarre_sprung_zwinkern	gitarre_sprung	zwinkern	Dreiviertelansicht	Gitarre	10	–
 gitarrist	ruecken	ruecken	–	von hinten	ohne	5	–
+gitarrist	ruecken_jubel	ruecken_jubel	–	von hinten	ohne	5	–
+gitarrist	seite_gehen	seite_gehen	–	von der Seite	ohne	7	–
+gitarrist	seite_links	seite_links	–	von der Seite	ohne	7	–
+gitarrist	seite_rechts	seite_rechts	–	von der Seite	ohne	7	–
+gitarrist	seite_rennen	seite_rennen	–	von der Seite	ohne	7	–
 gitarrist	stehend_grinsen	stehend	grinsen	Dreiviertelansicht	ohne	7	–
 gitarrist	stehend_lachen	stehend	lachen	Dreiviertelansicht	ohne	6	–
 gitarrist	stehend_neutral	stehend	neutral	Dreiviertelansicht	ohne	7	ja
@@ -70,6 +81,11 @@ bassistin	front_lachen	front	lachen	von vorn, Kopf im Dreiviertelblick	ohne	9	�
 bassistin	front_neutral	front	neutral	von vorn, Kopf im Dreiviertelblick	ohne	9	ja
 bassistin	front_zwinkern	front	zwinkern	von vorn, Kopf im Dreiviertelblick	ohne	9	–
 bassistin	ruecken	ruecken	–	von hinten	ohne	6	–
+bassistin	ruecken_jubel	ruecken_jubel	–	von hinten	ohne	6	–
+bassistin	seite_gehen	seite_gehen	–	von der Seite	ohne	9	–
+bassistin	seite_links	seite_links	–	von der Seite	ohne	9	–
+bassistin	seite_rechts	seite_rechts	–	von der Seite	ohne	9	–
+bassistin	seite_rennen	seite_rennen	–	von der Seite	ohne	9	–
 bassistin	verschraenkt_lachen	verschraenkt	lachen	Dreiviertelansicht	ohne	9	–
 bassistin	verschraenkt_neutral	verschraenkt	neutral	Dreiviertelansicht	ohne	9	ja
 bassistin	verschraenkt_zwinkern	verschraenkt	zwinkern	Dreiviertelansicht	ohne	9	–
@@ -82,6 +98,11 @@ schlagzeuger	front_neutral	front	neutral	von vorn, Kopf im Dreiviertelblick	ohne
 schlagzeuger	front_schreien	front	schreien	von vorn, Kopf im Dreiviertelblick	ohne	10	–
 schlagzeuger	front_zwinkern	front	zwinkern	von vorn, Kopf im Dreiviertelblick	ohne	9	–
 schlagzeuger	ruecken	ruecken	–	von hinten	ohne	6	–
+schlagzeuger	ruecken_jubel	ruecken_jubel	–	von hinten	ohne	6	–
+schlagzeuger	seite_gehen	seite_gehen	–	von der Seite	ohne	7	–
+schlagzeuger	seite_links	seite_links	–	von der Seite	ohne	7	–
+schlagzeuger	seite_rechts	seite_rechts	–	von der Seite	ohne	7	–
+schlagzeuger	seite_rennen	seite_rennen	–	von der Seite	ohne	7	–
 schlagzeuger	sticks_hoch_lachen	sticks_hoch	lachen	Dreiviertelansicht	Schlagzeug	14	–
 schlagzeuger	sticks_hoch_neutral	sticks_hoch	neutral	Dreiviertelansicht	Schlagzeug	13	ja
 schlagzeuger	sticks_hoch_schreien	sticks_hoch	schreien	Dreiviertelansicht	Schlagzeug	15	–

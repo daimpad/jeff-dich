@@ -19,7 +19,8 @@ def uebersicht():
         for j,k in enumerate(K):
             b=lies(k,f'{f}-k{j}')[1]; nm=k.split('_')[-1][:-4]; cx,cy={'saengerin':(300,165),'gitarrist':(250,170),'bassistin':(220,260),'schlagzeuger':(290,170)}[f]; s=.95 if f!='bassistin' else .78; o.append(f'<g transform="translate({x+175+(j%2)*350-cx*s:.0f} {y+165+(j//2)*365-cy*s:.0f}) scale({s})">{b}</g>'+T(x+175+(j%2)*350,y+352+(j//2)*365,19,nm,'#555'))
         x+=740
-        for p in P:
+        for p in [p for p in P if not p.startswith('seite') and p!='ruecken_jubel']+['|']+[p for p in P if p.startswith('seite') or p=='ruecken_jubel']:
+            if p=='|': W=max(W,x); x=780; y+=hz+130; continue
             n=p+('_neutral' if P[p]['kopf'] else ''); vb,b=lies(VERZ[f]+f'svg/{n}.svg',f'{f}-{p}'); s=.47; w=vb[2]*s; o.append(f'<g transform="translate({x-vb[0]*s:.0f} {y+hz-20-(vb[1]+vb[3])*s:.0f}) scale({s})">{b}</g>'+T(x+w/2,y+hz+12,19,p.replace('_',' '),'#555')); x+=w+34
         W=max(W,x); y+=hz+70
     o.append(T(40,y+30,34,'Instrumente',a='start')); y+=60; x=40
@@ -42,9 +43,10 @@ def inventar():
     for f in FIG:
         P=json.load(open(f'set/posen_{f}.json'))
         for fn in sorted(glob.glob(VERZ[f]+'svg/*.svg')):
-            n=os.path.basename(fn)[:-4]; m=re.search(r'_(neutral|lachen|singen|schreien|grinsen|zwinkern)$',n); p=n[:m.start()] if m else n; i=next((v for k,v in IN.items() if k in p),'ohne'); a='von hinten' if p=='ruecken' else 'von vorn, Kopf im Dreiviertelblick' if p=='front' else 'Dreiviertelansicht'; R_.append((f,n,p,m[1] if m else '–',a,i,str(len(farben(fn))),'ja' if n.endswith('_neutral') else '–'))
+            n=os.path.basename(fn)[:-4]; m=re.search(r'_(neutral|lachen|singen|schreien|grinsen|zwinkern)$',n); p=n[:m.start()] if m else n; i=next((v for k,v in IN.items() if k in p),'ohne'); a='von hinten' if p.startswith('ruecken') else 'von der Seite' if p.startswith('seite') else 'von vorn, Kopf im Dreiviertelblick' if p=='front' else 'Dreiviertelansicht'; R_.append((f,n,p,m[1] if m else '–',a,i,str(len(farben(fn))),'ja' if n.endswith('_neutral') else '–'))
     schreibe(Z+'Inventar.tsv','\ufeff'+'\r\n'.join('\t'.join(r) for r in R_)+'\r\n'); print(len(R_)-1,'Zeilen, Farben je Motiv',min(int(r[6]) for r in R_[1:]),'bis',max(int(r[6]) for r in R_[1:]))
 if __name__=='__main__':
     band('band_stehend',[('gitarrist','stehend_neutral',0,30),('saengerin','haende_huefte_neutral',-70,0),('schlagzeuger','verschraenkt_neutral',-60,40),('bassistin','faeuste_neutral',-40,10)])
     band('band_buehne',[('gitarrist','gitarre_rockt_grinsen',0,60),('saengerin','mikro_singend_singen',-100,0),('schlagzeuger','am_schlagzeug_schreien',-215,330),('bassistin','bass_buehne_lachen',-150,50)])
+    band('band_unterwegs',[('gitarrist','seite_gehen',0,0),('saengerin','seite_gehen',-60,0),('schlagzeuger','seite_gehen',-60,0),('bassistin','seite_gehen',-60,0)])
     subprocess.run([SVGO,'--config','../kopf/svgo.config.mjs','-q','-f',Z+'band','-o',Z+'band'],check=True); inventar(); uebersicht(); palette()

@@ -10,7 +10,7 @@ export default [
     rules: { 'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }] },
   },
   {
-    files: ['scripts/**/*.mjs', '*.config.js'],
+    files: ['scripts/**/*.mjs', 'tools/**/*.mjs', '*.config.js'],
     languageOptions: { globals: globals.node },
   },
 ];

@@ -4,14 +4,18 @@ Sängerin, Gitarrist, Bassistin und Schlagzeuger in vereinfachtem Comicstil: Jed
 Material genau eine Farbe, ohne Schatten und Verläufe. Vorlage ist das gemeinsame Bandbild. Zum Durchsehen:
 [`uebersicht.html`](https://daimpad.github.io/jeff-dich/brand/figuren/uebersicht.html) (nach dem Deploy).
 
+Eigene Posen: Im [Figuren-Baukasten](https://daimpad.github.io/jeff-dich/brand/figuren/rig/baukasten.html) lassen sich
+alle vier Figuren bewegen und als SVG oder PNG speichern. Technik dazu in [`rig/`](rig/README.md).
+
 | Figur        | Posen | Mimik                               | Motive |
 | ------------ | ----: | ----------------------------------- | -----: |
-| Sängerin     |     9 | neutral, lachen, singen, zwinkern   |     33 |
-| Gitarrist    |     7 | neutral, grinsen, lachen, zwinkern  |     25 |
-| Bassistin    |     6 | neutral, lachen, zwinkern           |     16 |
-| Schlagzeuger |     5 | neutral, lachen, schreien, zwinkern |     17 |
+| Sängerin     |    15 | neutral, lachen, singen, zwinkern   |     39 |
+| Gitarrist    |    12 | neutral, grinsen, lachen, zwinkern  |     30 |
+| Bassistin    |    11 | neutral, lachen, zwinkern           |     21 |
+| Schlagzeuger |    10 | neutral, lachen, schreien, zwinkern |     22 |
 
-Die Rückansicht (`ruecken`) gibt es einmal je Figur. Alle Motive stehen in [`Inventar.tsv`](Inventar.tsv).
+Seitenansichten (`seite_links`, `seite_rechts`, `seite_gehen`, `seite_rennen`, bei der Sängerin auch `seite_mikro`) und
+Rückansichten (`ruecken`, `ruecken_jubel`) gibt es mit je einem Gesicht. Alle Motive stehen in [`Inventar.tsv`](Inventar.tsv).
 
 ## Dateien
 
@@ -23,7 +27,8 @@ Die Rückansicht (`ruecken`) gibt es einmal je Figur. Alle Motive stehen in [`In
 | `<figur>/png/`      | transparent, 1600 px hoch                                                    |
 | `teile/<figur>/`    | Köpfe und Körper getrennt, dazu `posen.json` mit der Lage des Kopfes je Pose |
 | `instrumente/`      | Gitarre, Bass, Mikrofon, Schlagzeug, Sticks                                  |
-| `band/`             | alle vier zusammen: stehend und auf der Bühne                                |
+| `band/`             | alle vier zusammen: stehend, auf der Bühne und unterwegs (Seitenansicht)     |
+| `rig/`              | bewegliche Figuren und Baukasten                                             |
 
 ## Farben
 
@@ -47,6 +52,6 @@ img.src = brandUrl('figuren/saengerin/svg/mikro_singend_singen.svg');
 
 ## Grenzen
 
-- Der Kopf schaut in allen Vorderansichten im Dreiviertelblick. Reine Profilansichten gibt es nicht.
-- Arme und Beine sind je Pose fest. Beweglich ist nur der Kopf.
+- Der Kopf schaut in allen Vorderansichten im Dreiviertelblick.
+- In den fertigen Motiven sind Arme und Beine fest. Beweglich sind sie im Rig.
 - Stiefel und Falten sind je Pose etwas unterschiedlich fein gezeichnet.
