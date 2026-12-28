@@ -25,6 +25,19 @@ Die Rückansicht (`ruecken`) gibt es einmal je Figur. Alle Motive stehen in [`In
 | `instrumente/`      | Gitarre, Bass, Mikrofon, Schlagzeug, Sticks                                  |
 | `band/`             | alle vier zusammen: stehend und auf der Bühne                                |
 
+## Bewegliche Figuren im Profil
+
+`rigs/<figur>.svg` ist je Figur eine Seitenansicht mit Gelenken. Ausprobieren, Posen einstellen und als SVG oder PNG
+speichern: [`rigs.html`](https://daimpad.github.io/jeff-dich/brand/figuren/rigs.html) (nach dem Deploy).
+
+- Beweglich sind Kopf, Kiefer, Brauen, Oberkörper, Schultern, Ellbogen, Handgelenke, Hüften, Knie und Füße. Augen
+  lassen sich schließen, Hände wechseln zwischen offen und Faust, in die Faust passen Mikrofon und Sticks.
+- Jedes Gelenk ist eine Gruppe mit `data-teil` und Drehpunkt `data-px`/`data-py`. Gesteuert wird über
+  [`rigs/steuerung.js`](rigs/steuerung.js) mit `setzePose()`; fertige Posen, Gehen und Kopfnicken liegen dort bei.
+- Das Profilgesicht folgt einer neuen Vorlage, weil es im Bandbild kein Profil gibt.
+- Der hintere Arm und das hintere Bein sind Kopien der vorderen.
+- Gitarre, Bass und Schlagzeug fehlen im Profil, dazu gibt es noch keine Seitenansicht mit passenden Griffen.
+
 ## Farben
 
 Verbindlich sind die Werte in [`Farbpalette.tsv`](Farbpalette.tsv), abgebildet in
@@ -47,6 +60,6 @@ img.src = brandUrl('figuren/saengerin/svg/mikro_singend_singen.svg');
 
 ## Grenzen
 
-- Der Kopf schaut in allen Vorderansichten im Dreiviertelblick. Reine Profilansichten gibt es nicht.
-- Arme und Beine sind je Pose fest. Beweglich ist nur der Kopf.
+- Der Kopf schaut in allen Vorderansichten im Dreiviertelblick. Das Profil gibt es nur als bewegliche Figur in `rigs/`.
+- In den festen Posen ist nur der Kopf beweglich, Arme und Beine bewegen sich nur in den Rigs.
 - Stiefel und Falten sind je Pose etwas unterschiedlich fein gezeichnet.

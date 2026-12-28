@@ -20,3 +20,9 @@ Voraussetzungen: Python 3 mit OpenCV, NumPy, Pillow, potracer und PyTorch, dazu 
 `RealESRGAN_x4plus_anime_6B` (nicht im Repo). In `vorlage/` liegen Hilfen für Bildquellen und Passung.
 
 [`Gemini-Prompts.md`](Gemini-Prompts.md): Anleitung für neue Körperposen.
+
+## Rigs im Profil (`rig/`)
+
+`vek.py` ordnet der Profilvorlage die Materialien zu, `daten.py` enthält je Figur Umrisse, Gelenke und
+Gesichtszüge in Bildpunkten, `bau.py` zerlegt in Teile und ergänzt verdeckte Flächen, `rig.py` setzt daraus das SVG
+zusammen. An jedem Gelenk überlappen sich zwei Teile kreisförmig, deshalb entstehen beim Drehen keine Lücken.

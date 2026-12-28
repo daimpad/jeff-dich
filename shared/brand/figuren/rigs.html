@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bewegliche Band-Figuren · Jeff Dich Festival</title>
+    <style>
+      :root {
+        --gruen: #002808;
+        --gold: #e9b628;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--gruen);
+        color: #fff;
+        font:
+          16px/1.4 'Alata Regular',
+          Alata,
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      .seite {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 20px 28px;
+        max-width: 1400px;
+        margin: auto;
+        padding: 20px 24px;
+      }
+      h1 {
+        grid-column: 1 / -1;
+        margin: 0;
+        color: var(--gold);
+        font-size: 28px;
+        font-weight: 400;
+      }
+      #buehne {
+        position: sticky;
+        top: 16px;
+        height: calc(100dvh - 110px);
+        min-height: 420px;
+        border-radius: 8px;
+        background: #fff;
+        overflow: hidden;
+      }
+      #buehne svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      fieldset {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0 0 16px;
+        padding: 0;
+        border: 0;
+      }
+      legend {
+        padding: 0 0 6px;
+        color: var(--gold);
+      }
+      button {
+        padding: 5px 12px;
+        border: 1px solid rgb(255 255 255 / 0.5);
+        border-radius: 999px;
+        background: none;
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--gold);
+        background: var(--gold);
+        color: var(--gruen);
+      }
+      :is(button, input):focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      label {
+        display: grid;
+        grid-template-columns: 140px 1fr 44px;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+        font-size: 15px;
+      }
+      output {
+        text-align: right;
+      }
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--gold);
+      }
+      @media (max-width: 860px) {
+        .seite {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 14px;
+        }
+        #buehne {
+          top: 0;
+          z-index: 1;
+          height: 52dvh;
+          min-height: 300px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="seite">
+      <h1>Bewegliche Band-Figuren im Profil</h1>
+      <div id="buehne" role="img" aria-label="Figur in der gewählten Pose"></div>
+      <div id="regler"></div>
+    </div>
+    <script type="module">
+      import { GELENKE, gehen, nicken, poseFuer, setzePose } from './rigs/steuerung.js';
+
+      const lade = (figur) => fetch(`rigs/${figur}.svg`).then((r) => r.text());
+      const GRUPPEN = [
+        [
+          'figur',
+          'Figur',
+          {
+            saengerin: 'Sängerin',
+            gitarrist: 'Gitarrist',
+            bassistin: 'Bassistin',
+            schlagzeuger: 'Schlagzeuger',
+          },
+        ],
+        [
+          'pose',
+          'Pose',
+          {
+            stehen: 'Stehen',
+            schritt: 'Schritt',
+            singen: 'Singen',
+            sticks: 'Sticks hoch',
+            faust: 'Faust hoch',
+            sprung: 'Sprung',
+            sitzen: 'Sitzen',
+          },
+        ],
+        ['bewegung', 'Bewegung', { aus: 'Aus', gehen: 'Gehen', nicken: 'Kopfnicken' }],
+        ['instrument', 'In der Hand', { ohne: 'Nichts', mikro: 'Mikrofon', stick: 'Sticks' }],
+        ['hand', 'Hände', { offen: 'Offen', faust: 'Faust' }],
+        ['auge', 'Augen', { offen: 'Offen', zu: 'Geschlossen' }],
+        ['blick', 'Blickrichtung', { links: 'Links', rechts: 'Rechts' }],
+        [
+          'grund',
+          'Hintergrund',
+          { '#ffffff': 'Weiß', '#e9b628': 'Gold', '#8300e9': 'Lila', '#002808': 'Dunkelgrün' },
+        ],
+      ];
+      const wahl = {
+        figur: 'saengerin',
+        pose: 'stehen',
+        bewegung: 'aus',
+        blick: 'links',
+        grund: '#ffffff',
+      };
+      let pose = {};
+      let svg;
+      let laden = 0;
+      const buehne = document.querySelector('#buehne');
+      const regler = document.querySelector('#regler');
+      const el = (name, eigenschaften, ...kinder) => {
+        const e = Object.assign(document.createElement(name), eigenschaften);
+        e.append(...kinder);
+        return e;
+      };
+
+      const stand = (gruppe) =>
+        wahl[gruppe] ?? pose[gruppe] ?? (gruppe === 'instrument' ? 'ohne' : 'offen');
+
+      function zeichne(p = pose) {
+        if (!svg) return;
+        setzePose(svg, p);
+        svg.style.transform = wahl.blick === 'rechts' ? 'scaleX(-1)' : '';
+        buehne.style.background = wahl.grund;
+      }
+      function aktualisiere() {
+        for (const b of regler.querySelectorAll('button[data-gruppe]'))
+          b.setAttribute('aria-pressed', String(stand(b.dataset.gruppe) === b.dataset.wert));
+        for (const i of regler.querySelectorAll('input')) {
+          i.value = pose[i.name] ?? 0;
+          i.nextElementSibling.value = `${i.value}°`;
+        }
+        zeichne();
+      }
+      async function wechsle() {
+        const nummer = ++laden;
+        const text = await lade(wahl.figur);
+        if (nummer !== laden) return;
+        svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+        buehne.replaceChildren(svg);
+        aktualisiere();
+      }
+      function waehle(gruppe, wert) {
+        if (gruppe in wahl) wahl[gruppe] = wert;
+        else pose[gruppe] = wert;
+        if (gruppe === 'pose') pose = poseFuer(wahl.figur, wert);
+        // Ein Instrument braucht die Faust, eine offene Hand hält nichts
+        if (gruppe === 'instrument') pose.hand = wert === 'ohne' ? 'offen' : 'faust';
+        if (gruppe === 'hand' && wert === 'offen') pose.instrument = 'ohne';
+        if (gruppe === 'figur') {
+          if (wahl.pose !== 'eigene') pose = poseFuer(wert, wahl.pose);
+          wechsle();
+        } else aktualisiere();
+      }
+
+      for (const [gruppe, titel, werte] of GRUPPEN) {
+        const feld = el('fieldset', {}, el('legend', { textContent: titel }));
+        for (const [wert, text] of Object.entries(werte)) {
+          const b = el('button', { type: 'button', textContent: text });
+          Object.assign(b.dataset, { gruppe, wert });
+          b.addEventListener('click', () => waehle(gruppe, wert));
+          feld.append(b);
+        }
+        regler.append(feld);
+      }
+      const gelenke = el('fieldset', {}, el('legend', { textContent: 'Gelenke' }));
+      for (const [name, [titel, min, max]] of Object.entries(GELENKE)) {
+        const i = el('input', { type: 'range', name, min, max, step: 1, value: 0 });
+        i.addEventListener('input', () => {
+          pose[name] = Number(i.value);
+          i.nextElementSibling.value = `${i.value}°`;
+          if (wahl.bewegung === 'gehen') wahl.bewegung = 'aus';
+          wahl.pose = 'eigene';
+          aktualisiere();
+        });
+        gelenke.append(el('label', {}, titel, i, el('output', { textContent: '0°' })));
+      }
+      regler.append(gelenke);
+
+      // Export: aktueller Bildstand, auf die Figur zugeschnitten
+      function exportSvg() {
+        const kopie = svg.cloneNode(true);
+        for (const e of kopie.querySelectorAll('[display="none"]')) e.remove();
+        kopie.removeAttribute('style');
+        const b = svg.firstElementChild.getBBox();
+        const rand = 8;
+        const [x, y, w, h] = [b.x - rand, b.y - rand, b.width + 2 * rand, b.height + 2 * rand].map(
+          Math.round,
+        );
+        // getBBox kennt die eigene Verschiebung der Gruppe nicht
+        const g = kopie.firstElementChild;
+        g.setAttribute(
+          'transform',
+          wahl.blick === 'rechts' ? `translate(${2 * x + w} 0) scale(-1 1)` : '',
+        );
+        kopie.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+        kopie.setAttribute('width', w);
+        kopie.setAttribute('height', h);
+        return { text: new XMLSerializer().serializeToString(kopie), w, h };
+      }
+      function speichere(blob, endung) {
+        const a = el('a', {
+          href: URL.createObjectURL(blob),
+          download: `${wahl.figur}_profil_${wahl.pose}.${endung}`,
+        });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      const ausgabe = el('fieldset', {}, el('legend', { textContent: 'Speichern' }));
+      const knopf = (text, tun) => {
+        const b = el('button', { type: 'button', textContent: text });
+        b.addEventListener('click', tun);
+        ausgabe.append(b);
+      };
+      knopf('SVG', () => speichere(new Blob([exportSvg().text], { type: 'image/svg+xml' }), 'svg'));
+      knopf('PNG transparent', async () => {
+        const { text, w, h } = exportSvg();
+        const bild = new Image();
+        bild.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
+        await bild.decode();
+        const f = 2000 / h;
+        const c = el('canvas', { width: Math.round(w * f), height: 2000 });
+        c.getContext('2d').drawImage(bild, 0, 0, c.width, c.height);
+        c.toBlob((blob) => speichere(blob, 'png'));
+      });
+      regler.append(ausgabe);
+
+      function takt(zeit) {
+        if (wahl.bewegung === 'gehen')
+          zeichne({ ...gehen((zeit / 1100) % 1), hand: pose.hand, auge: pose.auge });
+        if (wahl.bewegung === 'nicken') zeichne(nicken((zeit / 600) % 1, pose));
+        requestAnimationFrame(takt);
+      }
+      requestAnimationFrame(takt);
+      wechsle();
+    </script>
+  </body>
+</html>
