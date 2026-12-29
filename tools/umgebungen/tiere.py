@@ -7,6 +7,7 @@ from zeichnen import ballung, kreis, maske, ohne_licht, pfad, rund, schraffur, s
 
 FELL, FELL2, SCHWARZ, HAUT = '#DDD3BC', '#A99F8C', '#242128', '#B98078'
 STAHL, STAHL2, ROT, LILA, HORN = '#B4B6B4', '#77797C', '#B3283A', '#6B3A8C', '#C9B68E'
+GOLD = '#D9A02B'  # Knopf in der Ohrmarke; als Handfarbe bleibt er in stimmung.py leuchtend
 
 
 def zacke(pts, tiefe=1.0):
@@ -90,7 +91,7 @@ def _kuh(p, gras=True):
     b = 'M-197 -306Q-197 -336 -211 -351'
     schaedel += pfad(b, 'none', 5.2) + pfad(b, 'none', 3, linie=ROT)
     ohrm = rund([(-218, -302), (-212, -322), (-196, -328), (-180, -320), (-174, -300), (-180, -282), (-196, -274), (-212, -282)], True)
-    schaedel += pfad(ohrm, ROT) + schraffur(ohrm, 0.9, 1.4) + kreis(-198, -301, 11, SCHWARZ, 0.8) + kreis(-198, -301, 5, '#D9A02B', 0.6)
+    schaedel += pfad(ohrm, ROT) + schraffur(ohrm, 0.9, 1.4) + kreis(-198, -301, 11, SCHWARZ, 0.8) + kreis(-198, -301, 5, GOLD, 0.6)
     o += teil('kopf', schaedel, um=NACKEN)
     if not gras:
         return o
