@@ -195,7 +195,7 @@ const HERZCHEN = (farbe = '#E42441', hand = 'hand_rechts', mass = 0.75) => ({
 });
 /** Das Dorf im Saal, von der Bühne aus: feste Plätze für alle Gegenschüsse. */
 const PLATZ = {
-  buergermeister: [452, 800],
+  buergermeister: [652, 890],
   lehrer: [590, 796],
   foersterin: [716, 802],
   'buerger-5': [846, 796],
@@ -206,7 +206,7 @@ const PLATZ = {
   'buerger-1': [1482, 798],
   wirtin: [400, 888],
   tollenfigur: [524, 884],
-  handwerkerin: [652, 890],
+  handwerkerin: [452, 800],
   blondfigur: [780, 884],
   lederfigur: [1052, 884],
   altenpfleger: [1106, 990],
