@@ -10,7 +10,7 @@ feine Lichtschnitte, Glut als einziger leuchtender Akzent. Konturen in `#0D0E0E`
 | `buehne-teile/hinten_…svg`   | Rückwand, Vorhang, Boden, Licht – liegt hinter der Band                 |
 | `buehne-teile/vorn_…svg`     | Dach, Pfeiler, Boxen, Treppe, Hublift – liegt vor der Band              |
 | `ebenen/<szene>_<zeit>/…svg` | Szenen in Ebenen, bewegte Teile mit Animation (siehe unten)             |
-| `objekte/<name>_….svg`       | 64 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
+| `objekte/<name>_….svg`       | 67 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
 
 ## Bewegte Szenen
 
@@ -45,7 +45,8 @@ Nach dem Vulkan der Marke (`szenen/vulkan.svg`), symmetrisch und mit verästelte
 `vulkan_mittel`, `vulkan_klein`. Für kleine Darstellungen die kleinere Fassung nehmen, nicht die große verkleinern.
 
 Weitere Formen: `schlackenkegel` (aufgebrochener Krater), `zwillingsvulkan`, `caldera` (Kessel mit See und
-kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt getrennt, Nullpunkt am Krater.
+kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt getrennt, Nullpunkt am Krater;
+`vulkan_ausbruch` ist beides in einem Bild. Am vorderen Kraterrand steht keine Linie, weil die Lava dort überläuft.
 
 ## Objekte für Festival, Teilhabe und Eifel
 

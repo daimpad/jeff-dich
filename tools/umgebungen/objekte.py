@@ -6,7 +6,7 @@ from zeichnen import (
     ballung, hand, herz_d, kreis, maske, n, pfad, poly, rechteck, rund, strom, technik, wuerfel,
 )
 from vulkane import (  # noqa: F401
-    GLUT, GOLD, HERZEN, LAVA, ROSA, ROT, ausbruch, basaltkuppe, caldera, herzen, schlackenkegel, vulkan, vulkan_klein, vulkan_mittel, zwillingsvulkan,
+    GLUT, GOLD, HERZEN, LAVA, ROSA, ROT, ausbruch, basaltkuppe, caldera, herzen, schlackenkegel, vulkan, vulkan_ausbruch, vulkan_klein, vulkan_mittel, zwillingsvulkan,
 )
 
 # Metal-Plattencover: dunkle Grün- und Petroltöne, Knochengelb als Licht, nur Glut leuchtet.
@@ -414,7 +414,7 @@ def zelt(p, farbe='#E9B628', dunkel='#B98C15'):
 OBJEKTE = dict(
     vulkan=(vulkan, (-470, -450, 940, 470)), vulkan_mittel=(vulkan_mittel, (-295, -285, 590, 300)), vulkan_klein=(vulkan_klein, (-175, -170, 350, 180)), schlackenkegel=(schlackenkegel, (-330, -300, 690, 315)),
     zwillingsvulkan=(zwillingsvulkan, (-490, -450, 980, 465)), caldera=(caldera, (-490, -300, 1010, 315)),
-    basaltkuppe=(basaltkuppe, (-350, -255, 730, 275)), ausbruch=(ausbruch, (-310, -320, 620, 360)),
+    basaltkuppe=(basaltkuppe, (-350, -255, 730, 275)), ausbruch=(ausbruch, (-310, -320, 620, 360)), vulkan_ausbruch=(vulkan_ausbruch, (-470, -720, 940, 740)),
     fichte=(fichte, (-50, -130, 100, 140)), laubbaum=(laubbaum, (-70, -150, 140, 160)), ginster=(ginster, (-150, -145, 300, 160)),
     basaltsaeulen=(basaltsaeulen, (-225, -355, 450, 370)), felsbrocken=(felsbrocken, (-80, -80, 160, 90)),
     haus=(haus, (-80, -150, 180, 160)), kirche=(kirche, (-60, -325, 240, 335)), kapelle=(kapelle, (-105, -240, 240, 250)),

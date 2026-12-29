@@ -196,7 +196,7 @@ def vulkaneifel(p, ebenen=False):
     fern += gruppe('vulkan-mittel', setze(vulkan_mittel, 1090, 668, 0.86, 0.8, p=p)) + gruppe('vulkan-klein', setze(vulkan_klein, 292, 650, 0.86, 0.75, p=p))
     vx, vy, vs = 690, 706, 0.86
     LINIEN.clear()
-    v = setze(vulkan, vx, vy, vs, name='vulkankegel', p=p)
+    v = setze(vulkan, vx, vy, vs, name='vulkankegel', p=p, offen=True)
     linien = LINIEN[:-1]
     mitte, breite = HAUPTLAUF
     aus = setze(ausbruch, vx, vy - 420 * vs, 0.82, name='ausbruch', p=p)
@@ -316,7 +316,7 @@ def kegel_neu(db, p):
     return zeichne(db, p, [-0.93, -0.78, -0.62, 0.56, 0.72, 0.9], [
         dict(u0=0.62, u1=0.74, t0=0.0, t1=0.8, w0=30, w1=20, welle=0.05), dict(u0=0.68, u1=0.56, t0=0.36, t1=0.74, w0=14, w1=14, welle=0.03),
         dict(u0=-0.62, u1=-0.7, t0=0.0, t1=0.84, w0=30, w1=20, welle=0.05), dict(u0=-0.68, u1=-0.5, t0=0.3, t1=0.7, w0=14, w1=14, welle=0.03),
-    ], [(0.1, 0.4, 10)], gruen=0, steine=0)
+    ], [(0.1, 0.4, 10)], gruen=0, steine=0, offen=True)
 
 
 def buehne_ausbruch(p):
