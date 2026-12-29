@@ -256,21 +256,6 @@ export const Kind = ({ art, x, y, mass = 1 }) => {
   );
 };
 
-/** Ein einzelner Lavatropfen auf dem Weg den Hang hinunter; Spitze oben */
-export const Lavatropfen = (ort) => (
-  <Teil {...ort}>
-    <path d="M0 -120Q-12 -60 -8 -20L10 -20Q12 -66 0 -120Z" fill="#D8431A" {...strich} />
-    <path d="M0 -40Q-34 2 -28 26Q-20 50 2 50Q28 48 30 24Q30 0 0 -40Z" fill="#F28A1D" {...strich} />
-    <path
-      d="M-12 14Q-14 32 2 36"
-      fill="none"
-      stroke="#F6CF73"
-      strokeWidth={7}
-      strokeLinecap="round"
-    />
-  </Teil>
-);
-
 /** Der Bauplan auf Packpapier, 760 × 470, Mitte im Nullpunkt */
 export const Bauplan = (ort) => (
   <Teil {...ort}>
@@ -396,29 +381,3 @@ export function Beute({ x, y, hoehe }) {
     </Flaeche>
   );
 }
-
-/** Regenwurm, aufgerichtet, sieht aufs Wasser; Nullpunkt am Boden */
-export const Regenwurm = (ort) => (
-  <Teil {...ort}>
-    <path d="M-70 6Q-10 -4 66 5Q30 15 -20 14Q-60 14 -70 6Z" fill="#08110d" />
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path
-        d="M-62 0C-44 -16 -30 4 -12 -2C8 -8 10 -22 14 -40C18 -58 32 -62 42 -54"
-        stroke={L}
-        strokeWidth={20}
-      />
-      <path
-        d="M-62 0C-44 -16 -30 4 -12 -2C8 -8 10 -22 14 -40C18 -58 32 -62 42 -54"
-        stroke="#a8566a"
-        strokeWidth={14}
-      />
-      <path d="M9 -24L23 -20M6 -16L18 -9" stroke="#d58c98" strokeWidth={5} />
-      <path
-        d="M-52 -12L-50 1M-38 -8L-42 5M-26 -5L-26 8M-10 -8L-8 5M12 -48L25 -44"
-        stroke="#77384c"
-        strokeWidth={2.4}
-      />
-    </g>
-    <circle cx={38} cy={-60} r={3} fill={L} />
-  </Teil>
-);
