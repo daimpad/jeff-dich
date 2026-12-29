@@ -1388,133 +1388,7 @@ const RundeZweiSpalt = () => (
   </Blick>
 );
 
-/* ---------- 6. Runde drei ---------- */
-
-const Stuhl = ({ x, y, dreh, mass = 0.7 }) => (
-  <Ort x={x} y={y} dreh={dreh}>
-    <Element name="stuhl" x={0} y={68 * mass} mass={mass} />
-  </Ort>
-);
-const StuhlFrontal = () => (
-  <Blick x={960} y={590} hoehe={600}>
-    <Saal leer>
-      <F n="saengerin" x={760} y={626} pose="singen" />
-      <F n="gitarrist" x={1150} y={622} pose={{ spiel: { griff: 0.4, schlag: -1 } }} />
-      <F n="bassistin" x={1245} y={632} pose={{ spiel: { griff: 0.4, schlag: 0.2 } }} />
-      <F
-        n="schlagzeuger"
-        x={955}
-        y={632}
-        pose={{ ...poseFuerFrontal('schlagzeuger', 'sticks'), mimik: 'schreien' }}
-      />
-      <Stuhl x={835} y={560} dreh={-38} />
-      <Stuhl x={905} y={600} dreh={14} />
-      <Stuhl x={990} y={575} dreh={-70} />
-      <Stuhl x={1062} y={540} dreh={48} />
-      <Stuhl x={870} y={420} dreh={70} mass={0.62} />
-      <R.Noten x={700} y={350} mass={0.6} />
-      <R.Noten x={1090} y={330} mass={0.6} farbe="#E42441" />
-      <Leute
-        liste={[
-          ['buerger-1', 500, 790, 'faust', 'rechts'],
-          ['handwerkerin', 590, 840, tut(GESTE.klatschen, FREUDE, 0, -5)],
-          ['tollenfigur', 700, 885, 'rock'],
-          ['brillenfigur', 800, 846, tut(GESTE.jubel, FREUDE, 0, 6)],
-          ['kind-1', 875, 905, tut(GESTE.jubel, FREUDE, 0, -7)],
-          ['fotofigur', 965, 862, 'faust'],
-          ['buergermeister', 1075, 892, tut(GESTE.huefte('links'), FREUDE, 0, 6)],
-          ['wuschelfigur', 1195, 850, tut(GESTE.hoch('rechts'), FREUDE, 0, -6)],
-          [
-            'baeuerin',
-            1300,
-            890,
-            tut(GESTE.krug('rechts'), FREUDE, 0, 4),
-            'hinten',
-            KRUG('hand_rechts', 0.45),
-          ],
-          ['lederfigur', 1390, 846, tut(GESTE.klatschen, FREUDE, 0, 5)],
-          ['buerger-4', 1470, 790, 'faust', 'links'],
-        ]}
-      />
-    </Saal>
-  </Blick>
-);
-/** Von der Seite: links das Publikum an der Bühnenkante, rechts die Band. */
-const StuhlSeite = () => (
-  <Blick x={1150} y={620} hoehe={740}>
-    <Seitblick />
-    <F
-      n="bassistin"
-      blick="links"
-      x={1235}
-      y={676}
-      basis={aufDerBuehne(676)}
-      pose={{ spiel: { von: 'links', griff: 0.4, schlag: 0.4 } }}
-    />
-    <F
-      n="gitarrist"
-      blick="links"
-      x={1700}
-      y={730}
-      basis={aufDerBuehne(730)}
-      pose={{ spiel: { von: 'links', griff: 0.4, schlag: -1 } }}
-    />
-    <F n="schlagzeuger" blick="links" x={1530} y={690} basis={aufDerBuehne(690)} pose="sticks" />
-    <Stuhl x={1440} y={480} dreh={-38} mass={0.95} />
-    <Stuhl x={1500} y={690} dreh={64} mass={0.95} />
-    <Stuhl x={1650} y={690} dreh={-24} mass={0.95} />
-    <Stuhl x={1380} y={610} dreh={112} mass={0.95} />
-    <F n="saengerin" blick="links" x={1360} y={764} basis={430} pose="singen" />
-    <Leute
-      basis={430}
-      bezug={900}
-      blick="rechts"
-      liste={[
-        ['lederfigur', 1010, 880, 'faust'],
-        ['foersterin', 900, 800, 'daumen'],
-        ['fotofigur', 860, 860, 'rock'],
-        ['wuschelfigur', 700, 880, 'winken'],
-        ['buerger-2', 540, 865, 'zeigen'],
-        ['tollenfigur', 1075, 965, 'winken'],
-        ['brillenfigur', 930, 975, 'faust'],
-        ['festivalfigur', 770, 985, 'rock'],
-        ['buerger-6', 610, 970, 'winken'],
-      ]}
-    />
-    <Bruestung
-      liste={[
-        ['kind-2', 1205, 985, tut(GESTE.jubel, FREUDE, 0, -6)],
-        ['blondfigur', 1300, 1040, tut(GESTE.klatschen, FREUDE, 0, 5)],
-        ['altenpfleger', 1455, 1050, tut(GESTE.hoch('rechts'), FREUDE, 0, 6)],
-        ['kind-1', 1560, 985, tut(GESTE.klatschen, FREUDE, 0, 7)],
-        ['crew-4', 1625, 1050, tut(GESTE.huefte('links'), FREUDE, 0, -6)],
-        ['feuerwehrfrau', 1770, 1035, tut(GESTE.winken('links'), FREUDE, 0, -7)],
-      ]}
-    />
-  </Blick>
-);
-const StuhlNah = () => (
-  <Blick x={955} y={405} hoehe={200}>
-    <Saal leer>
-      <F
-        n="schlagzeuger"
-        x={955}
-        y={632}
-        pose={{
-          ...poseFuerFrontal('schlagzeuger', 'sticks'),
-          mimik: undefined,
-          oberarm_links: 30,
-          unterarm_links: 20,
-          kopf: -4,
-          gesicht: { braue_links: 1, braue: 0.3, blick_x: -0.6, auf: 0.22, winkel: -0.8 },
-        }}
-      />
-      <Stuhl x={868} y={470} dreh={98} mass={0.62} />
-    </Saal>
-  </Blick>
-);
-
-/* ---------- 7. Runde vier ---------- */
+/* ---------- Die Zugabe ---------- */
 
 const beisst = (n, auf = 0.45) => ({
   ...poseFuerFrontal(n, 'singen'),
@@ -1600,7 +1474,7 @@ const Dudus = () => (
     <R.Mikrostaender x={855} y={664} hoehe={350} mass={0.45} neige={-20} />
   </>
 );
-const RundeVierTotale = () => (
+const ZugabeTotale = () => (
   <Blick x={960} y={580} hoehe={600}>
     <Saal leer>
       <Dudus />
@@ -1621,14 +1495,14 @@ const RundeVierTotale = () => (
     </Saal>
   </Blick>
 );
-const RundeVierNah = () => (
+const ZugabeNah = () => (
   <Blick x={768} y={455} hoehe={150}>
     <Saal leer>
       <Dudus />
     </Saal>
   </Blick>
 );
-const RundeVierVerdutzt = () => (
+const ZugabeVerdutzt = () => (
   <Blick x={955} y={600} hoehe={530}>
     <Gegenblick />
     <Dorf
@@ -1666,7 +1540,7 @@ const RundeVierVerdutzt = () => (
   </Blick>
 );
 /** Danach: derselbe Saal von der Seite, jetzt jubelt er. */
-const RundeVierJubel = () => (
+const ZugabeJubel = () => (
   <Blick x={1170} y={620} hoehe={760}>
     <Seitblick />
     <F
@@ -1759,10 +1633,10 @@ const RandNah = () => (
   </Blick>
 );
 
-/* ---------- Runde fünf ---------- */
+/* ---------- Runde drei ---------- */
 
 /** Beide Bands zugleich; jede zeigt auf die andere. */
-const RundeFuenfBuehne = () => (
+const RundeDreiBuehne = () => (
   <>
     <F
       n="schlagzeuger"
@@ -1821,10 +1695,10 @@ const RundeFuenfBuehne = () => (
     />
   </>
 );
-const RundeFuenfTotale = () => (
+const RundeDreiTotale = () => (
   <Blick x={960} y={590} hoehe={640}>
     <Saal leer>
-      <RundeFuenfBuehne />
+      <RundeDreiBuehne />
       <R.Noten x={740} y={330} mass={0.6} />
       <R.Noten x={1180} y={330} mass={0.6} farbe="#E42441" />
       <Kuh x={975} y={835} mass={0.95} />
@@ -1844,17 +1718,17 @@ const RundeFuenfTotale = () => (
     </Saal>
   </Blick>
 );
-const RundeFuenfKuh = () => (
+const RundeDreiKuh = () => (
   <Blick x={900} y={690} hoehe={270}>
     <Saal leer>
-      <RundeFuenfBuehne />
+      <RundeDreiBuehne />
       <Kuh x={975} y={835} mass={0.95} />
       <R.Laut text="Muuuuh" x={672} y={690} groesse={34} />
       <R.Noten x={690} y={735} mass={0.42} farbe="#f2ead2" />
     </Saal>
   </Blick>
 );
-const RundeFuenfSatz = () => (
+const RundeDreiSatz = () => (
   <Blick x={969} y={425} hoehe={120}>
     <Saal leer>
       <F
@@ -2586,6 +2460,7 @@ export const SZENEN = [
         [
           ['Kind', 'Die Stehlampe ist ja der Schlagzeuger!', 'begeistert'],
           ['Elfe', 'Sag ich doch.', 'trocken'],
+          ['Schlagzeuger, im Off', 'Mist, das war zu gut.', 'ehrlich enttäuscht'],
         ],
       ],
     ],
@@ -2622,29 +2497,12 @@ export const SZENEN = [
     ],
   },
   {
-    titel: 'Runde drei',
-    bilder: [
-      ['Totale, von vorn', StuhlFrontal, 'Der Stuhlstapel bricht zusammen, genau im Takt.'],
-      [
-        'Halbtotale, von der Seite',
-        StuhlSeite,
-        'Das Publikum steht an zwei Seiten direkt an der Bühne.',
-      ],
-      [
-        'Nah',
-        StuhlNah,
-        'Der letzte Stuhl fällt nach.',
-        [['Schlagzeuger', 'Mist, das war zu gut.', 'ehrlich enttäuscht']],
-      ],
-    ],
-  },
-  {
-    titel: 'Runde vier',
+    titel: 'Die Zugabe',
     bilder: [
       [
         'Totale',
-        RundeVierTotale,
-        'Schlagzeug, Gitarre, zwei Stimmen. Die Stimmen essen Butterbrote.',
+        ZugabeTotale,
+        'Auch die Schnulze gefällt allen. Die Dudus legen nach: Die beiden Stimmen essen Butterbrote.',
         [
           [
             'Pinke Haare',
@@ -2653,11 +2511,11 @@ export const SZENEN = [
           ],
         ],
       ],
-      ['Nah', RundeVierNah, 'Direkt ins Mikrofon.'],
-      ['Über die Schulter der Band', RundeVierVerdutzt, 'Der Saal wundert sich. Lange.'],
+      ['Nah', ZugabeNah, 'Direkt ins Mikrofon.'],
+      ['Über die Schulter der Band', ZugabeVerdutzt, 'Der Saal wundert sich. Lange.'],
       [
         'Halbtotale, von der Seite',
-        RundeVierJubel,
+        ZugabeJubel,
         'Dann findet er es großartig. Die Dudus sind entsetzt.',
       ],
     ],
@@ -2678,11 +2536,11 @@ export const SZENEN = [
     ],
   },
   {
-    titel: 'Runde fünf',
+    titel: 'Runde drei',
     bilder: [
       [
         'Totale',
-        RundeFuenfTotale,
+        RundeDreiTotale,
         'Jede Band will die andere gut aussehen lassen. Die Kuh kommt herein.',
         [
           [
@@ -2692,10 +2550,10 @@ export const SZENEN = [
           ],
         ],
       ],
-      ['Nah', RundeFuenfKuh, 'Sie muht den Refrain. Aus Versehen passt alles zusammen.'],
+      ['Nah', RundeDreiKuh, 'Sie muht den Refrain. Aus Versehen passt alles zusammen.'],
       [
         'Nah, im Profil',
-        RundeFuenfSatz,
+        RundeDreiSatz,
         'Beide sind erschrocken.',
         [
           ['Türkise Frau', 'Das klang fast schön!', 'vorwurfsvoll'],
