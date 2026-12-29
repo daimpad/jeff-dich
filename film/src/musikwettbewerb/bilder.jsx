@@ -2669,7 +2669,7 @@ export const SZENEN = [
         [
           ['Böser Muff', 'Das sollte schiefgehen!'],
           ['Breider Muff', 'Ist es doch.'],
-          ['Böser Muff', 'Aber nicht so schön!'],
+          ['Böser Muff', 'Aber net so schön!'],
         ],
       ],
       ['Halbtotale', SchlussElfe, 'Die Elfe kommt noch einmal herein.'],
