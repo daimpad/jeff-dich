@@ -2687,7 +2687,7 @@ export const SZENEN = [
         'Übrig bleiben zwei Flusen, die sich ärgern. Ihr eigenes Plakat fällt herunter und deckt sie zu.',
         [
           ['Breider Muff, winzig', 'Nächstes Jahr wieder?'],
-          ['Böser Muff, winzig', 'Klappe.'],
+          ['Böser Muff, winzig', 'Halt die Klappe.'],
         ],
       ],
       [
