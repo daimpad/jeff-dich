@@ -26,12 +26,13 @@ import { L } from '../weltstadt/strich.js';
 import * as K from './kulissen.jsx';
 import { belebe, gerade, lebt, muffbild, useLauf, von, zug } from './lauf.jsx';
 import * as Requisiten from './requisiten.jsx';
+import { spirale } from './schnitt.js';
 
 const TAG = 'steiningen_tag';
 const NACHT = 'steiningen_nacht';
 const lebendig = (teile) =>
   Object.fromEntries(Object.entries(teile).map(([name, Bauteil]) => [name, lebt(Bauteil)]));
-const { BuehneHinten, FeldOben, Huegel, KleinerKreis, Kornfeld, Kornrand, TreckerOben } =
+const { BuehneHinten, FeldOben, Huegel, KleinerKreis, Kornfeld, Kornrand, Schneise, TreckerOben } =
   lebendig(K);
 const { Fahrtwind, Laut, Staub } = lebendig(M);
 const Ort = lebt(FesterOrt);
@@ -205,18 +206,19 @@ const Feldrand = () => (
     <Klein
       tag={false}
       bild="ertappt_halb_rechts"
-      x={von(820, (t) => 560 + huschen(t, 0.4).x)}
+      x={von(820, (t) => 560 + huschen(Math.max(0, t - 1.6), 0.4).x)}
       y={930}
       mass={0.4}
-      quetsch={von(1, (t) => huschen(t, 0.4).quetsch)}
+      quetsch={von(1, (t) => huschen(Math.max(0, t - 1.6), 0.4).quetsch)}
     />
+    <R.Plakatschild nacht x={1690} y={890} mass={1} />
     <Breit
       tag={false}
       bild="ratlos_halb_links"
-      x={von(1010, (t) => 1090 - kriechen(t, 0.42).x)}
+      x={von(1010, (t) => 1090 - kriechen(Math.max(0, t - 1.6), 0.42).x)}
       y={950}
       mass={0.42}
-      quetsch={von(1, (t) => kriechen(t, 0.42).quetsch)}
+      quetsch={von(1, (t) => kriechen(Math.max(0, t - 1.6), 0.42).quetsch)}
     />
     <Kornrand zeit="nacht" y={1110} hoehe={150} name="a" />
   </Wiesenblick>
@@ -289,74 +291,182 @@ const Rechnet = () => (
     </Wiesenblick>
   </Blick>
 );
-/** Anteil der gefahrenen Runde */
-const runde = von(0.72, (t, l) => gerade(t, 0, l.dauer, 0.03, 0.97));
-const Lichttrecker = lebt(({ u }) => {
-  const w = u * Math.PI * 2 - Math.PI / 2;
+/** Trecker und Bühnenanhänger drehen sich in das Korn hinein; u: Anteil der Fahrt */
+const Irrfahrt = lebt(({ u }) => {
+  const schritte = Math.ceil(u * 260);
+  const punkte = Array.from({ length: schritte + 1 }, (_, i) => spirale((u * i) / schritte));
+  const richtung = (v) => {
+    const [[ax, ay], [bx, by]] = [spirale(Math.max(0, v - 0.004)), spirale(v + 0.004)];
+    return (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
+  };
+  // Der Anhänger läuft auf derselben Spur hinterher
+  const hinten = u - 150 / (19.5 * (400 - 330 * u));
+  const [x, y] = spirale(u);
+  const [ax, ay] = spirale(hinten);
   return (
-    <g
-      transform={`translate(${960 + 310 * Math.cos(w)} ${540 + 310 * Math.sin(w)}) rotate(${(w * 180) / Math.PI + 90})`}
-    >
-      <path d="M70 0L330 -78L330 78Z" fill="#d9b04c" stroke={L} strokeWidth={4} />
-      <path d="M78 0L300 -42L300 42Z" fill="#f4dc8e" />
-      <TreckerOben zeit="nacht" mass={1.25} />
-    </g>
+    <>
+      <Schneise punkte={punkte} />
+      <g transform={`translate(${ax} ${ay}) rotate(${richtung(hinten) + 183}) scale(.56)`}>
+        <K.BuehneOben zeit="nacht" />
+      </g>
+      <g transform={`translate(${x} ${y}) rotate(${richtung(u)})`}>
+        <path d="M70 0L330 -78L330 78Z" fill="#d9b04c" stroke={L} strokeWidth={4} />
+        <path d="M78 0L300 -42L300 42Z" fill="#f4dc8e" />
+        <TreckerOben zeit="nacht" mass={1.05} />
+      </g>
+    </>
   );
 });
-const Runden = () => <FeldOben zeit="nacht" kreis={runde} zweiter={<Lichttrecker u={runde} />} />;
+const Runden = () => (
+  <FeldOben
+    zeit="nacht"
+    kreis={null}
+    buehne={false}
+    zweiter={<Irrfahrt u={von(0.7, (t, l) => gerade(t, 0, l.dauer, 0.12, 0.97))} />}
+  />
+);
+/** Der Morgen danach: ein Kornkreis, in der Mitte Bühne und Trecker, der Tank ist leer */
+const VonOben = () => <FeldOben zweiter={<TreckerOben x={762} y={512} dreh={186} mass={0.95} />} />;
 
-/* ---------- 3. Kornkreis ---------- */
-
-const Halm = () => (
-  <Blick x={960} y={620} hoehe={820}>
-    <Kornfeld buehne={false}>
+const zeigt = { oberarm_fern: 72, unterarm_fern: 12, hand_form_fern: 'zeigen' };
+const Gestrandet = () => (
+  <Blick x={960} y={620} hoehe={900}>
+    <Kornfeld band={false}>
+      <R.Plakatschild x={1690} y={1000} mass={1.05} />
       <P
-        n="bauer"
+        n="oma"
         blick="rechts"
-        x={760}
-        y={1120}
-        basis={860}
-        pose={seite(
-          { kopf: 9, oberarm_nah: 70, unterarm_nah: 22, hand_form_nah: 'zeigen' },
-          { braue: 0.2, lid: 0.2, winkel: 0.7, blick_y: 0.5 },
+        x={600}
+        y={1050}
+        basis={620}
+        pose={von(seite({ kopf: -2, ...zeigt }, NEUGIER), (t) =>
+          seite(
+            t < 3.4 ? { kopf: -2, ...zeigt } : { kopf: 1, oberarm_fern: 34, unterarm_fern: 88 },
+            NEUGIER,
+          ),
         )}
       />
-      <Kornrand von={985} bis={1720} y={1090} hoehe={390} dichte={66} name="c" />
+      <P
+        n="bauer"
+        blick="links"
+        x={1180}
+        y={1050}
+        basis={620}
+        pose={seite(
+          { kopf: 3, oberarm_fern: 30, unterarm_fern: 96 },
+          { braue: 0.5, lid: 0.15, winkel: 0.1 },
+        )}
+      />
     </Kornfeld>
   </Blick>
 );
-const VonOben = () => (
-  <FeldOben
-    zweiter={
-      <TreckerOben
-        x={von(452, (t) => 500 - 16 * t)}
-        y={von(300, (t) => 390 - 30 * t)}
-        dreh={-118}
+/** Der böse Muff freut sich im Korn, bis ihn der Reifen von hinten mitnimmt */
+const TREFFER = 2.95;
+const Keiner = () => {
+  const x = (t) => 1010 + 520 * (t - TREFFER);
+  return (
+    <Kornfeld buehne={false}>
+      <Kornrand y={860} hoehe={230} name="k1" dichte={26} />
+      <Fahrtwind
+        da={(t) => t > TREFFER - 1.4}
+        x={von(700, (t) => x(t) - 190)}
+        y={1000}
         mass={1.1}
       />
-    }
-  />
-);
+      <R.Reifen
+        breit="gaehnt_vorn"
+        klein={von(null, (t) => (t >= TREFFER ? 'laut_o' : null))}
+        x={von(700, x)}
+        y={1010}
+        mass={1.2}
+        dreh={von(0, (t) => rollwinkel(520 * (t - TREFFER), 1.2))}
+      />
+      <Klein
+        da={(t) => t < TREFFER}
+        bild="selbstzufrieden_halb_rechts"
+        x={1130}
+        y={von(1010, (t) => 1010 - Math.abs(Math.sin(t * 6.5)) * 34)}
+        mass={0.8}
+      />
+      <Kornrand y={1120} hoehe={95} name="k2" />
+    </Kornfeld>
+  );
+};
 
-/* ---------- 4. Ermittlung ---------- */
+/* ---------- 3. Die Jagd durchs Dorf ---------- */
 
-const LupeNah = () => (
-  <Wiesenblick>
-    <R.Spur von={[1700, 640, 60]} bis={[1500, 1080, 250]} />
-    <R.Lupe
-      x={von(760, (t) => 760 + 60 * Math.sin(t * 1.9))}
-      y={von(530, (t) => 530 + 26 * Math.sin(t * 2.7))}
-      mass={2}
-    >
-      <R.Lupenauge haut="#C98A6A" iris="#2F6F73" />
-    </R.Lupe>
-  </Wiesenblick>
-);
+/** Wer hinter dem Reifen herrennt: [Name, Abstand zum Reifen, Fuß, Größe] */
+const Verfolger = lebt(function Verfolger({ x, wer }) {
+  return wer.map(([n, weg, y, basis]) => (
+    <P key={n} n={n} blick="rechts" x={x - weg} y={y} basis={basis} pose="rennen" />
+  ));
+});
+const jagd = (a, tempo) => (t) => a + tempo * t;
+const Waesche = () => {
+  const x = jagd(560, 260);
+  return (
+    <Wiesenblick>
+      <Element name="laubbaum" zeit="tag" x={250} y={800} mass={1} />
+      <Rollt {...strecke(900, 40, 1.1, 560, 260)} y={985} mass={1.1} leine />
+      <Verfolger x={von(900, x)} wer={[['oma', 640, 1040, 560]]} />
+    </Wiesenblick>
+  );
+};
+const Huhnraub = () => {
+  const x = jagd(640, 260);
+  return (
+    <Strasse>
+      <Rollt {...strecke(960, 200, 1.1, 640, 260)} y={960} mass={1.1} leine huhn />
+      <Verfolger
+        x={von(960, x)}
+        wer={[
+          ['oma', 900, 985, 500],
+          ['buerger-3', 640, 1040, 560],
+        ]}
+      />
+    </Strasse>
+  );
+};
+const Zaun = () => {
+  const x = jagd(640, 230);
+  return (
+    <Wiesenblick>
+      {[1180, 1262, 1344, 1500, 1590].map((p, i) => (
+        <Element
+          key={p}
+          name={['zaunlatte', 'zaunlatte2', 'zaunlatte3'][i % 3]}
+          zeit="tag"
+          x={p}
+          y={840 + (i % 2) * 6}
+          mass={0.8}
+        />
+      ))}
+      <Rollt {...strecke(960, 300, 1.1, 640, 230)} y={960} mass={1.1} leine huhn latten />
+      <Verfolger
+        x={von(960, x)}
+        wer={[
+          ['oma', 1010, 960, 460],
+          ['buerger-3', 800, 1000, 500],
+          ['crew-1', 560, 1045, 560],
+        ]}
+      />
+    </Wiesenblick>
+  );
+};
+
 const EineSpur = () => (
   <Wiesenblick>
-    <Rollt {...strecke(1060, 35, 0.72, -120, 400)} y={720} mass={0.72} leine />
-    <P n="oma" blick="rechts" x={250} y={800} basis={350} pose={seite({ kopf: -2 }, NEUGIER)} />
-    <P n="bauer" blick="rechts" x={390} y={810} basis={350} pose={seite({ kopf: -3 }, FREUDE)} />
+    <Rollt {...strecke(1060, 35, 0.72, -120, 330)} y={720} mass={0.72} leine huhn latten />
+    <Verfolger
+      x={von(1060, jagd(-120, 330))}
+      wer={[
+        ['crew-1', 400, 760, 330],
+        ['oma', 520, 775, 330],
+        ['buerger-3', 660, 765, 330],
+        ['kind-1', 780, 780, 330],
+        ['baecker', 910, 770, 330],
+      ]}
+    />
     <R.Spur von={[1500, 800, 46]} bis={[1010, 1090, 150]} />
     <P
       n="kommissarin"
@@ -382,35 +492,6 @@ const EineSpur = () => (
     />
   </Wiesenblick>
 );
-const Befragung = () => (
-  <Blick x={960} y={590} hoehe={800}>
-    <Wiesenblick>
-      <Rollt {...strecke(1000, 120, 0.7, 240, 130)} y={650} mass={0.7} leine huhn />
-      <P
-        n="kommissarin"
-        blick="rechts"
-        x={540}
-        y={1080}
-        basis={780}
-        pose={seite(
-          { kopf: 2, oberarm_fern: 40, unterarm_fern: 96, hand_form_fern: 'faust' },
-          { ...NEUGIER, auf: 0.3 },
-        )}
-      />
-      <P
-        n="oma"
-        blick="links"
-        x={1390}
-        y={1080}
-        basis={780}
-        pose={seite(
-          { kopf: -2, oberarm_fern: 68, unterarm_fern: 40, hand_form_fern: 'zeigen' },
-          { braue: 0.2, lid: 0.25, winkel: 0.5, auf: 0.25 },
-        )}
-      />
-    </Wiesenblick>
-  </Blick>
-);
 /** Blick aus dem Reifen: Die Welt steht schräg, der Gummi rahmt das Bild */
 const ImReifen = () => {
   const { film, t } = useLauf();
@@ -426,9 +507,9 @@ const ImReifen = () => {
       >
         <Wiesenblick>
           {[
-            ['kommissarin', 700, 'rechts'],
-            ['kommissar', 600, 'rechts'],
-            ['buergermeister', 480, 'rechts'],
+            ['crew-1', 700, 'rechts'],
+            ['oma', 600, 'rechts'],
+            ['buerger-3', 480, 'rechts'],
             ['baecker', 370, 'rechts'],
             ['kind-1', 280, 'rechts'],
           ].map(([n, x, blick]) => (
@@ -464,72 +545,24 @@ const ImReifen = () => {
         })}
       </Flaeche>
       <Breit bild="gelangweilt_halb_links" x={1000} y={1035} mass={1.15} />
+      <R.Unterhemd x={1000} y={652} mass={0.95} dreh={-7} />
       <Klein bild="laut_a" x={760} y={90} mass={1.05} dreh={174} />
     </>
   );
 };
-const Dorfstrasse = () => (
-  <Strasse>
-    <Rollt {...strecke(1010, 345, 1.15, -250, 330)} y={900} mass={1.15} leine huhn latten />
-    <P
-      n="crew-1"
-      blick="links"
-      x={1560}
-      y={840}
-      basis={400}
-      pose={seite(
-        { kopf: 3, oberarm_fern: 82, unterarm_fern: 6, hand_form_fern: 'zeigen' },
-        { ...FREUDE, auf: 0.6 },
-      )}
-    />
-    <P n="crew-4" blick="links" x={1720} y={850} basis={400} pose={seite({ kopf: -2 }, STAUNEN)} />
-    <P
-      n="buerger-3"
-      blick="rechts"
-      x={130}
-      y={860}
-      basis={420}
-      pose={seite({ kopf: 2, oberarm_fern: 60, unterarm_fern: 40 }, { ...NEUGIER, auf: 0.3 })}
-    />
-    <P
-      n="kommissarin"
-      blick="links"
-      x={520}
-      y={1075}
-      basis={560}
-      pose={seite(
-        { kopf: 2, oberarm_fern: 72, unterarm_fern: 70, hand_form_fern: 'faust' },
-        { ...MIES, auf: 0.25 },
-      )}
-    />
-    <P
-      n="kommissar"
-      blick="rechts"
-      x={1330}
-      y={1080}
-      basis={560}
-      pose={seite(
-        { ...KNIET, kopf: 10, oberarm_fern: 40, unterarm_fern: 30 },
-        { ...NEUGIER, blick_y: 0.8 },
-      )}
-    />
-    <R.Zollstock x={1530} y={1040} mass={1.1} />
-  </Strasse>
-);
-
-/* ---------- 5. Ankunft ---------- */
+/* ---------- 4. Gefunden ---------- */
 
 const DORF = [
-  ['buergermeister', 180, 880],
-  ['handwerkerin', 330, 860],
-  ['kind-2', 460, 885],
-  ['baecker', 590, 862],
-  ['feuerwehrfrau', 1330, 862],
-  ['crew-1', 1460, 885],
-  ['wirtin', 1600, 862],
-  ['buerger-2', 1750, 880],
+  ['buergermeister', 150, 850],
+  ['handwerkerin', 300, 835],
+  ['kind-2', 430, 855],
+  ['baecker', 545, 838],
+  ['buerger-3', 1390, 838],
+  ['crew-1', 1520, 855],
+  ['wirtin', 1650, 836],
+  ['buerger-2', 1790, 850],
 ];
-const AmZiel = () => (
+const Gefunden = () => (
   <Kornfeld>
     {DORF.map(([n, x, y], i) => (
       <P
@@ -537,22 +570,66 @@ const AmZiel = () => (
         n={n}
         x={x}
         y={y}
-        basis={380}
+        basis={360}
         blick="hinten"
         pose={[GESTE.frei, GESTE.huefte('rechts'), GESTE.winken('links'), GESTE.arme_zu][i % 4]}
       />
     ))}
-    <R.Spur von={[960, 720, 20]} bis={[960, 1090, 130]} />
-    <P n="kommissarin" x={790} y={1060} basis={560} pose={tut(GESTE.frei, STAUNEN, -0.8, -5)} />
     <P
-      n="kommissar"
-      x={1140}
-      y={1065}
-      basis={560}
-      pose={tut(HAELT_BRETT, STAUNEN, 0.8, 5)}
-      haelt={BRETT(1.1)}
+      n="oma"
+      blick="rechts"
+      x={von(700, (t) => zug(t, 0.2, 1.5, 380, 700))}
+      y={1055}
+      basis={600}
+      pose={von(seite({ kopf: -2, oberarm_fern: 34, unterarm_fern: 88 }, NEUGIER), (t) =>
+        t < 1.5
+          ? { ...gehen((t * 1.2) % 1), gesicht: NEUGIER }
+          : seite({ kopf: -2, oberarm_fern: 34, unterarm_fern: 88 }, NEUGIER),
+      )}
+    />
+    <P
+      n="bauer"
+      blick="links"
+      x={1230}
+      y={1055}
+      basis={600}
+      pose={seite({ kopf: 2, oberarm_fern: 26, unterarm_fern: 104 }, { ...FREUDE, auf: 0 })}
     />
   </Kornfeld>
+);
+/** Am Rand des Kreises, noch halb im Korn: Schuldfrage */
+const Schuld = () => (
+  <Kornfeld buehne={false}>
+    <Kornrand y={800} hoehe={200} name="s1" dichte={26} />
+    <R.Reifen
+      breit="gelangweilt_vorn"
+      x={1240}
+      y={985}
+      mass={1.55}
+      dreh={von(-7, (t) => -7 + 1.5 * Math.sin(t * 2))}
+      dabei={<R.Huhn x={30} y={-144} mass={0.95} flug={false} />}
+    />
+    <Klein bild="meckert_halb_rechts" x={700} y={990} mass={0.8} />
+    <Kornrand y={1110} hoehe={120} name="s2" />
+  </Kornfeld>
+);
+
+/* ---------- 5. Das Ufo ---------- */
+
+/** Aus dem Ufo gesehen: Der Kornkreis liegt da wie ein Verkehrsschild */
+const Schild = () => (
+  <>
+    <Ort
+      mass={von(1, (t, l) => gerade(t, 0, l.dauer, 0.94, 1.12))}
+      x={von(0, (t, l) => 960 * (1 - gerade(t, 0, l.dauer, 0.94, 1.12)))}
+      y={von(0, (t, l) => 480 * (1 - gerade(t, 0, l.dauer, 0.94, 1.12)))}
+    >
+      <FeldOben zweiter={<TreckerOben x={762} y={512} dreh={186} mass={0.95} />} />
+    </Ort>
+    <R.Frontscheibe />
+    <P n="ufomutter" blick="hinten" x={1420} y={1350} basis={900} pose={GESTE.huefte('rechts')} />
+    <P n="ufokind" blick="hinten" x={930} y={1290} basis={900} pose={GESTE.hoch('rechts')} />
+  </>
 );
 const Einparken = () => (
   <Kornfeld buehne={false}>
@@ -593,15 +670,12 @@ const Parkplatz = () => (
       <R.Klappstuhl x={1010} y={940} mass={0.9} />
       <R.Klappstuhl x={1150} y={950} mass={0.9} farbe="#8300E9" />
       <P
-        n="kommissar"
+        n="bauer"
         blick="rechts"
         x={420}
         y={1050}
         basis={600}
-        pose={seite(
-          { kopf: 1, oberarm_fern: 44, unterarm_fern: 92, hand_form_fern: 'faust' },
-          { ...NEUGIER, auf: 0.25 },
-        )}
+        pose={seite({ kopf: 1, oberarm_fern: 36, unterarm_fern: 96 }, { ...NEUGIER, auf: 0.25 })}
       />
       <P
         n="ufomutter"
@@ -861,12 +935,14 @@ const Rueckgabe = () => (
         />
       </Ort>
     </R.Ufo>
-    <R.Paket zettel x={560} y={1010} mass={1.05} />
+    <R.Reifen x={330} y={985} mass={0.95} dreh={-9} />
+    <R.Paket zettel x={600} y={1010} mass={1.05} />
   </Kornfeld>
 );
 const Verweigert = () => (
   <Blick x={690} y={850} hoehe={400}>
     <Kornfeld buehne={false}>
+      <R.Reifen x={390} y={975} mass={1.05} dreh={-9} />
       <R.Paket
         zettel
         x={640}
@@ -884,7 +960,7 @@ const Traktor = lebt(Element);
 const NichtAmReifen = () => (
   <Blick x={960} y={620} hoehe={860}>
     <Kornfeld buehne={false}>
-      {/* Der Bauer sitzt hinter der Motorhaube, zur Kommissarin gedreht */}
+      {/* Der Bauer sitzt hinter der Motorhaube, zu Oma gedreht */}
       <P
         n="bauer"
         x={von(1003, (t) => 943 + 17 * t)}
@@ -901,7 +977,7 @@ const NichtAmReifen = () => (
         spiegeln
       />
       <P
-        n="kommissarin"
+        n="oma"
         blick="rechts"
         x={440}
         y={1050}
@@ -1192,246 +1268,117 @@ const Termin = () => <Terminbild ab={-6} />;
 
 /* ---------- Reihenfolge ---------- */
 
-const KM = 'Böser Muff';
-const BM = 'De breide Muff';
-const SIE = 'Kommissarin';
-const ER = 'Kommissar';
 export const SZENEN = [
   {
-    titel: '1. Diebstahl',
+    titel: '1. Der Diebstahl',
     bilder: [
-      ['Nah, Nacht', Schraube, 'Eine Schraubenmutter dreht sich, fällt, liegt im Gras.'],
       [
-        'Totale',
         Feldrand,
-        'Der Trecker mit der Festivalbühne steht am Feldrand. Dahinter schläft Steiningen.',
+        'Nacht. Ein Plakat: Heute Abend ist Festival auf der Festwiese. Der Trecker mit der Bühne steht bereit, die Muffs schleichen heran.',
       ],
-      [
-        'Halbnah',
-        Abmachung,
-        'De breide Muff sollte den Reifen nur festhalten. Er sinkt hinein.',
-        [
-          [KM, 'Ohne Reifen keine Bühne. Ohne Bühne keine Leute.'],
-          [KM, 'Hast du ihn, Heubirne?'],
-        ],
-      ],
-      ['Von der Seite', RolltLos, 'Keine Antwort. Der Reifen rollt los, mit ihm darin.'],
+      [Schraube, 'Eine Schraubenmutter dreht sich, fällt, liegt im Gras.'],
+      [Abmachung, 'De breide Muff sollte den Reifen nur festhalten. Er sinkt hinein.'],
+      [RolltLos, 'Der Reifen rollt los, mit ihm darin.'],
     ],
   },
   {
-    titel: '2. Kreisfahrt',
+    titel: '2. Im Kreis',
     bilder: [
+      [Rechnet, 'Der Bauer will die Bühne zur Festwiese bringen und zählt die Räder.'],
       [
-        'Halbnah',
-        Rechnet,
-        'Der Bauer steht vor der leeren Achse und rechnet.',
-        [
-          ['Bauer', 'Mit dreien fährt er im Kreis.'],
-          ['Bauer', 'Rund ist auch schön.'],
-        ],
-      ],
-      [
-        'Von oben',
         Runden,
-        'Runde um Runde. Die Scheinwerfer drehen sich mit, der Motor gibt den Takt vor.',
+        'Mit drei Rädern fährt der Trecker nur im Kreis, die Bühne hinter sich, immer tiefer ins Korn.',
       ],
+      [VonOben, 'Morgen. Der Tank ist leer, die Bühne steht mitten im Kornkreis.'],
+      [Gestrandet, 'Oma kennt den Weg. Das hilft jetzt auch nicht mehr.'],
+      [Keiner, 'Der böse Muff hört das im Korn und freut sich. Dann nimmt ihn der Reifen mit.'],
     ],
   },
   {
-    titel: '3. Kornkreis',
+    titel: '3. Die Jagd durchs Dorf',
     bilder: [
-      ['Nah', Halm, 'Morgen. Er zupft den letzten Halm gerade.', [['Bauer', 'So.']]],
+      [Waesche, 'Der Reifen reißt Omas Wäscheleine mit.'],
+      [Huhnraub, 'Dann das Huhn.'],
+      [Zaun, 'Dann den Gartenzaun. Alle laufen ihren Sachen nach.'],
       [
-        'Von ganz oben',
-        VonOben,
-        'Ein makelloser Kornkreis, die Bühne genau in der Mitte. Eine Lerche.',
-      ],
-    ],
-  },
-  {
-    titel: '4. Ermittlung',
-    bilder: [
-      ['Ganz nah', LupeNah, 'Die Sonderkommission aus der Hauptstadt ist da.'],
-      [
-        'Halbtotale',
         EineSpur,
-        'Hinter ihnen rollt der Reifen vorbei, eine Wäscheleine daran. Oma und Bauer sehen ihm nach.',
-        [
-          [SIE, 'Eine Spur.'],
-          [ER, 'Nur eine. Der Täter fährt Einrad.'],
-        ],
+        'Die Sonderkommission untersucht die Reifenspur. Hinter ihr rennt das Dorf vorbei.',
       ],
-      [
-        'Schuss und Gegenschuss',
-        Befragung,
-        'Der Reifen kommt zurück, jetzt mit Huhn.',
-        [
-          [SIE, 'Haben Sie etwas gesehen?'],
-          ['Oma', 'Ja. Einen Reifen.'],
-          [SIE, 'Das sagen hier alle.'],
-          ['Oma', 'Wer viel fragt, kriegt viel Antwort.'],
-        ],
-      ],
-      [
-        'Im Reifen',
-        ImReifen,
-        'Die Welt dreht sich. Das halbe Dorf läuft der Spur nach.',
-        [
-          [KM, 'Halt an!'],
-          [BM, 'Wo?'],
-          [KM, 'Hier!'],
-          [BM, 'Da waren wir schon.'],
-          [BM, 'Ich sehe das Problem net.'],
-          [KM, 'Weil du gerade unten bist!'],
-        ],
-      ],
-      [
-        'Dorfstraße',
-        Dorfstrasse,
-        'Der Reifen kommt mit dem halben Gartenzaun. Die Sonderkommission misst.',
-        [
-          ['Crew', 'Der Reifen hat voll den Run.'],
-          ['Nachbarin', 'Er kommt gerade wieder.'],
-          [SIE, 'Bitte. Wir arbeiten.'],
-        ],
-      ],
+      [ImReifen, 'Im Reifen: Die Welt dreht sich, das Dorf kommt näher.'],
     ],
   },
   {
-    titel: '5. Ankunft',
+    titel: '4. Gefunden',
     bilder: [
-      [
-        'Totale',
-        AmZiel,
-        'Abend. Die Spur endet im Kornkreis, das ganze Dorf ist ihr gefolgt. Nur die Sonderkommission steht falsch herum. Erste Töne vom Soundcheck.',
-      ],
-      [
-        'Totale',
-        Einparken,
-        'Ein Ufo parkt rückwärts ein, sehr vorsichtig. Vater und Kind weisen ein.',
-      ],
-      [
-        'Halbnah',
-        Parkplatz,
-        'Klappstühle, Markise, Socken in Sandalen.',
-        [
-          ['Ufo-Mutter', 'Zwei Erwachsene, ein Kind. Wo können wir parken?'],
-          [ER, 'Haben Sie einen Reifen gesehen?'],
-          ['Ufo-Mutter', 'Wir haben keine Reifen.'],
-          [ER, 'Dann scheiden Sie aus.'],
-        ],
-      ],
-      [
-        'Nah',
-        Einladung,
-        'Die Sängerin dreht sich zur Familie.',
-        [['Sängerin', 'Un ihr? Kommt rein!']],
-      ],
+      [Gefunden, 'Abend. Die Jagd endet im Kornkreis, das ganze Dorf steht vor der Bühne.'],
+      [Schuld, 'Am Rand im Korn wird die Schuldfrage geklärt.'],
     ],
   },
   {
-    titel: '6. Konzert',
+    titel: '5. Das Ufo',
     bilder: [
       [
-        'Totale, Zoom',
-        AufDemHuegel,
-        'Unten spielt die Band. Oben kippelt der Reifen an der Kante.',
-        [
-          [KM, 'Ohne Bühne keine Leute.'],
-          [BM, 'Die Leute sind schon da.'],
-        ],
+        Schild,
+        'Von oben sieht der Kornkreis aus wie ein Schild. Genau das denkt auch die Familie im Ufo.',
       ],
+      [Einparken, 'Das Ufo parkt rückwärts ein, sehr vorsichtig. Vater und Kind weisen ein.'],
+      [Parkplatz, 'Klappstühle, Markise, Socken in Sandalen.'],
+      [Einladung, 'Die Sängerin dreht sich zur Familie.'],
+    ],
+  },
+  {
+    titel: '6. Der letzte Angriff',
+    bilder: [
+      [AufDemHuegel, 'Unten spielt die Band. Oben kippelt der Reifen an der Kante.'],
+      [Kante, 'Der böse Muff schaukelt.'],
+      [Donnert, 'Reifen, Schlagzeug, Reifen, Bühnenrückwand. Die Musik drängt und bricht ab.'],
       [
-        'Nah',
-        Kante,
-        'Der böse Muff schaukelt.',
-        [[KM, 'Da kannste nix machen. Außer anders. Roll!']],
-      ],
-      [
-        'Schnelle Schnitte',
-        Donnert,
-        'Reifen, Schlagzeug, Reifen, Bühnenrückwand. Die Musik drängt und bricht ab.',
-      ],
-      [
-        'Totale, Stille',
         TuerAuf,
         'Die Ufo-Mutter braucht die Kühlbox und macht die Tür auf. Der Reifen rollt hinein. Plopp.',
       ],
-      [
-        'Halbnah',
-        ImKofferraum,
-        'Tür zu, die Band spielt sofort weiter.',
-        [['Ufo-Kind', 'Mama, im Kofferraum cringt was.']],
-      ],
+      [ImKofferraum, 'Tür zu, die Band spielt sofort weiter.'],
     ],
   },
   {
-    titel: '7. Rückgabe',
+    titel: '7. Annahme verweigert',
     bilder: [
+      [Rueckgabe, 'Nächster Morgen. Das Ufo gibt etwas zurück.'],
+      [Verweigert, 'Zwei Gesichter im Riss.'],
+      [NichtAmReifen, 'Alle vier Räder sind dran. Der Trecker fährt trotzdem im Kreis.'],
+      [ImSchlepp, 'Hinten am Trecker hängt das Paket und muss mit in den Kreis.'],
       [
-        'Totale',
-        Rueckgabe,
-        'Morgen. Das Ufo ist noch einmal zurückgekommen.',
-        [['Ufo-Kind', 'Jeff dich.']],
-      ],
-      ['Nah, lange Stille', Verweigert, 'Zwei Augenpaare schauen heraus.', [[BM, 'Hab ihn.']]],
-    ],
-  },
-  {
-    titel: 'Schluss',
-    bilder: [
-      [
-        'Halbtotale',
-        NichtAmReifen,
-        'Alle vier Räder sind dran. Der Bauer zieht den nächsten Kreis.',
-        [
-          [SIE, 'Der Reifen ist doch wieder dran?'],
-          ['Bauer', 'Dann lag’s net am Reifen.'],
-        ],
-      ],
-      [
-        'Halbtotale',
-        ImSchlepp,
-        'Hinten am Trecker hängt das Paket und muss mit in den Kreis.',
-        [
-          [KM, 'Halt an!'],
-          [BM, 'Da waren wir schon.'],
-          [KM, 'Ohne uns wär keiner gekommen!'],
-        ],
-      ],
-      [
-        'Halbtotale',
         Geplatzt,
         'Das Paket platzt. Der böse Muff schwillt an vor Wut und verpufft, de breide Muff hinterher.',
-        [[BM, 'Gern geschehen.']],
       ],
-      ['Von oben', Schluss, 'Der nächste Kreis.'],
+      [Schluss, 'Der nächste Kreis.'],
       [
-        'Flug',
         Flug,
         'Von oben hinüber zum Festival, es wird Nacht. Dann kippt die Kamera und fliegt hinunter ins Schlussbild.',
       ],
-      ['Totale', Termin, 'Der Termin: Bühne, Band und Publikum, davor Logo, Datum und Ort.'],
+      [Termin, 'Der Termin: Bühne, Band und Publikum, davor Logo, Datum und Ort.'],
     ],
   },
 ];
-export const BILDER = SZENEN.flatMap(({ bilder }) => bilder.map(([, Bild]) => Bild));
+export const BILDER = SZENEN.flatMap(({ bilder }) => bilder.map(([Bild]) => Bild));
 /** Dieselben Bilder nach Namen, für den Film */
 export const NACH_NAME = {
-  Schraube,
   Feldrand,
+  Schraube,
   Abmachung,
   RolltLos,
   Rechnet,
   Runden,
-  Halm,
   VonOben,
-  LupeNah,
+  Gestrandet,
+  Keiner,
+  Waesche,
+  Huhnraub,
+  Zaun,
   EineSpur,
-  Befragung,
   ImReifen,
-  Dorfstrasse,
-  AmZiel,
+  Gefunden,
+  Schuld,
+  Schild,
   Einparken,
   Parkplatz,
   Einladung,
