@@ -15,6 +15,7 @@
 //       --<teil>-o (Deckkraft) und – für Teile mit "glow": true – --<teil>-b (Helligkeit)
 //
 // Regel-Optionen in der rig.json: region, exclude, colors (Farbklassen), fills (exakte Füllfarben).
+// data-fest="<teil>" an einem Pfad legt seinen Teil fest (siehe tools/figuren/originalsaiten.py).
 // Teile mit "large": true dürfen auch große, übergreifende Flächen übernehmen (z. B. einen Himmel).
 // Die Zeichenreihenfolge der Pfade bleibt unverändert, das Aussehen in Ruhe also identisch.
 // Das Skript ist idempotent: vorhandene Rig-Daten werden vorher entfernt.
@@ -114,6 +115,12 @@ svg = svg.replace(/<path\b[^>]*\/>/g, (tag) => {
   const color = colorClass(fill);
   const find = (parts) =>
     parts.find((p) => p.rules.some((rule) => matches(rule, center, color, fill)));
+  // Nachgezeichnete Pfade nennen ihren Teil selbst
+  const fest = tag.match(/ data-fest="([^"]*)"/)?.[1];
+  if (fest) {
+    counts[fest]++;
+    return tag.replace('<path', `<path data-part="${fest}"`);
+  }
   const spanning = x1 - x0 > viewBox[2] * 0.4 || y1 - y0 > viewBox[3] * 0.4;
   const large = spanning && find(rig.parts.filter((p) => p.large));
   if (large) {
