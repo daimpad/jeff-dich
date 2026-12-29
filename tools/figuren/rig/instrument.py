@@ -119,6 +119,9 @@ class Spielarm:
     def ab(s,glied,t0): # ohne das Stueck oberhalb von t0; beginnt auf der Innenseite
         l=s.dicht(glied); T=s.tn(glied,l); k=[t>=t0 for t,n in T]; i=next(i for i in range(len(l)) if k[i] and not k[i-1]); q=l[i:]+l[:i]; q=[p for p,j in zip(q,k[i:]+k[:i]) if j]
         return q if s.tn(glied,q[:1])[0][1]>0 else q[::-1]
+    def aermel(s,form,schatten,linien=()):
+        """kurzer Aermel ueber dem Oberarm"""
+        return s.pfad('ober',abtasten((lambda q:q+[q[0]])(pts(form)),3)[:-1],f'data-farbe="shirt" fill="{s.pal["shirt"]}" stroke="{s.pal["linie"]}" stroke-width="{WK:g}"')+''.join(s.flaeche('ober',sichel(q,b,n=3,punkte=True),farbe='shirt_s') for q,b in schatten)+s.linien('ober',linien)
     def gruppe(s,seite,inhalt,mehr=''): return f"<g{mehr} data-spielarm=\"{seite}\" data-punkte='{json.dumps([s.S,s.E,s.H],separators=(',',':'))}' display=\"none\">{inhalt}</g>"
     def seitlich(s,hand,band,linien,schatten,innen): # ganzer Arm im Profil: erst beide Umrisse, dann beide Flaechen
         a,b=s.dicht('ober'),s.dicht('unter'); return s.am_gelenk('hand',hand)+s.strich('ober')+s.strich('unter')+s.flaeche('ober',innen(a))+s.flaeche('unter',innen(b))+s.schatten('ober',schatten['ober'])+s.schatten('unter',schatten['unter'])+s.linien('ober',linien['ober'])+s.linien('unter',linien['unter'])+s.am_gelenk('band',band)

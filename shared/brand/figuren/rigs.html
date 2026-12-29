@@ -193,7 +193,20 @@
         ernst: 'Ernst',
         zwinkern: 'Zwinkern',
       };
-      const INSTRUMENT = { gitarrist: 'Gitarre' };
+      const INSTRUMENT = {
+        saengerin: 'Mikrofon am Mund',
+        gitarrist: 'Gitarre',
+        bassistin: 'Bass',
+        schlagzeuger: 'Schlagzeug',
+      };
+      // Mikrofon und Schlagzeug bringen eine ganze Haltung mit, die übrigen Instrumente nur die Arme
+      const AUFTRITT = new Set(['saengerin', 'schlagzeuger']);
+      const seite = () =>
+        wahl.ansicht === 'profil' ? { von: gespiegelt() ? 'rechts' : 'links' } : {};
+      const auftritt = () => ({
+        ...spielen(wahl.figur, 0.25, seite()),
+        gesicht: undefined,
+      });
       const wahl = {
         ansicht: 'front',
         figur: 'saengerin',
@@ -290,6 +303,7 @@
       ];
       let pose = {};
       let svg;
+      let eng;
       let laden = 0;
       const buehne = document.querySelector('#buehne');
       const regler = document.querySelector('#regler');
@@ -314,6 +328,9 @@
         // Von rechts gesehen liegt die Schlaghand vorn
         const spiel = p.spiel && { ...p.spiel, von: gespiegelt() ? 'rechts' : 'links' };
         ansicht().setzePose(svg, { ...p, spiel });
+        const breit = p.spiel && wahl.figur === 'schlagzeuger';
+        const weit = wahl.ansicht === 'profil' ? '-380 -30 880 1130' : '-440 -30 880 1130';
+        svg.setAttribute('viewBox', breit ? weit : eng);
         svg.style.transform = gespiegelt() ? 'scaleX(-1)' : '';
         buehne.style.background = wahl.grund;
       }
@@ -332,10 +349,15 @@
         if (nummer !== laden) return;
         if (!behalten) {
           if (!(wahl.pose in posen())) wahl.pose = 'stehen';
-          pose = { ...ansicht().poseFuer(wahl.figur, wahl.pose), spiel: pose.spiel };
+          const spielt = pose.spiel;
+          pose = { ...ansicht().poseFuer(wahl.figur, wahl.pose), spiel: spielt };
+          // Beim Wechsel zwischen Vorder- und Seitenansicht gelten andere Gelenke
+          if (spielt && AUFTRITT.has(wahl.figur)) pose = auftritt();
         }
         svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
         pose = { ...grundpose(svg), ...pose };
+        // Das Schlagzeug braucht mehr Platz als die Figur allein
+        eng = svg.getAttribute('viewBox');
         buehne.replaceChildren(svg);
         baueRegler();
         aktualisiere();
@@ -348,12 +370,14 @@
           return aktualisiere();
         }
         if (gruppe === 'instrument') {
-          pose.spiel = wert === 'eigenes' ? {} : undefined;
+          if (wert === 'eigenes' && AUFTRITT.has(wahl.figur)) pose = auftritt();
+          else if (AUFTRITT.has(wahl.figur) && pose.spiel) pose = {};
+          else pose.spiel = wert === 'eigenes' ? {} : undefined;
           if (wert === 'eigenes') wert = 'ohne';
           else if (wahl.bewegung === 'spielen') wahl.bewegung = 'aus';
         }
         if (gruppe === 'bewegung' && wert === 'spielen')
-          Object.assign(pose, { spiel: {}, instrument: 'ohne' });
+          pose = AUFTRITT.has(wahl.figur) ? auftritt() : { ...pose, spiel: {}, instrument: 'ohne' };
         if (gruppe in wahl) wahl[gruppe] = wert;
         else pose[gruppe] = wert;
         // Vorn und hinten teilen sich die Gelenke: Beim Umdrehen bleibt die Pose stehen
@@ -468,8 +492,8 @@
         if (svg && wahl.bewegung === 'spielen')
           zeichne({
             ...pose,
-            ...spielen(wahl.figur, sekunde),
             gesicht: gesichtBei(wahl.figur, sekunde),
+            ...spielen(wahl.figur, sekunde, seite()),
           });
         if (svg && wahl.bewegung === 'sprechen') {
           const t = sekunde % 5;

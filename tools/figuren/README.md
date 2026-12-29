@@ -59,9 +59,13 @@ die Zeichenhilfen. `rig.py` setzt daraus die SVGs zusammen: `python3 tools/figur
 SVG (`data-gesicht`). Neue Köpfe: Lidränder und Mundlinie an der Zeichnung abnehmen, dann geschlossene Lider, Blicke und alle Laute
 am Bild prüfen.
 
-**Instrument:** `instrument.py` rechnet die Gitarre aus einem räumlichen Modell in jede Ansicht. Beim Spielen ersetzen eigene Arme die
+**Instrumente:** `instrument.py` rechnet Gitarre und Bass aus einem räumlichen Modell in jede Ansicht. Beim Spielen ersetzen eigene Arme die
 gewöhnlichen, weil die Unterarme auf den Betrachter zeigen: `rigs/instrument.js` legt ihre Umrisse auf die Gliedachsen, die Breite bleibt.
 Lage, Neigung, Gurt und Ellbogen stehen unter `spielt` in `frontal.py` und `figuren.py`.
+
+**Mikrofon und Schlagzeug:** `schlagzeug.py` beschreibt das Schlagzeug räumlich (Maße, Ziele der Stöcke, Reihenfolge der Lagen).
+`rigs/raum.js` rechnet Schulter, Ellbogen, Hand und Stock im Raum und daraus das Bild jeder Ansicht. Sitzhöhe, Schulter und Mund stehen
+unter `raum` in `frontal.py` und `figuren.py`.
 
 **Teamfiguren:** `team.py` ergänzt Figuren aus den Gruppenbildern (Maße, Kleidung, Farben), `koepfe.py` ihre Köpfe von vorn
 und hinten. Beide Skripte oben bauen sie mit.

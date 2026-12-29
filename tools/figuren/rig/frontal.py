@@ -170,6 +170,8 @@ for s_ in('vorn','hinten'):
     K['schlagzeuger'][s_]['westenschatten']=[('110,375 109,430 111,470 112.5,492',10)]
     K['bassistin'][s_]['top']['schatten']=[('60.5,355 65,374 69,386 69,405 66,422 58.5,446 55.5,461 59,477 66,493',8)]
 K['saengerin']['vorn'].update(halsschatten='-33,184! 20,184! 21,208 27,221 4,232 -38,222 -33,203!',hemdschatten=[('32,262 30,290 29.5,310 31.5,345 32,380 34,412',7)])
+K['schlagzeuger']['raum']=dict(name='schlagzeug',tief=128,z=34,achsel=[(121,338)],arme=('links','rechts'))
+K['saengerin']['raum']=dict(name='mikro',z=0,achsel=[(76,296)],arme=('rechts',),ab=.72,mund=(4,172,62),winkel=92,pol=(.42,1,.35),kopf=(8,17))
 K['schlagzeuger']['vorn'].update(halsschatten='-37,190! 38,190! 40,215 45,240 4,254 -44,240 -39,215!',hemdschatten=[('37,320 39,400 43,450 47,495',8)])
 K['bassistin']['vorn']['halsschatten']='-23,262! 23,262! 26,304 34,318 2,336 -34,318 -26,304!'
 K['bassistin']['spielt']=dict(name='bass',ort=(-22,508),winkel=31,schlag=(-36,-49),handwinkel=44,hand=.84,achsel=[(68,384)],ellbogen=[[[112,462],[117,466],[132,452]],[-143,452]],

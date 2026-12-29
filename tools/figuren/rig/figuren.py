@@ -140,3 +140,5 @@ F['schlagzeuger']['schatten']=dict(oberarm=[('haut_s',('245,296 247.5,322 249.5,
  kiefer=[('haut_s',('78.5,218 87,220.5 97,218 116.5,208.5 135,195.5 139.5,185.5',-8))])
 F['bassistin']['spielt']=dict(name='bass',ort=(62,512),winkel=31,drehung=20,schulter=(148,348),schlag=(-36,-49),handwinkel=50,hand=.84,
  gurt=dict(breite=17,links=[dict(start=(150,316),zug=(100,330),ende='HORN')],rechts=[dict(start=(112,330),zug=(80,370),ende='HORN'),dict(start=(168,330),zug=(170,480),ende='ENDE')]))
+F['schlagzeuger']['raum']=dict(name='schlagzeug',tief=150,mitte=164,x=127,arme=('links','rechts'))
+F['saengerin']['raum']=dict(name='mikro',mitte=130,x=90,arme=('rechts',),mund=(38,160,8),winkel=138,pol=(.6,1,-.1),kopf=(-20,8))

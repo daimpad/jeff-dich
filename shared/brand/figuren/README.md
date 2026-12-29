@@ -40,8 +40,8 @@ Rückansichten (`ruecken`, `ruecken_jubel`) gibt es mit je einem Gesicht. Alle M
 | ----------- | ----------------------------------------------------- | ---------------------------------------------------- |
 | Zeichnung   | aus den gezeichneten Motiven zerlegt, gleicher Strich | neu konstruiert, glatte Formen, einheitlicher Strich |
 | Ansichten   | vorn, Seite links und rechts, hinten                  | vorn, Seite, hinten                                  |
-| Instrumente | Gitarre, Bass, Schlagzeug, Mikrofon, Sticks           | Mikrofon, Sticks, Gitarre (Gitarrist)                |
-| Gesicht     | feste Köpfe, im Profil eines je Figur                 | Augen, Lider, Brauen, Mund (Gitarrist, Team)         |
+| Instrumente | Gitarre, Bass, Schlagzeug, Mikrofon, Sticks           | Gitarre, Bass, Schlagzeug, Mikrofon, Sticks          |
+| Gesicht     | feste Köpfe, im Profil eines je Figur                 | Augen, Lider, Brauen, Mund (Band und Team)           |
 | Dateien     | JSON und JavaScript                                   | SVG mit Gruppen je Gelenk                            |
 
 ### Fassung `rigs/`
@@ -82,7 +82,7 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 
 **Stehende Teamfiguren:** `fotofigur` (blau, lila Haar, Strickmütze, Kamera), `brillenfigur` (gelb, Brille, gemustertes Hemd, Tasche mit Ace-Flagge), `wuschelfigur` (Fell in Regenbogenfarben, Kapuzenpulli „NUR NEIN!“, breiter Körper), `rapfigur` (umgedrehte Kappe, Schnurrbart, Shirt ohne Schrift, Cargohose; der Aufdruck „RAP GEGEN RECHTS“ bleibt als Variante erhalten), `tollenfigur` (blau, Haartolle, olivfarbene Weste, Armbänder, Hosenkette), `rotfigur` (rot, Kappe, Shirt „FCK AFD“, Stiefel), `bartfigur` (Bart, Kappe, offene Lederjacke, Shirt „YES HOMO“), `blondfigur` (grün, blonde Tolle, Sonnenbrille, olivfarbene Weste), `lederfigur` (grün, kurzes schwarzes Haar, Lederjacke, helles Shirt), `festivalfigur` (lila, Lockenkopf, Shirt mit der Wortmarke, Fell an den Unterarmen), `baerenfigur` (lila, runde Ohren, ausgefranste Jeansweste, Perlenkette, Medaillon), `dreadfigur` (Hakennase, großes Auge, dunkler Mantel, gemustertes Hemd) und `pinkfigur` (gelb, pinke Zöpfe, Jeansweste, Ukulele; in Ruhe liegen die Hände am Instrument). Posen und Gangarten wie bei der Band. Schriftzüge auf Shirts liegen in einer Gruppe `data-druck` und lassen sich über `display` ein- und ausblenden.
 
-**Gesicht (Gitarrist und alle Teamfiguren):** [`rigs/mimik.js`](rigs/mimik.js) bewegt Augen, Lider, Brauen und Mund am gezeichneten Kopf, vorn und
+**Gesicht (alle Figuren):** [`rigs/mimik.js`](rigs/mimik.js) bewegt Augen, Lider, Brauen und Mund am gezeichneten Kopf, vorn und
 im Profil. Ohne `gesicht` bleibt der Originalkopf unverändert.
 
 ```js
@@ -98,7 +98,8 @@ setzePoseFrontal(svg, {
   Maße: `tools/figuren/rig/teamgesicht.py`.
 - `KINETIK` legt je Person Lidschlag, Blickwechsel, Weite des Mundes und Kopfbewegung fest.
 
-**Instrument (bisher Gitarrist):** [`rigs/instrument.js`](rigs/instrument.js) legt Gitarre, Gurt und beide Arme.
+**Instrumente (Band):** [`rigs/instrument.js`](rigs/instrument.js) legt Gitarre (Gitarrist) und Bass (Bassistin) mit Gurt und beiden Armen,
+[`rigs/raum.js`](rigs/raum.js) Mikrofon (Sängerin) und Schlagzeug (Schlagzeuger). `spielen()` gibt jeder Person ihre eigene Bewegung.
 
 ```js
 setzePoseFrontal(svg, { spiel: { griff: 0.4, schlag: -1 } }); // Haltung
@@ -110,7 +111,11 @@ setzePose(svg, spielen('gitarrist', sekunde, { von: 'rechts' })); // Seite, Schl
 - `links: false` oder `rechts: false` gibt einen Arm frei, er folgt dann wieder den Gelenken.
 - Gehen und Spielen lassen sich verbinden: `{ ...gehen(t), spiel }`.
 
-Bass und Schlagzeug fehlen in dieser Fassung noch.
+- Bass: `zupf: [0…1, 0…1]` bewegt Zeige- und Mittelfinger der Schlaghand.
+- Mikrofon: `spiel: { links: false, abstand: 0…1 }`, die rechte Hand folgt dem Mund. Mund, freier Arm und Kopf kommen aus `singen()`.
+- Schlagzeug: je Hand `{ von: 'snare', nach: 'tom', weg: 0…1, hoch }`, Ziele `snare`, `tom`, `stand`, `hihat`, `ride`, `crash`, `crash2`.
+  Sitzhaltung, Füße und Becken kommen aus `trommeln()`. Bildausschnitt: vorn und hinten `-440 -30 880 1130`, Seite `-380 -30 880 1130`.
+- Schläge, Laute und Gesten stehen als Listen in [`rigs/auftritt.js`](rigs/auftritt.js). Im Profil `von` immer angeben, vorn und hinten weglassen.
 
 ### Fassung `baukasten/`
 
