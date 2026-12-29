@@ -429,7 +429,7 @@ export function Wiese() {
         {!davor && (
           <>
             <Flaeche>
-              <ellipse cx={0} cy={-4} rx={125} ry={13} fill="#0b0b0d" fillOpacity={0.6} />
+              <ellipse cx={0} cy={-4} rx={125} ry={13} fill="#1d2418" />
             </Flaeche>
             <Muff
               bild={muffBild(t)}

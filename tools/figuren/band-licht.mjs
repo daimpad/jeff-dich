@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   RAND_DECKUNG,
-  SCHATTEN,
+  SZENENSCHATTEN,
   TEILE,
   lichtFuer,
   lichtfilter,
@@ -136,5 +136,5 @@ const treffer = stdout.match(/LICHT(\{.*\})ENDE/s);
 if (!treffer) throw new Error(`Keine Pfade erhalten: ${stdout.slice(0, 600)}`);
 writeFileSync(
   new URL('tools/umgebungen/band-licht.json', WURZEL),
-  `${JSON.stringify({ toene: { schatten: SCHATTEN, rand: RAND_DECKUNG }, ...JSON.parse(treffer[1]) }, null, 2)}\n`,
+  `${JSON.stringify({ toene: { schatten: SZENENSCHATTEN, rand: RAND_DECKUNG }, ...JSON.parse(treffer[1]) }, null, 2)}\n`,
 );

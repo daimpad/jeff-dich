@@ -2,9 +2,9 @@
   "toene": {
     "schatten": {
       "farbe": "#080D12",
-      "deckung": 0.34
+      "deckung": 0.46
     },
-    "rand": 0.72
+    "rand": 1
   },
   "schlagzeuger-koerper": {
     "farbe": "#FFC45C",
