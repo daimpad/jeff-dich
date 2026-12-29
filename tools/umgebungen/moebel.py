@@ -3,7 +3,7 @@
 import math
 
 from freihand import bogen_d, eck, eck_d, kasten, schrift, stab, strich
-from motive import BLUT, BLUT2, KNOCHEN, blitz_d, bus, distel, funken, hirschschaedel, kerze, rinderschaedel, riss, spiegelschaedel, spitz
+from motive import BLUT, BLUT2, EISEN, KNOCHEN, blitz_d, bus, distel, funken, geweih, kerze, plektrum, riss, spiegelplektrum, spitz
 from objekte import DUNKEL, GLUT, GOLD, HOLZ, HOLZ2, LAVA, METALL, METALL2, ROSA, ROT, SCHWARZ, fichte, laubbaum
 from vulkane import vulkan as schichtvulkan
 from zeichnen import ballen, flaeche, herz_d, kreis, maske, pfad, rund, setze, strom, wolke_d, wuerfel
@@ -331,7 +331,7 @@ def geweihleuchter(an=True):
             o += pfad(strom(q, b), '#8A7A5A')
         for x, y in ((36, 112), (100, 100)):
             o += f'<g transform="translate({s * x} {y})">{kerze(30, an, 12)}</g>'
-    return o + setze(rinderschaedel, 0, 150, 0.5)
+    return o + kreis(0, 108, 10, EISEN, 1)
 
 
 def feuer():
@@ -433,10 +433,10 @@ MOEBEL = dict(
     stuhlstapel=(lambda p: stuhlstapel(), (-60, -205, 120, 220)), kuchentafel=(lambda p: tafel(), (-230, -105, 460, 120)),
     vulkankuchen=(lambda p: vulkankuchen(), (-80, -180, 160, 195)), kuchen=(lambda p: kuchen(), (-65, -90, 130, 105)),
     kaffeekanne=(lambda p: kaffeekanne(), (-65, -100, 130, 115)), tasse=(lambda p: tasse(), (-25, -38, 60, 50)),
-    spiegelschaedel=(lambda p: spiegelschaedel(), (-80, -10, 160, 215)), pinnwand=(lambda p: pinnwand(), (-110, -85, 220, 170)),
+    spiegelplektrum=(lambda p: spiegelplektrum(), (-80, -10, 160, 215)), pinnwand=(lambda p: pinnwand(), (-110, -85, 220, 170)),
     bierkrug=(lambda p: bierkrug(), (-35, -80, 85, 95)), zapfanlage=(zapfanlage, (-130, -185, 260, 205)), brezel=(lambda p: brezel(), (-60, -75, 120, 90)),
-    barhocker=(lambda p: barhocker(), (-55, -155, 110, 170)), hirschschaedel=(lambda p: hirschschaedel(bool(p['stern'])), (-190, -235, 380, 250)),
-    rinderschaedel=(lambda p: rinderschaedel(), (-95, -140, 190, 155)), kerze=(lambda p: kerze(46, bool(p['stern'])), (-45, -105, 90, 115)),
+    barhocker=(lambda p: barhocker(), (-55, -155, 110, 170)), geweih=(lambda p: geweih(), (-190, -235, 380, 250)),
+    plektrum=(lambda p: plektrum(), (-65, -122, 130, 135)), kerze=(lambda p: kerze(46, bool(p['stern'])), (-45, -105, 90, 115)),
     geweihleuchter=(lambda p: geweihleuchter(bool(p['stern'])), (-175, -10, 350, 175)), feuer=(lambda p: feuer(), (-75, -128, 150, 143)),
     vulkanofen=(lambda p: vulkanofen(), (-195, -690, 390, 710)), stammtisch=(lambda p: stammtisch(), (-185, -170, 370, 185)),
     distel=(lambda p: distel(), (-65, -180, 130, 195)), baumbank=(lambda p: baumbank(), (-175, -105, 350, 120)),
