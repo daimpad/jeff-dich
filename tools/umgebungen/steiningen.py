@@ -536,6 +536,129 @@ def handmaeher(p):
     return o + _rad(p, -20, 9.5, grau, 9) + _rad(p, 26, 7, grau, 8)
 
 
+def _kunstrad(x, r, profil):
+    """Schlichtes Kunststoffrad ohne Felge: grobe Noppen, glatte Scheibe, eine Schraube."""
+    y = -r
+
+    def kr(q, w0=0.0):
+        return rund([(x + math.cos(w0 + i * 0.5236) * q, y + math.sin(w0 + i * 0.5236) * q) for i in range(12)], True)
+
+    def pol(v, q):
+        return x + math.cos(v) * q, y + math.sin(v) * q
+
+    gummi, flanke, licht = profil
+    o = ''
+    for i in range(14):
+        v = i * 0.4488 + 0.1
+        o += form(L([pol(v - 0.13, r * 0.84), pol(v - 0.09, r * 1.06), pol(v + 0.13, r * 1.06), pol(v + 0.15, r * 0.84)]), gummi, r * 0.05)
+    o += form(kr(r * 0.93), gummi, r * 0.07) + P(''.join(keil(pol(v, r * 0.8), pol(v + 0.5, r * 0.8), r * 0.05, -0.1) for v in (3.5, 4.2, 4.9)), licht)
+    o += form(kr(r * 0.62), flanke, r * 0.05) + P(''.join(keil(pol(v, r * 0.5), pol(v + 0.7, r * 0.5), r * 0.05, -0.14) for v in (3.6, 4.5)), licht)
+    o += P(''.join(keil(pol(v, r * 0.2), pol(v, r * 0.46), r * 0.07) for v in (0.5, 1.55, 2.6, 3.65, 4.7, 5.75)), gummi)
+    return o + form(kr(r * 0.17), licht, r * 0.05) + P(keil(pol(0.6, r * 0.1), pol(3.74, r * 0.1), r * 0.05), K)
+
+
+@_eigener_wurf(31)
+def maehroboter(p):
+    """Kleiner Mähroboter, Nachwuchs von Aufsitzmäher und Limousine: rote Haube und Auge vom Vater, Schürze, Heckflügel, Doppelrohr und Fuchsschwanz von der Mutter.
+
+    Blick nach rechts, 130 breit. Felgen hat er keine, nur Kunststoffräder. Alle Flächen sind deckend.
+    """
+    rot, hell, tief = _lack(p)
+    tag = p['zeit'] == 'tag'
+    glanz, dunkelrot = ('#F0A07E', '#4E150B') if tag else ('#C9694C', '#300D08')
+    petrol, petrolhell, petroltief, petrolglanz = ('#17615F', '#2F8480', '#0F4140', '#6DB3A6') if tag else ('#10403F', '#20605D', '#0A2A2A', '#477F77')
+    grund, grundhell, grundtief = ('#8B8E8C', '#A9ACA8', '#676B69') if tag else ('#565C5B', '#6F7674', '#3E4443')
+    kunst, kunsthell = ('#33373D', '#565D67') if tag else ('#23282C', '#404950')
+    stahl, stahlhell, stahltief = ('#66706F', '#B9C0C4', '#343C3D') if tag else ('#3E494A', '#7E898B', '#20282A')
+    zahn, zahntief = p['horn'], '#A89C78' if tag else '#77704F'
+    lila, fuchs, fuchstief = ('#8300E9', '#C9702F', '#8E4A28') if tag else ('#5C0BA0', '#8A4C24', '#5E311C')
+    profil = ('#1A1F20', '#343B3D', '#6A7371') if tag else ('#14181A', '#262D2F', '#4A5453')
+
+    def schraube(x, y, r=1.7):
+        return P(rund([(x + math.cos(w) * r, y + math.sin(w) * r) for w in (0, 1.05, 2.1, 3.14, 4.2, 5.24)], True), K) + P(keil((x - r * 0.5, y - r * 0.3), (x + r * 0.5, y - r * 0.5), r * 0.3), stahlhell)
+
+    # Abgewandte Räder, Unterseite mit Messerscheibe, Doppelrohr
+    o = ''.join(form(rund([(x + math.cos(i * 0.5236) * r, -r + 1 + math.sin(i * 0.5236) * r) for i in range(12)], True), profil[0], 2) for x, r in ((-26, 16), (45, 12)))
+    o += form(L([(-54, -14), (56, -14), (50, -5), (-48, -5)]), '#120E0C', 2) + P(L([(-14, -6), (26, -6.6), (30, -4), (-18, -3.4)]), stahl) + P(keil((-12, -5.4), (24, -5.8), 0.8), stahlhell)
+    for y, q in ((-15.4, stahl), (-11, stahlhell)):
+        o += _rohr([(-48, y), (-60, y), (-72, y - 0.4)], 6, q) + form(rund([(-74, y - 3.4), (-71.6, y - 1.6), (-71.6, y + 1.6), (-74, y + 3), (-76, y + 1.4), (-76, y - 1.8)], True), K, 1)
+    # Antenne mit Fuchsschwanz, sie wippt hinter dem Heckflügel
+    o += _rohr([(-22, -56), (-27, -82), (-36, -106)], 2.2, stahl)
+    o += form('M-37 -108Q-48 -112 -58 -102Q-68 -90 -70 -74Q-58 -76 -48 -86Q-38 -96 -35 -105Z', fuchs, 2) + P('M-70 -74.8Q-69 -84 -64 -92L-60 -88L-58 -91L-55.6 -85L-51 -83.6Q-59 -76.400 -70 -74.8Z', zahn) + P('M-36 -104.6Q-39 -95 -48 -86.4L-51 -85Q-44 -95 -40 -104Z', fuchstief) + P(keil((-46, -106), (-58, -94), 1) + keil((-42, -103), (-51, -91), 0.9), K)
+    # Haube: Kuppel mit Lichtband, dunklem Saum, grundiertem Heckteil und Fuge
+    o += form('M-60 -15Q-67 -34 -53 -47Q-30 -62 6 -62Q45 -60 61 -35Q67 -23 63 -13Q0 -7 -60 -15Z', rot, 3.2)
+    o += P('M-60.4 -16Q-66 -34 -53 -46.4Q-46 -51 -36 -54.6Q-43 -40 -40 -14Q-50 -14.600 -60.4 -16Z', grund) + P('M-60.4 -16Q-62.6 -23 -62 -29Q-52 -25 -41 -25L-40 -14Q-50 -14.600 -60.4 -16Z', grundtief) + P(keil((-56, -42), (-41, -51), 1.8, -0.12), grundhell) + P(keil((-55, -36), (-46, -38), 0.9) + keil((-53, -32.6), (-46, -34), 0.7), grundtief)
+    o += P('M-39.6 -25Q10 -16 64.2 -27Q65.400 -20 63 -13Q0 -7 -40 -14Z', tief) + P('M-33 -53.4Q-14 -60.400 8 -59.800Q34 -58.800 48 -46Q30 -53 4 -53.4Q-18 -53.600 -35 -48Z', hell) + P(keil((-18, -57), (18, -57.6), 1.5, -0.05), glanz)
+    o += P(keil((-36.4, -54), (-40, -14.4), 1.3, 0.09), K) + P(keil((-33, -45), (24, -48.4), 1, -0.05), K) + schraube(-31, -39) + schraube(-33.4, -29) + schraube(22, -44)
+    for x in (-22, -14, -6):
+        o += P(f'M{n(x)} -40.4Q{n(x + 4.6)} -41.8 {n(x + 4.4)} -38.6L{n(x + 2.4)} -29.4Q{n(x - 0.6)} -28.4 {n(x - 1.8)} -30.4Z', K) + P(keil((x + 5, -38.6), (x + 3, -30), 1), hell)
+    o += form(L([(3, -40), (14, -40.6), (14.6, -29.6), (3.4, -29)]), kunst, 1.5) + P(''.join(keil((5.4, y), (12.4, y - 0.4), 0.9) for y in (-37, -34.4, -31.8)), kunsthell)
+    # Halteknopf
+    o += form('M-11 -60.6L-9.4 -65.4Q2 -68.4 12.4 -65.2L14 -60.4Q2 -63 -11 -60.6Z', kunst, 1.8) + form('M-5 -65.6Q-4 -71.400 2 -71.600Q8 -71.400 9 -65.4Q2 -67.4 -5 -65.6Z', p['messing'], 1.6) + P(keil((-2, -69.4), (5, -69.8), 0.9, -0.1), zahn)
+    # Schürze der Mutter mit Kante, Schlitzen und Lichtlinie
+    o += form('M-60 -17Q0 -9.600 63.400 -15.4L66 -6.4Q0 -0.600 -58 -7Z', petrol, 2.4) + P('M-59 -10.600Q0 -4.400 65 -9.8L66 -6.4Q0 -0.600 -58 -7Z', petroltief) + P(keil((-12, -11.6), (22, -11.4), 1), petrolglanz) + P(''.join(L([(x, -8.6), (x + 5, -8.4), (x + 4, -5.4), (x - 1, -5.6)]) for x in (-4, 3.4, 10.8)), K)
+    # Radläufe
+    o += P(rund([(-34 + math.cos(w) * 21.6, -16.6 + math.sin(w) * 21) for w in (2.9, 3.6, 4.2, 4.71, 5.2, 5.8, 6.52)], True), K) + P(rund([(35 + math.cos(w) * 15.6, -11.6 + math.sin(w) * 15.4) for w in (2.9, 3.6, 4.2, 4.71, 5.2, 5.8, 6.52)], True), K)
+    # Heckflügel: Stützen, Blatt mit Schattenkante, Endplatte
+    o += form(L([(-51, -46), (-44, -50), (-49, -73), (-56, -72)]), kunst, 2) + form(L([(-33, -54), (-26, -56), (-30, -76), (-37, -75)]), kunst, 2) + P(keil((-52, -69), (-47.6, -50), 0.9) + keil((-33.6, -72), (-29.6, -57), 0.9), kunsthell) + schraube(-49.4, -53, 1.3) + schraube(-31, -59, 1.3)
+    o += form('M-78 -84Q-50 -80 -16 -80Q-10 -78 -13 -73.4Q-44 -71 -76 -74Z', petrol, 2.6) + P('M-77 -77.4Q-46 -74.400 -12.6 -76.400L-13 -73.4Q-44 -71 -76 -74Z', petroltief) + P(keil((-66, -80.6), (-24, -78.4), 1.3), petrolglanz) + form(L([(-82, -89), (-75, -87.6), (-73, -70), (-80, -69)]), petrol, 2.2) + P(keil((-79.4, -85.6), (-77.6, -73), 1), petrolhell)
+    # Plüschwürfel an der Endplatte
+    o += P(keil((-77, -70), (-83, -58), 0.9) + keil((-77, -70), (-71, -55), 0.9), K)
+    for x, y, w in ((-84, -52, -14), (-70, -49, 12)):
+        w3 = form(rund([(-6, -5.4), (0, -6.4), (6, -5.4), (6.4, 0), (5.6, 6), (0, 6.4), (-6, 5.6), (-6.4, 0)], True), lila, 1.7)
+        w3 += P(''.join(rund([(u + math.cos(a) * 1.25, v + math.sin(a) * 1.25) for a in (0, 1.57, 3.14, 4.71)], True) for u, v in ((-3, -2.8), (3, -2.8), (0, 0.2), (-3, 3.2), (3, 3.2))), zahn)
+        o += bei(x, y, w3, 1, w)
+    # Gesicht: großes Auge im Chromring, Lid, Milchzähne mit Lücke
+    o += form(rund([(43, -53), (54.4, -49), (57, -37), (49.4, -28), (37, -28.6), (30.4, -38), (33, -49)], True), stahlhell, 2.2) + P(rund([(43.2, -50), (52, -46.6), (54, -37.4), (48.4, -31), (38.6, -31.4), (33.6, -38.4), (35.6, -46.8)], True), K)
+    o += P(rund([(43.4, -48.4), (50.8, -45.4), (52.4, -37.6), (47.6, -32.6), (39.4, -33), (35.2, -38.8), (37, -45.6)], True), p['auge']) + P('M35.6 -36.600Q43 -33.600 52 -37Q51 -33.600 47.6 -32.6Q43 -31.800 39.4 -33Q36.400 -34.4 35.6 -36.600Z', p['messing'])
+    o += P(rund([(47, -45.4), (51, -42), (50.8, -37), (46.6, -34.6), (42.4, -37), (42.4, -42.4)], True), K) + P(rund([(43.8, -43.8), (46.6, -44), (46.4, -40.8), (43.8, -40.8)], True), zahn) + P(rund([(48, -38.2), (49.4, -38.2), (49.2, -36.8), (48, -36.8)], True), zahn)
+    o += form('M29.6 -46Q34 -57.4 46 -55.4Q55 -53 57 -44Q44 -52 29.6 -46Z', tief, 2) + P(keil((35, -51.4), (51, -51), 1.4, -0.14), rot)
+    o += form('M49 -25Q57 -28 64.6 -24.4L64 -14.4Q56 -17 49.6 -15.4Z', '#120E0C', 1.8)
+    for x, b, h in ((51, 4.4, 7), (60, 3.6, 5.4)):
+        o += form(L([(x, -25.4), (x + b, -25.2), (x + b - 0.6, -25 + h), (x + 0.6, -25.2 + h)]), zahn, 0.9) + P(keil((x + b - 0.9, -24), (x + b - 1.2, -26 + h), 0.6), zahntief)
+    o += P(''.join(keil((x, -2), (x + U(-4, 2), -2 - U(5, 10)), 1.1, 0.1) for x in (4, 9, 54, 58)), p['wiesel'])
+    return o + _kunstrad(-34, 18, profil) + _kunstrad(35, 12.6, profil)
+
+
+def huhn_hockt(p, flug=False):
+    """Das Huhn mit Helm vom Mofa, ganzer Körper, hockend: Nullpunkt = Auflage unter dem Bauch, Blick nach rechts. flug = Flügel hoch, hält das Gleichgewicht."""
+    tag = p['zeit'] == 'tag'
+    feder, schatten = ('#EFE8DA', '#C4BEB3') if tag else ('#C9C7B8', '#95988E')
+    orange, orangetief = ('#E8962B', '#A9641A') if tag else ('#B0701F', '#7A4A14')
+    kamm, gold, goldtief = ('#D2303F', '#E9B628', '#B68E1F') if tag else ('#9C2430', '#B38A20', '#806214')
+
+    def z(d, f, k=3.0):
+        return form(d, f, k)
+
+    def l(*d):
+        return P(''.join(keil(a, b, 1.3, w) for a, b, w in d), K)
+
+    def fuss(x, y, w):
+        return bei(x, y, z('M-6 -16C-7 -8 -8 -4 -12 0C-20 3 -26 8 -27 14C-22 16 -16 13 -11 9C-10 15 -7 21 -2 23C2 19 2 13 1 9C6 13 12 15 17 13C15 6 10 2 6 -1C5 -6 5 -10 6 -16Z', orange, 2.4) + P(keil((-10, 8), (-7, 1), 1) + keil((1, 9), (0, 1), 1), orangetief), 1, w)
+
+    # Schwanz aus vier Federn, hoch aufgestellt
+    o = z('M806 376C808 346 820 320 844 304C852 312 850 324 844 334C856 324 870 320 882 324C882 338 872 348 862 354C874 352 886 356 892 364C884 376 872 380 862 380C868 384 872 390 872 396C858 402 840 402 826 398Z', feder) + l(((842, 336), (828, 360), 0.1), ((860, 355), (838, 370), 0.08), ((858, 381), (840, 384), 0))
+    if flug:
+        o += z('M744 366C740 344 730 322 712 306C706 314 706 324 710 332C700 326 690 326 682 330C686 344 694 352 704 356C698 358 694 362 692 368C704 380 724 388 742 388Z', feder)
+    leib = 'M716 330C702 348 694 372 698 398C704 422 722 437 748 440C780 444 812 440 830 422C844 408 846 388 838 368C826 362 812 364 800 361C782 358 772 346 766 330Z'
+    o += z(leib, feder) + P('M700 402C708 421 724 435 748 438.500C780 442 811 438.500 829 421C840 409 844 394 840 378C834 398 818 412 794 418C764 425 722 424 700 402Z', schatten)
+    o += l(((712, 380), (724, 384), 0.2), ((728, 384), (740, 380), 0.2), ((720, 400), (732, 403), 0.2), ((736, 403), (748, 398), 0.2))
+    if flug:
+        o += z('M764 372C772 346 786 318 812 290C820 300 820 310 816 320C826 312 836 308 846 310C844 324 836 334 828 342C836 340 844 342 850 348C838 370 806 392 778 394C768 390 762 382 764 372Z', feder) + l(((815, 321), (795, 350), 0.08), ((827, 343), (803, 362), 0.08))
+    else:
+        o += z('M752 372C766 360 790 358 812 368C824 374 834 382 842 392C832 396 826 396 820 394C822 400 820 406 816 410C808 410 802 408 798 404C796 410 790 414 784 414C764 408 750 392 752 372Z', feder) + l(((819, 394), (799, 387), 0), ((798, 403), (781, 395), 0))
+    o += fuss(728, 430, 16) + fuss(806, 430, -20)
+    # Kopf auf schlankem Hals, Kamm ragt durch den Helm, zwei Kehllappen
+    o += P('M718 286C716 318 716 330 712 346Q740 358 770 342C764 328 768 316 768 286Z', feder) + P(keil((718, 312), (707, 350), 3.2, 0.1) + keil((766, 306), (776, 348), 3.2, 0.12), K) + P('M758 306C760 322 758 334 764 346Q770 346 774 344C766 330 767 318 765 306Z', schatten)
+    o += z('M722 268C714 252 720 240 732 246C732 232 746 228 750 244C760 234 772 242 766 256C764 264 764 268 764 272Z', kamm, 2.4)
+    o += z('M722 298C712 298 700 304 690 315C700 320 712 322 722 321Z', orange, 2.4) + P(keil((698, 314), (720, 311), 1.6), K)
+    o += z('M712 322C702 330 700 344 708 350C716 348 718 334 718 323Z', kamm, 2.2) + z('M722 323C716 334 718 346 726 349C732 344 730 330 726 322Z', kamm, 2.2)
+    o += form(rund([(733 + math.cos(w) * 7.4, 306 + math.sin(w) * 7.4) for w in (0, 0.8, 1.6, 2.4, 3.14, 3.9, 4.7, 5.5)], True), '#FFFFFF' if tag else '#DDD9C8', 1.8) + P(rund([(730.6 + math.cos(w) * 3.2, 307 + math.sin(w) * 3.2) for w in (0, 1.05, 2.1, 3.14, 4.2, 5.24)], True), K)
+    o += z('M712 298C709 289 708 282 712 274C716 265 722 260 732 258C742 255.6 750 258 758 264C767 270 771 277 772 288C773 295 773 300 770 306C760 301 754 299 744 294C732 295.5 724 296.5 712 298Z', gold, 2.6) + P('M757 265C768 274 771 286 769 303.6C764 292 764 280 757 265Z', goldtief)
+    o += P(keil((731, 259), (738, 294), 1.7) + keil((744, 259), (750, 296), 1.7) + keil((716, 276), (722, 266), 1.4, -0.1), K) + P(keil((765, 303), (753, 332), 2.4, 0.08) + keil((753, 332), (731, 337), 2.2, 0.08), K)
+    return f'<g transform="matrix(-.5 0 0 .5 384 -214)">{o}</g>'
+
+
 @schief(380, 140, 1.9, 0.06)
 def maeherladen(p):
     """Fachhandel für Rasenmäher: Halle mit Blechdach, Schaufenster mit Regal, Glastür, Rolltor, davor die Ware.
