@@ -49,6 +49,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Die Festivalbühne hält sich an den echten Aufbau: normales Bühnendach, kein Vulkan obendrauf, nichts Abstraktes oder Fantastisches.
   Links und rechts stehen Sidewings mit einer Abbildung des Vulkans. Fantastisches darf rund um die Bühne passieren.
 - Vor der Bühne steht kein Absperrgitter oder Geländer, das gibt es beim Festival nicht.
+- Auf der Bühne stehen die Füße der Band immer hinter den Monitorboxen, nie davor.
 - Belebte Pilze sind gut, aber fein gezeichnet und nicht zu wild.
 - Wiederkehrende Elemente kommen aus der [Bibliothek](shared/brand/bibliothek/README.md) und werden nicht neu gebaut.
 
