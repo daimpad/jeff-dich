@@ -104,7 +104,13 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Die Landgegend wird nicht verspottet und nicht mit den üblichen Klischees erzählt. Auf den Arm nehmen ist erlaubt.
 - Jede Geschichte baut Spannung auf, auch mit Antagonisten wie den Muffs, der Narzissten-Crew (Sickelzahn und seine Truppe) oder den Autoprolls.
   Dazu gehören bescheuerte Dialoge, die Teil der Handlung sind.
-- Natürliches Deutsch, keine Übersetzungen aus dem Englischen. Ab und zu Jugendsprache, Eifel und Rheinland dürfen klingen.
+- Natürliches Deutsch, keine Übersetzungen aus dem Englischen; Ausnahme ist das Denglisch der Kids. Eifel und Rheinland dürfen klingen.
+- Sprechweise nach Figur, gilt für alle Clips:
+  - Kids: Jugendsprache, so denglisch wie möglich, auch mal falsch eingesetzt.
+  - Bürgermeister und Ältere: etwas altklug, aber nicht übertrieben, dazu Mundart und Sprüche, die es schon länger gibt.
+  - Band und Team: dazwischen, nicht zu altklug und nicht zu neu, vor allem keine plumpen oder blöden Sprüche.
+  - Muffs: je dümmer ein Spruch, desto eher sagen sie ihn. Narzissten-Crew: je selbstbezogener. Autoprolls: je prolliger.
+- Keine diskriminierenden Äußerungen in Dialogen.
 - Nichts zeigen, was es beim Festival noch nicht gibt: kein Rollstuhl, der auf die Bühne fährt.
 - Rampen, Hublift und Rollstuhlpodest sind zurückgestellt und erscheinen in keinem Bild, bis neu entschieden wird.
   Die Rollstuhlplätze im Kino und das Rollstuhlzeichen an der Bushaltestelle bleiben.
