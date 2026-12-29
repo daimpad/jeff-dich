@@ -1,11 +1,13 @@
+import { useId } from 'react';
 import {
   poseFuerFrontal,
   nickenFrontal,
 } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { gehen, poseFuer, rollen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
+import { lichtFuer, lichtfilter, schattenlage } from '../../../shared/brand/figuren/szenenlicht.js';
 import { Element } from '../Element.jsx';
-import { Figur } from '../Figur.jsx';
+import { EINHEITEN, Figur } from '../Figur.jsx';
 import { Kamera } from '../Kamera.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Umgebung } from '../Umgebung.jsx';
@@ -51,6 +53,43 @@ const F = ({ n, x, y, basis = 330, pose, blick = 'vorn', licht = SAAL, ...mehr }
       licht={licht}
       {...mehr}
     />
+  );
+};
+/** Kuh im selben Licht wie die Figuren daneben: feiner Strich, Tagfarben, Lichtrand und Schlagschatten. */
+const Kuh = ({ x, y, mass = 0.98, licht = SAAL }) => {
+  const id = `kuh${useId().replace(/\W/g, '')}`;
+  // Der Lichtfilter rechnet in den Einheiten der Figuren
+  const q = (mass / 0.98) * (330 / EINHEITEN);
+  const [links, oben, breite, hoehe] = [-175, -240, 345, 250].map((v) => (v * mass) / q);
+  const strahl = lichtFuer(licht, x, y - 130 * mass);
+  const kuh = <Element name="kuh-fein" zeit="tag" x={-links} y={-oben} mass={mass / q} />;
+  const kasten = { position: 'absolute', left: links, top: oben, width: breite, height: hoehe };
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        transformOrigin: '0 0',
+        transform: `scale(${q})`,
+      }}
+    >
+      <svg width={0} height={0} style={{ position: 'absolute' }}>
+        <defs dangerouslySetInnerHTML={{ __html: lichtfilter(id, strahl) }} />
+      </svg>
+      <div
+        style={{
+          position: 'absolute',
+          transformOrigin: '0 0',
+          transform: schattenlage(strahl.richtung, 0).replaceAll(' ', ','),
+          filter: 'brightness(0)',
+          opacity: 0.4,
+        }}
+      >
+        <div style={kasten}>{kuh}</div>
+      </div>
+      <div style={{ ...kasten, filter: `url(#${id})` }}>{kuh}</div>
+    </div>
   );
 };
 /** Auf der Bühne im Seitblick: Größe nach der Tiefe des Standpunkts */
@@ -293,7 +332,7 @@ const VertragFussel = () => (
           kopf: 8,
           gesicht: { blick_x: -1, braue: 0.7, zorn: 0.3 },
         }}
-        haelt={{ hand: 'hand_rechts', inhalt: <R.Fussel y={-30} mass={1.25} /> }}
+        haelt={{ hand: 'hand_rechts', inhalt: <R.Fussel x={-3} y={-24} mass={1.15} /> }}
       />
     </Umgebung>
   </Blick>
@@ -323,9 +362,11 @@ const Bildnis = ({ x, y, mass = 1 }) => (
 /** Der Kleine lugt hinter der Theke hervor; die Thekenkante schneidet ihn unten ab. */
 const Lauscher = ({ x, bild = 'selbstzufrieden_halb_rechts' }) => (
   <div
-    style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 568, overflow: 'hidden' }}
+    style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 572, overflow: 'hidden' }}
   >
     <Muff bild={bild} x={x} y={626} mass={0.46} />
+    {/* Der Krug der Kneipe noch einmal, damit er vor dem Muff und seinen Haaren steht */}
+    <Element name="bierkrug" x={648} y={568} mass={1.08} />
   </div>
 );
 const BriefSzene = () => (
@@ -419,7 +460,7 @@ const KlebenSzene = () => (
     <R.Sabberspur x1={560} x2={930} y={972} dicke={11} />
     <Muff figur="breider-muff" bild="eingenickt_seite_rechts" x={890} y={972} mass={0.62} />
     <Muff bild="meckert_seite_rechts" x={600} y={1000} mass={0.6} />
-    <Element name="kuh" x={1240} y={985} mass={0.98} />
+    <Kuh x={1240} y={985} licht={HALTESTELLE} />
     <R.Plakat art={3} x={1276} y={862} mass={0.52} dreh={6} />
   </Umgebung>
 );
@@ -469,8 +510,8 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
       pose="huefte"
       traegt={<R.Sonnenbrille figur="gitarrist" />}
     />
-    <F n="pinkfigur" x={1062} y={y - 20} basis={b} pose="stehen" />
-    <Element name="bassdrum" x={1062} y={y + 14} mass={0.72} />
+    <F n="pinkfigur" x={1062} y={y - 2} basis={b} pose="stehen" />
+    <Element name="bassdrum" x={1062} y={y + 14} mass={1} />
     <F
       n="baerenfigur"
       x={1215}
@@ -569,19 +610,13 @@ const StreitSzene = () => {
           gesicht: { braue: 0.7, auf: 0.4 },
         }}
       />
-      <F
-        n="pinkfigur"
-        x={1540}
-        y={912}
-        basis={b}
-        pose={{ kopf: 6, gesicht: { blick_x: -1, lid: -0.2, braue: 0.8, winkel: -0.2 } }}
-      />
-      <Element name="bassdrum" x={1540} y={960} mass={1.3} />
+      <F n="pinkfigur" x={1590} y={911} basis={b} pose={{}} />
+      <Element name="bassdrum" x={1590} y={960} mass={1.9} />
     </>
   );
 };
 const StreitTotale = () => (
-  <Blick x={1000} y={665} hoehe={700}>
+  <Blick x={1070} y={640} hoehe={790}>
     <StreitSzene />
   </Blick>
 );
@@ -591,7 +626,7 @@ const StreitNah = () => (
   </Blick>
 );
 const StreitTrommel = () => (
-  <Blick x={1500} y={760} hoehe={400}>
+  <Blick x={1570} y={765} hoehe={430}>
     <StreitSzene />
   </Blick>
 );
@@ -1479,7 +1514,7 @@ const RundeFuenfTotale = () => (
       <RundeFuenfBuehne />
       <R.Noten x={740} y={330} mass={0.6} />
       <R.Noten x={1180} y={330} mass={0.6} farbe="#E42441" />
-      <Element name="kuh" x={975} y={835} mass={0.95} />
+      <Kuh x={975} y={835} mass={0.95} />
       <R.Laut text="Muuuh" x={690} y={690} groesse={44} />
       <Leute
         liste={[
@@ -1500,7 +1535,7 @@ const RundeFuenfKuh = () => (
   <Blick x={900} y={690} hoehe={270}>
     <Saal leer>
       <RundeFuenfBuehne />
-      <Element name="kuh" x={975} y={835} mass={0.95} />
+      <Kuh x={975} y={835} mass={0.95} />
       <R.Laut text="Muuuuh" x={672} y={690} groesse={34} />
       <R.Noten x={690} y={735} mass={0.42} farbe="#f2ead2" />
     </Saal>
@@ -1540,9 +1575,9 @@ const RundeFuenfSatz = () => (
 
 /* ---------- 9. Der Preis ---------- */
 
-const Kuh = ({ x, y, mass = 0.98 }) => (
+const Pokalkuh = ({ x, y, mass = 0.98 }) => (
   <>
-    <Element name="kuh" x={x} y={y} mass={mass} />
+    <Kuh x={x} y={y} mass={mass} />
     <R.Pokalglocke x={x - 77 * mass} y={y - 100 * mass} mass={0.31 * mass} pendel={7} />
   </>
 );
@@ -1554,7 +1589,9 @@ const PreisBuehne = ({ nah }) => (
     <F n="schlagzeuger" x={1140} y={620} pose="jubel" />
     <F n="saengerin" x={1215} y={634} pose="tanzen" />
     <F n="pinkfigur" x={1070} y={640} pose="stehen" />
-    <Kuh x={960} y={644} />
+    <Pokalkuh x={960} y={644} />
+    {/* Der Lichtkegel fällt auch auf die Kuh und alle, die um sie stehen */}
+    <R.Kegel von={[668, 330]} nach={[960, 640]} breite={170} deckung={0.1} />
   </>
 );
 const PreisKuh = () => (
@@ -1619,7 +1656,7 @@ const PreisPlumps = () => (
         ]}
       />
       <R.Bodenschatten x={1010} y={1002} breite={270} />
-      <R.Staub x={1010} y={1010} mass={2} />
+      <R.Staub x={1010} y={1008} mass={1.7} />
       <Ort x={790} y={962} dreh={90}>
         <Figur
           name="sickelzahn"
@@ -1738,7 +1775,7 @@ const EchoTotale = () => (
 const EchoDraussen = () => (
   <Blick x={960} y={650} hoehe={800}>
     <Umgebung name={`raeume/${GRILLHUETTE}`} bewegt>
-      <Element name="kuh" x={1390} y={852} mass={0.8} />
+      <Kuh x={1390} y={852} mass={0.8} licht={GRILLHUETTE} />
       <Leute
         blick="vorn"
         licht={GRILLHUETTE}
@@ -1943,7 +1980,7 @@ export const SZENEN = [
       [
         'Nah',
         StreitTrommel,
-        'Hinter der Bassdrum.',
+        'Hinter der Bassdrum. Man sieht nur ihre Stirn.',
         [['Kleine Figur mit den pinken Haaren', 'Ich bin gar nicht da.']],
       ],
       ['Totale', VerkleidungTotale, 'Der Vorhang geht auf. Alle stellen sich tot.'],

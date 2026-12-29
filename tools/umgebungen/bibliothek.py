@@ -17,6 +17,7 @@ import wildtiere as wild
 from bewegung import AUSSEN, BEWEGUNGEN, benutzt, css, teil
 from dorftiere_element import element as dorftier
 from landschaften import knorrbaum
+from tiere import kuh
 
 THEMEN = {
     'tiere': 'Tiere und Wesen', 'pflanzen': 'Pflanzen und Pilze', 'instrumente': 'Musik', 'buehne': 'Bühne und Licht', 'zeichen': 'Zeichen',
@@ -100,6 +101,8 @@ ELEMENTE = {
     'linde': ('Linde', 'pflanzen', lambda p: st.linde(p, 300, 6), (-140, -306, 280, 316)),
     'aufsitzmaeher': ('Aufsitzmäher', 'technik', st.aufsitzmaeher, (-72, -106, 146, 114)),
     'handmaeher': ('Schiebemäher', 'technik', st.handmaeher, (-76, -78, 116, 84)),
+    # Neben Figuren: Strich näher an ihrer Kontur, kein Gras an den Hufen
+    'kuh-fein': ('Kuh mit Kopfhörern, feiner Strich', 'tiere', lambda p: kuh(p, strich=0.38, gras=False), (-175, -240, 345, 250)),
     'pferd': ('Pferd mit Irokese', 'tiere', wild.pferd, (-164, -264, 316, 276)),
 }
 

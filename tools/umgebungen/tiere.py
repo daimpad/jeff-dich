@@ -17,7 +17,7 @@ def zacke(pts, tiefe=1.0):
 NACKEN = (-150, -262)  # Drehpunkt des Kopfes
 
 
-def _kuh(p):
+def _kuh(p, gras=True):
     rumpf = rund([(-158, -322), (-108, -314), (-66, -300), (-4, -288), (56, -291), (104, -306), (134, -310), (164, -297), (188, -281),
                   (199, -250), (197, -205), (190, -165), (168, -134), (124, -120), (72, -110), (12, -94), (-48, -100), (-100, -120), (-142, -142),
                   (-176, -170), (-192, -206), (-200, -244), (-196, -290)], True)
@@ -92,13 +92,15 @@ def _kuh(p):
     ohrm = rund([(-218, -302), (-212, -322), (-196, -328), (-180, -320), (-174, -300), (-180, -282), (-196, -274), (-212, -282)], True)
     schaedel += pfad(ohrm, ROT) + schraffur(ohrm, 0.9, 1.4) + kreis(-198, -301, 11, SCHWARZ, 0.8) + kreis(-198, -301, 5, '#D9A02B', 0.6)
     o += teil('kopf', schaedel, um=NACKEN)
+    if not gras:
+        return o
     # Gras um die Hufe
     return o + pfad('M-160 6L-172 -20M-154 6L-156 -26M-148 6L-136 -14M-60 6L-68 -16M-54 6L-50 -20M118 6L106 -18M124 6L124 -22M182 6L192 -18M188 6L204 -10', 'none', 1.1)
 
 
-def kuh(p):
+def kuh(p, strich=0.74, gras=True):
     """Schwarzbunte Kuh mit Irokese, Nietenhalsband und Kopfhörern, blickt nach links."""
-    return ohne_licht(setze, _kuh, 20, 0, 0.5, 0.74, p=p)
+    return ohne_licht(setze, _kuh, 20, 0, 0.5, strich, p=p, gras=gras)
 
 
 LACK, LACK2, ROST, GLUT, LAVA, GOLD = '#55623F', '#39432C', '#7F4527', '#E0772A', '#C93A1B', '#D9A02B'
