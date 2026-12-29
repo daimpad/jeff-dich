@@ -229,6 +229,9 @@
             rapfigur: 'Figur mit Kappe',
             tollenfigur: 'Figur mit Haartolle',
             rotfigur: 'Rote Figur mit Kappe',
+            bartfigur: 'Figur mit Bart und Lederjacke',
+            blondfigur: 'Grüne Figur mit Sonnenbrille',
+            lederfigur: 'Grüne Figur in Lederjacke',
             rollstuhlfahrerin: 'Türkise Rollstuhlfahrerin',
           },
         ],
@@ -244,6 +247,11 @@
           Object.fromEntries(
             Object.entries(MIMIK).filter(([m]) => svg.querySelector(`[data-mimik="${m}"]`)),
           ),
+        ],
+        [
+          'druck',
+          'Shirt',
+          svg.querySelector('[data-druck]') ? { aus: 'Ohne Schrift', an: 'Mit Schrift' } : {},
         ],
         ['instrument', 'In der Hand', { ohne: 'Nichts', mikro: 'Mikrofon', stick: 'Sticks' }],
         [ansicht().handform, 'Hände', { offen: 'Offen', faust: 'Faust' }],
@@ -273,6 +281,8 @@
       function stand(gruppe) {
         if (gruppe === 'mimik')
           return svg.querySelector('[data-mimik]:not([display="none"])')?.dataset.mimik;
+        if (gruppe === 'druck')
+          return svg.querySelector('[data-druck]:not([display="none"])') ? 'an' : 'aus';
         return wahl[gruppe] ?? pose[gruppe] ?? (gruppe === 'instrument' ? 'ohne' : 'offen');
       }
       const gespiegelt = () => wahl.ansicht === 'profil' && wahl.blick === 'rechts';
@@ -308,6 +318,11 @@
       }
       function waehle(gruppe, wert) {
         const { handform, poseFuer: hole } = ansicht();
+        if (gruppe === 'druck') {
+          for (const e of svg.querySelectorAll('[data-druck]'))
+            wert === 'an' ? e.removeAttribute('display') : e.setAttribute('display', 'none');
+          return aktualisiere();
+        }
         if (gruppe in wahl) wahl[gruppe] = wert;
         else pose[gruppe] = wert;
         // Vorn und hinten teilen sich die Gelenke: Beim Umdrehen bleibt die Pose stehen
