@@ -12,7 +12,7 @@ export const Teil = ({ x = 0, y = 0, dreh = 0, mass = 1, children }) => (
   </Flaeche>
 );
 
-/** wort bleibt lesbar, von rest sind nur die ersten Buchstaben übrig */
+/** wort bleibt lesbar, von rest sind nur die ersten Buchstaben übrig; zeilen: die Parole steht ganz da, nur die Ecke fehlt */
 const PLAKATE = [
   {
     grund: '#E9B628',
@@ -33,9 +33,16 @@ const PLAKATE = [
   {
     grund: '#efe6cc',
     schrift: '#E42441',
-    wort: 'BUNT',
-    gross: 43,
-    rest: 'STAT',
+    zeilen: [
+      {
+        y: -41,
+        gross: 43,
+        text: ['B', 'U', 'N', 'T'],
+        farben: ['#c71f3a', '#b9560a', '#1d7a41', '#2c55a8'],
+      },
+      { y: -10, gross: 27, text: ['STATT'], farben: ['#0b1113'] },
+      { y: 22, gross: 33, text: ['BRAUN'], farben: ['#6b3d14'] },
+    ],
     streifen: ['#e4402f', '#ef8b2c', '#f0c93a', '#3f9b56', '#3563b0', '#7a3f9d'],
   },
   {
@@ -47,13 +54,15 @@ const PLAKATE = [
     streifen: ['#E9B628'],
   },
 ];
+const ECKE = 'L60 30L50 41L52 53L38 60L34 74L20 85';
 const RISS = 'L46 6L41 -2L30 14L18 12L13 29L0 33L4 48L-9 58L-6 72L-15 84';
 
-/** Plakat, 120 × 168. Ein Wort ist lesbar, der Rest der Parole ist abgerissen: Parolen bleiben nur angedeutet. */
+/** Plakat, 120 × 168. Ein Wort ist lesbar, der Rest der Parole ist abgerissen; nur „Bunt statt Braun“ steht ganz da. */
 export function Plakat({ art = 0, ...ort }) {
   const id = `plakat${useId().replace(/\W/g, '')}`;
   const p = PLAKATE[art % PLAKATE.length];
-  const form = `M-61 -83L-20 -86L58 -82L62 -10L58 2${RISS}L-58 85L-62 20Z`;
+  const riss = p.zeilen ? ECKE : RISS;
+  const form = `M-61 -83L-20 -86L58 -82L62 -10L58 2${riss}L-58 85L-62 20Z`;
   return (
     <Teil {...ort}>
       <path d={form} fill="#101613" transform="translate(5 7)" />
@@ -63,12 +72,33 @@ export function Plakat({ art = 0, ...ort }) {
       <g clipPath={`url(#${id})`}>
         <rect x={-70} y={-95} width={140} height={190} fill={p.grund} />
         <g fontFamily="Alata" fill={p.schrift} transform="rotate(-4)">
-          <text x={0} y={-26} fontSize={p.gross} textAnchor="middle">
-            {p.wort}
-          </text>
-          <text x={-53} y={16} fontSize={36}>
-            {p.rest}
-          </text>
+          {p.zeilen ? (
+            p.zeilen.map(({ y, gross, text, farben }) => (
+              <text
+                key={y}
+                y={y}
+                fontSize={gross}
+                textAnchor="middle"
+                strokeWidth={gross * 0.035}
+                strokeLinejoin="round"
+              >
+                {text.map((t, i) => (
+                  <tspan key={t} fill={farben[i]} stroke={farben[i]}>
+                    {t}
+                  </tspan>
+                ))}
+              </text>
+            ))
+          ) : (
+            <>
+              <text x={0} y={-26} fontSize={p.gross} textAnchor="middle">
+                {p.wort}
+              </text>
+              <text x={-53} y={16} fontSize={36}>
+                {p.rest}
+              </text>
+            </>
+          )}
         </g>
         {p.streifen.map((f, i) => {
           const h = 46 / p.streifen.length;
@@ -81,7 +111,7 @@ export function Plakat({ art = 0, ...ort }) {
           );
         })}
         {/* Risskante: das helle Papier unter der Farbe */}
-        <path d={`M58 2${RISS}`} fill="none" stroke="#f7f1df" strokeWidth={9} />
+        <path d={`M58 2${riss}`} fill="none" stroke="#f7f1df" strokeWidth={9} />
       </g>
       <path d={form} fill="none" {...strich} strokeWidth={4 / Math.max(1, ort.mass ?? 1)} />
     </Teil>
@@ -943,72 +973,144 @@ export const Daumen = ({ seite = 1, farbe, ...ort }) => (
   </Teil>
 );
 
+/* Schlagzeug: feine Kanten wie die Bassdrum aus der Bibliothek */
+const kante = { ...strich, strokeWidth: 2.2 };
+const LACK = { hell: '#c65a43', mitte: '#a5301b', dunkel: '#641f16', tief: '#3a1613' };
+const STAHL = { hell: '#b3b4a5', mitte: '#59676a', dunkel: '#3a4447' };
+
+/** Rohr mit Kontur, Licht auf einer Seite */
+const Rohr = ({ d, dicke = 6 }) => (
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} stroke={L} strokeWidth={dicke + 4} />
+    <path d={d} stroke={STAHL.mitte} strokeWidth={dicke} />
+    <path
+      d={d}
+      stroke={STAHL.hell}
+      strokeWidth={dicke * 0.26}
+      transform={`translate(${dicke * 0.2} 0)`}
+    />
+  </g>
+);
+/** Schelle oder Gelenk am Rohr */
+const Schelle = ({ x = 0, y, b = 15, h = 11 }) => (
+  <path
+    d={`M${x - b / 2} ${y - h / 2}L${x + b / 2} ${y - h / 2 + 1}L${x + b / 2 - 1} ${y + h / 2}L${x - b / 2 + 1} ${y + h / 2}Z`}
+    fill={STAHL.dunkel}
+    {...kante}
+  />
+);
+
 /** Becken am Ständer, Standpunkt unten */
 export const Becken = ({ hoehe = 230, neige = 8, ...ort }) => (
   <Teil {...ort}>
+    <Rohr d="M0 -58L-42 -3" dicke={5} />
+    <Rohr d="M0 -58L42 -3" dicke={5} />
+    <Rohr d="M0 -30L-21 -29M0 -30L21 -29" dicke={3} />
+    <Rohr d={`M0 -8L0 ${-hoehe * 0.55}`} dicke={7} />
+    <Rohr d={`M0 ${-hoehe * 0.55}L0 ${-hoehe}`} dicke={4.5} />
+    {[-42, 42].map((x) => (
+      <path key={x} d={`M${x - 7} 0L${x - 5} -7L${x + 5} -7L${x + 7} 0Z`} fill={L} {...kante} />
+    ))}
+    <Schelle y={-58} />
+    <Schelle y={-hoehe * 0.55} />
     <path
-      d={`M0 -40L-40 0M0 -40L40 0M0 0L0 ${-hoehe}`}
-      fill="none"
-      stroke={L}
-      strokeWidth={14}
-      strokeLinecap="round"
-    />
-    <path
-      d={`M0 -40L-40 0M0 -40L40 0M0 0L0 ${-hoehe}`}
-      fill="none"
-      stroke="#59636b"
-      strokeWidth={7}
-      strokeLinecap="round"
+      d={`M9 ${-hoehe * 0.55 - 2}L15 ${-hoehe * 0.55 - 5}L15 ${-hoehe * 0.55 + 3}Z`}
+      fill={STAHL.mitte}
+      {...kante}
     />
     <g transform={`translate(0 ${-hoehe}) rotate(${neige})`}>
+      {/* Unterseite, darauf der flache Teller mit Kuppe */}
+      <path d="M-84 1Q-40 15 0 15Q40 15 84 1Q40 7 0 7Q-40 7 -84 1Z" fill="#6d4c1c" {...kante} />
       <path
-        d="M-84 4Q-40 -8 -14 -14Q0 -24 14 -14Q40 -8 84 4Q0 18 -84 4Z"
-        fill="#c79a45"
-        {...strich}
+        d="M-84 1Q-44 -9 -17 -11Q-13 -21 0 -21Q13 -21 17 -11Q44 -9 84 1Q42 9 0 9Q-42 9 -84 1Z"
+        fill="#c1913c"
+        {...kante}
       />
+      <path d="M-84 1Q-42 9 0 9Q42 9 84 1Q42 5 -4 4Q-46 4 -84 1Z" fill="#8f6726" />
+      <path d="M14 -9Q42 -7 66 -1Q38 -2 12 -5Z" fill="#ecce7c" />
+      <path d="M1 -19Q10 -18 13 -11Q6 -12 -1 -12Z" fill="#ecce7c" />
       <path
-        d="M-60 4Q0 12 60 4M-30 -4L-12 -8"
+        d="M-62 -2Q-34 -7 -18 -7M-50 2Q-20 -3 -6 -3M22 0Q40 1 56 0"
         fill="none"
-        stroke="#7a5820"
-        strokeWidth={3}
+        stroke="#7d5a1f"
+        strokeWidth={1.4}
         strokeLinecap="round"
       />
+      <path d="M-5 -20L-4 -27L4 -27L5 -20Z" fill={L} />
+      <path d="M-9 -33L-2 -30L2 -30L9 -33L7 -26L-7 -26Z" fill={STAHL.hell} {...kante} />
     </g>
   </Teil>
 );
 
 /** Trommel mit Fell oben, Standpunkt unten */
-export const Standtrommel = ({ breite = 100, hoehe = 90, farbe = '#a5301f', ...ort }) => {
+export const Standtrommel = ({ breite = 100, hoehe = 90, ...ort }) => {
   const b = breite / 2;
+  const k = b * 0.24;
+  const unten = -20;
+  // Punkt auf der vorderen Rundung: u von -1 bis 1
+  const rund = (u, y) => [u * b, y + k * Math.sqrt(1 - u * u)];
+  const reifen = (y, h, m = 1) =>
+    `M${-b * m} ${y}A${b * m} ${k * m} 0 0 0 ${b * m} ${y}L${b * m} ${y + h}A${b * m} ${k * m} 0 0 1 ${-b * m} ${y + h}Z`;
   return (
     <Teil {...ort}>
       {[-1, 1].map((s) => (
-        <path
-          key={s}
-          d={`M${s * b * 0.8} ${-hoehe * 0.5}L${s * b * 0.95} 0`}
-          stroke={L}
-          strokeWidth={11}
-          strokeLinecap="round"
-        />
+        <g key={s}>
+          <Rohr
+            d={`M${s * b * 1.02} ${-hoehe * 0.62}L${s * b * 1.02} -18Q${s * b * 1.02} -9 ${s * b * 1.12} -4`}
+            dicke={4.5}
+          />
+          <path
+            d={`M${s * b * 1.12 - 6} 0L${s * b * 1.12 - 5} -8L${s * b * 1.12 + 5} -8L${s * b * 1.12 + 6} 0Z`}
+            fill={L}
+          />
+        </g>
       ))}
+      {/* Kessel mit Schattenseite links, wie die Bassdrum */}
+      <path d={reifen(-hoehe, hoehe + unten, 0.965)} fill={LACK.mitte} {...kante} />
       <path
-        d={`M${-b} ${-hoehe}L${-b + 5} -18Q0 0 ${b - 5} -18L${b} ${-hoehe}Z`}
-        fill={farbe}
-        {...strich}
+        d={`M${-b * 0.95} ${-hoehe + 4}L${-b * 0.95} ${unten + 1}Q${-b * 0.8} ${unten + k * 0.6} ${-b * 0.42} ${unten + k * 0.88}Q${-b * 0.62} ${-hoehe * 0.5} ${-b * 0.5} ${-hoehe + k}Z`}
+        fill={LACK.dunkel}
       />
       <path
-        d={`M${b * 0.4} ${-hoehe}L${b * 0.4} -9Q${b * 0.8} -12 ${b - 5} -18L${b} ${-hoehe}Z`}
-        style={{ fill: `color-mix(in srgb, ${farbe} 66%, ${L})` }}
+        d={`M${b * 0.52} ${-hoehe + k + 6}Q${b * 0.6} ${-hoehe * 0.5} ${b * 0.55} ${unten + k * 0.4}Q${b * 0.72} ${-hoehe * 0.5} ${b * 0.62} ${-hoehe + k + 5}Z`}
+        fill={LACK.hell}
       />
-      <ellipse cy={-hoehe} rx={b} ry={b * 0.24} fill="#e7dcc0" {...strich} />
-      {[-0.7, 0, 0.7].map((u) => (
-        <path
-          key={u}
-          d={`M${u * b} ${-hoehe + 16}L${u * b} ${-hoehe + 34}`}
-          stroke="#8c979c"
-          strokeWidth={7}
-        />
-      ))}
+      {/* Spannböckchen mit Stangen zu beiden Reifen */}
+      {[-0.74, -0.08, 0.62].map((u) => {
+        const [x, y] = rund(u, -hoehe);
+        const [, z] = rund(u, unten);
+        const mitte = (y + z) / 2;
+        return (
+          <g key={u}>
+            <path d={`M${x} ${y + 4}L${x} ${z - 3}`} stroke={L} strokeWidth={4.4} />
+            <path d={`M${x} ${y + 4}L${x} ${z - 3}`} stroke={STAHL.hell} strokeWidth={1.8} />
+            <path
+              d={`M${x - 3.6} ${mitte - 11}L${x + 3.6} ${mitte - 11}L${x + 4.6} ${mitte}L${x + 3.6} ${mitte + 11}L${x - 3.6} ${mitte + 11}L${x - 4.6} ${mitte}Z`}
+              fill={STAHL.mitte}
+              {...kante}
+              strokeWidth={1.8}
+            />
+          </g>
+        );
+      })}
+      <path d={reifen(unten - 5, 6)} fill={STAHL.mitte} {...kante} />
+      <path d={reifen(-hoehe, 7)} fill={STAHL.mitte} {...kante} />
+      <path
+        d={`M${b * 0.1} ${-hoehe + k + 3.4}A${b} ${k} 0 0 0 ${b * 0.86} ${-hoehe + k * 0.52 + 3.4}`}
+        fill="none"
+        stroke={STAHL.hell}
+        strokeWidth={1.8}
+      />
+      {/* Fell, vom Reifen leicht beschattet */}
+      <ellipse cy={-hoehe} rx={b} ry={k} fill={STAHL.dunkel} {...kante} />
+      <ellipse cy={-hoehe + 0.8} rx={b * 0.94} ry={k * 0.86} fill="#a9a28e" />
+      <ellipse cx={b * 0.02} cy={-hoehe + 2} rx={b * 0.9} ry={k * 0.74} fill="#e6ddc2" />
+      <path
+        d={`M${-b * 0.24} ${-hoehe + 1}l${b * 0.2} 1.6M${b * 0.06} ${-hoehe + 4}l${b * 0.22} -1`}
+        stroke="#bfb69c"
+        strokeWidth={1.6}
+        strokeLinecap="round"
+      />
     </Teil>
   );
 };
@@ -1090,26 +1192,42 @@ export const Bodenschatten = ({ breite = 150, ...ort }) => (
 /** Große Trommel von der Seite, Standpunkt unten Mitte */
 export const BassdrumSeite = (ort) => (
   <Teil {...ort}>
-    <path d="M-34 -30L-58 0M34 -30L58 0" {...strich} strokeWidth={9} />
-    <path d="M-46 -150Q0 -156 46 -150L46 -8Q0 -2 -46 -8Z" fill="#a83220" {...strich} />
-    <path d="M-46 -52L46 -52L46 -8Q0 -2 -46 -8Z" fill="#7c2115" />
-    <path d="M-40 -132L40 -132" stroke="#d8604b" strokeWidth={5} strokeLinecap="round" />
     {[-1, 1].map((s) => (
-      <path
-        key={s}
-        d={`M${s * 46 - 9} -156L${s * 46 + 9} -156L${s * 46 + 9} -2L${s * 46 - 9} -2Z`}
-        fill="#c9c2ae"
-        {...strich}
-      />
+      <g key={s}>
+        <Rohr d={`M${s * 24} -48L${s * 56} -5`} dicke={5} />
+        <path d={`M${s * 56 - 7} 0L${s * 56 - 5} -8L${s * 56 + 5} -8L${s * 56 + 7} 0Z`} fill={L} />
+      </g>
     ))}
-    {[-118, -80, -42].map((y) => (
-      <path
-        key={y}
-        d={`M-34 ${y}L34 ${y}`}
-        stroke="#8b979f"
-        strokeWidth={6}
-        strokeLinecap="round"
-      />
+    <path d="M-42 -152Q0 -156 42 -152L42 -7Q0 -3 -42 -7Z" fill={LACK.mitte} {...kante} />
+    <path d="M-42 -56Q0 -50 42 -56L42 -7Q0 -3 -42 -7Z" fill={LACK.dunkel} />
+    <path d="M-34 -141Q0 -145 34 -141Q0 -138 -34 -141Z" fill={LACK.hell} />
+    {/* Spannstangen mit Böckchen, zum Rand hin enger wie auf einem runden Kessel */}
+    {[-136, -106, -66, -28].map((y) => (
+      <g key={y}>
+        <path d={`M-42 ${y}L42 ${y}`} stroke={L} strokeWidth={4.4} />
+        <path d={`M-42 ${y}L42 ${y}`} stroke={STAHL.hell} strokeWidth={1.8} />
+        <path
+          d={`M-13 ${y - 4}L13 ${y - 4}L15 ${y}L13 ${y + 4}L-13 ${y + 4}L-15 ${y}Z`}
+          fill={STAHL.mitte}
+          {...kante}
+          strokeWidth={1.8}
+        />
+      </g>
+    ))}
+    {[-1, 1].map((s) => (
+      <g key={s} transform={`translate(${s * 46} 0)`}>
+        <path d="M-6 -159Q0 -161 6 -159L6 -1Q0 1 -6 -1Z" fill={LACK.mitte} {...kante} />
+        <path d="M-5 -58L5 -58L5 -2Q0 0 -5 -2Z" fill={LACK.tief} />
+        {[-136, -106, -66, -28].map((y) => (
+          <path
+            key={y}
+            d={`M-9 ${y - 5}L9 ${y - 5}L10 ${y + 5}L-8 ${y + 5}Z`}
+            fill={STAHL.mitte}
+            {...kante}
+            strokeWidth={1.8}
+          />
+        ))}
+      </g>
     ))}
   </Teil>
 );

@@ -127,6 +127,9 @@ export const Leute = ({
       );
     });
 
+/** Leute an der langen Bühnenseite im Seitblick: von hinten, Blick hinauf zur Bühne */
+const Bruestung = ({ liste }) => <Leute basis={430} bezug={900} blick="hinten" liste={liste} />;
+
 /** Verdutzt: Brauen hoch, Augen auf, kleiner runder Mund */
 export const STAUNEN = { braue: 1, lid: -0.28, auf: 0.28, rund: 0.7 };
 const staunt = (mehr = {}) => ({ gesicht: STAUNEN, ...mehr });
@@ -516,7 +519,7 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
       pose="huefte"
       traegt={<R.Sonnenbrille figur="gitarrist" />}
     />
-    <F n="pinkfigur" x={1062} y={y - 2} basis={b} pose="stehen" />
+    <F n="pinkfigur" x={1062} y={y - 7} basis={b} pose="stehen" />
     <Element name="bassdrum" x={1062} y={y + 14} mass={1} />
     <F
       n="baerenfigur"
@@ -616,7 +619,7 @@ const StreitSzene = () => {
           gesicht: { braue: 0.7, auf: 0.4 },
         }}
       />
-      <F n="pinkfigur" x={1590} y={911} basis={b} pose={{}} />
+      <F n="pinkfigur" x={1590} y={897} basis={b} pose={{}} />
       <Element name="bassdrum" x={1590} y={960} mass={1.9} />
     </>
   );
@@ -1211,6 +1214,16 @@ const StuhlSeite = () => (
         ['buerger-6', 610, 970, 'winken'],
       ]}
     />
+    <Bruestung
+      liste={[
+        ['kind-2', 1205, 985, tut(GESTE.jubel, FREUDE, 0, -6)],
+        ['blondfigur', 1300, 1040, tut(GESTE.klatschen, FREUDE, 0, 5)],
+        ['altenpfleger', 1455, 1050, tut(GESTE.hoch('rechts'), FREUDE, 0, 6)],
+        ['kind-1', 1560, 985, tut(GESTE.klatschen, FREUDE, 0, 7)],
+        ['crew-4', 1625, 1050, tut(GESTE.huefte('links'), FREUDE, 0, -6)],
+        ['feuerwehrfrau', 1770, 1035, tut(GESTE.winken('links'), FREUDE, 0, -7)],
+      ]}
+    />
   </Blick>
 );
 const StuhlNah = () => (
@@ -1441,6 +1454,15 @@ const RundeVierJubel = () => (
         ],
         ['kind-1', 640, 975, 'sprung'],
         ['tollenfigur', 500, 985, 'faust'],
+      ]}
+    />
+    <Bruestung
+      liste={[
+        ['kind-2', 1170, 985, tut(GESTE.jubel, FREUDE, 0, 6)],
+        ['buerger-2', 1325, 1060, tut(GESTE.huefte('rechts'), FREUDE, 0, 6)],
+        ['crew-2', 1500, 1035, tut(GESTE.klatschen, FREUDE, 0, -6)],
+        ['baecker', 1615, 985, tut(GESTE.jubel, FREUDE, 0, 5)],
+        ['buerger-1', 1765, 1050, 'faust', 'links'],
       ]}
     />
   </Blick>
@@ -2061,7 +2083,7 @@ export const SZENEN = [
     titel: 'Runde drei',
     bilder: [
       ['Von vorn', StuhlFrontal, 'Der Stuhlstapel bricht zusammen, genau im Takt.'],
-      ['Von der Seite', StuhlSeite, 'Das Publikum steht direkt an der Bühnenkante.'],
+      ['Von der Seite', StuhlSeite, 'Das Publikum steht an zwei Seiten direkt an der Bühne.'],
       [
         'Nah',
         StuhlNah,
