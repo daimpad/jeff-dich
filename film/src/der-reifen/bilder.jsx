@@ -1016,7 +1016,7 @@ export const SZENEN = [
         'De breide Muff sollte den Reifen nur festhalten. Er sinkt hinein.',
         [
           [KM, 'Ohne Reifen keine Bühne. Ohne Bühne keine Leute.'],
-          [KM, 'Hast du ihn?'],
+          [KM, 'Hast du ihn, Heubirne?'],
         ],
       ],
       ['Von der Seite', RolltLos, 'Keine Antwort. Der Reifen rollt los, mit ihm darin.'],

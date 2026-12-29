@@ -1,5 +1,5 @@
 {
-  "dauer": 177.767,
+  "dauer": 178.467,
   "bilder": [
     {
       "name": "Schraube",
@@ -14,136 +14,136 @@
     {
       "name": "Abmachung",
       "ab": 6.6,
-      "dauer": 7.667
+      "dauer": 8.4
     },
     {
       "name": "RolltLos",
-      "ab": 14.267,
+      "ab": 15.0,
       "dauer": 4.6
     },
     {
       "name": "Rechnet",
-      "ab": 18.867,
+      "ab": 19.6,
       "dauer": 7.833
     },
     {
       "name": "Runden",
-      "ab": 26.7,
+      "ab": 27.433,
       "dauer": 6.5
     },
     {
       "name": "Halm",
-      "ab": 33.2,
+      "ab": 33.933,
       "dauer": 4.1
     },
     {
       "name": "VonOben",
-      "ab": 37.3,
+      "ab": 38.033,
       "dauer": 5.0
     },
     {
       "name": "LupeNah",
-      "ab": 42.3,
+      "ab": 43.033,
       "dauer": 2.4
     },
     {
       "name": "EineSpur",
-      "ab": 44.7,
+      "ab": 45.433,
       "dauer": 6.2
     },
     {
       "name": "Befragung",
-      "ab": 50.9,
+      "ab": 51.633,
       "dauer": 11.733
     },
     {
       "name": "ImReifen",
-      "ab": 62.633,
+      "ab": 63.367,
       "dauer": 13.5
     },
     {
       "name": "Dorfstrasse",
-      "ab": 76.133,
+      "ab": 76.867,
       "dauer": 8.067
     },
     {
       "name": "AmZiel",
-      "ab": 84.2,
+      "ab": 84.933,
       "dauer": 5.5
     },
     {
       "name": "Einparken",
-      "ab": 89.7,
+      "ab": 90.433,
       "dauer": 6.0
     },
     {
       "name": "Parkplatz",
-      "ab": 95.7,
+      "ab": 96.433,
       "dauer": 11.0
     },
     {
       "name": "Einladung",
-      "ab": 106.7,
-      "dauer": 3.2
+      "ab": 107.433,
+      "dauer": 3.167
     },
     {
       "name": "AufDemHuegel",
-      "ab": 109.9,
+      "ab": 110.6,
       "dauer": 7.0
     },
     {
       "name": "Kante",
-      "ab": 116.9,
+      "ab": 117.6,
       "dauer": 4.833
     },
     {
       "name": "Donnert",
-      "ab": 121.733,
+      "ab": 122.433,
       "dauer": 4.0
     },
     {
       "name": "TuerAuf",
-      "ab": 125.733,
+      "ab": 126.433,
       "dauer": 6.0
     },
     {
       "name": "ImKofferraum",
-      "ab": 131.733,
+      "ab": 132.433,
       "dauer": 6.033
     },
     {
       "name": "Rueckgabe",
-      "ab": 137.767,
+      "ab": 138.467,
       "dauer": 4.733
     },
     {
       "name": "Verweigert",
-      "ab": 142.5,
+      "ab": 143.2,
       "dauer": 5.6
     },
     {
       "name": "NichtAmReifen",
-      "ab": 148.1,
+      "ab": 148.8,
       "dauer": 6.9
     },
     {
       "name": "ImSchlepp",
-      "ab": 155.0,
+      "ab": 155.7,
       "dauer": 7.033
     },
     {
       "name": "Geplatzt",
-      "ab": 162.033,
+      "ab": 162.733,
       "dauer": 6.733
     },
     {
       "name": "Schluss",
-      "ab": 168.767,
+      "ab": 169.467,
       "dauer": 4.5
     },
     {
       "name": "Termin",
-      "ab": 173.267,
+      "ab": 173.967,
       "dauer": 4.5
     }
   ],
@@ -158,9 +158,9 @@
     {
       "bild": "Abmachung",
       "wer": "klein",
-      "text": "Hast du ihn?",
+      "text": "Hast du ihn, Heubirne?",
       "von": 4.73,
-      "bis": 5.45
+      "bis": 6.19
     },
     {
       "bild": "Rechnet",
@@ -342,7 +342,7 @@
       "wer": "breit",
       "text": "Die Leute sind schon da.",
       "von": 3.93,
-      "bis": 6.0
+      "bis": 6.01
     },
     {
       "bild": "Kante",
@@ -363,7 +363,7 @@
       "wer": "ufokind",
       "text": "Jeff dich.",
       "von": 2.2,
-      "bis": 2.72
+      "bis": 2.73
     },
     {
       "bild": "Verweigert",
@@ -405,7 +405,7 @@
       "wer": "klein",
       "text": "Ohne uns wär keiner gekommen!",
       "von": 5.3,
-      "bis": 6.75
+      "bis": 6.74
     },
     {
       "bild": "Geplatzt",
