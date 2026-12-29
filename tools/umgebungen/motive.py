@@ -119,7 +119,7 @@ def kerze(h=46, an=True, b=14, v=0.0, setzer=inszene):
 
 
 def geweih(hoerer=True, setzer=inszene):
-    """Geweih auf einem Holzschild, daran hängen Kopfhörer. Nullpunkt = Schildspitze unten."""
+    """Geweih auf einem Schild mit Fantasiegesicht, daran hängen Kopfhörer. Nullpunkt = Schildspitze unten."""
     return setzer(einrichtung.geweihschild, 0.25, hoerer=hoerer)
 
 

@@ -271,6 +271,24 @@ def nebel(p, name, baenke):
     return f'<g id="{name}">{o}</g>'
 
 
+def lavakrater(p):
+    """Gefüllter Krater des fernen Vulkans: Ein See, der vorn ohne Kante überläuft und in drei Adern ausläuft."""
+    def lauf(*zuege):
+        d = rund(zuege[0])
+        return d + ''.join('L' + rund(z)[1:] for z in zuege[1:]) + 'Z'
+    rand = lauf([(-54, -201), (-40, -212), (-12, -219), (18, -219), (40, -212), (53, -198)], [(40, -190), (0, -186), (-44, -190)])
+    see = lauf(
+        [(-50, -201), (-34, -210), (0, -215), (34, -210), (49, -200)],
+        [(54, -180), (64, -154), (78, -128), (84, -98)], [(68, -126), (52, -152), (40, -172), (29, -180)],
+        [(22, -158), (27, -128), (18, -94), (24, -58), (12, -18)], [(8, -58), (2, -94), (8, -128), (-4, -160), (-15, -175)],
+        [(-26, -176), (-40, -156), (-54, -136), (-60, -112), (-82, -80)], [(-72, -116), (-66, -140), (-54, -164), (-50, -201)])
+    kern = lauf(
+        [(-34, -201), (-4, -208), (32, -201)], [(43, -184), (54, -160)], [(37, -182), (18, -187)],
+        [(13, -160), (18, -128), (11, -94), (14, -62)], [(7, -94), (12, -128), (3, -162), (-10, -188)],
+        [(-28, -184), (-50, -150)], [(-44, -180), (-34, -201)])
+    return P(rand, p['stein']) + P(see, p['glut']) + P(kern, p['glut2'])
+
+
 def vulkan_fern(p, x, y, s=1.0):
     """Kleiner, rauchender Vulkan am Horizont; Nullpunkt = Fußmitte."""
     berg = [(-306, 0), (-216, -50), (-126, -118), (-54, -202), (-32, -208), (-2, -200), (30, -208), (52, -198), (126, -114), (214, -50), (324, 0)]
@@ -281,7 +299,7 @@ def vulkan_fern(p, x, y, s=1.0):
         if u > -0.25 or U(0, 1) < 0.2:
             t1 = min(1, t0 + U(0.14, 0.4))
             d += keil((u * (44 + 290 * t0 ** 1.25), -196 + 200 * t0), (u * (44 + 290 * t1 ** 1.25), -196 + 200 * t1), U(1.2, 3.4), U(-0.05, 0.05))
-    o += P(d, p['fernl']) + P(strom([(4, -202), (14, -170), (-2, -134), (18, -90), (10, -40)], [30, 13, 12, 8, 2]) + strom([(-22, -202), (-36, -164), (-58, -130)], [14, 7, 1]), p['glut'])
+    o += P(d, p['fernl'])
     bl, ra = '', ''
     for i in range(17):
         t = i / 16
@@ -293,7 +311,7 @@ def vulkan_fern(p, x, y, s=1.0):
             w0 = U(-1.5, -1.1)
             ra += bogenkeil(a, b, q * e, w0, w0 + 1.9 * m, (3 + 5 * t) * m)
     rauch = f'<path d="{bl}" fill="{p["rauch"]}" stroke="{p["strich"]}" stroke-width="4"/>' + P(bl, p['rauch']) + P(ra, p['rauchl'])
-    return bei(x, y, teil('rauch', rauch, um=(0, -210), name='rauch') + o + P(strom([(4, -202), (-8, -226), (4, -248), (-12, -272)], [36, 22, 14, 1]), p['glut']), s, name='vulkan-fern')
+    return bei(x, y, teil('rauch', rauch, um=(0, -210), name='rauch') + o + lavakrater(p), s, name='vulkan-fern')
 
 
 def gras(p, anz, xb, yb, h=(16, 46), farbe=None):

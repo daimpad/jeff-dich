@@ -206,8 +206,29 @@ def geweihstueck(d, pts, s=1):
     return stoff(rund(d, True), HORN, HORN2, None, 9, 0.95, innen=i, dicht=0.4)
 
 
+def fratze():
+    """Freundliches Fantasiewesen auf dem Schild: drei verschieden große Augen, schiefes breites Maul. Kein Tier, kein Mensch."""
+    zunge, tief = STOFFE['rot'][3], STOFFE['rot'][0]
+    fell, fell3 = STOFFE['petrol'][0], STOFFE['petrol'][2]
+    # Maul über die ganze Breite, schief, mit vier ungleichen Zähnen und heraushängender Zunge
+    maul = weich([(-134, -178), (-70, -146), (0, -140), (70, -158), (138, -206), (122, -126), (66, -72), (-10, -56), (-84, -92)], 1.5, 4)
+    o = stoff(maul, fell3, fell3, None, 4, 0.85, dicht=0)
+    o += stoff(weich([(-6, -86), (58, -104), (80, -64), (66, -18), (32, -10), (2, -34)], 1.5, 5), zunge, tief, None, 9, 0.7, innen=schnitte([((34, -90), (36, -38), 5)], tief), dicht=0)
+    for q in ([(-104, -164), (-72, -148), (-84, -112)], [(-50, -146), (-14, -142), (-20, -104), (-44, -108)], [(34, -150), (62, -156), (54, -122)], [(82, -164), (116, -188), (110, -140), (92, -134)]):
+        o += stoff(eckig(q), PAPIER, PAPIER2, None, 6, 0.65, dicht=0)
+    # Augen: groß links, klein und müde rechts, das dritte sitzt oben und schaut weg
+    for x, y, rx, ry, px, py, lid in ((-66, -252, 62, 64, 20, 18, 0.0), (82, -258, 44, 42, -12, 10, 0.55), (28, -360, 32, 32, 10, -10, 0.0)):
+        innen = fl(weich(ellipse(x + px, y + py, rx * 0.32, ry * 0.36, m=10)), LINIE)
+        if lid:
+            innen += fl(eckig([(x - rx - 9, y - ry - 9), (x + rx + 9, y - ry - 9), (x + rx + 9, y - ry * 0.35), (x - rx - 9, y + ry * 0.05)]), fell)
+        o += stoff(weich(ellipse(x, y, rx, ry, m=12), 1.5, 7), PAPIER, PAPIER2, None, 9, 0.85, innen=innen, dicht=0)
+        if lid:
+            o += zug(f'M{x - rx} {y + ry * 0.02:.0f}L{x + rx} {y - ry * 0.35:.0f}', 0.7)
+    return o
+
+
 def geweihschild(hoerer=True):
-    """Geweih auf Holzschild mit Kopfhörern, Nullpunkt = Schildspitze unten. 1460 breit, 900 hoch."""
+    """Geweih auf einem Schild mit aufgemaltem Fantasiegesicht und Kopfhörern, Nullpunkt = Schildspitze unten. 1460 breit, 900 hoch."""
     o = ''
     for s in (-1, 1):
         haupt = [(s * 84, -388), (s * 160, -470), (s * 300, -500), (s * 440, -540), (s * 560, -640), (s * 640, -760), (s * 700, -880)]
@@ -216,8 +237,9 @@ def geweihschild(hoerer=True):
             _, d = strang(pts, b)
             o += geweihstueck(d, pts, s)
     schild = weich([(0, 0), (-96, -58), (-160, -170), (-176, -300), (-150, -412), (-90, -396), (0, -440), (90, -396), (150, -412), (176, -300), (160, -170), (96, -58)], 2)
-    i = schnitte([((-104, -350), (-76, -150), 7, 0.02), ((-30, -390), (-24, -90), 6, 0.01), ((60, -380), (44, -110), 7, -0.01)], HOLZ3) + schnitte([((-140, -330), (-126, -200), 6, 0.03)], HOLZ_L)
-    o += stoff(schild, HOLZ, HOLZ2, None, 18, tief=HOLZ3, innen=i, dicht=0.5)
+    f = STOFFE['petrol']
+    i = schnitte([((-140, -330), (-126, -200), 6, 0.03), ((-96, -372), (-70, -344), 6, 0.02), ((120, -372), (104, -330), 6, -0.02), ((-104, -76), (-70, -56), 5, 0.02)], f[3])
+    o += stoff(schild, f[0], f[1], None, 18, tief=f[2], innen=i, dicht=0.5) + maske(schild, fratze())
     if hoerer:
         f = STOFFE['rot']
         _, b = strang([(-204, -240), (-206, -360), (-130, -470), (0, -500), (130, -470), (206, -360), (204, -240)], [26, 30, 34, 36, 34, 30, 26])
