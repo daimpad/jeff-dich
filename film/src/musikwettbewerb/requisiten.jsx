@@ -66,20 +66,53 @@ export function Plakat({ art = 0, ...ort }) {
   );
 }
 
-/** Butterbrot mit Biss, Mitte der Scheibe. */
+/** Butterbrot: zwei Scheiben Graubrot mit Käse, Gurke und Radieschen, oben rechts abgebissen. Mitte der Scheibe. */
 export const Butterbrot = (ort) => (
   <Teil {...ort}>
     <path
-      d="M-44 -18Q-46 -40 -22 -38Q0 -46 24 -38Q36 -38 40 -30Q28 -26 32 -16Q22 -10 30 0Q26 10 36 14L34 32Q0 40 -36 32Z"
-      fill="#8a5426"
+      d="M-50 -20Q-62 -44 -34 -48Q0 -58 36 -48Q62 -42 50 -18L50 44Q0 54 -50 46Z"
+      transform="translate(9 7) rotate(5)"
+      fill="#6b4020"
       {...strich}
     />
     <path
-      d="M-34 -16Q-35 -30 -20 -29Q0 -36 20 -30Q20 -20 22 -14Q14 -4 20 6Q18 14 25 20L24 25Q0 31 -28 25Z"
-      fill="#e7c98a"
+      d="M-50 -20Q-64 -46 -34 -50Q-14 -56 4 -54Q2 -40 14 -38Q16 -24 30 -26Q36 -14 51 -18L50 44Q0 54 -50 46Z"
+      fill="#7d4c25"
+      {...strich}
     />
-    <path d="M-28 -12Q-24 -24 -6 -22Q12 -26 13 -14Q6 0 11 14Q-6 22 -24 15Z" fill="#f4df7a" />
-    <path d="M-34 14Q0 24 25 20L24 25Q0 31 -28 25Z" fill="#b98a4c" />
+    <path
+      d="M-41 -22Q-52 -40 -32 -42Q-14 -47 -4 -46Q-2 -34 8 -31Q12 -17 26 -18Q32 -8 42 -9L41 36Q0 45 -41 38Z"
+      fill="#dcc08a"
+    />
+    {/* Käsescheibe mit Löchern, eine Ecke hängt über */}
+    <path
+      d="M-34 -26L-6 -34L6 -22L20 -10L36 -4L32 28L4 58L-36 30Z"
+      fill="#f0bd2c"
+      {...strich}
+      strokeWidth={3}
+    />
+    {[
+      [-24, 18, 5],
+      [16, 34, 4],
+      [24, 4, 4.5],
+    ].map(([x, y, r]) => (
+      <circle key={x} cx={x} cy={y} r={r} fill="#b98614" />
+    ))}
+    {[
+      [-16, -8, '#8fc45c', '#dcedb4'],
+      [4, 14, '#c9304a', '#f7ece6'],
+      [-14, 32, '#8fc45c', '#dcedb4'],
+    ].map(([x, y, rand, innen]) => (
+      <g key={y} transform={`translate(${x} ${y})`}>
+        <path
+          d="M-12 0Q-12 -11 0 -11Q12 -11 12 0Q11 11 0 11Q-12 11 -12 0Z"
+          fill={rand}
+          {...strich}
+          strokeWidth={2.5}
+        />
+        <path d="M-8 0Q-8 -7 0 -7Q8 -7 8 0Q7 7 0 7Q-8 7 -8 0Z" fill={innen} />
+      </g>
+    ))}
   </Teil>
 );
 
@@ -307,16 +340,38 @@ export const Schnurrbart = (ort) => (
   </Teil>
 );
 
-export const Sonnenbrille = (ort) => (
-  <Teil {...ort}>
-    <path
-      d="M-50 -14L-4 -12Q0 -17 4 -12L50 -14L46 14Q26 26 8 10L4 -2Q0 -6 -4 -2L-8 10Q-26 26 -46 14Z"
-      fill="#101417"
-      {...strich}
-      strokeWidth={3}
-    />
-    <path d="M-40 -6L-24 -5L-34 8ZM14 -5L30 -6L20 8Z" fill="#59636b" />
-  </Teil>
+const BRILLEN = {
+  // Gemessen am neutralen Kopf von vorn, 800 Punkte auf 300 Einheiten: Bügel, Steg, zwei Gläser, zwei Glanzflächen
+  schlagzeuger: [
+    'M464 345L524 361L522 375L466 364Z',
+    'M342 360Q354 350 366 359L366 374Q354 365 344 376Z',
+    'M283 349L347 355Q351 392 338 409Q312 420 294 405Q283 380 283 349Z',
+    'M360 355L470 342Q473 388 452 409Q412 425 378 409Q361 388 360 355Z',
+    'M297 361L315 363L300 388Z',
+    'M384 364L414 360L388 394Z',
+  ],
+  gitarrist: [
+    'M356 350L292 350L292 365L356 372Z',
+    'M460 374Q472 368 484 378L483 393Q472 383 460 390Z',
+    'M349 349L466 367Q468 412 447 432Q406 441 371 421Q350 397 349 349Z',
+    'M479 371L556 382Q556 418 542 437Q514 447 492 431Q479 408 479 371Z',
+    'M364 362L396 367L370 400Z',
+    'M492 383L512 386L496 412Z',
+  ],
+};
+/** Sonnenbrille für `traegt` an <Figur>, im Dreiviertelblick der jeweiligen Figur */
+export const Sonnenbrille = ({ figur }) => (
+  <g transform="translate(-150 0) scale(0.375)">
+    {BRILLEN[figur].map((d, i) => (
+      <path
+        key={d}
+        d={d}
+        fill={i < 4 ? '#101417' : '#59636b'}
+        {...(i < 4 && strich)}
+        strokeWidth={5}
+      />
+    ))}
+  </g>
 );
 
 export const Jacke = ({ farbe = '#7b2434', schatten = '#54172a', ...ort }) => (
@@ -344,49 +399,110 @@ export const Besen = (ort) => (
   </Teil>
 );
 
-/** Pokal mit Sickelzahns Lächeln; als Glocke mit band=true am Riemen. */
-export const Pokal = ({ glocke, ...ort }) => (
+const Laecheln = () => (
+  <g>
+    {/* Sickelzahns Bildnis als Relief: Haartolle, geschlossene Augen, Zähne */}
+    <path
+      d="M-30 0Q-30 -32 0 -32Q30 -32 30 0Q28 34 0 38Q-28 34 -30 0Z"
+      fill="#f3cf5c"
+      {...strich}
+      strokeWidth={3}
+    />
+    <path
+      d="M-31 -6Q-36 -38 -4 -42Q30 -46 33 -8Q22 -24 4 -22Q-16 -20 -31 -6Z"
+      fill="#c8951f"
+      {...strich}
+      strokeWidth={3}
+    />
+    <path d="M-20 0Q-13 -7 -6 0M6 0Q13 -7 20 0" fill="none" {...strich} strokeWidth={3.5} />
+    <path
+      d="M-18 13Q0 18 18 13Q12 30 0 30Q-12 30 -18 13Z"
+      fill="#f7f4ea"
+      {...strich}
+      strokeWidth={3}
+    />
+  </g>
+);
+
+/** Pokal, Standfuß im Nullpunkt, mit Sickelzahns Bildnis. */
+export const Pokal = (ort) => (
   <Teil {...ort}>
-    <g transform={glocke ? 'rotate(180)' : undefined}>
-      {[-1, 1].map((s) => (
-        <path
-          key={s}
-          d={`M${s * 36} -88Q${s * 78} -92 ${s * 66} -56Q${s * 56} -32 ${s * 26} -36`}
-          fill="none"
-          stroke={L}
-          strokeWidth={15}
-        />
-      ))}
-      {[-1, 1].map((s) => (
-        <path
-          key={`g${s}`}
-          d={`M${s * 36} -88Q${s * 78} -92 ${s * 66} -56Q${s * 56} -32 ${s * 26} -36`}
-          fill="none"
-          stroke="#E9B628"
-          strokeWidth={8}
-        />
-      ))}
+    <Kelch />
+    <g transform="translate(0 -110)">
+      <Laecheln />
+    </g>
+  </Teil>
+);
+
+function Kelch() {
+  return (
+    <g>
+      {[-1, 1].map((s) =>
+        [
+          [L, 20],
+          ['#E9B628', 11],
+        ].map(([farbe, breite]) => (
+          <path
+            key={s + farbe}
+            d={`M${s * 50} -152Q${s * 104} -160 ${s * 96} -118Q${s * 84} -82 ${s * 38} -80`}
+            fill="none"
+            stroke={farbe}
+            strokeWidth={breite}
+            strokeLinecap="round"
+          />
+        )),
+      )}
       <path
-        d="M-46 -106L46 -106Q46 -36 10 -22L10 -10L28 0L-28 0L-10 -10L-10 -22Q-46 -36 -46 -106Z"
+        d="M-32 0L-28 -18L-10 -24L-10 -44Q-54 -58 -58 -112L-64 -176L64 -176L58 -112Q54 -58 10 -44L10 -24L28 -18L32 0Z"
         fill="#E9B628"
         {...strich}
       />
-      <path d="M46 -106Q46 -36 10 -22L10 -10L28 0L4 0L2 -24Q26 -44 26 -106Z" fill="#b5861a" />
+      <path
+        d="M64 -176L58 -112Q54 -58 10 -44L10 -24L28 -18L32 0L10 0L0 -40Q34 -66 38 -112L40 -176Z"
+        fill="#b5861a"
+      />
+      <path d="M-68 -186L68 -186L64 -168L-64 -168Z" fill="#f3cf5c" {...strich} />
+      <path d="M-10 -34L10 -34" {...strich} />
     </g>
-    <g transform={glocke ? 'translate(0 62)' : 'translate(0 -72)'}>
+  );
+}
+
+/**
+ * Der Pokal als Kuhglocke: kopfüber am Halsband. Nullpunkt ist die Aufhängung am Halsband, nach unten hängen
+ * Lasche, Ring, Kelch und Klöppel. pendel: Ausschlag in Grad, der Klöppel schwingt weiter aus.
+ */
+export const Pokalglocke = ({ pendel = 0, ...ort }) => (
+  <Teil {...ort}>
+    <g transform={`rotate(${pendel})`}>
+      {/* Klöppel hinter dem Rand */}
+      <g transform={`translate(0 150) rotate(${pendel * 1.4})`}>
+        <path d="M0 0L0 92" stroke={L} strokeWidth={14} />
+        <path d="M0 0L0 92" stroke="#59636b" strokeWidth={7} />
+        <path
+          d="M-17 96Q-16 78 0 78Q17 78 17 96Q16 114 0 114Q-17 114 -17 96Z"
+          fill="#59636b"
+          {...strich}
+        />
+      </g>
+      <g transform="translate(0 44) rotate(180)">
+        <Kelch />
+      </g>
+      <g transform="translate(0 150)">
+        <Laecheln />
+      </g>
+      {/* Der Fuß sitzt in einer Lederlasche, vernietet am Halsband */}
+      <path d="M-26 -14L26 -14L36 62L-36 62Z" fill="#4b2f1b" {...strich} />
+      <path d="M12 -14L26 -14L36 62L16 62Z" fill="#33200f" />
       <path
-        d="M-20 -8Q-14 -15 -8 -8M8 -8Q14 -15 20 -8"
+        d="M-20 -4L-27 54M20 -4L27 54"
         fill="none"
-        stroke={L}
-        strokeWidth={4}
-        strokeLinecap="round"
-      />
-      <path
-        d="M-22 4Q0 10 22 4Q14 24 0 24Q-14 24 -22 4Z"
-        fill="#f7f4ea"
-        {...strich}
+        stroke="#b08d55"
         strokeWidth={3}
+        strokeDasharray="7 6"
       />
+      {[8, 44].map((y) => (
+        <circle key={y} cy={y} r={6.5} fill="#8c979c" {...strich} strokeWidth={3} />
+      ))}
     </g>
   </Teil>
 );
@@ -449,19 +565,28 @@ export const Papierrolle = (ort) => (
   </Teil>
 );
 
+/** Wollfussel: lose Flocke aus verfilzten Fasern */
 export const Fussel = (ort) => (
   <Teil {...ort}>
     <path
-      d="M-20 4Q-26 -14 -8 -16Q4 -26 16 -12Q28 -4 18 10Q8 22 -8 16Q-20 16 -20 4Z"
+      d="M-24 -4Q-36 -8 -38 -20M-10 -18Q-16 -30 -8 -36M12 -17Q14 -30 26 -30M23 3Q34 0 40 8M8 17Q12 28 4 34M-18 13Q-30 18 -32 28"
+      fill="none"
+      stroke="#c3c5bd"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-22 6L-29 0L-22 -5Q-24 -14 -14 -14L-13 -22L-6 -17Q2 -25 9 -16L18 -20L17 -10Q26 -6 21 2L29 7L19 10Q16 19 7 15L3 23L-4 16Q-14 20 -17 11L-26 14Z"
       fill="#a0a29a"
       {...strich}
       strokeWidth={3}
     />
+    <path d="M-20 6Q-4 13 18 10Q16 18 7 14L3 21L-4 15Q-14 18 -17 10Z" fill="#7d7f78" />
     <path
-      d="M-12 0Q-2 -12 8 -2Q12 8 0 8M-24 -8l-10 -8M20 -14l9 -9M22 8l11 6M-14 16l-7 9"
+      d="M-17 1Q-8 -10 3 -9M-10 4Q2 -4 14 -3M-14 -6Q-6 -13 1 -14M-6 10Q6 9 13 4M9 -13Q15 -10 16 -5"
       fill="none"
       stroke="#d5d6cf"
-      strokeWidth={3}
+      strokeWidth={2.4}
       strokeLinecap="round"
     />
   </Teil>
@@ -522,24 +647,165 @@ export const Noten = ({ farbe = '#E9B628', ...ort }) => (
   </Teil>
 );
 
-/** Wirtshaustisch, Mitte unten; Platte 230 über dem Boden. */
-export const Tisch = (ort) => (
+/** Blatt, das aus den Händen bis auf den Boden hängt; Nullpunkt oben in der Mitte */
+export const Haengebahn = ({ breite = 96, laenge = 330, ...ort }) => {
+  const b = breite / 2;
+  return (
+    <Teil {...ort}>
+      <path
+        d={`M${-b} 4L${b} -2Q${b + 5} ${laenge * 0.4} ${b - 2} ${laenge * 0.7}T${b + 8} ${laenge}Q0 ${laenge + 16} ${-b + 4} ${laenge - 4}Q${-b - 6} ${laenge * 0.6} ${-b} 4Z`}
+        fill="#efe6cc"
+        {...strich}
+      />
+      {Array.from({ length: Math.floor((laenge - 30) / 15) }, (_, i) => (
+        <path
+          key={i}
+          d={`M${-b + 13} ${22 + i * 15}L${b - 13 - ((i * 7) % 4) * 9} ${20 + i * 15}`}
+          stroke="#8d8570"
+          strokeWidth={3.2}
+          strokeLinecap="round"
+        />
+      ))}
+    </Teil>
+  );
+};
+
+/** Daumen, der von der Seite über den Blattrand greift; seite 1 = greift nach rechts */
+export const Daumen = ({ seite = 1, farbe, ...ort }) => (
+  <Teil {...ort}>
+    <g transform={`scale(${seite} 1)`}>
+      <path
+        d="M-12 -5Q-6 -11 6 -10Q17 -11 22 -5Q26 1 19 5Q9 8 -4 8Q-15 7 -12 -5Z"
+        fill={farbe}
+        {...strich}
+        strokeWidth={2.6}
+      />
+      <path
+        d="M13 -7Q21 -6 20 0Q15 2 12 -1Q10 -5 13 -7Z"
+        fill="#dff0c8"
+        {...strich}
+        strokeWidth={1.6}
+      />
+    </g>
+  </Teil>
+);
+
+/** Becken am Ständer, Standpunkt unten */
+export const Becken = ({ hoehe = 230, neige = 8, ...ort }) => (
+  <Teil {...ort}>
+    <path
+      d={`M0 -40L-40 0M0 -40L40 0M0 0L0 ${-hoehe}`}
+      fill="none"
+      stroke={L}
+      strokeWidth={14}
+      strokeLinecap="round"
+    />
+    <path
+      d={`M0 -40L-40 0M0 -40L40 0M0 0L0 ${-hoehe}`}
+      fill="none"
+      stroke="#59636b"
+      strokeWidth={7}
+      strokeLinecap="round"
+    />
+    <g transform={`translate(0 ${-hoehe}) rotate(${neige})`}>
+      <path
+        d="M-84 4Q-40 -8 -14 -14Q0 -24 14 -14Q40 -8 84 4Q0 18 -84 4Z"
+        fill="#c79a45"
+        {...strich}
+      />
+      <path
+        d="M-60 4Q0 12 60 4M-30 -4L-12 -8"
+        fill="none"
+        stroke="#7a5820"
+        strokeWidth={3}
+        strokeLinecap="round"
+      />
+    </g>
+  </Teil>
+);
+
+/** Trommel mit Fell oben, Standpunkt unten */
+export const Standtrommel = ({ breite = 100, hoehe = 90, farbe = '#a5301f', ...ort }) => {
+  const b = breite / 2;
+  return (
+    <Teil {...ort}>
+      {[-1, 1].map((s) => (
+        <path
+          key={s}
+          d={`M${s * b * 0.8} ${-hoehe * 0.5}L${s * b * 0.95} 0`}
+          stroke={L}
+          strokeWidth={11}
+          strokeLinecap="round"
+        />
+      ))}
+      <path
+        d={`M${-b} ${-hoehe}L${-b + 5} -18Q0 0 ${b - 5} -18L${b} ${-hoehe}Z`}
+        fill={farbe}
+        {...strich}
+      />
+      <path
+        d={`M${b * 0.4} ${-hoehe}L${b * 0.4} -9Q${b * 0.8} -12 ${b - 5} -18L${b} ${-hoehe}Z`}
+        fill={L}
+        opacity={0.35}
+      />
+      <ellipse cy={-hoehe} rx={b} ry={b * 0.24} fill="#e7dcc0" {...strich} />
+      {[-0.7, 0, 0.7].map((u) => (
+        <path
+          key={u}
+          d={`M${u * b} ${-hoehe + 16}L${u * b} ${-hoehe + 34}`}
+          stroke="#8c979c"
+          strokeWidth={7}
+        />
+      ))}
+    </Teil>
+  );
+};
+
+/** Sabberspur, die de breide Muff auf dem Boden hinterlässt: von x1 nach x2 auf der Standlinie y */
+export const Sabberspur = ({ x1, x2, y, dicke = 9 }) => (
+  <Flaeche>
+    <path
+      d={`M${x1} ${y}Q${(x1 + x2) / 2} ${y - dicke} ${x2} ${y - dicke * 0.6}L${x2} ${y + dicke * 0.7}Q${(x1 + x2) / 2} ${y + dicke * 1.3} ${x1} ${y}Z`}
+      fill="#cfe0c4"
+      opacity={0.55}
+      stroke={L}
+      strokeWidth={2}
+      strokeOpacity={0.4}
+    />
+    <path
+      d={`M${x1 + (x2 - x1) * 0.35} ${y - 1}L${x1 + (x2 - x1) * 0.6} ${y - 2}M${x1 + (x2 - x1) * 0.72} ${y + 2}L${x1 + (x2 - x1) * 0.9} ${y + 1}`}
+      stroke="#f7f9e2"
+      strokeWidth={3}
+      strokeLinecap="round"
+      opacity={0.7}
+    />
+  </Flaeche>
+);
+
+/** Aufprall: Staubwölkchen links und rechts */
+export const Staub = (ort) => (
   <Teil {...ort}>
     {[-1, 1].map((s) => (
       <path
         key={s}
-        d={`M${s * 300} -170L${s * 340} -170L${s * 352} 6L${s * 318} 6Z`}
-        fill="#4b2f1b"
+        transform={`scale(${s} 1)`}
+        d="M40 0Q46 -22 68 -18Q82 -38 102 -22Q126 -26 126 -6Q138 4 120 8Q80 14 40 0Z"
+        fill="#8f8468"
+        opacity={0.75}
         {...strich}
+        strokeWidth={3}
       />
     ))}
-    <path d="M-400 -212L398 -216L410 -168L-408 -164Z" fill="#6b4527" {...strich} />
+  </Teil>
+);
+
+/** Schatten am Boden unter etwas, das in der Luft ist */
+export const Bodenschatten = ({ breite = 150, ...ort }) => (
+  <Teil {...ort}>
     <path
-      d="M-370 -190L-60 -194M20 -188L360 -192M-250 -176L120 -180"
-      fill="none"
-      stroke="#3b2413"
-      strokeWidth={3}
-      strokeLinecap="round"
+      d={`M${-breite} 0Q${-breite * 0.5} -20 ${breite * 0.1} -18Q${breite * 0.8} -16 ${breite} 2Q${breite * 0.5} 20 ${-breite * 0.2} 16Q${-breite * 0.8} 14 ${-breite} 0Z`}
+      fill="#080D12"
+      opacity={0.5}
     />
   </Teil>
 );
