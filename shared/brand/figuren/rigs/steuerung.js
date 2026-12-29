@@ -182,6 +182,8 @@ export const DORF = [
   'lehrer',
   'altenpfleger',
   'oma',
+  'tierforscherin',
+  'direktorin',
   'wirtin',
   'baeuerin',
   'bauer',
