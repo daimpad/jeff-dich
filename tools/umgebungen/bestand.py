@@ -113,7 +113,7 @@ def figuren():
     return [figur(i, titel.get(i, i.capitalize()), gruppe.get(i)) for i in reihe]
 
 
-def muff(id='muff', name_='Der Muff'):
+def muff(id='muff', name_='Der böse Muff'):
     """Zuerst der gelangweilte Muff aus allen Blickwinkeln, dann die übrigen Ausdrücke und die Mundformen. Zeichnung: tools/figuren/muff.py und breider_muff.py."""
     lagen = {'vorn': 'vorn', 'halb_links': 'halb links', 'halb_rechts': 'halb rechts', 'seite_links': 'Seite links', 'seite_rechts': 'Seite rechts', 'hinten': 'von hinten', 'oben': 'von oben', 'unten': 'von unten'}
     bilder = []
