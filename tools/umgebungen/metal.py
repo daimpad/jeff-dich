@@ -6,6 +6,8 @@ Körper entstehen mit `koerper`: Form, schwarzer Schattenrand auf der lichtferne
 
 import math
 import random
+import re
+from pathlib import Path
 
 from tusche import federn, linienzug, tusche
 from zeichnen import n, neue_id, pt, rund, strom
@@ -359,6 +361,13 @@ def laterne(p, s=1.0, hof=120):
 
 
 # --- Rock ------------------------------------------------------------------
+
+def monogramm(f, x, y, b):
+    """Jeff-Dich-Monogramm aus shared/brand/logos, mittig auf (x, y), b breit."""
+    t = (Path(__file__).resolve().parents[2] / 'shared/brand/logos/monogramm-weiss.svg').read_text()
+    g = b / 218
+    return f'<g class="logo" transform="translate({n(x - 140 * g)} {n(y - 142 * g)}) scale({g:.4g})">' + ''.join(P(d, f) for d in re.findall(r' d="([^"]+)"', t)) + '</g>'
+
 
 def nieten(p, pts, g=1.0):
     return ''.join(form(L([(x - 7 * g, y + 5 * g), (x + 7 * g, y + 5 * g), (x + 1.5 * g, y - 17 * g)]), p['horn'], 2 * g) for x, y in pts)
