@@ -1,4 +1,4 @@
-import { AbsoluteFill, Freeze, Sequence } from 'remotion';
+import { AbsoluteFill, Sequence } from 'remotion';
 import { Termin } from '../Termin.jsx';
 import { Untertitel } from '../Untertitel.jsx';
 import { SZENEN, TEILE } from './bilder.jsx';
@@ -57,16 +57,3 @@ export const Film = () => (
     ))}
   </AbsoluteFill>
 );
-
-/** Standbild einer Einstellung, kurz vor ihrem Ende oder während des ersten Satzes */
-export const Standbild = ({ Bild }) => {
-  const { saetze, mal, dauer } = ABLAUF.findLast((a) => a.Bild === Bild);
-  const sek = saetze.length ? (saetze[0].von + saetze[0].bis) / 2 : (dauer / FPS) * 0.7;
-  return (
-    <Freeze frame={Math.round(sek * FPS)}>
-      <Spiel.Provider value={{ saetze, mal }}>
-        <Bild />
-      </Spiel.Provider>
-    </Freeze>
-  );
-};

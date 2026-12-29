@@ -187,8 +187,17 @@
   },
   {
     "bild": "AbspannAnfang",
-    "dauer": 4.333,
-    "saetze": [[3.0, 3.6]]
+    "dauer": 3.3,
+    "saetze": [[2.2, 2.8]]
+  },
+  {
+    "bild": "Zank",
+    "dauer": 6.2,
+    "saetze": [
+      [0.7, 1.7],
+      [2.1, 3.4],
+      [3.9, 4.7]
+    ]
   },
   {
     "bild": "VonRechts",
@@ -201,8 +210,13 @@
     "saetze": []
   },
   {
-    "bild": "AbspannEnde",
+    "bild": "RohrFrei",
     "dauer": 4.6,
-    "saetze": [[2.6, 3.18]]
+    "saetze": [[0.8, 1.38]]
+  },
+  {
+    "bild": "AbspannEnde",
+    "dauer": 3.4,
+    "saetze": []
   }
 ]

@@ -2,7 +2,7 @@ import { Img, staticFile, useVideoConfig } from 'remotion';
 import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { gehenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../Element.jsx';
-import { Muff, Zerstieben } from '../Muff.jsx';
+import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { huschen, kriechen } from '../muffgang.js';
 import { Rohr } from '../abspann/Rohr.jsx';
 import { Comicschrift } from '../abspann/Comicschrift.jsx';
@@ -27,14 +27,14 @@ import * as R from './requisiten.jsx';
 import { Rutsche } from './rutsche.jsx';
 import { Fahrt, fall, huepf, lebt, tuer, tuerZu, useHoch, useSpiel } from './spiel.jsx';
 
-const TAG = 'steiningen_tag';
-const KM = 'Der böse Muff';
-const BM = 'De breide Muff';
+export const TAG = 'steiningen_tag';
+export const KM = 'Der böse Muff';
+export const BM = 'De breide Muff';
 /** Wer in den Sätzen welche Figur ist */
 const ROLLE = { oma: 'Oma', zahnputzer: 'Mann', braut: 'Braut', pilotin: 'Pilotin' };
 
 // Das Maß der Figuren hat oben Luft, daher der Zuschlag: So reichen Erwachsene bis über den Riegel der Tür
-const P = ({ basis = 345, pose, ...props }) => {
+export const P = ({ basis = 345, pose, ...props }) => {
   const { t, mund, spricht } = useSpiel();
   const wer = ROLLE[props.n];
   return (
@@ -67,9 +67,9 @@ const Wolle = ({ wer, bild, tag = true, quetsch = 1, ...ort }) => {
     <Muff bild={`${tag ? 'tag/' : ''}${name}`} quetsch={quetsch * (1 + atem + 0.05 * m)} {...ort} />
   );
 };
-const Klein = (ort) => <Wolle wer={KM} mass={0.34} {...ort} />;
-const Breit = (ort) => <Wolle wer={BM} figur="breider-muff" mass={0.42} {...ort} />;
-const seite = (werte, gesicht = {}) => ({ ...werte, gesicht });
+export const Klein = (ort) => <Wolle wer={KM} mass={0.34} {...ort} />;
+export const Breit = (ort) => <Wolle wer={BM} figur="breider-muff" mass={0.42} {...ort} />;
+export const seite = (werte, gesicht = {}) => ({ ...werte, gesicht });
 /** Lautschrift, die aufspringt und wieder verschwindet */
 const Knall = ({ ab, bis = ab + 1.1, mass = 1, ...laut }) => {
   const { t } = useSpiel();
@@ -90,7 +90,7 @@ const Tisch = ({ x, y, mass = 1, mit = KANNE }) => (
     {mit}
   </div>
 );
-const BRETT = (mass = 0.62, hand = 'hand_links') => ({
+export const BRETT = (mass = 0.62, hand = 'hand_links') => ({
   hand,
   inhalt: <R.Klemmbrett mass={mass} y={26 * mass} dreh={hand === 'hand_links' ? 8 : -8} />,
 });
@@ -98,7 +98,7 @@ const TASSE = (mass = 0.6) => ({
   hand: 'hand_rechts',
   inhalt: <Element name="tasse" zeit="tag" x={-6} y={18} mass={mass} />,
 });
-const HAELT_BRETT = { oberarm_links: 24, unterarm_links: -72, hand_form_links: 'faust' };
+export const HAELT_BRETT = { oberarm_links: 24, unterarm_links: -72, hand_form_links: 'faust' };
 const BRETT_RECHTS = { oberarm_rechts: 24, unterarm_rechts: -72, hand_form_rechts: 'faust' };
 /** Tasse in der Hand; schluck 0 bis 1 führt sie zum Mund */
 const trinkt = (schluck = 0) => ({
@@ -106,7 +106,7 @@ const trinkt = (schluck = 0) => ({
   unterarm_rechts: mische(96, 142, schluck),
   hand_form_rechts: 'faust',
 });
-const TRAEGT_VOR = {
+export const TRAEGT_VOR = {
   oberarm_links: 16,
   unterarm_links: -84,
   oberarm_rechts: 16,
@@ -348,7 +348,7 @@ const Triumph = () => {
 
 /* ---------- 3. Vier ist Lissabon ---------- */
 
-const Putzer = (props) => <P n="zahnputzer" traegt={<R.Zahnbuerste />} {...props} />;
+export const Putzer = (props) => <P n="zahnputzer" traegt={<R.Zahnbuerste />} {...props} />;
 /** Tritt aus der Kabine n heraus zur Seite: Ort und Größe zwischen Schwelle und Standpunkt */
 const heraus = (t, ab, dauer, kabine, [x, y], basis) => {
   const u = stufe(t, ab, ab + dauer);
@@ -1041,11 +1041,11 @@ const Schuhe = () => {
     </Fahrt>
   );
 };
-const VOLL = [
+export const VOLL = [
   ['buergermeister', 560, 880, GESTE.zeigen('links'), 'hinten'],
   ['zahnputzer', 700, 868, tut(GESTE.klatschen, FREUDE, 0.4, 3), 'vorn'],
   ['buerger-2', 830, 874, { oberarm_fern: 60, unterarm_fern: 50 }, 'links'],
-  ['braut', 1010, 900, tut(GESTE.winken('links'), FREUDE, 0.4, -4), 'vorn'],
+  ['braut', 1010, 900, tut(GESTE.winken('rechts'), FREUDE, 0.4, -4), 'vorn'],
   ['braut-2', 1120, 890, tut(GESTE.jubel, FREUDE, -0.4, 5), 'vorn'],
   ['saengerin', 1270, 868, { oberarm_fern: 40, unterarm_fern: 70 }, 'links'],
   ['altenpfleger', 1400, 890, tut(GESTE.krug('rechts'), NEUGIER, -0.6, 4), 'vorn'],
@@ -1056,7 +1056,7 @@ const VOLL = [
   ['baerenfigur', 420, 870, tut(GESTE.daumen, FREUDE, 0.6, -3), 'vorn'],
 ];
 /** Jede Person in ihrem eigenen Takt */
-const lebendig = (liste, t) =>
+export const lebendig = (liste, t) =>
   liste.map(([n, x, y, pose, ...rest]) => [n, x, y, lebt(n, pose, t), ...rest]);
 const WieseVoll = () => {
   const { t, satz } = useSpiel();
@@ -1571,11 +1571,40 @@ const Auslauf = ({ children, hinten, spritzer = true }) => {
   );
 };
 
+/** De breide Muff steckt im Auslauf, nur Gesicht und Bauch hängen heraus */
+const Steckt = ({ bild = 'ratlos_vorn', zappelt = 0 }) => {
+  const { t } = useSpiel();
+  return (
+    <Breit
+      tag={false}
+      bild={bild}
+      x={430 + 7 * zappelt * Math.sin(t * 21)}
+      y={432 + 3 * Math.sin(t * 1.7)}
+      mass={0.42}
+      quetsch={1.32}
+    />
+  );
+};
+const NameOma = ({ ab = 0.05 }) => (
+  <div style={{ position: 'absolute', left: 930, top: 330, transform: 'rotate(-2deg)' }}>
+    <Comicschrift
+      text="Klemmbrett"
+      ab={ab}
+      style={{ fontFamily: 'Alata', fontSize: 60, color: '#fff', lineHeight: 1.3 }}
+    />
+    <Comicschrift
+      text="Oma"
+      ab={ab + 0.15}
+      versatz={[9, 8]}
+      schatten={FARBE.lila}
+      style={{ fontFamily: 'Blaka', fontSize: 260, lineHeight: 0.92, color: FARBE.gold }}
+    />
+  </div>
+);
 const AbspannAnfang = () => {
   const { t } = useSpiel();
   const AB = 1.3;
   const muff = fall(t - AB, 900, 0.36);
-  const haufen = fall(t - AB - 0.85, 760, 0.38);
   return (
     <Fahrt
       quer={[
@@ -1586,45 +1615,77 @@ const AbspannAnfang = () => {
         [0, 1180, 540, 1000],
         [1, 1180, 540, 1000],
         [1.3, 460, 540, 1080],
-        [2.5, 460, 540, 1080],
         [5, 460, 620, 900],
       ]}
     >
       <Auslauf
         hinten={
+          t >= AB && (
+            <Klein
+              tag={false}
+              bild={t < AB + 0.8 ? 'ertappt_halb_rechts' : 'beleidigt_halb_rechts'}
+              x={455}
+              y={925 - muff.hoch}
+              mass={1.35}
+              quetsch={t < AB + 0.36 ? mische(3.4, 1.2, (t - AB) / 0.36) : muff.quetsch}
+            />
+          )
+        }
+      >
+        <NameOma />
+      </Auslauf>
+    </Fahrt>
+  );
+};
+/** Unten tobt der kleine, oben steckt der breite. Zuletzt löst sich ein Häufchen. */
+const Zank = () => {
+  const { t, satz } = useSpiel();
+  const AB = satz(2) + 1.15;
+  const haufen = fall(t - AB, 300, 0.24);
+  const krone = t >= AB;
+  return (
+    <Fahrt
+      quer={[
+        [0, 430, 330, 520],
+        [satz(1) - 0.1, 430, 330, 500],
+        [satz(1), 560, 780, 480, true],
+        [satz(2) - 0.1, 560, 780, 440],
+        [satz(2), 600, 560, 1000, true],
+        [7, 560, 600, 900],
+      ]}
+      hoch={[
+        [0, 430, 380, 640],
+        [satz(1) - 0.1, 430, 380, 620],
+        [satz(1), 500, 740, 640, true],
+        [satz(2) - 0.1, 500, 740, 600],
+        [satz(2), 450, 540, 1080, true],
+        [7, 450, 560, 1000],
+      ]}
+    >
+      <Auslauf
+        spritzer={false}
+        hinten={
           <>
-            {t >= AB && (
-              <Klein
-                tag={false}
-                bild={t < AB + 1.2 ? 'ertappt_halb_rechts' : 'beleidigt_halb_rechts'}
-                x={455}
-                y={925 - muff.hoch}
-                mass={1.35}
-                quetsch={
-                  t < AB + 0.36
-                    ? mische(3.4, 1.2, (t - AB) / 0.36)
-                    : (t < AB + 1.23 ? 1 : 0.86 + 0.1 * (haufen.quetsch - 1)) * muff.quetsch
-                }
-              />
-            )}
-            {t >= AB + 0.85 && <R.Kronhaufen x={428} y={670 - haufen.hoch} dreh={-3} />}
+            <Steckt bild="ratlos_vorn" zappelt={t < 0.5 ? 1 : 0} />
+            <Klein
+              tag={false}
+              bild={
+                krone
+                  ? 'beleidigt_halb_rechts'
+                  : t < satz(2)
+                    ? 'meckert_halb_rechts'
+                    : 'ertappt_halb_rechts'
+              }
+              x={455}
+              y={925 - (krone ? 0 : huepf((t - satz(1)) % 0.42, 0.3, t > satz(1) ? 34 : 0))}
+              mass={1.35}
+              quetsch={krone ? 0.86 + 0.1 * (haufen.quetsch - 1) : 1}
+            />
+            {krone && <R.Kronhaufen x={428} y={670 - haufen.hoch} dreh={-3} />}
           </>
         }
       >
-        <div style={{ position: 'absolute', left: 930, top: 330, transform: 'rotate(-2deg)' }}>
-          <Comicschrift
-            text="Klemmbrett"
-            ab={0.05}
-            style={{ fontFamily: 'Alata', fontSize: 60, color: '#fff', lineHeight: 1.3 }}
-          />
-          <Comicschrift
-            text="Oma"
-            ab={0.2}
-            versatz={[9, 8]}
-            schatten={FARBE.lila}
-            style={{ fontFamily: 'Blaka', fontSize: 260, lineHeight: 0.92, color: FARBE.gold }}
-          />
-        </div>
+        <NameOma ab={-9} />
       </Auslauf>
     </Fahrt>
   );
@@ -1647,7 +1708,7 @@ const VonRechts = () => {
         [satz(0) + 0.65, 460, 600, 900, true],
       ]}
     >
-      <Auslauf spritzer={false}>
+      <Auslauf spritzer={false} hinten={<Steckt />}>
         <Klein tag={false} bild="ertappt_halb_rechts" x={455} y={925} mass={1.35} />
         <R.Kronhaufen x={426} y={638 - 5 * Math.sin(t * 3.4)} dreh={3} />
         <Putzer
@@ -1688,7 +1749,7 @@ const Verpufft = () => {
         [2.6, 455, 720, 640],
       ]}
     >
-      <Auslauf spritzer={false}>
+      <Auslauf spritzer={false} hinten={<Steckt bild="ertappt_vorn" />}>
         <Zerstieben x={455} y={925} mass={1.45} alter={t} richtung={[-260, -200]} />
         <R.Haufen x={452} y={934 - krone.hoch} mass={2} dreh={-3} />
         <Knall ab={0.05} bis={1.5} text="Pff" x={520} y={560} dreh={-8} groesse={84} />
@@ -1705,13 +1766,64 @@ const Verpufft = () => {
     </Fahrt>
   );
 };
-const AbspannEnde = () => {
+/** Der breite im Rohr ist der Letzte: noch ein Wort, dann verpufft auch er, und nur die Socke bleibt */
+const RohrFrei = () => {
   const { t, satz } = useSpiel();
+  const AB = satz(0) + 1.3;
+  const socke = fall(t - AB - 0.1, 520, 0.42);
+  return (
+    <Fahrt
+      quer={[
+        [0, 430, 330, 520],
+        [AB - 0.1, 430, 330, 480],
+        [AB, 620, 540, 1080, true],
+        [4.6, 560, 760, 640],
+      ]}
+      hoch={[
+        [0, 430, 380, 640],
+        [AB - 0.1, 430, 380, 600],
+        [AB, 440, 540, 1080, true],
+        [4.6, 450, 760, 640],
+      ]}
+    >
+      <Auslauf spritzer={false} hinten={t < AB && <Steckt bild="stimmt_zu_vorn" />}>
+        <Zerstieben
+          x={430}
+          y={440}
+          mass={0.8}
+          alter={t - AB}
+          richtung={[240, 60]}
+          farben={FLUSEN_BREIT}
+        />
+        <R.Haufen x={452} y={934} mass={2} dreh={-3} />
+        {t > AB + 0.1 && (
+          <Flaeche>
+            <g
+              transform={`translate(452 ${752 - socke.hoch}) rotate(${-14 + 40 * Math.min(1, socke.hoch / 500)}) scale(1.5)`}
+            >
+              <path
+                d="M-16 -44L16 -46L18 -6Q40 2 46 14Q46 28 30 28L-4 26Q-18 22 -17 4Z"
+                fill="#f4efe2"
+                stroke="#0b1113"
+                strokeWidth={4}
+                strokeLinejoin="round"
+              />
+              <path d="M-16 -34L16 -36M-16 -25L17 -27" stroke="#5f8f86" strokeWidth={5} />
+              <path d="M20 20Q34 24 42 16" fill="none" stroke="#c9c2a8" strokeWidth={4} />
+            </g>
+          </Flaeche>
+        )}
+        <Knall ab={AB + 0.05} bis={AB + 1.5} text="Pff" x={560} y={420} dreh={-8} groesse={84} />
+      </Auslauf>
+    </Fahrt>
+  );
+};
+const AbspannEnde = () => {
+  const { t } = useSpiel();
   const { width: breite, height: hoehe } = useVideoConfig();
   const hoch = useHoch();
   const r = hoch ? 400 : 360;
   const offen = Math.max(0, 1 - Math.exp(-t * 6) * Math.cos(t * 14));
-  const klopft = t > satz(0) && t < satz(0) + 0.5 ? 5 * Math.sin(t * 50) : 0;
   return (
     <Gruen>
       <div style={{ position: 'absolute', inset: 0, background: FARBE.gold }} />
@@ -1726,22 +1838,13 @@ const AbspannEnde = () => {
         }}
       />
       <Rohr
-        x={breite / 2 + klopft}
+        x={breite / 2}
         y={hoehe / 2}
         r={r * offen}
         breite={breite}
         hoehe={hoehe}
         fahrt={9 * (1 - (1 - klemme(t / 2)) ** 2.4)}
         licht={klemme(offen)}
-      />
-      <Knall
-        ab={satz(0)}
-        bis={99}
-        text="Besetzt."
-        x={breite / 2 + (hoch ? -60 : 370)}
-        y={hoehe / 2 + (hoch ? 560 : 390)}
-        dreh={-6}
-        groesse={hoch ? 84 : 62}
       />
     </Gruen>
   );
@@ -1947,8 +2050,18 @@ export const SZENEN = [
       [
         'Abspann',
         AbspannAnfang,
-        'Der kleine Muff plumpst aus dem Rohr, ein Häufchen hinterher. Es bleibt auf seinem Kopf liegen wie eine Krone.',
+        'Die Namen laufen. Der kleine Muff plumpst aus dem Rohr.',
         [[KM, 'Die auch noch.']],
+      ],
+      [
+        'Nah und halbnah',
+        Zank,
+        'Der breite bleibt stecken. Beide ärgern sich, dann löst sich ein Häufchen und bleibt auf dem kleinen liegen wie eine Krone.',
+        [
+          [BM, 'Sollten die nich weg?'],
+          [KM, 'Alle! Alle sollten weg!'],
+          [BM, 'Wir sind weg.'],
+        ],
       ],
       [
         'Von rechts',
@@ -1956,13 +2069,14 @@ export const SZENEN = [
         'Der Mann aus Lissabon kommt ins Bild, die Zahnbürste noch im Mund.',
         [['Mann', 'Jeff dich.']],
       ],
-      ['Halbnah', Verpufft, 'Der Muff verpufft. Übrig bleibt das Krönchen.'],
+      ['Halbnah', Verpufft, 'Der kleine Muff verpufft. Übrig bleibt das Krönchen.'],
       [
-        'Schluss',
-        AbspannEnde,
-        'Das Rohr schließt sich, das Logo bleibt stehen. Dumpf von drinnen:',
+        'Nah',
+        RohrFrei,
+        'Der breite steckt immer noch. Dann verpufft auch er, seine Socke fällt auf das Krönchen.',
         [[BM, 'Besetzt.']],
       ],
+      ['Schluss', AbspannEnde, 'Das Rohr schließt sich, das Logo bleibt stehen.'],
     ],
   },
 ];
@@ -1996,8 +2110,10 @@ export const TEILE = {
   RutscheNah,
   Totale,
   AbspannAnfang,
+  Zank,
   VonRechts,
   Verpufft,
+  RohrFrei,
   AbspannEnde,
 };
 export const BILDER = SZENEN.flatMap(({ bilder }) => bilder.map(([, Bild]) => Bild));

@@ -39,12 +39,21 @@ const wege = (punkte) =>
     return [{ sek: sek - 0.001, x: vx, y: vy, hoehe: vh }, punkt];
   });
 
+/** Fester Ausschnitt { quer, hoch } je [x, y, Höhe]; steht er bereit, ersetzt er die Fahrt des Bildes */
+export const Ausschnitt = createContext(null);
+
 /** Kamerafahrt je Format */
-export const Fahrt = ({ quer, hoch, children }) => (
-  <Kamera quer={wege(quer)} hoch={wege(hoch)}>
-    {children}
-  </Kamera>
-);
+export const Fahrt = ({ quer, hoch, children }) => {
+  const fest = useContext(Ausschnitt);
+  return (
+    <Kamera
+      quer={wege(fest ? [[0, ...fest.quer]] : quer)}
+      hoch={wege(fest ? [[0, ...fest.hoch]] : hoch)}
+    >
+      {children}
+    </Kamera>
+  );
+};
 export const useHoch = () => useFormat() === 'hoch';
 
 /** Sprung aus dem Stand: Höhe über dem Boden */
