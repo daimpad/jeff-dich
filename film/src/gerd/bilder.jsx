@@ -966,6 +966,34 @@ const Reissschwenk = () => (
     </div>
   </>
 );
+/* Schwenk vom Vulkan nach rechts zur Festivalbühne: beide Bilder auf einem Streifen nebeneinander */
+const SchwenkFestival = () => (
+  <>
+    <Flaeche>
+      <filter id="schwenk" x="-5%" y="0" width="110%" height="100%">
+        <feGaussianBlur stdDeviation="16 0" />
+      </filter>
+    </Flaeche>
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+      <div
+        style={{
+          position: 'absolute',
+          width: 3840,
+          height: 1080,
+          translate: '-1060px 0',
+          filter: 'url(#schwenk)',
+        }}
+      >
+        <div style={{ position: 'absolute', width: 1920, height: 1080, overflow: 'hidden' }}>
+          <Aus />
+        </div>
+        <div style={{ position: 'absolute', left: 1910, width: 1920, height: 1080 }}>
+          <Terminbild ab={99} />
+        </div>
+      </div>
+    </div>
+  </>
+);
 const JubelNah = hinein(Jubel, 1480, 690, 300);
 const MuffWut = nah(Oben, 612, 66, 90);
 
@@ -1040,7 +1068,10 @@ export const SZENEN = [
         'Nah, am Boden',
         Regenwurm,
         'Ein Regenwurm am Ufer, dahinter viel Wasser.',
-        [['Oma', 'Einmal. Wegen einem Regenwurm. Daher das Maar.']],
+        [
+          ['Oma', 'Einmal. Wegen einem Regenwurm. Daher das Maar.'],
+          ['Gitarrist', 'Kannste dir nicht ausdenken.'],
+        ],
       ],
     ],
   },
@@ -1088,6 +1119,7 @@ export const SZENEN = [
         [
           ['Handwerkerin', 'Ja, wir bauen Gerd. Gerd, das Mammut.'],
           ['Handwerkerin', 'Kuh, Kinoteppich, Staubsaugerschlauch.'],
+          ['Wirtin', 'Ganz großes Kino.'],
         ],
       ],
       ['Nah', Kuhgesicht, 'Die Kuh nimmt die Rolle sehr ernst.'],
@@ -1097,7 +1129,7 @@ export const SZENEN = [
         'Alle bauen.',
         [
           ['Tierforscherin', 'Mehr Eiszeit!'],
-          ['Handwerkerin', 'Mehr Eiszeit hamwa net.'],
+          ['Handwerkerin', 'Mehr Eiszeit hamwa net. Passt, wackelt und hat Luft.'],
         ],
       ],
       ['Detail, am Boden', Stiefel, 'Omas Stiefel. Sie legt ein Kabel vom Bass zum Gerd.'],
@@ -1228,7 +1260,15 @@ export const SZENEN = [
         Vorbeifahrt,
         'Mitten in die Stille kommen die Autoprolls zurück, mit wummerndem Autobass.',
       ],
-      ['Nah', Fahrer, 'Im Vorbeifahren, Arm aus dem Fenster.', [['Fahrer', 'Digga, was geht?']]],
+      [
+        'Nah',
+        Fahrer,
+        'Im Vorbeifahren, Arm aus dem Fenster.',
+        [
+          ['Fahrer', 'Digga, was geht?'],
+          ['Beifahrerin', 'Ich hab schon Pferde kotzen sehen. Aber keins mit Rüssel.'],
+        ],
+      ],
       [
         'Ganz nah',
         OmaTrocken,
@@ -1264,7 +1304,12 @@ export const SZENEN = [
         'Detail',
         Zugriff,
         'Porzellanfinger packen den Bass.',
-        [['Sickelzahn', 'Dann sage ich ihm eben selbst, wer hier wichtig ist!']],
+        [
+          [
+            'Sickelzahn',
+            'Wenn man nicht alles selber macht! Dann sage ich ihm eben selbst, wer hier wichtig ist!',
+          ],
+        ],
       ],
       [
         'Halbtotale',
@@ -1306,7 +1351,7 @@ export const SZENEN = [
         [
           [
             'Sparkassenleitung',
-            'Guten Abend, ich leite hier die Sparkasse. Ich hab das mal gerechnet: ein Fisch, geliehen in der Eiszeit. Mit Zinsen sind das alle Fische.',
+            'Guten Abend, ich leite hier die Sparkasse. Ich hab das mal gerechnet: ein Fisch, geliehen in der Eiszeit. Mit Zinsen sind das alle Fische. Kleinvieh macht auch Mist.',
           ],
         ],
       ],
@@ -1315,11 +1360,19 @@ export const SZENEN = [
         NichtGerd,
         'Alle Fische hat hier keiner. Der Kopf kommt näher.',
         [
-          ['Ungeheuer', 'Dann fress ich eben den Gerd.'],
+          ['Ungeheuer', 'Butter bei die Fische! Dann fress ich eben den Gerd.'],
           ['Sickelzahn', 'Ich bin gar nicht der Gerd!'],
         ],
       ],
-      ['Halbtotale', Biss, 'Es beißt zu. Es klirrt.', [['Ungeheuer', 'Das ist ja Geschirr.']]],
+      [
+        'Halbtotale',
+        Biss,
+        'Es beißt zu. Es klirrt.',
+        [
+          ['Ungeheuer', 'Das ist ja Geschirr.'],
+          ['Bürgermeister', 'Scherben bringen Glück.'],
+        ],
+      ],
       ['Detail', Gabel, 'Da kommt ein Fischstäbchen ins Bild.'],
       [
         'Halbnah',
@@ -1327,7 +1380,7 @@ export const SZENEN = [
         'Die Wirtin legt es ihm auf den Kopf. Jetzt ist er der Teller.',
         [
           ['Wirtin', 'Dann ist ja angerichtet.'],
-          ['Ungeheuer', 'Stimmt so.'],
+          ['Ungeheuer', 'Der Hunger treibt’s rein. Stimmt so.'],
         ],
       ],
     ],
@@ -1370,7 +1423,12 @@ export const SZENEN = [
         'Der Vulkan verstummt. Die Glut erlischt, der Deckel liegt wieder auf dem Krater.',
         [['Oma', 'Jetzt schläft er wieder.']],
       ],
-      ['Totale', Jubel, 'Dann freuen sich alle, laut und durcheinander.'],
+      [
+        'Totale',
+        Jubel,
+        'Dann freuen sich alle, laut und durcheinander.',
+        [['Bürgermeister', 'Man muss die Feste feiern, wie sie fallen.']],
+      ],
       ['Nah, mittendrin', JubelNah, 'Nur ganz kurz: Arme, Haare, offene Münder.'],
       ['Reißschwenk', Reissschwenk, 'Mitten im Jubel reißt die Kamera herum, hinauf zum Vulkan.'],
     ],
@@ -1397,14 +1455,19 @@ export const SZENEN = [
         'Halbtotale',
         Stampfen,
         'Sie stampfen vor Wut auf und ab, immer höher. Der Deckel bekommt Risse.',
-        [['De breide Muff', 'Du. Dat wackelt.']],
+        [
+          ['De breide Muff', 'Du. Dat wackelt.'],
+          ['Der böse Muff', 'Dat muss so.'],
+        ],
       ],
       [
         'Halbtotale',
         Fallen,
         'Der Deckel bricht. Sie verlieren das Gleichgewicht und fallen in den Vulkan.',
+        [['De breide Muff', 'Da kannste nix machen.']],
       ],
       ['Halbtotale', Aus, 'Paff. Zwei Staubwolken, der Vulkan schläft weiter. Aus.'],
+      ['Schwenk', SchwenkFestival, 'Die Kamera schwenkt vom Vulkan hinüber zur Festivalbühne.'],
       [
         'Totale, Schlussbild',
         Schlussbild,
