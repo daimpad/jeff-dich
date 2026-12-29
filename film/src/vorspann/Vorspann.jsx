@@ -338,6 +338,7 @@ const RAEUME = [
       ],
     },
     hoch: {
+      stand: [620, 945, 610],
       punkte: [
         [-0.05, -0.03],
         [1.05, -0.03],
@@ -347,8 +348,8 @@ const RAEUME = [
     },
   },
   {
-    name: 'kino',
-    stand: [1330, 985, 740],
+    name: 'grillhuette',
+    stand: [1290, 1000, 720],
     ab: 1,
     blick: [960, 1080],
     figur: 'fotofigur',
@@ -372,11 +373,11 @@ const RAEUME = [
   },
   {
     name: 'bushaltestelle',
-    stand: [900, 960, 740],
+    stand: [615, 960, 690],
     ab: 2,
-    blick: [1040, 1080],
-    figur: 'rollstuhlfahrerin',
-    pose: 'jubel',
+    blick: [700, 1080],
+    figur: 'blondfigur',
+    pose: 'faust',
     quer: {
       punkte: [
         [0.46, 0.49],
@@ -386,6 +387,7 @@ const RAEUME = [
       ],
     },
     hoch: {
+      stand: [615, 960, 540],
       punkte: [
         [-0.05, 0.53],
         [1.05, 0.515],
@@ -396,9 +398,11 @@ const RAEUME = [
   },
   {
     name: 'dorfgemeinschaftshaus',
-    stand: [960, 955, 760],
+    stand: [690, 955, 580],
+    // Ausschnitt ohne die Seitenrampe der Bühne
+    breite: 1250,
     ab: 3,
-    blick: [960, 1080],
+    blick: [680, 1080],
     figur: 'schlagzeuger',
     pose: 'sticks',
     quer: {
@@ -410,6 +414,7 @@ const RAEUME = [
       ],
     },
     hoch: {
+      stand: [690, 985, 460],
       punkte: [
         [-0.05, 0.74],
         [1.05, 0.765],
@@ -439,7 +444,7 @@ function Raeume() {
             punkte={punkte.map(p)}
             lage={`translate(${von * b * 0.7 * (1 - da(raum))}px, 0) rotate(${von * (5 * (1 - da(raum)) + 0.5 * Math.sin(s * Math.PI))}deg)`}
           >
-            <Raumbild {...raum} punkte={punkte.map(p)} />
+            <Raumbild {...raum} {...raum[hoch ? 'hoch' : 'quer']} punkte={punkte.map(p)} />
           </Papier>
         );
       })}
@@ -448,12 +453,13 @@ function Raeume() {
 }
 
 /** Füllt das Vieleck mit einem Raum und fährt auf dessen Blickpunkt zu. Die Figur steht im Raum auf dem Boden. */
-function Raumbild({ name, blick, punkte, ab, figur, pose, stand: [x, y, hoehe] }) {
+function Raumbild({ name, blick, punkte, ab, figur, pose, stand, breite = 1720 }) {
   const s = useSchlag();
   const [xs, ys] = [punkte.map((q) => q[0]), punkte.map((q) => q[1])];
   const [x1, x2] = [Math.min(...xs) - 20, Math.max(...xs) + 20];
   const [y1, y2] = [Math.min(...ys) - 20, Math.max(...ys) + 20];
-  const mass = Math.max((x2 - x1) / 1920, (y2 - y1) / 1080) * (1.12 + 0.07 * (s - ab));
+  const [x, y, hoehe] = stand;
+  const mass = Math.max((x2 - x1) / breite, (y2 - y1) / 964) * (1 + 0.06 * (s - ab));
   const lage = (mitte, von, bis, ganz) =>
     klemme((von + bis) / 2 - mitte * mass, bis - ganz * mass, von);
   return (
@@ -649,9 +655,9 @@ const LAUT = [
   { name: 'saengerin', pose: 'singen', farbe: FARBE.lila },
   { name: 'grossauge', pose: 'jubel', farbe: FARBE.gold },
   { name: 'schlagzeuger', pose: 'sticks', farbe: FARBE.rot },
-  { name: 'elfe', pose: 'faust', farbe: FARBE.gruen },
+  { name: 'tollenfigur', pose: 'faust', farbe: FARBE.gruen },
   { name: 'gitarrist', pose: 'faust', farbe: FARBE.gold },
-  { name: 'rollstuhlfahrerin', pose: 'faust', farbe: FARBE.lila },
+  { name: 'pinkfigur', pose: 'faust', farbe: FARBE.lila },
   { name: 'bassistin', pose: 'faust', farbe: FARBE.rot },
   { name: 'brillenfigur', pose: 'jubel', farbe: FARBE.gruen },
 ];
@@ -706,7 +712,7 @@ function Gesichter() {
         const seite = i % 2;
         const [x, y] = p(mitte[seite]);
         const schlag = 1 + 0.3 * Math.exp(-alter * 9);
-        const sitzt = ['grossauge', 'elfe', 'rollstuhlfahrerin'].includes(name);
+        const sitzt = name === 'grossauge';
         const hoehe = (hoch ? 2000 : 2150) + 200 * alter;
         // Kopfmitte: stehend bei rund 90 % der Körperhöhe, im Rollstuhl tiefer
         const kopf = sitzt ? 0.56 : 0.73;
@@ -747,8 +753,8 @@ const FETZEN = [
   { name: 'landschaften/streuobstwiese_nacht', ab: 0.25, von: [1.1, 0.15] },
   { name: 'raeume/grillhuette_nacht', ab: 0.5, von: [1.05, 0.95] },
   { name: 'landschaften/maar_nacht', ab: 0.75, von: [-0.05, 0.9] },
-  { name: 'raeume/kino_nacht', ab: 1.0, von: [0.5, 1.15] },
-  { name: 'raeume/bushaltestelle_nacht', ab: 1.25, von: [0.55, -0.15] },
+  { name: 'raeume/backhaus_nacht', ab: 1.0, von: [0.5, 1.15] },
+  { name: 'landschaften/buchenwald_nacht', ab: 1.25, von: [0.55, -0.15] },
 ];
 const SOGDINGE = [
   ['traktor', 0.1, [-0.2, 0.5]],
@@ -872,7 +878,7 @@ const BANK = [
   { name: 'saengerin', ab: 1.2, quer: [0, -20], hoch: [0, -20] },
   { name: 'bassistin', ab: 1.3, quer: [240, -20], hoch: [190, -20] },
   { name: 'brillenfigur', ab: 1.8, quer: [480, -20], hoch: [370, -20] },
-  { name: 'grossauge', ab: 2.2, quer: [740, 0], hoch: [345, 215] },
+  { name: 'tollenfigur', ab: 2.2, steht: true, quer: [740, 0], hoch: [345, 215] },
 ];
 const AUFSCHLAG = 1.5;
 /** Ab hier ist die Band nicht mehr auf der Bühne, sondern in der Luft. */
@@ -886,8 +892,8 @@ function Buehne() {
   const rums = Math.exp(-Math.max(0, s - AUFSCHLAG) * 3.2) * (s > AUFSCHLAG ? 1 : 0);
   const hoehe = hoch ? 600 : 560;
   const sitzer = (vorn) =>
-    BANK.filter(({ name }) => ['elfe', 'grossauge'].includes(name) === vorn).map(
-      ({ name, ab, quer, hoch: platzHoch }) => {
+    BANK.filter(({ name }) => (name === 'elfe') === vorn).map(
+      ({ name, ab, steht, quer, hoch: platzHoch }) => {
         const alter = (s - ab) * SCHLAG;
         if (alter < 0) return null;
         const [dx, dy] = hoch ? platzHoch : quer;
@@ -909,7 +915,7 @@ function Buehne() {
             y={bodenY + dy - (vorn ? 0 : h * 0.55 * (1 - u) + 40 * plumps)}
             hoehe={hoehe}
             pose={{
-              ...(vorn ? {} : poseFuerFrontal(name, 'sitzen')),
+              ...(vorn || steht ? {} : poseFuerFrontal(name, 'sitzen')),
               ...arme(poseFuerFrontal(name, pose)),
               mimik: 'lachen',
               kopf: 5 * Math.sin(s * Math.PI + dx) * klemme(6 - s),

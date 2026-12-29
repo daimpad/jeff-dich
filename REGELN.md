@@ -19,7 +19,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 | Lila       | `#8300E9` | Akzent   |
 | Rot        | `#E42441` | Signal   |
 
-- Schrift: Alata Regular für Überschriften und Fließtext, Blaka nur für die Hauptüberschrift.
+- Schrift: Alata Regular für Überschriften und Fließtext, Blaka nur für die Hauptüberschrift und die Namen im Abspann.
 - Schreibweise: „Jeff Dich Festival“, ohne Bindestrich, nicht durchgehend in Versalien.
 - In Szenen die CI-Farben immer wieder einsetzen, wo es nötig ist und passt.
 
@@ -70,6 +70,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Natürliches Deutsch, keine Übersetzungen aus dem Englischen. Ab und zu Jugendsprache, Eifel und Rheinland dürfen klingen.
 - Nichts zeigen, was es beim Festival noch nicht gibt: kein Rollstuhl, der auf die Bühne fährt.
 - Vorspann: höchstens 10 Sekunden, schnelle, dichte Collage nach dem Aufbau des Simpsons-Intros.
+  Nur hier dürfen Figuren auch auf reinen Farbflächen erscheinen, ohne Szenenlicht und Standfläche, und die Band darf springen.
 - Abspann: dunkelgrüner CI-Grund, Namen nacheinander, darüber klein die Funktion in der Fließtextschrift, leicht schwankend wie ein
   Comic-Strip. Links kommentiert der Muff argwöhnisch jeden Namen und wird am Ende weggeblasen. Ausblendung in ein Rohr, das Logo bleibt stehen.
 
