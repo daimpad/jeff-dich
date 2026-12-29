@@ -25,20 +25,35 @@ Die Rückansicht (`ruecken`) gibt es einmal je Figur. Alle Motive stehen in [`In
 | `instrumente/`      | Gitarre, Bass, Mikrofon, Schlagzeug, Sticks                                  |
 | `band/`             | alle vier zusammen: stehend und auf der Bühne                                |
 
-## Bewegliche Figuren im Profil
+## Bewegliche Figuren
 
-`rigs/<figur>.svg` ist je Figur eine Seitenansicht mit Gelenken. Ausprobieren, Posen einstellen und als SVG oder PNG
-speichern: [`rigs.html`](https://daimpad.github.io/jeff-dich/brand/figuren/rigs.html) (nach dem Deploy).
+In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` (vorn), `<figur>.svg` (Seite) und
+`<figur>_ruecken.svg` (hinten). Ausprobieren, Posen einstellen und als SVG oder PNG speichern:
+[`rigs.html`](https://daimpad.github.io/jeff-dich/brand/figuren/rigs.html) (nach dem Deploy).
 
-- Beweglich sind Kopf, Kiefer, Brauen, Oberkörper, Schultern, Ellbogen, Handgelenke, Hüften, Knie und Füße. Augen
-  lassen sich schließen, Hände wechseln zwischen offen und Faust, in die Faust passen Mikrofon und Sticks.
-- Jedes Gelenk ist eine Gruppe mit `data-teil` und Drehpunkt `data-px`/`data-py`. Gesteuert wird über
-  [`rigs/steuerung.js`](rigs/steuerung.js) mit `setzePose()`; fertige Posen, Gehen und Kopfnicken liegen dort bei.
+- Beweglich sind Kopf, Oberkörper, Schultern, Ellbogen, Handgelenke, Hüften, Knie und Füße. Hände wechseln zwischen
+  offen und Faust, in die Faust passen Mikrofon und Sticks.
+- Jedes Gelenk ist eine Gruppe mit `data-teil` und Drehpunkt `data-px`/`data-py`.
+- Alle Flächen sind geschlossen und haben eine einheitliche Strichstärke: 3 außen, 2 innen, 1,5 für sehr kleine Details.
+  Ausnahme sind die Köpfe von vorn, sie sind unverändert die Originale.
+
+**Vorn und hinten** steuert [`rigs/steuerung-frontal.js`](rigs/steuerung-frontal.js) mit `setzePoseFrontal()`.
+
+- Beide Ansichten haben dieselben Gelenke, eine Pose passt deshalb auf beide. „links“ und „rechts“ meinen die Seite der
+  Figur.
+- Vorn sitzen die Originalköpfe aus `teile/<figur>/kopf_<mimik>.svg`, wählbar über `mimik`.
+- `kurz_<teil>` verkürzt ein Glied, das auf den Betrachter zu zeigt (Sitzen, Singen, Gehen).
+- Ist der Arm erhoben, zeigt die Hand automatisch die andere Seite. `flaeche_links`/`flaeche_rechts` (`a` oder `b`)
+  legt sie fest.
+
+**Seite** steuert [`rigs/steuerung.js`](rigs/steuerung.js) mit `setzePose()`.
+
+- Zusätzlich beweglich sind Kiefer, Brauen und Augen.
 - Das Profilgesicht folgt einer neuen Vorlage, weil es im Bandbild kein Profil gibt.
 - Der hintere Arm und das hintere Bein sind Kopien der vorderen; die hintere Hand ist eigens gezeichnet (Handfläche statt
   Handrücken).
-- Alle Flächen sind geschlossen und haben eine einheitliche Strichstärke: 3 außen, 2 innen, 1,5 für sehr kleine Details.
-- Gitarre, Bass und Schlagzeug fehlen im Profil, dazu gibt es noch keine Seitenansicht mit passenden Griffen.
+
+Gitarre, Bass und Schlagzeug fehlen in den beweglichen Figuren noch, ebenso passende Griffe.
 
 ## Farben
 
@@ -62,6 +77,7 @@ img.src = brandUrl('figuren/saengerin/svg/mikro_singend_singen.svg');
 
 ## Grenzen
 
-- Der Kopf schaut in allen Vorderansichten im Dreiviertelblick. Das Profil gibt es nur als bewegliche Figur in `rigs/`.
+- Der Kopf schaut in allen Vorderansichten im Dreiviertelblick, auch in den beweglichen Figuren. Das Profil gibt es nur in
+  `rigs/`.
 - In den festen Posen ist nur der Kopf beweglich, Arme und Beine bewegen sich nur in den Rigs.
 - Stiefel und Falten sind je Pose etwas unterschiedlich fein gezeichnet.

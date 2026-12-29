@@ -45,12 +45,12 @@ def faust(h,fern=False):
     return h
 def mikro(h):
     """Mikrofon quer durch die Faust, Kopf auf der Daumenseite"""
-    x=1/h.d; g=lambda s:' '.join(f'{(float(a.split(",")[0]))*x:.2f},{a.split(",")[1]}' for a in s.split())
+    x=1/abs(h.d); g=lambda s:' '.join(f'{(float(a.split(",")[0]))*x:.2f},{a.split(",")[1]}' for a in s.split())
     h.fl(g('-40,47! 56,53! 56,63! -40,62!'),'schwarz'); h.li(g('46,53 46,62')); h.fl(g('-47,43! -38,44! -38,65! -47,66!'),'schwarz')
     c=h.p((-59*x,54.5)); r=15.5*h.l; h.T.k('metall',*c[:2],r,WK)
     q=lambda a,b:(c[0]+r*a,c[1]+r*b); h.T.ls([[q(-.95,-.3),q(0,-.12),q(.95,-.3)],[q(-.92,.38),q(0,.5),q(.92,.38)],[q(-.3,-.95),q(-.12,0),q(-.3,.95)],[q(.38,-.92),q(.5,0),q(.38,.92)]],1.5); return h
 def stick(h):
     """Trommelstock schraeg durch die Faust, Spitze auf der Daumenseite"""
-    x=1/h.d; w=math.radians(18); f=1/h.l
+    x=1/abs(h.d); w=math.radians(18); f=1/h.l
     def r(a,b,k=False): u,v=a*math.cos(w)+b*math.sin(w),-a*math.sin(w)+b*math.cos(w); return (u*f*x,54+v*f,k)
     h.T.fl('holz',[h.p(q) for q in(r(46,-4.2,1),r(-100,-3.4,1),r(-107,-4.8),r(-115,-4),r(-118,0),r(-115,4),r(-107,4.8),r(-100,3.4,1),r(46,4.2,1),r(48.5,0))]); return h
