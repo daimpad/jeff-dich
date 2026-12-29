@@ -32,7 +32,7 @@ def haengend(fn, lang=60):
 
 
 def _pilz(farbe, hell, seed, h):
-    return lambda p: m.schein(0, -h * 0.85, h * 0.8, hell, 0.06) + e.leuchtpilz(p, farbe, hell, seed, h)
+    return lambda p: e.leuchtpilz(p, farbe, hell, seed, h)
 
 
 def _maarwesen(p):

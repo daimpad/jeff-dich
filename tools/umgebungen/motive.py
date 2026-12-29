@@ -114,8 +114,7 @@ def glanz(x, y, r=10, v=0.0, farbe='#FBF6E9'):
 
 def kerze(h=46, an=True, b=14, v=0.0, setzer=inszene):
     """Tropfkerze mit Wachsnasen; Nullpunkt = Fuß. v = Versatz der Flamme in Sekunden."""
-    o = rege('glimmen', ''.join(f'<circle cx="0" cy="{-h - 14}" r="{r}" fill="{GLUT}" fill-opacity=".14"/>' for r in (40, 24)), v, name='schein') if an else ''
-    return o + setzer(einrichtung.tropfkerze, 0.2, h=h * 5, an=an, b=b * 5, v=v)
+    return setzer(einrichtung.tropfkerze, 0.2, h=h * 5, an=an, b=b * 5, v=v)
 
 
 def geweih(hoerer=True, setzer=inszene):
@@ -201,7 +200,7 @@ def bus(an=False):
     o += kasten(-34, -78, 68, 46, SCHWARZ, 1, 4) + ''.join(strich([(x, -74), (x, -36)], 0.9, linie=EISEN) for x in range(-27, 33, 9))
     for x in (-60, 60):
         hell = an or x < 0
-        o += (rege('glimmen', ''.join(f'<circle cx="{x}" cy="-54" r="{r}" fill="{GOLD}" fill-opacity=".2"/>' for r in (36, 22)), x / 60, name='scheinwerfer') if an else '') + kreis(x, -54, 14, EISEN) + kreis(x, -54, 9.5, GOLD if hell else '#8E8868', 0.8)
+        o += kreis(x, -54, 14, EISEN) + kreis(x, -54, 9.5, GOLD if hell else '#8E8868', 0.8)
     o += riss(54, -60, 14, 50, 9, 0.6) + setze(plektrum, 0, -33, 0.46)
     o += stab([(-82, -26), (82, -26)], 9, EISEN, 1)
     # Der Motor läuft: Aufbau zittert, die Räder stehen

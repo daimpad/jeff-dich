@@ -3,12 +3,12 @@
 import math
 
 import festplatz
-from bewegung import lebt, nur_bewegt, rege
+from bewegung import lebt, rege
 from fein import einzeln, inszene
 from motive import logo, regenbogenflagge
 from rock import (
     BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, CI_GOLD, CI_GRUEN, GUSS, GUSS_L, LEINEN, MESSING, MESSING_L, NADEL_L, OLIV_L, PECH, PECH_L, PECH_T,
-    SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, balken, bogen, bruchstein, ein, fensterlicht, fl, gluehen, grasbueschel, kratzer, niete, platt,
+    SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, balken, bogen, bruchstein, ein, fensterlicht, fl, grasbueschel, kratzer, niete, platt,
     rad_d, rau, rollizeichen, schieferdach, schn, stange, stueck, viereck, zug,
 )
 from zeichnen import LINIE, maske, mische, n, pt, strom, technik, wuerfel
@@ -313,7 +313,7 @@ def kapelle(p):
     o += stueck(rau([(-80, 0), (-78, -58), (-46, -118), (-13, -58), (-12, 0)], 0.9), p['putz'], None, 1.1, 0, 1.1, fl(rau([(-30, 4), (-26, -30), (-32, -60), (-28, -100), (0, -100), (0, 4)], 2, 12), p['putz2']) + kratzer((-74, -80, 44, 70), 16, p['putz2'], 84, (6, 16), (0.7, 1.6), 5) + kratzer((-32, -84, 18, 74), 18, LINIE, 84, (5, 14), (0.7, 1.4), 6))
     o += bruchstein(-81, -11, 12, 3)
     o += fl(rau([(-46, -133), (-92, -54), (-79, -49), (-46, -108), (-13, -49), (0, -54)], 1.2, 14), LINIE) + schn([((-47, -128), (-87, -57), 2), ((-42, -124), (-7, -60), 1)], SCHIEFER_L)
-    o += platt(rad_d(-46, -72, 11), BRUCH, 1) + gluehen(-46, -72, 18, p['fenster'], 0.14) + fl(rad_d(-46, -72, 7.5), p['fenster']) + schn([((-46 + math.cos(a) * 2, -72 + math.sin(a) * 2), (-46 + math.cos(a) * 9, -72 + math.sin(a) * 9), 1.7, 0) for a in (math.pi / 2 + i * math.tau / 5 for i in range(5))], LINIE) + fl(rad_d(-46, -72, 2.6), LINIE)
+    o += platt(rad_d(-46, -72, 11), BRUCH, 1) + fl(rad_d(-46, -72, 7.5), p['fenster']) + schn([((-46 + math.cos(a) * 2, -72 + math.sin(a) * 2), (-46 + math.cos(a) * 9, -72 + math.sin(a) * 9), 1.7, 0) for a in (math.pi / 2 + i * math.tau / 5 for i in range(5))], LINIE) + fl(rad_d(-46, -72, 2.6), LINIE)
     o += _tuer(-46, 25, 44, p)
     for x in (10, 43, 77):
         o += fensterlicht(x, -48, 13, 32, p['fenster'], True)
@@ -352,8 +352,7 @@ def aussichtsturm(p):
 def scheinwerfer(farbe=GOLD, w=0):
     """PAR-Scheinwerfer: verbeulter Topf, Bügel mit Schelle, Torblenden."""
     klemme = platt(viereck(-8, -18, 16, 12, 0.6), STAHL, 0.8) + niete(0, -12, 2)
-    o = nur_bewegt(rege('glimmen', gluehen(0, 48, 24, farbe, 0.2), name='lichthof'), 'lichthof')
-    o += stange([(-19, 14), (-20, -4), (-10, -9), (10, -9), (20, -4), (19, 14)], 3.4)
+    o = stange([(-19, 14), (-20, -4), (-10, -9), (10, -9), (20, -4), (19, 14)], 3.4)
     for s in (-1, 1):
         o += stueck(rau([(s * 18, 40), (s * 34, 52), (s * 31, 63), (s * 14, 47)], 0.6), PECH, PECH_L, 1, 2.5)
     topf = rau([(-12, 0), (-16, 5), (-15, 16), (-18, 24), (-21, 43), (-10, 47), (10, 47), (21, 43), (18, 24), (15, 16), (16, 5), (12, 0)], 0.5, 14)

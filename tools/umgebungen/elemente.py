@@ -7,7 +7,7 @@ einen Namen. Ohne das CSS aus bewegung.py bleibt das Bild ruhig stehen, deshalb 
 import math
 
 from bewegung import teil
-from metal import K, L, P, U, bei, drehknopf, federn, form, gitarre_v, griffbrett, kante, keil, koerper, mechanik, monogramm, n, nieten, rau, rund, schein, strom, tonabnehmer, tusche, wuerfeln
+from metal import K, L, P, U, bei, drehknopf, federn, form, gitarre_v, griffbrett, kante, keil, koerper, mechanik, monogramm, n, nieten, rau, rund, strom, tonabnehmer, tusche, wuerfeln
 from motive import REGENBOGEN
 from zeichnen import herz_d, neue_id
 
@@ -186,7 +186,7 @@ def grubenkran(p):
 def fackel(p, x, y, h=74):
     o = P(L(kante([(x - 3, y), (x - 4, y - h), (x + 4, y - h), (x + 4, y)], 1, 20)), K) + P(keil((x + 1, y - 4), (x + 1, y - h + 4), 1), p['holzl'])
     v = (x * 7 + y) % 30 / 10
-    o += teil('glimmen', schein(x, y - h - 18, 74, p['fenster'], 0.1), v, name='schein') + form(L([(x - 9, y - h - 4), (x + 9, y - h - 4), (x + 6, y - h + 14), (x - 6, y - h + 14)]), p['metall'], 2.6)
+    o += form(L([(x - 9, y - h - 4), (x + 9, y - h - 4), (x + 6, y - h + 14), (x - 6, y - h + 14)]), p['metall'], 2.6)
     b = y - h - 4
     return o + teil('flackern', f'{P(f"M{x - 10} {b}Q{x - 15} {b - 18} {x - 4} {b - 30}Q{x - 3} {b - 20} {x + 2} {b - 23}Q{x} {b - 38} {x + 8} {b - 48}Q{x + 7} {b - 30} {x + 13} {b - 22}Q{x + 15} {b - 8} {x + 9} {b}Z", p["glut"]) + P(f"M{x - 5} {b}Q{x - 8} {b - 12} {x} {b - 18}Q{x + 4} {b - 14} {x + 6} {b - 22}Q{x + 10} {b - 8} {x + 5} {b}Z", p["auge"])}', v, um=(x, b), name='flamme')
 
@@ -214,7 +214,7 @@ def glutherz(p):
         ri += riss(hx + math.cos(math.radians(w)) * 44, hy + math.sin(math.radians(w)) * 40, math.radians(w), l + 30, 15)
     herz = rau(herz_d(hx, hy, 160, -4), 5, 13)
     kern = rau(herz_d(hx + 3, hy + 2, 116, 2), 5, 13)
-    o = teil('glimmen', schein(hx, hy, 210, p['glut'], 0.09), d=2, name='schein') + P(tusche(ri, 4, 1), K) + teil('glimmen', P(ri, p['glut']), 1, d=4, name='risse')
+    o = P(tusche(ri, 4, 1), K) + teil('glimmen', P(ri, p['glut']), 1, d=4, name='risse')
     return o + form(herz, p['glut'], 8) + teil('herzschlag', P(kern, p['glut2']) + P(federn(kern, 3, 1, 1.4, (0.3, -0.9)), K), s=1.09, name='kern')
 
 
