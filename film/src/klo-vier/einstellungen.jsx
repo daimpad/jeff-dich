@@ -433,7 +433,7 @@ export const FOLGE = [
     ],
   },
   {
-    titel: '7. Klo sechs',
+    titel: '7. Klo sechs: bitte nicht fragen',
     folge: [
       [
         'Frage',

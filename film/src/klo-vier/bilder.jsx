@@ -2335,7 +2335,7 @@ export const SZENEN = [
     ],
   },
   {
-    titel: '7. Klo sechs',
+    titel: '7. Klo sechs: bitte nicht fragen',
     bilder: [
       [
         'Halbnah',
