@@ -10,7 +10,7 @@ import { Kamera } from '../Kamera.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Ort } from '../danke-fuers-holz/helfer.jsx';
-import { Gegenblick, Seitblick } from './kulissen.jsx';
+import { Gegenblick, Hinterbuehne, Seitblick } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 
 const SAAL = 'dorfgemeinschaftshaus_nacht';
@@ -484,6 +484,118 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
     <F n="tuerkisfigur" x={1135} y={y + 14} basis={b} pose="huefte" />
   </>
 );
+/** Mit den Augen und dem Kopf nach rechts, zur anderen Band */
+const HIN = (mehr) => ({ kopf: -4, gesicht: { blick_x: 1, braue: 0.4, winkel: 0.4, ...mehr } });
+/** Hinter dem Vorhang stehen sich beide Bands verkleidet gegenüber. */
+const StreitSzene = () => {
+  const b = 520;
+  return (
+    <>
+      <Hinterbuehne spalt={1000} />
+      <R.Blaetter x={520} y={775} winkel={[-75, -45, 75, 45, -15, 15]} laenge={230} />
+      <F
+        n="gitarrist"
+        x={655}
+        y={892}
+        basis={b}
+        pose={{ ...GESTE.arme_zu, ...HIN({ winkel: 0.1 }) }}
+        traegt={<R.Sonnenbrille figur="gitarrist" />}
+      />
+      <F
+        n="bassistin"
+        x={520}
+        y={915}
+        basis={b}
+        pose={{
+          oberarm_links: 24,
+          unterarm_links: 112,
+          oberarm_rechts: 24,
+          unterarm_rechts: 112,
+          ...HIN({}),
+        }}
+      />
+      <R.Topf x={520} y={930} mass={1.25} />
+      <F n="schlagzeuger" x={775} y={915} basis={b} pose={HIN({})} traegt={<R.Lampenschirm />} />
+      <F
+        n="saengerin"
+        x={905}
+        y={935}
+        basis={b}
+        pose={{ ...GESTE.gruss('links'), ...HIN({ auf: 0.35, winkel: 0.7 }) }}
+        traegt={
+          <>
+            <R.Schnurrbart />
+            <R.Hut />
+          </>
+        }
+      />
+      <F n="dreadfigur" x={1405} y={900} basis={b} pose={{ gesicht: { blick_x: -1, lid: 0.2 } }} />
+      <R.Besen x={1405} y={918} mass={1.4} />
+      <F
+        n="baerenfigur"
+        x={1255}
+        y={895}
+        basis={b}
+        pose={{
+          oberarm_links: 58,
+          unterarm_links: 40,
+          oberarm_rechts: 58,
+          unterarm_rechts: 40,
+          kopf: 5,
+          gesicht: { blick_x: -0.9, braue: 0.6, auf: 0.2 },
+        }}
+        haelt={[
+          {
+            hand: 'hand_rechts',
+            inhalt: <R.Jacke mass={0.86} y={14} farbe="#b98a2f" schatten="#7d5a1b" />,
+          },
+          {
+            hand: 'hand_links',
+            inhalt: <R.Jacke mass={0.86} y={14} farbe="#1f4a3c" schatten="#12302a" />,
+          },
+        ]}
+      />
+      <F
+        n="tuerkisfigur"
+        blick="links"
+        x={1095}
+        y={938}
+        basis={b}
+        pose={{
+          oberarm_fern: 48,
+          unterarm_fern: 74,
+          oberarm_nah: 12,
+          unterarm_nah: 70,
+          gesicht: { braue: 0.7, auf: 0.4 },
+        }}
+      />
+      <F
+        n="pinkfigur"
+        x={1540}
+        y={912}
+        basis={b}
+        pose={{ kopf: 6, gesicht: { blick_x: -1, lid: -0.2, braue: 0.8, winkel: -0.2 } }}
+      />
+      <Element name="bassdrum" x={1540} y={960} mass={1.3} />
+    </>
+  );
+};
+const StreitTotale = () => (
+  <Blick x={1000} y={665} hoehe={700}>
+    <StreitSzene />
+  </Blick>
+);
+const StreitNah = () => (
+  <Blick x={1020} y={560} hoehe={300}>
+    <StreitSzene />
+  </Blick>
+);
+const StreitTrommel = () => (
+  <Blick x={1500} y={760} hoehe={400}>
+    <StreitSzene />
+  </Blick>
+);
+
 const VerkleidungTotale = () => (
   <Blick x={960} y={600} hoehe={620}>
     <Saal leer>
@@ -670,6 +782,287 @@ const AuftrittGaehnt = () => (
   </Blick>
 );
 
+/* ---------- Runde eins ---------- */
+
+/** Noch verkleidet: Jede Person spielt ein anderes Lied. */
+const RundeEinsBuehne = ({ hofft }) => {
+  const miene = hofft ? { braue: 0.8, winkel: 0.4, lid: -0.1 } : { lid: 0.2 };
+  return (
+    <>
+      <F
+        n="schlagzeuger"
+        x={985}
+        y={606}
+        pose={{
+          ...poseFuerFrontal('schlagzeuger', 'sticks'),
+          mimik: undefined,
+          gesicht: { winkel: hofft ? 0.9 : 0 },
+        }}
+        traegt={<R.Lampenschirm />}
+      />
+      <R.Becken x={868} y={628} mass={0.62} />
+      <R.Becken x={1102} y={628} mass={0.62} neige={-8} />
+      <R.Standtrommel x={900} y={640} mass={0.8} />
+      <R.Standtrommel x={1070} y={640} mass={0.8} />
+      <Element name="bassdrum" x={985} y={644} mass={0.72} />
+      <F
+        n="gitarrist"
+        x={1210}
+        y={632}
+        pose={{
+          spiel: { griff: 0.4, schlag: hofft ? 0 : -1 },
+          kopf: hofft ? 4 : -4,
+          gesicht: { ...miene, blick_x: -0.9 },
+        }}
+        traegt={<R.Sonnenbrille figur="gitarrist" />}
+      />
+      <R.Blaetter x={700} y={552} winkel={[-75, -45, 75, 45, -15, 15]} laenge={145} />
+      <F
+        n="bassistin"
+        x={700}
+        y={626}
+        pose={{ spiel: { griff: 0.4, schlag: 0.2 }, gesicht: { ...miene, blick_x: 0.9 } }}
+      />
+      <R.Topf x={700} y={640} mass={0.78} />
+      <F
+        n="saengerin"
+        x={808}
+        y={648}
+        pose={
+          hofft
+            ? {
+                ...GESTE.haende_am_mund,
+                kopf: -5,
+                gesicht: { ...miene, blick_x: 0.8, blick_y: 0.2 },
+              }
+            : 'singen'
+        }
+        traegt={
+          <>
+            <R.Schnurrbart />
+            <R.Hut />
+          </>
+        }
+      />
+    </>
+  );
+};
+const RundeEinsTotale = () => (
+  <Blick x={960} y={580} hoehe={600}>
+    <Saal leer>
+      <RundeEinsBuehne />
+      <R.Noten x={650} y={375} mass={0.5} farbe="#41b9ae" />
+      <R.Noten x={800} y={330} mass={0.75} />
+      <R.Noten x={1005} y={325} mass={0.4} farbe="#f2ead2" />
+      <R.Noten x={1290} y={345} mass={0.65} farbe="#E42441" />
+      <Leute
+        liste={[
+          ['sparkassenleitung', 480, 790, staunt(), 'rechts'],
+          ['bauer', 580, 845, { kopf: 6 }],
+          ['wirtin', 700, 885, tut(GESTE.huefte('links'), STAUNEN, 0, -7)],
+          ['tollenfigur', 820, 850, { kopf: 8 }],
+          ['kind-2', 900, 900, { kopf: -9 }],
+          ['festivalfigur', 1010, 868, { kopf: 7 }],
+          ['oma', 1130, 890, tut(GESTE.arme_zu, STAUNEN, 0, 6)],
+          ['feuerwehrmann', 1240, 850, tut(GESTE.huefte('rechts'), STAUNEN, 0, -6)],
+          ['fotofigur', 1350, 885, { kopf: 9 }],
+          ['lehrer', 1460, 795, GRUEBELT, 'links'],
+        ]}
+      />
+    </Saal>
+  </Blick>
+);
+const RundeEinsHoffnung = () => (
+  <Blick x={905} y={440} hoehe={318}>
+    <Saal leer>
+      <RundeEinsBuehne hofft />
+    </Saal>
+  </Blick>
+);
+const RundeEinsJubel = () => (
+  <Blick x={955} y={640} hoehe={620}>
+    <Gegenblick />
+    <Dorf
+      tun={{
+        buergermeister: [tut(GESTE.jubel, FREUDE, 0.4, 5)],
+        lehrer: [tut(GESTE.klatschen, FREUDE, 0.3, -6)],
+        foersterin: [tut(GESTE.hoch('rechts'), FREUDE, 0, 6)],
+        'buerger-5': [tut(GESTE.jubel, FREUDE, -0.3, -6)],
+        festivalfigur: [tut(GESTE.hoch('links'), FREUDE, 0, 6)],
+        baecker: [tut(GESTE.klatschen, FREUDE, -0.5, 6)],
+        feuerwehrfrau: [tut(GESTE.hoch('rechts'), FREUDE, -0.3, -5)],
+        bauer: [tut(GESTE.krug('links'), FREUDE, 0, 6), undefined, KRUG('hand_links')],
+        'buerger-1': [tut(GESTE.jubel, FREUDE, -0.4, -5)],
+        wirtin: [tut(GESTE.klatschen, FREUDE, 0.6, 5)],
+        tollenfigur: [tut(GESTE.jubel, FREUDE, 0.3, -8)],
+        handwerkerin: [tut(GESTE.daumen, FREUDE, 0.5, 6)],
+        blondfigur: ['faust', 'rechts'],
+        lederfigur: [tut(GESTE.klatschen, FREUDE, 0.4, -6)],
+        altenpfleger: [tut(GESTE.jubel, FREUDE, 0, 7)],
+        'buerger-3': [tut(GESTE.hoch('links'), FREUDE, -0.4, -6)],
+        'buerger-2': [tut(GESTE.klatschen, FREUDE, -0.6, 6)],
+        brillenfigur: [tut(GESTE.jubel, FREUDE, 0.5, -6)],
+        'crew-4': [tut(GESTE.huefte('links'), FREUDE, 0.6, 8)],
+        'kind-2': ['sprung', 'rechts'],
+        elfe: [{ ...poseFuerFrontal('elfe', 'jubel') }],
+        oma: [tut(GESTE.hoch('rechts'), FREUDE, -0.3, 6)],
+        'kind-1': [tut(GESTE.jubel, FREUDE, 0, 8)],
+        fotofigur: [tut(GESTE.klatschen, FREUDE, -0.5, -7)],
+        'crew-2': ['faust', 'links'],
+      }}
+    />
+  </Blick>
+);
+
+/* ---------- Runde zwei ---------- */
+
+const VertragsSaengerin = () => {
+  const b = 330;
+  const m = b / 520;
+  return (
+    <F
+      n="tuerkisfigur"
+      x={735}
+      y={644}
+      basis={b}
+      pose={{
+        ...poseFuerFrontal('tuerkisfigur', 'singen'),
+        mimik: undefined,
+        oberarm_links: 40,
+        unterarm_links: 118,
+        hand_form_links: 'faust',
+        kopf: 7,
+        gesicht: { lid: 0.75, braue: 0.9, auf: 0.6, rund: 0.5 },
+      }}
+      haelt={{
+        hand: 'hand_links',
+        inhalt: <R.Haengebahn x={0} y={-10 * m} breite={96} laenge={300} mass={m} />,
+      }}
+    />
+  );
+};
+const RundeZweiBuehne = () => (
+  <>
+    <R.Papierbahn
+      pfad="M768 640C840 668 700 690 790 716S1010 742 1080 800S900 880 960 960"
+      breite={34}
+    />
+    <F
+      n="baerenfigur"
+      x={985}
+      y={606}
+      pose={{
+        ...poseFuerFrontal('baerenfigur', 'sticks'),
+        mimik: undefined,
+        kopf: 8,
+        gesicht: { lid: 0.7 },
+      }}
+    />
+    <R.Becken x={868} y={628} mass={0.62} />
+    <R.Becken x={1102} y={628} mass={0.62} neige={-8} />
+    <R.Standtrommel x={900} y={640} mass={0.8} />
+    <R.Standtrommel x={1070} y={640} mass={0.8} />
+    <Element name="bassdrum" x={985} y={644} mass={0.72} />
+    <F
+      n="dreadfigur"
+      x={1225}
+      y={632}
+      pose={{
+        oberarm_rechts: 30,
+        unterarm_rechts: -58,
+        oberarm_links: 50,
+        unterarm_links: 70,
+        hand_form: 'faust',
+        kopf: -7,
+        gesicht: { lid: 0.55, winkel: 0.8 },
+      }}
+    />
+    <Gitarre x={1350} y={382} dreh={42} mass={0.52} />
+    <R.Suppenkelle x={1229} y={499} mass={0.6} dreh={-96} />
+    <VertragsSaengerin />
+    <F
+      n="pinkfigur"
+      x={835}
+      y={654}
+      pose={{
+        ...poseFuerFrontal('pinkfigur', 'singen'),
+        mimik: undefined,
+        kopf: -7,
+        gesicht: { lid: 0.8, auf: 0.35, rund: 0.7 },
+      }}
+    />
+  </>
+);
+const FEUER = (farbe, hand = 'hand_rechts') => ({
+  hand,
+  inhalt: <R.Feuerzeug mass={0.5} y={-6} farbe={farbe} />,
+});
+const wiegt = (seite, kopf) => ({ ...GESTE.hoch(seite), [`hand_form_${seite}`]: 'faust', kopf });
+const RundeZweiTotale = () => (
+  <Blick x={960} y={580} hoehe={600}>
+    <Saal leer>
+      <Dunkel deckung={0.28} />
+      <RundeZweiBuehne />
+      <Leute
+        liste={[
+          ['baeuerin', 480, 795, { gesicht: FREUDE }, 'rechts'],
+          ['handwerkerin', 575, 850, wiegt('rechts', 7), 'hinten', FEUER('#8300E9')],
+          ['tollenfigur', 690, 888, wiegt('links', 8), 'hinten', FEUER('#E42441', 'hand_links')],
+          ['oma', 800, 860, wiegt('rechts', 7), 'hinten', FEUER('#1f6f63')],
+          ['brillenfigur', 1095, 862, wiegt('rechts', 8), 'hinten', FEUER('#3563b0')],
+          ['festivalfigur', 1205, 890, wiegt('links', 7), 'hinten', FEUER('#E9B628', 'hand_links')],
+          ['buergermeister', 1330, 858, wiegt('rechts', 6), 'hinten', FEUER('#c9c2ae')],
+          ['buerger-3', 1440, 800, { gesicht: FREUDE }, 'links'],
+        ]}
+      />
+    </Saal>
+  </Blick>
+);
+const RundeZweiKelle = () => (
+  <Blick x={1225} y={455} hoehe={230}>
+    <Saal leer>
+      <RundeZweiBuehne />
+    </Saal>
+  </Blick>
+);
+/** Am Spalt im Vorhang, einander zugewandt */
+const RundeZweiSpalt = () => (
+  <Blick x={980} y={610} hoehe={430}>
+    <Hinterbuehne spalt={980} breite={70} />
+    <F
+      n="gitarrist"
+      blick="rechts"
+      x={800}
+      y={935}
+      basis={520}
+      pose={{
+        oberarm_nah: 20,
+        unterarm_nah: 96,
+        oberarm_fern: 18,
+        unterarm_fern: 92,
+        gesicht: { lid: 0.3, winkel: -0.2, braue: 0.4 },
+      }}
+    />
+    <F
+      n="saengerin"
+      x={1150}
+      y={940}
+      basis={520}
+      pose={{
+        ...GESTE.zeigen('rechts'),
+        kopf: 7,
+        gesicht: { blick_x: -1, braue: 1, auf: 0.55, lid: -0.2 },
+      }}
+      traegt={
+        <>
+          <R.Schnurrbart />
+          <R.Hut />
+        </>
+      }
+    />
+  </Blick>
+);
+
 /* ---------- 6. Runde drei ---------- */
 
 const Stuhl = ({ x, y, dreh, mass = 0.7 }) => (
@@ -849,7 +1242,7 @@ const Dudus = () => (
         gesicht: { lid: 0.3, winkel: 0.4 },
       }}
     />
-    <Gitarre x={1330} y={405} dreh={42} mass={0.52} />
+    <Gitarre x={1350} y={382} dreh={42} mass={0.52} />
     <F
       n="tuerkisfigur"
       x={710}
@@ -1015,6 +1408,133 @@ const RandTotale = () => (
 const RandNah = () => (
   <Blick x={1360} y={775} hoehe={230}>
     <RandSzene breit="stimmt_zu_halb_links" />
+  </Blick>
+);
+
+/* ---------- Runde fünf ---------- */
+
+/** Beide Bands zugleich; jede zeigt auf die andere. */
+const RundeFuenfBuehne = () => (
+  <>
+    <F
+      n="schlagzeuger"
+      x={800}
+      y={600}
+      pose={{ ...poseFuerFrontal('schlagzeuger', 'sticks'), kopf: -5 }}
+    />
+    <F
+      n="baerenfigur"
+      x={1120}
+      y={600}
+      pose={{ ...poseFuerFrontal('baerenfigur', 'sticks'), kopf: 5 }}
+    />
+    <R.Becken x={900} y={626} mass={0.6} />
+    <R.Becken x={1030} y={626} mass={0.6} neige={-8} />
+    <Element name="bassdrum" x={965} y={628} mass={0.66} />
+    <R.Standtrommel x={862} y={632} mass={0.72} />
+    <R.Standtrommel x={1066} y={632} mass={0.72} />
+    <F
+      n="gitarrist"
+      x={692}
+      y={632}
+      pose={{ spiel: { griff: 0.4, schlag: -1 }, gesicht: { blick_x: 0.9, braue: 0.5 } }}
+    />
+    <F
+      n="dreadfigur"
+      x={1238}
+      y={632}
+      pose={{
+        oberarm_rechts: 26,
+        unterarm_rechts: -70,
+        oberarm_links: 50,
+        unterarm_links: 70,
+        hand_form: 'faust',
+        gesicht: { lid: 0.3, blick_x: -0.9 },
+      }}
+    />
+    <Gitarre x={1363} y={382} dreh={42} mass={0.52} />
+    <F
+      n="bassistin"
+      x={778}
+      y={646}
+      pose={{ spiel: { griff: 0.4, schlag: 0.2 }, gesicht: { blick_x: 0.9 } }}
+    />
+    <F n="saengerin" blick="rechts" x={888} y={652} pose="singen" />
+    <F n="tuerkisfigur" blick="links" x={1038} y={652} pose="singen" />
+    <F
+      n="pinkfigur"
+      x={1128}
+      y={650}
+      pose={{
+        ...GESTE.zeigen('rechts'),
+        kopf: 6,
+        gesicht: { blick_x: -0.9, auf: 0.4, braue: 0.6 },
+      }}
+    />
+  </>
+);
+const RundeFuenfTotale = () => (
+  <Blick x={960} y={590} hoehe={640}>
+    <Saal leer>
+      <RundeFuenfBuehne />
+      <R.Noten x={740} y={330} mass={0.6} />
+      <R.Noten x={1180} y={330} mass={0.6} farbe="#E42441" />
+      <Element name="kuh" x={975} y={835} mass={0.95} />
+      <R.Laut text="Muuuh" x={690} y={690} groesse={44} />
+      <Leute
+        liste={[
+          ['buerger-1', 455, 795, 'faust', 'rechts'],
+          ['wirtin', 540, 850, tut(GESTE.klatschen, FREUDE, 0, 5)],
+          ['tollenfigur', 640, 890, tut(GESTE.hoch('links'), FREUDE, 0, -6)],
+          ['kind-1', 745, 905, tut(GESTE.zeigen('rechts'), FREUDE, 0, 8)],
+          ['fotofigur', 1215, 890, tut(GESTE.jubel, FREUDE, 0, 6)],
+          ['festivalfigur', 1330, 862, 'faust'],
+          ['bauer', 1430, 890, tut(GESTE.huefte('links'), FREUDE, 0, -6)],
+          ['foersterin', 1500, 795, 'daumen', 'links'],
+        ]}
+      />
+    </Saal>
+  </Blick>
+);
+const RundeFuenfKuh = () => (
+  <Blick x={900} y={690} hoehe={270}>
+    <Saal leer>
+      <RundeFuenfBuehne />
+      <Element name="kuh" x={975} y={835} mass={0.95} />
+      <R.Laut text="Muuuuh" x={672} y={690} groesse={34} />
+      <R.Noten x={690} y={735} mass={0.42} farbe="#f2ead2" />
+    </Saal>
+  </Blick>
+);
+const RundeFuenfSatz = () => (
+  <Blick x={960} y={450} hoehe={190}>
+    <Saal leer>
+      <F
+        n="saengerin"
+        blick="rechts"
+        x={890}
+        y={650}
+        pose={{
+          oberarm_fern: 82,
+          unterarm_fern: 6,
+          hand_form_fern: 'zeigen',
+          gesicht: { braue: -0.6, zorn: 0.8, auf: 0.4 },
+        }}
+      />
+      <F
+        n="tuerkisfigur"
+        blick="links"
+        x={1050}
+        y={650}
+        pose={{
+          oberarm_nah: 24,
+          unterarm_nah: 120,
+          oberarm_fern: 20,
+          unterarm_fern: 116,
+          gesicht: { braue: 1, auf: 0.35, winkel: 0.4, lid: -0.15 },
+        }}
+      />
+    </Saal>
   </Blick>
 );
 
@@ -1406,7 +1926,27 @@ export const SZENEN = [
   {
     titel: 'Die Verkleidung',
     bilder: [
-      ['Totale', VerkleidungTotale, 'Topfpflanze, Stehlampe, Besen. Der Vorhang geht auf.'],
+      [
+        'Hinter dem Vorhang',
+        StreitTotale,
+        'Topfpflanze, Stehlampe, Garderobe, Besen. Beide Bands sind verkleidet und sehr höflich.',
+      ],
+      [
+        'Nah',
+        StreitNah,
+        'Aus der Höflichkeit wird ein Streit.',
+        [
+          ['Sängerin', 'Ihr seid bestimmt viel besser.'],
+          ['Türkise Frau', 'Nee, ihr!'],
+        ],
+      ],
+      [
+        'Nah',
+        StreitTrommel,
+        'Hinter der Bassdrum.',
+        [['Kleine Figur mit den pinken Haaren', 'Ich bin gar nicht da.']],
+      ],
+      ['Totale', VerkleidungTotale, 'Der Vorhang geht auf. Alle stellen sich tot.'],
       [
         'Gegenschuss',
         VerkleidungFreunde,
@@ -1432,6 +1972,34 @@ export const SZENEN = [
       ],
       ['Zoom heraus', AuftrittTotale, 'Eine Gitarre ohne Saiten. Man hört nichts.'],
       ['Gegenschuss', AuftrittGaehnt, 'Der Scheinwerfer gähnt.'],
+    ],
+  },
+  {
+    titel: 'Runde eins',
+    bilder: [
+      ['Totale', RundeEinsTotale, 'Alle vier spielen verschiedene Lieder.'],
+      ['Nah', RundeEinsHoffnung, 'Stille im Saal. Die Band schöpft Hoffnung.'],
+      ['Gegenschuss', RundeEinsJubel, 'Dann bricht Jubel los.'],
+    ],
+  },
+  {
+    titel: 'Runde zwei',
+    bilder: [
+      [
+        'Totale',
+        RundeZweiTotale,
+        'Die türkise Frau singt das Kleingedruckte als Schnulze. Feuerzeuge gehen an.',
+      ],
+      ['Nah', RundeZweiKelle, 'Die Gitarre wird mit einer Suppenkelle gespielt.'],
+      [
+        'Am Vorhang',
+        RundeZweiSpalt,
+        'Die Jeffi-Band sieht durch den Spalt zu.',
+        [
+          ['Sängerin', 'Die sind ja noch schlechter als wir!'],
+          ['Gitarrist', 'Profis.'],
+        ],
+      ],
     ],
   },
   {
@@ -1473,6 +2041,26 @@ export const SZENEN = [
         ],
       ],
       ['Zoom hinein', RandNah, 'Pause.', [['Breider Muff', 'Du.']]],
+    ],
+  },
+  {
+    titel: 'Runde fünf',
+    bilder: [
+      [
+        'Totale',
+        RundeFuenfTotale,
+        'Beide Bands zugleich, jede will die andere gut aussehen lassen. Die Kuh kommt herein.',
+      ],
+      ['Nah', RundeFuenfKuh, 'Sie muht den Refrain. Aus Versehen passt alles zusammen.'],
+      [
+        'Nah',
+        RundeFuenfSatz,
+        'Beide sind erschrocken.',
+        [
+          ['Türkise Frau', 'Das klang fast schön!'],
+          ['Sängerin', 'Nimm das zurück!'],
+        ],
+      ],
     ],
   },
   {
