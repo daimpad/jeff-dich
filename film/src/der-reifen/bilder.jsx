@@ -8,7 +8,7 @@ import { LAGE, Terminbild } from '../Terminbild.jsx';
 import { useFormat } from '../format.js';
 import { Umgebung } from '../Umgebung.jsx';
 import { Flaeche, Ort as FesterOrt } from '../danke-fuers-holz/helfer.jsx';
-import { Buehne, BuehneFern, Grasrand, Wiesenblick } from '../klo-vier/kulissen.jsx';
+import { BuehneFern, Grasrand, Wiesenblick } from '../klo-vier/kulissen.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
 import {
   Blick as Ausschnitt,
@@ -32,8 +32,18 @@ const TAG = 'steiningen_tag';
 const NACHT = 'steiningen_nacht';
 const lebendig = (teile) =>
   Object.fromEntries(Object.entries(teile).map(([name, Bauteil]) => [name, lebt(Bauteil)]));
-const { BuehneHinten, FeldOben, Huegel, KleinerKreis, Kornfeld, Kornrand, Schneise, TreckerOben } =
-  lebendig(K);
+const {
+  BuehneHinten,
+  BuehneImKorn,
+  Buehnenwagen,
+  FeldOben,
+  Huegel,
+  KleinerKreis,
+  Kornfeld,
+  Kornrand,
+  Schneise,
+  TreckerOben,
+} = lebendig(K);
 const { Fahrtwind, Laut, Staub } = lebendig(M);
 const Ort = lebt(FesterOrt);
 const { Klappstuhl } = lebendig({ Klappstuhl: Requisiten.Klappstuhl });
@@ -201,7 +211,7 @@ const Schraube = () => (
 );
 const Feldrand = () => (
   <Wiesenblick zeit="nacht">
-    <BuehneFern x={1310} y={880} mass={0.5} zeit="nacht" band={false} />
+    <Buehnenwagen x={1180} y={885} mass={0.98} />
     <R.Trecker ohneRad={false} zeit="nacht" x={590} y={890} mass={1.5} />
     <Klein
       tag={false}
@@ -241,6 +251,7 @@ const Abmachung = () => (
 );
 const RolltLos = () => (
   <Wiesenblick zeit="nacht">
+    <Buehnenwagen x={990} y={868} mass={0.88} />
     <R.Trecker zeit="nacht" x={420} y={870} mass={1.35} />
     <Fahrtwind
       x={von(1240, (t) => 480 + 330 * Math.max(0, t - 0.7))}
@@ -275,6 +286,7 @@ const RolltLos = () => (
 const Rechnet = () => (
   <Blick x={980} y={650} hoehe={740}>
     <Wiesenblick zeit="nacht">
+      <Buehnenwagen x={2230} y={955} mass={1.63} />
       <R.Trecker zeit="nacht" x={1190} y={960} mass={2.5} />
       <F
         n="bauer"
@@ -360,7 +372,7 @@ const Gestrandet = () => (
     </Kornfeld>
   </Blick>
 );
-/** Der böse Muff freut sich im Korn, bis ihn der Reifen von hinten mitnimmt */
+/** De biese Muff freut sich im Korn, bis ihn der Reifen von hinten mitnimmt */
 const TREFFER = 2.95;
 const Keiner = () => {
   const x = (t) => 1010 + 520 * (t - TREFFER);
@@ -631,18 +643,20 @@ const Schild = () => (
     <P n="ufokind" blick="hinten" x={930} y={1290} basis={900} pose={GESTE.hoch('rechts')} />
   </>
 );
+/** Zeit des Einparkens: alles läuft in gut drei Sekunden ab */
+const PARKT = 1.8;
 const Einparken = () => (
   <Kornfeld buehne={false}>
     <BuehneFern x={420} y={740} mass={0.34} />
     <R.Ufo
-      x={von(1130, (t) => 1130 + 26 * Math.sin(t * 2.1) * gerade(t, 0, 4.6, 1, 0))}
-      y={von(930, (t) => zug(t, 0, 2.4, 330, 720) + zug(t, 2.9, 4.8, 0, 210))}
+      x={von(1130, (t) => 1130 + 26 * Math.sin(t * 3.4) * gerade(t, 0, 4.6 / PARKT, 1, 0))}
+      y={von(930, (t) => zug(t, 0, 2.4 / PARKT, 330, 720) + zug(t, 1.6, 2.6, 0, 210))}
       mass={1.02}
-      licht={von(true, (t) => t < 5.1)}
+      licht={von(true, (t) => t < 2.8)}
     />
-    <Laut da={(t) => t < 5.1 && (t - 0.4) % 1.24 < 0.4} text="Piep" x={1560} y={300} groesse={74} />
+    <Laut da={(t) => t < 2.8 && (t - 0.4) % 1.24 < 0.4} text="Piep" x={1560} y={300} groesse={74} />
     <Laut
-      da={(t) => t < 5.1 && (t + 0.22) % 1.24 < 0.4}
+      da={(t) => t < 2.8 && (t + 0.22) % 1.24 < 0.4}
       text="Piep"
       x={1700}
       y={400}
@@ -727,7 +741,7 @@ const Einladung = () => {
   const los = film && t >= GEGENSCHUSS[1];
   return (
     <Blick x={1130} y={760} hoehe={640}>
-      <Buehne ohne="saengerin">
+      <BuehneImKorn ohne="saengerin">
         <F
           n="saengerin"
           licht="buehne_tag"
@@ -757,7 +771,7 @@ const Einladung = () => {
             pose={los ? danach : zuerst}
           />
         ))}
-      </Buehne>
+      </BuehneImKorn>
     </Blick>
   );
 };
@@ -828,7 +842,7 @@ const Kante = () => (
 );
 const Donnert = () => (
   <Blick x={1000} y={610} hoehe={860}>
-    <Wiesenblick>
+    <Kornfeld buehne={false}>
       <BuehneHinten x={1440} y={840} mass={1.02} />
       <Fahrtwind x={von(420, (t) => -260 + 330 * t)} y={990} mass={1.5} />
       <Staub x={von(560, (t) => -120 + 330 * t)} y={1010} mass={1.8} />
@@ -840,11 +854,11 @@ const Donnert = () => (
         y={1010}
         mass={1.75}
       />
-    </Wiesenblick>
+    </Kornfeld>
   </Blick>
 );
 const TuerAuf = () => (
-  <Wiesenblick>
+  <Kornfeld buehne={false}>
     <BuehneHinten x={1830} y={850} mass={0.86} />
     <R.Ufo x={1080} y={930} mass={1.36} offen={von(true, (t) => t > 1.3 && t < 4.6)} />
     <Fahrtwind
@@ -879,11 +893,11 @@ const TuerAuf = () => (
       y={1010}
       mass={0.85}
     />
-  </Wiesenblick>
+  </Kornfeld>
 );
 const ImKofferraum = () => (
   <Blick x={960} y={760} hoehe={660}>
-    <Buehne>
+    <BuehneImKorn>
       {[
         ['oma', 180, 1060, GESTE.jubel],
         ['bauer', 340, 1070, GESTE.klatschen],
@@ -913,7 +927,7 @@ const ImKofferraum = () => (
         pose={seite({ kopf: 6 }, { ...NEUGIER, lid: 0.2 })}
       />
       <R.Kuehlbox x={1240} y={1075} mass={1.15} />
-    </Buehne>
+    </BuehneImKorn>
   </Blick>
 );
 
@@ -1274,7 +1288,7 @@ export const SZENEN = [
     bilder: [
       [
         Feldrand,
-        'Nacht. Ein Plakat: Heute Abend ist Festival auf der Festwiese. Der Trecker mit der Bühne steht bereit, die Muffs schleichen heran.',
+        'Nacht. Ein Plakat: Heute Abend ist Festival auf der Festwiese. Der Trecker hat die Bühne schon am Haken, die Muffs schleichen heran.',
       ],
       [Schraube, 'Eine Schraubenmutter dreht sich, fällt, liegt im Gras.'],
       [Abmachung, 'De breide Muff sollte den Reifen nur festhalten. Er sinkt hinein.'],
@@ -1291,7 +1305,7 @@ export const SZENEN = [
       ],
       [VonOben, 'Morgen. Der Tank ist leer, die Bühne steht mitten im Kornkreis.'],
       [Gestrandet, 'Oma kennt den Weg. Das hilft jetzt auch nicht mehr.'],
-      [Keiner, 'Der böse Muff hört das im Korn und freut sich. Dann nimmt ihn der Reifen mit.'],
+      [Keiner, 'De biese Muff hört das im Korn und freut sich. Dann nimmt ihn der Reifen mit.'],
     ],
   },
   {
@@ -1330,7 +1344,7 @@ export const SZENEN = [
     titel: '6. Der letzte Angriff',
     bilder: [
       [AufDemHuegel, 'Unten spielt die Band. Oben kippelt der Reifen an der Kante.'],
-      [Kante, 'Der böse Muff schaukelt.'],
+      [Kante, 'De biese Muff schaukelt.'],
       [Donnert, 'Reifen, Schlagzeug, Reifen, Bühnenrückwand. Die Musik drängt und bricht ab.'],
       [
         TuerAuf,
@@ -1348,7 +1362,7 @@ export const SZENEN = [
       [ImSchlepp, 'Hinten am Trecker hängt das Paket und muss mit in den Kreis.'],
       [
         Geplatzt,
-        'Das Paket platzt. Der böse Muff schwillt an vor Wut und verpufft, de breide Muff hinterher.',
+        'Das Paket platzt. De biese Muff schwillt an vor Wut und verpufft, de breide Muff hinterher.',
       ],
       [Schluss, 'Der nächste Kreis.'],
       [
