@@ -96,13 +96,15 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Abspann: dunkelgrüner CI-Grund, Namen nacheinander, darüber klein die Funktion in der Fließtextschrift, leicht schwankend wie ein
   Comic-Strip. Links kommentiert der Muff argwöhnisch jeden Namen und wird am Ende weggeblasen. Ausblendung in ein Rohr, das Logo bleibt stehen.
 
-## 7. Der Muff
+## 7. Der Muff und de breide Muff
 
-- Er steht für rechte, ausländer- und schwulenfeindliche Haltungen. Diese werden nie als einzelner Mensch gezeigt.
-- Gestalt: Wollmaus, hellgrau, unauffällig, fast langweilig. Der gezeichnete Hintergrund (Nachtwiese) gehört dazu.
-- Wesen: träge, dümmlich, langsam, selbstbezogen. Erst bedrohlich, dann lächerlich. Nie als psychische Krankheit lesbar.
-- Nur dort, wo es politischer wird und eine Gegenposition braucht. Nicht glorifizieren, nicht mystifizieren, nicht an ihm abarbeiten;
-  niemand soll seine Position einnehmen können.
+- Sie sind ein Paar und stehen beide für rechte, ausländer- und schwulenfeindliche, rückwärtsgewandte Haltungen. Diese werden nie als einzelner Mensch gezeigt.
+- Gestalt: Wollmäuse, hellgrau, unauffällig, fast langweilig. Der gezeichnete Hintergrund (Nachtwiese) gehört dazu.
+- Der Muff ist der kleinere: bissig, mit etwas mehr Verstand als der andere.
+- De breide Muff ist deutlich größer, breit und dick: träge, dümmlich, langsam. So heißt er, in dieser Schreibweise.
+- Beide sind selbstbezogen. Erst bedrohlich, dann lächerlich. Nie als psychische Krankheit lesbar.
+- Nur dort, wo es politischer wird und eine Gegenposition braucht. Nicht glorifizieren, nicht mystifizieren, nicht an ihnen abarbeiten;
+  niemand soll ihre Position einnehmen können.
 
 ## 8. Mundart und Stimmen
 
@@ -116,9 +118,13 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   - „Ah, der joode Muff“ (Sängerin, ironisch, weiches D)
   - „Watt soll dat werden, wenn et fertisch is?“ (Muff, abschätzig verwundert)
 - Bezug ist die Mundart um Steiningen, nicht allgemein Rheinisch oder Kölsch. Formen Wort für Wort belegen, keine Lautregel übertragen.
-- Der Muff spricht mit der eingesprochenen Originalstimme, ohne Verfremdung. Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
+- Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich. Ausgangspunkt ist eSpeak NG, Stimme `de+m3`.
+- Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
 - Bestätigte Aufnahmen wiederverwenden. Neue Sätze zuerst mit kostenloser Leitspur planen.
 
 ## Noch nicht entschieden
 
-Zurzeit nichts. Offene Punkte hier sammeln; bis zur Entscheidung nicht als Regel behandeln und nichts Neues darauf aufbauen.
+Offene Punkte hier sammeln; bis zur Entscheidung nicht als Regel behandeln und nichts Neues darauf aufbauen.
+
+- Spricht der Muff „Und ich?“ im Abspann ebenfalls mit der Computerstimme, oder bleibt dort die eingesprochene Aufnahme?
+  Vorläufig läuft dort die Computerstimme, die Aufnahme bleibt aufbewahrt.

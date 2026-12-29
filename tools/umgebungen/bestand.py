@@ -17,6 +17,7 @@ BEREICHE = {'figuren': 'Figuren', 'szenen': 'Szenen', 'gegenstaende': 'Gegenstä
 # Offene Punkte, die sich nicht an den Dateien ablesen lassen: Kennung -> Liste
 OFFEN = {
     'muff': ['Bewegt sich bisher nur im Film'],
+    'breider-muff': ['Bewegt sich noch nicht'],
     'nachtwiese': ['Bewegt sich bisher nur im Film'],
 }
 ZURUECKGESTELLT = {'hublift', 'rampe', 'rollstuhlpodest'}  # REGELN.md, Abschnitt 6
@@ -108,21 +109,21 @@ def figuren():
     return [figur(i, titel.get(i, i.capitalize())) for i in reihe]
 
 
-def muff():
-    """Zuerst der gelangweilte Muff aus allen Blickwinkeln, dann die übrigen Ausdrücke und die Mundformen. Zeichnung: tools/figuren/muff.py."""
+def muff(id='muff', name_='Der Muff'):
+    """Zuerst der gelangweilte Muff aus allen Blickwinkeln, dann die übrigen Ausdrücke und die Mundformen. Zeichnung: tools/figuren/muff.py und breider_muff.py."""
     lagen = {'vorn': 'vorn', 'halb_links': 'halb links', 'halb_rechts': 'halb rechts', 'seite_links': 'Seite links', 'seite_rechts': 'Seite rechts', 'hinten': 'von hinten', 'oben': 'von oben', 'unten': 'von unten'}
     bilder = []
-    for p in (MARKE / 'figuren/muff').glob('*.svg'):
+    for p in (MARKE / 'figuren' / id).glob('*.svg'):
         name = p.stem
         if name.startswith('mund_'):
             rang, titel = (2, name), 'Mund geschlossen' if name == 'mund_zu' else f'Mund bei „{name[5:]}“'
         else:
             lage = next(l for l in lagen if name.endswith(l))
-            wort = name[:-len(lage) - 1].replace('und_ich', '„Und ich?“')
+            wort = name[:-len(lage) - 1].replace('und_ich', '„Und ich?“').replace('stimmt_zu', 'stimmt zu').replace('gaehnt', 'gähnt')
             rang, titel = (wort not in ('gelangweilt', ''), wort, list(lagen).index(lage)), ', '.join(filter(None, (wort, lagen[lage])))
             rang = rang if rang[0] else (0, '', rang[2])
-        bilder.append((rang, {'titel': titel, 'fassungen': {'tag': f'figuren/muff/tag/{p.name}' if da(f'figuren/muff/tag/{p.name}') else None, 'nacht': f'figuren/muff/{p.name}'}}))
-    return eintrag('muff', 'Der Muff', 'muff', 'bild', [v for _, v in sorted(bilder, key=lambda b: b[0])], bewegt=False)
+        bilder.append((rang, {'titel': titel, 'fassungen': {'tag': f'figuren/{id}/tag/{p.name}' if da(f'figuren/{id}/tag/{p.name}') else None, 'nacht': f'figuren/{id}/{p.name}'}}))
+    return eintrag(id, name_, 'muff', 'bild', [v for _, v in sorted(bilder, key=lambda b: b[0])], bewegt=False)
 
 
 def nachtwiese():
@@ -185,13 +186,13 @@ def schreibe_bestand():
     katalog = json.loads((MARKE / 'bibliothek/katalog.json').read_text())
     themen = {k: v for k, v in katalog['themen'].items() if k != 'figuren'}
     gruppen = {
-        'band': ('Band, beweglich', 'figuren'), 'team': ('Team, beweglich', 'figuren'), 'muff': ('Der Muff', 'figuren'), 'motive': ('Band, fertige Motive', 'figuren'),
+        'band': ('Band, beweglich', 'figuren'), 'team': ('Team, beweglich', 'figuren'), 'muff': ('Die Muffs', 'figuren'), 'motive': ('Band, fertige Motive', 'figuren'),
         'landschaften': ('Landschaften', 'szenen'), 'raeume': ('Bühne und Räume', 'szenen'),
         **{k: (v, 'gegenstaende') for k, v in themen.items()},
         'logos': ('Logos', 'marke'), 'vorlagen': ('Vorlagen', 'marke'),
     }
     liste = [
-        *figuren(), muff(), *motive(),
+        *figuren(), muff(), muff('breider-muff', 'De breide Muff'), *motive(),
         *[szene(n, t, '' if n in ('vulkaneifel', 'buehne') else 'landschaften/' if da(f'umgebungen/landschaften/{n}_tag.svg') else 'raeume/') for n, t in SZENEN.items()], nachtwiese(),
         *[gegenstand(e) for e in katalog['elemente'] if e['thema'] != 'figuren'], *bandinstrumente(),
         *marke(),

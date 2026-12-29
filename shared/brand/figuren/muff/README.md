@@ -1,6 +1,6 @@
 # Der Muff
 
-Gegenspieler in politischeren Clips, eine Wollmaus. Regeln: [`REGELN.md`](../../../../REGELN.md), Abschnitt 7.
+Gegenspieler in politischeren Clips, eine Wollmaus, der kleinere von zweien (der andere: [`breider-muff/`](../breider-muff/README.md)). Regeln: [`REGELN.md`](../../../../REGELN.md), Abschnitt 7.
 
 - `<ausdruck>_<ansicht>.svg`: acht Ausdrücke von vorn, halb seitlich und von der Seite. Dazu `hinten`, `gelangweilt_oben` und
   `gelangweilt_unten`. `mund_*` sind die Mundformen beim Sprechen,
