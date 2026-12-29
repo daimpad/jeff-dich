@@ -49,6 +49,11 @@ def farbe(f, zeit):
     return '#' + ''.join(f'{round(max(0, min(1, v)) * 255):02X}' for v in (r, g, b))
 
 
+def fertig(text):
+    """Bild aus der Palette von metal.py: Seine Farben sind schon abgestimmt, faerben() lässt sie stehen."""
+    return text.replace('"#', '"fertig:#')
+
+
 def faerben(text, zeit):
     """Alle Farbangaben eines SVGs umrechnen."""
-    return re.sub(r'(?<=")#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})(?=")', lambda m: farbe(m.group(0), zeit), text)
+    return re.sub(r'(?<=")#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})(?=")', lambda m: farbe(m.group(0), zeit), text).replace('"fertig:#', '"#')

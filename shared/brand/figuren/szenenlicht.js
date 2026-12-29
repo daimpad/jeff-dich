@@ -32,6 +32,9 @@ export const SZENENLICHT = {
   buchenwald: { x: 1000, y: 250, farbe: MOND },
   maar: { x: 1290, y: 250, farbe: MOND },
   steinbruch: { x: 960, y: 330, farbe: GLUT },
+  steiningen: { x: 1500, y: 170, farbe: MOND },
+  allscheid: { x: 1180, y: 200, farbe: MOND },
+  allscheidinnen: { x: 960, y: 560, farbe: GLUT, tag: { farbe: '#FFF3D6' } },
   streuobstwiese: { x: 1010, y: 240, farbe: MOND },
 };
 

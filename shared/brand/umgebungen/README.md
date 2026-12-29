@@ -24,13 +24,13 @@ Form, Gesicht und Farben der Figuren bleiben unverändert.
 
 ## Bewegte Szenen
 
-`ebenen/<szene>_<zeit>/` enthält Vulkaneifel, Bühne, die vier Landschaften und die sechs Gemeinschaftsräume als deckungsgleiche Ebenen; `ebenen.json` nennt sie
+`ebenen/<szene>_<zeit>/` enthält Vulkaneifel, Bühne, die sechs Landschaften und die sieben Räume als deckungsgleiche Ebenen; `ebenen.json` nennt sie
 von hinten nach vorn. Bewegte Ebenen tragen ihre Bewegung als CSS in der Datei, alles schließt nach 12 Sekunden nahtlos.
 Landschaften und Räume teilt `tools/umgebungen/ebenen.py` von selbst in ruhende und bewegte Ebenen. Damit es wenige bleiben, in der Szene
 erst das Ruhende und dann das Bewegliche zeichnen. Die Band liegt in `ebenen/band.svg`, vor `4-buehne-vorn`.
 
 - **Web:** `mountUmgebung(container, { szene, zeit, band })` aus `shared/scenes/umgebung.js`; fertige Artefakte
-  `umgebung-<szene>` mit `vulkaneifel`, `buehne`, `maar`, `steinbruch`, `streuobstwiese`, `buchenwald` und den sechs Räumen. Außerhalb des sichtbaren Bereichs pausiert die Szene, bei reduzierter
+  `umgebung-<szene>` mit `vulkaneifel`, `buehne`, `maar`, `steinbruch`, `streuobstwiese`, `buchenwald`, `steiningen`, `allscheid` und den sieben Räumen. Außerhalb des sichtbaren Bereichs pausiert die Szene, bei reduzierter
   Bewegung steht sie still.
 - **Film:** `<Umgebung name="maar_nacht" bewegt />`. Ohne Remotion: SVGs inline einsetzen und am Container `--lauf: paused; --t: 2.5s` setzen. Das ergibt genau das Bild bei
   2,5 Sekunden.
@@ -85,6 +85,12 @@ Gezeichnet in `tools/umgebungen/objekte_festival.py` mit den Bausteinen aus `roc
 - `maar`: Maar mit Kapelle, rauchendem Vulkan und Ungeheuer, Steg mit Verstärker und Gitarre
 - `streuobstwiese`: knorrige Obstbäume, an denen Instrumente wachsen, Böcke mit Irokesen, Bienenkästen als Verstärker
 - `buchenwald`: Buchen mit Astnarben, Rothirsch, Leuchtpilze mit müden Gesichtern, Lichterkette und bewohnter Baum
+- `steiningen`: Blick auf das Dorf mit St. Mauritius, Fachwerkhaus, Bürgerhaus, Rasenmäher-Fachhandel, Friedhof und Haltestelle, Altbach, Pferde
+- `allscheid`: Kapelle bei Allscheid an der Landstraße, in der Ferne Steiningen; innen als Raum `allscheidinnen`
+
+**Steiningen:** Bauten in `tools/umgebungen/steiningen.py`, Szenen in `steiningen_szenen.py`. St. Mauritius, die Allscheider Kapelle, Fachwerkhaus,
+Scheune und Wappen folgen Fotos; Bürgerhaus, Fachhandel, Friedhof und Haltestelle sind frei gezeichnet. `dorf(p, s)` ist die
+Fernsilhouette für den Hintergrund jeder Landschaft, `einsetzen(nacht, fn, x, y, s)` setzt Bauten in Szenen mit den Paletten `TAG` und `NACHT`.
 
 Stil „Metal-Plattencover“: ruhige Schatten im dunkleren Materialton, Licht als keilförmige Schnitte, wenige dunkle Farben, Glut sparsam.
 „Tag“ ist ein Gewitterabend. Palette (`MTAG`, `MNACHT`) und Bausteine liegen in `tools/umgebungen/metal.py`, die Szenen in

@@ -349,16 +349,6 @@ def kapelle(p):
     return o + form(L([(-10, -92), (-1, -110), (8, -92), (-1, -78)]), p['fenster'], 2.4)
 
 
-def dorfkirche(p):
-    """Dorfkirche mit spitzem Helm, als dunkler Körper mit Fensterlicht; 270 hoch."""
-    o = form(L(kante([(22, 0), (22, -70), (150, -70), (150, 0)], 1, 26)), p['stein'], 3.6) + form(L(kante([(16, -68), (38, -124), (146, -122), (164, -68)], 1.4, 24)), p['dach'], 3)
-    o += form(L(kante([(-30, 0), (-30, -148), (30, -148), (30, 0), (-30, 0)], 1, 30)), p['putz'], 4) + P(L([(-30, 0), (-30, -148), (-14, -148), (-8, 0)]), K)
-    o += P(''.join(keil((-14, -140 + i * 9), (U(-2, 14), -142 + i * 9), 2) for i in range(16)), K) + P(L([(-40, -144), (-20, -172), (0, -272), (20, -172), (40, -146)]), K)
-    o += P(''.join(keil((4 + i * 3, -236 + i * 16), (8 + i * 5, -186 + i * 8), 1.4) for i in range(5)) + ''.join(keil((x, -118), (x + 5, -76), 1.3) for x in range(48, 150, 9)), p['hangl'])
-    o += bei(0, -268, P(kreuz(34), K)) + ''.join(spitzfenster(p, x, -16, 14, 38) for x in (52, 86, 120)) + spitzfenster(p, 6, -98, 14, 30)
-    return o + P('M-9 0L-9 -26Q2 -42 14 -26L14 0Z', K)
-
-
 def laterne(p, s=1.0, hof=120):
     return bei(0, 0, teil('pendeln', teil('glimmen', schein(0, 24, hof, p['fenster']), name='schein') + form('M-19 2L19 0L15 52L-13 53Z', p['fenster'], 5) + P('M-25 4L0 -20L26 1ZM-21 52L23 52V59L-21 61ZM-1.5 0H1.5V52H-1.5ZM-16 24H18V27H-16Z', K), um=(0, -20), grad=3.5, name='laterne'), s)
 

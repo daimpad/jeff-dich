@@ -12,6 +12,7 @@ import re
 import baustelle as bau
 import elemente as e
 import metal as m
+import steiningen as st
 from bewegung import AUSSEN, BEWEGUNGEN, benutzt, css, teil
 from dorftiere_element import element as dorftier
 from landschaften import knorrbaum
@@ -82,7 +83,23 @@ ELEMENTE = {
     'bassdrum': ('Bassdrum mit Logo', 'instrumente', bau.bassdrum, (-110, -180, 220, 190)),
     'fels': ('Fels', 'vulkane', lambda p: m.fels(p), (-105, -118, 210, 126)),
     'kapelle': ('Kapelle am Maar', 'bauten', m.kapelle, (-55, -315, 235, 330)),
-    'kirche': ('Dorfkirche', 'bauten', m.dorfkirche, (-50, -312, 225, 322)),
+    'kirche': ('Kirche St. Mauritius, Steiningen', 'bauten', st.mauritius, (-122, -372, 330, 382)),
+    'kapelle-allscheid': ('Kapelle bei Allscheid', 'bauten', st.allscheid, (-84, -252, 256, 262)),
+    'fachwerkhaus': ('Fachwerkhaus an der Kirche', 'bauten', st.fachwerkhaus, (-186, -184, 372, 192)),
+    'scheune': ('Scheune mit Hufeisen', 'bauten', st.scheune, (-146, -174, 314, 184)),
+    'buergerhaus': ('Bürgerhaus Steiningen', 'bauten', st.buergerhaus, (-192, -190, 384, 200)),
+    'maeherladen': ('Rasenmäher-Fachhandel', 'bauten', st.maeherladen, (-186, -140, 366, 162)),
+    'friedhof': ('Friedhof mit Linden', 'bauten', st.friedhof, (-216, -230, 432, 240)),
+    'haltestelle': ('Bushaltestelle im Dorf', 'bauten', st.haltestelle, (-84, -138, 200, 146)),
+    'dorf-steiningen': ('Steiningen aus der Ferne', 'bauten', st.dorf, (-530, -340, 1070, 360)),
+    'ortsschild': ('Ortsschild Steiningen', 'zeichen', st.ortsschild, (-90, -202, 180, 212)),
+    'wappen': ('Wappen von Steiningen', 'zeichen', lambda p: st.wappen(p, 244), (-132, -150, 264, 300)),
+    'hufeisen': ('Hufeisen', 'zeichen', st.hufeisen, (-36, -62, 72, 70)),
+    'holzpolter': ('Brennholz am Dorfrand', 'bauten', lambda p: st.holzpolter(p, 300, 74, 3), (-12, -92, 326, 102)),
+    'linde': ('Linde', 'pflanzen', lambda p: st.linde(p, 300, 6), (-140, -306, 280, 316)),
+    'pferd': ('Pferd mit Irokese', 'tiere', st.pferd, (-160, -262, 300, 274)),
+    'aufsitzmaeher': ('Aufsitzmäher', 'technik', st.aufsitzmaeher, (-62, -90, 126, 96)),
+    'handmaeher': ('Schiebemäher', 'technik', st.handmaeher, (-72, -70, 110, 76)),
 }
 
 # Gegenstände aus objekte.py, objekte_festival.py, moebel.py und tiere.py: Thema -> Titel. Ohne Eintrag landen sie unter „Weitere“.

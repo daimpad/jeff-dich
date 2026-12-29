@@ -11,6 +11,8 @@ from objekte import NACHT, TAG
 from raumlicht import *  # noqa: F403
 from rock import CI_GOLD, CI_GRUEN, CI_LILA
 from raumlicht import K, flaeche_schwarz, schatten, kerben
+from steiningen import dorf as steiningen_dorf, einsetzen, hof as bauernhaus, mauritius
+from steiningen_szenen import allscheid_innen
 from szenen import gestirn, himmel, strahl, zwischen
 from zeichnen import *  # noqa: F403
 from vulkane import basaltkuppe, vulkan, vulkan_mittel
@@ -397,7 +399,7 @@ def backhaus(p):
     """Backhaus wie eine Schmiede: Glut hinter Gittern, gemauerter Schornstein."""
     nacht = bool(p['stern'])
     o = land(p, 700, 2, (1610, 190, 84), 330)
-    dorf = setze(kirche, 210, 742, 1.15, 0.9, p=p) + setze(haus, 420, 748, 0.9, 0.9, p=p) + setze(haus, 1560, 744, 1.0, 0.9, p=p, spiegeln=True) + setze(haus, 1800, 756, 1.15, 0.9, p=p) + setze(laubbaum, 60, 780, 1.5, 0.9, p=p, seed=8) + setze(laubbaum, 1690, 780, 1.4, 0.9, p=p, seed=5)
+    dorf = einsetzen(nacht, bauernhaus, 440, 744, 1.05) + einsetzen(nacht, mauritius, 220, 748, 0.92) + einsetzen(nacht, bauernhaus, 1590, 744, 1.1, True) + einsetzen(nacht, bauernhaus, 1830, 756, 1.25) + setze(laubbaum, 60, 780, 1.5, 0.9, p=p, seed=8) + setze(laubbaum, 1690, 780, 1.4, 0.9, p=p, seed=5)
     o += gruppe('dorf', dorf)
     hof = pfad(rund([(-20, 846), (300, 806), (800, 790), (1300, 796), (1700, 816), (1940, 850)]) + 'L1940 1100H-20Z', p['basalt2'])
     z = wuerfel(7)
@@ -467,7 +469,7 @@ def bushaltestelle(p):
     o = land(p, 690, 3, (1700, 190, 80), 1740)
     st = pfad(rund([(-20, 756), (150, 744), (300, 720), (392, 694), (410, 672)]) + 'L' + rund([(434, 672), (440, 700), (380, 744), (250, 790), (-20, 836)])[1:] + 'Z', p['basalt'])
     o += gruppe('baum', setze(laubbaum, 60, 750, 1.4, 0.9, p=p, seed=4)) + gruppe('landstrasse', st) + gruppe('bus', setze(bus, 212, 806, 1.0, an=nacht))
-    o += gruppe('dorf', setze(haus, 1610, 736, 0.95, 0.9, p=p) + setze(kapelle, 1810, 750, 0.9, 0.9, p=p, spiegeln=True))
+    o += gruppe('dorf', einsetzen(nacht, steiningen_dorf, 1690, 742, 0.72))
     o += gruppe('gehweg', pfad(rund([(-20, 866), (400, 846), (960, 842), (1500, 846), (1940, 862)]) + 'L1940 1000H-20Z', p['basalt']) + ''.join(strich([(40 + i * 160, 856), (10 + i * 164, 966)], 0.6) for i in range(13)))
     # Häuschen
     h = standschatten(920, 866, 1000, 28, 8) + eck([(470, 372), (1366, 372), (1372, 860), (462, 860)], p['basalt'], 1.2, 4)
@@ -517,4 +519,6 @@ RUHIG = ('tuch', 'laub', 'licht', 'aufbau', 'lampe', 'lichthof', 'kopfhörer', '
 RAEUME = dict(
     kino=(kino, 'Kino'), dorfgemeinschaftshaus=(dorfgemeinschaftshaus, 'Dorfgemeinschaftshaus'), kneipe=(kneipe, 'Kneipe'),
     grillhuette=(grillhuette, 'Grillhütte'), backhaus=(backhaus, 'Backhaus'), bushaltestelle=(bushaltestelle, 'Bushaltestelle'),
+    allscheidinnen=(lambda p: allscheid_innen(metal.MNACHT if p['stern'] else metal.MTAG), 'Kapelle bei Allscheid, innen'),
 )
+FERTIG = {'allscheidinnen'}  # gezeichnet mit den Farben aus metal.py, die schon abgestimmt sind

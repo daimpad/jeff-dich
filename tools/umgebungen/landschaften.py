@@ -1,4 +1,4 @@
-"""Vier Eifel-Landschaften im Stil „Metal-Plattencover“: Maar, Basaltsteinbruch, Streuobstwiese, Buchenwald.
+"""Eifel-Landschaften im Stil „Metal-Plattencover“: Maar, Basaltsteinbruch, Streuobstwiese, Buchenwald.
 
 `p` ist die Palette der Tageszeit (TAG oder NACHT aus objekte.py); gezeichnet wird mit der passenden Palette aus metal.py.
 """
@@ -11,6 +11,8 @@ from bewegung import teil
 from elemente import (bass, becken, bienenkasten, biene, bock, fackel, fahne, farnbusch, glutherz, grubenkran, hirsch, kiste, leiter, leuchtpilz, mikro, steinkauz, stiel, trommel, trompete, tuch, uhu, ungeheuer,
                       v_haengend, wacholder)
 from motive import anarchie, logo
+from steiningen import dorf
+from steiningen_szenen import SZENEN as STEININGEN
 from zeichnen import herz_d
 
 
@@ -66,7 +68,7 @@ def maar(p):
     kr = P(L([(480, 700), *rand, (1940, 700)]), p['wald'][0])
     for dy, i in ((90, 1), (150, 2)):
         kr += P(L([(480, 700)] + [(x, f(x) + dy) for x in range(480, 1961, 60)] + [(1940, 700)]), p['wald'][i])
-    o += gruppe('kraterrand', kr, waldsaum(p, f, 500, 1960, gx, ((0, 60, 104, 24), (56, 74, 128, 30), (118, 80, 140, 33)), 604))
+    o += gruppe('kraterrand', kr, waldsaum(p, f, 500, 1960, gx, ((0, 60, 104, 24), (56, 74, 128, 30), (118, 80, 140, 33)), 604), bei(1690, 602, dorf(p, 0.4), name='dorf'))
     hang = [(-20, 356), (120, 336), (240, 340), (400, 342), (476, 350), (560, 402), (640, 478), (716, 556), (790, 612)]
     hg = gelaende(hang, 625, p['hang'], p['hangl'], 210)
     hg += form(strom([(318, 344), (372, 392), (336, 440), (420, 500), (560, 560), (640, 616)], [10, 15, 20, 26, 34, 48]), p['weg'], 3)
@@ -180,7 +182,7 @@ def steinbruch(p):
     o = himmel(p, gx, gy, 84, 330) + milane(((1180, 96, 1.1), (1100, 146, 0.7), (1270, 60, 0.6), (700, 120, 0.8), (620, 90, 0.5)))
     kt = [(-20, 300), (300, 240), (640, 226), (960, 240), (1300, 226), (1640, 244), (1940, 300)]
     f = linie(kt)
-    o += gruppe('wald', P(L([(-20, 700), *kt, (1940, 700)]), p['wald'][1]), waldsaum(p, f, -20, 1950, gx, ((0, 80, 150, 27), (34, 70, 120, 34))))
+    o += gruppe('wald', P(L([(-20, 700), *kt, (1940, 700)]), p['wald'][1]), waldsaum(p, f, -20, 1950, gx, ((0, 80, 150, 27), (34, 70, 120, 34))), bei(240, 262, dorf(p, 0.42), name='dorf'))
     boden = P(L([(-20, 560), (1940, 560), (1940, 1090), (-20, 1090)]), p['boden'])
     boden += P(''.join(keil((x, y), (x + U(20, 110), y + U(-3, 3)), U(0.8, 2.6)) for x, y in [(U(300, 1560), U(700, 1076)) for _ in range(170)]), p['bodenl'])
     o += gruppe('grubenboden', boden) + gruppe('basaltraenge', basaltfeld(p, y0, zellen, gx))
@@ -291,7 +293,7 @@ def streuobstwiese(p):
     f1 = linie(h1)
     o += gruppe('huegel', P(L([(-20, 800), *h1, (1940, 800)]), p['wald'][1]), waldsaum(p, f1, -20, 1950, gx, ((4, 40, 76, 20), (30, 50, 84, 24))))
     h2 = [(-20, 590), (300, 566), (700, 584), (1100, 552), (1500, 580), (1940, 556)]
-    o += gruppe('felder', gelaende(h2, 760, p['hang'], p['hangl'], 160)) + gruppe('dorf', bei(872, 584, dorfkirche(p), 0.62), P(L(kante([(700, 590), (720, 566), (750, 562), (770, 578), (800, 560), (820, 588)], 3, 9)), K))
+    o += gruppe('felder', gelaende(h2, 760, p['hang'], p['hangl'], 160)) + gruppe('dorf', bei(930, 588, dorf(p, 0.44)))
     h3 = [(-20, 706), (320, 676), (760, 706), (1160, 682), (1560, 710), (1940, 676)]
     f3 = linie(h3)
     wg = [(1016, 700), (1030, 736), (940, 802), (990, 900), (910, 1000), (930, 1110)]
@@ -406,6 +408,7 @@ def buchenwald(p):
     def pilze(name, liste):
         hof = ''.join(schein(x, y - h * 0.85, h * 0.95, gift[g][1], 0.055 if tag else 0.085) for x, y, h, g in liste)
         return gruppe(name, hof, *(bei(x, y, leuchtpilz(p, *gift[g], i * 3 + 2, h)) for i, (x, y, h, g) in enumerate(liste)))
+    o += gruppe('dorf', bei(960, 748, dorf(p, 0.3)))
     o += gruppe('hirsch', bei(1080, 772, hirsch(p), 0.95))
     o += pilze('pilze-hinten', ((566, 826, 84, 0), (612, 836, 54, 1), (784, 806, 46, 0), (1164, 810, 56, 2), (1204, 820, 86, 1), (1398, 840, 70, 0), (1362, 852, 44, 1), (826, 814, 32, 0)))
     o += gruppe('buchen', *(buche(p, x, b, s, f, 0.9) for x, b, s, f in ((452, 66, 3, 846), (694, 52, 8, 806), (1262, 56, 5, 810), (1496, 70, 12, 852))))
@@ -464,7 +467,7 @@ def buchenwald(p):
 
 _MALER = dict(
     steinbruch=(steinbruch, 'Basaltsteinbruch als Amphitheater'), maar=(maar, 'Maar mit Ungeheuer'),
-    streuobstwiese=(streuobstwiese, 'Streuobstwiese mit Instrumenten'), buchenwald=(buchenwald, 'Buchenwald mit Leuchtpilzen'),
+    streuobstwiese=(streuobstwiese, 'Streuobstwiese mit Instrumenten'), buchenwald=(buchenwald, 'Buchenwald mit Leuchtpilzen'), **STEININGEN,
 )
 
 

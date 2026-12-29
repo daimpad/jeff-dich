@@ -39,6 +39,9 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Gegenstände mit wenigen großen statt vielen kleinteiligen Texturen. Schatten sind ein dunklerer Ton des Materials mit ruhiger Kante,
   keine ganz schwarzen oder ausgefransten Flächen.
 - Zwischen Realität und Fantasie: Die Eifel bleibt wiedererkennbar (Maare, kleine Kirche, Wald).
+- Das Festival findet in Steiningen statt. Das Dorf ist in den Landschaften immer in der Nähe, als wiederkehrende, abstrahierte Kulisse.
+  Dazu gehören die Kirche St. Mauritius, die Kapelle bei Allscheid (innen und außen), Bürgerhaus, Rasenmäher-Fachhandel, Friedhof und
+  die einzige Bushaltestelle. Das Ortswappen erscheint hier und da, wo es Sinn ergibt.
 - Räume: Der Zweck ist sofort klar, das Aussehen etwas überspitzt.
 - Vulkan: natürlich, etwas symmetrisch, nicht gestaucht, in verschiedenen Größen, überall nach dem Vorbild unseres Vulkans.
   Keine Linie am vorderen Kraterrand, dort strömt die Lava aus.
