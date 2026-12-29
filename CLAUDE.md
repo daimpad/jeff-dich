@@ -66,6 +66,8 @@ Neue Entscheidungen dort eintragen und die alte Regel ersetzen, Regeln nirgends 
 
 ## Ablage
 
+- Alles für Jeff Dich kommt ausschließlich in dieses Repo, nie in `erklaervideos` oder ein anderes. Die Erklärvideos dienen nur zur
+  Inspiration und als technisches Vorbild: kein CI, keine Stilregeln und keine Geschichten übernehmen oder dorthin übertragen.
 - Gültig ist, was auf `main` liegt. Vorschauen und ältere Stände in der Projektablage nicht als Quelle benutzen.
 - Das Repo ist öffentlich. Nicht hierher gehören: Einzelklänge der Klangbibliothek, Sprachaufnahmen und private Angaben.
 
