@@ -1,0 +1,624 @@
+/**
+ * Augen, Brauen und Mund der beweglichen Figuren, für alle Ansichten.
+ *
+ *   setzePoseFrontal(svg, { gesicht: { blick_x: 0.5, lid: 0.3, auf: 0.4 } });
+ *   setzePose(svg, { gesicht: gesichtBei('gitarrist', t, { spur }) });
+ *
+ * Der gezeichnete Kopf bleibt, wie er ist: Seine Punkte werden in kleinen Zonen weich verschoben (Brauen, Lippen,
+ * Kinn). Nur Augenöffnung, Pupille, Lider und Mundinneres liegen als eigene Ebene darüber. Die Maße dazu stehen je
+ * Kopf in data-gesicht, siehe tools/figuren/rig/gesicht.py.
+ *
+ * Werte des Gesichts, 0 = Ruhe:
+ *   lid, lid_links, lid_rechts    0 bis 1 geschlossen, bis -0.3 aufgerissen
+ *   unterlid                      0 bis 1, zum Beispiel beim Lächeln
+ *   blick_x, blick_y              -1 bis 1, im Bild nach rechts und nach unten (Seite: x positiv = nach vorn)
+ *   braue, braue_links, …_rechts  -1 bis 1 heben; zorn -1 bis 1 neigt die inneren Enden nach unten
+ *   auf, ober                     0 bis 1 Unterlippe mit Kiefer senken, Oberlippe heben
+ *   breit, rund, winkel           Mund breiter, gerundet, Mundwinkel hoch
+ *   zaehne, zunge                 0 bis 1 sichtbar
+ */
+
+const klemme = (v, a, b) => Math.min(b, Math.max(a, v));
+const weich = (t) => {
+  const k = klemme(t, 0, 1);
+  return k * k * (3 - 2 * k);
+};
+const misch = (a, b, t) => a + (b - a) * t;
+
+/** y auf einer Punktfolge mit steigendem x. */
+function hoeheBei(kurve, x) {
+  const n = kurve.length - 1;
+  if (x <= kurve[0][0]) return kurve[0][1];
+  if (x >= kurve[n][0]) return kurve[n][1];
+  const i = kurve.findIndex((p) => p[0] >= x);
+  const [a, b] = [kurve[i - 1], kurve[i]];
+  return misch(a[1], b[1], (x - a[0]) / (b[0] - a[0] || 1));
+}
+
+/** Punktfolge gleichmäßig in x abtasten, mit weichem Verlauf (Catmull-Rom). */
+function glatt(kurve, je = 4) {
+  const o = [];
+  const n = kurve.length - 1;
+  for (let i = 0; i < n; i++) {
+    const p = [kurve[Math.max(i - 1, 0)], kurve[i], kurve[i + 1], kurve[Math.min(i + 2, n)]];
+    for (let k = 0; k < je; k++) {
+      const t = k / je;
+      o.push(
+        [0, 1].map(
+          (c) =>
+            p[1][c] +
+            0.5 *
+              t *
+              (p[2][c] -
+                p[0][c] +
+                t *
+                  (2 * p[0][c] -
+                    5 * p[1][c] +
+                    4 * p[2][c] -
+                    p[3][c] +
+                    t * (3 * (p[1][c] - p[2][c]) + p[3][c] - p[0][c]))),
+        ),
+      );
+    }
+  }
+  return [...o, kurve[n]];
+}
+
+/** Gewicht einer Zone: innen 1, am Rand weich auf 0. */
+const zone = ([cx, cy], [rx, ry], x, y) =>
+  1 - weich((Math.hypot((x - cx) / rx, (y - cy) / ry) - 0.45) / 0.55);
+
+/** Verschiebung jedes Punktes im Kopf. seite: -1 gehört zur Oberlippe, 1 zur Unterlippe, 0 nach Lage. */
+export function verformung(mass, g) {
+  const { mund, brauen = {} } = mass;
+  return (x, y, seite = 0) => {
+    let dx = 0;
+    let dy = 0;
+    for (const [name, b] of Object.entries(brauen)) {
+      const w = zone(b.mitte, b.radius, x, y);
+      if (!w) continue;
+      const heben = (g.braue ?? 0) + (g[`braue_${name}`] ?? 0);
+      const neigung = (g.zorn ?? 0) * klemme(((x - b.mitte[0]) / b.radius[0]) * b.innen, -1, 1);
+      dy += w * b.hub * (neigung - heben);
+    }
+    if (!mund) return [dx, dy];
+    if (mund.profil) {
+      const w = zone(mund.mitte, mund.radius, x, y);
+      return [
+        dx + w * mund.vor * ((g.breit ?? 0) * 0.5 - (g.rund ?? 0)),
+        dy - zone(mund.ecke, mund.eckradius, x, y) * (g.winkel ?? 0) * 4,
+      ];
+    }
+    const linie = mund.linie;
+    const [x0, x1] = [linie[0][0], linie[linie.length - 1][0]];
+    const u = (x - x0) / (x1 - x0);
+    const aussen = Math.max(0, x0 - x, x - x1);
+    const abstand = y - hoeheBei(linie, x);
+    const unten = seite ? seite > 0 : abstand > 0;
+    const rund = g.rund ?? 0;
+    const k = klemme(u, 0, 1);
+    // Öffnung über die Breite: in der Mitte voll, an den Winkeln 0, gerundet enger
+    const profil =
+      Math.sin(Math.PI * k) ** (0.75 + 0.9 * rund) * (1 + (g.schief ?? 0) * (2 * k - 1));
+    const senken = (g.auf ?? 0) * mund.weite;
+    if (unten) {
+      const c = weich(abstand / mund.unten);
+      const [k0, k1] = mund.kinn;
+      const seitlich = x < x0 ? weich((x - k0) / (x0 - k0)) : weich((k1 - x) / (k1 - x1));
+      dy += senken * ((1 - c) * profil + c * 0.42 * seitlich);
+    } else {
+      dy -= (g.ober ?? 0) * mund.weite * 0.4 * profil * (1 - weich(-abstand / mund.oben));
+    }
+    const [r0, r1] = mund.rand ?? [14, 14];
+    const nah = (1 - weich(aussen / (x < x0 ? r0 : r1))) * (1 - weich(Math.abs(abstand) / 16));
+    const breite = (x1 - x0) / 2;
+    const enger = mund.enger?.[k < 0.5 ? 0 : 1] ?? 1;
+    dx += (2 * k - 1) * breite * nah * (0.12 * (g.breit ?? 0) - 0.24 * rund * enger);
+    dy -= (g.winkel ?? 0) * mund.weite * 0.4 * nah * (2 * k - 1) ** 2;
+    return [dx, dy];
+  };
+}
+
+const zahl = (v) => String(Math.round(v * 100) / 100);
+const vieleck = (p) => `M${p.map((q) => `${zahl(q[0])} ${zahl(q[1])}`).join('L')}Z`;
+const zug = (p) => `M${p.map((q) => `${zahl(q[0])} ${zahl(q[1])}`).join('L')}`;
+
+/** Pfad einmal zerlegen: feste Textstücke und die Koordinaten dazwischen. */
+const ZERLEGT = new WeakMap();
+function zerlege(pfad) {
+  let z = ZERLEGT.get(pfad);
+  if (z) return z;
+  const ruhe = pfad.getAttribute('d') ?? '';
+  const texte = [];
+  const werte = [];
+  let ende = 0;
+  for (const m of ruhe.matchAll(/-?(?:\d+\.?\d*|\.\d+)/g)) {
+    texte.push(ruhe.slice(ende, m.index));
+    werte.push(Number(m[0]));
+    ende = m.index + m[0].length;
+  }
+  z = { ruhe, texte, werte, schluss: ruhe.slice(ende) };
+  ZERLEGT.set(pfad, z);
+  return z;
+}
+
+function verformePfad(pfad, feld) {
+  const { texte, werte, schluss, ruhe } = zerlege(pfad);
+  if (!feld) {
+    if (pfad.getAttribute('d') !== ruhe) pfad.setAttribute('d', ruhe);
+    return;
+  }
+  let d = '';
+  for (let i = 0; i < werte.length; i += 2) {
+    const [x, y] = [werte[i], werte[i + 1]];
+    const [dx, dy] = feld(x, y);
+    // Ein Minuszeichen kann das Trennzeichen ersetzt haben, deshalb immer mit Leerzeichen
+    d += `${texte[i]} ${zahl(x + dx)}${texte[i + 1]} ${zahl(y + dy)}`;
+  }
+  pfad.setAttribute('d', d + schluss);
+}
+
+/** Ein Auge: Öffnung, Iris und Pupille auf die Öffnung begrenzt, Lider als Haut mit Lidlinie. */
+export function augeForm(auge, name, g, feld) {
+  const seitlich = g.blick_x ?? 0;
+  const tief = g.blick_y ?? 0;
+  const zu = klemme((g.lid ?? 0) + (g[`lid_${name}`] ?? 0), -0.3, 1);
+  // Das Oberlid folgt dem Blick nach unten, wie bei echten Augen
+  const lid = zu < 0 ? zu : misch(tief > 0 ? tief * 0.3 : tief * 0.1, 1, zu);
+  const verschoben = (kurve) =>
+    glatt(kurve).map(([x, y]) => {
+      const [dx, dy] = feld(x, y);
+      return [x + dx, y + dy];
+    });
+  const oben = verschoben(auge.oben);
+  const unten = verschoben(auge.unten);
+  const [xa, xb] = [oben[0][0], oben[oben.length - 1][0]];
+  const xs = Array.from({ length: 25 }, (_, i) =>
+    misch(xa, xb, (1 - Math.cos((Math.PI * i) / 24)) / 2),
+  );
+  const teile = xs.map((x) => {
+    const [o, u] = [hoeheBei(oben, x), hoeheBei(unten, x)];
+    const unterlid = u - (u - o) * 0.3 * klemme(g.unterlid ?? 0, 0, 1);
+    const schluss = misch(o, u, auge.schluss ?? 0.8);
+    const oberlid = lid < 0 ? o + lid * (u - o) * 0.35 : misch(o, schluss, lid);
+    return { x, o, u, oberlid, unterlid: misch(unterlid, schluss, weich((lid - 0.55) / 0.45)) };
+  });
+  const oberkante = teile.map((t) => [t.x, t.oberlid]);
+  const unterkante = teile.map((t) => [t.x, Math.max(t.oberlid, t.unterlid)]);
+  const rund = (cx, cy, rx, ry, dreh = 0) =>
+    vieleck(
+      Array.from({ length: 28 }, (_, i) => {
+        const w = (i / 28) * 2 * Math.PI;
+        const [a, b] = [rx * Math.cos(w), ry * Math.sin(w)];
+        const x = klemme(cx + a * Math.cos(dreh) - b * Math.sin(dreh), xa, xb);
+        const [o, u] = [hoeheBei(oberkante, x), hoeheBei(unterkante, x)];
+        return [x, klemme(cy + a * Math.sin(dreh) + b * Math.cos(dreh), o, Math.max(o, u))];
+      }),
+    );
+  const [px, py, prx, pry] = auge.pupille;
+  const cx = px + seitlich * auge.blick[0];
+  const cy = py + tief * auge.blick[1];
+  const offen = lid < 0.97;
+  const [glx, gly, glr] = auge.glanz ?? [0, 0, 0];
+  return {
+    weiss: vieleck([...oberkante, ...unterkante.slice().reverse()]),
+    iris: auge.iris && offen ? rund(cx, cy, ...auge.iris) : '',
+    pupille: offen ? rund(cx, cy, prx, pry) : '',
+    glanz:
+      glr && offen
+        ? rund(cx + glx, cy + gly, glr, glr * (auge.glanzhoch ?? 1), auge.glanzdreh)
+        : '',
+    lid: lid > 0.01 ? vieleck([...oben, ...oberkante.slice().reverse()]) : '',
+    unterlid: vieleck([...unten, ...unterkante.slice().reverse()]),
+    wimpern: zug(oberkante),
+    unterlinie: zug(unterkante),
+    zacken: (auge.zacken ?? [])
+      .map(([x, l]) => {
+        const y = hoeheBei(oberkante, x);
+        return vieleck([
+          [x - 1.3, y - 1],
+          [x + 0.2, y + l * (1 - 0.6 * klemme(lid, 0, 1))],
+          [x + 1.3, y - 1],
+        ]);
+      })
+      .join(''),
+  };
+}
+
+/** Mundinneres zwischen Ober- und Unterlippe, dazu Zähne und Zunge. */
+export function mundForm(mund, g, feld) {
+  const linie = mund.linie;
+  const [x0, x1] = [linie[0][0], linie[linie.length - 1][0]];
+  const rand = mund.strich ?? 0;
+  const punkte = Array.from({ length: 31 }, (_, i) => {
+    const x = misch(x0, x1, i / 30);
+    const y = hoeheBei(linie, x);
+    const [ox, oy] = feld(x, y, -1);
+    const [ux, uy] = feld(x, y, 1);
+    const spalt = Math.max(0, uy - oy - 2 * rand);
+    const mitte = y + (oy + uy) / 2;
+    return { u: i / 30, x: x + (ox + ux) / 2, o: mitte - spalt / 2, u2: mitte + spalt / 2 };
+  });
+  const weite = Math.max(...punkte.map((p) => p.u2 - p.o));
+  if (weite < 0.7) return { hoehle: '', zaehne: '', zunge: '' };
+  const innen = punkte.filter((p) => p.u2 - p.o > 0.15);
+  const flaeche = (oben, unten) => vieleck([...innen.map(oben), ...innen.map(unten).reverse()]);
+  const zahnhoehe = mund.weite * 0.42 * klemme(g.zaehne ?? 0, 0, 1);
+  const zunge = mund.weite * 0.5 * klemme(g.zunge ?? 0, 0, 1);
+  return {
+    hoehle: flaeche(
+      (p) => [p.x, p.o],
+      (p) => [p.x, p.u2],
+    ),
+    zaehne: zahnhoehe
+      ? flaeche(
+          (p) => [p.x, p.o],
+          (p) => [
+            p.x,
+            p.o + Math.min((p.u2 - p.o) * 0.72, zahnhoehe) * weich(Math.min(p.u, 1 - p.u) / 0.24),
+          ],
+        )
+      : '',
+    zunge: zunge
+      ? flaeche(
+          (p) => [
+            p.x,
+            Math.max(p.o + (p.u2 - p.o) * 0.35, p.u2 - zunge * Math.sin(Math.PI * p.u) ** 2),
+          ],
+          (p) => [p.x, p.u2],
+        )
+      : '',
+  };
+}
+
+const MASSE = new WeakMap();
+
+const massVon = (kopf) => {
+  if (!MASSE.has(kopf)) MASSE.set(kopf, JSON.parse(kopf.dataset.gesicht));
+  return MASSE.get(kopf);
+};
+
+/** Verschiebung für Teile, die eine andere Steuerung zeichnet, zum Beispiel die Mundhöhle im Profil. */
+export const verformungFuer = (svg, g) => {
+  const kopf = g && svg.querySelector('[data-gesicht]');
+  return kopf ? verformung(massVon(kopf), g) : null;
+};
+
+/** Gesicht auf ein geladenes Rig anwenden. Ohne Werte erscheint wieder die unveränderte Zeichnung. */
+export function setzeGesicht(svg, g) {
+  for (const kopf of svg.querySelectorAll('[data-gesicht]')) {
+    const mass = massVon(kopf);
+    const feld = g && verformung(mass, g);
+    for (const p of kopf.querySelectorAll('[data-verformbar] path')) verformePfad(p, feld);
+    const live = kopf.querySelector('[data-lebendig]');
+    const ruhend = kopf.querySelector('[data-ruhend]');
+    if (g) live.removeAttribute('display');
+    else live.setAttribute('display', 'none');
+    if (ruhend) {
+      if (g) ruhend.setAttribute('display', 'none');
+      else ruhend.removeAttribute('display');
+    }
+    const zahn = kopf.querySelector('[data-zahn]');
+    if (zahn) {
+      const [x, y] = zahn.dataset.zahn.split(',').map(Number);
+      const [dx, dy] = g ? feld(x, y, -1) : [0, 0];
+      zahn.setAttribute('transform', `translate(${zahl(dx)} ${zahl(dy)})`);
+    }
+    if (!g) continue;
+    for (const [name, auge] of Object.entries(mass.augen)) {
+      const form = augeForm(auge, name, g, feld);
+      for (const e of live.querySelectorAll(`[data-auge="${name}"] [data-form]`))
+        e.setAttribute('d', form[e.dataset.form]);
+    }
+    if (mass.mund && !mass.mund.profil) {
+      const form = mundForm(mass.mund, g, feld);
+      for (const e of live.querySelectorAll('[data-innen]'))
+        e.setAttribute('d', form[e.dataset.innen]);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Sprechen
+
+/** Mundstellungen der Laute, klein gehalten wie bei ruhigem Sprechen. */
+export const LAUTE = {
+  ruhe: {},
+  m: { breit: -0.15, ober: -0.05 },
+  f: { auf: 0.14, ober: 0.22, zaehne: 1 },
+  s: { auf: 0.2, ober: 0.15, breit: 0.3, zaehne: 0.9 },
+  sch: { auf: 0.22, ober: 0.25, rund: 0.6, zaehne: 0.8 },
+  i: { auf: 0.24, ober: 0.12, breit: 0.5, zaehne: 0.7 },
+  e: { auf: 0.38, ober: 0.12, breit: 0.3, zaehne: 0.6, zunge: 0.3 },
+  a: { auf: 0.72, ober: 0.15, zaehne: 0.45, zunge: 0.55 },
+  o: { auf: 0.5, ober: 0.12, rund: 0.75 },
+  u: { auf: 0.28, ober: 0.1, rund: 1 },
+  l: { auf: 0.34, ober: 0.1, breit: 0.1, zaehne: 0.4, zunge: 0.9 },
+  k: { auf: 0.3, ober: 0.08, zaehne: 0.4, zunge: 0.2 },
+};
+// Reihenfolge zählt: lange Schreibweisen zuerst. Zweiter Wert: Dauer im Verhältnis zu einem Konsonanten
+const SCHRIFT = [
+  ['sch', [['sch', 1.4]]],
+  ['ch', [['k', 1]]],
+  ['ck', [['k', 1]]],
+  ['ph', [['f', 1]]],
+  [
+    'ei',
+    [
+      ['a', 1.2],
+      ['i', 1],
+    ],
+  ],
+  [
+    'ai',
+    [
+      ['a', 1.2],
+      ['i', 1],
+    ],
+  ],
+  [
+    'au',
+    [
+      ['a', 1.2],
+      ['u', 1],
+    ],
+  ],
+  [
+    'eu',
+    [
+      ['o', 1.2],
+      ['i', 1],
+    ],
+  ],
+  [
+    'äu',
+    [
+      ['o', 1.2],
+      ['i', 1],
+    ],
+  ],
+  ['ie', [['i', 1.9]]],
+  ['aa', [['a', 2]]],
+  ['oo', [['o', 2]]],
+  ['ee', [['e', 2]]],
+  ['a', [['a', 1.5]]],
+  ['ä', [['e', 1.5]]],
+  ['e', [['e', 1.2]]],
+  ['i', [['i', 1.3]]],
+  ['y', [['u', 1.3]]],
+  ['j', [['i', 0.8]]],
+  ['o', [['o', 1.5]]],
+  ['ö', [['o', 1.4]]],
+  ['u', [['u', 1.5]]],
+  ['ü', [['u', 1.4]]],
+  ['m', [['m', 1.1]]],
+  ['b', [['m', 0.9]]],
+  ['p', [['m', 1]]],
+  ['f', [['f', 1]]],
+  ['v', [['f', 1]]],
+  ['w', [['f', 1]]],
+  ['l', [['l', 0.9]]],
+  ['n', [['l', 0.8]]],
+  ['d', [['l', 0.7]]],
+  ['t', [['l', 0.7]]],
+  ['s', [['s', 1]]],
+  ['ß', [['s', 1.1]]],
+  ['z', [['s', 1.1]]],
+  ['x', [['s', 1.2]]],
+  ['g', [['k', 0.8]]],
+  ['k', [['k', 0.8]]],
+  ['q', [['k', 0.8]]],
+  ['r', [['k', 0.7]]],
+];
+
+/**
+ * Lautspur aus geschriebenem Text, gleichmäßig auf die Sprechzeit verteilt. Mundart so schreiben, wie sie klingt.
+ * Ergebnis: [{ laut, von, bis }], Zeiten in Sekunden. Eine von Hand gesetzte Spur hat dieselbe Form.
+ */
+export function lautspur(text, von, bis) {
+  const folge = [];
+  let rest = text.toLowerCase();
+  while (rest) {
+    const treffer = SCHRIFT.find(([s]) => rest.startsWith(s));
+    if (treffer) folge.push(...treffer[1]);
+    else if (/^[,.;:!?–]/.test(rest)) folge.push(['ruhe', 2]);
+    rest = rest.slice(treffer ? treffer[0].length : 1);
+  }
+  while (folge.length && folge[folge.length - 1][0] === 'ruhe') folge.pop();
+  const summe = folge.reduce((s, f) => s + f[1], 0) || 1;
+  let t = von;
+  return folge.map(([laut, dauer]) => {
+    const a = t;
+    t += (dauer / summe) * (bis - von);
+    return { laut, von: a, bis: t };
+  });
+}
+
+/** Mundstellung zur Zeit t: Nachbarlaute gehen ineinander über, Lippenlaute schließen den Mund ganz. */
+export function mundBei(spur, t, kinetik = KINETIK_GRUND) {
+  const breite = kinetik.traegheit;
+  const summe = {};
+  let gewicht = 0;
+  let schluss = 0;
+  for (const { laut, von, bis } of spur) {
+    if (t < von - 2 * breite || t > bis + 2 * breite) continue;
+    // Der Mund ist dem Ton etwas voraus
+    const s = t + 0.03;
+    const w = weich((s - von + breite) / (2 * breite)) * weich((bis + breite - s) / (2 * breite));
+    gewicht += w;
+    if (laut === 'm') schluss = Math.max(schluss, w);
+    for (const [k, v] of Object.entries(LAUTE[laut] ?? {})) summe[k] = (summe[k] ?? 0) + w * v;
+  }
+  const teiler = Math.max(1, gewicht);
+  const g = Object.fromEntries(Object.entries(summe).map(([k, v]) => [k, v / teiler]));
+  for (const k of ['auf', 'ober', 'breit'])
+    if (g[k]) g[k] *= k === 'breit' ? kinetik.breite : kinetik.mund;
+  if (g.auf) g.auf *= 1 - schluss * 0.95;
+  return g;
+}
+
+// ---------------------------------------------------------------- Eigenart je Person
+
+/**
+ * pause: mittlerer Abstand der Lidschläge in Sekunden. schlag: Dauer eines Lidschlags. lid: Ruhelage der Lider.
+ * blick: wie weit und wie oft der Blick wandert. braue: wie stark die Brauen beim Sprechen mitgehen.
+ * mund, breite: Größe der Mundbewegung. traegheit: weiche Übergänge zwischen Lauten, in Sekunden. schief: Mund öffnet auf einer Seite weiter.
+ * kopf: Kopfbewegung beim Sprechen in Grad. doppelt: Anteil doppelter Lidschläge.
+ */
+const KINETIK_GRUND = {
+  pause: 3.8,
+  schlag: 0.24,
+  lid: 0,
+  blick: [0.35, 1.9],
+  braue: 0.3,
+  mund: 1,
+  breite: 1,
+  traegheit: 0.05,
+  schief: 0,
+  kopf: 1.2,
+  doppelt: 0.12,
+};
+export const KINETIK = {
+  // Wach und direkt: klare Laute, der Blick bleibt lange beim Gegenüber
+  saengerin: {
+    pause: 3.4,
+    schlag: 0.2,
+    blick: [0.3, 2.3],
+    braue: 0.45,
+    mund: 1.05,
+    traegheit: 0.042,
+    kopf: 1.6,
+  },
+  // Lauernd: seltene, langsame Lidschläge, spricht aus einem Mundwinkel, Brauen arbeiten kräftig
+  gitarrist: {
+    pause: 5.4,
+    schlag: 0.34,
+    lid: 0.06,
+    blick: [0.55, 2.6],
+    braue: 0.6,
+    mund: 0.82,
+    breite: 1.2,
+    traegheit: 0.06,
+    schief: 0.3,
+    kopf: 0.9,
+    doppelt: 0,
+  },
+  // Gelassen: halb gesenkte Lider, kleine Mundbewegung, blinzelt gern doppelt
+  bassistin: {
+    pause: 4.3,
+    schlag: 0.3,
+    lid: 0.1,
+    blick: [0.45, 3.1],
+    braue: 0.25,
+    mund: 0.8,
+    traegheit: 0.065,
+    schief: -0.15,
+    kopf: 1,
+    doppelt: 0.35,
+  },
+  // Unruhig: kurze Lidschläge, schneller Blick, große Mundbewegung
+  schlagzeuger: {
+    pause: 2.6,
+    schlag: 0.17,
+    blick: [0.5, 1.2],
+    braue: 0.5,
+    mund: 1.2,
+    breite: 1.1,
+    traegheit: 0.038,
+    kopf: 2.2,
+  },
+};
+
+/** Zufall mit festem Startwert: gleiche Zeit ergibt immer dasselbe Bild. */
+function wuerfel(name, nummer) {
+  let h = 2166136261 ^ (nummer * 374761393);
+  for (const z of name) h = Math.imul(h ^ z.codePointAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 3266489917);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** Eigenart einer Person. Wer keinen eigenen Eintrag hat, weicht leicht und gleichbleibend vom Mittel ab. */
+export function kinetik(figur) {
+  if (KINETIK[figur]) return { ...KINETIK_GRUND, ...KINETIK[figur] };
+  const etwas = (n, streuung) => 1 + (wuerfel(figur, n) * 2 - 1) * streuung;
+  const g = KINETIK_GRUND;
+  return {
+    ...g,
+    pause: g.pause * etwas(1, 0.3),
+    schlag: g.schlag * etwas(2, 0.25),
+    lid: 0.08 * wuerfel(figur, 3),
+    blick: [g.blick[0] * etwas(4, 0.3), g.blick[1] * etwas(5, 0.35)],
+    braue: g.braue * etwas(6, 0.5),
+    mund: g.mund * etwas(7, 0.18),
+    traegheit: g.traegheit * etwas(8, 0.25),
+    schief: 0.3 * (wuerfel(figur, 9) - 0.5),
+    kopf: g.kopf * etwas(10, 0.4),
+  };
+}
+
+/** Lidschlag: schnell zu, langsamer wieder auf. */
+function lidschlag(figur, t, k) {
+  const nummer = Math.floor(t / k.pause);
+  let zu = 0;
+  for (const n of [nummer - 1, nummer]) {
+    const start = (n + 0.15 + 0.6 * wuerfel(figur, n * 3 + 100)) * k.pause;
+    const schlaege = wuerfel(figur, n * 3 + 101) < k.doppelt ? [0, k.schlag * 1.25] : [0];
+    for (const spaeter of schlaege) {
+      const s = (t - start - spaeter) / k.schlag;
+      if (s > 0 && s < 1)
+        zu = Math.max(zu, s < 0.32 ? weich(s / 0.32) : 1 - weich((s - 0.42) / 0.58));
+    }
+  }
+  return zu;
+}
+
+/** Der Blick springt und ruht dann, statt zu gleiten. */
+function blickBei(figur, t, k) {
+  const [weite, ruhe] = k.blick;
+  const ziel = (n) =>
+    n % 3 === 0
+      ? [0, 0]
+      : [
+          (wuerfel(figur, n * 2 + 500) * 2 - 1) * weite,
+          (wuerfel(figur, n * 2 + 501) - 0.5) * weite * 0.7,
+        ];
+  const n = Math.floor(t / ruhe);
+  const w = weich((t - n * ruhe) / 0.07);
+  const [a, b] = [ziel(n - 1), ziel(n)];
+  return [misch(a[0], b[0], w), misch(a[1], b[1], w)];
+}
+
+/**
+ * Lebendiges Gesicht zur Zeit t in Sekunden: Lidschläge, Blicksprünge, dazu Sprechen nach einer Lautspur.
+ * blick: fester Blick [x, y] statt wandernder Augen. grund: Ausdruck, auf dem alles aufbaut, zum Beispiel { winkel: 0.4 }.
+ */
+export function gesichtBei(figur, t, { spur = [], blick, grund = {} } = {}) {
+  const k = kinetik(figur);
+  const mund = mundBei(spur, t, k);
+  const zu = lidschlag(figur, t, k);
+  const [bx, by] = blick ?? blickBei(figur, t, k);
+  // Die Brauen folgen der Betonung, also den offenen Vokalen, nur träger als der Mund
+  const betont = spur.reduce((s, l) => {
+    const m = (l.von + l.bis) / 2;
+    return s + (LAUTE[l.laut]?.auf > 0.45 ? Math.max(0, 1 - Math.abs(t - m) / 0.22) : 0);
+  }, 0);
+  const g = { ...grund };
+  for (const [name, wert] of Object.entries(mund)) g[name] = (g[name] ?? 0) + wert;
+  g.schief = k.schief;
+  g.blick_x = (grund.blick_x ?? 0) + bx;
+  g.blick_y = (grund.blick_y ?? 0) + by;
+  const ruhe = klemme((grund.lid ?? 0) + k.lid, -0.3, 1);
+  g.lid = misch(ruhe, 1, zu);
+  g.unterlid = (grund.unterlid ?? 0) + 0.25 * zu;
+  g.braue = (grund.braue ?? 0) + k.braue * 0.6 * klemme(betont, 0, 1) - 0.12 * zu;
+  return g;
+}
+
+/** Kleine Kopfbewegung beim Sprechen in Grad, zur Kopfneigung der Pose addieren. */
+export function kopfBeimSprechen(figur, t, spur) {
+  if (!spur?.length) return 0;
+  const [von, bis] = [spur[0].von, spur[spur.length - 1].bis];
+  const an = weich((t - von) / 0.3) * weich((bis + 0.3 - t) / 0.3);
+  const k = kinetik(figur);
+  return an * k.kopf * (Math.sin(t * 5.1) * 0.6 + Math.sin(t * 8.3 + 1) * 0.4);
+}

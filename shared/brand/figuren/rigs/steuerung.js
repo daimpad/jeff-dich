@@ -8,6 +8,9 @@
  * Winkel in Grad, 0 = Ruhelage. Arme und Beine: positiv = nach vorn. Knie und Ellbogen: positiv = beugen.
  * Kiefer: positiv = öffnen. Kopf und Oberkörper: positiv = nach hinten.
  */
+import { setzeSpiel } from './instrument.js';
+import { setzeGesicht, verformungFuer } from './mimik.js';
+
 export const GELENKE = {
   kopf: ['Kopf', -20, 20],
   braue: ['Braue', -10, 14],
@@ -158,11 +161,16 @@ export const grundpose = (svg) => JSON.parse(svg.dataset.grund ?? '{}');
 const GEGENLAEUFIG = /^(kiefer|braue|unterschenkel_)/;
 
 /** Mundhöhle als geschlossene Form zwischen Oberlippe (fest) und Unterlippe (dreht mit dem Kiefer). */
-function oeffneMund(svg, winkel) {
+function oeffneMund(svg, winkel, feld) {
   const mund = svg.querySelector('[data-mund]');
   const kiefer = svg.querySelector('[data-teil="kiefer"]');
   if (!mund || !kiefer) return;
-  const lies = (text) => text.split(' ').map((p) => p.split(',').map(Number));
+  const lies = (text) =>
+    text.split(' ').map((p) => {
+      const [x, y] = p.split(',').map(Number);
+      const [dx, dy] = feld ? feld(x, y) : [0, 0];
+      return [x + dx, y + dy];
+    });
   const text = (p) => p.map((v) => v.toFixed(1)).join(' ');
   const linie = (punkte) => punkte.map(text).join('L');
   const [hoehle, zaehne] = mund.children;
@@ -214,13 +222,17 @@ function kuerzeBeckenlinie(svg, winkel) {
 /** Pose auf ein geladenes Rig-SVG anwenden; nicht genannte Gelenke gehen in die Ruhelage. */
 export function setzePose(svg, winkelwerte = {}) {
   const pose = { ...grundpose(svg), ...winkelwerte };
+  // Beim Sprechen geht der Kiefer mit, höchstens 8 Grad
+  if (pose.gesicht) pose.kiefer = (pose.kiefer ?? 0) + 8 * (pose.gesicht.auf ?? 0);
   for (const g of svg.querySelectorAll('[data-teil]')) {
     const { teil, px, py } = g.dataset;
     const winkel = (pose[teil] ?? 0) * (GEGENLAEUFIG.test(teil) ? -1 : 1);
     const lage = teil === 'figur' ? `translate(${pose.x ?? 0} ${pose.y ?? 0}) ` : '';
     g.setAttribute('transform', `${lage}rotate(${winkel} ${px} ${py})`);
   }
-  oeffneMund(svg, pose.kiefer ?? 0);
+  setzeSpiel(svg, pose.spiel);
+  setzeGesicht(svg, pose.gesicht);
+  oeffneMund(svg, pose.kiefer ?? 0, verformungFuer(svg, pose.gesicht));
   kuerzeBeckenlinie(svg, pose.oberschenkel_nah ?? 0);
   const zeige = (auswahl, an) => {
     for (const e of svg.querySelectorAll(auswahl)) {

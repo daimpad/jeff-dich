@@ -54,6 +54,15 @@ die Zeichenhilfen. `rig.py` setzt daraus die SVGs zusammen: `python3 tools/figur
 - Zwei Glieder teilen sich am Gelenk einen Kreis und sind ringsum geschlossen. Danach deckt ein Flicken ohne Linie die
   Konturen zu, die innen liegen. Zeigt ein Glied stark verkürzt nach vorn, blendet die Steuerung den Flicken aus.
 
+**Gesichter:** `gesicht.py` enthält je Kopf die Maße für `rigs/mimik.js` (Lidränder, Pupillen, Brauen, Mundlinie, Kiefer), `G` für vorn,
+`S` für das Profil. Der gezeichnete Kopf wird dafür nur in feinere Kurvenstücke geteilt (`pfad.py`). Die Maße stehen als JSON im
+SVG (`data-gesicht`). Neue Köpfe: Lidränder und Mundlinie an der Zeichnung abnehmen, dann geschlossene Lider, Blicke und alle Laute
+am Bild prüfen.
+
+**Instrument:** `instrument.py` rechnet die Gitarre aus einem räumlichen Modell in jede Ansicht. Beim Spielen ersetzen eigene Arme die
+gewöhnlichen, weil die Unterarme auf den Betrachter zeigen: `rigs/instrument.js` legt ihre Umrisse auf die Gliedachsen, die Breite bleibt.
+Lage, Neigung, Gurt und Ellbogen stehen unter `spielt` in `frontal.py` und `figuren.py`.
+
 **Teamfiguren:** `team.py` ergänzt Figuren aus den Gruppenbildern (Maße, Kleidung, Farben), `koepfe.py` ihre Köpfe von vorn
 und hinten. Beide Skripte oben bauen sie mit.
 

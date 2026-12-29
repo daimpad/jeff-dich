@@ -52,7 +52,7 @@ def abtasten(s,n=6):
 def bogen(cx,cy,r,a0,a1,n=9):
     """Kreisbogen in Grad (0 rechts, 90 unten) als Punktliste"""
     return [(cx+r*math.cos(math.radians(a0+(a1-a0)*i/(n-1))),cy+r*math.sin(math.radians(a0+(a1-a0)*i/(n-1)))) for i in range(n)]
-def sichel(p,b,ab=1.1,n=8):
+def sichel(p,b,ab=1.1,n=8,punkte=False):
     """Schattenflaeche entlang einer Konturlinie p, in der Mitte b breit und an den Enden spitz.
     Das Vorzeichen von b waehlt die Seite: positiv liegt in Laufrichtung rechts"""
     q=abtasten(p,n); L=[0]
@@ -61,7 +61,7 @@ def sichel(p,b,ab=1.1,n=8):
     for i,(x,y) in enumerate(q):
         u,v=q[max(i-1,0)],q[min(i+1,len(q)-1)]; l=math.dist(u,v)+1e-9; nx,ny=-(v[1]-u[1])/l*g,(v[0]-u[0])/l*g
         w=ab+abs(b)*max(0,math.sin(math.pi*L[i]/L[-1]))**.7; A.append((x+nx*ab,y+ny*ab)); I.append((x+nx*w,y+ny*w))
-    return 'M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in A+I[::-1])+'Z'
+    return A+I[::-1] if punkte else 'M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in A+I[::-1])+'Z'
 def straehnen(leit,je=2,saat=1,rand=(.12,.3)):
     """feine Straehnen zwischen Leitlinien: je Paar 'je' Zwischenlinien, Anfang und Ende leicht versetzt"""
     import random
@@ -160,6 +160,18 @@ def groesser(d,s,c,teile=('kiefer','haar','ohr','gesicht')):
 def dunkler(farbe,k):
     """zweiter Ton einer Farbe: k<1 dunkler, k>1 heller"""
     c=[int(farbe[i:i+2],16) for i in(1,3,5)]; return '#'+''.join(f'{round(v*k if k<=1 else 255-(255-v)*(2-k)):02X}' for v in c)
+def innen(p,m=WK/2+.05):
+    """Vieleck um m nach innen versetzt (Gehrung an den Ecken)"""
+    q=[]
+    for u in p:
+        if not q or math.hypot(u[0]-q[-1][0],u[1]-q[-1][1])>.05: q.append(u)
+    if math.hypot(q[0][0]-q[-1][0],q[0][1]-q[-1][1])<=.05: q.pop()
+    g=1 if sum(u[0]*v[1]-v[0]*u[1] for u,v in zip(q,q[1:]+q[:1]))>0 else -1; n=len(q); o=[]
+    N=[]
+    for u,v in zip(q,q[1:]+q[:1]): l=math.hypot(v[0]-u[0],v[1]-u[1]); N.append((-g*(v[1]-u[1])/l,g*(v[0]-u[0])/l))
+    for i in range(n):
+        a,b=N[i-1],N[i]; k=m/max(.35,1+a[0]*b[0]+a[1]*b[1]); o.append((q[i][0]+(a[0]+b[0])*k,q[i][1]+(a[1]+b[1])*k))
+    return o
 class Teil:
     def __init__(s,pal): s.o=[]; s.pal=pal
     def f(s,farbe,p,d=None): s.o.append(f'<path data-farbe="{farbe}" fill="{s.pal[farbe]}" d="{d or kurve(p,True)}"/>'); return s
