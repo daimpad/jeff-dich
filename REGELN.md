@@ -113,7 +113,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Festgelegte Sätze, Wortlaut nicht verändern:
   - „Jeff dich.“
   - „Un ihr? Kommt rein!“
-  - „Ah, der joode Muff“ (Sängerin, ironisch, weiches D)
+  - „Ah, de biese Muff.“ (Sängerin, ironisch, weiches D, langes i; „biese“ heißt „böse“)
   - „Watt soll dat werden, wenn et fertisch is?“ (Muff, abschätzig verwundert)
 - Bezug ist die Mundart um Steiningen, nicht allgemein Rheinisch oder Kölsch. Formen Wort für Wort belegen, keine Lautregel übertragen.
 - Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich: höher, bissig und ein bisschen knatschig.
