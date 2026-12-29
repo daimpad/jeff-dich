@@ -117,6 +117,7 @@ def kopf(fig,svg,pal):
     """svg: Inhalt eines neutralen Kopfes. Ergebnis: Gruppe mit verformbarer Zeichnung und lebendiger Ebene"""
     d=G[fig]; inhalt=re.sub(r'^.*?<svg[^>]*>','',svg,flags=re.S).rsplit('</svg>',1)[0]; z=d.get('zahn')
     def teil(m):
+        if m[1]=='schatten': return '' # aus schattenton.mjs, hier gelten die eigenen Schattenformen unter 'schatten'
         farbe,rest,p=m[1],m[2],pfad.lies(m[3])
         if z: p=ohne_zahn(p,z['box'])
         return f'<path data-farbe="{farbe}"{rest} d="{pfad.text([pfad.feiner(q,d["zone"],7) for q in p])}"/>'+''.join(f'<path data-farbe="{farbe}_s" fill="{pal[farbe+"_s"]}" d="{pfad.text([pfad.feiner(q,d["zone"],7) for q in pfad.lies(kurve(x,True))])}"/>' for x in d.get('schatten',{}).get(farbe,[]))

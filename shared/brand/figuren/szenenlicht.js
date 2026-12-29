@@ -1,11 +1,12 @@
 /**
- * Szenenlicht: setzt eine Bandfigur ins Licht ihrer Umgebung, ohne sie umzuzeichnen. Schwarze Schattenflächen
- * auf der abgewandten Seite, ein warmer Lichtrand zur Lichtquelle hin, dazu die Neigung des Bodenschattens.
+ * Szenenlicht: setzt eine Bandfigur ins Licht ihrer Umgebung, ohne sie umzuzeichnen. Ein ruhiger Schatten auf
+ * der abgewandten Seite, im dunkleren Ton der jeweiligen Farbe, ein schmaler Lichtrand zur Lichtquelle hin, dazu die Neigung
+ * des Bodenschattens.
  *
  *   import { lichtFuer, beleuchte } from './szenenlicht.js';
  *   beleuchte(svg, lichtFuer('vulkaneifel_nacht', x, y));   // nach jedem setzePose()
  *
- * Gesichter bleiben frei: Am Kopf ist der Schatten nur ein schmaler Strich.
+ * Gesichter bleiben frei: Am Kopf ist der Schatten nur ein schmaler Streifen.
  * Der Filter rechnet je Bild und ist für Film und Standbild gedacht. Auf der Webseite liegt das Licht der Band
  * fertig als Pfad in umgebungen/ebenen/band.svg (tools/figuren/band-licht.mjs).
  */
@@ -50,73 +51,81 @@ export function lichtFuer(szene, x, y) {
   return { richtung: [dx / lang, dy / lang], farbe };
 }
 
-/** Breiten in Einheiten der Figur: Lichtrand, Schattenfläche, Schraffur, kleinste beleuchtete Dicke. */
+/** Schatten und Lichtrand liegen durchscheinend über der Figur, so bleibt jede Farbe in ihrem Ton. */
+export const SCHATTEN = { farbe: '#080D12', deckung: 0.34 };
+export const RAND_DECKUNG = 0.72;
+
+/** Breiten in Einheiten der Figur: Lichtrand, Schattenfläche, kleinste beleuchtete Dicke. */
 export const TEILE = {
-  // ganzes Rig: schmaler, sonst liegen waagerecht gestreckte Arme völlig im Schwarz
-  figur: { rand: 14, schatten: 23, strich: 20, dicke: 12 },
-  koerper: { rand: 15, schatten: 38, strich: 28, dicke: 13 },
-  instrument: { rand: 9, schatten: 12, strich: 10, dicke: 8 },
-  hand: { rand: 8, schatten: 8, strich: 8, dicke: 9 },
-  kopf: { rand: 12, schatten: 5, strich: 1, dicke: 8 },
+  // ganzes Rig: schmaler, sonst liegen waagerecht gestreckte Arme völlig im Schatten
+  figur: { rand: 7, schatten: 22, dicke: 12 },
+  koerper: { rand: 8, schatten: 34, dicke: 13 },
+  instrument: { rand: 5, schatten: 12, dicke: 8 },
+  hand: { rand: 5, schatten: 8, dicke: 9 },
+  kopf: { rand: 7, schatten: 8, dicke: 8 },
 };
 
 // Im Profil liegt das Licht auf dem Gesicht: schmal halten, damit Nase und Mund lesbar bleiben
-const RAND_GESICHT = 5;
+const RAND_GESICHT = 4;
 
 /**
  * SVG-Filter für ein Figurenteil. kopf: Rechteck [x, y, breite, hoehe], in dem Schatten und Rand schmal bleiben.
- * nur: 'schwarz' oder 'rand' liefert die Ebene einzeln (zum Nachzeichnen als Pfad).
+ * nur: 'schatten' oder 'rand' liefert die Ebene einzeln und deckend (zum Nachzeichnen als Pfad).
  */
 export function lichtfilter(id, { richtung: [x, y], farbe }, { teil = 'figur', kopf, nur } = {}) {
-  const { rand, schatten, strich, dicke } = TEILE[teil];
+  const { rand, schatten, dicke } = TEILE[teil];
   const zahl = (v) => Number(v.toFixed(2));
-  // Fläche minus verschobene Fläche ergibt den Streifen; das Rauschen macht die Kante unregelmäßig
-  const streifen = (von, weg, rau, ziel) =>
-    `<feOffset in="${von}" dx="${zahl(x * weg)}" dy="${zahl(y * weg)}" result="${ziel}1"/>` +
-    `<feDisplacementMap in="${ziel}1" in2="rauschen" scale="${zahl(rau)}" xChannelSelector="R" yChannelSelector="G" result="${ziel}2"/>` +
-    `<feComposite in="${von}" in2="${ziel}2" operator="out" result="${ziel}"/>`;
-  // Schrumpfen und Wachsen über Weichzeichnen und Schwelle, rund zehnmal so schnell wie feMorphology
+  // Schrumpfen, Wachsen und Runden über Weichzeichnen und Schwelle, rund zehnmal so schnell wie feMorphology
   const weich = (von, breite, schwelle, ziel) =>
-    `<feGaussianBlur in="${von}" stdDeviation="${breite}"/>` +
+    `<feGaussianBlur in="${von}" stdDeviation="${zahl(breite)}"/>` +
     `<feComponentTransfer result="${ziel}"><feFuncA type="linear" slope="12" intercept="${zahl(0.5 - 12 * schwelle)}"/></feComponentTransfer>`;
-  const { schatten: schmal } = TEILE.kopf;
-  const amKopf = kopf
-    ? `<feFlood x="${zahl(kopf[0])}" y="${zahl(kopf[1])}" width="${zahl(kopf[2])}" height="${zahl(kopf[3])}" flood-color="#000" result="kopf"/>` +
-      `<feComposite in="breit" in2="kopf" operator="out" result="unten"/>` +
-      streifen('dick', schmal, schmal, 'schmal') +
-      `<feComposite in="schmal" in2="kopf" operator="in" result="oben"/>` +
-      `<feMerge result="dunkel"><feMergeNode in="unten"/><feMergeNode in="oben"/></feMerge>`
-    : `<feMerge result="dunkel"><feMergeNode in="breit"/></feMerge>`;
-  const lagen = { schwarz: ['schwarz'], rand: ['licht'] }[nur] ?? [
+  // Fläche minus verschobene, gerundete Fläche ergibt einen gleichmäßigen Streifen
+  const streifen = (von, form, weg, ziel) =>
+    `<feOffset in="${form}" dx="${zahl(x * weg)}" dy="${zahl(y * weg)}" result="${ziel}1"/>` +
+    `<feComposite in="${von}" in2="${ziel}1" operator="out" result="${ziel}"/>`;
+  // Am Kopf eigene Breite: außerhalb des Rechtecks breit, innerhalb schmal
+  const mitKopf = (breit, schmal, ziel) =>
+    kopf
+      ? `<feComposite in="${breit}" in2="kopf" operator="out" result="${ziel}Unten"/>` +
+        `<feComposite in="${schmal}" in2="kopf" operator="in" result="${ziel}Oben"/>` +
+        `<feMerge result="${ziel}"><feMergeNode in="${ziel}Unten"/><feMergeNode in="${ziel}Oben"/></feMerge>`
+      : `<feMerge result="${ziel}"><feMergeNode in="${breit}"/></feMerge>`;
+  const lagen = { schatten: ['dunkel'], rand: ['licht'] }[nur] ?? [
     'SourceGraphic',
-    'schwarz',
+    'dunkel',
     'licht',
   ];
+  const deckung = (wert) => (nur ? 1 : wert);
   return (
     `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">` +
-    `<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="rauschen"/>` +
-    `<feTurbulence type="fractalNoise" baseFrequency="0.009 0.13" numOctaves="1" seed="9"/>` +
-    `<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 0 0 0 -7" result="striche"/>` +
+    (kopf
+      ? `<feFlood x="${zahl(kopf[0])}" y="${zahl(kopf[1])}" width="${zahl(kopf[2])}" height="${zahl(kopf[3])}" flood-color="#000" result="kopf"/>`
+      : '') +
     // Kontur aussparen, dünne Teile wie Ständer und Finger weglassen
-    weich('SourceAlpha', 4.5, 0.84, 'innen') +
+    weich('SourceAlpha', 2.8, 0.93, 'innen') +
     weich('SourceAlpha', dicke, 0.68, 'kern') +
     weich('kern', dicke / 2, 0.08, 'grob') +
     `<feComposite in="innen" in2="grob" operator="in" result="flaeche"/>` +
-    `<feComposite in="SourceAlpha" in2="grob" operator="in" result="dick"/>` +
-    streifen('dick', schatten, schatten * 1.1, 'tief') +
-    streifen('dick', schatten + strich, schatten * 1.1, 'halb') +
-    `<feComposite in="halb" in2="striche" operator="in" result="schraffur"/>` +
-    `<feMerge result="breit"><feMergeNode in="tief"/><feMergeNode in="schraffur"/></feMerge>` +
-    amKopf +
-    `<feFlood flood-color="#0D0E0E"/><feComposite in2="dunkel" operator="in" result="schwarz"/>` +
-    streifen('flaeche', -rand, rand * 1.3, 'kante') +
+    // Fransen, Falten und Haarspitzen glätten, damit die Schattenkante ruhig verläuft
+    weich('flaeche', dicke / 2, 0.5, 'form') +
+    `<feFlood flood-color="#000" result="alles"/>` +
+    // Runden lässt kleine Flecken weg, etwa aus der Lücke zwischen Arm und Rumpf
+    streifen('alles', 'form', schatten, 'breitRoh') +
+    weich('breitRoh', dicke / 1.7, 0.56, 'breit') +
     (kopf
-      ? `<feComposite in="kante" in2="kopf" operator="out" result="kanteUnten"/>` +
-        streifen('flaeche', -RAND_GESICHT, RAND_GESICHT, 'fein') +
-        `<feComposite in="fein" in2="kopf" operator="in" result="kanteOben"/>` +
-        `<feMerge result="saum"><feMergeNode in="kanteUnten"/><feMergeNode in="kanteOben"/></feMerge>`
-      : `<feMerge result="saum"><feMergeNode in="kante"/></feMerge>`) +
-    `<feFlood flood-color="${farbe}"/><feComposite in2="saum" operator="in" result="licht"/>` +
+      ? streifen('alles', 'form', TEILE.kopf.schatten, 'schmalRoh') +
+        weich('schmalRoh', 3, 0.56, 'schmal')
+      : '') +
+    mitKopf('breit', 'schmal', 'streif') +
+    `<feComposite in="flaeche" in2="streif" operator="in" result="schattenflaeche"/>` +
+    `<feFlood flood-color="${SCHATTEN.farbe}" flood-opacity="${deckung(SCHATTEN.deckung)}"/><feComposite in2="schattenflaeche" operator="in" result="dunkel"/>` +
+    streifen('flaeche', 'flaeche', -rand, 'kante') +
+    (kopf ? streifen('flaeche', 'flaeche', -RAND_GESICHT, 'fein') : '') +
+    mitKopf('kante', 'fein', 'saumRoh') +
+    // Schwarze Linien bleiben vor dem Lichtrand stehen
+    `<feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 8 2 0 -1.3" result="hell"/>` +
+    `<feComposite in="saumRoh" in2="hell" operator="in" result="saum"/>` +
+    `<feFlood flood-color="${farbe}" flood-opacity="${deckung(RAND_DECKUNG)}"/><feComposite in2="saum" operator="in" result="licht"/>` +
     `<feMerge>${lagen.map((l) => `<feMergeNode in="${l}"/>`).join('')}</feMerge></filter>`
   );
 }

@@ -19,7 +19,6 @@ OFFEN = {
     'muff': ['Bewegt sich bisher nur im Film'],
     'nachtwiese': ['Bewegt sich bisher nur im Film'],
 }
-AELTER = 'Ältere Fassung, ohne den Schattenton der beweglichen Figuren'
 ZURUECKGESTELLT = {'hublift', 'rampe', 'rollstuhlpodest'}  # REGELN.md, Abschnitt 6
 
 BAND = {'saengerin': ('Sängerin', 'Mikrofon'), 'gitarrist': ('Gitarrist', 'Gitarre'), 'bassistin': ('Bassistin', 'Bass'), 'schlagzeuger': ('Schlagzeuger', 'Schlagzeug')}
@@ -143,9 +142,9 @@ def motive():
     for id, (titel, _) in BAND.items():
         namen = sorted(p.stem for p in (MARKE / f'figuren/{id}/svg').glob('*.svg'))
         varianten = [{'titel': lesbar(n), 'fassungen': hell_dunkel(id, n)} for n in namen]
-        liste.append(eintrag(f'motive-{id}', f'{titel}, fertige Motive', 'motive', 'bild', varianten, bewegt=False, offen=[AELTER]))
+        liste.append(eintrag(f'motive-{id}', f'{titel}, fertige Motive', 'motive', 'bild', varianten, bewegt=False))
     zusammen = [{'titel': t, 'fassungen': {'dunkel': f'figuren/band/band_{n}.svg', 'hell': f'figuren/band/band_{n}_hell.svg'}} for n, t in (('stehend', 'Stehend'), ('buehne', 'Auf der Bühne'), ('unterwegs', 'Unterwegs'))]
-    liste.append(eintrag('motive-band', 'Band zusammen', 'motive', 'bild', zusammen, bewegt=False, offen=[AELTER]))
+    liste.append(eintrag('motive-band', 'Band zusammen', 'motive', 'bild', zusammen, bewegt=False))
     return liste
 
 

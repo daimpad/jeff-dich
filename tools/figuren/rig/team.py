@@ -121,7 +121,7 @@ def grossauge_extra(T):
     T.f('haut','-26,314! 26,314! 27,322 18,340 0,352! -18,340 -27,322!').l('-27,322 -18,340 0,352! 18,340 27,322',2).ls(['-18,322 -9,332 -4,337','18,322 9,332 4,337'],1.6)
     T.roh(kette('-25,330 -20,362 0,384 20,362 25,330',T.pal)).l('-22,330 -14,390 0,410 14,390 22,330',3.6).s('metall',['-22,330 -14,390 0,410 14,390 22,330'],1.8).k('metall',0,418,8,2).k('shirt',0,418,3.6,1.3)
     for f_ in(lambda q:pts(q),spiegel):
-        for q in FALTEN: T.f('linie',f_(q))
+        for q in FALTEN: T.f('top_s',f_(q))
         T.s('top_h',[f_(q) for q in LICHT],1.8)
         # Reissverschluss an der offenen Kante
         z='24,424 20,452 22,500 27,549'; T.l(f_(z),5).s('metall',[f_(z)],2.6).ls([[(x-2.4,y,1),(x+2.4,y+.4,1)] for x,y in __import__('form').abtasten(f_(z),9)[1:-1]],1)
@@ -133,7 +133,7 @@ def grossauge_extra(T):
         t_='38,488! 66,466!'; T.l(f_(t_),6).s('metall',[f_(t_)],2.8).k('metall',f_('38,490')[0][0],491,2.8,1.3)
 def grossauge_extra_hinten(T):
     for f_ in(lambda q:pts(q),spiegel):
-        for q in FALTEN[:4]: T.f('linie',f_(q))
+        for q in FALTEN[:4]: T.f('top_s',f_(q))
         T.s('top_h',[f_(q) for q in LICHT[:4]],1.8)
         T.fl('top',f_('60,337! 84,348! 84,360! 60,350!'),2).k('metall',f_('68,350')[0][0],347,2.8,1.3)
     T.fl('top','-66,330! -62,300 -44,284! 0,290 44,284! 62,300 66,330! 34,344 0,348 -34,344',2.6).s('top_h',['-50,298 0,304 50,298'],1.8)
