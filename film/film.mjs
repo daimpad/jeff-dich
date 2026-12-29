@@ -33,7 +33,8 @@ for (const f of format ? [format] : ['hoch', 'quer']) {
       `${id}-${f}`,
       ziel,
       '--log=error',
-      ...(bild ? [`--frame=${bild}`] : []),
+      // Mit mehreren Tabs bremst das Szenenlicht (SVG-Filter) ohne Grafikkarte auf ein Vielfaches
+      ...(bild ? [`--frame=${bild}`] : ['--concurrency=1']),
       ...(process.env.BROWSER ? [`--browser-executable=${process.env.BROWSER}`] : []),
     ],
     { cwd: ORDNER, stdio: 'inherit', shell: process.platform === 'win32' },
