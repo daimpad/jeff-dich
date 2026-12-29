@@ -107,6 +107,7 @@
     {"box": null, "teile": [], "id": "elfe", "titel": "Elfe im Rollstuhl", "thema": "figuren", "datei": "figuren/rigs/elfe_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "brillenfigur", "titel": "Figur mit Brille", "thema": "figuren", "datei": "figuren/rigs/brillenfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "fotofigur", "titel": "Figur mit Kamera", "thema": "figuren", "datei": "figuren/rigs/fotofigur_front.svg", "steuerung": "figuren/rigs.html"},
+    {"box": null, "teile": [], "id": "pinkfigur", "titel": "Figur mit Ukulele", "thema": "figuren", "datei": "figuren/rigs/pinkfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "grossauge", "titel": "Figur mit roten Dreads", "thema": "figuren", "datei": "figuren/rigs/grossauge_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "gitarrist", "titel": "Gitarrist", "thema": "figuren", "datei": "figuren/rigs/gitarrist_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "schlagzeuger", "titel": "Schlagzeuger", "thema": "figuren", "datei": "figuren/rigs/schlagzeuger_front.svg", "steuerung": "figuren/rigs.html"},
