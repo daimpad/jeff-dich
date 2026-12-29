@@ -128,7 +128,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   Nur hier dürfen Figuren auch auf reinen Farbflächen erscheinen, ohne Szenenlicht und Standfläche, und die Band darf springen.
   Personen, Teile von Personen und Dinge dürfen hineinfliegen. Der Muff kommt vor, schlecht gelaunt wie immer.
 - Der Termin am Ende eines Clips erscheint immer als lebendige Überschrift wie die Namen im Abspann: groß, leicht vibrierend, etwas
-  trashig, klar vom Hintergrund abgehoben, ohne Farbkasten. Dazu gehört in allen Clips das Logo des Festivals, damit klar ist, was da stattfindet.
+  trashig, klar vom Hintergrund abgehoben, ohne Farbkasten.
+  Dabei stehen immer das Logo und ein klarer Hinweis auf das Jeff Dich Festival, damit man weiß, was zu diesem Termin stattfindet.
 - Abspann: dunkelgrüner CI-Grund, Namen nacheinander, darüber klein die Funktion in der Fließtextschrift, leicht schwankend wie ein
   Comic-Strip. Links kommentiert der Muff argwöhnisch jeden Namen und wird am Ende weggeblasen. Ausblendung in ein Rohr, das Logo bleibt stehen.
 
