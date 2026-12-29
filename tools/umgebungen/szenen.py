@@ -8,7 +8,7 @@ from pathlib import Path
 from objekte import *  # noqa: F403
 from bewegung import glutfluss, stil, teil
 from metal import milane
-from vulkane import HAUPTLAUF, LINIEN, Berg, zeichne, vulkan_klein, vulkan_mittel
+from vulkane import HAUPTLAUF, LINIEN, vulkan_klein, vulkan_mittel
 from zeichnen import *  # noqa: F403
 
 MARKE = Path(__file__).resolve().parents[2] / 'shared' / 'brand'
@@ -279,25 +279,16 @@ def lichtkegel(p):
 
 
 def buehne_hinten(p, licht=True):
-    """Alles hinter der Band: Portal, Rückwand, Licht, Boden."""
-    o = rechteck(380, 330, 1160, 372, '#1B1430', 1)
-    strahlen = ''
-    for i in range(18):
-        a, b = math.radians(180 + i * 10), math.radians(185 + i * 10)
-        strahlen += poly([(960, 660), (960 + math.cos(a) * 900, 660 + math.sin(a) * 900), (960 + math.cos(b) * 900, 660 + math.sin(b) * 900)], '#3B1A66', 0)
-    wand = 'M380 330H1540V702H380Z'
-    lila = dict(p, fels='#5B2A8F', fels2='#43206B', fels3='#7538B0')
-    bb = Berg(19, 208, 330, 350, 104, neigung=-5, steil=0.35, rau=6)
-    berg = setze(lambda: zeichne(bb, lila, [-0.8, -0.5, -0.24, 0.3, 0.56, 0.82], [
-        dict(u0=0.5, u1=0.56, t0=0, t1=0.6, w0=16, w1=13), dict(u0=-0.55, u1=-0.5, t0=0, t1=0.5, w0=15, w1=12),
-        dict(u0=0, u1=0.1, t0=0, t1=1.05, w0=26, w1=44, zunge=False)], [(0, 0.3, 10)], gruen=0, steine=10), 960, 716)
-    o += gruppe('rueckwand', maske(wand, strahlen + berg + pfad(herz_d(960, 450, 82), ROT)), pfad(wand))
-    vorh = ''
+    """Alles hinter der Band: schwarzer Aushang an Rückwand und Seiten, Licht, Boden."""
+    o = ''
     for s in (-1, 1):
-        x = 960 + s * 580
-        pts = [(x, 330), (x - s * 120, 330), (x - s * 104, 450), (x - s * 70, 570), (x - s * 84, 712), (x, 712)]
-        vorh += poly(pts, '#7A1230') + ''.join(poly([(x - s * (22 + i * 24), 332), (x - s * (18 + i * 17), 540), (x - s * (18 + i * 18), 708)], 'none', 0.7, zu=False) for i in range(4))
-    o += gruppe('vorhang', vorh)
+        x = lambda v: 960 + s * v
+        o += poly([(x(580), 340), (x(690), 330), (x(690), 858), (x(588), 702)], '#0E1416')
+        o += schn([((x(590 + i * 19), 352), (x(598 + i * 17), 700 + i * 24), 5, 0.02) for i in range(1, 5)], '#1F2A2D')
+    o = gruppe('seitenaushang', o)
+    falten = ''.join(schn([((x, 344), (x + 5 * (-1) ** (x // 58), 698), 9 if x // 58 % 3 else 15, 0.015)], '#2A2140') for x in range(410, 1530, 58))
+    wand = 'M380 330H1540V704H380Z'
+    o += gruppe('rueckwand', fl(wand, '#171226'), falten, zug(wand, 1))
     boden = poly([(372, 702), (1548, 702), (1640, 856), (280, 856)], HOLZ)
     for i in range(1, 16):
         boden += poly([(372 + i * 73.5, 702), (280 + i * 85, 856)], 'none', 0.6, zu=False)
@@ -305,57 +296,79 @@ def buehne_hinten(p, licht=True):
     return o + (lichtkegel(p) if licht else '')
 
 
-def kegel_neu(db, p):
-    """Vulkandach; die Mitte bleibt ruhig, damit die Wortmarke lesbar ist."""
-    return zeichne(db, p, [-0.93, -0.78, -0.62, 0.56, 0.72, 0.9], [
-        dict(u0=0.62, u1=0.74, t0=0.0, t1=0.8, w0=30, w1=20, welle=0.05), dict(u0=0.68, u1=0.56, t0=0.36, t1=0.74, w0=14, w1=14, welle=0.03),
-        dict(u0=-0.62, u1=-0.7, t0=0.0, t1=0.84, w0=30, w1=20, welle=0.05), dict(u0=-0.68, u1=-0.5, t0=0.3, t1=0.7, w0=14, w1=14, welle=0.03),
-    ], [(0.1, 0.4, 10)], gruen=0, steine=0, offen=True)
+def mast(x, y1, y2, b=40):
+    """Stehende Traverse mit Fußplatte."""
+    m = round((y2 - y1) / 36)
+    f = (y2 - y1) / m
+    o = stange([(x + (b / 2 - 3) * (-1) ** i, y1 + i * f) for i in range(m + 1)], 3.6, GUSS, GUSS_L)
+    o += ''.join(stange([(x + s * b / 2, y1), (x + s * b / 2, y2)], 6.5, GUSS, STAHL_L if s < 0 else GUSS_L) for s in (-1, 1))
+    return o + stueck(viereck(x - b * 0.8, y2 - 5, b * 1.6, 13), GUSS, GUSS_L, 1, 3)
 
 
-def buehne_ausbruch(p):
-    return gruppe('ausbruch', setze(ausbruch, 960, 40, 0.79, p=p))
+def sidewing(p):
+    """Bedruckte Plane im Gerüstrahmen neben der Bühne: eine Abbildung unseres Vulkans. Nullpunkt = Mitte am Boden."""
+    b, o, u = 156, -604, -64
+    ecken = [(-b, o), (b, o), (b, u), (-b, u)]
+    g = stange([(-b - 14, u - 40), (b + 14, -8)], 5, GUSS, GUSS_L) + stange([(b + 14, u - 40), (-b - 14, -8)], 5, GUSS, GUSS_L)
+    for x in (-b - 14, b + 14):
+        g += stange([(x, o - 26), (x, 0)], 8, GUSS, STAHL_L) + stueck(viereck(x - 17, -5, 34, 9), GUSS, GUSS_L, 1, 2)
+    for y in (o - 15, u + 15):
+        g += stange([(-b - 24, y), (b + 24, y)], 7, GUSS, STAHL_L)
+    # Kabelbinder zwischen Öse und Rohr
+    oesen = [(-b + 10 + i * (2 * b - 20) / 6, y, 0, s) for i in range(7) for y, s in ((o + 9, -1), (u - 9, 1))]
+    oesen += [(s * (b - 9), o + 9 + i * (u - o - 18) / 9, s, 0) for i in range(1, 9) for s in (-1, 1)]
+    g += ''.join(stange([(x, y), (x + dx * 23, y + dy * 24)], 1.6, LEINEN, None, 0.7) for x, y, dx, dy in oesen)
+    plane = rau(ecken, 1.6, 60)
+    druck = fl(plane, CI_GRUEN) + f'<circle cx="0" cy="-392" r="176" fill="{CI_GOLD}" fill-opacity=".16"/><circle cx="0" cy="-392" r="118" fill="{CI_GOLD}" fill-opacity=".2"/>'
+    # Der Druck steht still: bewegliche Teile des Ausbruchs ohne ihre Bewegung
+    druck += re.sub(r' class="[a-z]+" style="[^"]*"', '', setze(vulkan_ausbruch, 0, -96, 0.6, p=p))
+    druck += fl(viereck(-b, -100, 2 * b, 40), CI_GRUEN)
+    # Falten der gespannten Plane
+    falten = schn([((-b, o + 60), (-b + 74, o + 6), 5, 0.1), ((b, o + 84), (b - 90, o + 8), 5, -0.1), ((-b, u - 70), (-b + 60, u - 4), 4, -0.1), ((b, u - 90), (b - 70, u - 6), 5, 0.1),
+                   ((-70, o + 4), (-52, o + 130), 4, 0.05), ((64, u - 4), (50, u - 120), 4, 0.05)], '#FFFFFF', 0.14)
+    falten += schn([((-b, o + 72), (-b + 88, o + 6), 5, 0.1), ((b, o + 98), (b - 104, o + 8), 5, -0.1), ((-60, o + 4), (-42, o + 120), 5, 0.05), ((74, u - 4), (60, u - 110), 5, 0.05)], LINIE, 0.4)
+    rahmen = f'<path fill="none" stroke="{LEINEN}" stroke-width="9" d="{plane}"/>'
+    return g + maske(plane, druck + falten + rahmen) + zug(plane, 1.1) + ''.join(niete(x, y, 2.6) for x, y, _, _ in oesen)
 
 
-def buehne_herzen():
-    return gruppe('herzen', setze(herzen, 960, 70, 1.1))
+def sidewings(p):
+    return ''.join(gruppe(f'sidewing-{name}', setze(sidewing, x, 958, 1, p=p)) for name, x in (('links', -26), ('rechts', 1946)))
 
 
-def pegelanzeige():
-    """Front: Lavaband mit Ausschlägen wie bei einer Pegelanzeige."""
-    o = ''
-    for i, h in enumerate((18, 30, 44, 26, 52, 38, 22, 48, 34, 56, 28, 42, 50, 24, 36, 54, 30, 46, 20)):
-        o += teil('pegel', rechteck(412 + i * 58, 942 - h, 40, h, GLUT if h < 40 else LAVA, 0.8, 3), (i * 5 % 11) * 0.137)
-    return gruppe('pegel', o)
+def buehnendach():
+    """Flaches Bogendach aus dunkler Plane, vorn mit Wortmarke."""
+    def bogen_(y, h, b):
+        return [(960 + b * (i / 12 - 1) , y - h * (1 - (i / 12 - 1) ** 2)) for i in range(25)]
+    aussen, innen = bogen_(344, 176, 760), bogen_(352, 22, 748)
+    d = 'M' + 'L'.join(f'{n(x)} {n(y)}' for x, y in aussen + innen[::-1]) + 'Z'
+    o = stueck(d, '#2A4238', None, 1.1, 8, 0.8)
+    naht = [((960 + x, 344 - 176 * (1 - (x / 760) ** 2) + 5), (960 + x * 0.985, 330 + 6 * (abs(x) / 760)), 2.6, 0) for x in range(-640, 641, 160) if abs(x) > 200]
+    o += schn(naht, LINIE) + schn([((a[0] + 5, a[1] + 5), (e[0] + 5, e[1] - 20), 2.2, 0) for a, e, _, _ in naht], '#46584F')
+    o += schn([(aussen[i], aussen[i + 1], 5, 0) for i in range(3, 20)], '#5C7268', 0.7)
+    return o + wortmarke(960, 194, 350)
 
 
-def buehne_vorn(p, bewegt=True):
-    """Dach, Pfeiler, Boxen, Front, Zugänge. Mit bewegt=False ohne Ausbruch, Herzen und Pegel."""
-    o = ''
-    for s in (-1, 1):
-        o += setze(basaltsaeulen, 960 + s * 640, 862, 1.0, p=p, spiegeln=s > 0, hoehen=(496, 500, 498, 500), glut=False, schutt=False)
-    saeulen = gruppe('basaltpfeiler', o)
-    db = Berg(27, 322, 672, 676, 164, neigung=-6, steil=0.3, rau=6, potenz=2.7)
-    unterkante = poly([(200, 352), (1720, 352), (1688, 372), (234, 372)], p['fels2'])
-    LINIEN.clear()
-    d = gruppe('dach', unterkante, setze(lambda: kegel_neu(db, p), 960, 356), wortmarke(960, 148, 420))
-    au = buehne_ausbruch(p) + buehne_herzen() if bewegt else ''
-    tr = traverse(132, 1788, 366, 28)
+def buehne_vorn(p):
+    """Dach, Masten, Sidewings, Boxen, Front und Treppe."""
+    masten = gruppe('masten', ''.join(mast(x, 350, 950) for x in (252, 1668)))
+    dach = gruppe('dach', buehnendach())
+    tr = traverse(132, 1788, 344, 30)
     lampen = ''
     for x, w, f in LAMPEN:
         lampen += setze(scheinwerfer, x, 400, 1, farbe=f, w=w)
-    boxen = setze(linearray, 180, 424, 0.96) + setze(linearray, 1740, 424, 0.96)
-    front = rechteck(280, 856, 1360, 92, SCHWARZ) + rechteck(270, 850, 1380, 16, HOLZ2)
-    if bewegt:
-        front += pegelanzeige()
+    boxen = setze(linearray, 184, 424, 0.96) + setze(linearray, 1736, 424, 0.96)
+    # Molton vor dem Unterbau, darüber die Bühnenkante
+    front = rechteck(280, 856, 1360, 92, SCHWARZ)
+    front += schn([((x, 868), (x + 3 * (-1) ** (x // 34), 944), 6 if x // 34 % 3 else 10, 0.02) for x in range(398, 1630, 34)], '#26302F')
+    front += rechteck(270, 850, 1380, 16, HOLZ2)
     mon = ''.join(setze(monitorbox, x, 850, 1) for x in (560, 800, 1120, 1360))
-    subs = ''.join(setze(bassbox, x, y, 1) for x, y in ((176, 966), (176, 882), (1744, 966), (1744, 882)))
+    subs = ''.join(setze(bassbox, x, y, 1) for x, y in ((168, 966), (168, 882), (1752, 966), (1752, 882)))
     # Treppe links
     tp = ''
     for i in range(5):
-        tp += rechteck(268, 858 + i * 20, 104, 20, HOLZ if i % 2 == 0 else HOLZ2)
-    tp += ''.join(poly([(x, 960), (x, 890), (x, 792)], 'none', 2.4, zu=False) + poly([(x, 960), (x, 792)], 'none', 1.1, zu=False, linie=METALL) for x in (264, 376))
-    return ''.join([saeulen, au, d, gruppe('traverse', tr, lampen), gruppe('lautsprecher', boxen, subs), gruppe('front', front, mon), gruppe('treppe', tp)])
+        tp += rechteck(278, 858 + i * 20, 104, 20, HOLZ if i % 2 == 0 else HOLZ2)
+    tp += ''.join(poly([(x, 960), (x, 890), (x, 792)], 'none', 2.4, zu=False) + poly([(x, 960), (x, 792)], 'none', 1.1, zu=False, linie=METALL) for x in (276, 384))
+    return ''.join([gruppe('sidewings', sidewings(p)), masten, dach, gruppe('traverse', tr, lampen), gruppe('lautsprecher', boxen, subs), gruppe('front', front, mon), gruppe('treppe', tp)])
 
 
 def band_bild(x, y, b):
@@ -412,27 +425,22 @@ def buehne(p, band=False, ebenen=False):
     hin = gruppe('huegel-fern', flaeche([(-20, 610), (160, 560), (420, 600), (900, 560), (1400, 604), (1740, 548), (1940, 590)], 1080, p['fern'], 0.7))
     wd = gruppe('wald', flaeche(kante, 1080, p['wiese2'], 0.8), wald(p, (-10, 480, lambda x: g(x) + 6), 31, 27, (90, 140), 0.35), wald(p, (1440, 1935, lambda x: g(x) + 6), 33, 27, (90, 140), 0.35))
     acker = flaeche([(-20, 800), (400, 780), (960, 790), (1500, 780), (1940, 804)], 1080, p['wiese'])
-    zelte = gruppe('zelte', setze(zelt, 190, 838, 0.7, 0.95, p=p, farbe='#1E8A98', dunkel='#156873'), setze(zelt, 78, 872, 1, 0.95, p=p, zeichen=True), setze(zelt, 1752, 840, 0.7, 0.95, p=p, farbe='#D93A1E', dunkel='#A32A14'), setze(zelt, 1846, 880, 1, 0.95, p=p, spiegeln=True, farbe='#8A4FB0', dunkel='#633481'))
     feld = flaeche([(-20, 964), (400, 958), (960, 962), (1500, 958), (1940, 966)], 1080, p['wiese'], 0.9)
-    gitter = gruppe('absperrung', ''.join(setze(absperrung, 120 + i * 168, 1050, 1.08, spiegeln=i % 3 == 1, tuch=i in (2, 7)) for i in range(11)))
+    feld += ''.join(setze(grasbueschel, x, y, 1, orte=(0, 16), h=24) for x, y in ((96, 1022), (412, 1056), (655, 1008), (1010, 1050), (1290, 1014), (1575, 1060), (1822, 1020)))
 
-    hinten = [himmel(p, mond=(1530, 190, 84)), milane(((330, 176, 0.9), (1716, 316, 0.6))), '' if p['stern'] else wolken(p), hin, wd, gruppe('acker', acker), zelte]
-    vorne = [gruppe('feld', feld), gitter]
+    hinten = [himmel(p, mond=(1530, 190, 84)), milane(((560, 158, 0.9), (1716, 316, 0.6))), '' if p['stern'] else wolken(p), hin, wd, gruppe('acker', acker)]
+    vorne = [gruppe('feld', feld)]
 
-    # Bühne etwas kleiner setzen, damit der Ausbruch ganz ins Bild passt
+    # Bühne etwas kleiner setzen, damit die Sidewings ganz ins Bild passen
     def platz(fn, name):
         return setze(fn, 178, 171, 0.815, name=name)
     if not ebenen:
         return mit_vorlagen(*hinten, platz(lambda: ''.join([
             gruppe('buehne-hinten', buehne_hinten(p)), band_bild(960, 842, 800) if band else '', gruppe('buehne-vorn', buehne_vorn(p))]), 'buehne'), *vorne)
-    vorn = platz(lambda: buehne_vorn(p, False), 'buehne-vorn')
-    linien = [a[1:] for a in LINIEN]
     return {
         '1-hintergrund': mit_vorlagen(*hinten),
-        '2-ausbruch': stil() + platz(lambda: buehne_ausbruch(p), 'dachvulkan'),
-        '3-buehne-hinten': platz(lambda: buehne_hinten(p, False), 'buehne-hinten'),
-        '4-licht': stil() + platz(lambda: lichtkegel(p), 'licht'),
+        '2-buehne-hinten': platz(lambda: buehne_hinten(p, False), 'buehne-hinten'),
+        '3-licht': stil() + platz(lambda: lichtkegel(p), 'licht'),
         # Dazwischen steht die Band (ebenen/band.svg)
-        '5-buehne-vorn': vorn + ''.join(vorne),
-        '6-lava-pegel-herzen': stil() + platz(lambda: gruppe('glut', setze(lambda: glutfluss(linien), 960, 356)) + pegelanzeige() + buehne_herzen(), 'bewegt'),
+        '4-buehne-vorn': platz(lambda: buehne_vorn(p), 'buehne-vorn') + ''.join(vorne),
     }

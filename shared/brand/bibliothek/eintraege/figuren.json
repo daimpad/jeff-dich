@@ -28,10 +28,10 @@
     "steuerung": "figuren/rigs.html"
   },
   {
-    "id": "rollstuhlfahrerin",
-    "titel": "Türkise Rollstuhlfahrerin",
+    "id": "tuerkisfigur",
+    "titel": "Türkise Frau mit weißem Top",
     "thema": "figuren",
-    "datei": "figuren/rigs/rollstuhlfahrerin_front.svg",
+    "datei": "figuren/rigs/tuerkisfigur_front.svg",
     "steuerung": "figuren/rigs.html"
   },
   {

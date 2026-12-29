@@ -144,7 +144,7 @@ const JE_FIGUR = {
 };
 
 /** Figuren im Rollstuhl: Posen bewegen nur, was über dem Sitz liegt. */
-export const IM_ROLLSTUHL = new Set(['elfe', 'grossauge', 'rollstuhlfahrerin']);
+export const IM_ROLLSTUHL = new Set(['elfe', 'grossauge']);
 const BEINE = /^(oberschenkel|unterschenkel|fuss)_|^y$/;
 export const ohneBeine = (pose) =>
   Object.fromEntries(Object.entries(pose).filter(([name]) => !BEINE.test(name)));

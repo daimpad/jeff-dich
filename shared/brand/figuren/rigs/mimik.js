@@ -565,7 +565,7 @@ export const KINETIK = {
     kopf: 2.2,
   },
   // Offen und zugewandt: ruhiger Blick, klare Laute, warme Brauen
-  rollstuhlfahrerin: {
+  tuerkisfigur: {
     pause: 3.6,
     schlag: 0.22,
     blick: [0.3, 2.4],

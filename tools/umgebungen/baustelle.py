@@ -32,13 +32,6 @@ def treckerreifen(p):
     return o + P(''.join(_kreis(3.4, math.cos(w) * 23, -r + math.sin(w) * 23, punkte=8) for w in (i / 6 * math.tau for i in range(6))), K)
 
 
-def banane(p):
-    """Reife Banane, liegt mit der Woelbung nach unten."""
-    o = koerper('M-84 -44Q-72 -4 0 0Q66 0 88 -46L78 -56Q52 -30 2 -32Q-48 -32 -72 -54Z', '#D9A92C', '#F0CE63', 5, schatten=8)
-    o += form('M88 -46L100 -66L90 -70L78 -56Z', '#6E5A22', 3.6) + form('M-84 -44L-90 -52L-80 -60L-72 -54Z', K, 2)
-    return o + P(''.join(keil((x, y), (x + U(4, 11), y + U(-1, 2)), U(1.6, 3)) for x, y in ((-40, -16), (-22, -10), (8, -14), (30, -10), (48, -20))), '#5B4312')
-
-
 def bassdrum(p):
     """Bassdrum von vorn mit dem Monogramm auf dem Fell, ohne Pedal."""
     r = 84

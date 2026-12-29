@@ -4,6 +4,7 @@ import colorsys
 import re
 
 import rock
+import speisen
 import tiere
 from objekte import NACHT, TAG
 
@@ -27,6 +28,10 @@ def farbe(f, zeit):
         return FEST.get(f, f)
     if len(f) != 7:
         return f
+    if f in speisen.FARBEN and f not in HANDFARBEN:
+        # Mondlicht: alle Töne gleich gedämpft und etwas kühler, damit Creme und Weiß nachts nicht senfgelb werden
+        k = (1, 1, 1) if zeit == 'tag' or f in speisen.LEUCHTET else (0.69, 0.73, 0.76)
+        return '#' + ''.join(f'{round(int(f[i:i + 2], 16) * v):02X}' for i, v in zip((1, 3, 5), k))
     h, l, s = colorsys.rgb_to_hls(*(int(f[i:i + 2], 16) / 255 for i in (1, 3, 5)))
     if f in HANDFARBEN:
         l *= 1 if zeit == 'tag' else 0.74
