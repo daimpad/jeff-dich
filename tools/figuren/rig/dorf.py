@@ -244,6 +244,10 @@ def form(b,kinn,j,oben=200):
 def schaedel(t,b,kinn,j,oh=236,oben=200,ohren=True):
     if ohren: ohr(t,b,oh,1,.95)
     t.fl('haut',form(b,kinn,j,oben)).sch('haut_s',(f'{b*.98:.1f},{kinn-46} {b*.86:.1f},{kinn-26} {j},{kinn-8} {j*.42:.1f},{kinn} {-j*.42:.1f},{kinn} {-j},{kinn-8}',7))
+def glatze(t,b,oh=239,oben=170):
+    """kahler Kopf von vorn: Schaedel mit Ohren, Wirbel, Stirnfalten und einem ruhigen Glanz"""
+    d=pts(f'{b*.98:.1f},{oh-20} {b*1.0:.1f},{oh-38} {b*.84:.1f},{oben+19} {b*.47:.1f},{oben+4} 0,{oben}'); q=[(b*.98,oh-20,1)]+d[1:]+[(-x,y,c) for x,y,c in reversed(d[1:-1])]+[(-b*.98,oh-20,1)]
+    t.f('haut',q+[(0,oh-6,1)]).l([(x,y,0) for x,y,c in q],3).s('haut_h',[f'{-b*.52:.1f},{oben+15} {-b*.3:.1f},{oben+10.5} {-b*.1:.1f},{oben+9}'],2.4).ls([f'{-b*.42:.1f},{oh-34} 1,{oh-37} {b*.46:.1f},{oh-34}'],1.4)
 def brille(farbe,y,r,l=(-18,22),eckig=False):
     def z(t):
         for x in l:
@@ -356,7 +360,7 @@ def schirmmuetze(t,dy=0,b=1):
     t.fl('gurt',q('-47,212! -46,194! 2,186 50,194! 51,212! 2,203'),2.4).s('silber',[q('-45,203 2,194.5 49,203')],2)
     t.fl('gurt',q('-44,209! 2,200 48,209! 40,222 22,226 2,227 -18,226 -36,222'),2.4).s('silber',[q('-26,216 -8,219 6,219')],1.6)
 # Polizist 1: kraeftig, dunkler Bart
-palette('polizist-1',dict(muetze=.7,haut='#5A3A26'),**UNIFORM,haut='#7E5338',haar='#17130F',lippen='#9A4B40')
+palette('polizist-1',dict(muetze=.7),**UNIFORM,haut='#C68A5C',haar='#1F1815',lippen='#A4574A')
 def polizist1_basis(t):
     schaedel(t,41,302,24); t.f('haar','-41,238! -38,268 -22,276 3,270 28,276 40,266 41,238! 40,276 24,300 3,305 -20,300 -36,280').f('haut','-15,277! 3,273 21,276! 18,290 3,292 -12,290!').f('haar','-42,200! 43,200! 42,238! 36,222 -35,222 -41,238!').l('-41,238 -36,278 -22,297 2,302 24,297 36,278 41,238',3); schirmmuetze(t,-5)
 gesicht('polizist-1',polizist1_basis,knollennase(3,266,9,22),kinn=302,y=241,brauen=A(rechts=(-31,-8,232,4),links=(35,12,231.4,4)),mund=(3,281,13))
@@ -393,7 +397,7 @@ def rettung_extra(art):
 def rett_arm(t,art):
     if art=='m': t.fl('leucht','125,498! 146,502 167,497! 168,514! 148,520 129,515!',2).f('silber','126.5,503! 146,507 167,502! 167,509! 148,514 128,510!')
     else: t.fl('leucht','87,505! 104,508 122,503! 122.5,521! 107,527 92,523!',2).f('silber','88.5,510! 105,513 121,509! 121,516! 107,521 91,518!')
-palette('sanitaeter',dict(haut='#C98B3A'),**RETTUNG,haut='#EDBE4E',haar='#2A211C',iris='#4A3426',lippen='#C9775F')
+palette('sanitaeter',**RETTUNG,haut='#E3B58A',haar='#211C1E',iris='#4A3426',lippen='#C9775F')
 def sanitaeter_basis(t):
     schaedel(t,40,300,23)
     t.fl('haar','-41,232! -48,206 -44,178 -24,162 6,158 34,164 48,182 50,208 43,232! 38,212 30,198! 10,206 -14,204 -32,196! -36,212').sch('haar_s',('34,164 48,182 50,208 44,230',8)).ls(['-34,186 -14,172 10,168','-24,194 -4,184 20,182','20,192 34,184 42,192'],1.3)
@@ -410,10 +414,10 @@ k=geruest('f',rettung_extra('f')); k['unterarmflecken']=lambda t:rett_arm(t,'f')
 
 # ================================================================ Buergerinnen und Buerger zum Auffuellen: unauffaellige Alltagskleidung, gedeckte Farben
 def ruhig(T,s=0): return T
-palette('buerger-1',haut='#E8B892',haar='#6B4A30',iris='#5B6E4A',top='#1F6F78',hose='#5A4A3C',hemd='#D9DDE0',stiefel='#4A3A2E')
+palette('buerger-1',haut='#E8B892',haut_h='#F6D6BA',haar='#6B4A30',iris='#5B6E4A',top='#1F6F78',hose='#5A4A3C',hemd='#D9DDE0',stiefel='#4A3A2E')
 def b1_extra(T): hemdkragen(T,y=-2); pulli(T,'m',kragen=False); T.l('-44,330 -26,352 0,374 26,352 44,330',2.4).l('-50,330 -30,358 0,382 30,358 50,330',1.4)
 def b1_basis(t):
-    schaedel(t,40,300,22,oben=184); t.fl('haar','-41,230! -47,204 -42,178 -20,164 10,161 36,168 48,186 49,208 43,230! 39,212 34,200! 14,198 -8,190 -22,182! -26,198 -36,210').sch('haar_s',('36,168 48,186 49,208 44,228',7)).ls(['-22,182 -2,174 22,172','-10,188 10,182 34,184'],1.3)
+    schaedel(t,43,302,25); glatze(t,43)
 gesicht('buerger-1',b1_basis,schmale_nase(2,262,22,9),kinn=300,y=239,brauenfarbe='haar')
 k=geruest('m',b1_extra); k['schuhart']='glatt'; k['manschette']=buendchen('m','top',1,-2); K['buerger-1']=k
 palette('buerger-2',dict(haut='#4A8A72',shirt=.8),haut='#6DB398',haar='#3A2B28',iris='#3A2A1A',lippen='#9C4A55',top='#B5532E',hose='#3B4150',shirt='#D8D0C0',stiefel='#3A2E2A')
@@ -521,7 +525,7 @@ def steinbrucharbeiter_basis(t):
 gesicht('steinbrucharbeiter',steinbrucharbeiter_basis,knollennase(3,266,9.5,21),kinn=302,y=243,mund=(3,283,14),brauen=A(rechts=(-32,-8,233,5),links=(36,12,232.4,5)),brauenfarbe='haar')
 k=geruest('m',steinbrucharbeiter_extra); k['manschette']=buendchen('m','top',1,2); K['steinbrucharbeiter']=k
 # ================================================================ Altenpfleger: Kasack, Ansteckuhr, Stift in der Tasche
-palette('altenpfleger',haut='#B97D55',haar='#1F1916',iris='#3A2A1A',lippen='#A0584A',top='#4FA3A0',hose='#E6E4DC',stiefel='#D9D5CA',uhr='#F3F0E8',band='#8300E9',stift='#E9B628')
+palette('altenpfleger',haut='#C98F62',haut_h='#DDAE84',haar='#1F1916',iris='#3A2A1A',lippen='#A0584A',top='#4FA3A0',hose='#E6E4DC',stiefel='#D9D5CA',uhr='#F3F0E8',band='#8300E9',stift='#E9B628')
 def altenpfleger_extra(T):
     T.f('haut','-34,318! 34,318! 0,386!')
     for g_ in (spiegel,gleich): T.fl('top',g_('40,308! 52,313! 44,340 2,398! -2,384! 28,342'),2.3)
@@ -531,8 +535,7 @@ def altenpfleger_extra(T):
     for g_ in (spiegel,gleich): T.fl('top',g_('34,504! 84,498! 88,552! 38,560!'),2)
     T.ls(['34,505 38,560'],1)
 def altenpfleger_basis(t):
-    schaedel(t,40,300,22,oben=186); t.f('haar','-40.5,236! -38,266 -22,276 3,270 28,276 40,266 41.5,236! 40,274 24,298 3,302.5 -20,298 -36,278').f('haut','-15,276! 3,272 21,275! 18,288 3,290 -12,288!').l('-40,236 -36,276 -22,295 2,300 24,295 36,276 41,236',3)
-    t.fl('haar','-42,232! -48,204 -44,176 -26,160 -6,162! 0,150 26,152 46,168 54,190 44,232! 40,214 34,202! 12,208 -12,200 -30,206! -36,216').sch('haar_s',('46,168 54,190 45,229',7)).ls(['-32,186 -16,174 2,172','-4,190 14,176 36,178','14,196 30,188 44,192'],1.3)
+    schaedel(t,40,300,22); t.f('haar','-40.5,236! -38,266 -22,276 3,270 28,276 40,266 41.5,236! 40,274 24,298 3,302.5 -20,298 -36,278').f('haut','-15,276! 3,272 21,275! 18,288 3,290 -12,288!').l('-40,236 -36,276 -22,295 2,300 24,295 36,276 41,236',3); glatze(t,40)
 gesicht('altenpfleger',altenpfleger_basis,schmale_nase(2,262,22,9),kinn=300,y=239,mund=(3,281,14))
 k=geruest('m',altenpfleger_extra,False); k['schuhart']='glatt'; K['altenpfleger']=k
 # ================================================================ Wirtin: kraeftig, Hochsteckfrisur, Halbschuerze, Geschirrtuch ueber der Schulter
@@ -625,6 +628,10 @@ def schopf(t,b,oben,nacken,oh=236,farbe='haar',weite=1.17,ohren=True):
 def straehnchen(t,b,oben,nacken):
     t.ls([[(x*b,oben+y*(nacken-oben),c) for x,y,c in pts(q)] for q in('-.1,.1 -.5,.3 -.8,.62','.1,.1 .5,.28 .82,.58','0,.14 -.2,.5 -.4,.86','.12,.2 .3,.5 .34,.88','-.02,.4 .06,.7 .02,.96')],1.4)
 def kurzhaar(b,oben,nacken,oh=236): return lambda t:(schopf(t,b,oben,nacken,oh),straehnchen(t,b,oben,nacken),t)[-1]
+def kahl(b,oben,nacken,oh=236):
+    """Glatze von hinten: Schaedel, Ohren, Nackenfalte"""
+    def z(t): schopf(t,b,oben,nacken,oh,'haut',1.04); return t.ls([f'{-b*.42:.1f},{nacken-8} 0,{nacken-4} {b*.42:.1f},{nacken-8}',f'{-b*.3:.1f},{nacken+1} 0,{nacken+4} {b*.3:.1f},{nacken+1}'],1.5).s('haut_h',[f'{-b*.5:.1f},{oben+17} {-b*.28:.1f},{oben+11} {-b*.06:.1f},{oben+9}'],2.4)
+    return z
 def langhaar(b,oben,unten,breit,spitz=8):
     def z(t):
         r=pts(f'0,{oben} {b*.7:.1f},{oben+7} {b*1.2:.1f},{oben+40} {b*1.3:.1f},{oben+80} {breit*.97:.1f},{unten-40} {breit},{unten-spitz}! {breit*.5:.1f},{unten} 0,{unten+3}')
@@ -690,9 +697,9 @@ def wirtin_h(t):
     schopf(t,50,160,300,252,weite=1.26); t.ls(['-54,230 -24,206 0,198','54,230 24,206 0,198','-42,282 -16,240 0,206','42,282 16,240 0,206','-50,196 -24,184 0,192','50,196 24,184 0,192','0,292 1,250 0,210'],1.4)
     for f in beidseits: t.k('gold',f('56,286')[0][0],288,5,1.6)
     return t.fl('haar','-22,186! -38,160 -26,136 0,128 26,136 38,160 22,186! 0,198',2.6).ls(['-24,170 -8,146 14,150','-6,186 8,160 26,160','-22,150 -6,138 12,138'],1.4)
-HINTEN.update({'buergermeister':buergermeister_h,'sparkassenleitung':langhaar(41,149,285,52,4),'handwerkerin':handwerkerin_h,'lehrer':krause(40,146,272),'altenpfleger':kurzhaar(41,152,272),'oma':oma_h,'baecker':baecker_h,'feuerwehrfrau':feuerwehrfrau_h,'wirtin':wirtin_h,
+HINTEN.update({'buergermeister':buergermeister_h,'sparkassenleitung':langhaar(41,149,285,52,4),'handwerkerin':handwerkerin_h,'lehrer':krause(40,146,272),'altenpfleger':kahl(41,170,272),'oma':oma_h,'baecker':baecker_h,'feuerwehrfrau':feuerwehrfrau_h,'wirtin':wirtin_h,
  'polizist-1':h_schirmmuetze(42,-5),'polizist-2':h_schirmmuetze(39,-6),'polizistin':h_schirmmuetze(40,-6,True),'sanitaeter':kurzhaar(41,157,274),'sanitaeterin':sanitaeterin_h,'steinbrucharbeiter':h_muetze(43,146,214,f='helm',teile=helm_teile),
- 'buerger-1':kurzhaar(41,160,274),'buerger-2':langhaar(42,154,342,66,6),'buerger-3':kopftuch_h,'buerger-4':h_muetze(51,156,226,252,302),'buerger-5':krause(41,151,272,True),'buerger-6':kurzhaar(42,152,268),'baeuerin':baeuerin_h,'bauer':h_muetze(43,153,212,nacken=282,teile=bauer_teile)})
+ 'buerger-1':kahl(44,170,276),'buerger-2':langhaar(42,154,342,66,6),'buerger-3':kopftuch_h,'buerger-4':h_muetze(51,156,226,252,302),'buerger-5':krause(41,151,272,True),'buerger-6':kurzhaar(42,152,268),'baeuerin':baeuerin_h,'bauer':h_muetze(43,153,212,nacken=282,teile=bauer_teile)})
 # ---------------- Kleidung von hinten
 def kette_h(T):
     from form import abtasten
@@ -797,6 +804,9 @@ def s_bob(unten,hinten,schmuck=None):
 def s_kranz(t,m):
     t.f('haut',m('71.5,182! 76,164 94,150 126,146 158,156 178,178 183,206! 140,210! 90,200!')).l(m('71.5,182 76,164 94,150 126,146 158,156 178,178 183,206'),2.8).fl('haar',m('128,204! 126,226 134,238 140,254! 158,262 176,242 186,216 182,192! 168,204 148,200')).sch('haar_s',(m('184,200 184,216 176,242 160,260'),8)); s_ohr(t,m)
     t.ls([m(q) for q in('162,206 166,224 156,250','174,204 176,222 168,244')],1.3).s('weiss',[m('92,162 104,156 114,155')],2.4).ls([m('78,190 84,187 92,188'),m('77,182 84,179 94,181')],1.4)
+def s_glatze(t,m):
+    t.f('haut',m('71.5,184! 76,164 94,150 126,146 158,156 178,178 183,206 177,226 166,242 156.5,258! 148,236! 136,206! 90,200!')).sch('haut_s',(m('178,178 183,206 177,226 166,242 157,256'),8)).l(m('71.5,184 76,164 94,150 126,146 158,156 178,178 183,206 177,226 166,242 157,256'),2.8); s_ohr(t,m)
+    t.s('haut_h',[m('92,162 104,156 114,155')],2.4).ls([m('78,190 84,187 92,188'),m('160,238 165,234 169,227')],1.4)
 def s_krause(l=30,hell=None):
     def z(t,m):
         W=m('74,194! 60,176 64,152 90,136 128,130 166,138 192,164 196,200 184,234 162,252! 154,240 152,214! 134,212 124,206! 112,192 92,190'); s_ohr(t,m); t.fl('haar',wuschel(W,l,4.4,5)); s_ohr(t,m); L_=locken(m('78,184! 72,160 96,144 130,138 164,146 184,170 186,204 174,232! 158,214 150,190 120,190 96,182!'),18,5,3.6,5)
@@ -965,7 +975,7 @@ seite('buergermeister','b',s_kranz,t_buergermeister,nase=4,brauenfarbe='haar',ma
 seite('sparkassenleitung','f',s_bob(278,182,'gold'),t_sparkasse,lippen=True,manschette=s_mansch('f'))
 seite('handwerkerin','f',s_bandana,t_latz('f',pouch=True),nase=1,lippen=True)
 seite('lehrer','m',s_krause(),t_sakko('m',588,'weste'),nase=1,bart=(-11,True),brauenfarbe='haar',manschette=s_mansch('m'),gestell=('brille',G_ECK))
-seite('altenpfleger','m',s_tolle,t_kasack,nase=1,bart=(-8,True))
+seite('altenpfleger','m',s_glatze,t_kasack,nase=1,bart=(-8,True))
 seite('oma','f',s_dutt('150,152! 158,128 180,120 200,132 202,154 186,170 168,168!'),t_oma,lippen=True,brauenfarbe='haar_s',manschette=s_mansch('f'),gestell=('brille',G_RUND),wange=True)
 seite('baecker','b',s_baeckermuetze,t_schuerze(True),nase=5,bart=(0,False),brauenfarbe='haar',wange=True)
 seite('wirtin','b',s_dutt('138,148! 140,124 162,112 186,120 194,142 180,162 160,164!'),t_schuerze(False),nase=1,lippen=True,brauenfarbe='haar_s',wange=True)
@@ -978,7 +988,7 @@ seite('feuerwehrfrau','f',s_feuerhelm,t_feuerwehr,lippen=True,manschette=s_mansc
 seite('sanitaeter','m',s_kurz,t_rettung('m'),nase=2,manschette=s_mansch('m',streif=True))
 seite('sanitaeterin','f',s_schwanz,t_rettung('f'),lippen=True,manschette=s_mansch('f',streif=True))
 seite('steinbrucharbeiter','m',s_helm,t_weste,nase=3,brauenfarbe='haar',manschette=s_mansch('m'))
-seite('buerger-1','m',s_kurz,t_pulli('m','hemd'),nase=1,brauenfarbe='haar',manschette=s_mansch('m'))
+seite('buerger-1','m',s_glatze,t_pulli('m','hemd'),nase=1,brauenfarbe='haar',manschette=s_mansch('m'))
 seite('buerger-2','f',s_bob(338,196),t_mantel,lippen=True,manschette=s_mansch('f'))
 seite('buerger-3','f',s_kopftuch,t_pulli('f','kopftuch',False,5),lippen=True,manschette=s_mansch('f'))
 seite('buerger-4','b',s_schieber,t_pulli('b','top',False,5),nase=4,brauenfarbe='haar',manschette=s_mansch('b'))
@@ -1090,7 +1100,7 @@ def kindergesicht(name,basis,**d):
 def vulkan(T,x,y,s=1):
     q=lambda p:[(x+u*s,y+v*s,c) for u,v,c in pts(p)]
     T.fl('berg',q('-40,30! -26,4 -13,-20! -6,-16 0,-18 7,-15 13,-20! 26,4 40,30! 0,34'),2.2).f('lava',q('-11,-19! -4,-15 2,-17 11,-19! 12,-6 8,8! 4,-2 0,14! -4,0 -8,4! -12,-8')).f('lava',q('-4,-26 0,-40 5,-27 0,-22')).k('lava',x-12*s,y-32*s,3*s,0).k('lava',x+13*s,y-36*s,3.4*s,0)
-palette('kind-1',dict(latz=.76),haut='#6FB7E0',haar='#C4642C',iris='#4A3426',lippen='#A84A6A',top='#F3EEE2',streif='#E42441',hose='#E9B628',latz='#E9B628',stiefel='#E42441')
+palette('kind-1',dict(latz=.76),haut='#EBC29A',haar='#211C1E',iris='#3A2A1E',lippen='#B8605A',top='#F3EEE2',streif='#E42441',hose='#E9B628',latz='#E9B628',stiefel='#E42441')
 def kind1_extra(T):
     for y in(372,398,424,450): T.s('streif',[f'{-70-(424-y if y<424 else y-424)*.1:.0f},{y} 0,{y+7} {70+(424-y if y<424 else y-424)*.1:.0f},{y}'],8)
     T.fl('top','0,346! 20,340 36,326 42,308! 52,314! 46,336 28,354 0,360! -28,354 -46,336 -52,314! -42,308! -36,326 -20,340',2.3)
@@ -1098,15 +1108,17 @@ def kind1_extra(T):
     for f in beidseits: T.fl('latz',f('28,428! 43,426! 58,326! 46,320!'),2.3).k('metall',f('35,434')[0][0],434,5,1.5)
     T.fl('latz','-24,450! 24,450! 24,490 0,498 -24,490!',2.2)
 def kind1_basis(t):
-    for f in beidseits: t.fl('haar',f('42,246! 58,250 68,270 64,296 70,320 54,328! 44,304 46,280 36,262!'),2.4).ls([f('48,268 58,276 64,272'),f('48,292 58,298 64,294')],1.4).fl('streif',f('46,250! 58,246! 60,256! 48,260!'),1.8)
-    schaedel(t,42,289,24,240); t.fl('haar','-43,240! -52,208 -44,176 -22,158 6,155 34,162 50,182 53,210 45,240! 40,214! 26,218! 14,210! 2,218! -10,210! -22,218! -36,212!').sch('haar_s',('34,162 50,182 53,210 46,236',8)).ls(['2,156 0,180 2,206','-24,172 -30,190 -30,206','28,172 34,190 34,206'],1.3)
-    for x,y in((-28,260),(-22,264),(-32,265),(29,259),(24,264),(34,264)): t.k('haut_s',x,y,1.6,0)
+    t.fl('haar','-30,170! -50,190 -55,230 -54,280 -56,322! -40,330 -27,322! -27,262! 27,262! 27,322! 40,330 56,322! 55,280 56,230 51,190 32,170!',2.8).ls(['-46,220 -47,270 -46,318','47,220 48,270 47,318'],1.4)
+    schaedel(t,42,289,24,240,oben=184,ohren=False)
+    t.fl('haar','-18,168! -24,190 -36,212 -41,244 -43,300! -54,300 -55,240 -51,196 -36,168 -8,155 22,157 45,174 54,204 56,244 55,300! 44,300 42,246 38,222! 20,212 -4,192 -18,168!').sch('haar_s',('45,174 54,204 56,244 55,298',7)).ls(['-14,166 8,184 40,206','-10,162 18,172 47,204','-22,172 -38,194 -47,232'],1.3)
+    t.fl('streif','30,196! 47,206! 44,213! 27,203!',1.8)
 kindergesicht('kind-1',kind1_basis,brauenfarbe='haar')
 k=geruest('f',kind1_extra); k['schuhart']='gummi'; k['manschette']=buendchen('f','top',1.05,2); K['kind-1']=k; kind('kind-1')
-palette('kind-2',dict(berg=.8),haut='#8A5A3C',haar='#1E1714',iris='#2A1A12',lippen='#9A4B40',top='#3E8E5A',hose='#3C5F88',berg='#33404A',lava='#F08A24',haar_h='#4A3C34',stiefel='#E9E4D8')
+palette('kind-2',dict(berg=.8),haut='#D29A6C',haar='#36241E',iris='#4A3020',lippen='#A85A4C',top='#3E8E5A',hose='#3C5F88',berg='#33404A',lava='#F08A24',stiefel='#E9E4D8')
 def kind2_extra(T): pulli(T,'f'); vulkan(T,0,456,1.15)
 def kind2_basis(t):
-    schaedel(t,42,289,24,240); H='-44,234! -58,210 -58,176 -40,152 -4,142 34,148 58,172 62,206 48,234! 44,212 26,204 2,202 -22,204 -40,214!'; t.fl('haar',wuschel(H,24,4.6,3)); t.s('haar_h',locken('-50,206! -50,178 -32,158 0,150 30,156 50,176 54,204! 26,196 0,194 -26,196!',12,4,3.4,5),1.4)
+    schaedel(t,42,289,24,240)
+    t.fl('haar','-43,236! -52,214 -54,184 -42,162! -34,164 -22,150 -8,148! 2,156 18,146 34,154! 42,164 56,174 55,198! 54,216 46,236! 43,216 36,206! 26,216 12,216 6,204! -2,216 -16,216 -20,204! -28,214 -36,214 -40,212!').sch('haar_s',('42,164 56,174 55,198 46,234',8)).ls(['-40,180 -30,170 -18,176 -6,168','-46,200 -36,188 -24,194 -12,184','4,172 16,164 28,172 40,168','2,192 14,182 28,190 44,184'],1.4)
 def zahnluecke(t): pass
 kindergesicht('kind-2',kind2_basis)
 k=geruest('f',kind2_extra); k['manschette']=buendchen('f','top',1.05,-2); K['kind-2']=k; kind('kind-2',schulter=.86,brust=.86,bauch=.88,huefte=.86,arm=.76,bein=.78,mitte=90,kopf=112)
@@ -1151,7 +1163,7 @@ def crew2_basis(t):
     schaedel(t,37,297,16); t.f('haut','-34,214! 2,162! 38,214!').fl('haar','2,164! -16,152 -42,164 -56,192 -56,226 -48,250! -36,240 -26,220 -12,196 2,178! 16,196 30,220 40,240 52,250! 60,226 60,192 46,164 20,152').sch('haar_s',('46,164 60,192 60,226 53,247',8)).ls(['-6,170 -28,190 -42,232','-14,160 -40,182 -50,224','10,170 32,190 46,232','18,160 44,182 54,224'],1.4)
 crew('crew-2',crew2_extra,crew2_basis,False,A(schulter=1.06,brust=1.3,bauch=1.44,huefte=1.24,arm=2,unterarm=.76,mitte=-20,kopf=0,hand=.9,abstand=34),A(kinn=297,mund=(3,280,13)),('#23222A','#23222A'))
 # 3, 12 Jahre: klein, riesige Steppjacke, Kappe verkehrt herum, Zahnspange
-palette('crew-3',dict(kappe_=.76),haut='#A8704A',haar='#1E1714',iris='#2A1A12',lippen='#9A4B40',top='#E9B628',hose='#5E6B3A',kappe_='#E42441',hemd='#F3F0E8')
+palette('crew-3',dict(kappe_=.76),haut='#E0B086',haar='#211C1E',iris='#3A2A1E',lippen='#B4635A',top='#E9B628',hose='#5E6B3A',kappe_='#E42441',hemd='#F3F0E8')
 def crew3_extra(T):
     T.fl('hemd','-34,308! 0,340 34,308! 30,640! -30,640!',2)
     for g_ in (spiegel,gleich):
@@ -1198,8 +1210,9 @@ def feuerwehrmann_h(t):
     schopf(t,41,186,276,240); r=pts('0,136 28,140 48,156 57,184 57,222! 30,236 0,240'); t.fl('helm',r+[(-x,y,c) for x,y,c in reversed(r[:-1]) if x]).sch('helm_s',('28,140 48,156 57,184 57,220',12))
     t.fl('helm','-9,136! 9,136! 10,206! -10,206!',2.2).fl('leucht','-57,212! 0,226 57,212! 57,221! 0,235 -57,221!',2); return t
 def kind1_h(t):
-    for f in beidseits: t.fl('haar',f('42,246! 58,250 68,270 64,296 70,320 54,328! 44,304 46,280 36,262!'),2.4).ls([f('48,268 58,276 64,272'),f('48,292 58,298 64,294')],1.4).fl('streif',f('46,250! 58,246! 60,256! 48,260!'),1.8)
-    schopf(t,42,155,268,240); return t.ls(['0,158 -3,200 2,240 0,270','-14,166 -30,190 -40,236','14,166 30,190 40,236'],1.4)
+    langhaar(42,155,330,56,6)(t); return t.fl('streif','40,204! 54,212! 51,219! 38,211!',1.8)
+def wellen_h(t):
+    schopf(t,42,148,270,240); return t.ls(['-36,186 -24,176 -10,184 4,174 18,184 34,176','-44,212 -30,202 -16,212 0,202 16,212 30,202 44,212','-40,238 -26,228 -12,238 4,228 20,238 38,230','-26,260 -14,252 0,260 14,252 26,260'],1.4)
 def crew2_h(t): schopf(t,39,152,262,240,weite=1.42); straehnchen(t,46,152,262); return t.l('-34,298 0,308 34,298',11).s('hoerer',['-34,298 0,308 34,298'],6)
 def crew3_h(t):
     h_muetze(42,144,216,240,274,'kappe_')(t); t.fl('kappe_','-34,212! 0,220 34,212! 42,240 24,252 0,255 -24,252 -42,240!',2.4); return t.ls(['0,146 0,218','-26,154 -30,214','26,154 30,214'],1.4)
@@ -1208,7 +1221,7 @@ def crew4_h(t):
     schopf(t,45,158,274,240); return t.ls(['0,160 0,276','-8,200 -24,180 -36,166','8,200 24,180 36,166','-8,240 -30,226 -46,200','8,240 30,226 46,200'],1.4)
 def crew5_h(t):
     r=pts('0,140 34,148 58,172 70,218 68,270 50,310! 24,324 0,326'); t.fl('top',r+[(-x,y,c) for x,y,c in reversed(r[:-1]) if x]).sch('top_s',('58,172 70,218 68,270 52,306',10)); return t.ls(['0,142 1,220 0,324','-40,300 -20,312 0,315 20,312 40,300'],1.5)
-HINTEN.update({'feuerwehrmann':feuerwehrmann_h,'foersterin':h_beanie(40,138,200,342,56),'kind-1':kind1_h,'kind-2':krause(42,140,272,True),'crew-1':h_beanie(39,132,212,362,50),'crew-2':crew2_h,'crew-3':crew3_h,'crew-4':crew4_h,'crew-5':crew5_h})
+HINTEN.update({'feuerwehrmann':feuerwehrmann_h,'foersterin':h_beanie(40,138,200,342,56),'kind-1':kind1_h,'kind-2':wellen_h,'crew-1':h_beanie(39,132,212,362,50),'crew-2':crew2_h,'crew-3':crew3_h,'crew-4':crew4_h,'crew-5':crew5_h})
 def h_foersterin(T): T.ls(['-84,396 0,408 84,396','-86,520 0,530 86,520','0,408 0,520'],1.5); T.fl('top','-34,520! 34,520! 34,540! -34,540!',2); hkragen(T,'f')
 hinten('foersterin','f',h_foersterin,lang('f',618),ohne_taschen=True)
 hinten('kind-1','f',lambda T:([T.s('streif',[f'-70,{y} 0,{y+7} 70,{y}'],8) for y in(372,398,424)],h_latz('f')(T),hkragen(T,'f')),ohne_taschen=True); hinten('kind-2','f',h_pulli('f'),ohne_taschen=True)
@@ -1242,9 +1255,10 @@ def s_helm_kurz(t,m):
     t.fl('helm',m('62,196! 58,166 78,136 122,120 166,130 194,162 200,204 196,236! 172,234 158,208! 110,198')).sch('helm_s',(m('166,130 194,162 200,204 196,234'),12)).fl('helm',m('74,140! 122,112 170,128! 192,158! 166,136 122,124 82,146!'),2.2)
     t.fl('visier',m('60,192! 56,176 64,160 76,152! 108,162 128,182! 120,196 92,192'),2.2).k('metall',*m('128,184')[0][:2],4.5,1.6).fl('leucht',m('60,204! 60,194! 112,197 160,208! 172,232! 164,234! 154,218 110,207'),2)
     t.fl('haar',m('58,248! 68,241 82,241 97,252! 90,262 78,257 66,257!'),2).ls([m('70,250 80,250 88,254')],1.2)
-def s_zopfkind(t,m):
-    s_kurz(t,m,'76,206! 62,184 66,158 88,144 124,138 160,146 184,172 188,206 176,238 158,254!',linien=False); t.ls([m(q) for q in('86,196 92,166 124,150','108,190 124,164 158,158')],1.3)
-    t.fl('haar',m('146,240! 164,246 170,268 162,292 170,318 152,326! 142,302 146,278 136,256!'),2.4).ls([m('146,268 156,274 164,268'),m('148,292 156,298 162,292')],1.4).fl('streif',m('142,244! 158,240! 162,250! 146,256!'),1.8)
+def s_glatt(t,m): # schulterlang und glatt, die Spange haelt den Scheitel
+    t.fl('haar',m('74,200! 62,184 66,160 88,145 124,139 160,147 184,172 190,206 188,250 192,300 186,334! 164,342 138,336! 140,300 132,262 124,232! 116,214 108,200! 94,190 82,192')).sch('haar_s',(m('184,172 190,206 188,250 192,300 186,332'),9)).ls([m(q) for q in('84,186 96,166 128,154','112,196 128,176 156,170','134,206 148,250 150,330','156,196 166,250 168,334')],1.3).fl('streif',m('104,186! 122,178! 126,185! 108,194!'),1.8)
+def s_wellen(t,m):
+    s_kurz(t,m,'74,196! 62,186 64,168! 70,152 86,150! 96,138 114,142! 128,134 146,144! 164,146 174,164! 187,178 184,198! 186,218 176,232 168,246 156,254!',linien=False); t.ls([m(q) for q in('78,182 90,172 102,180 114,170','104,162 118,154 132,162 146,156','134,184 148,176 160,184 174,178','160,208 170,200 178,210')],1.4)
 def s_vorhang(t,m):
     s_kurz(t,m,'70,232! 60,200 64,164 90,146 126,138 162,148 186,176 188,214 174,240 158,254!',linien=False); t.fl('haar',m('124,146! 102,156 96,182 104,206 104,232 112,252! 126,240 136,212 140,178!'),2.4).ls([m('122,160 110,184 116,214 114,238'),m('132,170 124,196 126,220')],1.4)
 def s_kappe_h(t,m):
@@ -1279,14 +1293,14 @@ def neu_seite(fig,*a,**w):
     if fig.startswith('crew'): f['schaft']=False; f['armlinien']={k_:[] for k_ in f['armlinien']}; f['schatten']['oberarm']=[('top_s',)]; f['schatten']['unterarm']=[(f['schatten']['unterarm'][0][0],)]
 neu_seite('feuerwehrmann',s_helm_kurz,t_feuerwehr,nase=4,brauenfarbe='haar',manschette=s_mansch('f',streif=True))
 neu_seite('foersterin',s_beanie((332,196)),t_foerst,nase=1,lippen=True,brauenfarbe='haar_s',manschette=s_mansch('f'))
-neu_seite('kind-1',s_zopfkind,t_kind1,nase=-3,brauenfarbe='haar',manschette=s_mansch('f')); neu_seite('kind-2',s_krause(28,True),t_pulli('f'),nase=-3,manschette=s_mansch('f'))
+neu_seite('kind-1',s_glatt,t_kind1,nase=-3,brauenfarbe='haar',manschette=s_mansch('f')); neu_seite('kind-2',s_wellen,t_pulli('f'),nase=-3,manschette=s_mansch('f'))
 neu_seite('crew-1',s_beanie((352,190),straehne='straehne'),s_weit(650,s_bund(648),ruecken=True),lippen=True,manschette=s_mansch('f'))
 neu_seite('crew-2',s_vorhang,s_weit(690,lambda T:T.l('168,302 146,336 106,352',11).s('hoerer',['168,302 146,336 106,352'],6).fl('kissen','88,342 104,338 114,352 110,372 94,376 84,360',2.3),'zuerst'),nase=1)
 neu_seite('crew-3',s_kappe_h,t_stepp,nase=-3,manschette=s_mansch('f')); neu_seite('crew-4',s_knoten,s_weit(676,lambda T:T.s('streif',['112,340 104,430 102,560 100,668'],12)),lippen=True)
 neu_seite('crew-5',s_kapuzenkopf,s_weit(640,s_bund(638)),nase=-3,manschette=s_mansch('f'),gestell=('rand_',G_RUND[:1]))
 # Hautmerkmale und Stil von der Seite
 SEITMAL.update({'buerger-5':lambda t,m:t.f('hell',m('70,262! 82,260 92,268 88,277! 76,278!')).f('hell',m('112,214 122,212 126,226 118,238 110,230')),'buerger-1':lambda t,m:t.f('mal',m('98,226 110,224 116,236 110,248 100,246 95,236')),'buerger-2':lambda t,m:t.k('linie',*m('86,262')[0][:2],1.7,0),
- 'buerger-4':lambda t,m:[t.k('alter',*m(q)[0][:2],2.6,0,2.1) for q in('110,240','116,228','104,250')],'sanitaeterin':lambda t,m:[t.k('haut_s',*m(q)[0][:2],1.5,0) for q in('88,232','95,236','90,240','100,231')],'polizist-2':lambda t,m:[t.k('haut_s',*m(q)[0][:2],1.4,0) for q in('88,232','95,236','90,240')],'kind-1':lambda t,m:[t.k('haut_s',*m(q)[0][:2],1.6,0) for q in('88,232','95,236','90,240')]})
+ 'buerger-4':lambda t,m:[t.k('alter',*m(q)[0][:2],2.6,0,2.1) for q in('110,240','116,228','104,250')],'sanitaeterin':lambda t,m:[t.k('haut_s',*m(q)[0][:2],1.5,0) for q in('88,232','95,236','90,240','100,231')],'polizist-2':lambda t,m:[t.k('haut_s',*m(q)[0][:2],1.4,0) for q in('88,232','95,236','90,240')]})
 def seitlich_dazu(fig,f): alt=getattr(rumpf,fig); setattr(rumpf,fig,lambda T:(alt(T),f(T)))
 seitlich_dazu('buerger-1',lambda T:[T.s('streif',[f'{x0+6},{y} 106,{y+8} 154,{y+7} {x1-6},{y-2}'],9) for y,x0,x1 in((420,67,197),(456,69,193),(492,70,193))])
 seitlich_dazu('buerger-2',lambda T:T.fl('schal','90,322! 120,322 146,308 162,296! 172,312! 150,334 116,350 88,348!',2.4).fl('schal','84,342! 102,346! 92,452! 74,448!',2.4).s('schal2',['82,372 98,375','80,400 96,403'],4))
