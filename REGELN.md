@@ -49,6 +49,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Richtige Hände mit Fingern. Linien schließen sich und sind gleichförmig.
 - Teamfiguren so ausarbeiten wie die Band, Proportionen und Kleidung nach der Vorlage: Köpfe nicht verkleinern, Kleidung nicht glätten.
 - Die Armform der Figur `elfe` ist gewollt.
+- `rapfigur` trägt vorerst ein Shirt ohne Schrift. Die Fassung mit Schrift bleibt als Variante erhalten.
 - Schultern und Arme locker, Hals und Kopf gehen weich ineinander über, keine starke Kieferlinie.
 - Figuren stehen immer im Licht ihrer Szene. Form, Gesicht und Farben bleiben dabei unverändert.
 - Figuren stehen auf einer sichtbaren Fläche: auf dem Weg, auf dem Boden, auf der Bühne. Niemand schwebt.
