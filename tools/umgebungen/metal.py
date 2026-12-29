@@ -9,6 +9,7 @@ import random
 import re
 from pathlib import Path
 
+from bewegung import teil
 from tusche import federn, linienzug, tusche
 from zeichnen import n, neue_id, pt, rund, strom
 
@@ -164,8 +165,9 @@ def himmel(p, gx, gy, gr=98, tief=420):
 
 def milane(lage):
     """Rotmilane im Segelflug, kenntlich am gegabelten Schwanz. lage: (x, y, Größe)."""
-    d, rumpf = '', ''
+    o = ''
     for i, (x, y, g) in enumerate(lage):
+        d, rumpf = '', ''
         a = math.radians((-14, 9, -6, 16, 4)[i % 5])
 
         def q(u, v):
@@ -175,7 +177,8 @@ def milane(lage):
             d += f'M{q(0, -7)}Q{q(t * 14, -13)} {q(t * 26, -12)}Q{q(t * 42, -9)} {q(t * 60, -1)}L{q(t * 47, -4)}L{q(t * 61, 4)}L{q(t * 45, -1)}L{q(t * 57, 8)}L{q(t * 41, 1)}Q{q(t * 24, 1)} {q(0, 4)}Z'
             d += f'M{q(0, 0)}L{q(t * 3, 14)}L{q(t * 9, 27)}L{q(0, 21)}Z'
         rumpf += f'M{q(-4, 6)}Q{q(-5, -10)} {q(0, -15)}Q{q(5, -10)} {q(4, 6)}Z'
-    return f'<g id="milane">{P(d, K)}{P(rumpf, K)}</g>'
+        o += teil('gleiten', P(d + rumpf, K), i * 2.7, x=g * 34, h=g * 11, name='milan')
+    return f'<g id="milane">{o}</g>'
 
 
 def laubreste(p, enden, anz=60, g=9):
@@ -290,7 +293,7 @@ def vulkan_fern(p, x, y, s=1.0):
             w0 = U(-1.5, -1.1)
             ra += bogenkeil(a, b, q * e, w0, w0 + 1.9 * m, (3 + 5 * t) * m)
     rauch = f'<path d="{bl}" fill="{p["rauch"]}" stroke="{p["strich"]}" stroke-width="4"/>' + P(bl, p['rauch']) + P(ra, p['rauchl'])
-    return bei(x, y, f'<g class="rauchfahne">{rauch}</g>' + o + P(strom([(4, -202), (-8, -226), (4, -248), (-12, -272)], [36, 22, 14, 1]), p['glut']), s, name='vulkan-fern')
+    return bei(x, y, teil('rauch', rauch, um=(0, -210), name='rauch') + o + P(strom([(4, -202), (-8, -226), (4, -248), (-12, -272)], [36, 22, 14, 1]), p['glut']), s, name='vulkan-fern')
 
 
 def gras(p, anz, xb, yb, h=(16, 46), farbe=None):
@@ -319,14 +322,14 @@ def schilf(p, x0, x1, y, h, k):
             ha += strom([(x, y), (x + nei * 0.2, y - l * 0.5), (ex, ey)], [5, 4, 3]) + strom([(ex - nei * 0.06, ey + 44), (ex, ey + 20), (ex + nei * 0.03, ey - 10)], [12, 16, 9])
         if U(0, 1) < 0.4:
             hk += keil((x + 2, y - l * 0.15), (x + nei * 0.62, y - l * 0.78), 1.5, nei / l * 0.12)
-    return P(ha, p['vorn']) + P(hk, p['vornl'])
+    return teil('wiegen', P(ha, p['vorn']) + P(hk, p['vornl']), x0 % 60 / 10, um=(x0, y), grad=1.8, name='halme')
 
 
 # --- Bauten ----------------------------------------------------------------
 
 def spitzfenster(p, x, y, b, h, licht=True):
     o = f'<ellipse cx="{x}" cy="{n(y - h / 2)}" rx="{n(b * 1.4)}" ry="{n(h * 0.68)}" fill="{p["fenster"]}" fill-opacity=".16"/>' if licht else ''
-    return o + form(L([(x - b / 2, y), (x - b / 2, y - h * 0.68), (x, y - h), (x + b / 2, y - h * 0.7), (x + b / 2, y - 1)]), p['fenster'], 3) + P(L([(x - 1, y - h), (x + 1, y - h), (x + 1, y), (x - 1, y)]) + L([(x - b / 2, y - h * 0.5), (x + b / 2, y - h * 0.5), (x + b / 2, y - h * 0.46), (x - b / 2, y - h * 0.46)]), K)
+    return (teil('glimmen', o, x % 30 / 10, name='fenster') if o else '') + form(L([(x - b / 2, y), (x - b / 2, y - h * 0.68), (x, y - h), (x + b / 2, y - h * 0.7), (x + b / 2, y - 1)]), p['fenster'], 3) + P(L([(x - 1, y - h), (x + 1, y - h), (x + 1, y), (x - 1, y)]) + L([(x - b / 2, y - h * 0.5), (x + b / 2, y - h * 0.5), (x + b / 2, y - h * 0.46), (x - b / 2, y - h * 0.46)]), K)
 
 
 def kreuz(h):
@@ -357,7 +360,7 @@ def dorfkirche(p):
 
 
 def laterne(p, s=1.0, hof=120):
-    return bei(0, 0, schein(0, 24, hof, p['fenster']) + form('M-19 2L19 0L15 52L-13 53Z', p['fenster'], 5) + P('M-25 4L0 -20L26 1ZM-21 52L23 52V59L-21 61ZM-1.5 0H1.5V52H-1.5ZM-16 24H18V27H-16Z', K), s)
+    return bei(0, 0, teil('pendeln', teil('glimmen', schein(0, 24, hof, p['fenster']), name='schein') + form('M-19 2L19 0L15 52L-13 53Z', p['fenster'], 5) + P('M-25 4L0 -20L26 1ZM-21 52L23 52V59L-21 61ZM-1.5 0H1.5V52H-1.5ZM-16 24H18V27H-16Z', K), um=(0, -20), grad=3.5, name='laterne'), s)
 
 
 # --- Rock ------------------------------------------------------------------
@@ -386,11 +389,11 @@ def boxenturm(p, b=142, h=140, kopf=True):
     r = b * 0.2
     for a, e in ((0.28, 0.73), (0.74, 0.73), (0.28, 0.27), (0.74, 0.27)):
         cx, cy = b * a, -h * e - 2
-        o += f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r)}" fill="{K}" stroke="{p["holzl"]}" stroke-width="2.4"/>' + P(''.join(bogenkeil(cx, cy, r * q, -1.9, U(0.3, 1), 3) for q in (0.75, 0.5)), p['holzl']) + f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r * 0.27)}" fill="{p["holzl"]}"/>'
+        o += f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r)}" fill="{K}" stroke="{p["holzl"]}" stroke-width="2.4"/>' + teil('puls', P(''.join(bogenkeil(cx, cy, r * q, -1.9, U(0.3, 1), 3) for q in (0.75, 0.5)), p['holzl']) + f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r * 0.27)}" fill="{p["holzl"]}"/>', um=(cx, cy), s=1.14, name='membran')
     if kopf:
         y, hk = -h, 0.4 * b
         o += kasten(y, hk) + form(L([(8, y - 7), (b - 8, y - 7), (b - 8, y - hk * 0.42), (8, y - hk * 0.42)]), p['messing'], 2)
-        o += ''.join(f'<circle cx="{n(b * (0.13 + i * 0.12))}" cy="{n(y - 3.5 - hk * 0.21)}" r="{n(hk * 0.075)}" fill="{K}"/>' for i in range(6)) + f'<circle cx="{n(b * 0.87)}" cy="{n(y - 3.5 - hk * 0.21)}" r="{n(hk * 0.085)}" fill="{p["auge"]}"/>'
+        o += ''.join(f'<circle cx="{n(b * (0.13 + i * 0.12))}" cy="{n(y - 3.5 - hk * 0.21)}" r="{n(hk * 0.075)}" fill="{K}"/>' for i in range(6)) + teil('glimmen', f'<circle cx="{n(b * 0.87)}" cy="{n(y - 3.5 - hk * 0.21)}" r="{n(hk * 0.085)}" fill="{p["auge"]}"/>', d=1, name='lampe')
         o += P(''.join(keil((14 + i * 9, y - hk + 7), (12 + i * 9, y - hk * 0.42 - 5), 1.5) for i in range(int((b - 20) / 9))), p['holzl'])
     return o
 
@@ -444,7 +447,7 @@ def gitarre_v(p, farbe=None):
     o += form('M-7 -194L-13 -203L-25 -244L0 -226L25 -246L13 -203L7 -194Z', '#15181A', 3.4) + f'<path d="M-10 -204L-20 -236L0 -221L20 -238L10 -204" fill="none" stroke="{p["horn"]}" stroke-width="1.1"/>'
     brett, saiten = griffbrett(p, -194, -48, 5, 7, 22, 6, -2)
     o += brett + tonabnehmer(p, -39, 10) + tonabnehmer(p, -18, 10)
-    o += form(L([(-13, -5), (13, -5), (13, 1), (-13, 1)]), p['metall'], 1.8) + saiten + P(''.join(L([(x - 1, -4.4), (x + 1, -4.4), (x + 1, 0.4), (x - 1, 0.4)]) for x in (-5.9, -3.5, -1.2, 1.2, 3.5, 5.9)), K)
+    o += form(L([(-13, -5), (13, -5), (13, 1), (-13, 1)]), p['metall'], 1.8) + teil('zittern', saiten, name='saiten') + P(''.join(L([(x - 1, -4.4), (x + 1, -4.4), (x + 1, 0.4), (x - 1, 0.4)]) for x in (-5.9, -3.5, -1.2, 1.2, 3.5, 5.9)), K)
     # Saiten laufen über den Sattel zu den Wickelstiften
     st = [(s * (6 + i * 3.4), y) for s in (-1, 1) for i, y in enumerate((-206, -217, -228))]
     o += '<path d="' + ''.join(f'M{n(x0)} -194L{n(x)} {y}' for x0, (x, y) in zip((-4, -2.4, -0.8, 4, 2.4, 0.8), st)) + f'" fill="none" stroke="{p["horn"]}" stroke-width=".7"/>'

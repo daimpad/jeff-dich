@@ -1,13 +1,15 @@
-"""Baut Szenen und Einzelobjekte: python3 tools/umgebungen/bauen.py [zielordner]"""
+"""Baut Szenen, Einzelobjekte und Bibliothek: python3 tools/umgebungen/bauen.py [zielordner]"""
 
 import re
 import sys
+from multiprocessing import Pool
 from pathlib import Path
 
+import bibliothek
 import objekte as o
 import raeume as r
 import szenen as s
-from bewegung import stil
+from bewegung import benutzt, mit_stil, stil
 from kompakt import kompakt
 from landschaften import LANDSCHAFTEN
 from moebel import MOEBEL
@@ -17,24 +19,27 @@ from tiere import kuh, traktor
 from zeichnen import gruppe, setze, svg, zurueck
 
 ZIEL = Path(sys.argv[1]) if len(sys.argv) > 1 else s.MARKE / 'umgebungen'
+BIBLIOTHEK = ZIEL.parent / 'bibliothek'
 VARIANTEN = {'tag': o.TAG, 'nacht': o.NACHT}
 
 
-def schreibe(name, inhalt, **kw):
-    ziel = ZIEL / f'{name}.svg'
+def schreibe(name, inhalt, ordner=ZIEL, fertig=False, **kw):
+    """SVG schreiben; fertig = Farben sind schon auf die Tageszeit abgestimmt."""
+    ziel = ordner / f'{name}.svg'
     ziel.parent.mkdir(parents=True, exist_ok=True)
     praefix = re.sub(r'\W+', '-', name)
     text = svg(inhalt, **kw)
     text = re.sub(r'(id="|url\(#)clip-', rf'\1{praefix}-clip-', text)
     text = re.sub(r'(id="|href="#)baum-', rf'\1{praefix}-baum-', text)
-    # Band und Landschaften (metal.py) bringen fertig abgestimmte Farben mit
-    if not name.endswith('band') and not name.startswith('landschaften/'):
+    if not fertig:
         text = faerben(text, 'nacht' if 'nacht' in name else 'tag')
-    ziel.write_text(kompakt(text))
+    text = kompakt(text)
+    ziel.write_text(mit_stil(text))
+    return text
 
 
-schreibe('ebenen/band', s.band_ebene(), titel='Band auf der Bühne')
-for v, p in VARIANTEN.items():
+def szenen(v):
+    p = VARIANTEN[v]
     zurueck()
     schreibe(f'vulkaneifel_{v}', s.vulkaneifel(p), titel=f'Vulkaneifel, {v}')
     zurueck()
@@ -48,20 +53,59 @@ for v, p in VARIANTEN.items():
     for teil, fn in (('hinten', s.buehne_hinten), ('vorn', s.buehne_vorn)):
         zurueck()
         schreibe(f'buehne-teile/{teil}_{v}', gruppe(teil, fn(p)), box=(0, -260, 1920, 1340), titel=f'Bühne {teil}, {v}')
+
+
+def landschaften(v):
     for name, (fn, titel) in LANDSCHAFTEN.items():
         zurueck()
-        schreibe(f'landschaften/{name}_{v}', fn(p), titel=f'{titel}, {v}')
-    for name, (fn, box) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL, **MOEBEL}.items():
-        zurueck()
-        schreibe(f'objekte/{name}_{v}', setze(fn, 0, 0, 1, p=p, name=name), box=box, titel=name)
-    # Mit Bewegung, auch als <img> verwendbar
-    for name, inhalt, box in (('kuh', lambda: kuh(p), (-175, -240, 345, 250)), ('traktor', lambda: traktor(p, fahrt=True), (-172, -256, 372, 266))):
-        zurueck()
-        schreibe(f'objekte/bewegt/{name}_{v}', stil() + inhalt(), box=box, titel=name)
+        schreibe(f'landschaften/{name}_{v}', fn(VARIANTEN[v]), fertig=True, titel=f'{titel}, {v}')
+
+
+def raeume(v):
     for name, (fn, titel) in r.RAEUME.items():
         zurueck()
-        hinten, vorn = fn(p)
+        hinten, vorn = fn(VARIANTEN[v])
         schreibe(f'raeume/{name}_{v}', gruppe('hinten', hinten) + gruppe('vorn', vorn), titel=f'{titel}, {v}')
         # Dieselbe Szene in zwei Teilen: Die Figuren stehen dazwischen
         schreibe(f'raeume/teile/{name}_hinten_{v}', hinten, titel=f'{titel}, Hintergrund, {v}')
         schreibe(f'raeume/teile/{name}_vorn_{v}', vorn, titel=f'{titel}, Vordergrund, {v}')
+
+
+def objekte(v):
+    """Gegenstände als Standbild; wer bewegliche Teile hat, kommt zusätzlich mit Bewegung in die Bibliothek."""
+    p, katalog = VARIANTEN[v], []
+    bewegt = {'kuh': (lambda p: kuh(p), (-175, -240, 345, 250)), 'traktor': (lambda p: traktor(p, fahrt=True), (-172, -256, 372, 266))}
+    for name, (fn, box) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL, **MOEBEL}.items():
+        zurueck()
+        text = schreibe(f'objekte/{name}_{v}', setze(fn, 0, 0, 1, p=p, name=name), box=box, titel=name)
+        datei = f'umgebungen/objekte/{name}_{{zeit}}.svg'
+        if benutzt(text):
+            fn, box = bewegt.get(name, (fn, box))
+            zurueck()
+            text = schreibe(f'{name}_{v}', stil() + setze(fn, 0, 0, 1, p=p), BIBLIOTHEK, box=box, titel=name)
+            datei = f'bibliothek/{name}_{{zeit}}.svg'
+        katalog.append(bibliothek.objekt_eintrag(name, box, text, datei))
+    return katalog
+
+
+def elemente(v):
+    katalog = []
+    for name, (titel, thema, _, box) in bibliothek.ELEMENTE.items():
+        zurueck()
+        text = schreibe(f'{name}_{v}', stil() + bibliothek.zeichne(name, VARIANTEN[v]), BIBLIOTHEK, fertig=True, box=box, titel=titel)
+        katalog.append(bibliothek.eintrag(name, titel, thema, box, text, f'bibliothek/{name}_{{zeit}}.svg'))
+    return katalog
+
+
+def _baue(auftrag):
+    fn, v = auftrag
+    return fn(v)
+
+
+if __name__ == '__main__':
+    schreibe('ebenen/band', s.band_ebene(), fertig=True, titel='Band auf der Bühne')
+    # Reihenfolge zählt für den Katalog: Elemente gehen gleichnamigen Gegenständen vor
+    auftraege = [(fn, v) for fn in (elemente, objekte, landschaften, raeume, szenen) for v in VARIANTEN]
+    with Pool() as pool:
+        ergebnisse = pool.map(_baue, auftraege, chunksize=1)
+    bibliothek.schreibe_katalog(BIBLIOTHEK, ergebnisse[0] + ergebnisse[2])

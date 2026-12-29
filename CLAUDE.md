@@ -35,6 +35,8 @@ Antworten und Kommentare auf Deutsch.
 ## Marke (shared/brand, siehe shared/brand/README.md)
 
 - Logos (Wortmarke, Monogramm; weiß/grün), Band-Figuren (bass, drums, gitarre, voice), Szenen (vulkan).
+- Tiere, Pflanzen, Instrumente, Gegenstände: zuerst in der Bibliothek nachsehen (`shared/brand/bibliothek/README.md`), einsetzen mit
+  `mountElement()` aus `shared/element.js`, im Film mit `<Element>`. Neue Motive dort eintragen statt im Artefakt zeichnen.
 - Logos per `?raw` inline; große Figuren/Szenen per `brandUrl()`/`loadSvg()` aus `shared/brand.js`
   zur Laufzeit laden statt bündeln.
 - Logos nicht verzerren, umfärben nur in CI-Farben.
