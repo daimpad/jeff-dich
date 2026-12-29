@@ -13,7 +13,7 @@ from bewegung import teil
 from freihand import malschrift
 from krumm import schief
 import metal
-from metal import K, L, P, U, bei, form, kante, keil, koerper, n, rau, rund, schein, strom, wuerfeln
+from metal import K, L, P, U, bei, form, kante, keil, koerper, n, rau, rund, strom, wuerfeln
 from rock import CI_GOLD, CI_GRUEN
 from stimmung import fertig
 
@@ -80,8 +80,7 @@ def _bogen(x, y, b, h, g=0.5):
 def _kirchenfenster(p, x, y, b, h, r=4.5):
     """Rundbogenfenster in rotem Sandstein, dahinter Licht."""
     stein, hell = _t(SANDSTEIN, p)
-    o = teil('glimmen', f'<ellipse cx="{n(x)}" cy="{n(y - h / 2)}" rx="{n(b * 1.5)}" ry="{n(h * 0.8)}" fill="{p["fenster"]}" fill-opacity=".14"/>', x % 30 / 10, name='fenster')
-    o += form(_bogen(x, y + r * 0.7, b + r * 2, h + r * 1.7), stein, 2.4) + P(keil((x - b / 2 - r * 0.5, y - 2), (x - b / 2 - r * 0.5, y - h * 0.7), 0.9), hell)
+    o = form(_bogen(x, y + r * 0.7, b + r * 2, h + r * 1.7), stein, 2.4) + P(keil((x - b / 2 - r * 0.5, y - 2), (x - b / 2 - r * 0.5, y - h * 0.7), 0.9), hell)
     o += form(_bogen(x, y, b, h), p['fenster'], 2)
     return o + P(L([(x - 0.8, y), (x + 0.8, y), (x + 0.8, y - h), (x - 0.8, y - h)]) + ''.join(L([(x - b / 2, y - h * t), (x + b / 2, y - h * t), (x + b / 2, y - h * t - 1.3), (x - b / 2, y - h * t - 1.3)]) for t in (0.28, 0.54)), K)
 
@@ -117,7 +116,7 @@ def mauritius(p):
     o += form(L(q((255, 1398), (400, 1412), (400, 1385), (365, 1382), (365, 1362), (300, 1352), (255, 1362))), p['stein'], 2.4) + P(keil((-84, -6), (-52, -4), 1.2) + keil((-74, -11), (-60, -9), 1), p['steinl'])
     o += form(_bogen(-60, -9, 27, 62), stein, 2.6) + P(keil((-71, -14), (-71, -52), 1.4) + keil((-70, -58), (-58, -69), 1.4), hell) + form(_bogen(-59, -9, 17, 54), _t(TUER, p), 2.2)
     o += P(''.join(keil((-64 + i * 5, -12), (-64 + i * 5, -54), 0.8) for i in range(3)), stein)
-    o += teil('glimmen', schein(-47, -76, 26, p['fenster'], 0.12), 1, name='lampe') + form(L([(-51, -72), (-44, -72), (-42, -82), (-53, -82)]), p['fenster'], 2) + P(L([(-55, -81), (-40, -81), (-47, -88)]), K)
+    o += form(L([(-51, -72), (-44, -72), (-42, -82), (-53, -82)]), p['fenster'], 2) + P(L([(-55, -81), (-40, -81), (-47, -88)]), K)
     # Dach mit Walm
     a = q((612, 912), (1272, 1004), (985, 650), (590, 560))
     o += _dach(p, a, 11) + form(L(q((985, 650), (1272, 1004), (1390, 1024))), p['dach'], 3) + P(''.join(keil((104 + i * 8, -176 + i * 10), (172 + i * 3, -104 + i * 1.5), 0.9) for i in range(5)), p['metall'], 0.5)
@@ -180,7 +179,7 @@ def allscheid(p):
     t = f'M{n(36 * g)} {n(-5 * g)}L{n(36 * g)} {n(-62 * g)}Q{n(51 * g)} {n(-70 * g)} {n(66 * g)} {n(-62 * g)}L{n(66 * g)} {n(-5 * g)}Z'
     o += form(t, _t(TUER, p), 3) + P(''.join(keil(((38.5 + i * 3.6) * g, -9 * g), ((38.5 + i * 3.6) * g, (-60 - 3 * (1 - abs(i - 3.5) / 3.5)) * g), 1.1) for i in range(8)), _t(SANDSTEIN, p)[1], 0.75)
     # Oberlicht: Kerzenschein aus dem Inneren
-    o += teil('glimmen', schein(51 * g, -58 * g, 44, p['fenster'], 0.11), 0.6, name='kerzenschein') + form(L(q((38, -52), (64, -52), (64, -60), (51, -65), (38, -60))), p['fenster'], 2.4) + P(''.join(L(q((x, -52), (x + 1.2, -52), (x + 1.2, -64), (x, -64))) for x in (42, 47.5, 53, 58.5)), K)
+    o += form(L(q((38, -52), (64, -52), (64, -60), (51, -65), (38, -60))), p['fenster'], 2.4) + P(''.join(L(q((x, -52), (x + 1.2, -52), (x + 1.2, -64), (x, -64))) for x in (42, 47.5, 53, 58.5)), K)
     o += _dach(p, q((-47, -72), (-5, -69), (50, -137), (8, -122)), 9)
     stein = _t(SANDSTEIN, p)[0]
     o += form(L(q((-7, -67), (-3, -67), (50, -127), (101, -71), (106, -74), (50, -138))), p['dach'], 3) + P(''.join(L(q(*x)) for x in (((-2, -68), (50, -127), (50, -124.4), (-0.5, -67)), ((50, -127), (100, -72), (98.5, -71), (50, -124.4)))), stein)
@@ -325,7 +324,7 @@ def buergerhaus(p):
     o += P(''.join(keil((x, -16 - U(0, 40)), (x + U(-2, 2), -34 - U(20, 58)), U(0.7, 1.4)) for x in range(-34, 6, 6)), _t(PUTZ, p)[1])
     # Bogentor aus Glas
     bogen = 'M-126 0L-126 -52Q-124 -72 -88 -74Q-52 -72 -50 -52L-50 0Z'
-    o += teil('glimmen', schein(-88, -38, 46, p['fenster'], 0.1), 1.4, name='licht') + form(bogen, p['fenster'], 3.4)
+    o += form(bogen, p['fenster'], 3.4)
     o += P('M-126 0L-126 -13L-50 -13L-50 0Z', bl) + P(''.join(L([(x, 0), (x + 2.6, 0), (x + 2.6, -72), (x, -72)]) for x in (-102, -77)) + L([(-126, -33), (-50, -33), (-50, -35), (-126, -35)]) + L([(-126, -12), (-50, -12), (-50, -14.4), (-126, -14.4)]), K)
     o += _fenster(p, -88, -79, 16, 14, False)
     for x, an in ((32, True), (66, False), (100, True), (132, True)):
@@ -556,7 +555,7 @@ def maeherladen(p):
     # Dachrinne und Fallrohr
     o += form(L([(142, -80), (145.6, -80), (146, -3), (142.4, -3)]), bh, 1.3) + form(L([(-162, -83), (164, -84), (163, -79), (-161, -78)]), bh, 1.7)
     # Schaufenster: Regal mit Ware im Gegenlicht, Rahmen, Spiegelung, Fensterbank
-    o += teil('glimmen', schein(-74, -34, 40, p['fenster'], 0.09), 2, name='schaufenster') + form(L([(-134, -11), (-134, -55), (-20, -55), (-20, -11)]), p['fenster'], 2.4)
+    o += form(L([(-134, -11), (-134, -55), (-20, -55), (-20, -11)]), p['fenster'], 2.4)
     regal = ''.join(L([(x, -36), (x + 32, -36), (x + 32, -34.4), (x, -34.4)]) for x in (-131, -93, -55))
     ware = ''.join('M{0} -36L{0} -{1}Q{2} -{3} {4} -{1}L{4} -36Z'.format(x, 36 + h * 0.8, x + b / 2, 36 + h, x + b) for x, b, h in ((-128, 7, 10), (-118, 5, 7), (-110, 8, 12), (-90, 9, 8), (-78, 5, 12), (-70, 6, 9), (-52, 7, 12), (-42, 6, 8), (-33, 8, 10)))
     o += P(regal + ware, warm) + f'<g opacity=".75">{bei(-105, -12, handmaeher(p), 0.4)}{bei(-34, -12, handmaeher(p), 0.4)}</g>'
@@ -628,7 +627,7 @@ def haltestelle(p):
     """Die einzige Bushaltestelle: Wartehäuschen aus Holz mit Bank, Schild mit H."""
     hz, hl = p['holz'], p['holzl']
     o = form(L([(-62, 0), (-62, -74), (-77, -98), (-92, -74), (-92, -6)]), '#241710' if p['zeit'] == 'tag' else '#15100C', 3) + form(L([(-62, 0), (-62, -74), (52, -74), (52, 0)]), hz, 3) + P(''.join(keil((x, -4), (x, -70), 1.2) for x in range(-56, 52, 8)), hl, 0.7)
-    o += P(L([(-50, -2), (-50, -64), (40, -64), (40, -2)]), K) + teil('glimmen', schein(-5, -48, 40, p['fenster'], 0.12), 0.8, name='lampe') + form(L([(-44, -20), (34, -20), (34, -26), (-44, -26)]), hl, 2) + ''.join(strom_linie([(x, -2), (x, -20)], 4) for x in (-36, 26))
+    o += P(L([(-50, -2), (-50, -64), (40, -64), (40, -2)]), K) + form(L([(-44, -20), (34, -20), (34, -26), (-44, -26)]), hl, 2) + ''.join(strom_linie([(x, -2), (x, -20)], 4) for x in (-36, 26))
     o += _dach(p, [(-69, -69), (64, -70), (46, -100), (-84, -101)], 5) + form(L([(-82, -103), (-101, -69), (-96, -66), (-80, -93)]), p['dach'], 2.4)
     o += strom_linie([(88, 0), (88, -112)], 5) + f'<circle cx="88" cy="-112" r="19" fill="{CI_GOLD if p["zeit"] == "tag" else "#A98B34"}" stroke="{K}" stroke-width="3"/><circle cx="88" cy="-112" r="14.5" fill="none" stroke="#1F6B3A" stroke-width="2.4"/>'
     return o + malschrift('H', [(76, -103), (100, -103), (100, -121), (76, -121)], '#1F6B3A', 0.08, 0.7)

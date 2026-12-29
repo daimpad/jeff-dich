@@ -163,18 +163,13 @@ def niete(x, y, r=2.2, f=STAHL):
     return f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r + 1)}" fill="{LINIE}"/><circle cx="{n(x - r * 0.15)}" cy="{n(y - r * 0.2)}" r="{n(r * 0.8)}" fill="{f}"/>'
 
 
-def gluehen(x, y, r, f=FLAMME2, op=0.1):
-    return ''.join(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r * q)}" fill="{f}" fill-opacity="{op}"/>' for q in (1, 0.62))
-
-
-def fensterlicht(x, y, b, h, f, bogig=False, hof=False):
+def fensterlicht(x, y, b, h, f, bogig=False):
     """Leuchtendes Sprossenfenster; (x, y) = linke obere Ecke."""
     if bogig:
         d = f'M{n(x)} {n(y + h)}L{n(x)} {n(y + h * 0.34)}L{n(x + b / 2)} {n(y)}L{n(x + b)} {n(y + h * 0.36)}L{n(x + b)} {n(y + h)}Z'
     else:
         d = viereck(x, y, b, h, 0.6, 14)
-    o = f'<ellipse cx="{n(x + b / 2)}" cy="{n(y + h / 2)}" rx="{n(b * 1.15)}" ry="{n(h * 0.85)}" fill="{f}" fill-opacity=".14"/>' if hof else ''
-    o += platt(d, f, 1.0) + fl(f'M{n(x + b * 0.1)} {n(y + h * 0.95)}L{n(x + b * 0.1)} {n(y + h * 0.6)}L{n(x + b * 0.9)} {n(y + h * 0.95)}Z', FLAMME3, 0.55)
+    o = platt(d, f, 1.0) + fl(f'M{n(x + b * 0.1)} {n(y + h * 0.95)}L{n(x + b * 0.1)} {n(y + h * 0.6)}L{n(x + b * 0.9)} {n(y + h * 0.95)}Z', FLAMME3, 0.55)
     w = max(1.4, lw(0.5))
     o += nur_bewegt(teil('falte', fl(d, '#2A1C10'), abs(x) % 6, d=6, name='licht'), 'licht')
     return o + fl(viereck(x + b / 2 - w / 2, y, w, h, 0.3) + viereck(x, y + h * 0.46, b, w, 0.3), LINIE)

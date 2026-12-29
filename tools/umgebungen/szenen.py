@@ -17,10 +17,9 @@ MARKE = Path(__file__).resolve().parents[2] / 'shared' / 'brand'
 
 
 def gestirn(p, x, y, r=92):
-    """Mond, am Tag eine fahle Sonne hinter Dunst, mit Höfen und Kratern."""
+    """Mond, am Tag eine fahle Sonne hinter Dunst, mit Kratern."""
     z = wuerfel(11)
-    o = ''.join(kreis(x, y, r * f, p['mond'], 0).replace('/>', f' fill-opacity="{q}"/>') for f, q in ((3.3, 0.05), (2.3, 0.07), (1.6, 0.1)))
-    o += pfad(klecks(x, y, r, z, 16, 0.014), p['mond'], 0)
+    o = pfad(klecks(x, y, r, z, 16, 0.014), p['mond'], 0)
     krater = []
     for _ in range(24):
         w, q = z.uniform(0, 6.28), r * math.sqrt(z.uniform(0.02, 0.62))
@@ -319,7 +318,7 @@ def sidewing(p):
     oesen += [(s * (b - 9), o + 9 + i * (u - o - 18) / 9, s, 0) for i in range(1, 9) for s in (-1, 1)]
     g += ''.join(stange([(x, y), (x + dx * 23, y + dy * 24)], 1.6, LEINEN, None, 0.7) for x, y, dx, dy in oesen)
     plane = rau(ecken, 1.6, 60)
-    druck = fl(plane, CI_GRUEN) + f'<circle cx="0" cy="-392" r="176" fill="{CI_GOLD}" fill-opacity=".16"/><circle cx="0" cy="-392" r="118" fill="{CI_GOLD}" fill-opacity=".2"/>'
+    druck = fl(plane, CI_GRUEN) + f'<circle cx="0" cy="-392" r="176" fill="{mische(CI_GRUEN, CI_GOLD, 0.16)}"/><circle cx="0" cy="-392" r="118" fill="{mische(CI_GRUEN, CI_GOLD, 0.33)}"/>'
     # Der Druck steht still: bewegliche Teile des Ausbruchs ohne ihre Bewegung
     druck += re.sub(r' class="[a-z]+" style="[^"]*"', '', setze(vulkan_ausbruch, 0, -96, 0.6, p=p))
     druck += fl(viereck(-b, -100, 2 * b, 40), CI_GRUEN)

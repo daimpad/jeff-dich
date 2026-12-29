@@ -10,7 +10,7 @@ from objekte import gesetzt, hublift
 from rock import (
     BLAU, BLAU2, BLAU_L, BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, CI_GOLD, CI_GRUEN, CI_GRUEN_L, CI_LILA, CI_LILA_L, GUSS, GUSS_L, FLAMME, FLAMME2, FLAMME3, LEINEN, LEINEN_L, MESSING, MESSING_L,
     ESSE, ESSE2, KRUSTE_L, OLIV, OLIV_L, LACKGRUEN, QUALM, ROST, PECH, PECH_L, SCHILD, STAHL, STAHL_L, TEER, TEER_L, TUCH, TUCH2, TUCH_L, VIOLETT, VIOLETT_L, balken, bogen, fl,
-    gluehen, grasbueschel, kratzer, niete, platt, rad_d, rau, rollizeichen, schn, stange, stueck, viereck, zug,
+    grasbueschel, kratzer, niete, platt, rad_d, rau, rollizeichen, schn, stange, stueck, viereck, zug,
 )
 from tiere import kuh, traktor
 from zeichnen import LINIE, n, rund, strom, technik, wuerfel
@@ -60,7 +60,7 @@ def foodtruck(p):
     o += stange([(-124, -82), (-111, -83)], 3.4, STAHL, STAHL_L)
     # Ausgabe: Luke, Zapfhahn, Flaschen, Theke
     o += fl(viereck(-75, -161, 180, 76, 1.2, 20), LINIE) + (fl(viereck(-69, -155, 168, 66, 1, 20), p['fenster']) if p['stern'] else fl(viereck(-69, -155, 168, 66, 1, 20), '#3A261A'))
-    o += rege('glimmen', gluehen(16, -132, 30, FLAMME2, 0.22), name='schein') + schn([((16, -168), (16, -146), 1.8, 0)], LINIE) + platt('M4 -138L10 -147H22L28 -138Z', GUSS, 0.8) + fl('M9 -137H23L19 -132H13Z', FLAMME3)
+    o += schn([((16, -168), (16, -146), 1.8, 0)], LINIE) + platt('M4 -138L10 -147H22L28 -138Z', GUSS, 0.8) + fl('M9 -137H23L19 -132H13Z', FLAMME3)
     o += stueck(viereck(-63, -121, 38, 34, 0.7), GUSS, GUSS_L, 1, 2.4) + _knopf(-44, -106, 8)
     for x, f, h in ((-10, BLUTROT, 24), (4, MESSING, 28), (40, OLIV, 25)):
         o += stueck(rau([(x - 5.5, -87), (x - 5, -87 - h * 0.6), (x - 2, -87 - h * 0.78), (x - 2, -87 - h), (x + 2, -87 - h), (x + 2, -87 - h * 0.78), (x + 5, -87 - h * 0.6), (x + 5.5, -87)], 0.3, 14), f, None, 0.8, 1.6, 0.6, schn([((x - 3, -87 - h * 0.6), (x - 3, -91), 1.6, 0)], LEINEN_L))
@@ -77,7 +77,7 @@ def foodtruck(p):
     o += gesetzt(51, -58, logo(38, CI_GOLD), -3)
     # Lampen am Dachrand
     kette = [(-94, -192), (-40, -180), (14, -191), (80, -179), (158, -192)]
-    o += zug(rund(kette), 0.9) + ''.join(rege('glimmen', gluehen(x, y, 9, FLAMME2, 0.2 + 0.25 * lebt()), abs(x) % 3, name='lampen') + platt(rad_d(x, y, 3.6, 4.4, 9), FLAMME3, 0.7) for x, y in ((-68, -181), (-40, -175), (-12, -181), (48, -179), (80, -174), (118, -178)))
+    o += zug(rund(kette), 0.9) + ''.join(platt(rad_d(x, y, 3.6, 4.4, 9), FLAMME3, 0.7) for x, y in ((-68, -181), (-40, -175), (-12, -181), (48, -179), (80, -174), (118, -178)))
     # Stoßstange, Scheinwerfer, Räder
     o += stueck(rau([(-178, -36), (0, -30), (170, -36), (169, -22), (0, -17), (-178, -23)], 0.8, 20), GUSS, STAHL_L, 1.1, 2.4) + ''.join(niete(x, -26, 1.8) for x in (-160, -60, -20, 30, 150))
     o += platt(rad_d(-165, -62, 9.5, 11), STAHL, 1.1) + fl(rad_d(-166, -62, 6, 7.5), FLAMME3)
@@ -197,7 +197,7 @@ def ruhezelt(p):
     o += stueck(rau(traufe, 0.9, 16), BLAU, None, 1.2, 0, 1, fl(rau([(4, -210), (14, -168), (40, -134), (50, -90), (140, -90), (140, -210)], 2, 12), BLAU2) + schn([((0, -202), (a, -106), 2.2, 0.1 if a > 0 else -0.1) for a in (-65, -33, 33, 65)] + [((-28, -164), (-98, -108), 2.2, -0.06), ((28, -164), (98, -108), 2.2, 0.06)], LINIE)
                 + schn([((-5, -192), (-44, -112), 2.4, -0.08), ((-24, -162), (-84, -112), 2.6, -0.06), ((-3, -188), (-16, -112), 1.6, -0.06), ((8, -186), (22, -112), 1.2, 0.06)], BLAU_L))
     # Sturmlaterne
-    o += rege('glimmen', gluehen(90, -16, 26, FLAMME2, 0.12), name='schein') + zug('M81 -30Q90 -46 99 -30', 1) + stueck(viereck(80, -29, 20, 29, 0.6), FLAMME2, None, 1, 0, 0, rege('flackern', fl('M90 -8Q82 -14 90 -25Q98 -14 90 -8Z', FLAMME3), name='flamme')) + platt(viereck(77, -33, 26, 6, 0.5), GUSS, 0.9) + platt(viereck(76, -4, 28, 6, 0.5), GUSS, 0.9) + fl(viereck(89, -28, 2, 25, 0.2), LINIE)
+    o += zug('M81 -30Q90 -46 99 -30', 1) + stueck(viereck(80, -29, 20, 29, 0.6), FLAMME2, None, 1, 0, 0, rege('flackern', fl('M90 -8Q82 -14 90 -25Q98 -14 90 -8Z', FLAMME3), name='flamme')) + platt(viereck(77, -33, 26, 6, 0.5), GUSS, 0.9) + platt(viereck(76, -4, 28, 6, 0.5), GUSS, 0.9) + fl(viereck(89, -28, 2, 25, 0.2), LINIE)
     return o + grasbueschel((-104, -76, 66, 112), 14)
 
 

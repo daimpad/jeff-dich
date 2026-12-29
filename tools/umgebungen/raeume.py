@@ -280,7 +280,7 @@ def kneipe(p):
     o += gruppe('hocker', ''.join(setze(barhocker, x, 912, 1.12, farbe=f) for x, f in ((610, SAMT2), (780, DUNKEL), (1100, SAMT2), (1280, DUNKEL))))
     lampen = ''.join(setze(geweihleuchter, x, 84, s, an=True) for x, s in ((502, 0.84), (1424, 0.84)))
     if nacht:
-        lampen = ''.join(schein(x, 200, 210, GOLD, 0.055) for x in (502, 1424)) + rege('glimmen', schein(238, 640, 230, GLUT, 0.07), name='schein') + lampen
+        lampen = lampen
     o += gruppe('leuchter', lampen)
     v = standschatten(1716, 1090, 260, 20, 6) + setze(stammtisch, 1716, 1096, 1.2) + setze(bierkrug, 1624, 948, 1.3) + setze(bierkrug, 1814, 952, 1.3) + setze(brezel, 1720, 948, 1.15)
     return o, gruppe('stammtisch', v)
@@ -357,8 +357,7 @@ def grillhuette(p):
     # Feuerstelle mit Schwenkgrill
     def schwenk(inhalt):
         return rege('pendeln', inhalt, um=(960, 380), d=6, grad=1.2, name='grill')
-    f = (rege('glimmen', schein(960, 760, 300, GLUT, 0.13), name='schein') if nacht else '')
-    f += schwenk(stab([(960, 380), (960, 560)], 4, METALL, 0.8, 2) + ''.join(stab([(960, 560), (x, 660)], 3, METALL, 0.7, 1) for x in (850, 960, 1070))) + setze(feuer, 960, 806, 1.25)
+    f = schwenk(stab([(960, 380), (960, 560)], 4, METALL, 0.8, 2) + ''.join(stab([(960, 560), (x, 660)], 3, METALL, 0.7, 1) for x in (850, 960, 1070))) + setze(feuer, 960, 806, 1.25)
     f += ''.join(setze(felsbrocken, x, y, s, p=p, spiegeln=i % 2 > 0) for i, (x, y, s) in enumerate(((838, 822, 0.66), (912, 838, 0.7), (1000, 840, 0.72), (1080, 824, 0.66))))
     rost = kreis(960, 664, 126, METALL2, 1.2, ry=22) + ''.join(strich([(960 - v, 664 - 20 * (1 - (v / 126) ** 2) ** 0.5), (960 - v, 664 + 20 * (1 - (v / 126) ** 2) ** 0.5)], 0.6, amp=0) for v in range(-105, 120, 21))
     f += schwenk(rost + ''.join(setze(wurst, x, y, 1, w=w) for x, y, w in ((880, 660, -6), (936, 670, 5), (996, 656, -4), (1044, 668, 8))))
@@ -451,8 +450,6 @@ def backhaus(p):
     glut += kasten(790, 636, 344, 11, DUNKEL, 0.8, 2)
     b += maske(md, glut) + pfad(md, 'none', 1.2) + kasten(732, 822, 460, 28, p['basaltkopf'], 1.1, 9)
     b += eck([(830, 538), (1096, 534), (1102, 602), (826, 606)], HOLZ, 1.2, 9) + schrift('Backhaus', 963, 585, 48, CREME)
-    if nacht:
-        b += rege('glimmen', schein(962, 740, 300, GLUT, 0.12), name='schein')
     o += gruppe('backhaus', b)
     o += gruppe('holzstapel', setze(holzstapel, 1500, 866, 1.1)) + gruppe('brotschieber', stab([(640, 860), (596, 560)], 11, HOLZ, 1) + eck([(566, 566), (622, 556), (606, 440), (552, 448)], HOLZ, 1, 20))
     v = setze(brottisch, 330, 1050, 1.3) + ''.join(setze(brot, x, y, s, art=a) for x, y, s, a in ((170, 938, 1.1, 0), (276, 938, 1.2, 1), (386, 940, 1.05, 0), (490, 938, 1.1, 1), (226, 896, 1.0, 1), (330, 894, 1.1, 0)))
@@ -508,8 +505,6 @@ def bushaltestelle(p):
     dach += eck([(716, 226), (1130, 220), (1138, 316), (710, 322)], CI_GRUEN, 1.2, 14) + schrift('Haltestelle', 924, 290, 62, CI_GOLD)
     h += gruppe('dach', dach, eck([(620, 172), (1218, 170), (1224, 196), (614, 198)], p['schiefer2'], 1.1, 7))
     o += gruppe('wartehaeuschen', h)
-    if nacht:
-        o += schein(700, 560, 170, GOLD, 0.1)
     o += gruppe('lichterkette', lichterkette([(404, 408), (640, 418), (886, 424)], nacht, (GOLD,), 48))
     o += gruppe('haltestellenschild', setze(haltestellenschild, 1520, 908, 1.15))
     o += gruppe('distel', setze(distel, 1424, 900, 1.2))
@@ -521,7 +516,7 @@ def bushaltestelle(p):
 
 
 # Diese Teile ruhen in den Räumen: Sie wären als Hintergrund zu unruhig oder kaum zu sehen
-RUHIG = ('tuch', 'laub', 'licht', 'aufbau', 'lampe', 'lichthof', 'kopfhörer', 'zettel', 'bläschen')
+RUHIG = ('tuch', 'laub', 'licht', 'aufbau', 'lampe', 'kopfhörer', 'zettel', 'bläschen')
 
 RAEUME = dict(
     kino=(kino, 'Kino'), dorfgemeinschaftshaus=(dorfgemeinschaftshaus, 'Dorfgemeinschaftshaus'), kneipe=(kneipe, 'Kneipe'),

@@ -133,10 +133,6 @@ def linie(pts):
     return f
 
 
-def schein(x, y, r, farbe, deck=0.13):
-    return ''.join(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r * q)}" fill="{farbe}" fill-opacity="{deck}"/>' for q in (1, 0.63, 0.36))
-
-
 # --- Himmel und Gelände ----------------------------------------------------
 
 def himmel(p, gx, gy, gr=98, tief=420):
@@ -151,8 +147,7 @@ def himmel(p, gx, gy, gr=98, tief=420):
         x, y, l = U(-60, 1950), U(6, tief), U(60, 260)
         wind += keil((x, y + math.sin(x / 210) * 26), (x + l, y + math.sin((x + l) / 210) * 26 + U(-8, 8)), U(0.8, 2.6), U(-0.04, 0.04))
     wind = P(wind, p['strich'], 0.55)
-    s = ''.join(f'<circle cx="{gx}" cy="{gy}" r="{n(gr * r)}" fill="{p["gestirn"]}" fill-opacity="{q}"/>' for r, q in ((3.35, 0.05), (2.35, 0.07), (1.63, 0.1)))
-    s += P(rund([(gx + math.cos(i * 0.2244) * gr * U(0.985, 1.012), gy + math.sin(i * 0.2244) * gr * U(0.985, 1.012)) for i in range(28)], True), p['gestirn'])
+    s = P(rund([(gx + math.cos(i * 0.2244) * gr * U(0.985, 1.012), gy + math.sin(i * 0.2244) * gr * U(0.985, 1.012)) for i in range(28)], True), p['gestirn'])
     kr = ''
     for _ in range(40):
         w, r = U(0, 6.28), U(0.2, 0.8) * gr
@@ -345,9 +340,8 @@ def schilf(p, x0, x1, y, h, k):
 
 # --- Bauten ----------------------------------------------------------------
 
-def spitzfenster(p, x, y, b, h, licht=True):
-    o = f'<ellipse cx="{x}" cy="{n(y - h / 2)}" rx="{n(b * 1.4)}" ry="{n(h * 0.68)}" fill="{p["fenster"]}" fill-opacity=".16"/>' if licht else ''
-    return (teil('glimmen', o, x % 30 / 10, name='fenster') if o else '') + form(L([(x - b / 2, y), (x - b / 2, y - h * 0.68), (x, y - h), (x + b / 2, y - h * 0.7), (x + b / 2, y - 1)]), p['fenster'], 3) + P(L([(x - 1, y - h), (x + 1, y - h), (x + 1, y), (x - 1, y)]) + L([(x - b / 2, y - h * 0.5), (x + b / 2, y - h * 0.5), (x + b / 2, y - h * 0.46), (x - b / 2, y - h * 0.46)]), K)
+def spitzfenster(p, x, y, b, h):
+    return form(L([(x - b / 2, y), (x - b / 2, y - h * 0.68), (x, y - h), (x + b / 2, y - h * 0.7), (x + b / 2, y - 1)]), p['fenster'], 3) + P(L([(x - 1, y - h), (x + 1, y - h), (x + 1, y), (x - 1, y)]) + L([(x - b / 2, y - h * 0.5), (x + b / 2, y - h * 0.5), (x + b / 2, y - h * 0.46), (x - b / 2, y - h * 0.46)]), K)
 
 
 def kreuz(h):
@@ -367,8 +361,8 @@ def kapelle(p):
     return o + form(L([(-10, -92), (-1, -110), (8, -92), (-1, -78)]), p['fenster'], 2.4)
 
 
-def laterne(p, s=1.0, hof=120):
-    return bei(0, 0, teil('pendeln', teil('glimmen', schein(0, 24, hof, p['fenster']), name='schein') + form('M-19 2L19 0L15 52L-13 53Z', p['fenster'], 5) + P('M-25 4L0 -20L26 1ZM-21 52L23 52V59L-21 61ZM-1.5 0H1.5V52H-1.5ZM-16 24H18V27H-16Z', K), um=(0, -20), grad=3.5, name='laterne'), s)
+def laterne(p, s=1.0):
+    return bei(0, 0, teil('pendeln', form('M-19 2L19 0L15 52L-13 53Z', p['fenster'], 5) + P('M-25 4L0 -20L26 1ZM-21 52L23 52V59L-21 61ZM-1.5 0H1.5V52H-1.5ZM-16 24H18V27H-16Z', K), um=(0, -20), grad=3.5, name='laterne'), s)
 
 
 # --- Rock ------------------------------------------------------------------

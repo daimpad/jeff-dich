@@ -6,7 +6,7 @@
 import math
 
 from metal import *  # noqa: F403
-from metal import K, L, P, U, bei, federn, form, kante, keil, linie, n, pt, rund, schein, strom, tusche, wuerfeln
+from metal import K, L, P, U, bei, federn, form, kante, keil, linie, n, pt, rund, strom, tusche, wuerfeln
 from bewegung import teil
 from elemente import (bass, becken, bienenkasten, fackel, fahne, farnbusch, glutherz, grubenkran, kiste, leiter, leuchtpilz, mikro, stiel, trommel, trompete, tuch, ungeheuer,
                       v_haengend, wacholder)
@@ -321,7 +321,7 @@ def streuobstwiese(p):
     bf = ''.join(teil('fallen', b, i * 4.7 % 12, h=210, x=50 + i * 13 % 40, name='bluetenblatt') for i, b in enumerate(bf))
     gw = ''
     if p['zeit'] == 'nacht':
-        gw = gruppe('gluehwuermchen', *(teil('schwirren', teil('glimmen', f'<circle cx="{n(x)}" cy="{n(y)}" r="12" fill="{p["auge"]}" fill-opacity=".16"/><circle cx="{n(x)}" cy="{n(y)}" r="3" fill="{p["auge"]}"/>', i * 0.7 % 3), i * 3.1 % 12, d=12, x=14 + i * 7 % 20, h=10 + i * 5 % 16, name='gluehwuermchen') for i, (x, y) in enumerate([(U(60, 1870), U(720, 1030)) for _ in range(26)])))
+        gw = gruppe('gluehwuermchen', *(teil('schwirren', teil('glimmen', f'<circle cx="{n(x)}" cy="{n(y)}" r="3" fill="{p["auge"]}"/>', i * 0.7 % 3), i * 3.1 % 12, d=12, x=14 + i * 7 % 20, h=10 + i * 5 % 16, name='gluehwuermchen') for i, (x, y) in enumerate([(U(60, 1870), U(720, 1030)) for _ in range(26)])))
     return o + gruppe('bluetenblaetter', bf) + gw + gruppe('vordergrund', vg)
 
 
@@ -407,8 +407,7 @@ def buchenwald(p):
     o += gruppe('waldboden', gr, ''.join(P(d, f) for d, f in lb))
 
     def pilze(name, liste):
-        hof = ''.join(schein(x, y - h * 0.85, h * 0.95, gift[g][1], 0.055 if tag else 0.085) for x, y, h, g in liste)
-        return gruppe(name, hof, *(bei(x, y, leuchtpilz(p, *gift[g], i * 3 + 2, h)) for i, (x, y, h, g) in enumerate(liste)))
+        return gruppe(name, *(bei(x, y, leuchtpilz(p, *gift[g], i * 3 + 2, h)) for i, (x, y, h, g) in enumerate(liste)))
     o += gruppe('dorf', bei(960, 748, dorf(p, 0.3)))
     o += gruppe('hirsch', bei(1080, 772, hirsch(p), 0.95))
     o += pilze('pilze-hinten', ((566, 826, 84, 0), (612, 836, 54, 1), (784, 806, 46, 0), (1164, 810, 56, 2), (1204, 820, 86, 1), (1398, 840, 70, 0), (1362, 852, 44, 1), (826, 814, 32, 0)))
@@ -417,12 +416,11 @@ def buchenwald(p):
     # Der bewohnte Baum: Tür mit Nieten, Fensterlicht, Namensschild aus Horn
     tx, ty = 1726, 974
     wuerfeln(9)
-    gr += schein(tx, ty - 70, 150, p['fenster'], 0.09)
     t = rau(f'M{tx - 50} {ty}Q{tx - 54} {ty - 64} {tx - 44} {ty - 104}Q{tx - 4} {ty - 150} {tx + 42} {ty - 106}Q{tx + 52} {ty - 60} {tx + 50} {ty}Z', 1.2, 14)
     gr += form(t, p['holz'], 9) + P(''.join(keil((tx - 38 + i * 9, ty - 4), (tx - 36 + i * 8.6, ty - 98 - (4 - abs(i - 4)) * 6), 1.6) for i in range(9)), p['holzl'])
     gr += form(L([(tx - 50, ty - 34), (tx + 34, ty - 37), (tx + 34, ty - 27), (tx - 50, ty - 24)]) + L([(tx - 48, ty - 92), (tx + 32, ty - 95), (tx + 32, ty - 85), (tx - 48, ty - 82)]), p['metall'], 3)
     gr += form(herz_d(tx - 2, ty - 116, 26), p['fenster'], 4) + f'<path d="M{tx + 30} {ty - 62}a8 8 0 1 0 9 0" fill="none" stroke="{p["messing"]}" stroke-width="4"/>'
-    gr += form(rau(rund([(tx - 66, ty + 10), (tx, ty - 6), (tx + 70, ty + 8), (tx + 60, ty + 26), (tx - 60, ty + 26)], True), 1.5, 16), p['stein'], 4) + schein(tx - 6, 700, 90, p['fenster'], 0.1)
+    gr += form(rau(rund([(tx - 66, ty + 10), (tx, ty - 6), (tx + 70, ty + 8), (tx + 60, ty + 26), (tx - 60, ty + 26)], True), 1.5, 16), p['stein'], 4)
     fe = rau(rund([(tx - 38, 706), (tx - 6, 668), (tx + 28, 702), (tx + 22, 742), (tx - 32, 744)], True), 1.4, 12)
     gr += form(fe, p['fenster'], 8) + P(L([(tx - 8, 668), (tx - 3, 668), (tx - 3, 744), (tx - 8, 744)]) + L([(tx - 38, 706), (tx + 28, 704), (tx + 28, 709), (tx - 38, 711)]) + f'M{tx + 5} 730H{tx + 19}L{tx + 17} 744H{tx + 7}ZM{tx + 11} 731L{tx + 3} 716L{tx + 11} 722L{tx + 12} 709L{tx + 15} 722L{tx + 22} 715L{tx + 14} 731Z', K)
     hz = rau(herz_d(200, 434, 74, -6), 2, 12)
@@ -436,7 +434,7 @@ def buchenwald(p):
         for i in range(k):
             t = (i + 0.5) / k
             x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + dh * 4 * t * (1 - t)
-            la_ += f'<g>{teil("glimmen", schein(x, y + 18, 46, p["fenster"], 0.1), x % 30 / 10, name="lampe")}{form(f"M{n(x - 5)} {n(y + 6)}Q{n(x - 13)} {n(y + 22)} {n(x)} {n(y + 31)}Q{n(x + 13)} {n(y + 22)} {n(x + 5)} {n(y + 6)}Z", p["fenster"], 3)}{P(f"M{n(x - 6)} {n(y - 2)}h12v9h-12Z", K)}</g>'
+            la_ += f'<g>{form(f"M{n(x - 5)} {n(y + 6)}Q{n(x - 13)} {n(y + 22)} {n(x)} {n(y + 31)}Q{n(x + 13)} {n(y + 22)} {n(x + 5)} {n(y + 6)}Z", p["fenster"], 3)}{P(f"M{n(x - 6)} {n(y - 2)}h12v9h-12Z", K)}</g>'
     o += gruppe('lichterkette', f'<path d="{ka}" fill="none" stroke="{K}" stroke-width="4"/>', la_)
     # Blätterdach als zerfetzte Silhouette
     wuerfeln(61)
@@ -462,7 +460,7 @@ def buchenwald(p):
     o += pilze('pilze-vorn', ((436, 996, 256, 2), (566, 1028, 146, 1), (352, 1036, 124, 0), (1440, 1002, 220, 1), (1330, 1034, 120, 0), (1540, 1046, 146, 2), (648, 1056, 74, 0), (1256, 1060, 66, 2)))
     wuerfeln(77)
     vg = bei(748, 1056, fels(p, 130, 62)) + bei(1186, 1030, fels(p, 110, 52)) + ''.join(bei(x, y, farnbusch(p, i + 1, h)) for i, (x, y, h) in enumerate(((80, 1072, 230), (260, 1090, 150), (1856, 1076, 230), (1664, 1092, 150), (500, 1092, 100), (1410, 1094, 104))))
-    sp = ''.join(teil('steigen', f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(g * 3.4)}" fill="{f}" fill-opacity=".14"/><circle cx="{n(x)}" cy="{n(y)}" r="{n(g)}" fill="{f}"/>', i * 4.3 % 12, h=180, x=12 + i * 5 % 14, name='leuchtspore') for i, (x, y, g, f) in enumerate([(U(300, 1640), U(440, 700), U(1.8, 3.8), gift[z.choice((0, 0, 1, 2))][1]) for _ in range(40)]))
+    sp = ''.join(teil('steigen', f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(g)}" fill="{f}"/>', i * 4.3 % 12, h=180, x=12 + i * 5 % 14, name='leuchtspore') for i, (x, y, g, f) in enumerate([(U(300, 1640), U(440, 700), U(1.8, 3.8), gift[z.choice((0, 0, 1, 2))][1]) for _ in range(40)]))
     return o + nebel(p, 'nebel-vorn', ((500, 900, 800, 18, 0.16, 26), (1440, 910, 800, 18, 0.16, 26))) + gruppe('leuchtsporen', sp) + gruppe('farne', vg)
 
 

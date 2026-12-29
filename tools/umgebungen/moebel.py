@@ -8,7 +8,7 @@ import einrichtung as ein
 from fein import einzeln, inszene
 from freihand import eck, eck_d, kasten, stab
 from motive import BLUT, BLUT2, KNOCHEN, anarchie, bus, dampffahne, distel, geweih, kerze, plektrum, regenbogenflagge, spiegelplektrum, spitz
-from objekte import DUNKEL, GLUT, GOLD, HOLZ2, LAVA, METALL, SCHWARZ, fichte, laubbaum
+from objekte import DUNKEL, GOLD, HOLZ2, LAVA, METALL, SCHWARZ, fichte, laubbaum
 from vulkane import vulkan as schichtvulkan
 from zeichnen import ballen, flaeche, kreis, maske, pfad, rund, setze, strom, wolke_d, wuerfel
 
@@ -83,8 +83,6 @@ def lichterkette(pts, an=True, farben=(GOLD,), schritt=44, r=6.5):
             x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + hang * 4 * t * (1 - t)
             f = farben[j % len(farben)]
             j += 1
-            if an:
-                birnen += rege('glimmen', f'<circle cx="{x:.1f}" cy="{y + r * 1.5:.1f}" r="{r * 2.5:.1f}" fill="{f}" fill-opacity=".25"/>', j * 0.83, d=4, name='lampen')
             birnen += pfad(rund([(x - r * 0.35, y), (x - r, y + r * 1.5), (x, y + r * 2.7), (x + r, y + r * 1.5), (x + r * 0.35, y)]) + 'Z', f if an else CREME, 0.7)
     return o + birnen
 
@@ -110,11 +108,6 @@ def wimpelkette(pts, farben=FAHNEN, schritt=58, g=46):
                              (mx - 2, my + g + v * 3), (mx - 8, my + g * 0.6), (x1 + 11, y1 + g * 0.55 + v), (x1 + 6, y1 + g * 0.3)]), f, 0.8)
             w += rege('wiegen', tuch, 12 - j * 0.4, um=(mx, my), grad=4, name='wimpel')
     return w + o
-
-
-def schein(x, y, r, farbe=GOLD, deck=0.16):
-    """Weicher Lichthof aus zwei Flächen, wie die Lichtkegel der Bühne."""
-    return ''.join(f'<circle cx="{x:g}" cy="{y:g}" r="{r * f:g}" fill="{farbe}" fill-opacity="{deck}"/>' for f in (1, 0.62))
 
 
 def rollstuhlzeichen(x, y, s=1.0, farbe=CREME, grund=BLAU):
@@ -146,7 +139,7 @@ def kinosessel(farbe=SAMT, nr=None, setzer=inszene):
 
 def lavalampe(an=True, setzer=inszene):
     """Wandleuchte: Glaskolben mit steigender Lava. 60 breit, 150 hoch, Nullpunkt = Wandhalter unten."""
-    return (rege('glimmen', schein(0, -78, 92, GLUT, 0.13), d=6, name='schein') if an else '') + setzer(ein.lampe, 0.25, an=an)
+    return setzer(ein.lampe, 0.25, an=an)
 
 
 def popcornwagen(setzer=inszene):

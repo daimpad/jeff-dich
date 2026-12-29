@@ -3,7 +3,7 @@
 import math
 
 from bewegung import teil
-from metal import K, L, P, U, bei, form, gelaende, gras, himmel, kante, keil, linie, milane, n, nebel, rau, rund, schein, strom, vulkan_fern, waldsaum, wuerfeln
+from metal import K, L, P, U, bei, form, gelaende, gras, himmel, kante, keil, linie, milane, n, nebel, rau, rund, strom, vulkan_fern, waldsaum, wuerfeln
 from steiningen import (PUTZ, SANDSTEIN, _t, allscheid, buergerhaus, dorf, fachwerkhaus, friedhof, haltestelle, holzpolter, linde, maeherladen, ortsschild, ruhig, scheune,
                         wappen)
 from krumm import feld as verzug, krumm
@@ -124,8 +124,7 @@ def _figur(p, mantel, kleid, arme, haar):
 
 def _kerze(p, x, y, farbe, h=36, b=20):
     """Grablicht im Glas mit ruhiger Flamme."""
-    o = teil('glimmen', schein(x, y - h * 0.7, 46, p['fenster'], 0.12), x % 40 / 10, name='schein')
-    return o + form(L([(x - b / 2, y), (x + b / 2, y), (x + b / 2 + 1, y - h), (x - b / 2 - 1, y - h)]), farbe, 2.6) + teil('glimmen', P(f'M{n(x)} {n(y - h - 17)}Q{n(x + 7)} {n(y - h - 5)} {n(x)} {n(y - h)}Q{n(x - 7)} {n(y - h - 5)} {n(x)} {n(y - h - 17)}Z', p['auge']), x % 30 / 10, d=2, name='flamme')
+    return form(L([(x - b / 2, y), (x + b / 2, y), (x + b / 2 + 1, y - h), (x - b / 2 - 1, y - h)]), farbe, 2.6) + teil('glimmen', P(f'M{n(x)} {n(y - h - 17)}Q{n(x + 7)} {n(y - h - 5)} {n(x)} {n(y - h)}Q{n(x - 7)} {n(y - h - 5)} {n(x)} {n(y - h - 17)}Z', p['auge']), x % 30 / 10, d=2, name='flamme')
 
 
 def allscheid_innen(p):
