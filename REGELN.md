@@ -68,6 +68,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - `rapfigur` trägt vorerst ein Shirt ohne Schrift. Die Fassung mit Schrift bleibt als Variante erhalten.
 - Schultern und Arme locker, Hals und Kopf gehen weich ineinander über, keine starke Kieferlinie.
 - Historische Figuren sind historisch korrekt und immer behutsam dargestellt.
+  Beim Festival erscheinen sie wie eine alte Fotografie: Braun- und Cremetöne mit goldenem Schein, fest auf dem Boden, kein Spuk.
 - Figuren stehen immer im Licht ihrer Szene. Form, Gesicht und Farben bleiben dabei unverändert.
 - Figuren stehen auf einer sichtbaren Fläche: auf dem Weg, auf dem Boden, auf der Bühne. Niemand schwebt.
 
