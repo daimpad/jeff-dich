@@ -5,8 +5,9 @@ import { FARBE } from './schrift.js';
  * Untertitel im Bild, weil Clips in sozialen Medien oft ohne Ton laufen.
  * zeilen: [{ von, bis, text }] in Sekunden. Im Hochformat stehen sie oben: unten liegen
  * die Bedienelemente der Apps, in der Mitte die Figuren.
+ * oben setzt sie auch im Querformat nach oben, wenn unten die Füße zu sehen sein sollen.
  */
-export function Untertitel({ zeilen }) {
+export function Untertitel({ zeilen, oben = false }) {
   const t = useSekunde();
   const hoch = useFormat() === 'hoch';
   const zeile = zeilen.find((z) => t >= z.von && t < z.bis);
@@ -17,7 +18,7 @@ export function Untertitel({ zeilen }) {
         position: 'absolute',
         left: hoch ? 120 : 260,
         right: hoch ? 120 : 260,
-        ...(hoch ? { top: 280 } : { bottom: 40 }),
+        ...(hoch ? { top: 280 } : oben ? { top: 60 } : { bottom: 40 }),
         textAlign: 'center',
         textWrap: 'balance',
         fontFamily: 'Alata',

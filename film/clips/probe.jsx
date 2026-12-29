@@ -1,15 +1,16 @@
 import { AbsoluteFill } from 'remotion';
-import { nicken, poseFuer } from '../../shared/brand/figuren/rigs/steuerung.js';
+import { poseFuer } from '../../shared/brand/figuren/rigs/steuerung.js';
 import {
   nickenFrontal,
   poseFuerFrontal,
 } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Figur } from '../src/Figur.jsx';
+import { Geher } from '../src/Geher.jsx';
 import { Kamera } from '../src/Kamera.jsx';
 import { Umgebung } from '../src/Umgebung.jsx';
 import { Untertitel } from '../src/Untertitel.jsx';
+import { Weg } from '../src/Weg.jsx';
 import { useSekunde } from '../src/format.js';
-import { gang } from '../src/gang.js';
 
 // Technische Probe: zeigt alle Bausteine in beiden Formaten. Kein Clip zum Veröffentlichen.
 export const dauer = 6;
@@ -31,7 +32,8 @@ export function Clip() {
   return (
     <AbsoluteFill>
       <Kamera hoch={HOCH} quer={QUER}>
-        <Umgebung name="vulkaneifel_tag" />
+        <Umgebung name="vulkaneifel_nacht" />
+        <Weg />
         <Figur
           name="schlagzeuger"
           ansicht="vorn"
@@ -40,17 +42,11 @@ export function Clip() {
           hoehe={480}
           pose={nickenFrontal(takt, poseFuerFrontal('schlagzeuger', 'sticks'))}
         />
-        <Figur
+        <Geher
           name="saengerin"
           y={1030}
-          {...gang(t, {
-            von: 1500,
-            bis: 820,
-            start: 0,
-            ende: 3.5,
-            hoehe: 480,
-            danach: nicken(takt, poseFuer('saengerin', 'singen')),
-          })}
+          danach={poseFuer('saengerin', 'singen')}
+          gang={{ art: 'stolz', von: 1500, bis: 820, bpm: 112 }}
         />
       </Kamera>
       <Untertitel

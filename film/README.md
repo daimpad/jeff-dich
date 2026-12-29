@@ -16,17 +16,21 @@ npm run film -- probe --bild=45   # Standbild
 
 Eine Datei `clips/<name>.jsx` mit `export const dauer` (Sekunden) und `export function Clip()`. Sie erscheint
 von selbst als `<name>-hoch` (1080 × 1920) und `<name>-quer` (1920 × 1080), je 30 Bilder pro Sekunde.
-`clips/probe.jsx` zeigt alle Bausteine und ist nicht zum Veröffentlichen gedacht.
+`clips/probe.jsx` zeigt alle Bausteine, `clips/gangarten.jsx` die Gangarten; beide sind nicht zum Veröffentlichen gedacht.
 
-| Baustein       | Aufgabe                                                                                 |
-| -------------- | --------------------------------------------------------------------------------------- |
-| `Kamera`       | Fahrt über eine Szene von 1920 × 1080 Einheiten, je Format eigene Wegpunkte             |
-| `Umgebung`     | Szene aus `shared/brand/umgebungen`                                                     |
-| `Figur`        | Bandfigur von der Seite, von vorn oder von hinten, mit Pose                             |
-| `gang()`       | Gang von A nach B, Schritte passend zum Weg                                             |
-| `Untertitel`   | Text im Bild, im Hochformat oben, damit die Bedienelemente der Apps ihn nicht verdecken |
-| `useSekunde()` | Zeit im Clip; jede Bewegung wird daraus gerechnet                                       |
-| `useFormat()`  | `hoch` oder `quer`, falls ein Format etwas anderes zeigen soll                          |
+| Baustein                  | Aufgabe                                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `Kamera`                  | Fahrt über eine Szene von 1920 × 1080 Einheiten, je Format eigene Wegpunkte                                                      |
+| `Umgebung`                | Szene aus `shared/brand/umgebungen`                                                                                              |
+| `Figur`                   | Bandfigur von der Seite, von vorn oder von hinten, mit Pose und Schatten                                                         |
+| `Geher`                   | Gang von A nach B, ein Schritt je Schlag, Füße rutschen nicht; Gangarten `stolz`, `stampfen`, `latschen` aus `rigs/gangarten.js` |
+| `gangplan()`, `gangort()` | Zeiten der Tritte für Ton und Kamera, Lage der Figur für die Kamera                                                              |
+| `Weg`                     | Boden im Vordergrund, auf dem die Figuren stehen                                                                                 |
+| `Untertitel`              | Text im Bild, im Hochformat oben, damit die Bedienelemente der Apps ihn nicht verdecken                                          |
+| `useSekunde()`            | Zeit im Clip; jede Bewegung wird daraus gerechnet                                                                                |
+| `useFormat()`             | `hoch` oder `quer`, falls ein Format etwas anderes zeigen soll                                                                   |
+
+In keinem Clip kommen Waffen vor, außer eine Geschichte verlangt es ausdrücklich.
 
 Fertige Filme gehören nicht ins Repository (`dist/` wird ignoriert), sondern in die WordPress-Mediathek oder
 auf die jeweilige Plattform.
