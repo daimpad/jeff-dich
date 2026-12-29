@@ -54,9 +54,15 @@ export function lichtFuer(szene, x, y) {
   return { richtung: [dx / lang, dy / lang], farbe };
 }
 
-/** Schatten und Lichtrand liegen durchscheinend über der Figur, so bleibt jede Farbe in ihrem Ton. */
+/** Gemalter Schattenton der Rigs (tools/figuren/schattenton.mjs). */
 export const SCHATTEN = { farbe: '#080D12', deckung: 0.34 };
-export const RAND_DECKUNG = 0.72;
+
+/**
+ * Licht der Szene: Der Schatten ist deckend, jede Farbe der Figur bekommt darin ihren eigenen dunkleren Ton.
+ * deckung ist der Anteil der Schattenfarbe an diesem Ton. Der Lichtrand deckt ganz.
+ */
+export const SZENENSCHATTEN = { farbe: '#080D12', deckung: 0.46 };
+export const RAND_DECKUNG = 1;
 
 /** Breiten in Einheiten der Figur: Lichtrand, Schattenfläche, kleinste beleuchtete Dicke. */
 export const TEILE = {
@@ -98,7 +104,20 @@ export function lichtfilter(id, { richtung: [x, y], farbe }, { teil = 'figur', k
     'dunkel',
     'licht',
   ];
-  const deckung = (wert) => (nur ? 1 : wert);
+  // Dunklerer Ton jeder Farbe statt einer durchscheinenden Fläche darüber
+  const ton = [1, 3, 5].map((i, k) => {
+    const zeile = [0, 0, 0, 0, 0];
+    zeile[k] = zahl(1 - SZENENSCHATTEN.deckung);
+    zeile[4] = Number(
+      ((parseInt(SZENENSCHATTEN.farbe.slice(i, i + 2), 16) / 255) * SZENENSCHATTEN.deckung).toFixed(
+        4,
+      ),
+    );
+    return zeile.join(' ');
+  });
+  const schattenton = nur
+    ? `<feFlood flood-color="${SZENENSCHATTEN.farbe}"/>`
+    : `<feColorMatrix in="SourceGraphic" values="${ton.join(' ')} 0 0 0 1 0"/>`;
   return (
     `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">` +
     (kopf
@@ -121,14 +140,14 @@ export function lichtfilter(id, { richtung: [x, y], farbe }, { teil = 'figur', k
       : '') +
     mitKopf('breit', 'schmal', 'streif') +
     `<feComposite in="flaeche" in2="streif" operator="in" result="schattenflaeche"/>` +
-    `<feFlood flood-color="${SCHATTEN.farbe}" flood-opacity="${deckung(SCHATTEN.deckung)}"/><feComposite in2="schattenflaeche" operator="in" result="dunkel"/>` +
+    `${schattenton}<feComposite in2="schattenflaeche" operator="in" result="dunkel"/>` +
     streifen('flaeche', 'flaeche', -rand, 'kante') +
     (kopf ? streifen('flaeche', 'flaeche', -RAND_GESICHT, 'fein') : '') +
     mitKopf('kante', 'fein', 'saumRoh') +
     // Schwarze Linien bleiben vor dem Lichtrand stehen
     `<feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 8 2 0 -1.3" result="hell"/>` +
     `<feComposite in="saumRoh" in2="hell" operator="in" result="saum"/>` +
-    `<feFlood flood-color="${farbe}" flood-opacity="${deckung(RAND_DECKUNG)}"/><feComposite in2="saum" operator="in" result="licht"/>` +
+    `<feFlood flood-color="${farbe}" flood-opacity="${RAND_DECKUNG}"/><feComposite in2="saum" operator="in" result="licht"/>` +
     `<feMerge>${lagen.map((l) => `<feMergeNode in="${l}"/>`).join('')}</feMerge></filter>`
   );
 }

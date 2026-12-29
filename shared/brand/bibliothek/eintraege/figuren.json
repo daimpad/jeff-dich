@@ -466,5 +466,45 @@
     "datei": "figuren/rigs/braut-2_front.svg",
     "steuerung": "figuren/rigs.html",
     "gruppe": "dorf"
+  },
+  {
+    "id": "ufomutter",
+    "titel": "Ufo-Mutter, drei Arme",
+    "thema": "figuren",
+    "datei": "figuren/rigs/ufomutter_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "ufovater",
+    "titel": "Ufo-Vater, drei Augen",
+    "thema": "figuren",
+    "datei": "figuren/rigs/ufovater_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "ufokind",
+    "titel": "Ufo-Kind mit Fühlern",
+    "thema": "figuren",
+    "datei": "figuren/rigs/ufokind_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "kommissarin",
+    "titel": "Kommissarin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/kommissarin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "kommissar",
+    "titel": "Kommissar",
+    "thema": "figuren",
+    "datei": "figuren/rigs/kommissar_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
   }
 ]

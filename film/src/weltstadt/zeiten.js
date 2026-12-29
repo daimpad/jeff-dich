@@ -1,0 +1,71 @@
+// Zeitplan der ersten bewegten Fassung, gerechnet aus den Längen der vorläufigen Stimmen (Leitspur).
+/** Länge je Einstellung in Sekunden, Reihenfolge wie BILDER */
+export const DAUER = [
+  4.6, 3.8667, 3.3333, 4.2, 6.8333, 3.6, 4.6, 7.5667, 6.2, 3.0667, 4.2333, 4.4, 5.1333, 4.3667, 5.3,
+  7.1667, 8.9667, 2.7, 4.0667, 3.7667, 1.2333, 8.1333, 5.0333, 5.6, 6.5, 3.6, 7.9667,
+];
+
+/** Sätze: Einstellung (ab 1), wer spricht, Text, Beginn und Ende innerhalb der Einstellung */
+export const SAETZE = [
+  [2, 'Busfahrer', 'Moment. Sie sind doch die Haltestelle.', 0.5, 2.98],
+  [3, 'Crew', 'Haltestelle hat uns einfach geghostet.', 0.8, 2.74],
+  [
+    5,
+    'Bürgermeister',
+    'Ein Bus hält nur, wo eine Haltestelle steht. Da beißt die Maus keinen Faden ab.',
+    0.9,
+    6.35,
+  ],
+  [7, 'Oma', 'Oslo auf die Zwei. Lagos dreht noch eine Runde.', 0.6, 4.0],
+  [8, 'Crew', 'Steiningen ist lowkey der Hauptbahnhof vom Planeten.', 0.5, 3.18],
+  [8, 'Kind', 'Wir haben gar keinen Bahnhof.', 3.58, 5.43],
+  [8, 'Crew', 'Deshalb ja lowkey.', 5.83, 6.95],
+  [9, 'Kleiner Muff', 'Kein Schild, kein Halt.', 1.0, 2.87],
+  [9, 'De breide Muff', 'Un wenn doch einer hält?', 3.22, 4.71],
+  [9, 'Kleiner Muff', 'Woran denn?', 5.06, 5.84],
+  [10, 'De breide Muff', 'An uns.', 0.5, 1.13],
+  [10, 'Kleiner Muff', 'Blödsinn.', 1.73, 2.37],
+  [11, 'Kleiner Muff', 'Hier findet uns keiner.', 0.5, 1.84],
+  [11, 'De breide Muff', 'Ich find uns auch nich.', 2.19, 3.63],
+  [13, 'Beifahrerin', 'Digga, der hängt an uns.', 0.7, 2.06],
+  [13, 'Fahrer', 'Welcher?', 2.52, 3.09],
+  [13, 'Beifahrerin', 'Alle.', 3.89, 4.23],
+  [14, 'Fahrer', 'Die wollen ein Rennen.', 0.5, 1.31],
+  [14, 'Beifahrerin', 'Dann kriegen die ein Rennen.', 1.66, 2.74],
+  [14, 'Fahrer', 'Ich schwöre.', 3.09, 3.77],
+  [15, 'Kleiner Muff', 'Ich seh das Problem nich.', 0.5, 2.03],
+  [15, 'De breide Muff', 'Ich seh gar nix.', 2.48, 3.73],
+  [15, 'Kleiner Muff', 'Eben.', 4.18, 4.71],
+  [16, 'Bürgermeister', 'War das Paris?', 0.8, 1.75],
+  [16, 'Oma', 'Das war Paris. Runde vierhundertzwölf.', 2.05, 4.89],
+  [16, 'Bürgermeister', 'Junge, Junge, Junge.', 5.19, 6.58],
+  [17, 'Sängerin', 'Wir spielen heute um acht. Da vorne, auf der Bühne.', 0.5, 3.81],
+  [17, 'Busfahrer', 'Steht da ein Schild?', 4.21, 5.42],
+  [17, 'Sängerin', 'Ein sehr großes.', 5.82, 6.8],
+  [17, 'Busfahrer', 'Mit H?', 7.45, 8.07],
+  [18, 'Partei eins', 'Fenster auf!', 0.5, 1.31],
+  [18, 'Partei zwei', 'Fenster zu!', 1.46, 2.3],
+  [19, 'Crew', 'Der Vibe ist da, aber die Band ist offline.', 1.2, 3.46],
+  [20, 'Bassistin', 'Das war unsere Bühne.', 0.9, 2.04],
+  [20, 'Sängerin', 'Die war schön.', 2.4, 3.18],
+  [21, 'Kleiner Muff', 'Schneller!', 0.35, 0.87],
+  [22, 'Fahrer', 'Hast du was gesagt?', 2.3, 3.51],
+  [22, 'Beifahrerin', 'Nee, du?', 4.26, 5.09],
+  [22, 'Fahrer', 'Bruder, das Auto spricht.', 5.84, 7.42],
+  [23, 'Busfahrer', 'Steiningen. Bitte alle aussteigen.', 1.5, 3.75],
+  [24, 'De breide Muff', 'Ich hab gesagt: an uns.', 0.7, 2.91],
+  [24, 'Oma', 'Jeff dich.', 3.36, 3.91],
+  [27, 'Besucherin', 'Von Paris nach New York?', 1.9, 3.53],
+  [27, 'Oma', 'Da müssen Sie in Steiningen umsteigen.', 3.98, 6.06],
+];
+
+/** Einblendung am Anfang einer Einstellung: Ort oder Zeit */
+export const TAFELN = {
+  1: 'Paris',
+  4: 'Eifel, kurz darauf',
+  9: 'Montagnacht',
+  12: 'Dienstag',
+  16: 'Freitag',
+  19: 'Fünf vor acht',
+  26: 'Samstag',
+};

@@ -75,9 +75,14 @@ def ebenen(b, h, hor, mitte, boden, gross, groesse, wald):
     for l, r, links, rechts, tief in ((40, 40, 290, 290, 24), (20, 22, 200, 210, 20)):
         fuss = f'{boden + tief * s:.0f}'
         kegel += f'<path d="M{q - l:.0f} -20L{q + r:.0f} -20L{mitte + rechts * s:.0f} {fuss}L{mitte - links * s:.0f} {fuss}Z" fill="#D8CC9E" fill-opacity=".10"/>'
-    fleck = f'<ellipse cx="{mitte}" cy="{boden - 6:.0f}" rx="{340 * s:.0f}" ry="{46 * s:.0f}" fill="#5C6A3E" fill-opacity=".55"/>'
+    fleck = f'<ellipse cx="{mitte}" cy="{boden - 6:.0f}" rx="{340 * s:.0f}" ry="{46 * s:.0f}" fill="{gemischt(p['wiese'], '#5C6A3E', 0.55)}"/>'
     o['scheinwerfer'] = kegel + fleck + P(halme, '#B9B57E', 0.6)
     return o
+
+
+def gemischt(a, b, t):
+    """Deckender Ton zwischen a und b."""
+    return '#' + ''.join(f'{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}' for i in (1, 3, 5))
 
 
 def schreibe(ebene, form, inhalt, b, h):

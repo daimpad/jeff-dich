@@ -1,21 +1,14 @@
-import { Img, staticFile } from 'remotion';
+import { Img, staticFile, useVideoConfig } from 'remotion';
+import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
+import { gehenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../Element.jsx';
 import { Muff, Zerstieben } from '../Muff.jsx';
-import { Termin } from '../Termin.jsx';
+import { huschen, kriechen } from '../muffgang.js';
 import { Rohr } from '../abspann/Rohr.jsx';
 import { Comicschrift } from '../abspann/Comicschrift.jsx';
 import { FARBE } from '../schrift.js';
-import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
-import {
-  Blick,
-  F,
-  FREUDE,
-  GESTE,
-  Leute,
-  NEUGIER,
-  STAUNEN,
-  tut,
-} from '../musikwettbewerb/bilder.jsx';
+import { Flaeche, feder, klemme, mische, stufe } from '../danke-fuers-holz/helfer.jsx';
+import { F, FREUDE, GESTE, Leute, NEUGIER, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
 import { Laut, Sabberspur, Teil } from '../musikwettbewerb/requisiten.jsx';
 import {
   Buehne,
@@ -32,18 +25,57 @@ import {
 import { Cockpit } from './cockpit.jsx';
 import * as R from './requisiten.jsx';
 import { Rutsche } from './rutsche.jsx';
+import { Fahrt, fall, huepf, lebt, tuer, tuerZu, useHoch, useSpiel } from './spiel.jsx';
 
 const TAG = 'steiningen_tag';
-const NACHT = 'steiningen_nacht';
+const KM = 'Der böse Muff';
+const BM = 'De breide Muff';
+/** Wer in den Sätzen welche Figur ist */
+const ROLLE = { oma: 'Oma', zahnputzer: 'Mann', braut: 'Braut', pilotin: 'Pilotin' };
+
 // Das Maß der Figuren hat oben Luft, daher der Zuschlag: So reichen Erwachsene bis über den Riegel der Tür
-const P = ({ basis = 345, ...props }) => <F licht={TAG} {...props} basis={basis * 1.22} />;
-const Klein = ({ bild, tag = true, ...ort }) => (
-  <Muff bild={`${tag ? 'tag/' : ''}${bild}`} mass={0.34} {...ort} />
-);
-const Breit = ({ bild, tag = true, ...ort }) => (
-  <Muff figur="breider-muff" bild={`${tag ? 'tag/' : ''}${bild}`} mass={0.42} {...ort} />
-);
+const P = ({ basis = 345, pose, ...props }) => {
+  const { t, mund, spricht } = useSpiel();
+  const wer = ROLLE[props.n];
+  return (
+    <F
+      licht={TAG}
+      {...props}
+      pose={lebt(props.n, pose, t, mund(wer), spricht(wer))}
+      basis={basis * 1.22}
+    />
+  );
+};
+const LAUTE = {
+  [KM]: ['mund_i', 'mund_u', 'mund_n', 'laut_a'],
+  [BM]: ['mund_a', 'mund_o', 'mund_e'],
+};
+/** Muff mit Atem; spricht er, wechselt der Mund je Silbe zwischen offen und zu, und der Körper geht mit */
+const Wolle = ({ wer, bild, tag = true, quetsch = 1, ...ort }) => {
+  const { t, mund } = useSpiel();
+  const m = mund(wer);
+  let name = bild;
+  if (m > 0) {
+    const [, blick] = bild.match(/^[a-z_]+?_(vorn|halb_\w+|seite_\w+)$/);
+    const auf = m > 0.42;
+    if (blick === 'vorn')
+      name = auf ? LAUTE[wer][Math.floor(t / 0.19) % LAUTE[wer].length] : 'mund_zu';
+    else name = `${auf ? 'meckert' : 'gelangweilt'}_${blick}`;
+  }
+  const atem = 0.018 * Math.sin(t * (wer === KM ? 3.4 : 1.7));
+  return (
+    <Muff bild={`${tag ? 'tag/' : ''}${name}`} quetsch={quetsch * (1 + atem + 0.05 * m)} {...ort} />
+  );
+};
+const Klein = (ort) => <Wolle wer={KM} mass={0.34} {...ort} />;
+const Breit = (ort) => <Wolle wer={BM} figur="breider-muff" mass={0.42} {...ort} />;
 const seite = (werte, gesicht = {}) => ({ ...werte, gesicht });
+/** Lautschrift, die aufspringt und wieder verschwindet */
+const Knall = ({ ab, bis = ab + 1.1, mass = 1, ...laut }) => {
+  const { t } = useSpiel();
+  if (t < ab || t > bis) return null;
+  return <Laut {...laut} mass={mass * feder(t - ab)} />;
+};
 
 const KANNE = (
   <>
@@ -68,7 +100,12 @@ const TASSE = (mass = 0.6) => ({
 });
 const HAELT_BRETT = { oberarm_links: 24, unterarm_links: -72, hand_form_links: 'faust' };
 const BRETT_RECHTS = { oberarm_rechts: 24, unterarm_rechts: -72, hand_form_rechts: 'faust' };
-const TRINKT = { oberarm_rechts: 24, unterarm_rechts: 96, hand_form_rechts: 'faust' };
+/** Tasse in der Hand; schluck 0 bis 1 führt sie zum Mund */
+const trinkt = (schluck = 0) => ({
+  oberarm_rechts: mische(24, 30, schluck),
+  unterarm_rechts: mische(96, 142, schluck),
+  hand_form_rechts: 'faust',
+});
 const TRAEGT_VOR = {
   oberarm_links: 16,
   unterarm_links: -84,
@@ -79,48 +116,126 @@ const TRAEGT_VOR = {
 
 /* ---------- 1. Die Nacht davor ---------- */
 
-const NachtTotale = () => (
-  <Kloplatz zeit="nacht" rot={[5]}>
-    <Klein tag={false} bild="ertappt_seite_rechts" x={690} y={900} mass={0.28} />
-    <Sabberspur x1={120} x2={400} y={926} />
-    <Breit tag={false} bild="gelangweilt_seite_rechts" x={440} y={930} mass={0.34} />
-    <Grasrand zeit="nacht" />
-  </Kloplatz>
-);
-const Hoehle = (props) => (
-  <Unterwelt zeit="nacht" {...props}>
-    <Breit
-      tag={false}
-      bild={props.breit ?? 'gelangweilt_seite_links'}
-      x={1260}
-      y={915}
-      mass={0.5}
-    />
-    <Klein tag={false} bild={props.klein ?? 'meckert_halb_rechts'} x={760} y={905} mass={0.42} />
-  </Unterwelt>
-);
-const RohreTotale = () => <Hoehle breit="ratlos_halb_links" klein="gelangweilt_halb_links" />;
-const Umstecken = () => (
-  <Blick x={985} y={790} hoehe={500}>
-    <Unterwelt zeit="nacht" vertauscht>
-      <Breit tag={false} bild="gaehnt_halb_links" x={1235} y={955} mass={0.62} />
-      <Flaeche>
-        <Leitung farbe="#c79a2c" breite={54} d="M826 896L1146 944" muffen={[[846, 899, 98]]} />
-        <ellipse
-          cx={1148}
-          cy={944}
-          rx={11}
-          ry={27}
-          transform="rotate(8 1148 944)"
-          fill="#05090b"
-          stroke="#0b1113"
-          strokeWidth={4}
+const NachtTotale = () => {
+  const { t } = useSpiel();
+  const klein = huschen(t, 0.28, { ruck: 0.24, rucke: 4, pause: 1.1 });
+  const breit = kriechen(t, 0.34, { dauer: 1.7 });
+  const sieht = klein.haelt && klein.ruhe > 0.25 && klein.ruhe < 0.85;
+  return (
+    <Fahrt
+      quer={[
+        [0, 960, 540, 1080],
+        [1.2, 960, 540, 1080],
+        [4.6, 700, 760, 600],
+      ]}
+      hoch={[
+        [0, 420, 540, 1080],
+        [4.6, 590, 640, 900],
+      ]}
+    >
+      <Kloplatz zeit="nacht" rot={[5]}>
+        <Klein
+          tag={false}
+          bild={sieht ? 'ertappt_halb_links' : 'ertappt_seite_rechts'}
+          x={470 + klein.x}
+          y={900}
+          mass={0.28}
+          quetsch={klein.quetsch}
         />
-      </Flaeche>
-      <Klein tag={false} bild="meckert_halb_rechts" x={735} y={950} mass={0.6} />
-    </Unterwelt>
-  </Blick>
-);
+        <Sabberspur x1={60} x2={330 + breit.x} y={926} />
+        <Breit
+          tag={false}
+          bild="gelangweilt_seite_rechts"
+          x={350 + breit.x}
+          y={930}
+          mass={0.34}
+          quetsch={breit.quetsch}
+        />
+        <Grasrand zeit="nacht" />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const RohreTotale = () => {
+  const { satz } = useSpiel();
+  return (
+    <Fahrt
+      quer={[
+        [0, 960, 250, 500],
+        [0.9, 960, 540, 1080],
+        [satz(1) - 0.2, 960, 560, 1040],
+        [satz(1) - 0.15, 860, 800, 470, true],
+        [satz(2) - 0.15, 1230, 790, 470, true],
+        [9, 1230, 790, 440],
+      ]}
+      hoch={[
+        [0, 1100, 300, 600],
+        [0.9, 1240, 610, 940],
+        [satz(1) - 0.2, 1250, 640, 860],
+        [satz(1) - 0.15, 800, 740, 640, true],
+        [satz(2) - 0.15, 1230, 740, 660, true],
+        [9, 1230, 740, 620],
+      ]}
+    >
+      <Unterwelt zeit="nacht">
+        <Breit tag={false} bild="ratlos_halb_links" x={1260} y={915} mass={0.5} />
+        <Klein tag={false} bild="gelangweilt_halb_links" x={760} y={905} mass={0.42} />
+      </Unterwelt>
+    </Fahrt>
+  );
+};
+const Umstecken = () => {
+  const { t } = useSpiel();
+  // Er zerrt in Rucken, das Rohr gibt nach
+  const ruck = Math.max(0, Math.sin(t * 5.2)) ** 3;
+  return (
+    <Fahrt
+      quer={[
+        [0, 985, 790, 540],
+        [5, 960, 800, 450],
+      ]}
+      hoch={[
+        [0, 850, 740, 660],
+        [2.6, 850, 740, 640],
+        [2.65, 1130, 760, 640, true],
+        [3.6, 1130, 760, 620],
+        [3.65, 790, 770, 540, true],
+        [5, 790, 770, 520],
+      ]}
+    >
+      <Unterwelt zeit="nacht" vertauscht>
+        <Breit
+          tag={false}
+          bild={t > 2.4 ? 'gaehnt_halb_links' : 'gelangweilt_halb_links'}
+          x={1235 - 6 * ruck}
+          y={955}
+          mass={0.62}
+        />
+        <Flaeche style={{ transform: `translate(${-14 * ruck}px, ${2 * ruck}px)` }}>
+          <Leitung farbe="#c79a2c" breite={54} d="M826 896L1146 944" muffen={[[846, 899, 98]]} />
+          <ellipse
+            cx={1148}
+            cy={944}
+            rx={11}
+            ry={27}
+            transform="rotate(8 1148 944)"
+            fill="#05090b"
+            stroke="#0b1113"
+            strokeWidth={4}
+          />
+        </Flaeche>
+        <Klein
+          tag={false}
+          bild="meckert_halb_rechts"
+          x={735 - 20 * ruck}
+          y={950}
+          mass={0.6}
+          dreh={-5 * ruck}
+        />
+      </Unterwelt>
+    </Fahrt>
+  );
+};
 
 /* ---------- 2. Einer weniger ---------- */
 
@@ -130,332 +245,802 @@ const GEHT = {
   oberschenkel_links: 6,
   unterschenkel_links: 8,
 };
-const HineinVier = () => (
-  <Blick x={KX(4) - 60} y={610} hoehe={640}>
-    <Kloplatz offen={{ 4: 'leer' }}>
-      <P n="buerger-5" blick="hinten" x={KX(4) + 24} y={812} pose={GEHT} />
-    </Kloplatz>
-  </Blick>
-);
-const Plopp = () => (
-  <Blick x={KX(4)} y={570} hoehe={430}>
-    <Kloplatz offen={{ 4: 'leer' }}>
-      <Laut text="Plopp" x={KX(4) - 66} y={458} dreh={-8} groesse={38} />
-    </Kloplatz>
-  </Blick>
-);
-const Triumph = () => (
-  <Blick x={830} y={850} hoehe={430}>
-    <Kloplatz>
-      <Breit bild="gaehnt_halb_links" x={1050} y={1000} mass={0.62} />
-      <Klein bild="selbstzufrieden_vorn" x={700} y={1000} mass={0.62} />
-      <R.Strichliste zahl={1} x={872} y={1016} mass={1.02} dreh={6} />
-      <Grasrand y={1078} />
-    </Kloplatz>
-  </Blick>
-);
+/** Geht von uns weg in die Kabine n, von Sekunde ab bis zu; danach ist die Figur verschwunden */
+const GehtHinein = ({ n, kabine, ab = 0, zu, von = 60, basis = 345, ...mehr }) => {
+  const { t } = useSpiel();
+  if (t > zu) return null;
+  const u = klemme((t - ab) / (zu - ab));
+  return (
+    <P
+      n={n}
+      blick="hinten"
+      x={KX(kabine) + mische(von, 4, u)}
+      y={mische(880, 768, u)}
+      basis={mische(basis * 1.13, basis * 0.92, u)}
+      pose={gehenFrontal((t * 1.5) % 1)}
+      {...mehr}
+    />
+  );
+};
+const HineinVier = () => {
+  const { t } = useSpiel();
+  const auf = t < 2 ? tuer(t, 0.15, 0.4) : tuerZu(t, 2.05);
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(4) - 60, 620, 660],
+        [2.2, KX(4) - 20, 600, 560],
+        [2.7, KX(4) + 40, 575, 250, true],
+        [5, KX(4) + 40, 575, 230],
+      ]}
+      hoch={[
+        [0, KX(4), 610, 700],
+        [2.2, KX(4), 600, 620],
+        [2.7, KX(4) + 40, 540, 330, true],
+        [5, KX(4) + 40, 540, 310],
+      ]}
+    >
+      <Kloplatz offen={{ 4: ['leer', auf] }} rot={t > 2.9 && t < 3.9 ? [4, 5] : [5]}>
+        <GehtHinein n="buerger-5" kabine={4} zu={2} />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const Plopp = () => {
+  const { t } = useSpiel();
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(4), 570, 480],
+        [2.7, KX(4), 570, 410],
+      ]}
+      hoch={[
+        [0, KX(4) - 20, 560, 620],
+        [2.7, KX(4) - 20, 560, 560],
+      ]}
+    >
+      <Kloplatz offen={{ 4: ['leer', tuer(t, 0.55, 0.5)] }}>
+        <Knall ab={0.35} bis={1.7} text="Plopp" x={KX(4) - 66} y={458} dreh={-8} groesse={38} />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const Triumph = () => {
+  const { t, satz } = useSpiel();
+  return (
+    <Fahrt
+      quer={[
+        [0, 830, 850, 460],
+        [satz(1) - 0.15, 830, 850, 430],
+        [satz(1) - 0.1, 1000, 850, 400, true],
+        [satz(2) - 0.15, 1000, 850, 390],
+        [satz(2) - 0.1, 740, 860, 390, true],
+        [7, 740, 860, 370],
+      ]}
+      hoch={[
+        [0, 760, 790, 580],
+        [satz(1) - 0.15, 760, 790, 560],
+        [satz(1) - 0.1, 1040, 790, 580, true],
+        [satz(2) - 0.15, 1040, 790, 560],
+        [satz(2) - 0.1, 730, 800, 560, true],
+        [7, 730, 800, 540],
+      ]}
+    >
+      <Kloplatz>
+        <Breit
+          bild={t < satz(1) ? 'gelangweilt_halb_links' : 'ratlos_halb_links'}
+          x={1050}
+          y={1000}
+          mass={0.62}
+        />
+        <Klein
+          bild={t < satz(2) - 0.2 ? 'selbstzufrieden_vorn' : 'meckert_halb_rechts'}
+          x={700}
+          y={1000}
+          mass={0.62}
+        />
+        <R.Strichliste zahl={t > 0.55 ? 1 : 0} x={872} y={1016} mass={1.02} dreh={6} />
+        <Grasrand y={1078} />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
 
 /* ---------- 3. Vier ist Lissabon ---------- */
 
 const Putzer = (props) => <P n="zahnputzer" traegt={<R.Zahnbuerste />} {...props} />;
-const BomDia = () => (
-  <Blick x={KX(4) + 10} y={580} hoehe={470}>
-    <Kloplatz offen={{ 4: 'lissabon' }}>
-      <Putzer
-        x={KX(4) + 128}
-        y={806}
-        basis={350}
-        pose={tut(
-          { oberarm_rechts: 30, unterarm_rechts: -60, ...GEHT },
-          { ...STAUNEN, rund: 0, auf: 0 },
-          -0.9,
-          6,
+/** Tritt aus der Kabine n heraus zur Seite: Ort und Größe zwischen Schwelle und Standpunkt */
+const heraus = (t, ab, dauer, kabine, [x, y], basis) => {
+  const u = stufe(t, ab, ab + dauer);
+  return {
+    x: mische(KX(kabine) + 6, x, u),
+    y: mische(766, y, u),
+    basis: mische(basis * 0.92, basis, u),
+    da: t > ab,
+    geht: u < 1,
+  };
+};
+const BomDia = () => {
+  const { t } = useSpiel();
+  const { da, geht, ...ort } = heraus(t, 0.5, 0.7, 4, [KX(4) + 128, 806], 350);
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(4) + 10, 590, 540],
+        [3, KX(4) + 40, 580, 440],
+      ]}
+      hoch={[
+        [0, KX(4) + 10, 590, 660],
+        [3, KX(4) + 60, 580, 580],
+      ]}
+    >
+      <Kloplatz offen={{ 4: ['lissabon', tuer(t, 0, 0.45)] }}>
+        {da && (
+          <Putzer
+            {...ort}
+            pose={tut(
+              geht
+                ? gehenFrontal((t * 1.5) % 1)
+                : { oberarm_rechts: 30, unterarm_rechts: -60, ...GEHT },
+              { ...STAUNEN, rund: 0, auf: 0 },
+              t > 1.9 ? 0.9 : -0.9,
+              6,
+            )}
+          />
         )}
-      />
-    </Kloplatz>
-  </Blick>
-);
-const OmaMustert = () => (
-  <Blick x={985} y={606} hoehe={530}>
-    <Wiesenblick>
-      <P
-        n="oma"
-        x={800}
-        y={885}
-        basis={520}
-        pose={tut({ ...HAELT_BRETT, ...TRINKT }, { braue: 0.7, winkel: 0.4, auf: 0.25 }, 0.9, 5)}
-        haelt={[BRETT(0.85), TASSE(1.05)]}
-      />
-      <Putzer x={1260} y={950} basis={640} blick="hinten" pose={{ kopf: -5 }} traegt={undefined} />
-    </Wiesenblick>
-  </Blick>
-);
-const OmaTisch = () => (
-  <Kloplatz offen={{ 4: 'lissabon' }}>
-    <P
-      n="oma"
-      x={760}
-      y={900}
-      basis={440}
-      pose={tut({ ...BRETT_RECHTS, ...GESTE.zeigen('links') }, { winkel: 0.3, auf: 0.5 }, 0.8, 4)}
-      haelt={BRETT(0.64, 'hand_rechts')}
-    />
-    <Tisch x={860} y={975} mass={1.25} />
-    <P
-      n="buerger-3"
-      blick="links"
-      x={1180}
-      y={930}
-      basis={440}
-      pose={seite({ kopf: 4 }, STAUNEN)}
-    />
-    <P
-      n="crew-2"
-      blick="links"
-      x={1340}
-      y={915}
-      basis={430}
-      pose={seite({ oberarm_fern: 34, unterarm_fern: 100 }, NEUGIER)}
-    />
-    <P n="kind-1" blick="links" x={1460} y={940} basis={440} pose={seite({ kopf: 8 }, FREUDE)} />
-    <Klein bild="ertappt_halb_rechts" x={150} y={1010} mass={0.36} />
-    <Grasrand y={1080} bis={420} hoch={1.1} />
-  </Kloplatz>
-);
-const Toertchen = () => (
-  <Blick x={KX(4) + 20} y={600} hoehe={480}>
-    <Kloplatz offen={{ 4: 'lissabon' }}>
-      <P
-        n="buerger-5"
-        x={KX(4) + 118}
-        y={818}
-        basis={345}
-        pose={tut(
-          { oberarm_rechts: 24, unterarm_rechts: 118, hand_form_rechts: 'offen', ...GESTE.frei },
-          FREUDE,
-          -0.3,
-          -4,
-        )}
-        haelt={{ hand: 'hand_rechts', inhalt: <R.Toertchen y={-6} mass={0.55} /> }}
-      />
-    </Kloplatz>
-  </Blick>
-);
-const Katze = () => (
-  <Blick x={(KX(1) + KX(3)) / 2} y={640} hoehe={520}>
-    <Kloplatz offen={{ 1: 'leer', 3: 'leer' }}>
-      <Element name="dorfkatze" zeit="tag" x={KX(3) - 6} y={806} mass={0.42} spiegeln />
-      <Teil x={KX(1) + 6} y={KY - 6}>
-        <path
-          d="M10 -12Q46 -20 44 -62Q42 -92 62 -96Q74 -90 64 -76Q66 -30 40 0Q22 10 6 2Z"
-          fill="#4b4640"
-          stroke="#0b1113"
-          strokeWidth={4}
-          strokeLinejoin="round"
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const OmaMustert = () => {
+  const { t, satz } = useSpiel();
+  const schluck = stufe(t, 0.45, 0.8) - stufe(t, 1.15, 1.5);
+  const los = satz(0);
+  return (
+    <Fahrt
+      quer={[
+        [0, 985, 606, 560],
+        [los - 0.1, 985, 606, 530],
+        [los, 850, 560, 380, true],
+        [6, 850, 560, 350],
+      ]}
+      hoch={[
+        [0, 930, 560, 1060],
+        [los - 0.1, 910, 560, 1000],
+        [los, 790, 540, 640, true],
+        [6, 790, 540, 610],
+      ]}
+    >
+      <Wiesenblick>
+        <P
+          n="oma"
+          x={800}
+          y={885}
+          basis={520}
+          pose={tut(
+            { ...HAELT_BRETT, ...trinkt(schluck) },
+            { braue: 0.7, winkel: 0.4, auf: 0.25, blick_y: t < 0.45 ? 0.8 : 0 },
+            0.9,
+            5 - 6 * schluck,
+          )}
+          haelt={[BRETT(0.85), TASSE(1.05)]}
         />
-      </Teil>
-    </Kloplatz>
-  </Blick>
-);
-const Besetzt = () => (
-  <Blick x={KX(5) - 50} y={590} hoehe={470}>
-    <Kloplatz>
-      <P
-        n="lehrer"
-        blick="rechts"
-        x={KX(5) - 158}
-        y={815}
-        pose={seite({ oberarm_fern: 78, unterarm_fern: 40, hand: 'faust', kopf: 3 }, NEUGIER)}
-      />
-      <Laut text="Besetzt!" x={KX(5) - 74} y={336} dreh={-5} groesse={34} />
-    </Kloplatz>
-  </Blick>
-);
+        <Putzer
+          x={1260}
+          y={950}
+          basis={640}
+          blick="hinten"
+          pose={{ kopf: -5 }}
+          traegt={undefined}
+        />
+      </Wiesenblick>
+    </Fahrt>
+  );
+};
+const OmaTisch = () => {
+  const { t } = useSpiel();
+  return (
+    <Fahrt
+      quer={[
+        [0, 960, 540, 1080],
+        [2.6, 960, 600, 860],
+        [2.65, 790, 640, 480, true],
+        [6.2, 790, 640, 440],
+      ]}
+      hoch={[
+        [0, 860, 580, 1000],
+        [1.9, 860, 600, 900],
+        [1.95, 1280, 640, 800, true],
+        [3.3, 1290, 640, 760],
+        [3.35, 790, 600, 680, true],
+        [6.2, 790, 600, 640],
+      ]}
+    >
+      <Kloplatz offen={{ 4: 'lissabon' }}>
+        <P
+          n="oma"
+          x={760}
+          y={900}
+          basis={440}
+          pose={tut(
+            { ...BRETT_RECHTS, ...GESTE.zeigen('links') },
+            { winkel: 0.3, auf: 0.5, blick_y: t > 3.6 ? 0.7 : 0 },
+            t > 3.6 ? -0.2 : 0.8,
+            4,
+          )}
+          haelt={BRETT(0.64, 'hand_rechts')}
+        />
+        <Tisch x={860} y={975} mass={1.25} />
+        <P
+          n="buerger-3"
+          blick="links"
+          x={1180}
+          y={930}
+          basis={440}
+          pose={seite({ kopf: 4 }, STAUNEN)}
+        />
+        <P
+          n="crew-2"
+          blick="links"
+          x={1340}
+          y={915}
+          basis={430}
+          pose={seite({ oberarm_fern: 34, unterarm_fern: 100 }, NEUGIER)}
+        />
+        <P
+          n="kind-1"
+          blick="links"
+          x={1460}
+          y={940}
+          basis={440}
+          pose={seite({ kopf: 8, y: -huepf(t % 0.8, 0.35, 26) }, FREUDE)}
+        />
+        <Klein bild="ertappt_halb_rechts" x={150} y={1010} mass={0.36} />
+        <Grasrand y={1080} bis={420} hoch={1.1} />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const Toertchen = () => {
+  const { t } = useSpiel();
+  const { da, geht, ...ort } = heraus(t, 0.15, 0.55, 4, [KX(4) + 118, 818], 345);
+  const arm = { oberarm_rechts: 24, unterarm_rechts: 118, hand_form_rechts: 'offen' };
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(4) + 20, 600, 500],
+        [1.5, KX(4) + 40, 595, 440],
+      ]}
+      hoch={[
+        [0, KX(4) + 20, 590, 640],
+        [1.5, KX(4) + 50, 590, 580],
+      ]}
+    >
+      <Kloplatz offen={{ 4: ['lissabon', 0.7 + 0.3 * tuer(t, 0, 0.2)] }}>
+        {da && (
+          <P
+            n="buerger-5"
+            {...ort}
+            pose={tut(
+              geht ? { ...gehenFrontal((t * 1.6) % 1), ...arm } : { ...arm, ...GESTE.frei },
+              FREUDE,
+              -0.3,
+              -4,
+            )}
+            haelt={{ hand: 'hand_rechts', inhalt: <R.Toertchen y={-6} mass={0.55} /> }}
+          />
+        )}
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const Katze = () => {
+  const { t } = useSpiel();
+  const rein = stufe(t, 0, 0.75);
+  const raus = stufe(t, 0.95, 1.6);
+  return (
+    <Fahrt
+      quer={[
+        [0, (KX(1) + KX(3)) / 2, 640, 540],
+        [2, (KX(1) + KX(3)) / 2, 640, 510],
+      ]}
+      hoch={[
+        [0, KX(1) + 30, 640, 520],
+        [0.7, KX(1) + 30, 640, 520],
+        [1, KX(3) + 10, 640, 520],
+        [2, KX(3) + 20, 640, 500],
+      ]}
+    >
+      <Kloplatz
+        offen={{
+          1: [
+            'leer',
+            1,
+            // Von der Katze ist in der Eins zuletzt nur der Schwanz zu sehen
+            rein < 1 && (
+              <g transform={`translate(${mische(30, -92, rein)} 2)`}>
+                <path
+                  d={`M10 -12Q46 -20 44 -62Q${42 + 8 * Math.sin(t * 9)} -92 ${62 + 10 * Math.sin(t * 9)} -96Q74 -90 64 -76Q66 -30 40 0Q22 10 6 2Z`}
+                  fill="#4b4640"
+                  stroke="#0b1113"
+                  strokeWidth={4}
+                  strokeLinejoin="round"
+                />
+              </g>
+            ),
+          ],
+          3: 'leer',
+        }}
+      >
+        {t > 0.95 && (
+          <Element
+            name="dorfkatze"
+            zeit="tag"
+            x={KX(3) - 6 + 46 * raus}
+            y={mische(764, 822, raus) - 5 * Math.abs(Math.sin(raus * 9))}
+            mass={mische(0.36, 0.46, raus)}
+            spiegeln
+          />
+        )}
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const Besetzt = () => {
+  const { t, satz } = useSpiel();
+  const klopft = t < 0.62 ? Math.max(0, Math.sin((t * Math.PI) / 0.155)) : 0;
+  const schreck = stufe(t, satz(0), satz(0) + 0.12);
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(5) - 50, 590, 480],
+        [2, KX(5) - 50, 590, 450],
+      ]}
+      hoch={[
+        [0, KX(5) - 60, 570, 620],
+        [2, KX(5) - 60, 570, 590],
+      ]}
+    >
+      <Kloplatz>
+        <P
+          n="lehrer"
+          blick="rechts"
+          x={KX(5) - 158 - 16 * schreck}
+          y={815}
+          pose={seite(
+            {
+              oberarm_fern: 78 - 40 * schreck,
+              unterarm_fern: 40 + 16 * klopft + 40 * schreck,
+              hand: 'faust',
+              kopf: 3 - 8 * schreck,
+              oberkoerper: -5 * schreck,
+            },
+            schreck > 0.5 ? STAUNEN : NEUGIER,
+          )}
+        />
+        <Knall ab={satz(0)} bis={9} text="Besetzt!" x={KX(5) - 74} y={512} dreh={-5} groesse={34} />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
 
 /* ---------- 4. In Daun umsteigen ---------- */
 
-const Hochzeit = () => (
-  <Blick x={KX(2) + 170} y={655} hoehe={700}>
-    <Kloplatz offen={{ 2: 'fest' }}>
-      <P
-        n="kind-2"
-        x={KX(2) - 10}
-        y={800}
-        basis={330}
-        pose={tut(TRAEGT_VOR, { ...STAUNEN, rund: 0.3 }, 0.6, 5)}
-      />
-      <Teil x={KX(2) - 8} y={760} mass={0.52}>
-        <R.Torte />
-      </Teil>
-      <P
-        n="buerger-4"
-        x={KX(2) + 92}
-        y={812}
-        basis={350}
-        pose={tut(GESTE.klatschen, FREUDE, 0.6, 6)}
-      />
-      <P
-        n="braut-2"
-        x={KX(2) + 170}
-        y={870}
-        basis={420}
-        pose={tut(GESTE.huefte('links'), FREUDE, 0.8, -4)}
-      />
-      <P
-        n="braut"
-        blick="rechts"
-        x={KX(2) + 320}
-        y={890}
-        basis={430}
-        pose={seite({ oberarm_fern: 40, unterarm_fern: 70 }, { ...NEUGIER, auf: 0.5 })}
-      />
-      <P
-        n="oma"
-        blick="links"
-        x={KX(2) + 560}
-        y={900}
-        basis={440}
-        pose={seite(
-          { oberarm_fern: 74, unterarm_fern: 14, hand_form_fern: 'zeigen', kopf: 5 },
-          { auf: 0.4 },
+const Hochzeit = () => {
+  const { t, satz } = useSpiel();
+  const kind = stufe(t, 0, 1);
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(2) + 80, 640, 620],
+        [satz(0) - 0.1, KX(2) + 170, 655, 700],
+        [satz(1) - 0.1, KX(2) + 170, 655, 690],
+        [satz(1), KX(2) + 430, 620, 460, true],
+        [6, KX(2) + 430, 620, 430],
+      ]}
+      hoch={[
+        [0, KX(2) + 60, 620, 720],
+        [satz(0) - 0.15, KX(2) + 90, 620, 720],
+        [satz(0) - 0.1, KX(2) + 320, 620, 700, true],
+        [satz(1) - 0.05, KX(2) + 330, 620, 690],
+        [satz(1), KX(2) + 500, 610, 600, true],
+        [6, KX(2) + 500, 610, 570],
+      ]}
+    >
+      <Kloplatz offen={{ 2: 'fest' }}>
+        <P
+          n="kind-2"
+          x={KX(2) - 10}
+          y={mische(770, 800, kind)}
+          basis={mische(300, 330, kind)}
+          pose={tut(
+            { ...(kind < 1 ? gehenFrontal((t * 1.6) % 1) : {}), ...TRAEGT_VOR },
+            { ...STAUNEN, rund: 0.3 },
+            0.6,
+            5,
+          )}
+        />
+        <Teil
+          x={KX(2) - 8}
+          y={mische(734, 760, kind)}
+          mass={mische(0.47, 0.52, kind)}
+          dreh={5 * Math.sin(t * 6) * (1 - kind * 0.8)}
+        >
+          <R.Torte />
+        </Teil>
+        <P
+          n="buerger-4"
+          x={KX(2) + 92}
+          y={812}
+          basis={350}
+          pose={tut(GESTE.klatschen, FREUDE, 0.6, 6)}
+        />
+        <P
+          n="braut-2"
+          x={KX(2) + 170}
+          y={870}
+          basis={420}
+          pose={tut(GESTE.huefte('links'), FREUDE, 0.8, -4)}
+        />
+        <P
+          n="braut"
+          blick="rechts"
+          x={KX(2) + 320}
+          y={890}
+          basis={430}
+          pose={seite({ oberarm_fern: 40, unterarm_fern: 70 }, { ...NEUGIER, auf: 0.5 })}
+        />
+        <P
+          n="oma"
+          blick="links"
+          x={KX(2) + 560}
+          y={900}
+          basis={440}
+          pose={seite(
+            {
+              oberarm_fern: 74 * stufe(t, satz(1) - 0.2, satz(1) + 0.1),
+              unterarm_fern: 14,
+              hand_form_fern: 'zeigen',
+              kopf: 5,
+            },
+            { auf: 0.4 },
+          )}
+        />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const PilotinTuer = () => {
+  const { t, satz } = useSpiel();
+  const { da, geht, ...ort } = heraus(t, 0.2, 0.5, 3, [KX(3) + 124, 822], 362);
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(3) + 60, 600, 560],
+        [satz(1) - 0.1, KX(3) + 90, 600, 520],
+        [satz(1), KX(3) + 250, 560, 360, true],
+        [satz(2) - 0.15, KX(3) + 250, 560, 350],
+        [satz(2) - 0.1, KX(3) + 90, 560, 380, true],
+        [7, KX(3) + 80, 560, 340],
+      ]}
+      hoch={[
+        [0, KX(3) + 60, 600, 700],
+        [satz(1) - 0.1, KX(3) + 100, 600, 660],
+        [satz(1), KX(3) + 260, 580, 580, true],
+        [satz(2) - 0.15, KX(3) + 260, 580, 570],
+        [satz(2) - 0.1, KX(3) + 80, 580, 560, true],
+        [7, KX(3) + 80, 580, 530],
+      ]}
+    >
+      <Kloplatz offen={{ 3: ['cockpit', tuer(t, 0, 0.3)] }}>
+        {da && (
+          <P
+            n="pilotin"
+            {...ort}
+            pose={tut(
+              geht ? gehenFrontal((t * 1.8) % 1) : GESTE.zeigen('rechts'),
+              { ...STAUNEN, auf: 0.5, rund: 0.2 },
+              0.9,
+              4,
+            )}
+          />
         )}
-      />
-    </Kloplatz>
-  </Blick>
-);
-const PILOTIN_DRAENGT = tut(GESTE.zeigen('rechts'), { ...STAUNEN, auf: 0.5, rund: 0.2 }, 0.9, 4);
-const PilotinTuer = () => (
-  <Blick x={KX(3) + 90} y={600} hoehe={520}>
-    <Kloplatz offen={{ 3: 'cockpit' }}>
-      <P n="pilotin" x={KX(3) + 124} y={822} basis={362} pose={PILOTIN_DRAENGT} />
-      <P
-        n="oma"
-        blick="links"
-        x={KX(3) + 320}
-        y={850}
-        basis={390}
-        pose={seite({ oberarm_nah: 30, unterarm_nah: 88, kopf: 5 }, { ...NEUGIER, auf: 0.4 })}
-      />
-    </Kloplatz>
-  </Blick>
-);
+        <P
+          n="oma"
+          blick="links"
+          x={KX(3) + 320}
+          y={850}
+          basis={390}
+          pose={seite({ oberarm_nah: 30, unterarm_nah: 88, kopf: 5 }, { ...NEUGIER, auf: 0.4 })}
+        />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
 
 /* ---------- 5. Drei ist verstopft ---------- */
 
-const Verstopfen = () => (
-  <Blick x={KX(3) + 40} y={650} hoehe={560}>
-    <Unterwelt zeit="tag" kante={330} vertauscht rot={[3, 5]}>
-      <Breit bild="ertappt_vorn" x={KX(3)} y={762} mass={0.44} quetsch={1.35} />
-      <Flaeche>
-        <Leitung farbe="#8a5aa8" breite={84} d={`M${KX(3)} 440V612`} muffen={[[KX(3), 610]]} />
-      </Flaeche>
-      <Klein bild="meckert_halb_rechts" x={KX(3) - 14} y={886} mass={0.52} />
-    </Unterwelt>
-  </Blick>
-);
-const Ruettelt = () => (
-  <Blick x={KX(3) + 130} y={610} hoehe={540}>
-    <Kloplatz rot={[3, 5]}>
-      <P
-        n="pilotin"
-        blick="links"
-        x={KX(3) + 142}
-        y={830}
-        basis={375}
-        pose={seite(
-          {
-            oberarm_fern: 66,
-            unterarm_fern: 30,
-            oberarm_nah: 58,
-            unterarm_nah: 38,
-            hand: 'faust',
-            oberkoerper: 5,
-          },
-          { ...STAUNEN, auf: 0.5 },
+const Verstopfen = () => {
+  const { t, satz } = useSpiel();
+  // Drei Schübe, dann steckt er
+  const schub = Math.abs(Math.sin(t * 3.1)) ** 0.6;
+  const tief = mische(34, 0, klemme(t / 2.4));
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(3) + 40, 650, 600],
+        [satz(1) - 0.1, KX(3) + 40, 680, 520],
+        [satz(1), KX(3), 660, 330, true],
+        [satz(2) - 0.05, KX(3), 660, 310],
+        [satz(2), KX(3) + 20, 760, 420, true],
+        [6, KX(3) + 20, 760, 390],
+      ]}
+      hoch={[
+        [0, KX(3), 640, 780],
+        [satz(1) - 0.1, KX(3), 660, 700],
+        [satz(1), KX(3), 660, 480, true],
+        [satz(2) - 0.05, KX(3), 660, 460],
+        [satz(2), KX(3), 740, 560, true],
+        [6, KX(3), 740, 530],
+      ]}
+    >
+      <Unterwelt zeit="tag" kante={330} vertauscht rot={[3, 5]}>
+        <Breit
+          bild="ertappt_vorn"
+          x={KX(3) + 3 * Math.sin(t * 17)}
+          y={762 + tief - 14 * schub}
+          mass={0.44}
+          quetsch={1.35 - 0.12 * schub}
+        />
+        <Flaeche style={{ transform: `translateX(${2.5 * schub * Math.sin(t * 23)}px)` }}>
+          <Leitung farbe="#8a5aa8" breite={84} d={`M${KX(3)} 440V612`} muffen={[[KX(3), 610]]} />
+        </Flaeche>
+        <Klein
+          bild="meckert_halb_rechts"
+          x={KX(3) - 14}
+          y={886}
+          mass={0.52}
+          quetsch={0.95 + 0.13 * schub}
+          dreh={3 * Math.sin(t * 6.2)}
+        />
+      </Unterwelt>
+    </Fahrt>
+  );
+};
+const Ruettelt = () => {
+  const { t, satz } = useSpiel();
+  const wild = t < 2 || t > satz(1) - 0.5 ? 1 : 0.25;
+  const r = wild * Math.sin(t * 24);
+  const schluck = stufe(t, 0, 0.2) - stufe(t, 0.4, 0.9);
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(3) + 130, 610, 560],
+        [satz(0) + 1.4, KX(3) + 130, 610, 530],
+        [satz(0) + 1.45, KX(3) + 320, 570, 380, true],
+        [satz(1) - 0.35, KX(3) + 320, 570, 360],
+        [satz(1) - 0.3, KX(3) + 130, 580, 380, true],
+        [7, KX(3) + 130, 580, 350],
+      ]}
+      hoch={[
+        [0, KX(3) + 180, 600, 740],
+        [satz(0) + 0.9, KX(3) + 200, 600, 720],
+        [satz(0) + 0.95, KX(3) + 360, 590, 600, true],
+        [satz(1) - 0.35, KX(3) + 360, 590, 580],
+        [satz(1) - 0.3, KX(3) + 110, 580, 580, true],
+        [7, KX(3) + 110, 580, 550],
+      ]}
+    >
+      <Kloplatz rot={[3, 5]} wackelt={{ 3: 0.9 * r }}>
+        <P
+          n="pilotin"
+          blick="links"
+          x={KX(3) + 142 + 3 * r}
+          y={830}
+          basis={375}
+          pose={seite(
+            {
+              oberarm_fern: 66 + 6 * r,
+              unterarm_fern: 30 - 8 * r,
+              oberarm_nah: 58 - 6 * r,
+              unterarm_nah: 38 + 8 * r,
+              hand: 'faust',
+              oberkoerper: 5 + 2 * r,
+            },
+            { ...STAUNEN, auf: 0.5 },
+          )}
+        />
+        <P
+          n="oma"
+          x={KX(3) + 370}
+          y={870}
+          basis={420}
+          pose={tut({ ...HAELT_BRETT, ...trinkt(schluck) }, { braue: 0.8, lid: -0.1 }, -0.9, -4)}
+          haelt={[BRETT(0.62), TASSE(0.72)]}
+        />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const KatzeFliegt = () => {
+  const { t } = useSpiel();
+  // Erst schiebt die Katze die Tasse Stück für Stück, dann kippt beides: Tasse und Flugzeug
+  const schieben = [0.9, 1.4, 1.9].reduce((s, a) => s + stufe(t, a, a + 0.18), 0) / 3;
+  const kippt = t > 2.15;
+  const weg = Math.max(0, t - 2.9);
+  return (
+    <Fahrt
+      quer={[
+        [0, 1060, 470, 560],
+        [2, 1010, 500, 640],
+        [3, 960, 540, 1080],
+        [4, 960, 540, 1080],
+      ]}
+      hoch={[
+        [0, 1080, 480, 720],
+        [2, 960, 500, 860],
+        [3, 960, 540, 1080],
+        [4, 980, 540, 1080],
+      ]}
+    >
+      <Cockpit schraeg={2 * Math.sin(t * 1.4) + 11 * stufe(t, 2.2, 3.6)}>
+        <Flaeche>
+          {/* Schatten auf der Ablage, nach hinten verkürzt */}
+          <path
+            d="M905 700Q930 660 1060 652Q1230 650 1290 684Q1270 712 1130 712Q960 716 905 700Z"
+            fill="#1c4539"
+          />
+        </Flaeche>
+        <Element name="lavalampe" x={300} y={700} mass={0.8} />
+        <R.Ente x={1480 + 26 * stufe(t, 2.4, 3.6)} y={690} mass={0.95} />
+        {!kippt && (
+          <Element name="tasse" zeit="tag" x={mische(905, 812, schieben)} y={704} mass={2.9} />
         )}
-      />
-      <P
-        n="oma"
-        x={KX(3) + 370}
-        y={870}
-        basis={420}
-        pose={tut({ ...HAELT_BRETT, ...TRINKT }, { braue: 0.8, lid: -0.1 }, -0.9, -4)}
-        haelt={[BRETT(0.62), TASSE(0.72)]}
-      />
-    </Kloplatz>
-  </Blick>
-);
-const KatzeFliegt = () => (
-  <Cockpit schraeg={9}>
-    <Flaeche>
-      {/* Schatten auf der Ablage, nach hinten verkürzt */}
-      <path
-        d="M905 700Q930 660 1060 652Q1230 650 1290 684Q1270 712 1130 712Q960 716 905 700Z"
-        fill="#1c4539"
-      />
-    </Flaeche>
-    <Element name="lavalampe" x={300} y={700} mass={0.8} />
-    <R.Ente x={1480} y={690} mass={0.95} />
-    <Element name="dorfkatze-sitzt" zeit="tag" x={1090} y={708} mass={1.32} />
-    <R.Kopfhoerer x={962} y={312} mass={1.36} dreh={-3} />
-    <R.Kippt x={790} y={662} mass={1.5} />
-  </Cockpit>
-);
-const Klopfen = () => (
-  <Blick x={KX(3) + 60} y={690} hoehe={600}>
-    <Kloplatz offen={{ 3: 'cockpit' }}>
-      <P
-        n="oma"
-        blick="links"
-        x={KX(3) + 235}
-        y={868}
-        basis={420}
-        pose={seite(
-          {
-            oberarm_fern: 58,
-            unterarm_fern: 12,
-            hand_fern: -10,
-            hand: 'faust',
-            oberkoerper: 4,
-            kopf: 4,
-          },
-          { zorn: 0.2 },
+        <Element name="dorfkatze-sitzt" zeit="tag" x={1090 - 10 * schieben} y={708} mass={1.32} />
+        <R.Kopfhoerer x={962 - 10 * schieben} y={312} mass={1.36} dreh={-3} />
+        {kippt && weg < 0.8 && (
+          <R.Kippt x={790 - 40 * weg} y={662 + 1500 * weg * weg} mass={1.5} dreh={-70 * weg} />
         )}
-      />
-      <P
-        n="pilotin"
-        blick="hinten"
-        x={KX(3) + 10}
-        y={800}
-        basis={345}
-        pose={{ ...GEHT, ...GESTE.winken('rechts') }}
-      />
-      <Breit bild="ratlos_halb_links" x={KX(3) - 300} y={940} mass={0.44} dreh={-24} />
-      <Laut text="Plopp" x={KX(3) - 270} y={740} dreh={-10} groesse={46} />
-      <Klein bild="ertappt_halb_links" x={KX(3) - 80} y={985} mass={0.36} />
-    </Kloplatz>
-  </Blick>
-);
+      </Cockpit>
+    </Fahrt>
+  );
+};
+const Klopfen = () => {
+  const { t, satz } = useSpiel();
+  const schlag = [0.55, 0.95].reduce((s, a) => s + huepf(t - a + 0.12, 0.24, 1), 0);
+  const knall = 1.35;
+  const flug = klemme((t - knall) / 0.7);
+  const { hoch, quetsch } = fall(t - knall - 0.7, 0, 0);
+  const drin = 2.9;
+  const bebt = t > 0.95 && t < knall ? 2 * Math.sin(t * 60) : 0;
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(3) + 150, 610, 520],
+        [knall - 0.05, KX(3) + 130, 610, 480],
+        [knall, KX(3) - 40, 690, 640, true],
+        [satz(0) - 0.05, KX(3) + 20, 690, 620],
+        [satz(0), KX(3) + 200, 610, 430, true],
+        [satz(1) - 0.25, KX(3) + 200, 610, 400],
+        [satz(1) - 0.2, KX(3) - 200, 830, 430, true],
+        [11, KX(3) - 200, 830, 400],
+      ]}
+      hoch={[
+        [0, KX(3) + 150, 610, 700],
+        [knall - 0.05, KX(3) + 130, 610, 680],
+        [knall, KX(3) - 110, 660, 800, true],
+        [knall + 0.8, KX(3) - 150, 660, 800],
+        [knall + 0.85, KX(3) + 60, 640, 740, true],
+        [satz(0) - 0.05, KX(3) + 60, 640, 720],
+        [satz(0), KX(3) + 220, 550, 660, true],
+        [satz(1) - 0.25, KX(3) + 220, 550, 620],
+        [satz(1) - 0.2, KX(3) - 250, 780, 600, true],
+        [11, KX(3) - 250, 780, 570],
+      ]}
+    >
+      <Kloplatz
+        offen={{ 3: ['cockpit', t < drin + 0.05 ? tuer(t, knall, 0.1) : tuerZu(t, drin + 0.05)] }}
+        rot={t < knall || t > drin + 0.3 ? (t > satz(0) + 1.5 ? [5] : [3, 5]) : [5]}
+        wackelt={{ 3: bebt }}
+      >
+        {t < 1.9 ? (
+          <P
+            n="pilotin"
+            blick="links"
+            x={KX(3) + 390}
+            y={846}
+            basis={385}
+            pose={seite({ oberarm_fern: 30, unterarm_fern: 100 }, STAUNEN)}
+          />
+        ) : (
+          <GehtHinein n="pilotin" kabine={3} ab={1.9} zu={drin} von={110} />
+        )}
+        <P
+          n="oma"
+          blick="links"
+          x={KX(3) + 235}
+          y={868}
+          basis={420}
+          pose={seite(
+            {
+              oberarm_fern: t < 1.6 ? 58 : 30,
+              unterarm_fern: t < 1.6 ? 12 + 26 * (1 - schlag) : 86,
+              hand_fern: -10,
+              hand: 'faust',
+              oberkoerper: 4,
+              kopf: 4,
+            },
+            { zorn: 0.2 },
+          )}
+        />
+        {t >= knall && (
+          <Breit
+            bild={t < satz(1) - 0.3 ? 'ratlos_halb_links' : 'stimmt_zu_halb_links'}
+            x={mische(KX(3), KX(3) - 300, flug)}
+            y={mische(700, 940, flug) - huepf(flug, 1, 190) - hoch}
+            mass={0.44}
+            quetsch={flug < 1 ? 1.15 : quetsch}
+            dreh={flug < 1 ? -340 * flug : -20 * Math.exp(-(t - knall - 0.7) * 6)}
+          />
+        )}
+        <Knall ab={knall} bis={2.15} text="Plopp" x={KX(3) - 270} y={600} dreh={-10} groesse={46} />
+        <Klein
+          bild="ertappt_halb_links"
+          x={KX(3) - 80 + (t > knall + 0.3 ? 26 : 0) * stufe(t, knall + 0.3, knall + 0.45)}
+          y={985}
+          mass={0.36}
+          quetsch={1 - 0.35 * huepf(t - knall - 0.2, 0.7, 1)}
+        />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
 
 /* ---------- 6. Mehr statt weniger ---------- */
 
 /** Stiefel und Schuhe im Vordergrund: nur die Beine sind im Bild */
-const Schuhe = () => (
-  <Blick x={960} y={850} hoehe={420}>
-    <Kloplatz offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
-      {[
-        ['braut', 330, 960, 900],
-        ['feuerwehrmann', 560, 940, 840],
-        ['zahnputzer', 1380, 950, 860],
-        ['pilotin', 1590, 965, 900],
-      ].map(([n, x, y, basis]) => (
-        <P key={n} n={n} x={x} y={y} basis={basis} blick="hinten" />
-      ))}
-      <Breit bild="gelangweilt_halb_links" x={1130} y={1010} mass={0.6} />
-      <Klein bild="meckert_halb_rechts" x={790} y={1015} mass={0.6} />
-    </Kloplatz>
-  </Blick>
-);
+const Schuhe = () => {
+  const { t } = useSpiel();
+  return (
+    <Fahrt
+      quer={[
+        [0, 960, 850, 440],
+        [4.3, 900, 860, 380],
+      ]}
+      hoch={[
+        [0, 1010, 800, 560],
+        [1.4, 850, 810, 560],
+        [4.3, 790, 820, 520],
+      ]}
+    >
+      <Kloplatz offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
+        {[
+          ['braut', 330, 960, 900, 0],
+          ['feuerwehrmann', 560, 940, 840, 0.4],
+          ['zahnputzer', 1380, 950, 860, 0.2],
+          ['pilotin', 1590, 965, 900, 0.7],
+        ].map(([n, x, y, basis, versatz]) => (
+          <P
+            key={n}
+            n={n}
+            x={x + 14 * Math.sin(t * 1.3 + versatz * 6)}
+            y={y}
+            basis={basis}
+            blick="hinten"
+            pose={gehenFrontal((t * 0.8 + versatz) % 1)}
+          />
+        ))}
+        <Breit bild="gelangweilt_halb_links" x={1130} y={1010} mass={0.6} />
+        <Klein
+          bild="meckert_halb_rechts"
+          x={790}
+          y={1015 - huepf((t - 0.7) % 0.95, 0.22, 14)}
+          mass={0.6}
+        />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
 const VOLL = [
   ['buergermeister', 560, 880, GESTE.zeigen('links'), 'hinten'],
   ['zahnputzer', 700, 868, tut(GESTE.klatschen, FREUDE, 0.4, 3), 'vorn'],
@@ -470,91 +1055,291 @@ const VOLL = [
   ['bauer', 170, 885, { oberarm_fern: 30, unterarm_fern: 80 }, 'rechts'],
   ['baerenfigur', 420, 870, tut(GESTE.daumen, FREUDE, 0.6, -3), 'vorn'],
 ];
-const WieseVoll = () => (
-  <Kloplatz offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
-    <Leute liste={VOLL} licht={TAG} basis={435} bezug={880} />
-    <Tisch x={300} y={985} mass={1.2} />
-    <Breit bild="gelangweilt_halb_links" x={1010} y={1030} mass={0.4} />
-    <Klein bild="meckert_vorn" x={840} y={1035} mass={0.36} />
-  </Kloplatz>
-);
-const Flucht = () => (
-  <Blick x={KX(3) + 60} y={690} hoehe={620}>
-    <Kloplatz offen={{ 1: 'leer', 3: 'leer', 4: 'lissabon' }}>
-      <Klein bild="ertappt_seite_rechts" x={KX(4) - 50} y={800} mass={0.4} dreh={-6} />
-      <Sabberspur x1={KX(2) - 40} x2={KX(3) - 90} y={905} />
-      <Breit bild="ratlos_seite_rechts" x={KX(3) - 60} y={908} mass={0.46} />
-      <P
-        n="oma"
-        blick="links"
-        x={KX(5) + 40}
-        y={880}
-        basis={420}
-        pose={seite({ oberarm_nah: 34, unterarm_nah: 86, kopf: -4 }, {})}
-      />
-    </Kloplatz>
-  </Blick>
-);
-const VorDerBuehne = () => (
-  <Buehne>
-    <Teil x={1290} y={1058} mass={1.05}>
-      <R.Stummel farbe="#c79a2c" />
-    </Teil>
-    <Klein bild="beleidigt_vorn" x={820} y={1030} mass={0.62} />
-    <Teil x={812} y={862} dreh={-9} mass={1.1}>
-      <R.Toertchen />
-    </Teil>
-    <Breit bild="stimmt_zu_vorn" x={1290} y={990} mass={0.42} quetsch={1.06} />
-    <Leute
-      licht="buehne_tag"
-      basis={520}
-      bezug={1080}
-      liste={[
-        ['braut', 160, 1090, tut(GESTE.jubel, FREUDE), 'hinten'],
-        ['zahnputzer', 390, 1100, GESTE.hoch('rechts'), 'hinten'],
-        ['lederfigur', 1680, 1095, GESTE.jubel, 'hinten'],
+/** Jede Person in ihrem eigenen Takt */
+const lebendig = (liste, t) =>
+  liste.map(([n, x, y, pose, ...rest]) => [n, x, y, lebt(n, pose, t), ...rest]);
+const WieseVoll = () => {
+  const { t, satz } = useSpiel();
+  return (
+    <Fahrt
+      quer={[
+        [0, 940, 900, 330],
+        [1.7, 960, 540, 1080],
+        [satz(0) - 0.2, 960, 545, 1050],
+        [satz(0) - 0.15, 950, 900, 380, true],
+        [5, 950, 900, 350],
       ]}
-    />
-  </Buehne>
-);
+      hoch={[
+        [0, 920, 860, 420],
+        [1.3, 940, 540, 1080],
+        [2.2, 1500, 540, 1080],
+        [2.25, 960, 720, 700, true],
+        [5, 960, 730, 640],
+      ]}
+    >
+      <Kloplatz offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
+        <Leute liste={lebendig(VOLL, t)} licht={TAG} basis={435} bezug={880} />
+        <Tisch x={300} y={985} mass={1.2} />
+        <Breit bild="gelangweilt_halb_links" x={1010} y={1030} mass={0.4} />
+        <Klein bild={t < 2 ? 'ertappt_vorn' : 'meckert_vorn'} x={840} y={1035} mass={0.36} />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+/** Durch welche Tür sie es in welchem Durchgang versuchen */
+const FLUCHTTUER = { 1: 1, 2: 3, 3: 4 };
+const Flucht = () => {
+  const { t, mal } = useSpiel();
+  const n = FLUCHTTUER[mal];
+  const los = 0.12;
+  const klein = klemme((t - los) / 0.55);
+  const breit = klemme((t - 0.2) / 0.95);
+  const stoss = Math.abs(Math.sin(breit * Math.PI * 2.5));
+  const von = KX(n) + (n === 1 ? 420 : -330);
+  const wohin = n === 1 ? 'links' : 'rechts';
+  return (
+    <Fahrt
+      quer={[
+        [0, mische(von, KX(n), 0.5), 690, 620],
+        [1.5, mische(von, KX(n), 0.75), 680, 560],
+      ]}
+      hoch={[
+        [0, mische(von, KX(n), 0.6), 660, 760],
+        [0.9, KX(n), 640, 700],
+      ]}
+    >
+      <Kloplatz offen={{ 1: 'leer', 3: 'leer', 4: 'lissabon' }}>
+        {klein < 1 && (
+          <Klein
+            bild={`ertappt_seite_${wohin}`}
+            x={mische(mische(von, KX(n), 0.35), KX(n), klein)}
+            y={mische(850, 752, klein) - 20 * Math.abs(Math.sin(klein * 9))}
+            mass={mische(0.42, 0.32, klein)}
+            dreh={wohin === 'links' ? 6 : -6}
+          />
+        )}
+        {breit < 1 && (
+          <>
+            <Sabberspur
+              x1={Math.min(von - 40, mische(von, KX(n), Math.min(breit, 0.7)))}
+              x2={Math.max(von + 40, mische(von, KX(n), Math.min(breit, 0.7)))}
+              y={breit < 0.75 ? 905 : 2000}
+            />
+            <Breit
+              bild={`ratlos_seite_${wohin}`}
+              x={mische(von, KX(n), breit)}
+              y={mische(908, 770, breit ** 5)}
+              mass={mische(0.46, 0.3, breit)}
+              quetsch={1 - 0.24 * stoss}
+            />
+          </>
+        )}
+        <P
+          n="oma"
+          blick="links"
+          x={KX(5) + 40}
+          y={880}
+          basis={420}
+          pose={seite({ oberarm_nah: 34, unterarm_nah: 86, kopf: -4 }, {})}
+        />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const VorDerBuehne = () => {
+  const { t, mal } = useSpiel();
+  const klein = fall(t - 0.05, 900, 0.32);
+  const breit = fall(t - 0.35, 900, 0.34);
+  const kuchen = fall(t - 1, 800, 0.4);
+  const auf = 170 * klein.quetsch;
+  const dabei = mal === 3;
+  return (
+    <Fahrt
+      quer={
+        dabei
+          ? [
+              [0, 1000, 640, 880],
+              [1.5, 1040, 800, 540],
+              [4, 1060, 830, 480],
+            ]
+          : [
+              [0, 960, 540, 1080],
+              [1.2, 980, 580, 1000],
+            ]
+      }
+      hoch={
+        dabei
+          ? [
+              [0, 1095, 540, 1080],
+              [1.9, 1095, 560, 1040],
+              [1.95, 1220, 740, 700, true],
+              [4, 1230, 750, 640],
+            ]
+          : [
+              [0, 1095, 540, 1080],
+              [1.2, 1095, 560, 1040],
+            ]
+      }
+    >
+      <Buehne>
+        <Teil x={1290} y={1058} mass={1.05}>
+          <R.Stummel farbe="#c79a2c" />
+        </Teil>
+        <Klein
+          bild={dabei && t > 1.4 ? 'beleidigt_vorn' : 'ertappt_vorn'}
+          x={900}
+          y={1030 - klein.hoch}
+          mass={0.62}
+          quetsch={klein.quetsch}
+        />
+        {dabei && t > 0.9 && (
+          <Teil x={892} y={1030 - auf - kuchen.hoch} dreh={-9} mass={1.1}>
+            <R.Toertchen />
+          </Teil>
+        )}
+        <Breit
+          bild={dabei && t > 1.5 ? 'stimmt_zu_vorn' : 'ratlos_vorn'}
+          x={1290}
+          y={990 - breit.hoch}
+          mass={0.42}
+          quetsch={1.06 * breit.quetsch}
+        />
+        <Leute
+          licht="buehne_tag"
+          basis={520}
+          bezug={1080}
+          liste={lebendig(
+            [
+              ['braut', 160, 1090, tut(GESTE.jubel, FREUDE), 'hinten'],
+              ['zahnputzer', 390, 1100, GESTE.hoch('rechts'), 'hinten'],
+              ['lederfigur', 1680, 1095, GESTE.jubel, 'hinten'],
+            ],
+            t,
+          )}
+        />
+      </Buehne>
+    </Fahrt>
+  );
+};
 
 /* ---------- 7. Nach sechs fragen Sie bitte nicht ---------- */
 
-const Frage = () => (
-  <Blick x={KX(6) - 170} y={690} hoehe={640}>
-    <Kloplatz rot={[1, 2, 3, 4, 5]}>
-      <P
-        n="oma"
-        x={KX(6) - 130}
-        y={905}
-        basis={460}
-        pose={tut(
-          { ...HAELT_BRETT, ...GESTE.huefte('rechts') },
-          { lid: 0.35, blick_y: 1, auf: 0.35 },
-          0.3,
-          6,
+const Frage = () => {
+  const { t, satz } = useSpiel();
+  const jeff = satz(1);
+  // Zum Schluss hebt sie den Blick, sonst nichts
+  const sieht = t > jeff - 0.45;
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(6) - 170, 690, 660],
+        [1.8, KX(6) - 200, 700, 620],
+        [1.85, KX(6) - 400, 850, 400, true],
+        [jeff - 0.75, KX(6) - 400, 850, 370],
+        [jeff - 0.7, KX(6) - 110, 590, 400, true],
+        [7, KX(6) - 120, 580, 350],
+      ]}
+      hoch={[
+        [0, KX(6) - 230, 680, 800],
+        [1.8, KX(6) - 250, 690, 780],
+        [1.85, KX(6) - 420, 760, 700, true],
+        [jeff - 0.75, KX(6) - 410, 760, 660],
+        [jeff - 0.7, KX(6) - 130, 600, 560, true],
+        [7, KX(6) - 130, 590, 500],
+      ]}
+    >
+      <Kloplatz rot={[1, 2, 3, 4, 5]}>
+        <P
+          n="oma"
+          x={KX(6) - 130}
+          y={905}
+          basis={460}
+          pose={tut(
+            { ...HAELT_BRETT, ...GESTE.huefte('rechts') },
+            sieht ? { lid: 0.2, braue: 0.3, blick_y: 0.3 } : { lid: 0.35, blick_y: 1, auf: 0.35 },
+            sieht ? -0.9 : 0.3,
+            sieht ? -5 : 6,
+          )}
+          haelt={BRETT(0.68)}
+        />
+        <Breit bild="gelangweilt_halb_rechts" x={KX(6) - 540} y={985} mass={0.5} />
+        <Klein
+          bild={t > jeff ? 'ertappt_halb_rechts' : 'ratlos_halb_rechts'}
+          x={KX(6) - 330}
+          y={975}
+          mass={0.44}
+        />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const Hinein = () => {
+  const { t } = useSpiel();
+  const klein = klemme((t - 0.3) / 0.7);
+  const breit = klemme((t - 0.5) / 2);
+  const stoss = Math.abs(Math.sin(breit * Math.PI * 3));
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(6) - 120, 650, 620],
+        [3.4, KX(6) - 20, 610, 480],
+      ]}
+      hoch={[
+        [0, KX(6) - 130, 640, 760],
+        [3.4, KX(6) - 10, 600, 620],
+      ]}
+    >
+      <Kloplatz
+        offen={{ 6: ['dunkel', t < 2.6 ? tuer(t, 0, 0.45) : tuerZu(t, 2.65, 0.2)] }}
+        rot={[1, 2, 3, 4, 5]}
+      >
+        {klein < 1 && (
+          <Klein
+            bild="ertappt_seite_rechts"
+            x={mische(KX(6) - 230, KX(6) + 14, klein)}
+            y={mische(850, 758, klein) - 16 * Math.abs(Math.sin(klein * 9.4))}
+            mass={mische(0.42, 0.33, klein)}
+          />
         )}
-        haelt={BRETT(0.68)}
-      />
-      <Breit bild="gelangweilt_halb_rechts" x={KX(6) - 540} y={985} mass={0.5} />
-      <Klein bild="ratlos_halb_rechts" x={KX(6) - 330} y={975} mass={0.44} />
-    </Kloplatz>
-  </Blick>
-);
-const Hinein = () => (
-  <Blick x={KX(6) - 60} y={640} hoehe={560}>
-    <Kloplatz offen={{ 6: 'dunkel' }} rot={[1, 2, 3, 4, 5]}>
-      <Klein bild="ertappt_halb_links" x={KX(6) + 20} y={758} mass={0.34} />
-      <Sabberspur x1={KX(6) - 420} x2={KX(6) - 190} y={858} />
-      <Breit bild="ertappt_seite_rechts" x={KX(6) - 160} y={862} mass={0.44} />
-    </Kloplatz>
-  </Blick>
-);
-const Riegel = () => (
-  <Blick x={KX(6) + 44} y={578} hoehe={150}>
-    <Kloplatz rot={[1, 2, 3, 4, 5, 6]} />
-  </Blick>
-);
+        {breit < 1 && (
+          <>
+            <Sabberspur
+              x1={KX(6) - 520}
+              x2={mische(KX(6) - 400, KX(6) - 60, breit)}
+              y={breit < 0.8 ? 858 : 2000}
+            />
+            <Breit
+              bild="ertappt_seite_rechts"
+              x={mische(KX(6) - 400, KX(6), breit)}
+              y={mische(862, 768, breit ** 5)}
+              mass={mische(0.46, 0.27, breit ** 1.5)}
+              quetsch={1 - 0.2 * stoss}
+            />
+          </>
+        )}
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+const Riegel = () => {
+  const { t } = useSpiel();
+  const zu = t > 0.7;
+  const klack = zu ? 1.4 * Math.exp(-(t - 0.7) * 14) * Math.sin((t - 0.7) * 70) : 0;
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(6) + 44, 578, 160],
+        [2.6, KX(6) + 52, 578, 130],
+      ]}
+      hoch={[
+        [0, KX(6) + 50, 570, 260],
+        [2.6, KX(6) + 54, 575, 220],
+      ]}
+    >
+      <Kloplatz rot={zu ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5]} wackelt={{ 6: klack }} />
+    </Fahrt>
+  );
+};
 const ROHR = [
   [KX(6), 752],
   [KX(6) - 24, 812],
@@ -567,127 +1352,160 @@ const ROHR = [
   [490, 1010],
   [390, 1140],
 ];
-/** Nah am aufgeschnittenen Rohr; zeit: für die Bewegungsprobe */
-export const RutscheNah = ({ zeit = 0.35 }) => (
-  <>
-    <Flaeche>
-      <rect width={1920} height={1080} fill="#33251b" />
-      <path
-        d="M-20 -20H1230Q1010 60 820 40T420 150T-20 210ZM1940 700Q1760 760 1650 880T1290 1000T1160 1100H1940Z"
-        fill="#4a3323"
-        stroke="#0b1113"
-        strokeWidth={6}
-      />
-      <path
-        d="M60 90l70 -16M400 60l54 22M640 -4l60 14M1270 1040l70 -20M1790 850l56 10M1880 960l-40 14"
-        stroke="#1d140e"
-        strokeWidth={8}
-        strokeLinecap="round"
-      />
-    </Flaeche>
-    <R.Stiefel x={250} y={196} mass={1.5} dreh={-24} />
-    <R.Krone x={1700} y={1010} mass={1.7} dreh={12} />
-    <R.Haufen x={1450} y={1060} mass={1.5} dreh={-5} />
-    <Rutsche
-      punkte={[
-        [2160, 60],
-        [1880, 250],
-        [1560, 372],
-        [1230, 420],
-        [900, 520],
-        [560, 690],
-        [230, 800],
-        [-220, 1010],
+/** Nah am aufgeschnittenen Rohr */
+export const RutscheNah = () => {
+  const zeit = useSpiel().t + 0.35;
+  return (
+    <Fahrt
+      quer={[
+        [0, 1240, 500, 860],
+        [1.4, 960, 540, 1080],
+        [6, 900, 560, 1000],
       ]}
-      radius={262}
-      zeit={zeit}
-      breit={3.05}
-      klein={5.75}
-    />
-  </>
-);
-const Totale = () => (
-  <>
-    <Kloplatz
-      offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}
-      ohne={[1, 2, 3, 4, 5, 6]}
+      hoch={[
+        [0, 1300, 420, 840],
+        [1.4, 800, 540, 1080],
+        [3, 800, 540, 1080],
+        [3.05, 1330, 420, 840, true],
+        [6, 1310, 430, 800],
+      ]}
     >
-      <BuehneFern x={520} y={672} mass={0.36} />
       <Flaeche>
-        {[1, 2, 3, 4, 5, 6].map((n) => (
-          <Kabine
-            key={n}
-            n={n}
-            x={KX(6) - (6 - n) * 128}
-            y={616}
-            mass={0.46}
-            rot={n > 4}
-            innen={[null, 'leer', 'fest', 'cockpit', 'lissabon'][n]}
-          />
-        ))}
+        <rect width={1920} height={1080} fill="#33251b" />
+        <path
+          d="M-20 -20H1230Q1010 60 820 40T420 150T-20 210ZM1940 700Q1760 760 1650 880T1290 1000T1160 1100H1940Z"
+          fill="#4a3323"
+          stroke="#0b1113"
+          strokeWidth={6}
+        />
+        <path
+          d="M60 90l70 -16M400 60l54 22M640 -4l60 14M1270 1040l70 -20M1790 850l56 10M1880 960l-40 14"
+          stroke="#1d140e"
+          strokeWidth={8}
+          strokeLinecap="round"
+        />
       </Flaeche>
-      <Leute
-        licht={TAG}
-        basis={195}
-        bezug={680}
-        blick="hinten"
-        liste={VOLL.map(([n, , , pose, wohin], i) => [
-          n,
-          330 + i * 62 + (i % 2) * 18,
-          676 + (i % 3) * 16,
-          wohin === 'vorn' ? pose : GESTE.jubel,
-          'hinten',
-        ])}
+      <R.Stiefel x={250} y={196} mass={1.5} dreh={-24} />
+      <R.Krone x={1700} y={1010} mass={1.7} dreh={12} />
+      <R.Haufen x={1450} y={1060} mass={1.5} dreh={-5} />
+      <Rutsche
+        punkte={[
+          [2160, 60],
+          [1880, 250],
+          [1560, 372],
+          [1230, 420],
+          [900, 520],
+          [560, 690],
+          [230, 800],
+          [-220, 1010],
+        ]}
+        radius={262}
+        zeit={zeit}
+        breit={3.05}
+        klein={5.75}
       />
-    </Kloplatz>
-    <Flaeche>
-      <path
-        d="M-20 742Q480 722 960 740T1940 732V1100H-20Z"
-        fill="#33251b"
-        stroke="#0b1113"
-        strokeWidth={5}
-      />
-      <path
-        d="M-20 1034Q180 1022 420 1040T960 1040T1500 1034T1940 1026V1100H-20Z"
-        fill="#5d3a1a"
-        stroke="#0b1113"
-        strokeWidth={4}
-      />
-    </Flaeche>
-    <Rutsche punkte={ROHR} radius={62} zeit={0.35} breit={7.2} klein={16.6} />
-    <Flaeche>
-      <path
-        d={`M${KX(6) - 92} 738Q${KX(6)} 732 ${KX(6) + 92} 738L${KX(6) + 90} 764Q${KX(6)} 770 ${KX(6) - 90} 764Z`}
-        fill="#a83a46"
-        stroke="#0b1113"
-        strokeWidth={5}
-        strokeLinejoin="round"
-      />
-      <path
-        d={`M${KX(6) - 78} 744Q${KX(6) - 20} 739 ${KX(6) + 40} 741`}
-        fill="none"
-        stroke="#dc8a90"
-        strokeWidth={5}
-        strokeLinecap="round"
-      />
-    </Flaeche>
-    {/* Am Rand liegen geblieben */}
-    <R.Haufen x={96} y={1046} mass={0.95} fliege />
-    <R.Stiefel x={212} y={1050} mass={0.7} />
-    <R.Haufen x={318} y={1056} mass={0.6} />
-    <R.Gebiss x={1010} y={1056} mass={0.75} />
-    <R.Haufen x={1120} y={1050} mass={0.85} />
-    <R.Klorolle x={1370} y={1040} mass={0.9} />
-    <R.Haufen x={1500} y={1052} mass={0.7} fliege />
-    <R.Krone x={1640} y={1040} mass={0.85} />
-    <R.Haufen x={1790} y={1046} mass={1.05} />
-    <div
-      style={{ position: 'absolute', inset: 0, transform: 'scale(0.86)', transformOrigin: '0 0' }}
+    </Fahrt>
+  );
+};
+const Totale = () => {
+  const { t } = useSpiel();
+  return (
+    <Fahrt
+      quer={[
+        [0, 960, 540, 1080],
+        [4.6, 960, 540, 1080],
+      ]}
+      hoch={[
+        [0, 560, 540, 1080],
+        [3.4, 1360, 540, 1080],
+        [4.6, 1400, 540, 1080],
+      ]}
     >
-      <Termin zeilen={['27. bis 29.', 'August 2027']} ab={-6} />
-    </div>
-  </>
-);
+      <Kloplatz
+        offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}
+        ohne={[1, 2, 3, 4, 5, 6]}
+      >
+        <BuehneFern x={520} y={672} mass={0.36} />
+        <Flaeche>
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <Kabine
+              key={n}
+              n={n}
+              x={KX(6) - (6 - n) * 128}
+              y={616}
+              mass={0.46}
+              rot={n > 4}
+              innen={[null, 'leer', 'fest', 'cockpit', 'lissabon'][n]}
+            />
+          ))}
+        </Flaeche>
+        <Leute
+          licht={TAG}
+          basis={195}
+          bezug={680}
+          blick="hinten"
+          liste={lebendig(
+            VOLL.map(([n, , , pose, wohin], i) => [
+              n,
+              330 + i * 62 + (i % 2) * 18,
+              676 + (i % 3) * 16,
+              wohin === 'vorn' ? pose : GESTE.jubel,
+              'hinten',
+            ]),
+            t,
+          )}
+        />
+      </Kloplatz>
+      <Flaeche>
+        <path
+          d="M-20 742Q480 722 960 740T1940 732V1100H-20Z"
+          fill="#33251b"
+          stroke="#0b1113"
+          strokeWidth={5}
+        />
+        <path
+          d="M-20 1034Q180 1022 420 1040T960 1040T1500 1034T1940 1026V1100H-20Z"
+          fill="#5d3a1a"
+          stroke="#0b1113"
+          strokeWidth={4}
+        />
+      </Flaeche>
+      <Rutsche
+        punkte={ROHR}
+        radius={62}
+        zeit={t + 0.35}
+        breit={5.4 + 1.5 * t}
+        klein={13.4 + 1.5 * t}
+      />
+      <Flaeche>
+        <path
+          d={`M${KX(6) - 92} 738Q${KX(6)} 732 ${KX(6) + 92} 738L${KX(6) + 90} 764Q${KX(6)} 770 ${KX(6) - 90} 764Z`}
+          fill="#a83a46"
+          stroke="#0b1113"
+          strokeWidth={5}
+          strokeLinejoin="round"
+        />
+        <path
+          d={`M${KX(6) - 78} 744Q${KX(6) - 20} 739 ${KX(6) + 40} 741`}
+          fill="none"
+          stroke="#dc8a90"
+          strokeWidth={5}
+          strokeLinecap="round"
+        />
+      </Flaeche>
+      {/* Am Rand liegen geblieben */}
+      <R.Haufen x={96} y={1046} mass={0.95} fliege />
+      <R.Stiefel x={212} y={1050} mass={0.7} />
+      <R.Haufen x={318} y={1056} mass={0.6} />
+      <R.Gebiss x={1010} y={1056} mass={0.75} />
+      <R.Haufen x={1120} y={1050} mass={0.85} />
+      <R.Klorolle x={1370} y={1040} mass={0.9} />
+      <R.Haufen x={1500} y={1052} mass={0.7} fliege />
+      <R.Krone x={1640} y={1040} mass={0.85} />
+      <R.Haufen x={1790} y={1046} mass={1.05} />
+    </Fahrt>
+  );
+};
 
 /* ---------- 8. Abspann ---------- */
 
@@ -696,114 +1514,241 @@ const Gruen = ({ children }) => (
     {children}
   </div>
 );
-/** Rohr im Abspann, aus dem es noch tropft; children stehen auf dem Boden davor */
-const Auslauf = ({ children, spritzer = true }) => (
-  <Gruen>
-    <Flaeche>
-      <path d="M-20 868Q500 846 960 862T1940 856V1100H-20Z" fill="#001a05" />
-      <Leitung farbe="#a83a46" breite={230} d="M430 -40V196" muffen={[[430, 206]]} />
-      <ellipse cx={430} cy={234} rx={112} ry={18} fill="#05090b" stroke="#0b1113" strokeWidth={5} />
-      <path
-        d="M120 925Q240 878 480 886T820 912Q850 946 640 954T240 952Q120 950 120 925Z"
-        fill="#7a4a1f"
-        stroke="#0b1113"
-        strokeWidth={5}
-      />
-      <path
-        d="M690 914Q750 908 780 922M160 930Q190 918 220 922"
-        fill="none"
-        stroke="#b57a3a"
-        strokeWidth={7}
-        strokeLinecap="round"
-      />
-      {spritzer &&
-        [
-          [356, 236, 64, '#7a4a1f'],
-          [398, 238, 122, '#7a4a1f'],
-          [452, 238, 84, '#cfa928'],
-          [500, 236, 150, '#7a4a1f'],
-        ].map(([x, y, l, f]) => (
-          <path
-            key={x}
-            d={`M${x - 13} ${y}L${x - 7} ${y + l * 0.6}Q${x - 17} ${y + l} ${x} ${y + l + 8}Q${x + 17} ${y + l} ${x + 7} ${y + l * 0.6}L${x + 13} ${y}Z`}
-            fill={f}
-            stroke="#0b1113"
-            strokeWidth={4}
-            strokeLinejoin="round"
+/** Rohr im Abspann, aus dem es noch tropft; hinten: was aus dem Rohr fällt, children stehen davor */
+const Auslauf = ({ children, hinten, spritzer = true }) => {
+  const { t } = useSpiel();
+  return (
+    <Gruen>
+      <Flaeche>
+        <path d="M-20 868Q500 846 960 862T1940 856V1100H-20Z" fill="#001a05" />
+        <path
+          d="M120 925Q240 878 480 886T820 912Q850 946 640 954T240 952Q120 950 120 925Z"
+          fill="#7a4a1f"
+          stroke="#0b1113"
+          strokeWidth={5}
+        />
+        <path
+          d="M690 914Q750 908 780 922M160 930Q190 918 220 922"
+          fill="none"
+          stroke="#b57a3a"
+          strokeWidth={7}
+          strokeLinecap="round"
+        />
+      </Flaeche>
+      {hinten}
+      <Flaeche>
+        <Leitung farbe="#a83a46" breite={230} d="M430 -40V196" muffen={[[430, 206]]} />
+        <ellipse
+          cx={430}
+          cy={234}
+          rx={112}
+          ry={18}
+          fill="#05090b"
+          stroke="#0b1113"
+          strokeWidth={5}
+        />
+        {spritzer &&
+          [
+            [356, 236, 64, '#7a4a1f'],
+            [398, 238, 122, '#7a4a1f'],
+            [452, 238, 84, '#cfa928'],
+            [500, 236, 150, '#7a4a1f'],
+          ]
+            .map(([x, y, lang, f]) => [x, y, lang * (1 + 0.22 * Math.sin(t * 2.6 + x)), f])
+            .map(([x, y, l, f]) => (
+              <path
+                key={x}
+                d={`M${x - 13} ${y}L${x - 7} ${y + l * 0.6}Q${x - 17} ${y + l} ${x} ${y + l + 8}Q${x + 17} ${y + l} ${x + 7} ${y + l * 0.6}L${x + 13} ${y}Z`}
+                fill={f}
+                stroke="#0b1113"
+                strokeWidth={4}
+                strokeLinejoin="round"
+              />
+            ))}
+      </Flaeche>
+      {children}
+    </Gruen>
+  );
+};
+
+const AbspannAnfang = () => {
+  const { t } = useSpiel();
+  const AB = 1.3;
+  const muff = fall(t - AB, 900, 0.36);
+  const haufen = fall(t - AB - 0.85, 760, 0.38);
+  return (
+    <Fahrt
+      quer={[
+        [0, 960, 540, 1080],
+        [5, 960, 540, 1080],
+      ]}
+      hoch={[
+        [0, 1180, 540, 1000],
+        [1, 1180, 540, 1000],
+        [1.3, 460, 540, 1080],
+        [2.5, 460, 540, 1080],
+        [5, 460, 620, 900],
+      ]}
+    >
+      <Auslauf
+        hinten={
+          <>
+            {t >= AB && (
+              <Klein
+                tag={false}
+                bild={t < AB + 1.2 ? 'ertappt_halb_rechts' : 'beleidigt_halb_rechts'}
+                x={455}
+                y={925 - muff.hoch}
+                mass={1.35}
+                quetsch={
+                  t < AB + 0.36
+                    ? mische(3.4, 1.2, (t - AB) / 0.36)
+                    : (t < AB + 1.23 ? 1 : 0.86 + 0.1 * (haufen.quetsch - 1)) * muff.quetsch
+                }
+              />
+            )}
+            {t >= AB + 0.85 && <R.Kronhaufen x={428} y={670 - haufen.hoch} dreh={-3} />}
+          </>
+        }
+      >
+        <div style={{ position: 'absolute', left: 930, top: 330, transform: 'rotate(-2deg)' }}>
+          <Comicschrift
+            text="Klemmbrett"
+            ab={0.05}
+            style={{ fontFamily: 'Alata', fontSize: 60, color: '#fff', lineHeight: 1.3 }}
           />
-        ))}
-    </Flaeche>
-    {children}
-  </Gruen>
-);
-const AbspannAnfang = () => (
-  <Auslauf>
-    <Muff bild="beleidigt_halb_rechts" x={455} y={925} mass={1.35} quetsch={0.86} />
-    <R.Kronhaufen x={428} y={670} dreh={-3} />
-    <div style={{ position: 'absolute', left: 930, top: 330, transform: 'rotate(-2deg)' }}>
-      <Comicschrift
-        text="Klemmbrett"
-        ab={-5}
-        style={{ fontFamily: 'Alata', fontSize: 60, color: '#fff', lineHeight: 1.3 }}
+          <Comicschrift
+            text="Oma"
+            ab={0.2}
+            versatz={[9, 8]}
+            schatten={FARBE.lila}
+            style={{ fontFamily: 'Blaka', fontSize: 260, lineHeight: 0.92, color: FARBE.gold }}
+          />
+        </div>
+      </Auslauf>
+    </Fahrt>
+  );
+};
+const VonRechts = () => {
+  const { t, satz } = useSpiel();
+  const u = klemme(t / 1.3);
+  const zeigt = stufe(t, satz(0) - 0.35, satz(0) - 0.1);
+  return (
+    <Fahrt
+      quer={[
+        [0, 960, 540, 1080],
+        [3, 960, 540, 1080],
+      ]}
+      hoch={[
+        [0, 1420, 560, 1040],
+        [1.4, 1420, 540, 1000],
+        [satz(0) - 0.05, 1330, 420, 640, true],
+        [satz(0) + 0.6, 1330, 420, 620],
+        [satz(0) + 0.65, 460, 600, 900, true],
+      ]}
+    >
+      <Auslauf spritzer={false}>
+        <Klein tag={false} bild="ertappt_halb_rechts" x={455} y={925} mass={1.35} />
+        <R.Kronhaufen x={426} y={638 - 5 * Math.sin(t * 3.4)} dreh={3} />
+        <Putzer
+          blick="links"
+          traegt={<R.ZahnbuersteSeite />}
+          x={mische(2150, 1420, u)}
+          y={985}
+          basis={860}
+          licht={undefined}
+          pose={seite(
+            u < 1
+              ? gehen((t * 1.15) % 1)
+              : {
+                  oberarm_fern: 76 * zeigt,
+                  unterarm_fern: 4,
+                  hand_form_fern: zeigt > 0.2 ? 'zeigen' : undefined,
+                  kopf: 2,
+                },
+            { ...FREUDE, auf: 0.3 },
+          )}
+        />
+      </Auslauf>
+    </Fahrt>
+  );
+};
+const Verpufft = () => {
+  const { t } = useSpiel();
+  const krone = fall(t - 0.12, 262, 0.3);
+  return (
+    <Fahrt
+      quer={[
+        [0, 960, 540, 1080],
+        [1.2, 960, 540, 1080],
+        [2.6, 620, 760, 600],
+      ]}
+      hoch={[
+        [0, 460, 600, 900],
+        [2.6, 455, 720, 640],
+      ]}
+    >
+      <Auslauf spritzer={false}>
+        <Zerstieben x={455} y={925} mass={1.45} alter={t} richtung={[-260, -200]} />
+        <R.Haufen x={452} y={934 - krone.hoch} mass={2} dreh={-3} />
+        <Knall ab={0.05} bis={1.5} text="Pff" x={520} y={560} dreh={-8} groesse={84} />
+        <Putzer
+          blick="links"
+          traegt={<R.ZahnbuersteSeite />}
+          x={1420}
+          y={985}
+          basis={860}
+          licht={undefined}
+          pose={seite({ kopf: 5 }, FREUDE)}
+        />
+      </Auslauf>
+    </Fahrt>
+  );
+};
+const AbspannEnde = () => {
+  const { t, satz } = useSpiel();
+  const { width: breite, height: hoehe } = useVideoConfig();
+  const hoch = useHoch();
+  const r = hoch ? 400 : 360;
+  const offen = Math.max(0, 1 - Math.exp(-t * 6) * Math.cos(t * 14));
+  const klopft = t > satz(0) && t < satz(0) + 0.5 ? 5 * Math.sin(t * 50) : 0;
+  return (
+    <Gruen>
+      <div style={{ position: 'absolute', inset: 0, background: FARBE.gold }} />
+      <Img
+        src={staticFile('logos/wortmarke-gruen.svg')}
+        style={{
+          position: 'absolute',
+          width: r * 2.1,
+          left: breite / 2 - r * 1.05,
+          top: hoehe / 2 - r * 0.55,
+          scale: `${offen}`,
+        }}
       />
-      <Comicschrift
-        text="Oma"
-        ab={-5}
-        versatz={[9, 8]}
-        schatten={FARBE.lila}
-        style={{ fontFamily: 'Blaka', fontSize: 260, lineHeight: 0.92, color: FARBE.gold }}
+      <Rohr
+        x={breite / 2 + klopft}
+        y={hoehe / 2}
+        r={r * offen}
+        breite={breite}
+        hoehe={hoehe}
+        fahrt={9 * (1 - (1 - klemme(t / 2)) ** 2.4)}
+        licht={klemme(offen)}
       />
-    </div>
-  </Auslauf>
-);
-const ZEIGT = { oberarm_fern: 76, unterarm_fern: 4, hand_form_fern: 'zeigen' };
-const VonRechts = () => (
-  <Auslauf spritzer={false}>
-    <Muff bild="ertappt_halb_rechts" x={455} y={925} mass={1.35} />
-    <R.Kronhaufen x={426} y={638} dreh={3} />
-    <Putzer
-      blick="links"
-      traegt={<R.ZahnbuersteSeite />}
-      x={1420}
-      y={985}
-      basis={860}
-      licht={undefined}
-      pose={seite({ ...ZEIGT, kopf: 2 }, { ...FREUDE, auf: 0.3 })}
-    />
-  </Auslauf>
-);
-const Verpufft = () => (
-  <Auslauf spritzer={false}>
-    <Zerstieben x={455} y={925} mass={1.45} alter={0.36} richtung={[-260, -200]} />
-    <R.Haufen x={452} y={934} mass={2} dreh={-3} />
-    <Laut text="Pff" x={700} y={600} dreh={-8} groesse={84} />
-    <Putzer
-      blick="links"
-      traegt={<R.ZahnbuersteSeite />}
-      x={1420}
-      y={985}
-      basis={860}
-      licht={undefined}
-      pose={seite({ kopf: 5 }, FREUDE)}
-    />
-  </Auslauf>
-);
-const AbspannEnde = () => (
-  <Gruen>
-    <div style={{ position: 'absolute', inset: 0, background: FARBE.gold }} />
-    <Img
-      src={staticFile('logos/wortmarke-gruen.svg')}
-      style={{ position: 'absolute', width: 756, left: 960 - 378, top: 540 - 198 }}
-    />
-    <Rohr x={960} y={540} r={360} breite={1920} hoehe={1080} fahrt={9} licht={1} />
-    <Laut text="Besetzt." x={1330} y={930} dreh={-6} groesse={62} />
-  </Gruen>
-);
+      <Knall
+        ab={satz(0)}
+        bis={99}
+        text="Besetzt."
+        x={breite / 2 + (hoch ? -60 : 370)}
+        y={hoehe / 2 + (hoch ? 560 : 390)}
+        dreh={-6}
+        groesse={hoch ? 84 : 62}
+      />
+    </Gruen>
+  );
+};
 
 /* ---------- Reihenfolge ---------- */
 
-const KM = 'Kleiner Muff';
-const BM = 'De breide Muff';
 /** neu: gegenüber dem freigegebenen Ablauf ergänzt */
 export const SZENEN = [
   {
@@ -866,7 +1811,7 @@ export const SZENEN = [
         'Gegenschuss',
         OmaMustert,
         'Oma mustert ihn, trinkt einen Schluck und antwortet in fließendem Portugiesisch.',
-        [['Oma', 'Bom dia. O espelho ficou lá dentro.']],
+        [['Oma', 'Bom dia. O espelho ficou lá dentro.', 'Guten Tag. Der Spiegel ist noch drin.']],
       ],
       [
         'Halbtotale',
@@ -1021,4 +1966,38 @@ export const SZENEN = [
     ],
   },
 ];
+/** Namen der Einstellungen im Zeitplan (zeiten.json) */
+export const TEILE = {
+  NachtTotale,
+  RohreTotale,
+  Umstecken,
+  HineinVier,
+  Plopp,
+  Triumph,
+  BomDia,
+  OmaMustert,
+  OmaTisch,
+  Toertchen,
+  Katze,
+  Besetzt,
+  Hochzeit,
+  PilotinTuer,
+  Verstopfen,
+  Ruettelt,
+  KatzeFliegt,
+  Klopfen,
+  Schuhe,
+  WieseVoll,
+  Flucht,
+  Buehne: VorDerBuehne,
+  Frage,
+  Hinein,
+  Riegel,
+  RutscheNah,
+  Totale,
+  AbspannAnfang,
+  VonRechts,
+  Verpufft,
+  AbspannEnde,
+};
 export const BILDER = SZENEN.flatMap(({ bilder }) => bilder.map(([, Bild]) => Bild));

@@ -85,7 +85,7 @@ const Kuh = ({ x, y, mass = 0.98, licht = SAAL }) => {
           transformOrigin: '0 0',
           transform: schattenlage(strahl.richtung, 0).replaceAll(' ', ','),
           filter: 'brightness(0)',
-          opacity: 0.4,
+          opacity: 0.46,
         }}
       >
         <div style={kasten}>{kuh}</div>
