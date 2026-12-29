@@ -1,0 +1,7 @@
+{
+  "title": "Dorfkneipe (bewegter Hintergrund)",
+  "description": "Feuer im Kachelofen, Kerzen in den Geweihleuchtern, im Fenster glüht der Vulkan. Abend über das Attribut zeit=\"tag\".",
+  "libs": [
+    "tailwind"
+  ]
+}

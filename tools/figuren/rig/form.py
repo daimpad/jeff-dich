@@ -99,6 +99,43 @@ def locken(umriss,abstand,saat=1,r=3.4,m=4):
             x+=abstand
         y+=abstand*.86; reihe+=1
     return o
+def wuschel(umriss,n,h,saat=1):
+    """zottiger Rand: n kleine Buckel der Hoehe h entlang des geschlossenen Umrisses, als dichte Punktliste"""
+    import random
+    z=random.Random(saat); p=pts(umriss); u=abtasten(p+[p[0]],14); L=[0]
+    for a,b in zip(u,u[1:]): L.append(L[-1]+math.dist(a,b))
+    g=1 if sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(u,u[1:]))>0 else -1
+    def bei(t):
+        t%=L[-1]; j=max(k for k in range(len(u)-1) if L[k]<=t); q=(t-L[j])/max(L[j+1]-L[j],1e-6); return u[j][0]+(u[j+1][0]-u[j][0])*q,u[j][1]+(u[j+1][1]-u[j][1])*q
+    k=[L[-1]*(i+z.uniform(-.28,.28))/n for i in range(n)]; o=[]
+    for a,b in zip(k,k[1:]+[k[0]+L[-1]]):
+        A,B=bei(a),bei(b); l=math.dist(A,B)+1e-9; nx,ny=(B[1]-A[1])/l*g,-(B[0]-A[0])/l*g; H=h*z.uniform(.65,1.25); s_=z.uniform(-.18,.18)
+        o+=abtasten([(*A,True),(A[0]+(B[0]-A[0])*(.2+s_/2)+nx*H*.85,A[1]+(B[1]-A[1])*(.2+s_/2)+ny*H*.85),(A[0]+(B[0]-A[0])*(.55+s_)+nx*H*1.15,A[1]+(B[1]-A[1])*(.55+s_)+ny*H*1.15),(A[0]+(B[0]-A[0])*.92+nx*H*.5,A[1]+(B[1]-A[1])*.92+ny*H*.5),(*B,True)],4)[:-1]
+    return o
+def welle(y,saat=1,a=5,steig=0):
+    """unregelmaessige Farbkante bei der Hoehe y als Funktion von x"""
+    import random
+    z=random.Random(saat); w=[(z.uniform(.05,.09),z.uniform(0,6.3),a),(z.uniform(.13,.2),z.uniform(0,6.3),a*.6),(z.uniform(.28,.4),z.uniform(0,6.3),a*.35)]
+    return lambda x:y+steig*x+sum(c*math.sin(f*x+p) for f,p,c in w)
+def unterhalb(p,e):
+    """Teil des Vielecks p unter der Kante e, mit der Kante als Abschluss"""
+    o=[]; d=[q[1]-e(q[0]) for q in p]; n=len(p); offen=None
+    for i in range(n):
+        a,b=p[i],p[(i+1)%n]; u,v=d[i],d[(i+1)%n]
+        if u>=0: o.append(a)
+        if (u>=0)!=(v>=0):
+            t=u/(u-v); x=a[0]+(b[0]-a[0])*t; o.append((x,e(x),'K'))
+    # zwischen zwei Schnittpunkten der Kante folgen
+    r=[]; m=len(o)
+    for i in range(m):
+        a,b=o[i],o[(i+1)%m]; r.append(a[:2])
+        if len(a)>2 and len(b)>2: r+=[(a[0]+(b[0]-a[0])*j/24,e(a[0]+(b[0]-a[0])*j/24)) for j in range(1,24)]
+    return r
+def gedreht(v,w,c,dx=0,dy=0):
+    """dreht alle Punkte in v (Text oder verschachtelte Listen) um w Grad um c und verschiebt sie; Zahlen und Farbnamen bleiben"""
+    a,b=math.cos(math.radians(w)),math.sin(math.radians(w))
+    if isinstance(v,str): return ' '.join(f'{c[0]+(x-c[0])*a-(y-c[1])*b+dx:.1f},{c[1]+(x-c[0])*b+(y-c[1])*a+dy:.1f}'+('!' if e else '') for x,y,e in pts(v)) if ',' in v else v
+    return type(v)(gedreht(q,w,c,dx,dy) for q in v) if isinstance(v,(list,tuple)) else v
 def groesser(d,s,c,teile=('kiefer','haar','ohr','gesicht')):
     """vergroessert den Kopf einer Seitenansicht um den Faktor s, c bleibt dabei stehen; Strichstaerken bleiben gleich"""
     P=lambda x,y:(c[0]+(x-c[0])*s,c[1]+(y-c[1])*s)
@@ -109,6 +146,8 @@ def groesser(d,s,c,teile=('kiefer','haar','ohr','gesicht')):
     for n in('haar','haarlinien','muetze','gesicht','gesichtlinie','kiefer','kieferlinie','kieferlinien','lippen','oben','unten','nase','braue','weiss','lid','unten_lid','zu','ohr','ohrlinien'):
         if n in d: d[n]=w(d[n])
     for n in('zotten','zotten_hinten'): d[n]=[(w(p),b*s) for p,b in d.get(n,[])]
+    for n in('bart','kappenrippen'):
+        if n in d: d[n]=w(d[n])
     d['creole']=[P(*q) for q in d.get('creole',[])]; d['creole_s']=s
     x,y,a,b=d['iris']; d['iris']=(*P(x,y),a*s,b*s); d['kieferpunkt']=P(*d['kieferpunkt'])
     for n in teile:
@@ -131,5 +170,9 @@ class Teil:
     def k(s,farbe,x,y,r,w=WI,ry=None):
         st=f' stroke="{s.pal["linie"]}" stroke-width="{w:g}"' if w else ''
         s.o.append(f'<ellipse data-farbe="{farbe}" fill="{s.pal[farbe]}"{st} cx="{x:.1f}" cy="{y:.1f}" rx="{r:g}" ry="{ry or r:g}"/>'); return s
+    def eck(s,farbe,p,w=0):
+        """Vieleck aus dichten Punkten, mit w als Umriss ohne Fuellung wenn farbe leer ist"""
+        d='M'+'L'.join(f'{q[0]:.1f} {q[1]:.1f}' for q in p)+'Z'; f=f'data-farbe="{farbe}" fill="{s.pal[farbe]}"' if farbe else 'fill="none"'
+        s.o.append(f'<path {f}'+(f' stroke="{s.pal["linie"]}" stroke-width="{w:g}"' if w else '')+f' d="{d}"/>'); return s
     def roh(s,t): s.o.append(t); return s
     def __str__(s): return ''.join(s.o)

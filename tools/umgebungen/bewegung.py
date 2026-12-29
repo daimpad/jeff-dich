@@ -136,22 +136,22 @@ def teil(klasse, inhalt, v=0.0, um=None, d=None, name=None, grad=None, ruhe='', 
     return f'<g class="{klasse}"' + (f' data-teil="{name}"' if name else '') + f' style="{s}"{ruhe}>{inhalt}</g>'
 
 
-# Gegenstände stehen in Szenen und Räumen still und bewegen sich nur in der Bibliothek. Deshalb gibt es ihre Teile nur in `lebendig()`.
-_lebendig = [False]
+# Gegenstände stehen in Einzelbildern still und bewegen sich nur in der Bibliothek und in bewegten Räumen. Deshalb gibt es ihre Teile nur in `lebendig()`.
+_lebendig = [None]
 
 
 @contextmanager
-def lebendig():
-    """In diesem Block gezeichnete Gegenstände bekommen ihre beweglichen Teile."""
-    _lebendig.append(True)
+def lebendig(ohne=()):
+    """In diesem Block gezeichnete Gegenstände bekommen ihre beweglichen Teile; ohne = Namen von Teilen, die trotzdem ruhen."""
+    _lebendig.append(frozenset(ohne))
     try:
         yield
     finally:
         _lebendig.pop()
 
 
-def lebt():
-    return _lebendig[-1]
+def lebt(name=None):
+    return _lebendig[-1] is not None and name not in _lebendig[-1]
 
 
 def rege(klasse, inhalt, *a, unter='', **kw):
@@ -159,12 +159,12 @@ def rege(klasse, inhalt, *a, unter='', **kw):
 
     unter = Fläche, die beim Glimmen durchscheint, damit deckende Stellen nicht durchsichtig werden.
     """
-    return unter + teil(klasse, inhalt, *a, **kw) if lebt() else inhalt
+    return unter + teil(klasse, inhalt, *a, **kw) if lebt(kw.get('name')) else inhalt
 
 
-def nur_bewegt(inhalt):
+def nur_bewegt(inhalt, name=None):
     """Zutaten wie Funken oder Dampf, die im stehenden Bild fehlen, auch bei `prefers-reduced-motion`."""
-    return re.sub(r'(<g class="(?:steigen|funkeln|falte)"[^>]*)>', r'\1 opacity="0">', inhalt) if lebt() else ''
+    return re.sub(r'(<g class="(?:steigen|funkeln|falte)"[^>]*)>', r'\1 opacity="0">', inhalt) if lebt(name) else ''
 
 
 def glutfluss(linien, k=1.15, farbe='#FFD774'):

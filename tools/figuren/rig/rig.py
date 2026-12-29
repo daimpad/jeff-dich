@@ -46,7 +46,7 @@ def zeichne(fig):
         # erst in Richtung der Gliedachse weiter, dann zum naechsten Punkt: der Umriss knickt an der Huefte nicht
         dx,dy=math.cos(math.radians(w))*7,math.sin(math.radians(w))*7; ab=lambda p:(p[0]+dx,p[1]+dy,False)
         t.l([a,ab(a),*v,ua],WK).l([b,ab(b),*h,ub],WK)
-        if kh: v2,h2=pts(kh['vorn']),pts(kh['hinten']); t.f('shorts',[e(ka[0]),*ka[1:-1],e(ka[-1])]+v2+h2[::-1]).sch('shorts_s',(kh['hinten'],9)).l([a,ab(a),*v2],WK).l([b,ab(b),*h2],WK).fl('saum',kh['saum'],2.4).ls(kh['linien'],1.3)
+        if kh: v2,h2=pts(kh['vorn']),pts(kh['hinten']); t.f('shorts',[e(ka[0]),*ka[1:-1],e(ka[-1])]+v2+h2[::-1]).sch('shorts_s',(kh['hinten'],9)).l([a,ab(a),*v2],WK).l([b,ab(b),*h2],WK); [t.fl('shorts',q,2.2) for q in kh.get('taschen',[])]; t.fl('saum',kh['saum'],2.4).ls(kh['linien'],1.3)
         T[name]=t
     # Unterschenkel mit Stiefelschaft
     f=N(); arc=bogen(*kc,r2,0,-180)
@@ -54,16 +54,19 @@ def zeichne(fig):
     else: f.fl('schwarz',arc+B('106,919 95,931 81,942 63,949 47,955 38.5,964 35,972! 60,980 90,981 120,975.5 150,966.5 181,959! 179,944 175,929'))
     if not turn: f.ls([B(s) for s in('77,944 86,957 88,981','176,934 160,943 152,966','119.5,927 110,938 95,946','95,946 101,957 120,957 141,969','101,925 115,932.5','92,934 106,941')])
     if not turn: f.fl('schwarz',B('35,972! 60,980 90,981 120,975.5 150,966.5 181,959! 182,980! 166,985 148,988! 134,982! 112,990 90,994 62,992 42,988 33,982!'))
+    if 'socke' in d: f.fl('umschlag',B('106,972! 113,952 118,943! 134,947 146,945! 141,960 142,977! 124,979'),1.6)
     T['fuss']=f
     t=N()
-    if turn: rollstuhl.sneaker_schaft(t,B,kc,r2)
+    if 'socke' in d: # Socke steckt im Schuh
+        unteres(t,'schwarz',kn,kr,kz,*d['schiene']); fl_(t,'schiene').fl('umschlag',d['socke'],WK).fl('umschlag',d['umschlag'][0],2.4).ls(d['umschlag'][1],1.3); rollstuhl.sneaker_schaft(t,B,kc,r2); t.l(B('118.5,862! 177,862!'),WK)
+    elif turn: rollstuhl.sneaker_schaft(t,B,kc,r2)
     else:
         t.fl('schwarz',B('172,866! 179,845! 189,849! 182,868!'),2)
         ks=bogen(*kc,r2-WK/2+.2,180,0); t.f('schwarz',B('118.5,850! 120,872 116,890')+[e(ks[0]),*ks[1:-1],e(ks[-1])]+B('174,888 175.5,870 177,850!'))
         t.ls([B(s) for s in('137,862 138.5,882 134,905 120,926.5','119,875 137.5,879','116.5,887.5 137,892','112,900 135,905','113,912 127,918','119.5,866 148,869 175,866')])
         t.l(B('118.5,850 120,872 116,890')+[(kc[0]-r2,kc[1])],WK).l(B('177,850 175.5,870 174,888')+[(kc[0]+r2,kc[1])],WK)
-    unteres(t,'schwarz',kn,kr,kz,*d['schiene']); fl_(t,'schiene').ls(d['hosenlinien']['schiene'])
-    if 'umschlag' in d: t.fl('umschlag',d['umschlag'][0],2.4).ls(d['umschlag'][1],1.3)
+    if 'socke' not in d: unteres(t,'schwarz',kn,kr,kz,*d['schiene']); fl_(t,'schiene').ls(d['hosenlinien']['schiene'])
+    if 'umschlag' in d and 'socke' not in d: t.fl('umschlag',d['umschlag'][0],2.4).ls(d['umschlag'][1],1.3)
     for q in d.get('beinnieten',[]): t.k('metall',*q,2.2,1.2)
     if 'streifen' in d: t.f('weiss',d['streifen'][0]).f('weiss',d['streifen'][1])
     for r in d['risse'].get('schiene',[]): t.fl('haut',r,2)
@@ -73,6 +76,7 @@ def zeichne(fig):
     ez=achse(d['schulter'],el,hd); ua,ub,kap=oberes(el,er,ez); v,h=pts(d['oberarm'][0]),pts(d['oberarm'][1])
     t.f(arm,list(reversed(kap))[0:0]+v+h+list(reversed(kap)))
     fl_(t,'oberarm')
+    if 'oberarmfarbe' in d: d['oberarmfarbe'](t)
     t.ls(d['armlinien']['ober']) if d['armlinien']['ober'] else None
     if 'aermel' in d: t.l(v[::-1]+[ua],WK).l(h+[ub],WK).fl('shirt',d['aermel'][0]); fl_(t,'aermel').ls(d['aermel'][1])
     else: t.l([ua]+v+h+[ub],WK)
@@ -112,10 +116,12 @@ def zeichne(fig):
     if 'schopflinien' in d: t.sch('haar_s',*d['schopfschatten']).ls(d['schopflinien'],1.4)
     fl_(t.fl('haar',d['haar']),'haar'); [zotte(t,'haar',p,b) for p,b in d.get('zotten',[])]; t.ls(d['haarlinien'],*([1.3] if fein else [])); fl_(t.fl('haut',d['ohr']),'ohr').ls(d['ohrlinien'],*([1.5] if fein else []))
     for f_,q in d.get('muetze',[]): t.fl('muetze',q) if f_ in('muetze','band') else t.s(f_,[q],2)
+    for q in d.get('bart',[]): t.f('haar',q)
     if 'haarband' in d: t.fl('gruen',d['haarband'],2.2)
     if 'kappenrippen' in d: t.ls(d['kappenrippen'],1.4)
     for x,y,r in d.get('ohrschmuck',[]): t.k('metall',x,y,r)
     T['creole']=''.join(f'<ellipse data-farbe="{q}" fill="none" stroke="{pal[q]}" stroke-width="{w}" cx="{x}" cy="{y}" rx="{12*d.get("creole_s",1):g}" ry="{16*d.get("creole_s",1):g}"/>' for x,y in d.get('creole',[]) for q,w in(('linie',7.6),('gold',4)))
+    if 'kopf' in d: t=N(); d['kopf'](t)
     T['kopf']=t
     t=N(); fl_(t.f('haut',d['kiefer']),'kiefer'); 
     if 'lippen' in d: t.f('lippen',d['lippen'][1])
@@ -125,6 +131,7 @@ def zeichne(fig):
     P=lambda s:' '.join(f'{x:.1f},{y:.1f}' for x,y in abtasten(s,5)); ob=abtasten(d['oben'],5); ku='M'+' '.join(f'{x:.1f} {y:.1f}' for x,y in ob)
     T['mund']=f'<g data-mund="" data-farbe="{pal["mund"]}" data-oben="{P(d["oben"])}" data-unten="{P(d["unten"])}" data-zaehne="{d.get("zaehne",0)}"><path fill="none" stroke="{pal["linie"]}" stroke-width="{WI:g}" d="{ku}"/><path data-farbe="weiss" fill="{pal["weiss"]}" d=""/></g>'+(str(N().fl('weiss',d['fang'],1.5)) if d.get('fang') else '')
     t=N(); x,y,r,ry=d['iris']; t.f('weiss',d['weiss']).k('iris',x,y,r,0,ry).k('linie',x-.4,y,r*.5,0,ry*.55).l(d['unten_lid'],1.5).l(d['lid'],3); T['auge']=t
+    if 'auge' in d: t=N(); d['auge'](t); T['auge']=t
     T['auge_zu']=N().l(d['zu'],3).l(pts(d['lid'])[:3],1.5)
     T['braue']=N().f('linie',d['braue'])
     if 'brille' in d: t=N(); [t.l(q,3.4,zu) for q,zu in d['brille']]; T['brille']=t
@@ -141,7 +148,7 @@ def kette(s,pal):
     return o
 def g(teil,p,inh): return f'<g data-teil="{teil}" data-px="{p[0]:g}" data-py="{p[1]:g}">{inh}</g>'
 def baue(fig):
-    d=F[fig]; T=zeichne(fig); hu,kn,el=d['huefte'][:2],d['knie'][:2],d['ellbogen'][:2]; ho=d['hand'][:2]; kc=tuple(round(v,1) for v in d['knoechel'][:2])
+    d=F[fig]; N=lambda:Teil({**ALLG,**PAL[fig]}); T=zeichne(fig); hu,kn,el=d['huefte'][:2],d['knie'][:2],d['ellbogen'][:2]; ho=d['hand'][:2]; kc=tuple(round(v,1) for v in d['knoechel'][:2])
     v=lambda n,t,an=True:f'<g data-variante="{n}"{"" if an else " display=\"none\""}>{t}</g>'
     ins=lambda n:f'<g data-instrument="{n}" display="none">{T[n]}</g>'
     hand=lambda s:g('hand_'+s,ho,v('offen',T['hand_'+s])+v('faust',ins('mikro')+ins('stick')+str(T['faust_'+s]),False))
@@ -150,7 +157,7 @@ def baue(fig):
     taille=(hu[0],hu[1]-60); br=pts(d['braue']); bx=max(p[0] for p in br); by=sum(p[1] for p in br)/len(br)
     kopf=g('kopf',d['nacken'],g('kiefer',d['kieferpunkt'],T['kiefer'])+str(T['kopf'])+T['creole']+T['mund']+v('auge_offen',T['auge'])+v('auge_zu',T['auge_zu'],False)+str(T.get('brille',''))+g('braue',(bx,round(by,1)),T['braue']))
     ver=lambda q,i,n:f'<g data-ebene="{n}" transform="translate({q[0]} {q[1]})">{i}</g>'
-    korp=(ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+str(T.get('guertel',''))+g('oberkoerper',taille,str(T['oberkoerper'])+kopf+arm('nah')))
+    korp=(ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+str(T.get('guertel',''))+g('oberkoerper',taille,str(T['oberkoerper'])+kopf+(str(d['ueberkopf'](N())) if 'ueberkopf' in d else '')+arm('nah')))
     if 'oberschenkel_nah' in d.get('grund',{}):
         hinter,lehne,vor=rollstuhl.seite(lambda:Teil({**ALLG,**PAL[fig]})); ok=lambda x:g('oberkoerper',taille,x)
         korp=(hinter+ver(FERN['arm'],ok(arm('fern')),'arm_fern')+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+lehne+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+ok(str(T['oberkoerper'])+kopf)+vor+ok(arm('nah')))

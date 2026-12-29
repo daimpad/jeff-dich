@@ -59,7 +59,8 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 
 - Beide Ansichten haben dieselben Gelenke, eine Pose passt deshalb auf beide. „links“ und „rechts“ meinen die Seite der
   Figur.
-- Vorn sitzen die Originalköpfe aus `teile/<figur>/kopf_<mimik>.svg`, wählbar über `mimik`.
+- Vorn sitzen die Originalköpfe aus `teile/<figur>/kopf_<mimik>.svg`, wählbar über `mimik`. Die Sängerin hat für ruhiges Sprechen
+  zusätzlich `sprechen_a`, `sprechen_e`, `sprechen_o` und `schmunzeln` (gebaut mit `tools/figuren/rig/sprechen.py`).
 - `kurz_<teil>` verkürzt ein Glied, das auf den Betrachter zu zeigt (Sitzen, Singen, Gehen).
 - Ist der Arm erhoben, zeigt die Hand automatisch die andere Seite. `flaeche_links`/`flaeche_rechts` (`a` oder `b`)
   legt sie fest.
@@ -78,7 +79,7 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
   Greifreifen an. Von der Seite drehen sich `rad_nah`, `rad_fern`, `lenkrad_nah` und `lenkrad_fern` auch einzeln.
 - `elfe` hat rechts einen kurzen Arm mit kleiner Hand, links endet der Arm unter dem Ellbogen, wie in der Vorlage.
 
-**Stehende Teamfiguren:** `fotofigur` (blau, lila Haar, Strickmütze, Kamera), `brillenfigur` (gelb, Brille, gemustertes Hemd, Tasche mit Ace-Flagge) und `pinkfigur` (gelb, pinke Zöpfe, Jeansweste, Ukulele; in Ruhe liegen die Hände am Instrument). Posen und Gangarten wie bei der Band.
+**Stehende Teamfiguren:** `fotofigur` (blau, lila Haar, Strickmütze, Kamera), `brillenfigur` (gelb, Brille, gemustertes Hemd, Tasche mit Ace-Flagge), `wuschelfigur` (Fell in Regenbogenfarben, Kapuzenpulli „NUR NEIN!“, breiter Körper), `rapfigur` (umgedrehte Kappe, Schnurrbart, Shirt „RAP GEGEN RECHTS“, Cargohose) und `pinkfigur` (gelb, pinke Zöpfe, Jeansweste, Ukulele; in Ruhe liegen die Hände am Instrument). Posen und Gangarten wie bei der Band.
 
 Gitarre, Bass und Schlagzeug fehlen in dieser Fassung noch, ebenso passende Griffe.
 

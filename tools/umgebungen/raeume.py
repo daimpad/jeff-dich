@@ -2,6 +2,7 @@
 
 import math
 
+from bewegung import rege
 from freihand import *  # noqa: F403
 from motive import *  # noqa: F403
 from moebel import *  # noqa: F403
@@ -43,8 +44,8 @@ def film(nacht):
     z = wuerfel(5)
     i += ''.join(kreis(z.uniform(500, 1420), z.uniform(200, 330), z.choice((1.6, 2.4)), CREME, 0) for _ in range(34))
     i += gestirn(NACHT, 1200, 310, 56)
-    i += pfad(wolke_d([(700, 262), (724, 232), (770, 222), (812, 236), (846, 262), (816, 284), (770, 292), (728, 284)]), GLUT)
-    i += pfad(wolke_d([(742, 292), (752, 268), (774, 260), (796, 270), (806, 294), (775, 306)]), GOLD)
+    i += rege('rauch', pfad(wolke_d([(700, 262), (724, 232), (770, 222), (812, 236), (846, 262), (816, 284), (770, 292), (728, 284)]), GLUT), name='rauch')
+    i += rege('rauch', pfad(wolke_d([(742, 292), (752, 268), (774, 260), (796, 270), (806, 294), (775, 306)]), GOLD), 2, name='rauch')
     i += setze(basaltkuppe, 1190, 580, 0.6, 0.9, p=NACHT) + setze(vulkan, 772, 584, 0.66, 0.9, p=NACHT)
     i += flaeche([(480, 548), (700, 566), (960, 540), (1220, 562), (1440, 540)], 640, K)
     i += funken(772, 300, 210, 100, 18, 4)
@@ -109,7 +110,7 @@ def kino(p):
     boden += schatten([(-20, 800), (330, 792), (960, 770), (1590, 792), (1940, 800)], [(1940, 744), (-20, 744)], (0, 1), 60, 12)
     o += gruppe('boden', boden, gang) + gruppe('podest', podest, spiegelung(960, 612, 1000, 86, CREME, 60, 4, 0.35))
     if nacht:
-        o += gruppe('leinwandlicht', '<path fill="#FFB92E" fill-opacity=".1" d="M500 602H1420L1640 1080H280Z"/>')
+        o += gruppe('leinwandlicht', rege('glimmen', '<path fill="#FFB92E" fill-opacity=".1" d="M500 602H1420L1640 1080H280Z"/>', d=6, name='strahl'))
     # Vorn: Sitzreihen, jede Reihe einzeln
     v = ''
     for r, (y, s, m) in enumerate(((872, 0.66, 6), (972, 0.86, 5), (1096, 1.12, 4))):
@@ -126,7 +127,7 @@ def kino(p):
             reihe = gruppe('rollstuhlplaetze', platz) + reihe
         v += gruppe(f'sitzreihe-{r + 1}', reihe)
     if nacht:
-        v = gruppe('projektorstrahl', '<path fill="#FFF3C9" fill-opacity=".13" d="M940 -20H980L1422 196V606L960 590L498 606V196Z"/>') + v
+        v = gruppe('projektorstrahl', rege('glimmen', '<path fill="#FFF3C9" fill-opacity=".13" d="M940 -20H980L1422 196V606L960 590L498 606V196Z"/>', d=6, name='strahl')) + v
     v += gruppe('popcornwagen', setze(popcornwagen, 150, 1064, 1.12))
     return o, v
 
@@ -178,7 +179,7 @@ def dorfgemeinschaftshaus(p):
     o += gruppe('buehne', bu, ramp)
     # Durchreiche zur Küche
     kue = kasten(384, 430, 216, 150, '#F2C46A', 1.2) + stab([(398, 482), (590, 480)], 7, HOLZ, 0.8)
-    kue += ''.join(setze(tasse, x, 478, 0.8, farbe=f) for x, f in ((420, CREME), (456, SCHWARZ), (492, TUERKIS2), (530, CREME), (566, BLUT)))
+    kue += ''.join(setze(tasse, x, 478, 0.8, farbe=f, heiss=False) for x, f in ((420, CREME), (456, SCHWARZ), (492, TUERKIS2), (530, CREME), (566, BLUT)))
     kue += setze(kaffeekanne, 436, 584, 0.82) + setze(kuchen, 520, 584, 0.8) + kasten(368, 578, 248, 18, HOLZ, 1.1) + kasten(380, 596, 224, 122, HOLZ2, 1, 4)
     kue += eck([(398, 618), (588, 614), (584, 696), (402, 698)], SAMT, 1, 10) + schrift('Kuchen', 493, 670, 44, CREME)
     o += gruppe('durchreiche', kue)
@@ -204,7 +205,7 @@ def dorfgemeinschaftshaus(p):
     o += gruppe('wimpel', wimpelkette([(372, 372), (660, 262), (960, 176), (1260, 262), (1548, 372)]))
     dh = setze(spiegelplektrum, 960, 84, 1.05)
     if nacht:
-        dh = ''.join(strahl(960, 214, w, 1300, 70, f, 0.1) for w, f in ((-58, ROT), (-36, CI_GOLD), (-13, CI_LILA), (13, CI_GOLD), (36, CI_LILA), (58, ROT))) + dh
+        dh = ''.join(rege('licht', strahl(960, 214, w, 1300, 70, f, 0.1), (w + 58) / 10, d=12, name='strahl') for w, f in ((-58, ROT), (-36, CI_GOLD), (-13, CI_LILA), (13, CI_GOLD), (36, CI_LILA), (58, ROT))) + dh
     o += gruppe('spiegelplektrum', dh)
     # Vorn: Tafel und Stuhlstapel am Rand, Mitte bleibt frei
     t = setze(stuhl, 120, 960, 1.15) + setze(stuhl, 262, 960, 1.15, farbe=BLUT, dunkel=BLUT2) + setze(stuhl, 404, 960, 1.15, farbe=DUNKEL, dunkel=SCHWARZ)
@@ -257,7 +258,7 @@ def kneipe(p):
     tr += MARKE + eck([(470, 566), (1424, 566), (1430, 600), (462, 600)], HOLZ, 1.2, 12) + eck([(1396, 668), (1682, 668), (1686, 698), (1396, 698)], HOLZ, 1.2, 10)
     tr += stab([(490, 822), (1410, 822)], 8, GOLD, 0.9)
     tr += setze(zapfanlage, 960, 568, 1, p=p) + ''.join(setze(bierkrug, x, 568, s) for x, s in ((590, 1.0), (648, 1.08), (1150, 1.05), (1352, 1.0)))
-    tr += setze(brezelstaender, 1258, 568, 1) + setze(bierkrug, 1490, 670, 1) + setze(kerze, 1594, 670, 1.1) + setze(kerze, 1622, 670, 0.75)
+    tr += setze(brezelstaender, 1258, 568, 1) + setze(bierkrug, 1490, 670, 1) + setze(kerze, 1594, 670, 1.1) + setze(kerze, 1622, 670, 0.75, v=0.9)
     dkl = schatten([(482, 630), (960, 622), (1420, 630)], [(1422, 600), (470, 600)], (0, 1), 70, 47) + kerben((490, 700, 1410, 830), HOLZ, 60, 90, (14, 50), (0.8, 2), 6, None, 0.7)
     o += gruppe('tresen', standschatten(1070, 850, 900, 30, 5), tr[:tr.index(MARKE)], dkl, tr[tr.index(MARKE) + len(MARKE):])
     o += gruppe('ofen', setze(vulkanofen, 238, 760, 1.12))
@@ -273,7 +274,7 @@ def kneipe(p):
     o += gruppe('hocker', ''.join(setze(barhocker, x, 912, 1.12, farbe=f) for x, f in ((610, SAMT2), (780, DUNKEL), (1100, SAMT2), (1280, DUNKEL))))
     lampen = ''.join(setze(geweihleuchter, x, 84, s, an=True) for x, s in ((502, 0.84), (1424, 0.84)))
     if nacht:
-        lampen = ''.join(schein(x, 200, 210, GOLD, 0.055) for x in (502, 1424)) + schein(238, 640, 230, GLUT, 0.07) + lampen
+        lampen = ''.join(schein(x, 200, 210, GOLD, 0.055) for x in (502, 1424)) + rege('glimmen', schein(238, 640, 230, GLUT, 0.07), name='schein') + lampen
     o += gruppe('leuchter', lampen)
     v = standschatten(1716, 1090, 260, 20, 6) + setze(stammtisch, 1716, 1096, 1.2) + setze(bierkrug, 1624, 948, 1.3) + setze(bierkrug, 1814, 952, 1.3) + setze(brezel, 1720, 948, 1.15)
     return o, gruppe('stammtisch', v)
@@ -348,11 +349,13 @@ def grillhuette(p):
     h += kerben((620, 672, 1296, 770), GLUT, 150, 90, (12, 50), (0.8, 2.4), 5, None, 0.5, (960, 740, 330)) + schatten([(560, 520), (960, 530), (1360, 520)], [(1360, 480), (560, 480)], (0, 1), 80, 51)
     o += gruppe('huette-hinten', h)
     # Feuerstelle mit Schwenkgrill
-    f = (schein(960, 760, 300, GLUT, 0.13) if nacht else '') + stab([(960, 380), (960, 560)], 4, METALL, 0.8, 2)
-    f += ''.join(stab([(960, 560), (x, 660)], 3, METALL, 0.7, 1) for x in (850, 960, 1070)) + setze(feuer, 960, 806, 1.25)
+    def schwenk(inhalt):
+        return rege('pendeln', inhalt, um=(960, 380), d=6, grad=1.2, name='grill')
+    f = (rege('glimmen', schein(960, 760, 300, GLUT, 0.13), name='schein') if nacht else '')
+    f += schwenk(stab([(960, 380), (960, 560)], 4, METALL, 0.8, 2) + ''.join(stab([(960, 560), (x, 660)], 3, METALL, 0.7, 1) for x in (850, 960, 1070))) + setze(feuer, 960, 806, 1.25)
     f += ''.join(setze(felsbrocken, x, y, s, p=p, spiegeln=i % 2 > 0) for i, (x, y, s) in enumerate(((838, 822, 0.66), (912, 838, 0.7), (1000, 840, 0.72), (1080, 824, 0.66))))
-    f += kreis(960, 664, 126, METALL2, 1.2, ry=22) + ''.join(strich([(960 - v, 664 - 20 * (1 - (v / 126) ** 2) ** 0.5), (960 - v, 664 + 20 * (1 - (v / 126) ** 2) ** 0.5)], 0.6, amp=0) for v in range(-105, 120, 21))
-    f += ''.join(setze(wurst, x, y, 1, w=w) for x, y, w in ((880, 660, -6), (936, 670, 5), (996, 656, -4), (1044, 668, 8)))
+    rost = kreis(960, 664, 126, METALL2, 1.2, ry=22) + ''.join(strich([(960 - v, 664 - 20 * (1 - (v / 126) ** 2) ** 0.5), (960 - v, 664 + 20 * (1 - (v / 126) ** 2) ** 0.5)], 0.6, amp=0) for v in range(-105, 120, 21))
+    f += schwenk(rost + ''.join(setze(wurst, x, y, 1, w=w) for x, y, w in ((880, 660, -6), (936, 670, 5), (996, 656, -4), (1044, 668, 8))))
     o += gruppe('schwenkgrill', f)
     # Dach
     d = rund([(356, 470), (470, 410), (600, 332), (720, 246), (806, 176)]) + rund([(806, 176), (900, 170), (1020, 173), (1116, 176)]).replace('M', 'L', 1)
@@ -443,7 +446,7 @@ def backhaus(p):
     b += maske(md, glut) + pfad(md, 'none', 1.2) + kasten(732, 822, 460, 28, p['basaltkopf'], 1.1, 9)
     b += eck([(830, 538), (1096, 534), (1102, 602), (826, 606)], HOLZ, 1.2, 9) + schrift('Backhaus', 963, 585, 48, CREME)
     if nacht:
-        b += schein(962, 740, 300, GLUT, 0.12)
+        b += rege('glimmen', schein(962, 740, 300, GLUT, 0.12), name='schein')
     o += gruppe('backhaus', b)
     o += gruppe('holzstapel', setze(holzstapel, 1500, 866, 1.1)) + gruppe('brotschieber', stab([(640, 860), (596, 560)], 11, HOLZ, 1) + eck([(566, 566), (622, 556), (606, 440), (552, 448)], HOLZ, 1, 20))
     v = setze(brottisch, 330, 1050, 1.3) + ''.join(setze(brot, x, y, s, art=a) for x, y, s, a in ((170, 938, 1.1, 0), (276, 938, 1.2, 1), (386, 940, 1.05, 0), (490, 938, 1.1, 1), (226, 896, 1.0, 1), (330, 894, 1.1, 0)))
@@ -485,7 +488,7 @@ def bushaltestelle(p):
     borte = 'M888 408H1292' + ''.join(f'q-22 {40 if i % 2 else 32} -40.4 {4 if i in (0, 9) else 0}' for i in range(10)) + 'Z'
     b += pfad(borte, SAMT) + setze(mikrofon, 1092, 780, 1.15) + setze(bassbox, 948, 800, 0.62) + setze(bassbox, 1236, 800, 0.62)
     if nacht:
-        b += strahl(1010, 474, -14, 300, 52, GOLD, 0.16) + strahl(1174, 474, 14, 300, 52, CI_LILA, 0.3)
+        b += rege('licht', strahl(1010, 474, -14, 300, 52, GOLD, 0.16), name='strahl') + rege('licht', strahl(1174, 474, 14, 300, 52, CI_LILA, 0.3), 3, name='strahl')
     b += setze(scheinwerfer, 1010, 446, 0.8, farbe=GOLD, w=-14) + setze(scheinwerfer, 1174, 446, 0.8, farbe='#A45BFF', w=14)
     # Bank links
     bk = ''.join(stab([(x, 744), (x - 3, 826)], 8, METALL2, 1) for x in (708, 832)) + ''.join(eck([(690, y), (850, y - 2), (852, y + 22), (688, y + 24)], f, 1, 7) for y, f in ((620, HOLZ), (656, HOLZ2)))
@@ -509,6 +512,9 @@ def bushaltestelle(p):
     v += eck([(-20, 1000), (1940, 1000), (1940, 1100), (-20, 1100)], p['basalt2'], 1, 1, 4) + ''.join(eck([(60 + i * 260, 1048), (210 + i * 260, 1047), (206 + i * 260, 1062), (54 + i * 260, 1063)], CREME, 0, 4) for i in range(8))
     return o, gruppe('strasse', v)
 
+
+# Diese Teile ruhen in den Räumen: Sie wären als Hintergrund zu unruhig oder kaum zu sehen
+RUHIG = ('tuch', 'laub', 'licht', 'aufbau', 'lampe', 'lichthof', 'kopfhörer', 'zettel', 'bläschen')
 
 RAEUME = dict(
     kino=(kino, 'Kino'), dorfgemeinschaftshaus=(dorfgemeinschaftshaus, 'Dorfgemeinschaftshaus'), kneipe=(kneipe, 'Kneipe'),

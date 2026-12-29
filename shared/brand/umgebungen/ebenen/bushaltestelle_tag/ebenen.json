@@ -1,0 +1,47 @@
+[
+  {
+    "datei": "1-ruhend.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "2-bewegt.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "3-ruhend.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "4-bewegt.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "5-ruhend.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "6-bewegt.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "7-ruhend.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "8-bewegt.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "9-ruhend.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "10-bewegt.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "vorn-1-ruhend.svg",
+    "bewegt": false,
+    "vorn": true
+  }
+]

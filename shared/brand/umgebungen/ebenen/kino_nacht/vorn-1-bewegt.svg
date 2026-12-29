@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" stroke-linejoin="round" stroke-linecap="round"><title>Kino, nacht: Ebene vorn-1</title><style>.glimmen{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
+.glimmen{--d:3s;animation-name:glimmen;animation-duration:var(--d);animation-timing-function:ease-in-out}
+@keyframes glimmen{0%,100%{opacity:1}20%{opacity:.78}35%{opacity:.95}60%{opacity:.62}80%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.glimmen{animation:none}}
+</style><g id="projektorstrahl"><g class="glimmen" data-teil="strahl" style="--v:0s;--d:6s"><path fill="#B19837" fill-opacity=".13" d="M940 -20H980L1422 196V606L960 590L498 606V196Z"/></g></g></svg>

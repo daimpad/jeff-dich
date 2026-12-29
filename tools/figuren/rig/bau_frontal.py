@@ -54,8 +54,9 @@ CHUCK_VORN=dict(schaft='57,856! 58,880 60.5,905 60,928 60,952! 112,952! 109.5,92
  fuss='60,938 58,955 62,972 70,985! 71,997 84,1002 108,1004 128,1002 139.5,996! 139,984 134,966 124,950 112,934',linien=['64,876 66,900 65,926','103,876 103,900 106,926'])
 CHUCK_HINTEN=dict(schaft='57,856! 58,885 60,910 62,932 62,955! 110,955! 109,932 107,910 106.5,885 107,856!',
  fuss='61.5,936 61,955 59,984! 58.5,996 64,1001 76,1003.5 98,1003.5 110,1001 113.5,997! 125,995 137,990! 137,976 131,956 121,948 110.5,943',linien=['78,864 79,900 78,930','91,864 91,900 92,930'])
-def chuck_fuss(t,m,vorn):
+def chuck_fuss(t,m,vorn,feld=False):
     """Leinenschuh: weisse Kappe und Sohle mit Zierlinie"""
+    if feld and vorn: t.f('weiss',m('59.5,950! 70,960 74,974! 70,983! 63,970 60,960')).f('weiss',m('112,940! 124,954 134,968 138,980! 128,968 114,962!')).ls([m('59.5,948 70,960 74,974'),m('112,938 114,962! 128,969')],1.4)
     if vorn:
         t.fl('kappe',m('73,988! 77,973 92,963 112,962 128,970 138,985! 120,990 96,992'),2.2).sch('kappe_s',(m('76,984 80,973 93,965 112,964'),2.4))
         t.fl('sohle',m('68,984! 78,990 96,993 118,991 139.5,982! 140,997 128,1002 108,1004 84,1002 70,997!'),2.2).l(m('70,990 82,996 104,998 124,996 139,989'),1.3)
@@ -70,11 +71,13 @@ def chuck_schaft(t,m,vorn):
         for x in(u,v): t.k('metall',*m([(x,y,0)])[0][:2],1.7,1.1)
     return t
 def umschlag(t,d):
-    """hochgekrempelter Saum"""
+    """hochgekrempelter Saum oder Bund der Socke"""
+    if 'socke' in d: t.fl('umschlag',d['socke'],WK)
     return t.fl('umschlag',d['umschlag'][0],2.4).ls(d['umschlag'][1],1.3)
 def kurze_hose(t,hu,kn,d):
     """Hosenbein bis zum halben Oberschenkel mit Aufschlag"""
     t.fl('shorts',glied(hu,kn,d['innen'],d['aussen'])).sch('shorts_s',(d['aussen'],8))
+    for q in d.get('taschen',[]): t.fl('shorts',q,2.2)
     return t.fl('saum',d['saum'],2.4).ls(d['linien'],1.3)
 def stiefel(d,t):
     x0,k,y0,y1=d['stiefel']; return lambda s:[(x0+(x-57)*k,y0+(y-862)*(y1-y0)/142,c) for x,y,c in pts(s)]
@@ -93,10 +96,12 @@ def baue(fig,sicht,teile):
     lin=v.get('armlinien',d.get('armlinien',{}))
     A=N().fl(arm,OA).ls(lin.get('ober',[]) or ['0,0 0,0']) if lin.get('ober') else N().fl(arm,OA)
     if fein: A.sch(arm+'_s',*d['schatten']['ober'])
+    if 'oberarmfarbe' in d: d['oberarmfarbe'](A)
     if 'aermel' in d: A.fl('shirt',d['aermel'])
     if fein and 'aermel' in d: A.sch('top_s',*d['schatten']['aermel']).ls(d['aermellinien'],1.5)
     B=N().fl(arm_u,UA)
     if fein: B.sch(arm_u+'_s',*d['schatten']['unter'])
+    if 'unterarmflecken' in d: d['unterarmflecken'](B)
     if 'manschette' in d: d['manschette'](B)
     ul_=str(N().ls(lin['unter'])) if lin.get('unter') else ''
     if vorn: B.roh(ul_)
@@ -122,7 +127,7 @@ def baue(fig,sicht,teile):
     ganz=unterarm; unterarm=lambda s:g('unterarm_'+s,E,kurz('unterarm_'+s,E,H,str(N().fl('haut',stumpf(s)).sch('haut_s',([(*q[:2],False) for q in stumpf(s)[-2:]+stumpf(s)[:2]],7))))) if s in kurze else ganz(s)
     ux,uy=E[0]-S[0],E[1]-S[1]; ul=math.hypot(ux,uy); SK=(round(S[0]-ux/ul*S[2],2),round(S[1]-uy/ul*S[2],2))
     weit=lambda q:q+4 if kurze else 1.25*q+6 # bei kurzen Armen reicht der Aermel fast bis zum Ellbogen
-    flA=flick(arm,innen(halb(dicht(OA),E,w,-weit(E[2])))); flB=lambda s:flick(arm,innen(halb(dicht(stumpf(s) if s in kurze else UA),E,w+180,-weit(E[2]))))
+    flA=flick(arm,innen(halb(dicht(OA),E,w,-weit(E[2]))))+(str((lambda q:(d['oberarmfarbe'](q),q)[1])(N())) if 'oberarmfarbe' in d else ''); flB=lambda s:flick(arm,innen(halb(dicht(stumpf(s) if s in kurze else UA),E,w+180,-weit(E[2]))))
     if vorn:
         arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A))))
         arm_unten=beide(lambda s:g('oberarm_'+s,S,schub('oberarm_'+s,SK,E,unterarm(s)+(str(N().f(arm,bogen(*E[:2],E[2]-WK/2-.05,0,340,18)).l(bogen(*E,w-90,w+90,11),WK))+g('unterarm_'+s,E,str(N().l(bogen(*E,w-90,w+90,11),WK))) if halb_ else ''))+kurz('oberarm_'+s,SK,E,flick(arm,innen(halb(dicht(OA),E,w,-E[2]-2)))+str(N().ls(lin.get('ober',[]))) if halb_ else naht('oberarm_'+s,flA))))
@@ -139,16 +144,18 @@ def baue(fig,sicht,teile):
     def bein(s,vorn_=False):
         r=N(); x=''
         for form,rx,ry,gr in v.get('risse',{}).get(s,[]): r.fl('haut',lage(form,rx,ry,gr),2)
-        fuss=str(chuck_fuss(N().fl(sf,FU),m,vorn) if chuck else N().fl(sf,FU)); sch=str(N().fl(sf,SC)); fl=flick(sf,innen(halb(halb(dicht(SC),kc,90,-(kr+4)),kc,270,-7*d['stiefel'][1])))
+        fuss=str(chuck_fuss(N().fl(sf,FU),m,vorn,'socke' in d) if chuck else N().fl(sf,FU)); sch=str(N().fl(sf,SC)); fl=flick(sf,innen(halb(halb(dicht(SC),kc,90,-(kr+4)),kc,270,-7*d['stiefel'][1])))
         oben,unten=[q for q in v.get('risse',{}).get(s,[]) if q[2]<kn[1]+30],[q for q in v.get('risse',{}).get(s,[]) if q[2]>=kn[1]+30]
         R=lambda l:''.join(str(N().fl('haut',lage(*q),2)) for q in l)
         li=[m(q) for q in st['linien']]
         schuh=sch+g('fuss_'+s,kc,fuss)+fl+g('fuss_'+s,kc,str(N().ls([q for q in li if min(p[1] for p in q)>kc[1]-1])))+str(N().ls([q for q in li if min(p[1] for p in q)<=kc[1]-1]))+(str(chuck_schaft(N(),m,vorn)) if chuck else '')
         q0,q1=pts(d['schiene'][0]),pts(d['schiene'][1]); saum=[(q0[-1][0]+1.5,q0[-1][1]-8),(q1[-1][0]-1.5,q1[-1][1]-8)]
-        us=g('unterschenkel_'+s,kn,schub('unterschenkel_'+s,kn,kc,schuh)+kurz('unterschenkel_'+s,kn,kc,str(umschlag(schatten(N().fl('schwarz',US),'schiene'),d) if 'umschlag' in d else N().fl('schwarz',US).l([(*saum[0],True),(*saum[1],True)],1.5))+R(unten)+(naht('oberschenkel_'+s,str(N().ls(v['schienenlinien'][:1])))+str(N().ls(v['schienenlinien'][1:])) if v.get('schienenlinien') else '')))
+        schuh_=schub('unterschenkel_'+s,kn,kc,schuh); so='socke' in d # eine Socke steckt im Schuh, eine Hose faellt darueber
+        us=g('unterschenkel_'+s,kn,('' if so else schuh_)+kurz('unterschenkel_'+s,kn,kc,str(umschlag(schatten(N().fl('schwarz',US),'schiene'),d) if 'umschlag' in d else N().fl('schwarz',US).l([(*saum[0],True),(*saum[1],True)],1.5))+R(unten)+(naht('oberschenkel_'+s,str(N().ls(v['schienenlinien'][:1])))+str(N().ls(v['schienenlinien'][1:])) if v.get('schienenlinien') else ''))+(schuh_ if so else ''))
+        ueber=kurz('oberschenkel_'+s,hu,kn,str(kurze_hose(N(),hu,kn,kh))) if kh and kh.get('lang') else '' # der Saum faellt ueber das Knie
         knie=schub('oberschenkel_'+s,hu,kn,R([q for q in oben if abs(q[2]-kn[1])<=25]))
-        if vorn_: return davor('oberschenkel_'+s,g('oberschenkel_'+s,hu,schub('oberschenkel_'+s,hu,kn,us)+knie))
-        return g('oberschenkel_'+s,hu,kurz('oberschenkel_'+s,hu,kn,str(schatten(N().fl('schwarz',OS),'schenkel'))+(str(kurze_hose(N(),hu,kn,kh)) if kh else ''))+schub('oberschenkel_'+s,hu,kn,us)+kurz('oberschenkel_'+s,hu,kn,naht('oberschenkel_'+s,flick('schwarz',innen(halb(dicht(OS),kn,wk,-weit(kn[2]))))+R([q for q in oben if abs(q[2]-kn[1])>25]))+(str(N().ls(v['schenkellinien'])) if v.get('schenkellinien') else ''))+knie+('' if vorn else davor('oberschenkel_'+s,kurz('oberschenkel_'+s,hu,kn,str(N().fl('schwarz',OS))))))
+        if vorn_: return davor('oberschenkel_'+s,g('oberschenkel_'+s,hu,schub('oberschenkel_'+s,hu,kn,us)+knie+ueber))
+        return g('oberschenkel_'+s,hu,kurz('oberschenkel_'+s,hu,kn,str(schatten(N().fl('schwarz',OS),'schenkel'))+(str(kurze_hose(N(),hu,kn,kh)) if kh else ''))+schub('oberschenkel_'+s,hu,kn,us)+kurz('oberschenkel_'+s,hu,kn,naht('oberschenkel_'+s,flick('schwarz',innen(halb(dicht(OS),kn,wk,-weit(kn[2]))))+R([q for q in oben if abs(q[2]-kn[1])>25]))+(str(N().ls(v['schenkellinien'])) if v.get('schenkellinien') else ''))+knie+ueber+('' if vorn else davor('oberschenkel_'+s,kurz('oberschenkel_'+s,hu,kn,str(N().fl('schwarz',OS))))))
     P=sym(d['becken']+' '+' '.join(f'{x:.1f},{y:.1f}' for x,y in bogen(*hu,0,108,8))+f' 0,{d["schritt"]}!')
     beine=str(N().fl(bund,P))+beide(bein)+f'<g data-naht="huefte">{flick(bund,innen(dicht(P)))}</g>'
     t=N().ls(v['hosenlinien'])
@@ -219,7 +226,7 @@ def baue(fig,sicht,teile):
             kopf+=f'<g data-mimik="{n}"{"" if n=="neutral" else " display=\"none\""}>{q}</g>'
         kopf=f'<g transform="matrix({" ".join(f"{x:.4f}" for x in mat)})">{kopf}</g>'
     else: nk=(0,d['hals']); kopf=str(koepfe.HINTEN[fig](N()) if fig in koepfe.HINTEN else getattr(rueckseite,fig)(N()))
-    kopf=g('kopf',nk,kopf); tl=(0,d['taille']); ok=lambda x:g('oberkoerper',tl,x)
+    kopf=g('kopf',nk,kopf)+(str(v['ueberkopf'](N())) if 'ueberkopf' in v else ''); tl=(0,d['taille']); ok=lambda x:g('oberkoerper',tl,x)
     if stuhl and vorn: inh=hinter+ok(str(a))+beine+vor+ok(str(b)+arm_oben+str(c)+kopf+'<g data-platz="instrument"></g>'+arm_unten)
     elif stuhl: inh=hinter+ok(arm_unten+str(a)+str(b)+arm_oben+str(c)+kopf)+vor
     elif vorn: inh=ok(str(a))+beine+ok(str(b)+arm_oben+str(c)+halsband+kopf+'<g data-platz="instrument"></g>'+arm_unten)

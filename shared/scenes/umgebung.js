@@ -1,8 +1,9 @@
 /**
- * Bewegte Umgebungen: Vulkaneifel, Festivalbühne und die vier Landschaften, bei Tag oder Nacht.
+ * Bewegte Umgebungen: Vulkaneifel, Festivalbühne, vier Landschaften und sechs Gemeinschaftsräume, bei Tag oder Nacht.
  *
  *   const scene = await mountUmgebung(container, { szene: 'buehne', zeit: 'nacht', band: true });
  *   scene.play(); scene.pause(); scene.destroy();
+ *   scene.figuren.append(el);  // Ebene für Figuren, in Räumen hinter Sitzreihen, Tafel oder Bank
  *
  * Gestapelte SVG-Ebenen aus shared/brand/umgebungen/ebenen/: ruhende als <img>, bewegte inline.
  * Die Bewegung (Lava, Rauch, Herzen, Licht, Pegel, Band) steckt als CSS in den SVGs selbst und schließt
@@ -39,6 +40,30 @@ const SZENEN = {
     label: 'Buchenwald mit Lichterkette, Rothirsch und leuchtenden Pilzen',
     focus: [0.45, 0.6],
   },
+  kino: {
+    label: 'Kinosaal mit Vulkanfilm auf der Leinwand, Lavalampen und Popcornwagen',
+    focus: [0.5, 0.4],
+  },
+  dorfgemeinschaftshaus: {
+    label: 'Dorfgemeinschaftshaus mit Bühne, Wimpelkette, Spiegelplektrum und Kuchentafel',
+    focus: [0.5, 0.5],
+  },
+  kneipe: {
+    label: 'Dorfkneipe mit Tresen, Zapfanlage aus Basalt, Kachelofen und Geweihleuchtern',
+    focus: [0.45, 0.6],
+  },
+  grillhuette: {
+    label: 'Offene Grillhütte mit Schwenkgrill über dem Feuer und Lichterkette',
+    focus: [0.5, 0.6],
+  },
+  backhaus: {
+    label: 'Backhaus aus Bruchstein, im Ofen brennt Feuer, davor ein Tisch mit Broten',
+    focus: [0.5, 0.6],
+  },
+  bushaltestelle: {
+    label: 'Bushaltestelle als Dorftreff mit kleiner Bühne, dahinter der Tourbus',
+    focus: [0.55, 0.6],
+  },
 };
 
 const css = `
@@ -67,7 +92,10 @@ export async function mountUmgebung(
   const stage = root.querySelector('.ug-stage');
 
   const laden = [];
-  for (const { datei, bewegt } of ebenen) {
+  const figuren = document.createElement('div');
+  figuren.className = 'ug-layer';
+  for (const { datei, bewegt, vorn } of ebenen) {
+    if (vorn && !figuren.parentNode) stage.append(figuren);
     const pfad = `${ordner}/${datei}`;
     const el = document.createElement(bewegt ? 'div' : 'img');
     el.className = 'ug-layer';
@@ -79,6 +107,7 @@ export async function mountUmgebung(
     }
     stage.append(el);
   }
+  if (!figuren.parentNode) stage.append(figuren);
   container.append(root);
   try {
     await Promise.all(laden);
@@ -94,6 +123,7 @@ export async function mountUmgebung(
   return {
     el: root,
     stage,
+    figuren,
     play,
     pause,
     destroy: () => {
