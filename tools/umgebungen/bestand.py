@@ -19,7 +19,7 @@ BEREICHE = {'neu': 'Neu', 'figuren': 'Figuren', 'szenen': 'Szenen', 'gegenstaend
 # Offene Punkte, die sich nicht an den Dateien ablesen lassen: Kennung -> Liste
 OFFEN = {
     'muff': ['Bewegt sich bisher nur im Film'],
-    'breider-muff': ['Bewegt sich noch nicht'],
+    'breider-muff': ['Bewegt sich bisher nur im Film'],
     'nachtwiese': ['Bewegt sich bisher nur im Film'],
 }
 ZURUECKGESTELLT = {'hublift', 'rampe', 'rollstuhlpodest'}  # REGELN.md, Abschnitt 6

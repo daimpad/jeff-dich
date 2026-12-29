@@ -1,7 +1,7 @@
 import { Img, random, staticFile } from 'remotion';
 
 /** Maße der Zeichenflächen; beide im selben Maßstab, gleiches mass ergibt das richtige Größenverhältnis */
-const FLAECHE = {
+export const FLAECHE = {
   muff: { links: 260, oben: 300, breite: 520, hoehe: 330 },
   'breider-muff': { links: 450, oben: 400, breite: 900, hoehe: 440 },
 };
