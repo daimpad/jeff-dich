@@ -8,7 +8,7 @@ from statur import statur
 import dorf
 from dorf import (A,beidseits,gleich,spiegel,geruest,buendchen,hemdkragen,palette,gesicht,schaedel,schmale_nase,knollennase,ohr,SCH,SEITE,
  hinten,lang,hkragen,falten,h_sakko,h_schirmmuetze,h_pulli,schopf,straehnchen,krause,sakko,pulli,knopfleiste,schirmmuetze,seite,s_top,s_kurz,s_falten,
- s_mansch,s_schirmmuetze,s_bob,s_krause,s_tolle,t_sakko,t_pulli,langhaar)
+ s_ohr,s_mansch,s_schirmmuetze,s_bob,s_krause,s_tolle,t_sakko,t_pulli,langhaar)
 from historisch import rock,rock_s
 from form import wuschel,locken
 
@@ -37,28 +37,65 @@ def streifen_s(t):
 seite('pilotin','f',s_schirmmuetze(True),t_sakko('f',584),lippen=True,manschette=streifen_s)
 statur('pilotin',schulter=1.04,brust=1.04,bauch=1.02,huefte=1.02,arm=1,bein=.94,mitte=-14)
 
-# ================================================================ Mann im Schlafanzug, gerade beim Zaehneputzen
-palette('zahnputzer',haut='#D9A07A',haar='#3A2A22',iris='#4E6B3A',lippen='#B4574B',top='#7FB0C4',hose='#7FB0C4',streif='#F3F0E8',knopf='#F3F0E8',hemd='#7FB0C4',stiefel='#A8323E')
-def pyjama(T):
-    for x in(-78,-60,-42,-24,24,42,60,78): T.s('streif',[f'{x*.86:.0f},{372+abs(x)*.05:.0f} {x},440 {x*.99:.0f},548'],4)
+# ================================================================ Mann im Schlafanzug, gerade beim Zaehneputzen: explodiertes Haar mit Lockenwicklern, Schlafmaske, Zwirbelbart, Sardinen
+palette('zahnputzer',dict(top=.8,hose=.8),haut='#E58A5C',haar='#2F8A96',iris='#8300E9',lippen='#9E3A34',top='#E9B628',hose='#E9B628',fisch='#2F6F86',bauch='#DCE6DE',knopf='#E42441',hemd='#E42441',maske='#8300E9',wickler='#E42441',gold='#F3E3B0',stiefel='#E42441')
+def fisch(t,x,y,r=1,g=1):
+    P=lambda q:[(x+a*r*g,y+b*g,c) for a,b,c in pts(q)]
+    t.fl('fisch',P('-17,0! -9,-7 4,-7 12,-1! 20,-7! 19,6! 12,1! 4,6 -9,6'),1.5).f('bauch',P('-15,1! -8,2 4,2 11,1! 4,5 -9,5')).k('bauch',x-11*r*g,y-1.6*g,1.7*g,.9)
+SARDINEN=((-62,392,1),(58,396,-1),(-30,430,-1),(36,440,1),(-66,466,1),(68,478,-1),(-26,500,1),(30,512,-1),(-64,536,-1),(62,540,1))
 def zahnputzer_extra(T):
-    pyjama(T); T.fl('haut','-28,318! 28,318! 18,346 0,368! -18,346',0); hemdkragen(T,'hemd'); knopfleiste(T,372,560,5)
-    T.fl('top','24,424! 66,420! 66,466 46,474 26,468!',2)
+    T.fl('haut','-28,318! 28,318! 18,346 0,368! -18,346',0); hemdkragen(T,'hemd')
+    for x,y,r in SARDINEN: fisch(T,x*.9,y,r)
+    knopfleiste(T,372,560,5)
+def strahlen(mitte,zacken,innen):
+    """Haar, das in alle Richtungen steht: Spitze um Spitze, dazwischen zurueck auf den inneren Radius"""
+    import math
+    r=[]
+    for k,(w,l) in enumerate(zacken):
+        a=math.radians(w); r.append(f'{mitte[0]+l*math.cos(a):.1f},{mitte[1]-l*math.sin(a):.1f}!')
+        if k+1<len(zacken): b=math.radians((w+zacken[k+1][0])/2); r.append(f'{mitte[0]+innen*math.cos(b):.1f},{mitte[1]-innen*math.sin(b):.1f}!')
+    return ' '.join(r)
+def wickler(t,x,y,w=0):
+    from form import gedreht
+    G=lambda q:gedreht(q,w,(0,0),x,y)
+    t.fl('wickler',G('-15,-9! 15,-9! 17,0 15,9! -15,9! -17,0'),2.2).ls([G(f'{a},-8 {a+2},0 {a},8') for a in(-8,0,8)],1.4)
+ZACKEN=((-16,84),(14,106),(42,96),(68,128),(96,104),(122,130),(150,100),(176,112),(200,84))
 def zahnputzer_basis(t):
+    t.fl('haar',strahlen((2,214),ZACKEN,68)+' -44,262! 0,240 46,262!')
     schaedel(t,40,300,23,oben=196)
-    for x,y in((-24,284),(-14,290),(-4,292),(8,292),(20,289),(30,282),(-30,276),(35,275),(-18,297),(14,298)): t.k('haut_s',x,y,1.2,0)
-    # Haar vom Kissen: auf einer Seite platt, auf der anderen steht es ab
-    t.fl('haar','-43,236! -52,204 -50,176 -66,170! -48,160 -54,142! -30,150 -20,130! -4,146 14,136 34,146 52,168 54,204 46,236! 42,214 28,200! 8,206 -10,196 -26,208 -38,216!').sch('haar_s',('34,146 52,168 54,204 47,232',9)).ls(['-46,180 -30,176 -14,184','-40,158 -24,162 -8,176','-18,140 -4,158 4,178','20,146 32,164 36,190','36,156 46,178 48,206'],1.4)
-gesicht('zahnputzer',zahnputzer_basis,knollennase(3,264,9,22),kinn=300,y=241,mund=(3,281,13),brauen=A(rechts=(-32,-8,230,5),links=(36,12,229.4,5)),brauenfarbe='haar',lid=.8)
-k=geruest('m',zahnputzer_extra); k['schuhart']='glatt'; k['manschette']=buendchen('m','top',1,2); K['zahnputzer']=k
-def pyjama_h(T): pyjama(T); T.s('streif',['0,350 0,440 0,550'],4); h_pulli('m',bund=False)(T)
+    for x,y in((-24,290),(-12,296),(18,296),(28,289)): t.k('haut_s',x,y,1.2,0)
+    t.fl('haar','-43,236! -48,206 -36,186 -10,178 16,178 40,188 50,206 46,236! 42,216 34,204! 26,212! 16,202! 4,212! -8,202! -20,213! -30,204! -40,218!').ls(['-30,186 -44,160 -62,142','-14,180 -20,146 -32,112','4,178 6,146 4,128','20,180 32,150 42,116','36,188 56,170 78,162'],1.4)
+    wickler(t,-34,170,-28); wickler(t,28,156,16)
+    # Schlafmaske, auf die Stirn geschoben und schief, mit aufgemalten Schlafaugen
+    t.fl('maske','-44,212! -30,198 -8,200 2,206 14,197 36,194 49,206! 47,222 34,227 16,224 3,217 -10,226 -30,229 -43,224!',2.4).ls(['-32,212 -23,218 -13,213','15,211 25,215 35,208','-28,216 -31,220','-22,218 -22,223','25,215 26,220','31,212 34,216'],2)
+def zwirbel(t):
+    """Nase, darunter der Zwirbelbart"""
+    knollennase(3,262,10.5,24)(t)
+    t.fl('haar','3,269! 14,266 26,271 38,268 50,256 56,244! 60,258 52,274 36,282 18,281 3,275! -12,281 -30,282 -46,274 -54,258 -50,244! -44,256 -32,268 -20,271 -8,266',2.4).ls(['10,272 26,277 44,268','-4,272 -20,277 -38,268'],1.3)
+gesicht('zahnputzer',zahnputzer_basis,zwirbel,kinn=304,y=241,mund=(3,288,12),augen=A(rechts=(-19,240,14,10),links=(23,242,9.4,6.4)),iris=4,brauen=A(rechts=(-38,-6,220,4.6),links=(38,12,231,5.4)),brauenfarbe='haar')
+k=geruest('m',zahnputzer_extra); k['schuhart']='glatt'; k['manschette']=buendchen('m','hemd',1.04,2); K['zahnputzer']=k
+def pyjama_h(T):
+    for x,y,r in SARDINEN+((0,404,1),(2,470,-1)): fisch(T,-x*.94,y,-r)
+    h_pulli('m',bund=False)(T)
 hinten('zahnputzer','m',pyjama_h,ohne_taschen=True)
-HINTEN['zahnputzer']=dorf.kurzhaar(42,142,276)
+def zahnputzer_hk(t):
+    t.fl('haar',strahlen((0,214),((-52,82),)+ZACKEN+((232,82),),68)+' 0,288').ls(['0,210 -4,240 -2,274','-18,206 -28,236 -26,270','18,206 28,236 26,270','-26,184 -48,160','26,182 46,146','0,178 2,134'],1.4)
+    wickler(t,-24,190,-20); wickler(t,26,178,14); wickler(t,2,232,4)
+    t.fl('maske','-56,216! 0,206 56,214! 57,222! 0,214 -57,224!',2); return t
+HINTEN['zahnputzer']=zahnputzer_hk
 def pyjama_s(T):
     t_pulli('m','top',False,4)(T)
-    for x in(84,104,124,144,164,182): T.s('streif',[f'{x},{372 if x<170 else 392} {x-3},440 {x-2},546'],4)
-seite('zahnputzer','m',s_tolle,pyjama_s,nase=3,brauenfarbe='haar',manschette=s_mansch('m'))
-statur('zahnputzer',schulter=.76,brust=.8,bauch=1.02,huefte=.94,arm=.72,bein=.86,mitte=-4,hand=.88)
+    for x,y,r in((92,396,1),(148,404,-1),(84,452,-1),(166,456,1),(90,516,1),(150,526,-1)): fisch(T,x,y,r)
+def zahnputzer_ks(t,m):
+    ZS=((36,92),(62,112),(88,98),(114,128),(140,106),(166,118),(192,96),(216,104))
+    gespiegelt=[(180-w,l) for w,l in ZS][::-1]
+    t.fl('haar',m(strahlen((128,214),gespiegelt,72)+' 158,262! 154,232 140,214! 112,206 82,200!')); s_ohr(t,m)
+    t.ls([m(q) for q in('104,180 96,150 82,122','130,176 136,140 142,104','156,184 180,156 198,142','164,206 194,206 214,202')],1.4)
+    for x,y,w in((116,172,-10),(166,194,40)): wickler(t,*m(f'{x},{y}')[0][:2],w)
+    t.fl('maske',m('72,206! 74,192 92,190 106,198! 184,214! 183,222! 104,212! 90,222 76,220'),2.2).ls([m('78,208 86,213 95,207')],2)
+    t.fl('haar',m('66,258! 82,254 100,257 110,240! 118,256 106,272 86,274 68,268!'),2.2)
+seite('zahnputzer','m',zahnputzer_ks,pyjama_s,nase=3,brauenfarbe='haar',manschette=s_mansch('m'))
+statur('zahnputzer',schulter=.7,brust=.74,bauch=1.12,huefte=.96,arm=.68,bein=.72,mitte=-4,hand=.92)
 
 # ================================================================ Erste Braut: cremeweisses Kleid, Blumenkranz, rote Stiefel
 BLUETEN=('blut1','blut2','blut3')

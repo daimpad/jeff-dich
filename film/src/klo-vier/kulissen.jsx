@@ -1,7 +1,9 @@
 import { useId } from 'react';
 import { Img, random, staticFile } from 'remotion';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
+import { Element } from '../Element.jsx';
 import { Umgebung } from '../Umgebung.jsx';
+import * as R from './requisiten.jsx';
 
 /* Orte der Geschichte „Klo vier ist Lissabon“: Festivalwiese mit sechs Klohäuschen, der Blick unter die Erde, das Cockpit */
 
@@ -214,12 +216,38 @@ const Leer = () => (
   <g>
     <rect x={-90} y={-400} width={180} height={390} fill="#3c4b45" />
     <path d="M-90 -400L-60 -370V-60L-90 -20ZM90 -400L60 -370V-60L90 -20Z" fill="#2c3934" />
-    <path d="M-60 -130H60V-50H-60Z" fill="#c9c4ad" {...duenn} />
-    <ellipse cx={0} cy={-132} rx={40} ry={11} fill="#efe9d4" {...duenn} />
-    <ellipse cx={0} cy={-132} rx={25} ry={6} fill="#141b19" />
-    <circle cx={44} cy={-206} r={12} fill="#efe9d4" {...duenn} />
-    <path d="M44 -194V-174H54V-200" fill="#efe9d4" {...duenn} />
-    <path d="M-70 -40H70L90 -10H-90Z" fill="#26312d" />
+    <path d="M-60 -60H60L90 -10H-90Z" fill="#26312d" />
+    {/* Sitzkasten, hochgeklappter Deckel, Schüssel mit Brille */}
+    <path d="M-62 -158H62V-58H-62Z" fill="#6f7f73" {...duenn} />
+    <path d="M-62 -158H62V-146H-62Z" fill="#93a394" {...duenn} />
+    <path d="M-42 -152V-206Q-42 -238 0 -238Q42 -238 42 -206V-152Z" fill="#d8d2ba" {...duenn} />
+    <path
+      d="M-31 -160V-203Q-31 -227 0 -227Q31 -227 31 -203V-160Z"
+      fill="#c2bca3"
+      stroke={L}
+      strokeWidth={2}
+    />
+    <path
+      d="M-47 -144Q-46 -92 -25 -62L-32 -34H32L25 -62Q46 -92 47 -144Z"
+      fill="#f2ecd8"
+      {...duenn}
+    />
+    <path d="M47 -144Q46 -92 25 -62L32 -34H14L10 -62Q28 -92 30 -140Z" fill="#c9c2a8" />
+    <path d="M-25 -62Q0 -55 25 -62" fill="none" {...duenn} />
+    <ellipse cx={0} cy={-148} rx={52} ry={16} fill="#fbf7e9" {...duenn} />
+    <ellipse cx={0} cy={-147} rx={33} ry={8.5} fill="#10181a" {...duenn} />
+    {/* Klopapier: Rolle quer auf dem Halter, das letzte Blatt hängt herunter */}
+    <path d="M42 -290H80V-278H42Z" fill="#8e979b" {...duenn} />
+    <path
+      d="M43 -270Q43 -286 52 -286H75Q82 -286 82 -270T75 -254H52Q43 -254 43 -270Z"
+      fill="#fbf7e9"
+      {...duenn}
+    />
+    <path d="M58 -254H82V-206L76 -210L70 -204L64 -209L58 -205Z" fill="#fbf7e9" {...duenn} />
+    <path d="M58 -231H82" stroke={L} strokeWidth={2} strokeDasharray="4 3" />
+    <path d="M82 -270V-206L77 -209V-256Z" fill="#cfc8b0" />
+    <ellipse cx={51} cy={-270} rx={9} ry={16} fill="#fbf7e9" {...duenn} />
+    <ellipse cx={51} cy={-270} rx={4} ry={7} fill="#9a6b3c" stroke={L} strokeWidth={2} />
   </g>
 );
 const Dunkel = () => (
@@ -271,7 +299,7 @@ export function Kabine({ n, x = 0, y = 0, mass = 1, rot = false, innen, dreh = 0
   );
   return (
     <g transform={`translate(${x} ${y}) rotate(${dreh}) scale(${mass})`}>
-      <path d="M-128 4Q0 -10 150 6Q90 22 -10 20T-128 4Z" fill="#05090c" opacity={0.45} />
+      <path d="M-128 4Q0 -10 150 6Q90 22 -10 20T-128 4Z" fill="#191d13" />
       {/* Lüftungsrohr, Korpus mit Rippen, Dach */}
       <path d="M66 -446V-496H84V-440Z" fill="#56625e" {...strich} />
       <path d="M60 -496H90V-508H60Z" fill="#6e7b75" {...strich} />
@@ -298,7 +326,7 @@ export function Kabine({ n, x = 0, y = 0, mass = 1, rot = false, innen, dreh = 0
           </clipPath>
           <g clipPath={`url(#${id})`}>
             <Innen />
-            <path d="M-82 -390H82V-376H-68V-22H-82Z" fill="#05090c" opacity={0.35} />
+            <path d="M-82 -390H82V-376H-68V-22H-82Z" fill="#10201d" />
           </g>
           <path d={TUER} fill="none" {...strich} />
           {/* Türblatt, nach außen aufgeklappt */}
@@ -394,6 +422,17 @@ export const Wiesenblick = ({ zeit = 'tag', children }) => (
 
 const ROHRFARBE = ['#b5652f', '#3f8a80', '#8a5aa8', '#c79a2c', '#7d8a86', '#a83a46'];
 
+/** Deckender Ton statt halbdurchsichtiger Fläche: farbe zu anteil mit ziel gemischt */
+const ton = (farbe, ziel, anteil) =>
+  `#${[1, 3, 5]
+    .map((i) => {
+      const [a, b] = [farbe, ziel].map((f) => parseInt(f.slice(i, i + 2), 16));
+      return Math.round(a + (b - a) * anteil)
+        .toString(16)
+        .padStart(2, '0');
+    })
+    .join('')}`;
+
 /** Rohr entlang eines Pfades; muffen: Orte der Verbindungsringe [x, y, Drehung] */
 export const Leitung = ({ d, farbe, breite = 62, muffen = [] }) => (
   <g fill="none" strokeLinejoin="round">
@@ -401,15 +440,13 @@ export const Leitung = ({ d, farbe, breite = 62, muffen = [] }) => (
     <path d={d} stroke={farbe} strokeWidth={breite} />
     <path
       d={d}
-      stroke="#05090c"
-      strokeOpacity={0.28}
+      stroke={ton(farbe, L, 0.42)}
       strokeWidth={breite * 0.36}
       transform={`translate(${breite * 0.26} ${breite * 0.2})`}
     />
     <path
       d={d}
-      stroke="#fff"
-      strokeOpacity={0.22}
+      stroke={ton(farbe, '#ffffff', 0.42)}
       strokeWidth={breite * 0.1}
       transform={`translate(${-breite * 0.26} ${-breite * 0.2})`}
     />
@@ -426,8 +463,7 @@ export const Leitung = ({ d, farbe, breite = 62, muffen = [] }) => (
         />
         <path
           d={`M${-breite * 0.5} 5H${breite * 0.5}`}
-          stroke="#05090c"
-          strokeOpacity={0.4}
+          stroke={ton(farbe, L, 0.55)}
           strokeWidth={6}
         />
       </g>
@@ -504,6 +540,57 @@ export const Erde = ({ oben = 330, zeit = 'nacht' }) => {
   );
 };
 
+/** Was sich unter den Klos angesammelt hat, und manches, was niemand erklären kann. vorn: liegt vor den Muffs */
+const Unrat = ({ y, vorn }) =>
+  vorn ? (
+    <>
+      <R.Haufen x={610} y={y + 632} mass={0.95} />
+      <R.Gebiss x={948} y={y + 636} mass={0.95} />
+      <R.Ente x={1085} y={y + 640} mass={0.9} />
+      <R.Haufen x={1590} y={y + 612} mass={1.15} fliege />
+      <Element name="hufeisen" zeit="tag" x={1450} y={y + 632} mass={0.7} />
+    </>
+  ) : (
+    <>
+      {/* Braune Brühe und Urin in Pfützen */}
+      <Flaeche>
+        <path
+          d={`M390 ${y + 584}Q470 ${y + 556} 640 ${y + 566}T850 ${y + 584}Q760 ${y + 606} 610 ${y + 600}T390 ${y + 584}Z`}
+          fill="#7a4a1f"
+          {...strich}
+        />
+        <path
+          d={`M450 ${y + 581}Q520 ${y + 570} 590 ${y + 574}M660 ${y + 588}Q710 ${y + 592} 760 ${y + 586}`}
+          fill="none"
+          stroke="#b57a3a"
+          strokeWidth={5}
+          strokeLinecap="round"
+        />
+        <path
+          d={`M1390 ${y + 596}Q1470 ${y + 576} 1580 ${y + 582}T1700 ${y + 596}Q1600 ${y + 616} 1510 ${y + 610}T1390 ${y + 596}Z`}
+          fill="#cfa928"
+          {...strich}
+        />
+        <path
+          d={`M1450 ${y + 594}Q1500 ${y + 586} 1550 ${y + 588}`}
+          fill="none"
+          stroke="#f3dc7a"
+          strokeWidth={5}
+          strokeLinecap="round"
+        />
+      </Flaeche>
+      <Element name="treckerreifen" zeit="tag" x={318} y={y + 578} mass={0.95} />
+      <R.Haufen x={452} y={y + 572} mass={1.1} fliege />
+      <Element name="lavalampe" x={620} y={y + 564} mass={0.62} />
+      <R.Klorolle x={905} y={y + 572} />
+      <R.Haufen x={1010} y={y + 566} mass={0.8} />
+      <R.Stiefel x={1100} y={y + 566} mass={0.95} />
+      <Element name="trompete" zeit="tag" x={1470} y={y + 410} mass={0.62} />
+      <R.Haufen x={1535} y={y + 566} mass={0.75} />
+      <R.Krone x={1655} y={y + 562} />
+    </>
+  );
+
 /** Schnitt durch die Wiese: oben die Kabinen, unten eine Höhle voller Rohre. vertauscht: die Leitungen kreuzen sich schon */
 export const Unterwelt = ({
   zeit = 'nacht',
@@ -549,11 +636,13 @@ export const Unterwelt = ({
       })}
       <path
         d={`M176 ${kante + 520}Q340 ${kante + 548} 600 ${kante + 540}T1200 ${kante + 536}T1752 ${kante + 530}Q1700 ${kante + 652} 1500 ${kante + 650}T900 ${kante + 660}T360 ${kante + 650}Q200 ${kante + 640} 176 ${kante + 520}Z`}
-        fill="#33251b"
+        fill="#4a3524"
         {...strich}
       />
     </Flaeche>
+    <Unrat y={kante} />
     {children}
+    <Unrat y={kante} vorn />
   </>
 );
 

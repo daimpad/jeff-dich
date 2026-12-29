@@ -1,6 +1,6 @@
 import { Img, staticFile } from 'remotion';
 import { Element } from '../Element.jsx';
-import { Muff } from '../Muff.jsx';
+import { Muff, Zerstieben } from '../Muff.jsx';
 import { Termin } from '../Termin.jsx';
 import { Rohr } from '../abspann/Rohr.jsx';
 import { Comicschrift } from '../abspann/Comicschrift.jsx';
@@ -139,7 +139,7 @@ const HineinVier = () => (
 const Plopp = () => (
   <Blick x={KX(4)} y={570} hoehe={430}>
     <Kloplatz offen={{ 4: 'leer' }}>
-      <Laut text="Plopp" x={KX(4) - 44} y={612} dreh={-8} groesse={38} />
+      <Laut text="Plopp" x={KX(4) - 66} y={458} dreh={-8} groesse={38} />
     </Kloplatz>
   </Blick>
 );
@@ -148,9 +148,7 @@ const Triumph = () => (
     <Kloplatz>
       <Breit bild="gaehnt_halb_links" x={1050} y={1000} mass={0.62} />
       <Klein bild="selbstzufrieden_vorn" x={700} y={1000} mass={0.62} />
-      <Teil x={860} y={1010} mass={1.05} dreh={5}>
-        <R.Strichliste zahl={1} />
-      </Teil>
+      <R.Strichliste zahl={1} x={872} y={1016} mass={1.02} dreh={6} />
       <Grasrand y={1078} />
     </Kloplatz>
   </Blick>
@@ -555,6 +553,7 @@ const Riegel = () => (
   </Blick>
 );
 const RUTSCHE = `M${KX(6)} 738V772C${KX(6)} 930 1380 800 1160 885S560 920 420 1110`;
+const BRUEHE = `M${KX(6) - 40} 872C1580 920 1360 822 1160 904S560 940 446 1090`;
 const Totale = () => (
   <>
     <Kloplatz
@@ -596,6 +595,12 @@ const Totale = () => (
         stroke="#0b1113"
         strokeWidth={5}
       />
+      <path
+        d="M-20 1034Q180 1022 420 1040T960 1040T1500 1034T1940 1026V1100H-20Z"
+        fill="#5d3a1a"
+        stroke="#0b1113"
+        strokeWidth={4}
+      />
       <Leitung
         farbe="#a83a46"
         breite={120}
@@ -614,8 +619,55 @@ const Totale = () => (
         strokeLinecap="round"
       />
     </Flaeche>
-    <Klein bild="ertappt_halb_links" x={720} y={985} mass={0.26} dreh={-20} />
-    <Breit bild="gaehnt_halb_links" x={1330} y={880} mass={0.24} dreh={-10} />
+    {/* Braune Brühe mit einem Streifen Urin, darin und darüber, was mitgerissen wird */}
+    <Flaeche>
+      <g fill="none" strokeLinecap="round">
+        <path d={BRUEHE} stroke="#7a4a1f" strokeWidth={46} />
+        <path d={BRUEHE} stroke="#cfa928" strokeWidth={9} transform="translate(-4 -9)" />
+        <path
+          d={BRUEHE}
+          stroke="#b57a3a"
+          strokeWidth={6}
+          strokeDasharray="70 46 24 60"
+          transform="translate(2 9)"
+        />
+      </g>
+      {[
+        [1545, 854, 12],
+        [1225, 854, 9],
+        [1090, 878, 13],
+        [985, 878, 8],
+        [860, 900, 12],
+        [640, 944, 9],
+        [560, 978, 13],
+      ].map(([x, y, r]) => (
+        <path
+          key={x}
+          d={`M${x + r * 2} ${y - r}Q${x + r * 0.4} ${y - r * 1.2} ${x - r} ${y}Q${x - r} ${y + r} ${x} ${y + r}Q${x + r} ${y + r * 0.8} ${x + r * 2} ${y - r}Z`}
+          fill={r % 2 ? '#cfa928' : '#7a4a1f'}
+          stroke="#0b1113"
+          strokeWidth={3}
+        />
+      ))}
+    </Flaeche>
+    <R.Haufen x={1180} y={888} mass={0.44} dreh={-22} />
+    <R.Haufen x={1022} y={912} mass={0.36} dreh={28} />
+    <R.Ente x={905} y={944} mass={0.44} dreh={-16} />
+    <R.Haufen x={800} y={934} mass={0.42} dreh={-34} />
+    <R.Haufen x={590} y={1022} mass={0.4} dreh={18} />
+    <R.Haufen x={1455} y={862} mass={0.34} dreh={16} />
+    <Klein bild="ertappt_halb_links" x={705} y={990} mass={0.27} dreh={-20} />
+    <Breit bild="gaehnt_halb_links" x={1330} y={888} mass={0.25} dreh={-10} />
+    {/* Am Rand liegen geblieben */}
+    <R.Haufen x={96} y={1046} mass={0.95} fliege />
+    <R.Stiefel x={212} y={1050} mass={0.7} />
+    <R.Haufen x={318} y={1056} mass={0.6} />
+    <R.Gebiss x={1010} y={1056} mass={0.75} />
+    <R.Haufen x={1120} y={1050} mass={0.85} />
+    <R.Klorolle x={1370} y={1040} mass={0.9} />
+    <R.Haufen x={1500} y={1052} mass={0.7} fliege />
+    <R.Krone x={1640} y={1040} mass={0.85} />
+    <R.Haufen x={1790} y={1046} mass={1.05} />
     <div
       style={{ position: 'absolute', inset: 0, transform: 'scale(0.86)', transformOrigin: '0 0' }}
     >
@@ -631,14 +683,50 @@ const Gruen = ({ children }) => (
     {children}
   </div>
 );
-const AbspannAnfang = () => (
+/** Rohr im Abspann, aus dem es noch tropft; children stehen auf dem Boden davor */
+const Auslauf = ({ children, spritzer = true }) => (
   <Gruen>
     <Flaeche>
-      <Leitung farbe="#a83a46" breite={230} d="M430 -40V210" muffen={[[430, 206]]} />
-      <ellipse cx={430} cy={232} rx={104} ry={20} fill="#05090b" />
-      <ellipse cx={450} cy={905} rx={330} ry={28} fill="#000" opacity={0.45} />
+      <path d="M-20 868Q500 846 960 862T1940 856V1100H-20Z" fill="#001a05" />
+      <Leitung farbe="#a83a46" breite={230} d="M430 -40V196" muffen={[[430, 206]]} />
+      <ellipse cx={430} cy={234} rx={112} ry={18} fill="#05090b" stroke="#0b1113" strokeWidth={5} />
+      <path
+        d="M120 925Q240 878 480 886T820 912Q850 946 640 954T240 952Q120 950 120 925Z"
+        fill="#7a4a1f"
+        stroke="#0b1113"
+        strokeWidth={5}
+      />
+      <path
+        d="M690 914Q750 908 780 922M160 930Q190 918 220 922"
+        fill="none"
+        stroke="#b57a3a"
+        strokeWidth={7}
+        strokeLinecap="round"
+      />
+      {spritzer &&
+        [
+          [356, 236, 64, '#7a4a1f'],
+          [398, 238, 122, '#7a4a1f'],
+          [452, 238, 84, '#cfa928'],
+          [500, 236, 150, '#7a4a1f'],
+        ].map(([x, y, l, f]) => (
+          <path
+            key={x}
+            d={`M${x - 13} ${y}L${x - 7} ${y + l * 0.6}Q${x - 17} ${y + l} ${x} ${y + l + 8}Q${x + 17} ${y + l} ${x + 7} ${y + l * 0.6}L${x + 13} ${y}Z`}
+            fill={f}
+            stroke="#0b1113"
+            strokeWidth={4}
+            strokeLinejoin="round"
+          />
+        ))}
     </Flaeche>
-    <Muff bild="beleidigt_halb_rechts" x={455} y={905} mass={1.35} quetsch={0.86} />
+    {children}
+  </Gruen>
+);
+const AbspannAnfang = () => (
+  <Auslauf>
+    <Muff bild="beleidigt_halb_rechts" x={455} y={925} mass={1.35} quetsch={0.86} />
+    <R.Haufen x={446} y={640} mass={2} dreh={-5} />
     <div style={{ position: 'absolute', left: 930, top: 330, transform: 'rotate(-2deg)' }}>
       <Comicschrift
         text="Klemmbrett"
@@ -653,7 +741,39 @@ const AbspannAnfang = () => (
         style={{ fontFamily: 'Blaka', fontSize: 260, lineHeight: 0.92, color: FARBE.gold }}
       />
     </div>
-  </Gruen>
+  </Auslauf>
+);
+const ZEIGT = { oberarm_fern: 76, unterarm_fern: 4, hand_form_fern: 'zeigen' };
+const VonRechts = () => (
+  <Auslauf spritzer={false}>
+    <Muff bild="ertappt_halb_rechts" x={455} y={925} mass={1.35} />
+    <R.Haufen x={446} y={600} mass={2} dreh={7} />
+    <Putzer
+      blick="links"
+      traegt={<R.ZahnbuersteSeite />}
+      x={1420}
+      y={985}
+      basis={860}
+      licht={undefined}
+      pose={seite({ ...ZEIGT, kopf: 2 }, { ...FREUDE, auf: 0.3 })}
+    />
+  </Auslauf>
+);
+const Verpufft = () => (
+  <Auslauf spritzer={false}>
+    <Zerstieben x={455} y={925} mass={1.45} alter={0.36} richtung={[-260, -200]} />
+    <R.Haufen x={452} y={934} mass={2} dreh={-3} />
+    <Laut text="Pff" x={700} y={600} dreh={-8} groesse={84} />
+    <Putzer
+      blick="links"
+      traegt={<R.ZahnbuersteSeite />}
+      x={1420}
+      y={985}
+      basis={860}
+      licht={undefined}
+      pose={seite({ kopf: 5 }, FREUDE)}
+    />
+  </Auslauf>
 );
 const AbspannEnde = () => (
   <Gruen>
@@ -684,7 +804,7 @@ export const SZENEN = [
       [
         'Fahrt nach unten',
         RohreTotale,
-        'Unter der Wiese: sechs Rohre, ordentlich nebeneinander. Die Muffs sehen hinauf.',
+        'Unter der Wiese: sechs Rohre, ordentlich nebeneinander. Darunter Kothäufchen und Dinge, die keiner vermisst: eine Krone, ein Gebiss, eine Lavalampe.',
         [
           [BM, 'Un wohin damit?'],
           [KM, 'Weg.'],
@@ -841,7 +961,7 @@ export const SZENEN = [
       [
         'Totale mit Schnitt',
         Totale,
-        'Die volle Wiese, die Bühne, der Termin. Darunter rutschen die Muffs.',
+        'Die volle Wiese, die Bühne, der Termin. Darunter rutschen die Muffs mit Brühe, Häufchen und Unrat durchs Rohr.',
       ],
     ],
   },
@@ -851,9 +971,16 @@ export const SZENEN = [
       [
         'Abspann',
         AbspannAnfang,
-        'Der kleine Muff plumpst aus dem Rohr in den Abspann und kommentiert die Namen.',
+        'Der kleine Muff plumpst aus dem Rohr, ein Häufchen hinterher. Es bleibt auf seinem Kopf liegen wie eine Krone.',
         [[KM, 'Die auch noch.']],
       ],
+      [
+        'Von rechts',
+        VonRechts,
+        'Der Mann aus Lissabon kommt ins Bild, die Zahnbürste noch im Mund.',
+        [['Mann', 'Jeff dich.']],
+      ],
+      ['Halbnah', Verpufft, 'Der Muff verpufft. Übrig bleibt das Krönchen.'],
       [
         'Schluss',
         AbspannEnde,
