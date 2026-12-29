@@ -7,6 +7,7 @@ import {
   schreiten,
   schrittweg,
 } from '../../shared/brand/figuren/rigs/gangarten.js';
+import { hoeheVon } from '../../shared/brand/figuren/rigs/groessen.js';
 import { Figur, EINHEITEN } from './Figur.jsx';
 import { Staub } from './Staub.jsx';
 import { useSekunde } from './format.js';
@@ -46,7 +47,11 @@ export function gangort(gang, t) {
 const weich = (u) => u * u * (3 - 2 * u);
 
 /** Gang einer Figur: { name, von, bis, start, bpm, hoehe }, ohne `art` geht sie wie im Alltag. */
-export const gangVon = ({ name, ...gang }) => ({ art: GANG_JE_FIGUR[name], ...gang });
+export const gangVon = ({ name, ...gang }) => ({
+  art: GANG_JE_FIGUR[name],
+  hoehe: hoeheVon(name, 480),
+  ...gang,
+});
 
 /** Gehende Bandfigur mit Staub an den Füßen. Bleibt am Ende in der Pose danach stehen. licht wie bei Figur. */
 export function Geher({ name, y, danach, gang, staub, licht }) {

@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import { cancelRender, continueRender, delayRender, staticFile } from 'remotion';
 import { setzePose } from '../../shared/brand/figuren/rigs/steuerung.js';
 import { setzePoseFrontal } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
+import { hoeheVon } from '../../shared/brand/figuren/rigs/groessen.js';
 import { beleuchte, lichtFuer, schattenlage } from '../../shared/brand/figuren/szenenlicht.js';
 
 // Maße der Rigs: Einheiten je Figurhöhe, Körpermitte und Standlinie in der viewBox
@@ -34,6 +35,7 @@ const STAND = [
 
 /**
  * Bewegliche Bandfigur. x ist die Körpermitte, y die Standlinie, hoehe die Größe in Einheiten der Szene.
+ * Stehen mehrere Figuren im Bild, kommt hoehe aus hoeheVon(name, basis), damit die Körpergrößen zueinander stimmen.
  * ansicht: seite, vorn, hinten. nach: Blickrichtung in der Seitenansicht, links oder rechts.
  * pose: Winkel oder eine Funktion (svg) => Winkel, wie in shared/brand/figuren/rigs/steuerung.js (Seite) und steuerung-frontal.js.
  * frei: ohne Bodenschatten, etwa für ausgeschnittene Figuren in einer Collage.
@@ -45,7 +47,7 @@ export function Figur({
   nach = 'links',
   x,
   y,
-  hoehe = 560,
+  hoehe = hoeheVon(name, 560),
   pose,
   licht,
   frei,

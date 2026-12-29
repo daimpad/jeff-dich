@@ -43,6 +43,8 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 - Handformen (`HANDFORMEN`): `offen`, `faust`, `rock`, `peace`, `zeigen`, `daumen`. `hand_form` (vorn, hinten) und `hand` (Seite) gelten für
   beide Hände, `hand_form_links`/`_rechts` und `hand_form_nah`/`_fern` für eine. In die Faust passen Mikrofon und Sticks.
 - Bewegungen über jeder Pose: `nicken()`, `headbangen()`, `armeBewegen()`, für vorn und hinten mit der Endung `Frontal`.
+- Körpergrößen stehen in [`rigs/groessen.js`](rigs/groessen.js). In den SVGs sind alle etwa gleich hoch gezeichnet; wo mehrere Figuren zusammen
+  stehen, die Höhe mit `hoeheVon(name, basis)` setzen und an der Standlinie (y = 1006) ausrichten.
 - Jedes Gelenk ist eine Gruppe mit `data-teil` und Drehpunkt `data-px`/`data-py`.
 - Alle Flächen sind geschlossen und haben eine einheitliche Strichstärke: 3 außen, 2 innen, 1,5 für sehr kleine Details.
   Ausnahme sind die Köpfe von vorn, sie sind unverändert die Originale.

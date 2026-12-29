@@ -232,6 +232,7 @@
         rollenFrontal,
         setzePoseFrontal,
       } from './rigs/steuerung-frontal.js';
+      import { GROESSE, GROESSTE } from './rigs/groessen.js';
       import { mountGriffe } from './rigs/griffe.js';
       import { spielen } from './rigs/instrument.js';
       import { gesichtBei, kopfBeimSprechen, lautspur } from './rigs/mimik.js';
@@ -550,7 +551,12 @@
         svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
         if (!genau) pose = { ...grundpose(svg), ...pose };
         // Das Schlagzeug braucht mehr Platz als die Figur allein
-        eng = svg.getAttribute('viewBox');
+        // Figuren sind verschieden groß: Kleinere bekommen mehr Raum um sich, die Standlinie (y = 1006) bleibt
+        const [vx, vy, vb, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
+        const mass = GROESSTE / GROESSE[wahl.figur];
+        eng = [vx - (vb * (mass - 1)) / 2, 1006 - (1006 - vy) * mass, vb * mass, vh * mass].join(
+          ' ',
+        );
         figurfeld.replaceChildren(svg);
         baueRegler();
         aktualisiere();

@@ -1,4 +1,5 @@
 import { AbsoluteFill, Sequence } from 'remotion';
+import { hoeheVon } from '../../shared/brand/figuren/rigs/groessen.js';
 import { poseFuer } from '../../shared/brand/figuren/rigs/steuerung.js';
 import { Geher, gangVon, gangort, gangplan } from '../src/Geher.jsx';
 import { Kamera } from '../src/Kamera.jsx';
@@ -14,39 +15,39 @@ const TEILE = [
     titel: 'Sängerin',
     name: 'saengerin',
     danach: poseFuer('saengerin', 'singen'),
-    gang: { von: 1420, bis: 640, bpm: 106, hoehe: 480 },
+    gang: { von: 1420, bis: 640, bpm: 106 },
   },
   {
     titel: 'Schlagzeuger',
     name: 'schlagzeuger',
     danach: poseFuer('schlagzeuger', 'faust'),
-    gang: { von: 1390, bis: 700, bpm: 100, hoehe: 480 },
+    gang: { von: 1390, bis: 700, bpm: 100 },
   },
   {
     titel: 'Gitarrist',
     name: 'gitarrist',
     danach: poseFuer('gitarrist', 'faust'),
-    gang: { von: 1420, bis: 600, bpm: 100, hoehe: 480 },
+    gang: { von: 1420, bis: 600, bpm: 100 },
   },
   {
     titel: 'Bassistin',
     name: 'bassistin',
     danach: poseFuer('bassistin', 'faust'),
-    gang: { von: 1410, bis: 720, bpm: 104, hoehe: 480 },
+    gang: { von: 1410, bis: 720, bpm: 104 },
   },
 ].map((teil) => ({ ...teil, gang: gangVon({ name: teil.name, ...teil.gang }) }));
 
 // Alle im selben Takt mit acht Schritten: Wer weiter ausschreitet, startet weiter hinten und holt auf
 const BAND = [
-  { name: 'schlagzeuger', y: 1000, von: 1368, bis: 760, danach: 'faust' },
-  { name: 'gitarrist', y: 1010, von: 1640, bis: 910, danach: 'faust' },
-  { name: 'saengerin', y: 1026, von: 1310, bis: 615, danach: 'singen' },
-  { name: 'bassistin', y: 1036, von: 1078, bis: 470, danach: 'stehen' },
+  { name: 'schlagzeuger', y: 1000, von: 1429, bis: 760, danach: 'faust' },
+  { name: 'gitarrist', y: 1010, von: 1728, bis: 910, danach: 'faust' },
+  { name: 'saengerin', y: 1026, von: 1275, bis: 615, danach: 'singen' },
+  { name: 'bassistin', y: 1036, von: 1029, bis: 470, danach: 'stehen' },
 ].map(({ name, y, danach, ...weg }) => ({
   name,
   y,
   danach: poseFuer(name, danach),
-  gang: gangVon({ name, ...weg, bpm: 104, hoehe: 480 }),
+  gang: gangVon({ name, ...weg, bpm: 104, hoehe: hoeheVon(name, 480) }),
 }));
 const BAND_DAUER = Math.max(...BAND.map((f) => gangplan(f.gang).ende)) + 1.6;
 const NACHKLANG = 0.7;
