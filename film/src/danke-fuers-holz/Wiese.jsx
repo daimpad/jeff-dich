@@ -168,7 +168,7 @@ function Flug({ t, halt }) {
 // Wer hinter dem Zaun steht und welche Latten er oder sie herausreißt
 const MANNSCHAFT = [
   { name: 'gitarrist', x: -240, latten: [0, 1], hoehe: 640 },
-  { name: 'wuschelfigur', x: -110, latten: [2, 3], hoehe: 600 },
+  { name: 'tollenfigur', x: -110, latten: [2, 3], hoehe: 600 },
   { name: 'pinkfigur', x: 20, latten: [4, 5], hoehe: 620 },
   { name: 'schlagzeuger', x: 150, latten: [6, 7], hoehe: 650 },
   { name: 'bassistin', x: 285, latten: [9], hoehe: 630 },
