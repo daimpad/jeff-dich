@@ -2,7 +2,7 @@
 
     python3 tools/figuren/breider_muff.py    schreibt shared/brand/figuren/breider-muff/ (Nacht) und .../breider-muff/tag/
 
-Technik, Farben und Augen kommen aus muff.py. Eigen sind Körper, Speckfalten, Münder und das, was im Fell hängt.
+Technik und Augen kommen aus muff.py. Eigen sind Fellfarbe, Körper, Speckfalten, Münder, Sabber und das, was im Fell hängt.
 Gleicher Maßstab wie muff.py: Mit gleichem Faktor eingesetzt stimmt das Größenverhältnis der beiden.
 """
 
@@ -10,13 +10,19 @@ import math
 
 import muff as m
 from metal import K, L, P, U, keil, wuerfeln
-from muff import F, FARBEN, auge, lippe
+from muff import F, auge, lippe
 from tusche import tusche
 from zeichnen import neue_id, rund, zurueck
 
 ZIEL = m.WURZEL / 'shared/brand/figuren/breider-muff'
 BOX = (-450, -400, 900, 440)
 MASSE = dict(RX=352, RY=172, RZ=238, CY=-158)
+# Muffiges, vergilbtes Oliv wie ein alter Sofabezug. Kein reines Braun, das sähe nach Hautfarbe aus
+FELL = {
+    'nacht': dict(grau='#8E8752', hell='#B9B07A', matt='#706A40', tief='#565233', strich='#434029', schatten=('#777145', '#625D3A', '#4D492F'), auge='#C6BE9C', metall='#C8CCC4', blech='#7E8683'),
+    'tag': dict(grau='#ABA164', hell='#D6CC92', matt='#8B834F', tief='#6D673F', strich='#585334', schatten=('#928A54', '#7B7447', '#645E3A'), auge='#E0D8B8', metall='#DAD8CC', blech='#949487'),
+}
+SABBER = {'nacht': ('#B9CDB4', '#EEF5E6', '#86A08A'), 'tag': ('#CFE0C6', '#FAFDF2', '#9DB69C')}
 MOOS = {'nacht': ('#3F5238', '#5C7349', '#7E9560'), 'tag': ('#5B6E45', '#7D9259', '#A2B476')}
 SOCKE = {'nacht': ('#3D6660', '#C9C7B6', '#8F8E80'), 'tag': ('#4E827A', '#EAE3D0', '#B3AC9B')}
 farbe = {}
@@ -67,13 +73,13 @@ class Blick(m.Blick):
         kugel = math.sqrt(max(0.05, 1 - ((y - m.CY) / m.RY) ** 2))
         return a * min(1.35, max(0.6, s.w * breite(y) / s.e / kugel)), y
 
-    def haften(s, x, y, inhalt, dreh=0, hinten=False):
+    def haften(s, x, y, inhalt, dreh=0, hinten=False, gerade=False):
         """Gegenstände bleiben in Form und werden zur Seite hin nur schmaler."""
         t = s.tiefe(x, y, hinten)
         if t < 0.2:
             return ''
         a, b = s.f(x, y, hinten)
-        return f'<g transform="translate({a:.1f} {b:.1f}) rotate({dreh + 26 * a / s.w:.1f}) scale({min(1, 0.55 + 0.6 * t):.2f} 1)">{inhalt}</g>'
+        return f'<g transform="translate({a:.1f} {b:.1f}) rotate({0 if gerade else dreh + 26 * a / s.w:.1f}) scale({min(1, 0.55 + 0.6 * t):.2f} 1)">{inhalt}</g>'
 
 
 def leib(huelle, feld, licht, w, links, falten):
@@ -152,6 +158,27 @@ MUND = {
     'schief': lambda: P(tusche(rund([(-60, 8), (-24, 0), (18, 0), (62, 12)]), 5.6, 1), K) + P(keil((-22, 14), (30, 17), 3.4, 0.14), F['tief']),
     'gaehnt': lambda: lippe([(-46, -14), (-24, -34), (24, -34), (46, -14)], [(-50, 18), (-28, 40), (28, 40), (50, 18)], 4.4),
 }
+# Wo der Sabber austritt und wie lang er hängt; bei offenem Mund von der Unterlippe
+SABBER_AN = {
+    'zu': (70, 3, 62), 'm': (54, 4, 48), 'schief': (52, 9, 58), 'grinst': (78, -12, 64), 'schmollt': (66, 15, 46), 'e': (56, 12, 56),
+    'a': (42, 28, 50), 'o': (15, 20, 48), 'u': (9, 11, 44), 'gaehnt': (28, 38, 52),
+}
+
+
+def sabber(mund, mehr=1):
+    """Zäher Faden mit dickem Tropfen am Ende, daneben ein kurzer zweiter."""
+    l = SABBER_AN[mund][2] * mehr
+    voll, glanz, tief = farbe['sabber']
+    form = [(-8, -3), (0, -5), (9, -2), (6, l * 0.22), (4, l * 0.5), (5, l * 0.68), (10, l * 0.84), (9, l * 0.98), (1, l * 1.06), (-7, l * 0.98), (-8, l * 0.84), (-3, l * 0.68), (-2, l * 0.45), (-4, l * 0.2)]
+    kurz = [(-22, -2), (-13, -3), (-13, 6), (-12, 14), (-16, 20), (-21, 14), (-20, 6)]
+    o = ''
+    for f in (kurz, form):
+        o += P(tusche(rund(f, True), 5, 1), K) + P(rund(f, True), voll)
+    o += P(rund([(5, l * 0.72), (9, l * 0.84), (8, l * 0.97), (1, l * 1.03), (-3, l * 1.01), (4, l * 0.92)], True), tief)
+    o += P(keil((-1, 1), (0, l * 0.5), 2.6, 0.04), glanz) + P(rund([(-5, l * 0.82), (-2, l * 0.77), (0, l * 0.83), (-2, l * 0.9), (-5, l * 0.89)], True), glanz)
+    return f'<g data-teil="sabber">{o}</g>'
+
+
 AUSDRUCK = {  # linkes Auge, rechtes Auge, Mund
     'gelangweilt': (dict(offen=0.34), dict(offen=0.22), 'zu'),
     'stimmt_zu': (dict(offen=0.42, blick=(-7, 0)), dict(offen=0.34, blick=(-7, 0)), 'm'),
@@ -172,6 +199,10 @@ def gesicht(b, ausdruck, mund=None):
     hoch = 16 if mu == 'gaehnt' else 0
     o = b.auf(-52, -196 - hoch, f'<g data-teil="auge-links">{gross(li, -1)}</g>') + b.auf(52, -194 - hoch, f'<g data-teil="auge-rechts">{gross(re, 1)}</g>')
     o += b.auf(2, -124 - hoch * 0.6, f'<g data-teil="mund" data-mund="{mu}">{MUND[mu]()}</g>')
+    x, y, _ = SABBER_AN[mu]
+    if math.sin(b.g) > 0.8:  # von rechts gesehen läuft er aus dem näheren Mundwinkel
+        x = -x * 0.8
+    o += b.haften(2 + x, -124 - hoch * 0.6 + y, sabber(mu, 1.45 if ausdruck == 'eingenickt' else 1), gerade=True)
     return f'<g data-teil="gesicht" data-ausdruck="{ausdruck}">{o}</g>'
 
 
@@ -205,8 +236,8 @@ def bilder():
 
 def baue():
     for zeit, ordner in (('nacht', ZIEL), ('tag', ZIEL / 'tag')):
-        F.update(FARBEN[zeit])
-        farbe.update(moos=MOOS[zeit], socke=SOCKE[zeit])
+        F.update(FELL[zeit])
+        farbe.update(moos=MOOS[zeit], socke=SOCKE[zeit], sabber=SABBER[zeit])
         ordner.mkdir(parents=True, exist_ok=True)
         for i, (name, angaben) in enumerate(bilder().items(), 1):
             zurueck(i * 1000)
