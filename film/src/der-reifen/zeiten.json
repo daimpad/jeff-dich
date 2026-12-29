@@ -1,0 +1,375 @@
+{
+  "dauer": 161.9,
+  "bilder": [
+    {
+      "name": "Schraube",
+      "ab": 0,
+      "dauer": 3.2
+    },
+    {
+      "name": "Feldrand",
+      "ab": 3.2,
+      "dauer": 3.4
+    },
+    {
+      "name": "Abmachung",
+      "ab": 6.6,
+      "dauer": 7.667
+    },
+    {
+      "name": "RolltLos",
+      "ab": 14.267,
+      "dauer": 4.6
+    },
+    {
+      "name": "Rechnet",
+      "ab": 18.867,
+      "dauer": 7.833
+    },
+    {
+      "name": "Runden",
+      "ab": 26.7,
+      "dauer": 6.5
+    },
+    {
+      "name": "Halm",
+      "ab": 33.2,
+      "dauer": 4.1
+    },
+    {
+      "name": "VonOben",
+      "ab": 37.3,
+      "dauer": 5.0
+    },
+    {
+      "name": "LupeNah",
+      "ab": 42.3,
+      "dauer": 2.4
+    },
+    {
+      "name": "EineSpur",
+      "ab": 44.7,
+      "dauer": 6.2
+    },
+    {
+      "name": "Befragung",
+      "ab": 50.9,
+      "dauer": 11.733
+    },
+    {
+      "name": "ImReifen",
+      "ab": 62.633,
+      "dauer": 13.467
+    },
+    {
+      "name": "Dorfstrasse",
+      "ab": 76.1,
+      "dauer": 8.033
+    },
+    {
+      "name": "AmZiel",
+      "ab": 84.133,
+      "dauer": 5.5
+    },
+    {
+      "name": "Einparken",
+      "ab": 89.633,
+      "dauer": 6.0
+    },
+    {
+      "name": "Parkplatz",
+      "ab": 95.633,
+      "dauer": 11.0
+    },
+    {
+      "name": "Einladung",
+      "ab": 106.633,
+      "dauer": 3.2
+    },
+    {
+      "name": "AufDemHuegel",
+      "ab": 109.833,
+      "dauer": 7.0
+    },
+    {
+      "name": "Kante",
+      "ab": 116.833,
+      "dauer": 4.833
+    },
+    {
+      "name": "Donnert",
+      "ab": 121.667,
+      "dauer": 4.0
+    },
+    {
+      "name": "TuerAuf",
+      "ab": 125.667,
+      "dauer": 6.0
+    },
+    {
+      "name": "ImKofferraum",
+      "ab": 131.667,
+      "dauer": 6.033
+    },
+    {
+      "name": "Rueckgabe",
+      "ab": 137.7,
+      "dauer": 4.733
+    },
+    {
+      "name": "Verweigert",
+      "ab": 142.433,
+      "dauer": 5.6
+    },
+    {
+      "name": "NichtAmReifen",
+      "ab": 148.033,
+      "dauer": 6.867
+    },
+    {
+      "name": "Schluss",
+      "ab": 154.9,
+      "dauer": 7.0
+    }
+  ],
+  "saetze": [
+    {
+      "bild": "Abmachung",
+      "wer": "klein",
+      "text": "Ohne Reifen keine Bühne. Ohne Bühne keine Leute.",
+      "von": 0.8,
+      "bis": 3.73
+    },
+    {
+      "bild": "Abmachung",
+      "wer": "klein",
+      "text": "Hast du ihn?",
+      "von": 4.73,
+      "bis": 5.45
+    },
+    {
+      "bild": "Rechnet",
+      "wer": "bauer",
+      "text": "Mit dreien fährt er im Kreis.",
+      "von": 1.6,
+      "bis": 3.78
+    },
+    {
+      "bild": "Rechnet",
+      "wer": "bauer",
+      "text": "Rund ist auch schön.",
+      "von": 5.48,
+      "bis": 6.94
+    },
+    {
+      "bild": "Halm",
+      "wer": "bauer",
+      "text": "So.",
+      "von": 2.4,
+      "bis": 2.89
+    },
+    {
+      "bild": "EineSpur",
+      "wer": "kommissarin",
+      "text": "Eine Spur.",
+      "von": 1.2,
+      "bis": 1.78
+    },
+    {
+      "bild": "EineSpur",
+      "wer": "kommissar",
+      "text": "Nur eine. Der Täter fährt Einrad.",
+      "von": 2.48,
+      "bis": 4.81
+    },
+    {
+      "bild": "Befragung",
+      "wer": "kommissarin",
+      "text": "Haben Sie etwas gesehen?",
+      "von": 0.7,
+      "bis": 2.1
+    },
+    {
+      "bild": "Befragung",
+      "wer": "oma",
+      "text": "Ja. Einen Reifen.",
+      "von": 2.6,
+      "bis": 4.73
+    },
+    {
+      "bild": "Befragung",
+      "wer": "kommissarin",
+      "text": "Das sagen hier alle.",
+      "von": 5.33,
+      "bis": 6.38
+    },
+    {
+      "bild": "Befragung",
+      "wer": "oma",
+      "text": "Wer viel fragt, kriegt viel Antwort.",
+      "von": 7.08,
+      "bis": 10.73
+    },
+    {
+      "bild": "ImReifen",
+      "wer": "klein",
+      "text": "Halt an!",
+      "von": 0.6,
+      "bis": 1.18
+    },
+    {
+      "bild": "ImReifen",
+      "wer": "breit",
+      "text": "Wo?",
+      "von": 1.48,
+      "bis": 2.03
+    },
+    {
+      "bild": "ImReifen",
+      "wer": "klein",
+      "text": "Hier!",
+      "von": 2.28,
+      "bis": 2.62
+    },
+    {
+      "bild": "ImReifen",
+      "wer": "breit",
+      "text": "Da waren wir schon.",
+      "von": 2.97,
+      "bis": 4.58
+    },
+    {
+      "bild": "ImReifen",
+      "wer": "klein",
+      "text": "Die laufen unserer Spur nach! Die finden die Bühne!",
+      "von": 5.08,
+      "bis": 8.12
+    },
+    {
+      "bild": "ImReifen",
+      "wer": "breit",
+      "text": "Ich sehe das Problem nicht.",
+      "von": 8.62,
+      "bis": 10.73
+    },
+    {
+      "bild": "ImReifen",
+      "wer": "klein",
+      "text": "Weil du gerade unten bist!",
+      "von": 11.13,
+      "bis": 12.66
+    },
+    {
+      "bild": "Dorfstrasse",
+      "wer": "crew-1",
+      "text": "Der Reifen hat voll den Run.",
+      "von": 1.6,
+      "bis": 3.04
+    },
+    {
+      "bild": "Dorfstrasse",
+      "wer": "buerger-3",
+      "text": "Er kommt gerade wieder.",
+      "von": 3.54,
+      "bis": 5.0
+    },
+    {
+      "bild": "Dorfstrasse",
+      "wer": "kommissarin",
+      "text": "Bitte. Wir arbeiten.",
+      "von": 5.5,
+      "bis": 6.85
+    },
+    {
+      "bild": "Parkplatz",
+      "wer": "ufomutter",
+      "text": "Zwei Erwachsene, ein Kind. Wo können wir parken?",
+      "von": 0.9,
+      "bis": 4.25
+    },
+    {
+      "bild": "Parkplatz",
+      "wer": "kommissar",
+      "text": "Haben Sie einen Reifen gesehen?",
+      "von": 4.75,
+      "bis": 6.33
+    },
+    {
+      "bild": "Parkplatz",
+      "wer": "ufomutter",
+      "text": "Wir haben keine Reifen.",
+      "von": 6.83,
+      "bis": 8.25
+    },
+    {
+      "bild": "Parkplatz",
+      "wer": "kommissar",
+      "text": "Dann scheiden Sie aus.",
+      "von": 8.85,
+      "bis": 9.9
+    },
+    {
+      "bild": "Einladung",
+      "wer": "saengerin",
+      "text": "Un ihr? Kommt rein!",
+      "von": 0.6,
+      "bis": 2.28
+    },
+    {
+      "bild": "AufDemHuegel",
+      "wer": "klein",
+      "text": "Ohne Bühne keine Leute.",
+      "von": 2.2,
+      "bis": 3.43
+    },
+    {
+      "bild": "AufDemHuegel",
+      "wer": "breit",
+      "text": "Die Leute sind schon da.",
+      "von": 3.93,
+      "bis": 6.01
+    },
+    {
+      "bild": "Kante",
+      "wer": "klein",
+      "text": "Da kannste nix machen. Außer anders. Roll!",
+      "von": 0.8,
+      "bis": 3.95
+    },
+    {
+      "bild": "ImKofferraum",
+      "wer": "ufokind",
+      "text": "Mama, im Kofferraum cringt was.",
+      "von": 2.2,
+      "bis": 4.44
+    },
+    {
+      "bild": "Rueckgabe",
+      "wer": "ufokind",
+      "text": "Jeff dich.",
+      "von": 2.2,
+      "bis": 2.72
+    },
+    {
+      "bild": "Verweigert",
+      "wer": "breit",
+      "text": "Hab ihn.",
+      "von": 3.4,
+      "bis": 4.39
+    },
+    {
+      "bild": "NichtAmReifen",
+      "wer": "kommissarin",
+      "text": "Der Reifen ist doch wieder dran?",
+      "von": 1.4,
+      "bis": 3.04
+    },
+    {
+      "bild": "NichtAmReifen",
+      "wer": "bauer",
+      "text": "Dann lag’s nicht am Reifen.",
+      "von": 3.94,
+      "bis": 5.67
+    }
+  ]
+}
