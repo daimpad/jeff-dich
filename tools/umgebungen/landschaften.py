@@ -7,7 +7,7 @@ import math
 
 from metal import *  # noqa: F403
 from metal import K, L, P, U, bei, bogenkeil, federn, form, kante, keil, koerper, linie, n, pt, rund, schein, strom, tusche, wuerfeln
-from zeichnen import herz_d
+from zeichnen import herz_d, neue_id
 
 
 def gruppe(name, *teile):
@@ -31,8 +31,7 @@ def ungeheuer(p):
         st += f'M{x - 18} {y + 16}Q{x - 16} {y - l * 0.5} {x - 24} {y - l}Q{x + 8} {y - l * 0.4} {x + 20} {y + 18}Z'
     f, h = p['tier'], p['tierl']
     o = form(st, p['glut'], 5) + P(federn(st, 2, 0.8, 1.2, (1, -0.2)), K) + form(hals + r1 + r2 + schw, f, 7)
-    o += P('M60 -262L188 -284L196 -262L176 -218L70 -214Z', K) + form(kopf, f, 7) + P(hals, f)
-    o += form('M56 -262Q120 -276 194 -276L178 -226Q110 -214 62 -236Z', '#5E1218', 4)
+    o += form(kopf, f, 7) + P(hals, f)
     z = ''
     for i, x in enumerate(range(74, 192, 15)):
         yo = -270 - (x - 74) * 0.055
@@ -40,7 +39,6 @@ def ungeheuer(p):
         if 82 < x < 172:
             yu = -226 + (x - 80) * 0.03
             z += L([(x - 4, yu), (x + 9, yu + 1), (x + 3, yu - (20 if i == 4 else 12))])
-    o += form(z, p['horn'], 2)
     sh = strom([(-66, 60), (-82, -30), (-98, -110), (-84, -190), (-40, -252)], [60, 50, 34, 26, 4]) + 'M128 60Q144 -30 200 -56Q176 0 190 60ZM396 60Q404 14 430 -4Q420 24 428 60ZM-18 -258Q20 -226 60 -214Q110 -200 160 -204Q120 -192 70 -198Q10 -206 -18 -230Z'
     for i in range(30):
         t = i / 30
@@ -60,8 +58,26 @@ def ungeheuer(p):
     li += ''.join(keil((6 + i * 7, -334 - i * 1.4), (i * 7, -308 + U(-4, 8)), 2) for i in range(9)) + ''.join(keil((94 + i * 9, -226 + i), (90 + i * 9, -212 + i * 0.6), 1.7) for i in range(9))
     o += P(sh, K) + P(li, h)
     o += form('M46 -308Q66 -300 98 -304Q92 -282 70 -282Q52 -286 46 -308Z', p['auge'], 4) + P('M74 -302L82 -302L79 -284L73 -285ZM30 -322L62 -318L108 -304L104 -314L70 -332L40 -334ZM176 -300q8 -6 12 2q-6 4 -12 -2Z', K)
+    # Das offene Maul ist ausgespart: zwischen den Zähnen sieht man die Landschaft
+    i = neue_id('clip')
+    o = f'<mask id="{i}" maskUnits="userSpaceOnUse" x="-300" y="-500" width="1100" height="700"><path fill="#FFF" d="M-300 -500H800V200H-300Z"/><path fill="#000" d="M56 -262Q120 -276 214 -275L214 -227L178 -226Q110 -214 62 -236Z"/></mask><g mask="url(#{i})">{o}</g>'
+    o += P(tusche('M196 -275Q120 -276 56 -262L62 -236Q110 -214 178 -226', 5, 1), K) + form(z, p['horn'], 2)
     o += ''.join(f'<path d="M182 -286a11 11 0 1 0 13 -2" fill="none" stroke="{f_}" stroke-width="{b}"/>' for f_, b in ((K, 9), (p['horn'], 4.5)))
     return o + P('M-102 -150Q-58 -126 -10 -146L-10 -118Q-58 -98 -104 -122Z', K) + nieten(p, [(-92 + i * 15.6, -132 + math.sin(i / 5 * 3.14) * 9) for i in range(6)])
+
+
+def wacholder(p, h):
+    """Wacholder, wie er auf den Heiden der Eifel steht: schmale, zottige Säule."""
+    d, l = strom([(0, 4), (-h * 0.03, -h * 0.4), (h * 0.02, -h)], [h * 0.36, h * 0.34, 2]), ''
+    for _ in range(int(h * 1.1)):
+        t = U(0, 0.94)
+        x, y = U(-0.19, 0.19) * h * (1 - t * 0.8), -h * t
+        q = keil((x, y), (x * 1.5 + U(-2, 2), y - h * U(0.08, 0.2)), h * 0.045)
+        if x > 0 and U(0, 1) < 0.5:
+            l += q
+        else:
+            d += q
+    return P(d, K) + P(l, p['waldl'])
 
 
 def steg(p):
@@ -77,7 +93,7 @@ def steg(p):
             o += form(L(q), hz, 3) + P(''.join(keil((x + b * k + U(0, 4), 812), (x + b * k + 30 + U(-3, 3), 868), U(1.1, 2.4)) for k in (0.3, 0.6, 0.85)), hl)
         x += b + 3
     o += bei(232, 850, boxenturm(p))
-    o += '<path d="M330 846Q430 900 470 872T560 880Q640 910 690 868T800 836" fill="none" stroke="#0A0D0D" stroke-width="5"/>' + bei(440, 828, gitarre_v(p), 1.02, -13)
+    o += '<path d="M330 846Q430 900 470 872T560 880Q640 910 690 868T800 836" fill="none" stroke="#0A0D0D" stroke-width="5"/>' + bei(438, 780, gitarre_v(p), 1.02, -13)
     o += form(L(kante([(584, 840), (597, 840), (596, 668), (586, 668), (584, 840)], 1.5, 26)), hz, 3) + f'<path d="M590 676Q610 652 640 664L642 676" fill="none" stroke="{hz}" stroke-width="7"/>'
     return gruppe('steg', o) + bei(641, 688, laterne(p), name='laterne', klasse='licht')
 
@@ -100,7 +116,7 @@ def wasser(p, gx, ufer, unten=1090, anz=330):
 def maar(p):
     wuerfeln(7)
     gx, gy = 1290, 250
-    o = himmel(p, gx, gy) + fledermaeuse(((1090, 150, 1.2), (1010, 196, 0.8), (1156, 96, 0.7), (930, 140, 0.55), (1420, 330, 0.7)))
+    o = himmel(p, gx, gy) + milane(((1090, 150, 1.2), (1010, 196, 0.8), (1156, 96, 0.7), (930, 140, 0.55), (1420, 330, 0.7)))
     o += vulkan_fern(p, 686, 470)
     rand = [(480, 470), (700, 446), (980, 452), (1260, 436), (1520, 380), (1720, 326), (1940, 292)]
     f = linie(rand)
@@ -108,14 +124,17 @@ def maar(p):
     for dy, i in ((90, 1), (150, 2)):
         kr += P(L([(480, 700)] + [(x, f(x) + dy) for x in range(480, 1961, 60)] + [(1940, 700)]), p['wald'][i])
     o += gruppe('kraterrand', kr, waldsaum(p, f, 500, 1960, gx, ((0, 60, 104, 24), (56, 74, 128, 30), (118, 80, 140, 33)), 604))
-    hang = [(-20, 356), (120, 330), (330, 338), (470, 396), (600, 470), (700, 556), (790, 612)]
+    hang = [(-20, 356), (120, 336), (240, 340), (400, 342), (476, 350), (560, 402), (640, 478), (716, 556), (790, 612)]
     hg = gelaende(hang, 625, p['hang'], p['hangl'], 210)
     hg += form(strom([(318, 344), (372, 392), (336, 440), (420, 500), (560, 560), (640, 616)], [10, 15, 20, 26, 34, 48]), p['weg'], 3)
     wuerfeln(5)
-    hg += P(kahl(150, 348, 190), K)
+    zw = []
+    hg += P(kahl(150, 348, 190, enden=zw), K) + laubreste(p, zw, 90)
     wuerfeln(8)
-    hg += ''.join(bei(x, y, form(kreuz(h), p['kopf2'], 1.5), 1, w) for x, y, h, w in ((214, 344, 30, -5), (244, 342, 24, 7), (190, 350, 22, 3), (424, 382, 28, 8), (452, 398, 24, -9)))
-    o += gruppe('kapellenhang', hg, bei(294, 346, kapelle(p), name='kapelle'))
+    hg += ''.join(bei(x, y, wacholder(p, h)) for x, y, h in ((206, 346, 44), (232, 348, 30), (496, 366, 50), (524, 384, 34), (578, 428, 42)))
+    # Gras am Sockel, damit die Kapelle im Hang steht
+    so = P(''.join(keil((x, 358 + U(-1, 4)), (x + U(-7, 7), 350 - U(4, 14)), U(2, 3.6), U(-0.1, 0.1)) for x in [U(256, 456) for _ in range(90)] if not 276 < x < 326), p['hang']) + P(''.join(keil((x, 357 + U(-1, 4)), (x + U(-7, 7), 350 - U(2, 11)), U(1.2, 2.2), U(-0.1, 0.1)) for x in [U(256, 456) for _ in range(50)] if not 276 < x < 326), p['hangl'])
+    o += gruppe('kapellenhang', hg, bei(294, 346, kapelle(p), name='kapelle'), so)
     o += wasser(p, gx, [(-20, 612), (400, 616), (760, 606), (1200, 602), (1600, 606), (1940, 600)])
     o += nebel(p, 'nebel-hinten', ((1500, 588, 1000, 26, 0.5, 60), (620, 610, 760, 20, 0.45, 44)))
     tier = f'<clipPath id="clip-wasserlinie"><path d="M600 200H1700V796H600Z"/></clipPath><g clip-path="url(#clip-wasserlinie)">{bei(880, 784, ungeheuer(p), 1.08, name="ungeheuer")}</g>'
@@ -195,18 +214,28 @@ def basaltfeld(p, y0, zellen, gx):
     return o
 
 
-def morgenstern(p):
-    """Abrisskugel mit Dornen; Nullpunkt = Aufhängung."""
+def spiegelkugel(p):
+    """Discokugel an der Krankette; Nullpunkt = Aufhängung."""
     o = ''
-    for i in range(9):
+    for i in range(8):
         o += f'<ellipse cx="{(i % 2) * 1.6 - 0.8}" cy="{i * 9.6 + 4}" rx="{4.6 if i % 2 else 2.4}" ry="6.6" fill="none" stroke="{K}" stroke-width="5"/><ellipse cx="{(i % 2) * 1.6 - 0.8}" cy="{i * 9.6 + 4}" rx="{4.6 if i % 2 else 2.4}" ry="6.6" fill="none" stroke="{p["metall"]}" stroke-width="2"/>'
-    d = ''
-    for w in range(0, 360, 30):
-        a = math.radians(w + 8)
-        c, s = math.cos(a), math.sin(a)
-        d += L([(c * 38 - s * 9, 130 + s * 38 + c * 9), (c * 68, 130 + s * 68), (c * 38 + s * 9, 130 + s * 38 - c * 9)])
-    o += form(d, p['metall'], 4) + koerper(rund([(math.cos(i * 0.628) * 43, 130 + math.sin(i * 0.628) * 43) for i in range(10)], True), p['kopf'], p['horn'], 4.5, (-0.5, -0.85), 16, dicht=1.6)
-    return o + ''.join(form(L([(x - 8, y + 6), (x + 8, y + 5), (x - 2, y - 13)]), p['metall'], 2.6) for x, y in ((-16, 120), (14, 134), (-6, 152), (6, 106)))
+    r, cy = 50, 134
+    o += form(L([(-9, 78), (9, 78), (12, 90), (-12, 90)]), p['metall'], 3) + f'<circle cx="0" cy="{cy}" r="{r + 3}" fill="{K}"/>'
+    # Spiegelplättchen in Breitenkreisen, Licht von links oben
+    f = {}
+    for i in range(9):
+        a0, a1 = (math.radians(-90 + 20 * k) for k in (i, i + 1))
+        for j in range(10):
+            b0, b1 = (math.radians(-90 + 18 * k) for k in (j, j + 1))
+            q = [(math.sin(b) * math.cos(a) * r, cy + math.sin(a) * r) for a, b in ((a0 + 0.03, b0 + 0.03), (a0 + 0.03, b1 - 0.03), (a1 - 0.03, b1 - 0.03), (a1 - 0.03, b0 + 0.03))]
+            am, bm = (a0 + a1) / 2, (b0 + b1) / 2
+            h = -0.5 * math.sin(bm) * math.cos(am) - 0.65 * math.sin(am) + 0.57 * math.cos(am) * math.cos(bm) + U(-0.22, 0.22)
+            farbe = p['horn'] if h > 0.92 else p['metall'] if h > 0.55 else p['steinl'] if h > 0.25 else p['stein']
+            if U(0, 1) < 0.09:
+                farbe = p['glut2']
+            f[farbe] = f.get(farbe, '') + L(q)
+    o += ''.join(P(d, c) for c, d in f.items())
+    return o + P(''.join(keil((x - l, y), (x + l, y), 3.4) + keil((x, y - l), (x, y + l), 3.4) for x, y, l in ((-20, 110, 17), (24, 142, 10))), p['horn'])
 
 
 def grubenkran(p):
@@ -226,7 +255,7 @@ def grubenkran(p):
     o += balken((4, -240), (8, -304), 15) + balken((-108, -202), (272, -324), 17)
     o += f'<path d="M9 -300L262 -326M9 -300L-96 -208" fill="none" stroke="{K}" stroke-width="4"/><path d="M9 -300L262 -326M9 -300L-96 -208" fill="none" stroke="{p["metall"]}" stroke-width="1.4"/>'
     o += koerper(L(kante([(-134, -214), (-92, -222), (-80, -172), (-122, -160), (-134, -214)], 2, 18)), p['stein'], p['steinl'], 4)
-    return o + bei(260, -318, morgenstern(p), 0.86, name='abrisskugel') + ''.join(form(f'M{x - 9} {y}a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z', p['metall'], 3) for x, y in ((9, -300), (260, -322)))
+    return o + bei(260, -318, spiegelkugel(p), 0.86, name='spiegelkugel') + ''.join(form(f'M{x - 9} {y}a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z', p['metall'], 3) for x, y in ((9, -300), (260, -322)))
 
 
 def uhu(p):
@@ -282,7 +311,7 @@ def steinbruch(p):
             return h, p['moos'] if U(0, 1) < 0.35 else p['kopf2'], p['steinl']
         return None
 
-    o = himmel(p, gx, gy, 84, 330) + fledermaeuse(((1180, 96, 1.1), (1100, 146, 0.7), (1270, 60, 0.6), (700, 120, 0.8), (620, 90, 0.5)))
+    o = himmel(p, gx, gy, 84, 330) + milane(((1180, 96, 1.1), (1100, 146, 0.7), (1270, 60, 0.6), (700, 120, 0.8), (620, 90, 0.5)))
     kt = [(-20, 300), (300, 240), (640, 226), (960, 240), (1300, 226), (1640, 244), (1940, 300)]
     f = linie(kt)
     o += gruppe('wald', P(L([(-20, 700), *kt, (1940, 700)]), p['wald'][1]), waldsaum(p, f, -20, 1950, gx, ((0, 80, 150, 27), (34, 70, 120, 34))))
@@ -304,15 +333,16 @@ def steinbruch(p):
         fk += fackel(p, round(960 + math.sin(a) * rr * 1.12), round(y0 - math.cos(a) * rr * 0.36 - st * 33))
     o += gruppe('fackeln', fk) + bei(512, 268, uhu(p), 1.05, name='uhu')
     # Backline auf dem Säulenrund, davor bleibt Platz für die Band
-    o += gruppe('backline', *(bei(x, y, boxenturm(p, 96, 92), s) for x, y, s in ((764, 746, 0.92), (872, 738, 0.92), (1012, 738, 0.92), (1120, 746, 0.92))))
+    o += gruppe('backline', *(bei(x, y, P('M-7 2L98 5L122 -10L20 -16Z', K, 0.6) + boxenturm(p, 96, 92), 0.84, spiegeln=g) for x, y, g in ((840, 762, False), (1082, 762, True), (736, 776, False), (1186, 776, True))))
     o += nebel(p, 'nebel', ((330, 852, 640, 14, 0.2, 22), (1560, 846, 560, 14, 0.2, 22)))
     vg = P(L(kante([(-20, 1090), (-20, 902), (120, 914), (270, 968), (420, 1012), (600, 1052), (690, 1090)], 6, 24)) + L(kante([(1230, 1090), (1340, 1046), (1500, 1012), (1650, 962), (1800, 908), (1940, 892), (1940, 1090)], 6, 24)), p['vorn'])
     vg += bei(1712, 1004, grubenkran(p), 1.5, spiegeln=True, name='grubenkran')
     for x, y, b, h in ((330, 990, 210, 116), (440, 1034, 120, 60), (1540, 1030, 150, 74), (1690, 1010, 220, 110), (90, 1000, 260, 130)):
         vg += bei(x, y, fels(p, b, h))
     wuerfeln(31)
-    dorn = kahl(1860, 1080, 300, max_t=3) + kahl(40, 1090, 250, max_t=3)
-    vg += P(dorn, K) + gras(p, 80, (-10, 560), (1010, 1080)) + gras(p, 80, (1330, 1930), (1000, 1080))
+    zw = []
+    dorn = kahl(1860, 1080, 300, enden=zw, max_t=3) + kahl(40, 1090, 250, enden=zw, max_t=3)
+    vg += P(dorn, K) + laubreste(p, zw, 90, 12) + gras(p, 80, (-10, 560), (1010, 1080)) + gras(p, 80, (1330, 1930), (1000, 1080))
     return o + gruppe('vordergrund', vg)
 
 
@@ -325,9 +355,18 @@ def stiel(p, l=84):
 
 def bass(p):
     """Bass mit Sternkorpus, hängt am Kopf; 250 hoch."""
-    o = koerper('M-8 118L8 118L22 146L62 134L38 178L58 232L6 208L-44 244L-32 186L-62 150L-22 148Z', p['petrol'], p['seel'], 5, (0.6, -0.8), 10)
-    o += form(L([(-5, 30), (5, 30), (7, 172), (-7, 172)]), p['holzl'], 3) + form('M-11 32L-14 2Q0 -6 16 0L10 32Z', K, 2, p['holzl']) + P(''.join(L([(-6, y), (6, y), (6, y + 2), (-6, y + 2)]) for y in range(46, 116, 13)) + 'M-14 186H14V196H-14Z', K)
-    return o + f'<path d="M-3 10V190M3 10V190" stroke="{p["horn"]}" stroke-width="1.1" fill="none"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r="3.6" fill="{p["horn"]}"/>' for x, y in ((-16, 10), (18, 10), (-15, 22), (17, 22)))
+    o = koerper('M-10 116L-6 110L6 110L10 116L22 146L62 134L38 178L58 232L6 208L-44 244L-32 186L-62 150L-22 148Z', p['petrol'], None, 4.6, (0.6, -0.8), 7, 1, 1.2, 1.3)
+    o += f'<path d="M-9 122L-17 154L-48 155L-25 184L-34 230L6 200L46 219L30 176L49 145L18 153L9 122" fill="none" stroke="{p["horn"]}" stroke-width="1.5" stroke-linejoin="round"/>'
+    o += P(''.join(keil((44 - i * 3, 150 + i * 6), (32 - i * 2, 155 + i * 6), 1.5) for i in range(5)) + ''.join(keil((38 + i * 3, 198 + i * 5), (26 + i * 3, 198 + i * 5), 1.5) for i in range(4)), p['seel'])
+    for x, y, s in ((-9, 9, -1), (-9, 22, -1), (10, 6, 1), (10, 19, 1)):
+        o += mechanik(p, x, y, s)
+    o += form('M-7 36L-12 28L-14 2Q-4 6 2 -4Q10 -2 17 0L12 28L7 36Z', '#15181A', 3.4) + f'<path d="M-9 27L-10 7Q-2 8 3 1L12 4L9 27" fill="none" stroke="{p["horn"]}" stroke-width="1.1"/>'
+    brett, saiten = griffbrett(p, 36, 146, 5, 7, 20, 4, 196)
+    o += brett + tonabnehmer(p, 158, 10, 9, 4) + tonabnehmer(p, 177, 10, 9, 4) + form(L([(-12, 191), (12, 191), (12, 199), (-12, 199)]), p['metall'], 1.8) + saiten
+    st = ((-7, 22), (-8, 9), (8, 19), (9, 6))
+    o += '<path d="' + ''.join(f'M{x0} 36L{x} {y}' for x0, (x, y) in zip((-3.6, -1.2, 3.6, 1.2), st)) + f'" fill="none" stroke="{p["horn"]}" stroke-width=".8"/>'
+    o += ''.join(f'<circle cx="{x}" cy="{y}" r="2.2" fill="{p["metall"]}"/><circle cx="{x}" cy="{y}" r=".9" fill="{K}"/>' for x, y in st)
+    return o + drehknopf(p, 24, 188) + drehknopf(p, 32, 201)
 
 
 def v_haengend(p, farbe=None):
@@ -335,11 +374,11 @@ def v_haengend(p, farbe=None):
 
 
 def trommel(p):
-    """Trommel mit Totenkopf auf dem Kessel."""
+    """Trommel mit gesprungenem Herz auf dem Kessel."""
     d = 'M-50 34L-46 100Q0 122 46 100L50 34Z'
     o = f'<path d="M-46 30Q-30 -2 0 0Q30 -2 46 30" fill="none" stroke="{K}" stroke-width="4"/>' + koerper(d, p['lack'], None, 5) + form('M-52 34Q0 56 52 34Q50 14 0 14Q-50 14 -52 34Z', p['horn'], 4)
     o += P(''.join(keil((-30 + i * 9, 26 + U(-3, 3)), (-16 + i * 9, 32 + U(-3, 3)), 1.3) for i in range(6)), K)
-    o += form('M-19 74Q-20 52 0 51Q20 52 19 74L11 82L10 92L-10 92L-11 82Z', p['horn'], 3) + P('M-13 70L-3 72L-6 80L-13 78ZM13 70L3 72L6 80L13 78ZM0 78L4 85L-4 85ZM-6 87H-4V92H-6ZM-1 87H1V92H-1ZM4 87H6V92H4Z', K)
+    o += form(herz_d(0, 73, 42), p['horn'], 3) + P('M-3 55L4 66L-3 73L4 81L0 92L-4 81L-10 73L-3 66Z', p['lack'])
     return o + P(''.join(L([(x, 36), (x + 4, 36), (x + 3, 104), (x, 104)]) for x in (-40, 34)), p['metall'])
 
 
@@ -357,6 +396,15 @@ def mikro(p):
 def becken(p):
     d = 'M-66 30Q-20 12 0 8Q20 12 66 40Q10 48 -66 30Z'
     return koerper(d, p['messing'], p['horn'], 4, schatten=6) + P(''.join(keil((-52 + i * 12, 30 + i * 0.8), (-24 + i * 8, 22 + i * 1.2), 1) for i in range(8)), K) + form('M-9 12Q0 -4 10 14Z', p['messing'], 3)
+
+
+def steinkauz(p):
+    """Steinkauz, Charaktervogel der Streuobstwiesen; schaut aus der Höhle. Nullpunkt = Unterkante."""
+    o = koerper('M-19 0Q-24 -22 -17 -34Q0 -46 17 -34Q24 -22 19 0Z', p['holzl'], p['horn'], 3, (0.5, -0.8), 4)
+    o += P(''.join(keil((x, y), (x, y + 6), 2.4) for x, y in ((-10, -10), (-3, -12), (5, -10), (12, -12), (-6, -5), (8, -5))), p['horn'])
+    for t in (-1, 1):
+        o += f'<circle cx="{t * 8}" cy="-24" r="7.4" fill="{p["horn"]}"/><circle cx="{t * 8}" cy="-23.5" r="5" fill="{p["auge"]}"/><circle cx="{t * 8 + 1}" cy="-23" r="2.6" fill="{K}"/>' + P(f'M{t * 1} -27L{t * 17} -34L{t * 16} -29L{t * 3} -24Z', K)
+    return o + form('M-2.6 -21L2.6 -21L0 -14Z', p['horn'], 1.2)
 
 
 def knorrbaum(p, x, y, h, seed, frucht, laub=1.0, spiegeln=False, gross=True):
@@ -384,10 +432,10 @@ def knorrbaum(p, x, y, h, seed, frucht, laub=1.0, spiegeln=False, gross=True):
             l += q
     s += strom([(-8 - h * 0.1, 4), (12 - h * 0.062, -h * 0.12), (-14 - h * 0.06, -h * 0.25), (10 - h * 0.07, -h * 0.36), (-h * 0.05, -h * 0.5)], [h * 0.07, h * 0.04, h * 0.036, h * 0.045, h * 0.03])
     o += P(s, K) + P(l, p['rindel'], 0.85) + P(federn(aeste, 2.2 * h / 480, 0.8, 0.9, (-0.6, 0.8)), p['rindel'], 0.8)
-    # Astloch mit Augenpaar
+    # Astloch, in dem ein Steinkauz wohnt
     o += form(rau(rund([(4, -h * 0.29), (h * 0.045, -h * 0.25), (h * 0.03, -h * 0.19), (-h * 0.012, -h * 0.2), (-h * 0.02, -h * 0.26)], True), 1, 9), K, 5)
     if gross:
-        o += P(f'M{n(-h * 0.004)} {n(-h * 0.245)}l12 5l-11 4ZM{n(h * 0.038)} {n(-h * 0.245)}l-10 5l9 4Z', p['auge'])
+        o += bei(h * 0.016, -h * 0.205, steinkauz(p), h / 640)
     # Laubreste: dunkle, zerfetzte Büschel an den Zweigenden
     bl, hb, bk = '', '', ''
     z.shuffle(enden)
@@ -493,7 +541,7 @@ def kiste(p):
 def streuobstwiese(p):
     wuerfeln(33)
     gx, gy = 1010, 236
-    o = himmel(p, gx, gy, 112, 470) + fledermaeuse(((1190, 170, 1.0), (1270, 220, 0.6), (820, 130, 0.7), (760, 190, 0.45)))
+    o = himmel(p, gx, gy, 112, 470) + milane(((1190, 170, 1.0), (1270, 220, 0.6), (820, 130, 0.7), (760, 190, 0.45)))
     o += vulkan_fern(p, 700, 520, 0.8)
     h1 = [(-20, 520), (260, 480), (560, 520), (900, 494), (1240, 512), (1560, 466), (1940, 500)]
     f1 = linie(h1)
@@ -528,36 +576,56 @@ def streuobstwiese(p):
 
 # --- Buchenwald -----------------------------------------------------------
 
-def giftpilz(p, farbe, hell, seed, h=150):
-    """Leuchtpilz mit tropfendem, narbigem Hut."""
+def leuchtpilz(p, farbe, hell, seed, h=150):
+    """Leuchtpilz, leicht von unten gesehen: ruhige Kuppel, glimmende Lamellen; größere haben ein müdes Gesicht."""
     wuerfeln(seed)
-    b, nei = h * U(0.46, 0.58), U(-0.14, 0.14) * h
-    st = strom([(0, 6), (nei * 0.1, -h * 0.28), (nei * 0.9, -h * 0.5), (nei, -h * 0.76)], [h * 0.27, h * 0.15, h * 0.13, h * 0.15])
-    e = max(0.45, h / 190)
-    o = koerper(rau(st, h * 0.008, h * 0.09), p['nebel'], p['horn'], 4.4, (0.6, -0.5), 11, e, 1.2)
-    y = -h * 0.7
-    o += form(rau(L([(nei - b * 0.2, -h * 0.56), (nei + b * 0.24, -h * 0.57), (nei + b * 0.32, -h * 0.44), (nei + b * 0.12, -h * 0.49), (nei - b * 0.02, -h * 0.42), (nei - b * 0.14, -h * 0.48), (nei - b * 0.3, -h * 0.43)]), 1, h * 0.1), p['horn'], 3, e=e)
-    o += form(rund([(nei - b, y), (nei - b * 0.4, y + b * 0.2), (nei + b * 0.45, y + b * 0.19), (nei + b, y), (nei + b * 0.3, y - b * 0.18), (nei - b * 0.4, y - b * 0.16)], True), K, 4, e=e)
-    o += P(''.join(keil((nei + i * b * 0.075, y + b * 0.01), (nei + i * b * 0.1, y + b * (0.19 - abs(i) * 0.016)), 1.8 * e) for i in range(-8, 9)), hell)
-    rand = [(nei + b * 1.03, y + 1)]
-    i = 0
-    while rand[-1][0] > nei - b * 0.86:
-        x = rand[-1][0] - b * U(0.1, 0.17)
-        t = (x - nei) / b
-        rand.append((x, y + b * (-0.02 + 0.06 * (1 - t * t)) + (b * U(0.12, 0.34) if i % 3 == 1 else 0)))
-        i += 1
-    kuppe = [(nei - b * 1.03, y + 1), (nei - b * 0.95, y - b * 0.36), (nei - b * 0.55, y - b * U(0.7, 0.86)), (nei + b * U(-0.1, 0.1), y - b * U(0.96, 1.14)), (nei + b * 0.58, y - b * 0.76), (nei + b * 0.97, y - b * 0.34), (nei + b * 1.03, y + 1)]
-    d = rund(kuppe) + 'L' + rund(rand, spannung=5)[1:] + 'Z'
-    o += koerper(d, farbe, hell, 5, (0.55, -0.85), 15, e, 1.3, 1.9)
-    if h > 200:
-        for a, c, r in ((-0.3, -0.36, 0.2), (0.24, -0.38, 0.22)):
-            q = rau(rund([(nei + (a - r) * b, y + (c - r * 0.5) * b), (nei + a * b, y + (c - r * 0.75) * b), (nei + (a + r) * b, y + (c - r * 0.45) * b), (nei + (a + r * 0.6) * b, y + (c + r * 0.8) * b), (nei + (a - r * 0.6) * b, y + (c + r * 0.8) * b)], True), 1.2, 12)
-            o += form(q, K, 4, hell, e=e) + f'<circle cx="{n(nei + a * b)}" cy="{n(y + c * b)}" r="{n(r * b * 0.24)}" fill="{hell}"/>'
-        o += P(L([(nei - 0.03 * b, y - 0.24 * b), (nei - 0.09 * b, y - 0.08 * b), (nei - 0.03 * b, y - 0.1 * b), (nei + 0.03 * b, y - 0.08 * b)]), K)
-    for a, c, r in ((-0.72, -0.32, 0.09), (-0.05, -0.8, 0.13), (0.68, -0.3, 0.1), (0.4, -0.74, 0.07), (-0.42, -0.72, 0.06)) if h > 200 else ((-0.5, -0.4, 0.13), (-0.08, -0.72, 0.16), (0.36, -0.42, 0.18), (0.7, -0.26, 0.09), (-0.78, -0.16, 0.08), (0.02, -0.3, 0.09), (0.42, -0.72, 0.08)):
-        q = L([(nei + a * b + math.cos(k * 0.9) * r * b * U(0.7, 1.15), y + c * b + math.sin(k * 0.9) * r * b * U(0.55, 0.9)) for k in range(7)])
-        o += form(q, p['horn'], 3, e=e) + P(keil((nei + (a - r * 0.4) * b, y + (c + r * 0.3) * b), (nei + (a + r * 0.5) * b, y + (c + r * 0.35) * b), 1.6 * e), K)
-    return o
+    b, nei, e = h * U(0.4, 0.47), U(-0.1, 0.1) * h, max(0.4, h / 210)
+    y, ry = -h * 0.66, b * 0.2
+
+    def el(rx, r2, dy=0.0, k=16):
+        return rund([(nei + math.cos(i * math.tau / k) * rx, y + dy + math.sin(i * math.tau / k) * r2) for i in range(k)], True)
+    ho = b * U(0.92, 1.05)
+    kuppe = [(nei - b, y), (nei - b * 0.97, y - ho * 0.34), (nei - b * 0.72, y - ho * 0.76), (nei - b * 0.3, y - ho * 0.98), (nei + b * 0.12, y - ho), (nei + b * 0.6, y - ho * 0.82), (nei + b * 0.93, y - ho * 0.42), (nei + b, y)]
+    d = rund(kuppe) + f'Q{n(nei + b * 0.9)} {n(y + ry * 0.9)} {n(nei)} {n(y + ry)}Q{n(nei - b * 0.9)} {n(y + ry * 0.9)} {n(nei - b)} {n(y)}Z'
+    o = koerper(d, farbe, hell, 4.6, (0.5, -0.85), 11, e, 1.1, 1.3)
+    # Warzen: flache Tupfen, zum Rand hin schmaler
+    wz = ''
+    for w, t, g in ((-62, 0.5, 0.8), (-38, 0.8, 1), (-6, 0.9, 1.1), (30, 0.84, 0.9), (58, 0.55, 1), (-78, 0.24, 0.6), (76, 0.26, 0.7), (6, 0.66, 0.6)):
+        if h >= 120 and abs(w) < 30 and t < 0.8:
+            continue
+        x, yy, q = nei + math.sin(math.radians(w)) * b * math.sqrt(1 - (t * 0.93) ** 2 * 0.9) * 1.02, y - ho * t, b * 0.085 * g
+        wz += rund([(x + math.cos(i * 0.785) * q * (0.55 + 0.6 * math.cos(math.radians(w))) * U(0.92, 1.08), yy + math.sin(i * 0.785) * q * 0.72 * U(0.92, 1.08)) for i in range(8)], True)
+    o += form(wz, p['horn'], 2.2, e=e)
+    # Lamellen als Lichtquelle
+    o += P(el(b * 0.97, ry * 0.9), K) + P(el(b * 0.9, ry * 0.74), farbe) + P(el(b * 0.9, ry * 0.74), K, 0.45)
+    la = ''
+    for i in range(40):
+        w = i * math.tau / 40
+        c, s = math.cos(w), math.sin(w)
+        la += keil((nei + c * b * 0.88, y + s * ry * 0.72), (nei + c * b * 0.24, y + s * ry * 0.2), 1.5 * e)
+    o += P(la, hell)
+    # Stiel mit Manschette und Knolle
+    st = strom([(0, 4), (nei * 0.05, -h * 0.05), (nei * 0.35, -h * 0.26), (nei * 0.85, -h * 0.48), (nei, y + ry * 0.1)], [h * 0.17, h * 0.2, h * 0.105, h * 0.09, h * 0.11])
+    o += koerper(st, p['nebel'], p['horn'], 4, (0.6, -0.4), 7, e, 0.8, 1)
+    o += P(''.join(keil((nei * 0.4 + t * h * 0.03, -h * 0.3), (nei * 0.1 + t * h * 0.055, -h * 0.06), 1.1 * e) for t in (-0.4, 0.3, 1)), K, 0.55)
+    mx, my = nei * 0.82, -h * 0.47
+    o += form(rund([(mx - h * 0.05, my - h * 0.03), (mx + h * 0.05, my - h * 0.03), (mx + h * 0.1, my + h * 0.035), (mx + h * 0.05, my + h * 0.05), (mx, my + h * 0.038), (mx - h * 0.05, my + h * 0.052), (mx - h * 0.1, my + h * 0.032)], True), p['horn'], 2.8, e=e)
+    if h < 100:
+        return o
+    # Gesicht: schwere Lider, Blick zur Seite, schmales Lächeln
+    blick, g = 1 if seed % 2 else -1, b * 0.165
+    for s in (-1, 1):
+        ex, ey = nei + s * b * 0.33 + blick * b * 0.05, y - ho * 0.5
+        auge_d = f'M{n(ex - g)} {n(ey)}Q{n(ex - g * 0.7)} {n(ey - g * 0.85)} {n(ex)} {n(ey - g * 0.88)}Q{n(ex + g * 0.7)} {n(ey - g * 0.85)} {n(ex + g)} {n(ey)}Q{n(ex + g * 0.6)} {n(ey + g * 0.72)} {n(ex)} {n(ey + g * 0.74)}Q{n(ex - g * 0.6)} {n(ey + g * 0.72)} {n(ex - g)} {n(ey)}Z'
+        px = ex + blick * g * 0.24
+        o += P(auge_d, p['horn']) + f'<circle cx="{n(px)}" cy="{n(ey + g * 0.12)}" r="{n(g * 0.5)}" fill="{farbe}"/><circle cx="{n(px)}" cy="{n(ey + g * 0.12)}" r="{n(g * 0.27)}" fill="{K}"/><circle cx="{n(px + g * 0.16)}" cy="{n(ey + g * 0.24)}" r="{n(g * 0.09)}" fill="{p["horn"]}"/>'
+        lid = 0.02 if (seed + s) % 4 else 0.2
+        o += P(f'M{n(ex - g)} {n(ey)}Q{n(ex - g * 0.7)} {n(ey - g * 0.85)} {n(ex)} {n(ey - g * 0.88)}Q{n(ex + g * 0.7)} {n(ey - g * 0.85)} {n(ex + g)} {n(ey)}Q{n(ex)} {n(ey + g * (lid - 0.24))} {n(ex - g)} {n(ey)}Z', farbe)
+        o += P(tusche(auge_d, 2.8 * e, e), K) + P(keil((ex - g * 1.12, ey + g * 0.04), (ex + g * 1.12, ey + g * 0.04), 2.2 * e, 0.07 - lid * 0.5), K)
+        o += P(keil((ex - g * 0.8, ey - g * 1.2), (ex + g * 0.8, ey - g * 1.2), 1.8 * e, -0.14), K)
+    mu = y - ho * 0.245
+    o += P(strom([(nei - b * 0.17 + blick * b * 0.05, mu - b * 0.015), (nei + blick * b * 0.05, mu + b * 0.035), (nei + b * 0.19 + blick * b * 0.05, mu - b * 0.05)], [1 * e, 3.6 * e, 1.2 * e]), K)
+    return o + P(keil((nei + b * 0.16 + blick * b * 0.05, mu - b * 0.09), (nei + b * 0.22 + blick * b * 0.05, mu - b * 0.02), 2 * e), K)
 
 
 def buche(p, x, b, seed, fuss, dicht=1.0, gx=960):
@@ -593,7 +661,6 @@ def buche(p, x, b, seed, fuss, dicht=1.0, gx=960):
         y, g = fuss - h * (0.3 + i * 0.17 + U(-0.03, 0.03)), b * U(0.17, 0.24)
         cx = fx(-y) + li * b * U(-0.02, 0.1)
         o += P(f'M{n(cx - g * 1.5)} {n(y)}Q{n(cx)} {n(y - g * 1.3)} {n(cx + g * 1.5)} {n(y - g * 0.1)}Q{n(cx)} {n(y - g * 0.7)} {n(cx - g * 1.5)} {n(y)}ZM{n(cx - g)} {n(y + g * 0.1)}Q{n(cx)} {n(y - g * 0.5)} {n(cx + g)} {n(y)}Q{n(cx)} {n(y + g * 0.9)} {n(cx - g)} {n(y + g * 0.1)}Z', K)
-        o += P(f'M{n(cx - g * 0.3)} {n(y)}a{n(g * 0.26)} {n(g * 0.26)} 0 1 0 {n(g * 0.52)} 0a{n(g * 0.26)} {n(g * 0.26)} 0 1 0 {n(-g * 0.52)} 0Z', p['rindel'])
     return o
 
 
@@ -615,11 +682,30 @@ def farnbusch(p, seed, h=100):
                     l += k
                 else:
                     d += k
-        d += keil((0, 0), (ex, ey), 1.6, 0.22 if w > 0 else -0.22)
+        d += strom([(2 * t * (1 - t) * cx + t * t * ex, 2 * t * (1 - t) * cy + t * t * ey) for t in (0.04, 0.3, 0.6, 1)], [2, 1.8, 1.4, 0.4])
     return P(d, p['vorn']) + P(l, p['wiesel'], 0.85)
 
 
+def hirsch(p):
+    """Rothirsch, der zwischen den Stämmen verhofft; Nullpunkt zwischen den Läufen, 190 hoch."""
+    d = strom([(48, -72), (18, -80), (-20, -82), (-40, -92)], [38, 42, 46, 30]) + strom([(-34, -84), (-48, -106), (-52, -128)], [38, 25, 17]) + strom([(-46, -128), (-62, -126), (-78, -119)], [17, 14, 7])
+    d += strom([(-46, -131), (-34, -140), (-26, -140)], [7, 7, 1]) + strom([(50, -84), (60, -76), (60, -66)], [8, 8, 1])
+    for x, k in ((-30, 0), (-18, 5), (38, 0), (50, 6)):
+        d += strom([(x, -70), (x + (3 if x < 0 else 5), -36), (x + (0 if x < 0 else -1), -18), (x + k * 0.4, 2)], [15, 8, 5, 6])
+    for m in (-1, 1):
+        a = [(-52, -134), (-52 + m * 13, -152), (-52 + m * 26, -168), (-52 + m * 25, -194)]
+        d += strom(a, [5, 4.6, 4, 1])
+        for (x, y), (u, v) in zip(((-52 + m * 8, -146), (-52 + m * 19, -160), (-52 + m * 26, -174)), ((m * 4 - 8, -20), (m * 8 - 4, -22), (m * 14, -14))):
+            d += strom([(x, y), (x + u * 0.7, y + v * 0.4), (x + u, y + v)], [3.6, 3, 0.8])
+    li = ''.join(keil((x, -100 + abs(x) * 0.1), (x - 9, -94 + abs(x) * 0.1), 1.6) for x in range(-24, 50, 8)) + ''.join(keil((-40 + i * 3, -122 + i * 7), (-48 + i * 3, -114 + i * 7), 1.6) for i in range(4))
+    return P(d, K) + P(li, p['waldl'])
+
+
 def buchenwald(p):
+    # Leuchten in Bernstein statt Kürbisorange, abends grünes statt orangefarbenes Waldlicht
+    p = dict(p, fenster='#EFC46A')
+    if p['zeit'] == 'tag':
+        p.update(himmel=['#18272A', '#2C443F', '#55705A', '#A9A873'], strich='#7C8A66', gestirn='#EFE0AC', gestirn2='#CDBB80', wald=['#2C4238', '#22332C', '#18241F'], waldl='#8E9A66', nebel='#CFCFA4')
     z = wuerfeln(44)
     gx, gy = 985, 330
     tag = p['zeit'] == 'tag'
@@ -660,7 +746,8 @@ def buchenwald(p):
 
     def pilze(name, liste):
         hof = ''.join(schein(x, y - h * 0.85, h * 0.95, gift[g][1], 0.055 if tag else 0.085) for x, y, h, g in liste)
-        return gruppe(name, hof, *(bei(x, y, giftpilz(p, *gift[g], i * 3 + 2, h)) for i, (x, y, h, g) in enumerate(liste)))
+        return gruppe(name, hof, *(bei(x, y, leuchtpilz(p, *gift[g], i * 3 + 2, h)) for i, (x, y, h, g) in enumerate(liste)))
+    o += gruppe('hirsch', bei(1080, 772, hirsch(p), 0.95))
     o += pilze('pilze-hinten', ((566, 826, 84, 0), (612, 836, 54, 1), (784, 806, 46, 0), (1164, 810, 56, 2), (1204, 820, 86, 1), (1398, 840, 70, 0), (1362, 852, 44, 1), (826, 814, 32, 0)))
     o += gruppe('buchen', *(buche(p, x, b, s, f, 0.9) for x, b, s, f in ((452, 66, 3, 846), (694, 52, 8, 806), (1262, 56, 5, 810), (1496, 70, 12, 852))))
     gr = buche(p, 206, 160, 7, 984, 1.2) + buche(p, 1736, 176, 21, 998, 1.2)
@@ -674,7 +761,7 @@ def buchenwald(p):
     gr += form(herz_d(tx - 2, ty - 116, 26), p['fenster'], 4) + f'<path d="M{tx + 30} {ty - 62}a8 8 0 1 0 9 0" fill="none" stroke="{p["messing"]}" stroke-width="4"/>'
     gr += form(rau(rund([(tx - 66, ty + 10), (tx, ty - 6), (tx + 70, ty + 8), (tx + 60, ty + 26), (tx - 60, ty + 26)], True), 1.5, 16), p['stein'], 4) + schein(tx - 6, 700, 90, p['fenster'], 0.1)
     fe = rau(rund([(tx - 38, 706), (tx - 6, 668), (tx + 28, 702), (tx + 22, 742), (tx - 32, 744)], True), 1.4, 12)
-    gr += form(fe, p['fenster'], 8) + P(L([(tx - 8, 668), (tx - 3, 668), (tx - 3, 744), (tx - 8, 744)]) + L([(tx - 38, 706), (tx + 28, 704), (tx + 28, 709), (tx - 38, 711)]) + f'M{tx + 2} 744Q{tx + 2} 722 {tx + 11} 720Q{tx + 20} 722 {tx + 20} 744ZM{tx + 4} 722l2 -9l5 6l5 -6l2 9Z', K)
+    gr += form(fe, p['fenster'], 8) + P(L([(tx - 8, 668), (tx - 3, 668), (tx - 3, 744), (tx - 8, 744)]) + L([(tx - 38, 706), (tx + 28, 704), (tx + 28, 709), (tx - 38, 711)]) + f'M{tx + 5} 730H{tx + 19}L{tx + 17} 744H{tx + 7}ZM{tx + 11} 731L{tx + 3} 716L{tx + 11} 722L{tx + 12} 709L{tx + 15} 722L{tx + 22} 715L{tx + 14} 731Z', K)
     hz = rau(herz_d(200, 434, 74, -6), 2, 12)
     gr += form(hz, K, 5) + P(federn(hz, 2.4, 1, 1.2, (-0.6, 0.8)), p['rindel']) + P(strom([(166, 404), (194, 430), (206, 434), (238, 464)], [2, 5, 5, 2]), p['rindel'])
     o += gruppe('hausbaum', gr)
@@ -708,14 +795,10 @@ def buchenwald(p):
         else:
             dh += q
     o += gruppe('blaetterdach', P(dach, p['vorn']), P(dh, p['wald'][0] if not tag else p['wiese']), P(''.join(keil((x, f(x) * t), (x + U(-10, 14), f(x) * t + U(10, 24)), 2.2) for x, t in [(U(300, 1640), U(0.7, 1.1)) for _ in range(150)]), p['wiesel'], 0.8))
-    au = ''
-    for x, y, g in ((566, 610, 0.42), (1386, 640, 0.36), (344, 700, 0.3)):
-        au += auge(p, x, y, g) + auge(p, x + 74 * g, y, g, True)
-    o += gruppe('augen', au)
     o += pilze('pilze-vorn', ((436, 996, 256, 2), (566, 1028, 146, 1), (352, 1036, 124, 0), (1440, 1002, 220, 1), (1330, 1034, 120, 0), (1540, 1046, 146, 2), (648, 1056, 74, 0), (1256, 1060, 66, 2)))
     wuerfeln(77)
     vg = bei(748, 1056, fels(p, 130, 62)) + bei(1186, 1030, fels(p, 110, 52)) + ''.join(bei(x, y, farnbusch(p, i + 1, h)) for i, (x, y, h) in enumerate(((80, 1072, 230), (260, 1090, 150), (1856, 1076, 230), (1664, 1092, 150), (500, 1092, 100), (1410, 1094, 104))))
-    sp = ''.join(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(g * 3.4)}" fill="{f}" fill-opacity=".14"/><circle cx="{n(x)}" cy="{n(y)}" r="{n(g)}" fill="{f}"/>' for x, y, g, f in [(U(300, 1640), U(480, 980), U(1.8, 3.8), gift[z.choice((0, 0, 1, 2))][1]) for _ in range(40)])
+    sp = ''.join(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(g * 3.4)}" fill="{f}" fill-opacity=".14"/><circle cx="{n(x)}" cy="{n(y)}" r="{n(g)}" fill="{f}"/>' for x, y, g, f in [(U(300, 1640), U(440, 700), U(1.8, 3.8), gift[z.choice((0, 0, 1, 2))][1]) for _ in range(40)])
     return o + nebel(p, 'nebel-vorn', ((500, 900, 800, 18, 0.16, 26), (1440, 910, 800, 18, 0.16, 26))) + gruppe('leuchtsporen', sp) + gruppe('farne', vg)
 
 
