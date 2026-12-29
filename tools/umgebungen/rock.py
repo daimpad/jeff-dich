@@ -25,8 +25,13 @@ MESSING, MESSING_L = '#B98A35', '#F0D287'
 VIOLETT, VIOLETT_L = '#4B3170', '#9C7BCB'
 KNOCHEN, KNOCHEN_L = '#CFC29C', '#F1E8CB'
 OLIV, OLIV_L = '#4B5730', '#99A45C'
+NADEL_L = '#7C9468'
 SCHILD, SCHILD_L = '#24528C', '#7FA6CF'
 STROH, STROH_L = '#A67E36', '#E9CD84'
+# Schattentöne einzelner Dinge
+STROH2, STROH3, TEER2, ESSE, ESSE2, BLAU, BLAU2, BLAU_L, TUCH, TUCH2, TUCH_L, KRUSTE_L, OLIV2, ROST, QUALM = (
+    '#BF9344', '#6B4C22', '#123335', '#4A3A58', '#241B30', '#33506A', '#20354A', '#7C9DB4', '#9DA9A8', '#64716F', '#D9DECF', '#7A6A92', '#27301B', '#6B3520', '#4A4F52',
+)
 FLAMME, FLAMME2, FLAMME3 = '#D8431A', '#F28A1D', '#F6CF73'
 FARBEN = {w for w in list(globals().values()) if isinstance(w, str) and w.startswith('#') and len(w) == 7 and w != LINIE}
 
@@ -154,35 +159,11 @@ def niete(x, y, r=2.2, f=STAHL):
     return f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r + 1)}" fill="{LINIE}"/><circle cx="{n(x - r * 0.15)}" cy="{n(y - r * 0.2)}" r="{n(r * 0.8)}" fill="{f}"/>'
 
 
-def blitz(x, y, g, w=0):
-    """Blitz, Höhe g."""
-    c, s = math.cos(math.radians(w)), math.sin(math.radians(w))
-    q = [(0.12, -0.5), (-0.3, 0.06), (-0.04, 0.04), (-0.2, 0.52), (0.3, -0.12), (0.04, -0.08), (0.3, -0.5)]
-    return 'M' + 'L'.join(pt((x + g * (a * c - b * s), y + g * (a * s + b * c))) for a, b in q) + 'Z'
-
-
-def flammen(x, y, b, h, seed=1, m=5):
-    """Aufgemalte Flammen, die nach rechts wehen; (x, y) = linke obere Ecke des Felds."""
-    z = random.Random(seed)
-    o = [(x, y), ]
-    for i in range(m):
-        t = (i + 0.5) / m
-        l = b * z.uniform(0.55, 1) * (1 - abs(t - 0.45) * 0.7)
-        yy = y + h * t
-        o += [(x + l, yy - h * 0.1 + z.uniform(-2, 2)), (x + l * z.uniform(0.3, 0.45), yy + h * 0.5 / m)]
-    o.append((x, y + h))
-    d = 'M' + pt(o[0])
-    for i, q in enumerate(o[1:]):
-        a = o[i]
-        d += f'Q{pt(((a[0] + q[0]) / 2, q[1] + (3 if i % 2 else 1) * h * 0.03))} {pt(q)}'
-    return d + 'Z'
-
-
 def gluehen(x, y, r, f=FLAMME2, op=0.1):
     return ''.join(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r * q)}" fill="{f}" fill-opacity="{op}"/>' for q in (1, 0.62))
 
 
-def fensterlicht(x, y, b, h, f, bogig=False, hof=True):
+def fensterlicht(x, y, b, h, f, bogig=False, hof=False):
     """Leuchtendes Sprossenfenster; (x, y) = linke obere Ecke."""
     if bogig:
         d = f'M{n(x)} {n(y + h)}L{n(x)} {n(y + h * 0.34)}L{n(x + b / 2)} {n(y)}L{n(x + b)} {n(y + h * 0.36)}L{n(x + b)} {n(y + h)}Z'

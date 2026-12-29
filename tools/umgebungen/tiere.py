@@ -90,7 +90,7 @@ def _kuh(p):
     b = 'M-197 -306Q-197 -336 -211 -351'
     schaedel += pfad(b, 'none', 5.2) + pfad(b, 'none', 3, linie=ROT)
     ohrm = rund([(-218, -302), (-212, -322), (-196, -328), (-180, -320), (-174, -300), (-180, -282), (-196, -274), (-212, -282)], True)
-    schaedel += pfad(ohrm, ROT) + schraffur(ohrm, 0.9, 1.4) + kreis(-198, -301, 11, SCHWARZ, 0.8) + pfad('M-201 -310L-207 -299H-199L-202 -290L-190 -303H-197L-193 -310Z', '#D9A02B', 0)
+    schaedel += pfad(ohrm, ROT) + schraffur(ohrm, 0.9, 1.4) + kreis(-198, -301, 11, SCHWARZ, 0.8) + kreis(-198, -301, 5, '#D9A02B', 0.6)
     o += teil('kopf', schaedel, um=NACKEN)
     # Gras um die Hufe
     return o + pfad('M-160 6L-172 -20M-154 6L-156 -26M-148 6L-136 -14M-60 6L-68 -16M-54 6L-50 -20M118 6L106 -18M124 6L124 -22M182 6L192 -18M188 6L204 -10', 'none', 1.1)
