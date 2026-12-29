@@ -96,7 +96,7 @@ den Beinen folgt, auch im Sitzen.
 
 **Dorfbewohner** (`DORF` in [`rigs/steuerung.js`](rigs/steuerung.js)), zum Beleben von Szenen:
 
-- Berufe: `buergermeister`, `sparkassenleitung`, `baecker`, `handwerkerin`, `lehrer`, `altenpfleger`, `oma`, `wirtin`, `baeuerin`, `bauer`,
+- Berufe: `buergermeister`, `sparkassenleitung`, `baecker`, `handwerkerin`, `lehrer`, `altenpfleger`, `oma` (Chefin vom Strom), `wirtin`, `baeuerin`, `bauer`,
   `foersterin`, `steinbrucharbeiter`, `polizist-1`, `polizist-2`, `polizistin`, `feuerwehrfrau`, `feuerwehrmann`, `sanitaeter`, `sanitaeterin`.
 - Ohne besondere Rolle, zum Auffüllen: `buerger-1` bis `buerger-6`, dazu `kind-1` und `kind-2`.
 - Eigene Gruppe: `crew-1` bis `crew-5`, Jugendliche von 10 bis 16 in sehr weiter Kleidung.

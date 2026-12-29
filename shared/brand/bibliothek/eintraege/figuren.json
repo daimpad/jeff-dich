@@ -213,7 +213,7 @@
   },
   {
     "id": "oma",
-    "titel": "Alte Oma",
+    "titel": "Oma",
     "thema": "figuren",
     "datei": "figuren/rigs/oma_front.svg",
     "steuerung": "figuren/rigs.html",
