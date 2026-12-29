@@ -9,6 +9,7 @@
  * Kiefer: positiv = öffnen. Kopf und Oberkörper: positiv = nach hinten.
  */
 import { setzeSpiel } from './instrument.js';
+import { setzeRock } from './rock.js';
 import { setzeGesicht, verformungFuer } from './mimik.js';
 
 export const GELENKE = {
@@ -319,6 +320,7 @@ export function setzePose(svg, winkelwerte = {}) {
   const mikrohand = svg.querySelector('[data-teil="hand_nah"]') ? 'hand_nah' : 'hand_fern';
   if (instrument === 'mikro') zeige(`[data-teil="${mikrohand}"] [data-instrument="mikro"]`, true);
   if (instrument === 'stick') zeige('[data-instrument="stick"]', true);
+  setzeRock(svg);
 }
 
 /** Gangzyklus, t von 0 bis 1 (endlos wiederholbar). */

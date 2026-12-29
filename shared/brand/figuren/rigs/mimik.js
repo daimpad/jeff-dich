@@ -720,6 +720,46 @@ export const KINETIK = {
     schief: -0.18,
     kopf: 1.6,
   },
+  // Kundig und verbindlich: hält den Blick bei der Kundschaft, Brauen und Kopf reden mit
+  mausefallenkraemer: {
+    pause: 3.4,
+    schlag: 0.21,
+    blick: [0.3, 2.1],
+    braue: 0.6,
+    mund: 1.05,
+    breite: 1.15,
+    kopf: 1.8,
+  },
+  // Gefasst: ruhiger, weiter Blick, sparsame Laute
+  auswanderer: {
+    pause: 4.9,
+    schlag: 0.27,
+    blick: [0.35, 3.1],
+    braue: 0.3,
+    mund: 0.85,
+    traegheit: 0.055,
+    kopf: 0.8,
+  },
+  // Aufmerksam: der Blick geht oft zu den anderen, weiche Laute
+  auswanderin: {
+    pause: 4.2,
+    schlag: 0.24,
+    blick: [0.5, 2.3],
+    braue: 0.45,
+    mund: 0.95,
+    breite: 1.05,
+    kopf: 1.2,
+  },
+  // Neugierig: schaut überall hin, spricht schnell und mit dem ganzen Kopf
+  auswanderkind: {
+    pause: 3.2,
+    schlag: 0.18,
+    blick: [0.65, 1.2],
+    braue: 0.6,
+    mund: 1.1,
+    traegheit: 0.036,
+    kopf: 2.4,
+  },
 };
 
 /** Zufall mit festem Startwert: gleiche Zeit ergibt immer dasselbe Bild. */

@@ -11,7 +11,7 @@ Familie aus Allscheid, Juli 1852
   Kittel mit feinen weissen Streifen, Kopftuch, gekreuztes Brusttuch unter dem Schuerzenband, gestreifter Tirtei-Rock (Heimatjahrbuch
   Kreis Ahrweiler 1993, Stuecke meist um 1900).
   angenommen: dass man sich in Allscheid 1852 so kleidete, Schirmmuetze, Gepaeck, Zusammensetzung der Familie. Kein Abbild wirklicher Personen."""
-import math,re
+import math
 from form import pts,gedreht,Teil
 from figuren import PAL
 from frontal import K
@@ -81,10 +81,11 @@ k=geruest('m',kraemer_extra); k['schuhart']='glatt'; k['manschette']=buendchen('
 # ================================================================ Auswanderer: blauer Kittel mit feinen Streifen, Halstuch, Schirmmuetze
 palette('auswanderer',dict(muetze=.74,tuch=.82),haut='#DDA884',haar='#7A5638',iris='#4C6E8C',lippen='#B4574B',top='#3F5F8A',streif='#B9C8DA',hose='#6A6258',tuch='#E9B628',muetze='#2F3540',stiefel='#4A3426',knopf='#E8E2D2',backe='#CF8C6C')
 def auswanderer_extra(T):
+    T.roh('<g data-rock="">')
     T.fl('top','0,346! 20,340 40,322! 58,318 '+SEITE['m']+'104,640! 60,654 0,660!'.replace('0,660!','0,660! -60,654 -104,640!')+' '+' '.join(f'{-x},{y}'+('!' if e else '') for x,y,e in reversed(pts('58,318 '+SEITE['m'])))+' -40,322! -20,340')
     T.s('streif',[f'{x*.62:.1f},{362+abs(x)*.05:.0f} {x*.8:.1f},480 {x*.94:.1f},{648-abs(x)*.1:.0f}' for x in range(-96,97,16) if x],1.3)
     T.sch('top_s',('101,362 95,404 99,430 95,470 93,510 97,554 103,636',12)).ls(['-104,628 -60,642 0,648 60,642 104,628','-60,560 -54,600 -58,640','44,570 50,606 46,642'],1.5)
-    T.fl('top','-9,352! 11,352! 11,452! 1,460 -9,452!',2)
+    T.roh('</g>').fl('top','-9,352! 11,352! 11,452! 1,460 -9,452!',2)
     for y in(384,412,440): T.k('knopf',1,y,3,1.2)
     T.fl('tuch','-48,312! -20,330 0,336 20,330 48,312! 50,330 24,352 0,358 -24,352 -50,330!',2.3).fl('tuch','-6,348! -22,384! -4,378! 2,356! 10,380! 24,376! 8,348!',2.2).k('tuch',1,352,7,2)
 def auswanderer_basis(t):
@@ -109,7 +110,7 @@ def schuerze(T,b0,y0,b1,y1):
 palette('auswanderin',dict(kopftuch=.76,rock=.76,schuerze=.76,brusttuch=.82),haut='#E3B495',haar='#6B4A30',iris='#4E6B3A',lippen='#B4574B',backe='#D8927A',top='#3A3230',hose='#5A3A38',kopftuch='#2F4A78',tupfen='#E8E2D2',brusttuch='#EFE6D0',rand='#E42441',rock='#7A3440',rockstreif='#C9A25A',schuerze='#3F5F8A',stiefel='#3A2A20')
 def auswanderin_extra(T):
     pulli(T)
-    rock(T,80,506,128,936); schuerze(T,60,506,84,850)
+    T.roh('<g data-rock="">'); rock(T,80,506,128,936); schuerze(T,60,506,84,850); T.roh('</g>')
     for g in(spiegel,gleich):
         T.fl('brusttuch',g('30,322! 52,318 76,332! 84,362 60,410 20,456 -34,512! -52,500! -20,430 14,384 27,354')).ls([g('38,336 34,372 6,412 -26,462'),g('54,334 46,378 16,424 -18,476')],1.3).s('rand',[g('79,350 54,400 14,444 -38,498')],3)
         T.sch('brusttuch_s',(g('86,360 60,410 20,456 -30,506'),6 if g is gleich else -6))
@@ -134,7 +135,7 @@ def kind_extra(T):
     T.ls(['0,372 0,500','-30,372 -34,430 -30,496','30,372 34,430 30,496'],1.4)
     for f in beidseits: T.fl('kragen',f('2,352! 22,346 40,324! 54,334 48,358 22,374 2,374!'),2.2)
     for y in(400,430,460): T.k('kragen',0,y,3,1.2)
-    rock(T,80,500,122,848,18); schuerze(T,56,504,74,776); T.fl('schuerze','-82,494! 0,505 82,494! 83,510! 0,521 -83,510!',2.2)
+    T.roh('<g data-rock="">'); rock(T,80,500,122,848,18); schuerze(T,56,504,74,776); T.roh('</g>'); T.fl('schuerze','-82,494! 0,505 82,494! 83,510! 0,521 -83,510!',2.2)
 KG=1.42
 def kind_basis(t):
     for f in beidseits: # Zoepfe hinter den Schultern hervor
@@ -170,18 +171,19 @@ def kraemer_kh(t):
 HINTEN['mausefallenkraemer']=kraemer_kh
 
 def auswanderer_h(T):
-    q='58,318 '+SEITE['m']+'104,640!'
+    q='58,318 '+SEITE['m']+'104,640!'; T.roh('<g data-rock="">')
     T.fl('top','0,336! 20,332 42,316! '+q+' 60,654 0,660! -60,654 '+' '.join(f'{-x},{y}'+('!' if e else '') for x,y,e in reversed(pts(q)))+' -42,316! -20,332')
     T.s('streif',[f'{x*.62:.1f},{356+abs(x)*.05:.0f} {x*.8:.1f},480 {x*.94:.1f},{648-abs(x)*.1:.0f}' for x in range(-96,97,16)],1.3)
     T.sch('top_s',(SCH['m'][0]+' 103,636',12)).ls(['-104,628 -60,642 0,648 60,642 104,628','-60,560 -54,600 -58,640','44,570 50,606 46,642'],1.5)
-    T.ls(['-92,372 -44,390 0,394 44,390 92,372'],1.5); falten(T,'m')
+    T.roh('</g>').ls(['-92,372 -44,390 0,394 44,390 92,372'],1.5); falten(T,'m')
     T.fl('tuch','-48,310! -20,302 20,302 48,310! 54,328 28,356 0,384! -28,356 -54,328!',2.4).sch('tuch_s',('54,328 28,356 2,382',6)).ls(['-46,320 0,334 46,320','-6,340 -2,356 0,372'],1.3)
 hinten('auswanderer','m',auswanderer_h,ohne_taschen=True)
 HINTEN['auswanderer']=h_muetze(43,158,212,240,284,teile=lambda t:t.l('-49,199 0,207 49,199',1.6).ls(['-34,178 -8,170 16,171'],1.3))
 
 def auswanderin_h(T):
-    rock(T,80,506,128,936)
+    T.roh('<g data-rock="">'); rock(T,80,506,128,936)
     for g in beidseits: T.fl('schuerze',g('80,506! 70,509! 82,600 96,740 100,846! 112,843! 110,740 98,600'),2)
+    T.roh('</g>')
     T.fl('brusttuch','0,318 30,314 54,316! 78,334 86,360! 62,412 30,456 0,496! -30,456 -62,412 -86,360! -78,334 -54,316! -30,314').sch('brusttuch_s',('86,360 62,412 30,456 2,494',7)).s('rand',['-82,362 -58,412 -28,454 0,488 28,454 58,412 82,362'],3)
     T.ls(['-44,330 -30,380 -8,440','44,330 30,380 8,440','0,340 1,400 0,452'],1.3)
     T.fl('schuerze','-84,498! 0,508 84,498! 85,516! 0,526 -85,516!',2.3); schleife(T,'schuerze',512)
@@ -195,8 +197,9 @@ HINTEN['auswanderin']=auswanderin_kh
 def kind_h(T):
     T.ls(['0,344 0,500','-34,372 -38,430 -32,496','34,372 38,430 32,496'],1.4)
     for y in(376,410,444,478): T.k('kragen',5,y,3,1.2)
-    rock(T,80,500,122,848,18)
+    T.roh('<g data-rock="">'); rock(T,80,500,122,848,18)
     for g in beidseits: T.fl('schuerze',g('80,500! 71,503! 80,580 86,680 88,772! 99,769! 98,680 94,580'),2)
+    T.roh('</g>')
     T.fl('schuerze','-82,494! 0,505 82,494! 83,510! 0,521 -83,510!',2.2); schleife(T,'schuerze',507)
     T.fl('kragen','0,306 26,304 44,314! 58,334! 44,356 0,362! -44,356 -58,334! -44,314! -26,304',2.3).l('0,340 0,362',2)
 hinten('auswanderkind','f',kind_h,ohne_taschen=True)
@@ -237,9 +240,10 @@ def kraemer_ks(t,m):
 seite('mausefallenkraemer','m',kraemer_ks,kraemer_s,nase=3,brauenfarbe='haar',manschette=kraemer_mansch,wange=True)
 
 def auswanderer_s(T):
+    T.roh('<g data-rock="">')
     T.fl('top','94,330! 80,350 71,376 66,404 68,440 68,490 64,560 60,642! 96,655 150,656 206,640! 200,560 '+S_RUECK['m'].split(' ',1)[1])
     T.s('streif',['84,366 80,440 80,560 77,644','100,360 96,440 96,560 94,650','116,354 113,440 113,560 112,652','132,350 130,440 131,560 131,653','148,342 148,440 149,560 151,653','164,334 166,440 167,560 171,650','178,342 183,440 183,560 190,644'],1.3)
-    T.sch('top_s',('197,392 197,424 193,462 194,505 200,560 205,638',11)).ls(['61,630 96,643 150,644 205,628','150,570 158,606 152,644'],1.5); s_falten(T,'m')
+    T.sch('top_s',('197,392 197,424 193,462 194,505 200,560 205,638',11)).ls(['61,630 96,643 150,644 205,628','150,570 158,606 152,644'],1.5).roh('</g>'); s_falten(T,'m')
     T.fl('tuch','90,336! 92,318 102,306! 122,310 146,298 162,284! 176,296 192,326! 200,352! 176,348 150,334 118,348!',2.4).sch('tuch_s',('162,284 176,296 192,326 200,350',6)).fl('tuch','88,334! 104,340! 100,352! 86,348!',2).fl('tuch','88,348! 70,370 68,388! 84,380 98,352!',2)
 def auswanderer_ks(t,m):
     kiefer_s(t,m)
@@ -263,7 +267,7 @@ def schuerze_s(T,y0,y1,b=1):
     T.fl('schuerze',f'65,{y0-8}! 126,{y0+1} 189,{y0-10}! 189,{y0+8}! 126,{y0+18} 64,{y0+10}!',2.3)
     T.fl('schuerze',f'186,{y0-2}! 202,{y0+20} 212,{y0+86}! 199,{y0+90} 184,{y0+8}!',2.2).fl('schuerze',f'186,{y0-2}! 200,{y0-20} 216,{y0-14} 214,{y0+8} 198,{y0+10}!',2.2).k('schuerze',187,y0,6.5,2)
 def auswanderin_s(T):
-    s_top(T,'f'); rock_s(T,506,936); schuerze_s(T,506,850)
+    s_top(T,'f'); T.roh('<g data-rock="">'); rock_s(T,506,936); schuerze_s(T,506,850); T.roh('</g>')
     T.fl('brusttuch','92,330! 94,317 104,306! 124,310 144,298 158,284! 177,302 187,332 190,364! 168,390 128,430 92,498! 66,496! 67,480 66,440 66,396 71,368 80,346').sch('brusttuch_s',('190,364 168,390 128,430 94,496',6)).s('rand',['187,363 164,389 124,428 88,496'],3).ls(['104,336 92,380 82,440 76,490','130,324 120,370 100,430','156,308 158,346 142,390'],1.3)
     T.fl('schuerze','65,498! 126,507 189,496! 189,514! 126,524 64,516!',2.3).k('schuerze',187,506,6.5,2)
 def auswanderin_ks(t,m):
@@ -274,7 +278,7 @@ def auswanderin_ks(t,m):
 seite('auswanderin','f',auswanderin_ks,auswanderin_s,lippen=True,manschette=s_mansch('f'),wange=True)
 
 def kind_s(T):
-    s_top(T,'f'); T.ls(['90,350 82,400 80,498','172,340 176,400 172,496'],1.4); rock_s(T,500,848,.93,8); schuerze_s(T,502,776,.93)
+    s_top(T,'f'); T.ls(['90,350 82,400 80,498','172,340 176,400 172,496'],1.4); T.roh('<g data-rock="">'); rock_s(T,500,848,.93,8); schuerze_s(T,502,776,.93); T.roh('</g>')
     T.fl('kragen','90,338! 92,320 102,310! 124,314 146,302 160,290! 178,304 188,328! 170,342 140,344 108,360!',2.4)
     for y in(384,418,452): T.k('kragen',72,y,3,1.2)
 def kind_ks(t,m):
@@ -291,7 +295,7 @@ dorf.GESICHT.update({n:groesser_(_gesicht[n],1.26,91,218) for n in('weiss','lid'
 seite('auswanderkind','f',kind_ks,kind_s,nase=-3,brauenfarbe='haar_s',manschette=s_mansch('f'),wange=True)
 _m=dorf.lage('f'); F['auswanderkind']['iris']=(*_m('80.5,218.6')[0][:2],4.8,7)
 def _kind_rumpf(T):
-    T.f('haut',_m('88,274! 98,276 105,284 109,299 109,310!')+pts('100,332! 160,332!')+_m('158,290 156,240! 148,222! 120,240!')).f('haut_s',_m('92,274! 104,266 126,246! 154,246! 156,276 130,290 108,293! 104,283')).ls([_m('93,273 100,277 106,286 109,299 109,310'),_m('155,256 157,284 160,300')],2.8); kind_s(T)
+    T.f('haut',_m('88,274! 98,276 105,284 109,299 109,310!')+pts('100,332! 160,332!')+_m('158,290 156,240! 148,222! 120,240!')).f('haut_s',_m('92,274! 104,266 126,246! 154,246! 158,290!')+pts('160,332! 100,332!')+_m('109,310! 109,299 105,284')).ls([_m('93,273 100,277 106,286 109,299 109,310'),_m('155,256 157,284 160,300')],2.8); kind_s(T)
 rumpf.auswanderkind=_kind_rumpf
 dorf.KOPFMASS['f']=_mass; dorf.GESICHT.update(_gesicht)
 
@@ -317,11 +321,13 @@ def buendel():
     t.ls(['-8,-82 -28,-62 -38,-40','6,-82 8,-58 4,-40','12,-82 32,-64'],1.5).fl('tuch','-4,-86! -34,-112 -46,-104! -30,-86 -4,-78!',2.2).fl('tuch','6,-86! 34,-116 48,-106! 32,-86 6,-78!',2.2).fl('tuch','-10,-92! 12,-92! 13,-76! -10,-76!',2.2)
     return str(t)
 
-# ================================================================ Festival: wie eine alte Fotografie (REGELN.md, Abschnitt 4)
-def fotografie(g,k=.82):
-    """Rueckkehr: Farben einer alten Fotografie, braun bis creme, ein Rest der eigenen Farbe bleibt"""
-    def f(m):
-        c=[int(m[0][i:i+2],16) for i in(1,3,5)]; L=(.3*c[0]+.59*c[1]+.11*c[2])/255; L=min(1,L*1.18+.05); a,b=(38,24,14),(255,236,190)
-        return '#'+''.join(f'{round(v*(1-k)+(p+(q-p)*L)*k):02X}' for v,p,q in zip(c,a,b))
-    return re.sub(r'#[0-9A-Fa-f]{6}\b',f,g)
-SCHEIN='<filter id="schein" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="3"/><feGaussianBlur stdDeviation="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .78  0 0 0 0 .32  0 0 0 .75 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>' # goldener Schein um die ganze Gruppe
+# Die Erscheinung beim Festival (alte Fotografie) faerbt shared/brand/figuren/rigs/fotografie.js um.
+NAMEN=('mausefallenkraemer','auswanderer','auswanderin','auswanderkind')
+if __name__=='__main__': # python3 tools/figuren/rig/historisch.py baut diese vier Figuren und ihr Gepaeck
+    import pathlib,rig
+    from bau_frontal import baue
+    ziel=pathlib.Path(__file__).resolve().parents[3]/'shared/brand/figuren'; (ziel/'gepaeck').mkdir(exist_ok=True)
+    for n_ in NAMEN:
+        for endung,t in(('',rig.baue(n_)),('_front',baue(n_,'vorn',None)),('_ruecken',baue(n_,'hinten',None))): (ziel/f'rigs/{n_}{endung}.svg').write_text(t)
+    for n_,t,box in(('reisetruhe',truhe(),'-140 -145 280 152'),('tuchbuendel',buendel(),'-80 -124 160 132')):
+        (ziel/f'gepaeck/{n_}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" stroke-linejoin="round" stroke-linecap="round">{t}</svg>')

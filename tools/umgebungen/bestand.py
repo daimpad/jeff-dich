@@ -103,7 +103,7 @@ def figur(id, titel):
 
 
 def figuren():
-    titel = {x['id']: x['titel'] for x in json.loads((MARKE / 'bibliothek/eintraege/figuren.json').read_text())}
+    titel = {x['id']: x['titel'] for datei in sorted((MARKE / 'bibliothek/eintraege').glob('*.json')) for x in json.loads(datei.read_text())}
     ids = {re.sub(r'_(front|ruecken)$', '', p.stem) for p in (MARKE / 'figuren/rigs').glob('*.svg')}
     reihe = [*BAND, *[i for i in titel if i in ids and i not in BAND], *sorted(ids - set(titel) - set(BAND))]
     return [figur(i, titel.get(i, i.capitalize())) for i in reihe]

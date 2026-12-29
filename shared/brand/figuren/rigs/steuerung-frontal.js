@@ -13,6 +13,7 @@
  */
 import { setzeSpiel } from './instrument.js';
 import { setzeGesicht } from './mimik.js';
+import { setzeRock } from './rock.js';
 import { IM_ROLLSTUHL, armeBewegen, grundpose, ohneBeine } from './steuerung.js';
 
 export const GELENKE_FRONTAL = {
@@ -203,6 +204,10 @@ const JE_FIGUR = {
   festivalfigur: mikro(12, 0.7, -155, 0),
   baerenfigur: mikro(12, 0.7, -155, 0),
   dreadfigur: mikro(12, 0.7, -155, 0),
+  mausefallenkraemer: mikro(12, 0.7, -155, 0),
+  auswanderer: mikro(12, 0.7, -155, 0),
+  auswanderin: mikro(12, 0.7, -155, 0),
+  auswanderkind: mikro(12, 0.7, -155, 0),
   // Breite Figur: der freie Arm bleibt näher am Körper, damit die Hand im Bild bleibt
   wuschelfigur: {
     singen: { ...mikro(12, 0.7, -155, 0).singen, oberarm_links: 14, unterarm_links: 8 },
@@ -294,6 +299,7 @@ export function setzePoseFrontal(svg, winkelwerte = {}) {
     'neutral';
   setzeGesicht(svg, lebendig ? pose.gesicht : null);
   for (const k of koepfe) zeige(k, k.dataset.mimik === mimik);
+  setzeRock(svg);
 }
 
 /** Gang auf den Betrachter zu oder von ihm weg, t von 0 bis 1 (endlos wiederholbar). */
