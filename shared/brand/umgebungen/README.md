@@ -88,9 +88,10 @@ Gezeichnet in `tools/umgebungen/objekte_festival.py` mit den Bausteinen aus `roc
 - `steiningen`: Blick auf das Dorf mit St. Mauritius, Fachwerkhaus, Bürgerhaus, Rasenmäher-Fachhandel, Friedhof und Haltestelle, Altbach, Pferde
 - `allscheid`: Kapelle bei Allscheid an der Landstraße, in der Ferne Steiningen; innen als Raum `allscheidinnen`
 
-**Steiningen:** Bauten in `tools/umgebungen/steiningen.py`, Szenen in `steiningen_szenen.py`. St. Mauritius, die Allscheider Kapelle, Fachwerkhaus,
-Scheune und Wappen folgen Fotos; Bürgerhaus, Fachhandel, Friedhof und Haltestelle sind frei gezeichnet. `dorf(p, s)` ist die
+**Steiningen:** Bauten in `tools/umgebungen/steiningen.py`, Szenen in `steiningen_szenen.py`. St. Mauritius, die Allscheider Kapelle, Bürgerhaus mit Feuerwehr,
+Fachwerkhaus, Scheune und Wappen folgen Fotos; Fachhandel, Friedhof und Haltestelle sind frei gezeichnet. `dorf(p, s)` ist die
 Fernsilhouette für den Hintergrund jeder Landschaft, `einsetzen(nacht, fn, x, y, s)` setzt Bauten in Szenen mit den Paletten `TAG` und `NACHT`.
+`krumm.py` biegt alle Linien eines Baus durch ein gemeinsames Feld (Dekorator `@schief`): Kanten werden lebendig, Anschlüsse bleiben geschlossen.
 
 Stil „Metal-Plattencover“: ruhige Schatten im dunkleren Materialton, Licht als keilförmige Schnitte, wenige dunkle Farben, Glut sparsam.
 „Tag“ ist ein Gewitterabend. Palette (`MTAG`, `MNACHT`) und Bausteine liegen in `tools/umgebungen/metal.py`, die Szenen in

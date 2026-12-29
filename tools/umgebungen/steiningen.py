@@ -1,7 +1,7 @@
 """Steiningen: die Bauten des Dorfs nach Fotos, dazu das Dorf aus der Ferne für alle Landschaften.
 
-Nach Vorlage: Kirche St. Mauritius, Kapelle bei Allscheid (außen und innen), Fachwerkhaus, Bruchsteinscheune, Holzstapel, Wappen.
-Frei gezeichnet, weil Fotos fehlen: Bürgerhaus, Rasenmäher-Fachhandel, Friedhof, Bushaltestelle.
+Nach Vorlage: Kirche St. Mauritius, Kapelle bei Allscheid (außen und innen), Bürgerhaus mit Feuerwehr, Fachwerkhaus, Bruchsteinscheune, Holzstapel, Wappen.
+Frei gezeichnet, weil Fotos fehlen: Rasenmäher-Fachhandel, Friedhof, Bushaltestelle.
 Nullpunkt ist jeweils der Standpunkt, `p` eine Palette aus metal.py.
 """
 
@@ -10,6 +10,7 @@ import re
 
 from bewegung import teil
 from freihand import schrift
+from krumm import schief
 import metal
 from metal import K, L, P, U, bei, form, kante, keil, koerper, n, rau, rund, schein, strom, wuerfeln
 from rock import CI_GOLD, CI_GRUEN
@@ -82,6 +83,7 @@ def _kreuz(x, y, h, w=2.2):
 
 # --- Nach Fotos -------------------------------------------------------------
 
+@schief(300, 365, 0.8, -0.012)
 def mauritius(p):
     """St. Mauritius in Steiningen: weißer Saalbau, verschieferter Turm auf dem Giebel, roter Sandstein. 365 hoch."""
     q = _foto(600, 1400, 4)
@@ -109,7 +111,7 @@ def mauritius(p):
     for d in (((612, 915), (625, 900), (520, 740), (462, 640), (440, 668), (500, 790)), ((158, 980), (178, 955), (268, 820), (345, 700), (322, 690), (240, 790))):
         o += form(L(q(*d)), stein, 2.4)
     # Turm: verschiefert, unten ausgestellt, rote Schallläden
-    tl, tr = q((262, 722), (330, 640), (326, 350), (430, 285), (430, 610), (455, 652)), q((455, 652), (430, 610), (430, 285), (602, 345), (602, 612), (612, 668), (604, 590))
+    tl, tr = q((262, 722), (330, 640), (326, 350), (430, 285), (430, 610), (455, 652)), q((455, 652), (430, 610), (430, 285), (602, 345), (602, 606), (606, 612))
     o += form(L(kante([*tr, tr[0]], 0.7, 24)), p['dach'], 3) + form(L(kante([*tl, tl[0]], 0.7, 24)), K, 3)
     s = ''
     for i in range(16):
@@ -149,13 +151,14 @@ def _tuergewaende(p, x, y, b, h, r):
     return o
 
 
+@schief(230, 235, 1.0, 0.02)
 def allscheid(p):
     """Kapelle bei Allscheid: kleiner Putzbau, Schieferdach, Sandsteingewände mit Ohren, rote Tür. 235 hoch."""
     g = 1.55
     q = lambda *pts: [(x * g, y * g) for x, y in pts]  # noqa: E731
     pz, pd = _t(PUTZ, p)
     o = _putz(p, q((0, 0), (-38, -14), (-38, -74), (0, -72)), True) + P(''.join(keil((x, -36 - U(0, 8)), (x + U(-1, 2), -66 - U(4, 26)), U(1, 2)) for x in range(-54, 0, 6)), K, 0.4)
-    o += _putz(p, q((0, 0), (-3, -72), (50, -131), (96, -94), (101, -8))) + P(''.join(keil((x, -14 - U(0, 40)), (x + U(-2, 2), -50 - U(20, 60)), U(0.8, 1.8)) for x in range(4, 40, 5)), pd)
+    o += _putz(p, q((0, 0), (-3, -72), (50, -131), (97, -77), (101, -8))) + P(''.join(keil((x, -14 - U(0, 40)), (x + U(-2, 2), -50 - U(20, 60)), U(0.8, 1.8)) for x in range(4, 40, 5)), pd)
     o += P(L(q((0, 0), (-0.4, -6), (101, -14), (101, -8))) + L(q((0, 0), (-38, -14), (-38, -19), (-0.4, -6))), p['stein'])
     o += _tuergewaende(p, 51 * g, -5 * g, 30 * g, 58 * g, 10)
     t = f'M{n(36 * g)} {n(-5 * g)}L{n(36 * g)} {n(-62 * g)}Q{n(51 * g)} {n(-70 * g)} {n(66 * g)} {n(-62 * g)}L{n(66 * g)} {n(-5 * g)}Z'
@@ -164,13 +167,26 @@ def allscheid(p):
     o += teil('glimmen', schein(51 * g, -58 * g, 44, p['fenster'], 0.11), 0.6, name='kerzenschein') + form(L(q((38, -52), (64, -52), (64, -60), (51, -65), (38, -60))), p['fenster'], 2.4) + P(''.join(L(q((x, -52), (x + 1.2, -52), (x + 1.2, -64), (x, -64))) for x in (42, 47.5, 53, 58.5)), K)
     o += _dach(p, q((-47, -72), (-5, -69), (50, -137), (8, -122)), 9)
     stein = _t(SANDSTEIN, p)[0]
-    o += form(L(q((-7, -67), (-3, -67), (50, -127), (99, -90), (104, -93), (50, -138))), p['dach'], 3) + P(''.join(L(q(*x)) for x in (((-2, -68), (50, -127), (50, -124.4), (-0.5, -67)), ((50, -127), (98, -91), (97, -89.5), (50, -124.4)))), stein)
+    o += form(L(q((-7, -67), (-3, -67), (50, -127), (101, -71), (106, -74), (50, -138))), p['dach'], 3) + P(''.join(L(q(*x)) for x in (((-2, -68), (50, -127), (50, -124.4), (-0.5, -67)), ((50, -127), (100, -72), (98.5, -71), (50, -124.4)))), stein)
     return o + P(_kreuz(51 * g, -136 * g, 32, 2.6), K)
 
 
+def _stirn(p, x, h, first, tief, s):
+    """Abgewandte Giebelseite eines Hauses mit der Traufe nach vorn; s = 1 rechts, -1 links. Beim Dach muss der First um tief / 2 versetzt sein."""
+    a, m, e = x, x + s * tief / 2, x + s * tief
+    return _putz(p, [(a, 0), (a, -h), (m, -first), (e, -h - 1), (e, -tief * 0.17)], True, 3) + P(L([(a, 0), (a, -8), (e, -tief * 0.17 - 7), (e, -tief * 0.17)]), p['stein'])
+
+
+def _ortgang(p, x, h, first, tief, s, farbe=None):
+    """Dachkante über der abgewandten Giebelseite, nach dem Dach zeichnen."""
+    m, e = x + s * tief / 2, x + s * tief
+    return form(L([(m + s * 4, -first - 4), (e + s * 9, -h + 5), (e + s * 4, -h + 9), (m + s * 2, -first + 6)]), farbe or p['dach'], 2.6)
+
+
+@schief(360, 170, 1.0, 0.015)
 def fachwerkhaus(p):
     """Langes Bauernhaus gegenüber der Kirche: Fachwerk über dem Scheunentor, daneben der verputzte Wohnteil. 330 breit."""
-    o = _putz(p, [(-165, 0), (-165, -92), (165, -92), (165, 0)]) + P(L([(-165, 0), (-165, -8), (165, -8), (165, 0)]), p['stein'])
+    o = _stirn(p, 165, 92, 150, 52, 1) + _putz(p, [(-165, 0), (-165, -92), (165, -92), (165, 0)]) + P(L([(-165, 0), (-165, -8), (165, -8), (165, 0)]), p['stein'])
     h, hl = p['holz'], p['holzl']
 
     def balken(a, b, w=5.5):
@@ -185,10 +201,11 @@ def fachwerkhaus(p):
     for x, an in ((30, True), (64, False), (98, True), (134, True)):
         o += _fenster(p, x, -56, 15, 21, an)
     o += _fenster(p, 30, -16, 15, 21) + _fenster(p, 134, -16, 15, 21, False) + form(L([(70, 0), (70, -36), (90, -36), (90, 0)]), h, 2.4) + P(keil((76, -4), (76, -32), 1.2) + keil((83, -4), (83, -32), 1.2), hl)
-    o += form(L([(118, -146), (118, -176), (134, -176), (134, -144)]), _t(SANDSTEIN, p)[0], 2.6)
-    return o + _dach(p, [(-176, -88), (176, -88), (160, -152), (-158, -150)], 9)
+    o += form(L([(118, -140), (118, -176), (134, -177), (134, -140)]), _t(SANDSTEIN, p)[0], 2.6)
+    return o + _dach(p, [(-176, -88), (172, -87), (197, -154), (-150, -152)], 9) + _ortgang(p, 165, 92, 150, 52, 1)
 
 
+@schief(150, 130, 1.25)
 def hof(p, b=90, t=130, h=62, d=46, wand='putz', dach=None, licht=5, hoch=0.1, giebel=''):
     """Haus über Eck: Giebel b breit nach vorn, Langseite t nach rechts hinten; h = Traufe, d = Giebelhöhe."""
     w, dk = _t(PUTZ, p) if wand == 'putz' else _t(BRUCHSTEIN, p)[::-1]
@@ -233,16 +250,17 @@ def holzpolter(p, b=300, h=74, seed=1):
     hz, hl = p['holz'], p['holzl']
     o = form(L(kante([(0, 0), (b, -6), (b - 6, -h + 6), (b * 0.6, -h - 4), (b * 0.25, -h + 3), (5, -h), (0, 0)], 2.4, 18)), hz, 3)
     s, r = '', ''
-    for y in range(6, int(h), 11):
-        x = 6 + U(0, 8)
-        while x < b - 12:
-            w = U(8, 13)
-            yy = -y - 2 - x / b * 4
-            d = L([(x, yy + U(-1, 2)), (x + w * 0.5, yy - 6 + U(-1, 1)), (x + w, yy + U(-1, 2)), (x + w * 0.5, yy + 4)])
-            if U(0, 1) < 0.8:
-                s += d
-            r += keil((x + 2, yy), (x + w - 2, yy + U(-1, 1)), 0.7)
-            x += w + U(1.5, 4)
+    y = 7
+    while y < h - 9:
+        x = 5 + U(0, 7)
+        while x < b - 16:  # Scheite: mal Keil, mal Halbrund, mal Rundling, dicht an dicht
+            w, hh, dr = U(8, 19), U(4.2, 6.4), U(-0.5, 0.5)
+            cx, cy = x + w / 2, -y - x / b * 5 + U(-1.6, 1.6)
+            m = int(U(3, 7))
+            s += rund([(cx + math.cos(dr + i * 6.283 / m) * w * U(0.4, 0.52), cy + math.sin(dr + i * 6.283 / m) * hh * U(0.8, 1.1)) for i in range(m)], True) if m > 3 else L([(x, cy + hh * 0.8), (cx + U(-3, 3), cy - hh), (x + w, cy + hh * U(0.5, 0.9))])
+            r += keil((cx - w * 0.25, cy + U(-1, 1)), (cx + w * 0.28, cy + U(-2, 2)), U(0.6, 1.2))
+            x += w + U(0.6, 2.4)
+        y += U(9.5, 12)
     o += P(s, hl) + P(r, K, 0.7)
     return o + P(strom([(-6, -h + 2), (b * 0.3, -h - 5), (b * 0.6, -h - 9), (b + 4, -h + 3)], [5, 8, 7, 4]), _t(BLECH, p)[0]) + P(keil((4, -h - 3), (b * 0.5, -h - 9), 1.4), _t(BLECH, p)[1])
 
@@ -268,16 +286,50 @@ def wappen(p, b=100, farbe=True):
 
 # --- Frei gezeichnet ----------------------------------------------------------
 
+def _sandfenster(p, x, y, b=15, h=23, an=True):
+    """Fenster mit breitem Sandsteinrahmen wie am Bürgerhaus; (x, y) = Mitte der Unterkante."""
+    stein, hell = _t(SANDSTEIN, p)
+    o = form(L([(x - b / 2 - 4, y + 4), (x + b / 2 + 4, y + 4), (x + b / 2 + 4, y - h - 4), (x - b / 2 - 4, y - h - 4)]), stein, 1.8) + P(keil((x - b / 2 - 2, y + 1), (x - b / 2 - 2, y - h), 0.8), hell)
+    o += form(L([(x - b / 2, y), (x + b / 2, y), (x + b / 2, y - h), (x - b / 2, y - h)]), p['fenster'] if an else '#1B2628', 1.6)
+    return o + P(L([(x - 0.8, y), (x + 0.8, y), (x + 0.8, y - h), (x - 0.8, y - h)]), K)
+
+
+@schief(400, 170, 0.9, -0.012)
 def buergerhaus(p):
-    """Bürgerhaus: breiter Putzbau mit Doppeltür, großen Fenstern und dem Wappen am Giebel. 340 breit (freie Darstellung)."""
-    o = _putz(p, [(-170, 0), (-170, -84), (170, -84), (170, 0)]) + P(L([(-170, 0), (-170, -9), (170, -9), (170, 0)]), p['stein'])
-    o += _dach(p, [(-184, -80), (184, -80), (160, -150), (-160, -150)], 10)
-    o += _putz(p, [(-62, 0), (-62, -92), (0, -166), (62, -92), (62, 0)]) + form(L([(-76, -84), (0, -180), (76, -84), (66, -78), (0, -160), (-66, -78)]), p['dach'], 3)
-    for x in (-138, -96, 96, 138):
-        o += _fenster(p, x, -26, 26, 34)
-    o += teil('glimmen', schein(0, -34, 36, p['fenster'], 0.1), 1.4, name='licht') + form(L([(-25, 0), (-25, -52), (25, -52), (25, 0)]), p['holz'], 3) + ''.join(P(L([(x, -8), (x + 16, -8), (x + 16, -45), (x, -45)]), p['fenster']) for x in (-20, 4)) + P(L([(-1, 0), (1, 0), (1, -52), (-1, -52)]), K)
-    o += form(L([(-58, -58), (58, -58), (58, -78), (-58, -78)]), CI_GRUEN, 2.4) + schrift('Bürgerhaus', 0, -63.5, 18, CI_GOLD)
-    return o + bei(0, -110, wappen(p, 34))
+    """Bürgerhaus nach dem Foto: langer Putzbau, verglastes Bogentor, Sandsteinfenster, rote Tür, rechts das Tor der Feuerwehr. 420 breit."""
+    stein, hell = _t(SANDSTEIN, p)
+    bl, bh = _t(BLECH, p)
+    # Feuerwehr, niedriger Anbau rechts
+    o = _putz(p, [(146, -1), (146, -62), (232, -60), (232, -3)]) + P(L([(146, -1), (146, -9), (232, -11), (232, -3)]), bl)
+    o += _dach(p, [(140, -58), (240, -56), (222, -92), (126, -95)], 6)
+    tor = '#A03A5E' if p['zeit'] == 'tag' else '#63263D'
+    o += form(L([(160, -1), (160, -47), (212, -46), (212, -2)]), tor, 2.8) + P(''.join(keil((162, y), (210, y + 0.6), 0.9) for y in range(-38, 0, 8)), K, 0.7) + schrift('Feuerwehr', 186, -38, 9, p['horn'])
+    # Haupthaus
+    o += _stirn(p, -180, 104, 166, 48, -1) + _putz(p, [(-180, 0), (-180, -104), (150, -104), (150, 0)]) + P(L([(-180, 0), (-180, -12), (150, -12), (150, 0)]), bl)
+    o += P(''.join(keil((x, -16 - U(0, 40)), (x + U(-2, 2), -34 - U(20, 58)), U(0.7, 1.4)) for x in range(-34, 6, 6)), _t(PUTZ, p)[1])
+    # Bogentor aus Glas
+    bogen = 'M-126 0L-126 -52Q-124 -72 -88 -74Q-52 -72 -50 -52L-50 0Z'
+    o += teil('glimmen', schein(-88, -38, 46, p['fenster'], 0.1), 1.4, name='licht') + form(bogen, p['fenster'], 3.4)
+    o += P('M-126 0L-126 -13L-50 -13L-50 0Z', bl) + P(''.join(L([(x, 0), (x + 2.6, 0), (x + 2.6, -72), (x, -72)]) for x in (-102, -77)) + L([(-126, -33), (-50, -33), (-50, -35), (-126, -35)]) + L([(-126, -12), (-50, -12), (-50, -14.4), (-126, -14.4)]), K)
+    o += _fenster(p, -88, -79, 16, 14, False)
+    for x, an in ((32, True), (66, False), (100, True), (132, True)):
+        o += _sandfenster(p, x, -72, 13, 17, an)
+    for x, an in ((32, True), (100, True), (132, False)):
+        o += _sandfenster(p, x, -20, 14, 23, an)
+    # Eingang: Sandsteingewände, rote Tür, zwei Leuchten, dunkle Stufen
+    o += form(L([(52, 0), (52, -50), (81, -50), (81, 0)]), stein, 2.4) + form(L([(57, 0), (57, -45), (70, -45), (70, 0)]), '#8E1F2C' if p['zeit'] == 'tag' else '#561620', 2) + P(L([(71, 0), (76, 0), (76, -45), (71, -45)]), p['fenster']) + P(keil((67, -14), (67, -36), 1), p['horn'])
+    o += ''.join(form(L([(x - 3, -40), (x + 3, -40), (x + 3, -46), (x - 3, -46)]), p['horn'], 1.6) for x in (47, 86))
+    o += form(L([(40, 3), (40, -4), (134, -4), (142, 0), (136, 4)]), '#1B1F20', 2.2) + P(keil((44, 0), (132, 0), 1), bh)
+    o += form(L([(39, -52), (95, -52), (95, -63), (39, -63)]), p['horn'], 1.8) + schrift('Bürgerhaus', 67, -54.6, 9.4, K)
+    # Dach, Rinne und Fallrohr
+    o += _dach(p, [(-188, -100), (158, -100), (128, -168), (-210, -168)], 11) + _ortgang(p, -180, 104, 166, 48, -1)
+    o += form(L([(-190, -101), (160, -101), (160, -96), (-190, -96)]), bl, 1.8) + form(L([(10, -97), (14, -97), (15, -1), (11, -1)]), bh, 1.6)
+    # Basaltblöcke mit Strauch vor der Hausecke
+    kr = rund([(-164 + math.cos(i * 0.628) * U(17, 24), -20 + math.sin(i * 0.628) * U(14, 20)) for i in range(10)], True)
+    o += form(kr, p['wald'][0], 2.6) + P(''.join(keil((x, y), (x + U(3, 8), y + U(-5, 3)), U(1, 2)) for x, y in [(-164 + U(-15, 11), -20 + U(-13, 12)) for _ in range(26)]), p['wiesel'], 0.8)
+    for x, b, h in ((-194, 26, 15), (-170, 24, 17), (-148, 20, 13)):
+        o += form(rau(L([(x - b / 2, 7), (x - b * 0.42, 7 - h * 0.8), (x - b * 0.1, 7 - h), (x + b * 0.36, 7 - h * 0.85), (x + b / 2, 6)]), 0.9, 8), p['stein'], 2.4) + P(keil((x - b * 0.3, 9 - h), (x + b * 0.25, 9 - h), 1.4), p['steinl'])
+    return o
 
 
 def aufsitzmaeher(p):
@@ -303,35 +355,38 @@ def handmaeher(p):
     return o + ''.join(f'<circle cx="{x}" cy="-8" r="8" fill="#121516" stroke="{K}" stroke-width="2"/><circle cx="{x}" cy="-8" r="3" fill="{p["metall"]}"/>' for x in (-20, 24))
 
 
+@schief(380, 140, 0.8, 0.012)
 def maeherladen(p):
     """Fachhandel für Rasenmäher: Halle mit Blechdach, großes Schaufenster, davor die Ware. 330 breit (freie Darstellung)."""
     bl, bh = _t(BLECH, p)
-    o = _putz(p, [(-150, 0), (-150, -86), (150, -86), (150, 0)]) + _dach(p, [(-162, -82), (162, -82), (150, -126), (-146, -128)], 2, 3, bl, bh)
-    o += P(''.join(keil((x, -124), (x * 1.06, -84), 1.5) for x in range(-140, 146, 14)), bh, 0.7)
+    o = _stirn(p, -150, 86, 122, 48, -1) + _putz(p, [(-150, 0), (-150, -86), (150, -86), (150, 0)]) + _dach(p, [(-159, -81), (162, -82), (136, -126), (-181, -126)], 2, 3, bl, bh) + _ortgang(p, -150, 86, 122, 48, -1, bl)
+    o += P(''.join(keil((x - 24, -122), (x, -85), 1.5) for x in range(-140, 146, 14)), bh, 0.7)
     o += teil('glimmen', schein(-70, -36, 40, p['fenster'], 0.09), 2, name='schaufenster') + form(L([(-134, -8), (-134, -56), (-14, -56), (-14, -8)]), p['fenster'], 3) + P(''.join(L([(x, -8), (x + 2, -8), (x + 2, -56), (x, -56)]) for x in (-95, -55)), K)
     o += f'<g opacity=".8">{bei(-112, -9, handmaeher(p), 0.5)}{bei(-34, -9, handmaeher(p), 0.5)}</g>'
     o += form(L([(20, 0), (20, -58), (118, -58), (118, 0)]), bl, 3) + P(''.join(keil((24, y), (114, y), 1.1) for y in range(-52, 0, 8)), bh)
     o += form(L([(-134, -62), (134, -62), (134, -83), (-134, -83)]), CI_GRUEN, 2.6) + schrift('Rasenmäher', 0, -67.5, 18, CI_GOLD)
-    return o + bei(64, 12, aufsitzmaeher(p), 0.92) + bei(-40, 12, handmaeher(p), 0.9) + bei(-112, 14, handmaeher(p), 0.9)
+    return o + bei(66, 9, aufsitzmaeher(p), 0.92) + bei(-34, 8, handmaeher(p), 0.9) + bei(-100, 10, handmaeher(p), 0.9)
 
 
 def linde(p, h=200, seed=3):
     """Baum mit dichter, dunkler Krone."""
     wuerfeln(seed)
-    o = form(strom([(0, 2), (-h * 0.01, -h * 0.2), (h * 0.01, -h * 0.5)], [h * 0.1, h * 0.06, h * 0.05]) + strom([(0, -h * 0.26), (-h * 0.09, -h * 0.4), (-h * 0.16, -h * 0.5)], [h * 0.04, h * 0.03, h * 0.02]) + strom([(0, -h * 0.24), (h * 0.1, -h * 0.38), (h * 0.17, -h * 0.5)], [h * 0.04, h * 0.03, h * 0.02]), p['rinde'], 3)
-    kr = rund([(math.cos(i * 0.628) * h * 0.3, -h * 0.66 + math.sin(i * 0.628) * h * 0.25) for i in range(10)], True)
-    for _ in range(24):
-        w, r = U(0, 6.28), U(0, 1) ** 0.5
-        x, y, g = math.cos(w) * r * h * 0.3, -h * 0.66 + math.sin(w) * r * h * 0.26, h * U(0.09, 0.15)
+    o = form(strom([(0, 2), (-h * 0.01, -h * 0.2), (h * 0.01, -h * 0.5)], [h * 0.075, h * 0.06, h * 0.05]) + strom([(0, -h * 0.26), (-h * 0.09, -h * 0.4), (-h * 0.16, -h * 0.5)], [h * 0.04, h * 0.03, h * 0.02]) + strom([(0, -h * 0.24), (h * 0.1, -h * 0.38), (h * 0.17, -h * 0.5)], [h * 0.04, h * 0.03, h * 0.02]), p['rinde'], 3)
+    o = form('M' + 'L'.join(f'{n(x * h)} {n(y * h)}' for x, y in ((-0.085, 0.012), (-0.045, -0.02), (-0.032, -0.09), (0.03, -0.09), (0.04, -0.025), (0.09, 0.008), (0.03, 0), (0.005, 0.016), (-0.03, 0.002))) + 'Z', p['rinde'], 3) + o
+    kr = rund([(math.cos(i * 0.628) * h * 0.23, -h * 0.66 + math.sin(i * 0.628) * h * 0.18) for i in range(10)], True)
+    for i in range(13):  # Laubballen am Rand, damit die Krone nicht zum Ei wird
+        w, r = i * 0.483 + U(-0.14, 0.14), U(0.82, 1.08)
+        x, y, g = math.cos(w) * r * h * 0.25, -h * 0.66 + math.sin(w) * r * h * 0.2, h * U(0.075, 0.125)
         kr += rund([(x + math.cos(i * 0.785) * g * U(0.8, 1.2), y + math.sin(i * 0.785) * g * U(0.75, 1.1)) for i in range(8)], True)
     bl = ''
     for _ in range(int(h * 0.9)):
         w, r = U(0, 6.28), U(0, 1) ** 0.5
-        x, y = math.cos(w) * r * h * 0.31, -h * 0.67 + math.sin(w) * r * h * 0.26
+        x, y = math.cos(w) * r * h * 0.29, -h * 0.67 + math.sin(w) * r * h * 0.24
         bl += keil((x, y), (x + U(3, 9), y + U(-5, 4)), U(1, 2.4))
     return o + teil('wiegen', f'<path d="{kr}" fill="none" stroke="{K}" stroke-width="5"/>' + koerper(kr, p['wald'][0], None, 0, (0.6, -0.8), h * 0.075) + P(bl, p['wiesel'], 0.8), seed, um=(0, 0), grad=0.7, name='krone')
 
 
+@schief(420, 130, 0.9, 0)
 def friedhof(p):
     """Friedhof als stiller Ort: Bruchsteinmauer, offenes Eisentor, Linden, Blumen. Bewusst ohne Grabkreuze."""
     f, hl = _t(BRUCHSTEIN, p)
@@ -356,12 +411,13 @@ def friedhof(p):
     return o
 
 
+@schief(190, 130, 1.2, 0.03)
 def haltestelle(p):
     """Die einzige Bushaltestelle: Wartehäuschen aus Holz mit Bank, Schild mit H."""
     hz, hl = p['holz'], p['holzl']
-    o = form(L([(-62, 0), (-62, -74), (52, -74), (52, 0)]), hz, 3) + P(''.join(keil((x, -4), (x, -70), 1.2) for x in range(-56, 52, 8)), hl, 0.7)
+    o = form(L([(-62, 0), (-62, -74), (-77, -98), (-92, -74), (-92, -6)]), '#241710' if p['zeit'] == 'tag' else '#15100C', 3) + form(L([(-62, 0), (-62, -74), (52, -74), (52, 0)]), hz, 3) + P(''.join(keil((x, -4), (x, -70), 1.2) for x in range(-56, 52, 8)), hl, 0.7)
     o += P(L([(-50, -2), (-50, -64), (40, -64), (40, -2)]), K) + teil('glimmen', schein(-5, -48, 40, p['fenster'], 0.12), 0.8, name='lampe') + form(L([(-44, -20), (34, -20), (34, -26), (-44, -26)]), hl, 2) + ''.join(strom_linie([(x, -2), (x, -20)], 4) for x in (-36, 26))
-    o += _dach(p, [(-74, -70), (64, -70), (50, -100), (-60, -100)], 5)
+    o += _dach(p, [(-69, -69), (64, -70), (46, -100), (-84, -101)], 5) + form(L([(-82, -103), (-101, -69), (-96, -66), (-80, -93)]), p['dach'], 2.4)
     o += strom_linie([(88, 0), (88, -112)], 5) + f'<circle cx="88" cy="-112" r="19" fill="{CI_GOLD if p["zeit"] == "tag" else "#A98B34"}" stroke="{K}" stroke-width="3"/><circle cx="88" cy="-112" r="14.5" fill="none" stroke="#1F6B3A" stroke-width="2.4"/>'
     return o + schrift('H', 88, -104.5, 22, '#1F6B3A')
 
@@ -373,7 +429,7 @@ def pferd(p):
     beine = ''.join(strom(q, w) for q, w in (
         ([(78, -118), (82, -84), (92, -60), (84, -32), (84, -6), (81, 1)], [48, 34, 17, 11, 11, 17]), ([(56, -108), (62, -76), (74, -56), (64, -30), (62, -6), (59, 1)], [40, 28, 16, 11, 11, 17]),
         ([(-52, -112), (-50, -74), (-49, -50), (-50, -28), (-50, -6), (-53, 1)], [36, 22, 15, 10, 11, 17]), ([(-34, -104), (-30, -72), (-36, -50), (-30, -28), (-28, -6), (-31, 1)], [32, 20, 14, 10, 11, 17])))
-    hals = strom([(-34, -118), (-62, -146), (-82, -180), (-94, -208)], [72, 54, 38, 30])
+    hals = strom([(-22, -112), (-60, -144), (-82, -180), (-94, -208)], [58, 54, 38, 30])
     kopf = strom([(-86, -212), (-108, -200), (-130, -178), (-144, -164)], [30, 33, 22, 18])
     ohr = strom([(-90, -222), (-88, -236), (-92, -246)], [10, 8, 1]) + strom([(-80, -220), (-74, -234), (-76, -244)], [10, 8, 1])
     schw = strom([(90, -138), (112, -124), (118, -86), (108, -46), (112, -26)], [12, 18, 20, 14, 2])
@@ -423,6 +479,7 @@ def einsetzen(nacht, fn, x, y, s=1.0, spiegeln=False):
     return o
 
 
+@schief(160, 190, 0.7, 0.03)
 def ortsschild(p):
     """Ortstafel am Dorfeingang, darunter das Wappen. 150 breit, 190 hoch."""
     gelb = '#D9A92B' if p['zeit'] == 'tag' else '#8F7428'
