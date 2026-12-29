@@ -47,7 +47,7 @@ Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<z
 - **Kino:** Bei Tag ist die Leinwand leer (Gruppe `leinwand`), bei Nacht läuft ein Vulkanfilm (Gruppe `film`). Beide lassen
   sich durch eigene Bilder oder Videos ersetzen. Die drei Sitzreihen sind einzelne Gruppen.
 - **Band auf der Bühne:** `band_buehne.svg` so einsetzen, dass alle Füße auf dem Bühnenboden stehen (Koordinaten 1920 × 1080):
-  Kino Höhe 420, links 537, oben 291; Dorfgemeinschaftshaus Höhe 320, links 638, oben 339.
+  Kino Höhe 420, links 515, oben 291; Dorfgemeinschaftshaus Höhe 320, links 621, oben 339.
 - **In Bewegung:** Feuer, Kerzen, Lichterketten und Bühnenlicht glimmen, Rauch und Dampf steigen, Schwenkgrill und Spiegelplektrum
   pendeln. Was als Hintergrund zu unruhig wäre, ruht (`RUHIG` in `raeume.py`). Die Ebenen vor den Figuren heißen `vorn-…`.
 - **Figuren im bewegten Raum:** Im Web in `scene.figuren` einsetzen (Rückgabe von `mountUmgebung`), im Film als Inhalt:
