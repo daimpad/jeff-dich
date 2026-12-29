@@ -363,14 +363,16 @@ export const Kabel = ({ d }) => (
   </Flaeche>
 );
 
-/** Ein Fischstäbchen auf der Gabel, Griff nach unten; Nullpunkt im Griff */
-export const Fischstaebchen = (ort) => (
+/** Ein Fischstäbchen auf der Gabel, Griff nach unten; Nullpunkt im Griff. `gabel={false}`: nur das Stäbchen */
+export const Fischstaebchen = ({ gabel = true, ...ort }) => (
   <Teil {...ort}>
-    <path
-      d="M-4 40L-3 -50L-16 -66L-15 -96L-9 -96L-8 -72L-3 -72V-98H3V-72L8 -72L9 -96H15L16 -66L3 -50L4 40Z"
-      fill="#b8bfc0"
-      {...fein(3)}
-    />
+    {gabel && (
+      <path
+        d="M-4 40L-3 -50L-16 -66L-15 -96L-9 -96L-8 -72L-3 -72V-98H3V-72L8 -72L9 -96H15L16 -66L3 -50L4 40Z"
+        fill="#b8bfc0"
+        {...fein(3)}
+      />
+    )}
     <path
       d="M-56 -132Q-60 -96 -52 -88L50 -92Q60 -104 54 -136Q0 -146 -56 -132Z"
       fill="#c97f2c"

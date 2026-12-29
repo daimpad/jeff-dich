@@ -587,8 +587,26 @@ const Maar = ({ children }) => (
     {children}
   </Vulkanwiese>
 );
+/** Alle lehnen sich vor dem Ungeheuer zurück, weg vom Wasser */
+const Erschrocken = () =>
+  [
+    ['wirtin', 545, 860, 370, GESTE.haende_am_mund, -9],
+    ['schlagzeuger', 870, 845, 345, GESTE.arme_zu, -8],
+    ['handwerkerin', 740, 850, 365, GESTE.hand_am_mund, -10],
+    ['saengerin', 500, 965, 430, GESTE.haende_am_mund, -10],
+    ['buergermeister', 640, 930, 420, GESTE.haende_am_mund, -8],
+    ['bassistin', 885, 930, 420, GESTE.hand_am_mund, -11],
+  ].map(([n, x, y, basis, geste, dreh]) => (
+    <div
+      key={n}
+      style={{ position: 'absolute', transformOrigin: `${x}px ${y}px`, rotate: `${dreh}deg` }}
+    >
+      <P n={n} x={x} y={y} basis={basis} pose={tut(geste, BESORGT, 1, -4)} />
+    </div>
+  ));
 const Forderung = () => (
   <Maar>
+    <Erschrocken />
     <P
       n="sickelzahn"
       x={1010}
@@ -606,28 +624,71 @@ const Forderung = () => (
       pose={tut(HAELT_BRETT, SPRICHT, 0.9)}
       haelt={BRETT(0.72)}
     />
-    <R.Gerd x={420} y={930} mass={1.4} />
+    <R.Gerd x={290} y={930} mass={1.2} />
   </Maar>
 );
-const Staebchen = ({ x = 1340, y = 600, hoehe = 730 }) => (
+/** Eben wollte er noch der Gerd sein */
+const NichtGerd = ({ x = 1400, y = 610, hoehe = 480 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
+    <Maar>
+      <P
+        n="sickelzahn"
+        x={1330}
+        y={950}
+        basis={470}
+        pose={tut(ABWEHR, { ...ANGST, auf: 0.7 }, 1, -8)}
+      />
+    </Maar>
+  </Blick>
+);
+/** Das Ungeheuer hat ihn an der Hand, er baumelt über dem Wasser; das Maul liegt vor der Hand */
+const Biss = ({ x = 1600, y = 600, hoehe = 480 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
+    <Maar>
+      <P
+        n="sickelzahn"
+        x={1475}
+        y={802}
+        basis={470}
+        schatten={false}
+        pose={tut(ABWEHR, { ...ANGST, auf: 0.8 }, 1, 8)}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          width: 1920,
+          height: 1080,
+          clipPath: 'polygon(1600px 300px, 1920px 300px, 1920px 600px, 1600px 545px)',
+        }}
+      >
+        <Element name="ungeheuer" x={1720} y={740} mass={0.98} spiegeln />
+      </div>
+      <Laut text="klirr" x={1400} y={440} groesse={54} dreh={-10} />
+    </Maar>
+  </Blick>
+);
+/** Er ist der Teller: Das Fischstäbchen kommt an der Gabel und bleibt auf seiner Tolle liegen */
+const Angerichtet = ({ x = 1370, y = 640, hoehe = 500, serviert = true }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Maar>
       <P
         n="wirtin"
-        x={1010}
-        y={920}
+        x={serviert ? 1090 : 990}
+        y={940}
         basis={470}
-        pose={tut(GESTE.hoch('links'), FREUDE, 0.8)}
-        haelt={{ hand: 'hand_links', inhalt: <R.Fischstaebchen mass={0.7} /> }}
+        pose={tut(serviert ? GESTE.zeigen('links') : GESTE.hoch('links'), FREUDE, 0.8)}
+        haelt={
+          serviert ? undefined : { hand: 'hand_links', inhalt: <R.Fischstaebchen mass={0.7} /> }
+        }
       />
       <P
         n="sickelzahn"
-        blick="rechts"
-        x={810}
-        y={930}
+        x={1300}
+        y={950}
         basis={470}
-        pose={seite({ ...REDET, kopf: -6 }, { ...ANGST, auf: 0.3 })}
+        pose={tut({}, { braue: -0.4, lid: 0.3, winkel: -2 }, 1, 0)}
       />
+      {serviert && <R.Fischstaebchen gabel={false} x={1303} y={650} mass={0.75} dreh={-4} />}
     </Maar>
   </Blick>
 );
@@ -889,7 +950,7 @@ const WelcheSchulden = nah(EinTon, 1246, 603, 105);
 const Ungeheuerauge = hinein(Forderung, 1650, 490, 240);
 const Angst = hinein(Forderung, 1012, 648, 128);
 const Rechnung = hinein(Forderung, 775, 755, 210);
-const Gabel = nah(Staebchen, 1100, 520, 210);
+const Gabel = () => <Angerichtet x={1080} y={520} hoehe={230} serviert={false} />;
 const AmBoden = nah(Abgefallen, 800, 910, 230);
 const DreiGesichter = nah(Blicke, 1145, 690, 410);
 const OmaAugen = nah(Uebersetzung, 1190, 610, 72);
@@ -1233,30 +1294,43 @@ export const SZENEN = [
         'Detail',
         Ungeheuerauge,
         'Hinter ihm geht ein Auge auf.',
-        [['Ungeheuer', 'Gerd! Du hast dir einen Fisch geliehen.']],
+        [['Ungeheuer', 'Gerd! Du hast dir einen Fisch geliehen. Jetzt ist Payback-Time.']],
       ],
-      ['Totale', Forderung, 'Das Ungeheuer aus dem Maar. Sickelzahn weicht zurück.'],
+      [
+        'Totale',
+        Forderung,
+        'Das Ungeheuer aus dem Maar. Alle weichen erschrocken zurück: die Band, das Dorf und Sickelzahn.',
+      ],
       ['Ganz nah', Angst, 'Er hat Angst, und der Bass zittert mit.'],
       [
         'Nah',
         Rechnung,
-        'Die Sparkassenleitung hat schon gerechnet.',
+        'Eine tritt vor und stellt sich ganz kurz vor.',
         [
           [
             'Sparkassenleitung',
-            'Ein Fisch, geliehen in der Eiszeit. Mit Zinsen sind das alle Fische.',
+            'Guten Abend, ich leite hier die Sparkasse. Ich hab das mal gerechnet: ein Fisch, geliehen in der Eiszeit. Mit Zinsen sind das alle Fische.',
           ],
         ],
       ],
-      ['Detail', Gabel, 'Ein Fischstäbchen.'],
       [
-        'Halbtotale',
-        Staebchen,
-        'Das Ungeheuer überlegt lange.',
+        'Halbnah',
+        NichtGerd,
+        'Alle Fische hat hier keiner. Der Kopf kommt näher.',
         [
+          ['Ungeheuer', 'Dann fress ich eben den Gerd.'],
+          ['Sickelzahn', 'Ich bin gar nicht der Gerd!'],
+        ],
+      ],
+      ['Halbtotale', Biss, 'Es beißt zu. Es klirrt.', [['Ungeheuer', 'Das ist ja Geschirr.']]],
+      ['Detail', Gabel, 'Da kommt ein Fischstäbchen ins Bild.'],
+      [
+        'Halbnah',
+        Angerichtet,
+        'Die Wirtin legt es ihm auf den Kopf. Jetzt ist er der Teller.',
+        [
+          ['Wirtin', 'Dann ist ja angerichtet.'],
           ['Ungeheuer', 'Stimmt so.'],
-          ['Sickelzahn', 'Und was wird aus mir?'],
-          ['Ungeheuer', 'Danke, Geschirr hab ich.'],
         ],
       ],
     ],
@@ -1278,7 +1352,12 @@ export const SZENEN = [
         'Omas Augen.',
         [['Oma', 'Er sagt, der Gerd ist alt geworden. So alt, dass sogar sein Rüssel abfällt.']],
       ],
-      ['Nah', Uebersetzung, 'Sie lässt sich Zeit.', [['Oma', 'Und ob er morgen wiederkommt.']]],
+      [
+        'Nah',
+        Uebersetzung,
+        'Sie lässt sich Zeit.',
+        [['Oma', 'Und ob er morgen wiederkommt. Auch ohne Rüssel.']],
+      ],
       [
         'Halbnah',
         Schluss,
