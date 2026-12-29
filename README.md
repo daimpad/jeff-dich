@@ -21,6 +21,8 @@ Ein Artefakt ist ein Ordner `artifacts/<id>/` mit `main.js` (exportiert `mount(r
 Alata und Blaka (selbst gehostet). Logos, Band-Figuren und Vulkan liegen in
 [`shared/brand`](shared/brand/README.md).
 
+Clips für soziale Medien entstehen mit Remotion in [`film/`](film/README.md), mit eigenem `npm install`.
+
 ## Einbinden in Divi 5
 
 | Weg              | Wie                                                                                                                                                                                      | Geeignet für                                     |

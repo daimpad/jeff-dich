@@ -48,6 +48,14 @@ Antworten und Kommentare auf Deutsch.
 - Animations-Schleifen exakt auf ihre Länge begrenzen (nichts über das Schleifenende hinaus), sonst laufen
   mehrere Figuren auseinander.
 
+## Film (film/, siehe film/README.md)
+
+- Clips für soziale Medien mit Remotion, eigenes `package.json`. Webseite und Artefakte bleiben bei SVG und GSAP.
+- Jeder Clip läuft im Hoch- und im Querformat, mit eigener Kamerafahrt je Format.
+- Bewegung nur aus der Zeit rechnen (`useSekunde()`), nie mit CSS-Animation, GSAP oder Zufall ohne festen Startwert.
+- Figuren und Umgebungen kommen direkt aus `shared/brand`, nichts kopieren. Neue Posen gehören in die
+  `steuerung*.js` der Rigs, dann hat sie auch die Webseite.
+
 ## Mergen
 
 Eigene Pull Requests nach grüner CI ohne Konflikte direkt mergen (Squash), ohne auf Rückfrage zu warten.
