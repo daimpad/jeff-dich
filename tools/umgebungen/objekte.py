@@ -4,8 +4,8 @@ import math
 
 from motive import anarchie, logo, regenbogenflagge
 from rock import (
-    BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, GUSS, GUSS_L, LEINEN, LEINEN_L, MESSING, MESSING_L, NADEL_L, OLIV_L, PECH, PECH_L,
-    SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, TEER, balken, bogen, bruchstein, ein, fensterlicht, fl, gluehen, grasbueschel, kratzer, niete, platt,
+    BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, CI_GOLD, CI_GRUEN, CI_LILA, CI_LILA_L, GUSS, GUSS_L, LEINEN, LEINEN_L, MESSING, MESSING_L, NADEL_L, OLIV_L, PECH, PECH_L,
+    SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, balken, bogen, bruchstein, ein, fensterlicht, fl, gluehen, grasbueschel, kratzer, niete, platt,
     rad_d, rau, rollizeichen, schieferdach, schn, stange, stueck, viereck, zug,
 )
 from zeichnen import LINIE, maske, mische, n, pt, strom, technik, wuerfel
@@ -407,7 +407,7 @@ def bassbox():
     for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         x, y = a * 53, -42.5 + b * 42.5
         o += platt(rau([(x + a, y + b), (x - a * 17, y + b), (x - a * 12, y - b * 5), (x - a * 5, y - b * 12), (x + a, y - b * 17)], 0.5), STAHL, 0.9) + niete(x - a * 5, y - b * 5, 1.5, LEINEN)
-    o += platt(rau([(17, -33), (47, -37), (48, -11), (19, -8)], 0.6), TEER, 0.8) + gesetzt(33, -22, logo(23, LEINEN_L), -6)
+    o += platt(rau([(17, -33), (47, -37), (48, -11), (19, -8)], 0.6), CI_GRUEN, 0.8) + gesetzt(33, -22, logo(23, CI_GOLD), -6)
     o += platt(rau([(-46, -20), (-16, -9), (-18, -3), (-48, -13)], 0.7, 8), STAHL_L, 0.6) + kratzer((-42, -16, 22, 8), 5, LINIE, 20, (5, 10), (0.5, 0.9), 2)
     for x in (-42, 28):
         o += fl(viereck(x, -1.5, 15, 5, 0.4), LINIE)
@@ -451,7 +451,7 @@ def absperrung(b=150, tuch=True):
         o += stueck(rau([(x - 19, 3), (x - 15, -5), (x + 16, -5), (x + 20, 3)], 0.5), PECH, PECH_L, 1, 1.6)
     if tuch:
         q = b * 0.31
-        o += stueck(rau([(q - 7, -78), (q + 7, -78), (q + 6, -68), (q + 16, -50), (q + 7, -53), (q + 4, -42), (q - 1, -56), (q - 9, -46), (q - 7, -62), (q - 5, -68)], 0.5, 12), BLUTROT, BLUTROT_L, 0.9, 2)
+        o += stueck(rau([(q - 7, -78), (q + 7, -78), (q + 6, -68), (q + 16, -50), (q + 7, -53), (q + 4, -42), (q - 1, -56), (q - 9, -46), (q - 7, -62), (q - 5, -68)], 0.5, 12), CI_LILA, CI_LILA_L, 0.9, 2)
         o += ''.join(niete(q + a, c, 0.6, LEINEN) for a, c in ((1, -62), (6, -56), (-3, -56)))
     return o + grasbueschel((-b * 0.12, b * 0.14), 17)
 
@@ -468,7 +468,7 @@ def _flicken(x, y, g, f, w=0):
     return f'<g transform="translate({n(x)} {n(y)}) rotate({w})">{o}{schn(st, LEINEN)}</g>'
 
 
-def zelt(p, farbe='#A39A58', dunkel='#5F5A36'):
+def zelt(p, farbe='#A39A58', dunkel='#5F5A36', zeichen=False):
     """Altes Baumwollzelt: durchhängende Plane, Flicken, Abspannleinen mit Heringen, Stiefel davor."""
     hell = mische(farbe, LEINEN_L, 0.45)
     o = schn([((-14, -68), (-92, 1), 2.2, 0.01), ((57, -51), (106, 1), 2.2, 0.01), ((-14, -64), (-15, -80), 3.4, 0), ((57, -48), (57, -58), 3, 0)], LINIE) + schn([((-96, 5), (-88, -8), 3.4, 0), ((111, 5), (102, -8), 3.4, 0)], LINIE)
@@ -478,7 +478,7 @@ def zelt(p, farbe='#A39A58', dunkel='#5F5A36'):
     if p['stern']:
         o += fl(rau([(-24, 3), (-18, -14), (-15, -40), (-9, -14), (3, 3)], 0.6, 10), GLUT, 0.85)
     o += _plane(rau([(8, 3), (-6, -22), (-15, -54), (2, -34), (20, -6), (14, -2)], 0.7, 9), farbe, hell, s=2)
-    o += _flicken(52, -24, 21, PECH, 8) + gesetzt(52, -24, anarchie(14, LEINEN_L), 8)
+    o += (_flicken(52, -24, 21, PECH, 8) + gesetzt(52, -24, anarchie(14, LEINEN_L), 8) if zeichen else _flicken(54, -23, 13, CI_GOLD, 8))
     return o + grasbueschel((-66, 32, 84), 13)
 
 
