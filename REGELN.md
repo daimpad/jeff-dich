@@ -93,12 +93,13 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Abspann: dunkelgrüner CI-Grund, Namen nacheinander, darüber klein die Funktion in der Fließtextschrift, leicht schwankend wie ein
   Comic-Strip. Links kommentiert der Muff argwöhnisch jeden Namen und wird am Ende weggeblasen. Ausblendung in ein Rohr, das Logo bleibt stehen.
 
-## 7. Der Muff und de breide Muff
+## 7. Der böse Muff und de breide Muff
 
 - Sie sind ein Paar und stehen beide für rechte, ausländer- und schwulenfeindliche, rückwärtsgewandte Haltungen. Diese werden nie als einzelner Mensch gezeigt.
-- Gestalt: Wollmäuse. Der Muff ist hellgrau, unauffällig, fast langweilig. De breide Muff hat eine deutlich andere Fellfarbe, einzelne Sachen
+- Gestalt: Wollmäuse. Der böse Muff ist hellgrau, unauffällig, fast langweilig. De breide Muff hat eine deutlich andere Fellfarbe, einzelne Sachen
   hängen an ihm, und ihm läuft Sabber aus dem Mund. Der gezeichnete Hintergrund (Nachtwiese) gehört dazu.
-- Der Muff ist der kleinere: bissig, mit etwas mehr Verstand als der andere.
+- Der böse Muff ist der kleinere: bissig, hinterhältiger als der andere und mit etwas mehr Verstand.
+  Steht irgendwo nur „der Muff“, ist er gemeint.
 - De breide Muff ist deutlich größer, breit und dick: träge, dümmlich, langsam. So heißt er, in dieser Schreibweise.
 - Beide sind selbstbezogen. Erst bedrohlich, dann lächerlich. Nie als psychische Krankheit lesbar.
 - Nur dort, wo es politischer wird und eine Gegenposition braucht. Nicht glorifizieren, nicht mystifizieren, nicht an ihnen abarbeiten;
@@ -125,5 +126,6 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 
 Offene Punkte hier sammeln; bis zur Entscheidung nicht als Regel behandeln und nichts Neues darauf aufbauen.
 
+- Wie heißt der böse Muff in der Mundart? Vorschlag: „de biese Muff“, noch von jemandem aus Steiningen zu bestätigen.
 - Spricht der Muff „Und ich?“ im Abspann ebenfalls mit der Computerstimme, oder bleibt dort die eingesprochene Aufnahme?
   Vorläufig läuft dort die Computerstimme, die Aufnahme bleibt aufbewahrt.

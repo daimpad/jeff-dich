@@ -1,4 +1,4 @@
-# Der Muff
+# Der böse Muff
 
 Gegenspieler in politischeren Clips, eine Wollmaus, der kleinere von zweien (der andere: [`breider-muff/`](../breider-muff/README.md)). Regeln: [`REGELN.md`](../../../../REGELN.md), Abschnitt 7.
 
