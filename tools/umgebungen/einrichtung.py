@@ -388,15 +388,39 @@ FLASCHE = (([(-48, 0), (-54, -80), (-50, -170), (-26, -220), (-21, -304), (21, -
            ([(-40, 0), (-44, -120), (-44, -226), (-20, -262), (-17, -344), (17, -344), (20, -262), (44, -226), (44, -120), (40, 0)], -344))
 
 
+ETIKETT = dict(petrol='#A67A22', braun='#7E2430', gruen='#7E2430', rot='#B58A2C', klar='#2E5A4C', schwarz='#A67A22', bernstein='#35582F', rum='#A67A22')
+
+
+# Glas über dem Füllstand, zwischen Grundton und Licht
+GLAS_LUFT = {f: "#%02X%02X%02X" % tuple(round(int(g[i:i + 2], 16) * 0.7 + int(l[i:i + 2], 16) * 0.3) for i in (1, 3, 5)) for f, (g, _, l) in GLAS.items()}
+
+
 def glasflasche(f='petrol', form=0):
-    """Flasche mit Etikett und Korken. 110 breit, 280 bis 350 hoch."""
+    """Flasche mit Füllstand, Etikett, Halsring und Korken. 110 breit, 280 bis 350 hoch."""
     pts, oben = FLASCHE[form]
     g, g2, gl = GLAS[f]
-    o = stoff(eckig([(-14, oben - 26), (15, oben - 28), (17, oben + 4), (-16, oben + 4)]), GOLD, GOLD2, None, 5, 0.8, dicht=0)
-    x = pts[2][0] * 0.62
-    o += stoff(weich(pts, 1, form), g, g2, None, 13, 0.95, innen=schnitte([((x, -150), (x - 3, -46), 7, 0.01), ((-11, oben + 70), (-10, oben + 14), 4.5)], gl), dicht=0)
-    b = 45 if form != 1 else 56
-    return o + stoff(eckig([(-b, -122), (b, -124), (b, -58), (-b, -56)]), PAPIER, PAPIER2, None, 8, 0.6, innen=schnitte([((-b + 14, -96), (b - 16, -97), 7, 0), ((-b + 20, -76), (b - 28, -77), 5, 0)], '#7E2430'), dicht=0)
+    d = rund(pts, True) if form != 2 else weich(pts, 0.4, form)
+    b, hals, schulter = abs(pts[2][0]), abs(pts[4][0]), pts[3][1]
+    # Korken steckt im Hals, davor der verdickte Rand der Mündung
+    o = stoff(eckig([(-12, oben - 24), (13, oben - 25), (14, oben + 4), (-13, oben + 4)]), GOLD, GOLD2, None, 4, 0.5, innen=schnitte([((-6, oben - 18), (2, oben - 18), 2, 0), ((-2, oben - 11), (8, oben - 12), 2, 0)], GOLD2), dicht=0)
+    # Glas: Luft über dem Füllstand heller, Lichtkante links, Spiegelung rechts, dicker Boden
+    spiegel = schulter + 26
+    i = fl(eckig([(-90, oben - 10), (90, oben - 10), (90, spiegel - 2), (-90, spiegel + 3)]), GLAS_LUFT[f])
+    i += fl(eckig([(b * 0.56, spiegel), (90, spiegel), (90, 6), (b * 0.62, 6), (b * 0.7, -70)]), g2)
+    i += fl(eckig([(-90, -11), (90, -13), (90, 8), (-90, 8)]), g2) + schnitte([((-b * 0.6, -7), (b * 0.2, -8), 3, 0.02)], gl)
+    i += schnitte([((-90 + 90 - b * 0.99, spiegel + 1), (b * 0.99, spiegel - 1), 2.6, 0.015)], gl)
+    i += schnitte([((-b * 0.74, spiegel + 22), (-b * 0.76, -26), 7, 0.01), ((-b * 0.52, spiegel + 30), (-b * 0.53, -134), 3, 0), ((b * 0.82, -128), (b * 0.8, -40), 3.4, 0)], gl)
+    i += schnitte([((-hals * 0.52, oben + 26), (-hals * 0.5, schulter - 10), 4.6, 0.02), ((-hals * 0.6, schulter + 2), (-b * 0.66, spiegel + 12), 4, -0.12)], gl)
+    o += stoff(d, g, g2, None, 6, 0.55, innen=i, dicht=0, roh=0)
+    o += stoff(eckig([(-hals - 3, oben - 3), (hals + 3, oben - 4), (hals + 3, oben + 11), (-hals - 3, oben + 12)]), g, g2, None, 4, 0.5, innen=schnitte([((-hals * 0.7, oben + 4), (hals * 0.1, oben + 3), 3, 0)], gl), dicht=0, roh=0)
+    # Etikett liegt um die Rundung: Ober- und Unterkante gebogen, rechts im Schatten
+    farbe, e = ETIKETT[f], b * 0.93
+    schild = rund([(-e, -126), (0, -119), (e, -126), (e * 1.01, -90), (e, -54), (0, -46), (-e, -54), (-e * 1.01, -90)], True)
+    i = fl(eckig([(e * 0.62, -140), (90, -140), (90, -30), (e * 0.62, -30)]), PAPIER2)
+    i += fl(eckig([(-90, -64), (0, -57), (90, -64), (90, -30), (-90, -30)]), farbe) + zug(rund([(-e, -112), (0, -105), (e, -112)]), 0.2, farbe)
+    i += fl(weich(ellipse(0, -87, 11, 11, m=9, a=0.6)), farbe) + schnitte([((-5, -89), (4, -91), 3, 0.05)], PAPIER)
+    i += schnitte([((-e * 0.7, -88), (-e * 0.34, -86), 2.6, 0), ((e * 0.34, -86), (e * 0.7, -88), 2.6, 0), ((-e * 0.6, -79), (-e * 0.36, -78), 2, 0), ((e * 0.36, -78), (e * 0.6, -79), 2, 0)], '#5B5742')
+    return o + stoff(schild, PAPIER, PAPIER2, None, 3, 0.42, innen=i, dicht=0, roh=0)
 
 
 def staender():

@@ -70,15 +70,15 @@ const Blatt = ({ x, y, winkel, lang, breit, fall = 0, dreh = 0, ton = 0, risse =
             <path
               key={`${v}${s}`}
               d={`M${z(a.x)} ${z(a.y)}Q${z(mx)} ${z(my)} ${z(ex)} ${z(ey)}`}
-              {...linie(1.3)}
+              {...linie(0.9)}
               stroke={ader}
             />
           );
         }),
       )}
-      <path d={zug(mitte)} {...linie(1.7)} stroke={ader} />
-      <path d={zug(oben.slice(5, 17))} {...linie(4)} stroke="#8a9c5c" />
-      <path d={`${zug([...links, ...[...rechts].reverse()])}Z`} {...linie(1.7)} />
+      <path d={zug(mitte)} {...linie(1.2)} stroke={ader} />
+      <path d={zug(oben.slice(5, 17))} {...linie(2.6)} stroke="#8a9c5c" />
+      <path d={`${zug([...links, ...[...rechts].reverse()])}Z`} {...linie(1.3)} />
     </g>
   );
 };
@@ -185,7 +185,7 @@ export const PflanzeVorn = (ort) => (
     <path d="M-34 -20Q-26 -34 -14 -26Q-2 -36 8 -22Q2 -12 -12 -14Q-26 -8 -34 -20Z" fill="#b4704f" />
     <path
       d="M-66 -52Q-30 -39 6 -39M20 -39Q46 -41 58 -46M-14 -72l5 13l-4 8l6 11M30 -22l14 -3M34 -14l12 -3"
-      {...linie(1.3)}
+      {...linie(0.9)}
     />
     <path d="M-76 -92L-55 -4Q-30 6 0 6Q30 6 55 -4L76 -92" {...linie(2)} />
     {/* Schlagschatten unter dem Wulst, dann der Wulst mit einer abgeplatzten Stelle */}

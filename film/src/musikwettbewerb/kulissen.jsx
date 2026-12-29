@@ -1,4 +1,5 @@
 import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
+import { Festivalplakat } from './wartehaus.jsx';
 
 /* Der Saal des Dorfgemeinschaftshauses aus zwei weiteren Blickrichtungen, für Gegenschuss und Seitenblick */
 
@@ -130,24 +131,27 @@ const Wand = ({ bis }) => (
 
 /** Blick von der Bühne in den Saal: Rückwand mit Eingang, davor der Dielenboden ab y 640. */
 export const Gegenblick = () => (
-  <Flaeche>
-    <Wand bis={640} />
-    <Fenster x={250} y={190} />
-    <Fenster x={1480} y={190} />
-    {/* Doppeltür */}
-    <path d="M790 636L786 206L1134 202L1130 636Z" fill="#4a3422" {...strich} />
-    {[0, 1].map((i) => (
-      <g key={i} transform={`translate(${812 + i * 152} 226)`}>
-        <path d="M0 0L144 0L144 410L0 410Z" fill="#5d432a" {...strich} />
-        <path d="M34 40L110 40L110 176L34 176Z" fill="#d98a2b" {...strich} />
-        <path d="M72 40L72 176M34 108L110 108" {...strich} strokeWidth={7} />
-        <circle cx={i ? 16 : 128} cy={312} r={8} fill="#E9B628" {...strich} strokeWidth={3} />
-      </g>
-    ))}
-    <Wimpel von={[-20, 120]} nach={[960, 110]} />
-    <Wimpel von={[960, 110]} nach={[1940, 120]} />
-    <Dielen oben={640} />
-  </Flaeche>
+  <>
+    <Flaeche>
+      <Wand bis={640} />
+      <Fenster x={250} y={190} />
+      <Fenster x={1480} y={190} />
+      {/* Doppeltür */}
+      <path d="M790 636L786 206L1134 202L1130 636Z" fill="#4a3422" {...strich} />
+      {[0, 1].map((i) => (
+        <g key={i} transform={`translate(${812 + i * 152} 226)`}>
+          <path d="M0 0L144 0L144 410L0 410Z" fill="#5d432a" {...strich} />
+          <path d="M34 40L110 40L110 176L34 176Z" fill="#d98a2b" {...strich} />
+          <path d="M72 40L72 176M34 108L110 108" {...strich} strokeWidth={7} />
+          <circle cx={i ? 16 : 128} cy={312} r={8} fill="#E9B628" {...strich} strokeWidth={3} />
+        </g>
+      ))}
+      <Wimpel von={[-20, 120]} nach={[960, 110]} />
+      <Wimpel von={[960, 110]} nach={[1940, 120]} />
+      <Dielen oben={640} />
+    </Flaeche>
+    <Festivalplakat x={662} y={404} mass={0.74} dreh={2} hell={0.85} />
+  </>
 );
 
 /**
@@ -275,7 +279,7 @@ export const Hinterbuehne = ({ spalt = 1000, breite = 34 }) => {
             d={`M${x} 0Q${x + 16} 350 ${x + (i % 2 ? 6 : -4)} 706`}
             fill="none"
             {...strich}
-            strokeWidth={i % 3 ? 2.5 : 4}
+            strokeWidth={i % 3 ? 1.5 : 2.4}
           />
         </g>
       ))}

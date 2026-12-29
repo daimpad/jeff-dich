@@ -13,10 +13,14 @@ import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Terminbild } from '../Terminbild.jsx';
 import { Ort } from '../danke-fuers-holz/helfer.jsx';
+import { Butterbrot } from './brot.jsx';
 import { Gegenblick, Hinterbuehne, Seitblick } from './kulissen.jsx';
+import { Laecheln } from './laecheln.jsx';
 import { FEIN, OHNE_HAENDE } from './nah.js';
+import { elfeProfil } from './elfe-profil.js';
 import * as R from './requisiten.jsx';
 import { VertragAmBoden, VertragVonDerBuehne } from './papier.jsx';
+import { Festivalplakat, Haltestelle } from './wartehaus.jsx';
 import { PflanzeHinten, PflanzeVorn } from './pflanze.jsx';
 
 const SAAL = 'dorfgemeinschaftshaus_nacht';
@@ -36,7 +40,12 @@ export const Blick = ({ x, y, hoehe, children }) => (
 );
 /** Der Saal; children stehen hinter Stühlen und Kuchentafel. leer: ohne beides, für Bilder im vorderen Saal. */
 export const Saal = ({ leer, children }) => (
-  <Umgebung name={`raeume/${SAAL}`} bewegt ohne={leer ? 'stuhlstapel kuchentafel' : ''}>
+  <Umgebung
+    name={`raeume/${SAAL}`}
+    bewegt
+    ohne={`schwarzes-brett${leer ? ' stuhlstapel kuchentafel' : ''}`}
+  >
+    <Festivalplakat x={1424} y={506} mass={0.98} dreh={-2} hell={0.8} />
     {children}
   </Umgebung>
 );
@@ -602,7 +611,7 @@ const BriefLauscher = () => (
 /* ---------- 3. Die Plakate ---------- */
 
 const KlebenSzene = () => (
-  <Umgebung name={`raeume/${HALTESTELLE}`}>
+  <Haltestelle>
     <R.Kleister x={560} y={770} breite={360} hoehe={84} />
     <R.Plakat art={0} x={502} y={690} mass={0.72} dreh={-5} />
     <R.Plakat art={2} x={612} y={782} mass={0.85} dreh={5} />
@@ -612,7 +621,7 @@ const KlebenSzene = () => (
     <Muff bild="meckert_seite_rechts" x={600} y={1000} mass={0.6} />
     <Kuh x={1240} y={985} licht={HALTESTELLE} />
     <R.Plakat art={3} x={1276} y={862} mass={0.52} dreh={6} />
-  </Umgebung>
+  </Haltestelle>
 );
 const KlebenNah = () => (
   <Blick x={880} y={880} hoehe={290}>
@@ -628,7 +637,7 @@ const KlebenTotale = () => (
 /** Am Morgen ist die ganze Haltestelle bunt. */
 const KlebenMorgen = () => (
   <Blick x={960} y={560} hoehe={1000}>
-    <Umgebung name="raeume/bushaltestelle_tag">
+    <Haltestelle zeit="tag">
       <R.Plakat art={0} x={502} y={690} mass={0.72} dreh={-5} />
       <R.Plakat art={2} x={612} y={782} mass={0.85} dreh={5} />
       <R.Plakat art={1} x={724} y={668} mass={0.9} dreh={-4} />
@@ -640,7 +649,7 @@ const KlebenMorgen = () => (
       <R.Plakat art={0} x={1385} y={560} mass={0.7} dreh={5} />
       <Kuh x={1240} y={985} licht="bushaltestelle_tag" />
       <R.Plakat art={3} x={1276} y={862} mass={0.52} dreh={6} />
-    </Umgebung>
+    </Haltestelle>
   </Blick>
 );
 
@@ -697,7 +706,17 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
 /** Mit den Augen und dem Kopf nach rechts, zur anderen Band */
 const HIN = (mehr) => ({ kopf: -4, gesicht: { blick_x: 1, braue: 0.4, winkel: 0.4, ...mehr } });
 /** Hinter dem Vorhang stehen sich beide Bands verkleidet gegenüber. */
-const StreitSzene = () => {
+const KICHERN = {
+  oberarm_rechts: 20,
+  kurz_oberarm_rechts: 0.6,
+  unterarm_rechts: -163,
+  kurz_unterarm_rechts: 0.92,
+  oberarm_links: 24,
+  unterarm_links: 112,
+  kopf: -9,
+  gesicht: { lid: 0.86, unterlid: 0.8, braue: 0.8, winkel: 1, auf: 0.22, zaehne: 0.7 },
+};
+const StreitSzene = ({ kichern }) => {
   const b = 520;
   return (
     <>
@@ -716,13 +735,17 @@ const StreitSzene = () => {
         x={520}
         y={915}
         basis={b}
-        pose={{
-          oberarm_links: 24,
-          unterarm_links: 112,
-          oberarm_rechts: 24,
-          unterarm_rechts: 112,
-          ...HIN({}),
-        }}
+        pose={
+          kichern
+            ? KICHERN
+            : {
+                oberarm_links: 24,
+                unterarm_links: 112,
+                oberarm_rechts: 24,
+                unterarm_rechts: 112,
+                ...HIN({}),
+              }
+        }
       />
       <PflanzeVorn x={520} y={930} mass={1.25} />
       <F n="schlagzeuger" x={775} y={915} basis={b} pose={HIN({})} traegt={<R.Lampenschirm />} />
@@ -811,8 +834,8 @@ const StreitLampe = () => (
   </Blick>
 );
 const StreitPflanze = () => (
-  <Blick x={412} y={572} hoehe={190}>
-    <StreitSzene />
+  <Blick x={470} y={575} hoehe={190}>
+    <StreitSzene kichern />
   </Blick>
 );
 const StreitBaer = () => (
@@ -1065,8 +1088,8 @@ const AuftrittPfau = () => (
 );
 /** Nur sein Lächeln */
 const AuftrittLaecheln = () => (
-  <Blick x={926} y={432} hoehe={19}>
-    <AuftrittSzene />
+  <Blick x={960} y={540} hoehe={1080}>
+    <Laecheln />
   </Blick>
 );
 
@@ -1503,9 +1526,11 @@ const beisst = (n, auf = 0.45) => ({
   hand_form_links: 'faust',
   gesicht: { auf, rund: 0.2, lid: 0.35 },
 });
-const Stulle = (mass, haut, dreh = -10) => ({
+const HAND_TUERKIS = { haut: '#41b9ae', dunkel: '#2f8a86', licht: '#7dd6cb', nagel: '#a5e2d8' };
+const HAND_GELB = { haut: '#e6b03a', dunkel: '#b98520', licht: '#f6d06e', nagel: '#f8dfa0' };
+const Stulle = (mass, farben, dreh = -10) => ({
   hand: 'hand_rechts',
-  inhalt: <R.Butterbrot x={12 * mass} y={-34 * mass} mass={mass} dreh={dreh} haut={haut} />,
+  inhalt: <Butterbrot x={12 * mass} y={-34 * mass} mass={mass} dreh={dreh} farben={farben} />,
 });
 /** Gitarre der Dudus: die Bandgitarre aus der Bibliothek, ohne ihr Aufhängeband */
 export const Gitarre = ({ x, y, dreh, mass }) => (
@@ -1561,7 +1586,7 @@ const Dudus = () => (
       y={644}
       basis={330}
       pose={beisst('tuerkisfigur')}
-      haelt={Stulle(0.22, '#41b9ae')}
+      haelt={Stulle(0.23, HAND_TUERKIS)}
     />
     <R.Mikrostaender x={745} y={656} hoehe={432} mass={0.45} neige={-20} />
     <F
@@ -1570,7 +1595,7 @@ const Dudus = () => (
       y={654}
       basis={330}
       pose={beisst('pinkfigur', 0.3)}
-      haelt={Stulle(0.2, '#eeb32b', 4)}
+      haelt={Stulle(0.21, HAND_GELB, 4)}
     />
     <R.Mikrostaender x={855} y={664} hoehe={350} mass={0.45} neige={-20} />
   </>
@@ -1597,7 +1622,7 @@ const RundeVierTotale = () => (
   </Blick>
 );
 const RundeVierNah = () => (
-  <Blick x={765} y={440} hoehe={140}>
+  <Blick x={768} y={455} hoehe={150}>
     <Saal leer>
       <Dudus />
     </Saal>
@@ -2162,14 +2187,14 @@ const SchlussSzene = ({ weg }) => (
     {weg ? (
       <>
         <Zerstieben
-          x={1410}
-          y={862}
-          mass={1.25}
-          alter={0.46}
-          richtung={[420, -150]}
+          x={1262}
+          y={905}
+          mass={0.72}
+          alter={0.42}
+          richtung={[60, -90]}
           farben={FLUSEN_BREIT}
         />
-        <Zerstieben x={1130} y={880} mass={0.62} alter={0.5} richtung={[420, -170]} />
+        <Zerstieben x={985} y={905} mass={0.5} alter={0.46} richtung={[90, -90]} />
       </>
     ) : (
       <>
@@ -2179,22 +2204,23 @@ const SchlussSzene = ({ weg }) => (
     )}
     {weg ? (
       <>
-        <R.Fahrtwind x={1450} y={985} mass={1.1} />
+        <R.Fahrtwind x={1430} y={992} mass={1} />
         <R.Staub x={1500} y={990} mass={1.1} />
-        <Ort x={1630} y={985} dreh={-9}>
+        <Ort x={1640} y={992} dreh={-9}>
           <Figur
             name="elfe"
             ansicht="seite"
             nach="rechts"
             x={0}
             y={0}
-            hoehe={hoeheVon('elfe', 480)}
+            hoehe={hoeheVon('elfe', 560)}
             pose={{
               ...rollen(0.4, true),
               oberkoerper: 8,
-              gesicht: { braue: 0.4, winkel: 0.8, auf: 0.2 },
+              gesicht: { braue: 0.4, winkel: 0.7, auf: 0.06 },
             }}
             licht={SAAL}
+            kleide={elfeProfil}
           />
         </Ort>
       </>
@@ -2239,7 +2265,7 @@ const SchlussTrommel = () => (
   </Blick>
 );
 const SchlussWeg = () => (
-  <Blick x={1215} y={700} hoehe={620}>
+  <Blick x={1360} y={718} hoehe={610}>
     <SchlussSzene weg />
   </Blick>
 );
@@ -2270,7 +2296,7 @@ const SchlussRest = () => (
 /** Gemeinsames Schlussbild aller Clips, als Standbild mit fertig gelandetem Logo. */
 const SchlussTermin = () => <Terminbild ab={-6} />;
 
-/** Szenen mit ihren Einstellungen: [Kamera, Bild, was geschieht, Sätze]. */
+/** Szenen mit ihren Einstellungen: [Kamera, Bild, was geschieht, Sätze], jeder Satz als [wer, was, wie gesprochen]. */
 export const SZENEN = [
   {
     titel: 'Der Vertrag',
@@ -2283,6 +2309,7 @@ export const SZENEN = [
           [
             'Bassistin',
             'So ein Scheiß. Irgendwer hat uns bei dem Musikwettbewerb vom Sickelzahn angemeldet.',
+            'genervt',
           ],
         ],
       ],
@@ -2291,34 +2318,40 @@ export const SZENEN = [
         VertragReihum,
         'Jeder zeigt auf den Nächsten.',
         [
-          ['Schlagzeuger', 'Ich war’s nicht.'],
-          ['Sängerin', 'Hat keiner gefragt.'],
-          ['Schlagzeuger', 'Eben.'],
+          ['Schlagzeuger', 'Ich war’s nicht.', 'zu schnell'],
+          ['Sängerin', 'Hat keiner gefragt.', 'trocken'],
+          ['Schlagzeuger', 'Eben.', 'zufrieden'],
         ],
       ],
       [
         'Halbnah',
         VertragNah,
         'Die Bassistin liest das Kleingedruckte.',
-        [['Bassistin', 'Absage: Vertragsstrafe. Krankheit: Vertragsstrafe.']],
+        [
+          [
+            'Bassistin',
+            'Absage: Vertragsstrafe. Krankheit: Vertragsstrafe.',
+            'liest vor, wird langsamer',
+          ],
+        ],
       ],
       [
         'Großaufnahme',
         VertragKleingedrucktes,
         'Ihre Augen wandern eine Zeile tiefer.',
-        [['Bassistin', 'Umbenennung der Band: netter Versuch.']],
+        [['Bassistin', 'Umbenennung der Band: netter Versuch.', 'anerkennend']],
       ],
       [
         'Gegenschuss, nah',
         VertragFussel,
         'Unterschrieben hat ein Wollfussel.',
-        [['Gitarrist', 'Ist das eine Unterschrift?']],
+        [['Gitarrist', 'Ist das eine Unterschrift?', 'ratlos']],
       ],
       [
         'Detail',
         FusselNah,
         'Der Wollfussel, sehr nah.',
-        [['Bassistin, im Off', 'Sieht amtlich aus.']],
+        [['Bassistin, im Off', 'Sieht amtlich aus.', 'trocken']],
       ],
     ],
   },
@@ -2335,24 +2368,24 @@ export const SZENEN = [
         'Großaufnahme',
         BriefBeerdigung,
         'Der Gitarrist kennt den Veranstalter.',
-        [['Gitarrist', 'Der hat auf einer Beerdigung Autogramme gegeben.']],
+        [['Gitarrist', 'Der hat auf einer Beerdigung Autogramme gegeben.', 'fassungslos, leise']],
       ],
       [
         'Halbnah, im Profil',
         BriefPlan,
         'Köpfe zusammen: Der Plan.',
         [
-          ['Sängerin', 'Wir verlieren einfach.'],
-          ['Schlagzeuger', 'Können wir das?'],
-          ['Bassistin', 'Wir haben nie was anderes geübt.'],
-          ['Sängerin', 'Und keiner erfährt davon.'],
+          ['Sängerin', 'Wir verlieren einfach.', 'beiläufig'],
+          ['Schlagzeuger', 'Können wir das?', 'ernsthaft besorgt'],
+          ['Bassistin', 'Wir haben nie was anderes geübt.', 'stolz'],
+          ['Sängerin', 'Und keiner erfährt davon.', 'verschwörerisch'],
         ],
       ],
       [
         'Nah, hinter der Theke',
         BriefLauscher,
         'Der böse Muff lauscht zwischen den Bierkrügen.',
-        [['Böser Muff', 'Keiner? Alle!']],
+        [['Böser Muff', 'Keiner? Alle!', 'gehässig, für sich']],
       ],
     ],
   },
@@ -2363,17 +2396,18 @@ export const SZENEN = [
         'Nah',
         KlebenNah,
         'De breide Muff ist die Kleisterbürste, sein Sabber der Kleister.',
-        [['Breider Muff', 'Watt steht’n da?']],
+        [['Breider Muff', 'Watt steht’n da?', 'langsam, müde']],
       ],
       [
         'Zoom heraus, Halbtotale',
         KlebenTotale,
         'Die Kuh hält still.',
         [
-          ['Böser Muff', 'Egal. Hauptsache groß.'],
+          ['Böser Muff', 'Egal. Hauptsache groß.', 'gehetzt'],
           [
             'Böser Muff',
             'Wir sorgen dafür, dass es für alle richtig cringe wird. Die werden sich zu Boden schämen.',
+            'triumphierend',
           ],
         ],
       ],
@@ -2396,48 +2430,49 @@ export const SZENEN = [
           [
             'Schlagzeuger',
             'So könnte ich mir vielleicht vorstellen, dass es ein gutes Konzert wird. Ich sehe nichts.',
+            'ganz trocken',
           ],
         ],
       ],
       [
         'Nah',
         StreitPflanze,
-        'Die Bassistin im Blumentopf, ganz in Grün.',
-        [['Bassistin', 'Ich darf nur nicht rot werden. Sonst erkennt man mich.']],
+        'Die Bassistin im Blumentopf, ganz in Grün. Sie kichert.',
+        [['Bassistin', 'Ich darf nur nicht rot werden. Sonst erkennt man mich.', 'kichert']],
       ],
       [
         'Halbnah',
         StreitNah,
         'Aus der Höflichkeit wird ein Streit.',
         [
-          ['Sängerin', 'Ihr seid bestimmt viel besser.'],
-          ['Türkise Frau', 'Nee, ihr!'],
+          ['Sängerin', 'Ihr seid bestimmt viel besser.', 'sehr höflich'],
+          ['Türkise Frau', 'Nee, ihr!', 'noch höflicher'],
         ],
       ],
       [
         'Großaufnahme',
         StreitGitarrist,
         'Er trägt nur eine Sonnenbrille und hält das für ausreichend.',
-        [['Gitarrist', 'Wir haben nicht geübt.']],
+        [['Gitarrist', 'Wir haben nicht geübt.', 'ganz lässig']],
       ],
       [
         'Gegenschuss, groß',
         StreitBaer,
         'Der Garderobenständer legt nach.',
-        [['Bärenohren', 'Wir kennen uns erst seit heute.']],
+        [['Bärenohren', 'Wir kennen uns erst seit heute.', 'wie eine Ausrede']],
       ],
       [
         'Nah',
         StreitTrommel,
         'Hinter der Bassdrum. Man sieht nur ihre Stirn.',
-        [['Pinke Haare', 'Ich bin gar nicht da.']],
+        [['Pinke Haare', 'Ich bin gar nicht da.', 'dumpf, hinter der Trommel']],
       ],
       ['Totale', VerkleidungTotale, 'Der Vorhang geht auf. Alle stellen sich tot.'],
       [
         'Gegenschuss, Totale',
         VerkleidungFreunde,
         'Alle Freunde sind da.',
-        [['Elfe', 'Hallo! Schöne Stehlampe!']],
+        [['Elfe', 'Hallo! Schöne Stehlampe!', 'freundlich, ahnungslos']],
       ],
       ['Halbnah', VerkleidungLampe, 'Die Stehlampe schweigt.'],
     ],
@@ -2449,13 +2484,25 @@ export const SZENEN = [
         'Halbnah, im Profil',
         AuftrittSpiegel,
         'Er begrüßt sein Spiegelbild statt des Publikums.',
-        [['Sickelzahn, zum Spiegel', 'Ihr seht fantastisch aus.']],
+        [
+          [
+            'Sickelzahn, zum Spiegel',
+            'Ihr seht fantastisch aus.',
+            'übertrieben schmeichelnd, wirkt abstoßend',
+          ],
+        ],
       ],
       [
         'Nah',
         AuftrittNah,
         'Er spricht von sich. Das Mikrofon pfeift.',
-        [['Sickelzahn', 'Heute Abend geht es um mich. Ich meine, um Musik.']],
+        [
+          [
+            'Sickelzahn',
+            'Heute Abend geht es um mich. Ich meine, um Musik.',
+            'übertrieben schmeichelnd, verspricht sich',
+          ],
+        ],
       ],
       [
         'Gegenschuss, Halbtotale',
@@ -2467,13 +2514,19 @@ export const SZENEN = [
         'Großaufnahme',
         AuftrittPfau,
         'Der Pfauenmensch weint vor Rührung.',
-        [['Pfauenmensch', 'Zugabe!']],
+        [['Pfauenmensch', 'Zugabe!', 'schluchzt']],
       ],
       [
         'Detail',
         AuftrittLaecheln,
         'Nur noch das Lächeln.',
-        [['Sickelzahn', 'Ihr entscheidet, wer besser ist. Nach mir.']],
+        [
+          [
+            'Sickelzahn',
+            'Ihr entscheidet, wer besser ist. Nach mir.',
+            'zuckersüß, zu nah am Mikrofon',
+          ],
+        ],
       ],
       ['Gegenschuss, nah', AuftrittGaehnt, 'Der Scheinwerfer gähnt.'],
     ],
@@ -2493,7 +2546,7 @@ export const SZENEN = [
         'Totale',
         RundeZweiTotale,
         'Die türkise Frau singt das Kleingedruckte als Schnulze. Feuerzeuge gehen an.',
-        [['Türkise Frau, singt', 'Bei Nichterscheinen fällt eine Strafe an …']],
+        [['Türkise Frau, singt', 'Bei Nichterscheinen fällt eine Strafe an …', 'schmachtend']],
       ],
       [
         'Detail, dann Zoom heraus',
@@ -2505,10 +2558,14 @@ export const SZENEN = [
         RundeZweiSpalt,
         'Die Jeffi-Band sieht durch den Spalt zu.',
         [
-          ['Sängerin', 'Die sind ja noch schlechter als wir!'],
-          ['Türkise Frau, singt im Off', '… zuzüglich Mehrwertsteuer.'],
-          ['Gitarrist', 'Fuck. Um sich so zu blamieren, muss man richtig gut sein.'],
-          ['Sängerin', 'Profis.'],
+          ['Sängerin', 'Die sind ja noch schlechter als wir!', 'neidisch'],
+          [
+            'Türkise Frau, singt im Off',
+            '… zuzüglich Mehrwertsteuer.',
+            'schmachtend, letzter Ton zu lang',
+          ],
+          ['Gitarrist', 'Fuck. Um sich so zu blamieren, muss man richtig gut sein.', 'ehrfürchtig'],
+          ['Sängerin', 'Profis.', 'andächtig'],
         ],
       ],
     ],
@@ -2526,7 +2583,7 @@ export const SZENEN = [
         'Nah',
         StuhlNah,
         'Der letzte Stuhl fällt nach.',
-        [['Schlagzeuger', 'Mist, das war zu gut.']],
+        [['Schlagzeuger', 'Mist, das war zu gut.', 'ehrlich enttäuscht']],
       ],
     ],
   },
@@ -2541,6 +2598,7 @@ export const SZENEN = [
           [
             'Pinke Haare',
             'Butterbrot essen. Ist wahrscheinlich die niceste Aktion, die man hier bringen kann. Damit werden wir auf jeden Fall Letzte.',
+            'mit vollem Mund',
           ],
         ],
       ],
@@ -2561,11 +2619,11 @@ export const SZENEN = [
         RandTotale,
         'De breide Muff liest seit Runde eins an einem Plakat.',
         [
-          ['Breider Muff', 'Du. Da steht, wir sind blöd.'],
-          ['Böser Muff', 'Wer hat das aufgehängt?!'],
+          ['Breider Muff', 'Du. Da steht, wir sind blöd.', 'langsam, neugierig'],
+          ['Böser Muff', 'Wer hat das aufgehängt?!', 'wütend'],
         ],
       ],
-      ['Zoom hinein, nah', RandNah, 'Pause.', [['Breider Muff', 'Du.']]],
+      ['Zoom hinein, nah', RandNah, 'Pause.', [['Breider Muff', 'Du.', 'sachlich']]],
     ],
   },
   {
@@ -2582,8 +2640,8 @@ export const SZENEN = [
         RundeFuenfSatz,
         'Beide sind erschrocken.',
         [
-          ['Türkise Frau', 'Das klang fast schön!'],
-          ['Sängerin', 'Nimm das zurück!'],
+          ['Türkise Frau', 'Das klang fast schön!', 'vorwurfsvoll'],
+          ['Sängerin', 'Nimm das zurück!', 'beleidigt'],
         ],
       ],
     ],
@@ -2599,6 +2657,7 @@ export const SZENEN = [
           [
             'Sickelzahn, im Off',
             'Kommen wir zur Preisverleihung! Und gewonnen hat … Wieso trägt die Kuh meinen Pokal?',
+            'ölig, dann schrill',
           ],
         ],
       ],
@@ -2611,27 +2670,33 @@ export const SZENEN = [
         'Halbnah, am Boden',
         PreisPlumps,
         'Er strahlt und winkt, als würde er gefeiert. Alle stehen mit dem Rücken zu ihm.',
-        [['Sickelzahn', 'Danke! Danke! Bitte nicht alle auf einmal.']],
+        [
+          [
+            'Sickelzahn',
+            'Danke! Danke! Bitte nicht alle auf einmal.',
+            'tut gerührt, es klatscht niemand',
+          ],
+        ],
       ],
       [
         'Detail',
         PreisAuge,
         'Das Lächeln bleibt stehen, der Blick geht zur Seite. Er weiß, dass niemand Lust auf ihn hat.',
-        [['Sickelzahn, leise', 'Einer reicht auch.']],
+        [['Sickelzahn, leise', 'Einer reicht auch.', 'kleinlaut']],
       ],
       [
         'Halbnah',
         PreisBande,
         'Beide Bands stecken die Köpfe zusammen.',
         [
-          ['Sängerin', 'Haben wir verloren?'],
-          ['Türkise Frau', 'Keine Ahnung.'],
-          ['Schlagzeuger', 'Das ist vollkommen egal.'],
-          ['Bassistin', 'Super.'],
-          ['Gitarrist', 'Nächstes Jahr wieder?'],
-          ['Alle', 'Auf keinen Fall!'],
-          ['Schlagzeuger', 'Also ja.'],
-          ['Bassistin', 'Abflug jetzt.'],
+          ['Sängerin', 'Haben wir verloren?', 'hoffnungsvoll'],
+          ['Türkise Frau', 'Keine Ahnung.', 'glücklich'],
+          ['Schlagzeuger', 'Das ist vollkommen egal.', 'gelassen'],
+          ['Bassistin', 'Super.', 'knapp'],
+          ['Gitarrist', 'Nächstes Jahr wieder?', 'harmlos'],
+          ['Alle', 'Auf keinen Fall!', 'wie aus einem Mund'],
+          ['Schlagzeuger', 'Also ja.', 'trocken'],
+          ['Bassistin', 'Abflug jetzt.', 'im Gehen'],
         ],
       ],
     ],
@@ -2643,13 +2708,13 @@ export const SZENEN = [
         'Halbnah',
         EchoNah,
         'Mondlicht, ein Chor wie im Marienlied. Er wartet auf den Applaus.',
-        [['Sickelzahn', 'Ich war wunderbar.']],
+        [['Sickelzahn', 'Ich war wunderbar.', 'andächtig, zu sich selbst']],
       ],
       [
         'Zoom heraus, Totale von hinten',
         EchoTotale,
         'Der Chor bricht mitten im Ton ab. Er ist hohl. Alle ziehen zur Tür hinaus.',
-        [['Echo', '…bar. …bar. …bar.']],
+        [['Echo', '…bar. …bar. …bar.', 'wird leiser']],
       ],
       ['Detail', EchoStecker, 'Der Scheinwerfer nimmt seinen Stecker mit.'],
       [
@@ -2667,9 +2732,9 @@ export const SZENEN = [
         SchlussAerger,
         'Die Muffs kleben am eigenen Plakat. Draußen feiern alle, und der böse Muff tobt.',
         [
-          ['Böser Muff', 'Das sollte schiefgehen!'],
-          ['Breider Muff', 'Ist es doch.'],
-          ['Böser Muff', 'Aber net so schön!'],
+          ['Böser Muff', 'Das sollte schiefgehen!', 'tobt'],
+          ['Breider Muff', 'Ist es doch.', 'ruhig'],
+          ['Böser Muff', 'Aber net so schön!', 'heult fast'],
         ],
       ],
       ['Halbtotale', SchlussElfe, 'Die Elfe kommt noch einmal herein.'],
@@ -2677,7 +2742,7 @@ export const SZENEN = [
         'Großaufnahme',
         SchlussGesicht,
         'Gelangweilt, belustigt und klar.',
-        [['Elfe', 'Jeff dich.']],
+        [['Elfe', 'Jeff dich.', 'gelangweilt, belustigt, klar']],
       ],
       ['Nah', SchlussTrommel, 'Ein Schlag der Bassdrum.'],
       ['Halbtotale', SchlussWeg, 'Beide Muffs verpuffen, die Elfe fährt mit Schwung hinaus.'],
@@ -2686,8 +2751,8 @@ export const SZENEN = [
         SchlussRest,
         'Übrig bleiben zwei Flusen, die sich ärgern. Ihr eigenes Plakat fällt herunter und deckt sie zu.',
         [
-          ['Breider Muff, winzig', 'Nächstes Jahr wieder?'],
-          ['Böser Muff, winzig', 'Halt die Klappe.'],
+          ['Breider Muff, winzig', 'Nächstes Jahr wieder?', 'harmlos'],
+          ['Böser Muff, winzig', 'Halt die Klappe.', 'gepresst, winzige Stimme'],
         ],
       ],
       [
