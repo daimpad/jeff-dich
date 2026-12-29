@@ -67,6 +67,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Die türkise Frau (`tuerkisfigur`) steht und geht, sie sitzt nicht im Rollstuhl.
 - `rapfigur` trägt vorerst ein Shirt ohne Schrift. Die Fassung mit Schrift bleibt als Variante erhalten.
 - Schultern und Arme locker, Hals und Kopf gehen weich ineinander über, keine starke Kieferlinie.
+- Historische Figuren sind historisch korrekt und immer behutsam dargestellt.
 - Figuren stehen immer im Licht ihrer Szene. Form, Gesicht und Farben bleiben dabei unverändert.
 - Figuren stehen auf einer sichtbaren Fläche: auf dem Weg, auf dem Boden, auf der Bühne. Niemand schwebt.
 
