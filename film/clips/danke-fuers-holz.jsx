@@ -16,7 +16,22 @@ export const dauer = 20;
 // Beginn, Ende und Silben jedes Satzes, gemessen an der Aufnahme. Ändert sie sich, nur hier anpassen: Mund,
 // Untertitel, das Herausziehen der ersten Latte und der Schlag auf die Bassdrum richten sich danach.
 const SATZ = {
-  du: { von: 3.8, bis: 5.66, silben: 5, pause: [4.41, 4.75], text: 'Ach, du bist das.' },
+  // formen: Mundbild ab der genannten Sekunde, eines je Laut
+  du: {
+    von: 3.8,
+    bis: 5.66,
+    formen: [
+      [3.8, 'sprechen_a'],
+      [4.2, 'sprechen_e'],
+      [4.41, 'neutral'],
+      [4.75, 'sprechen_o'],
+      [4.97, 'sprechen_e'],
+      [5.17, 'neutral'],
+      [5.24, 'sprechen_a'],
+      [5.5, 'sprechen_e'],
+    ],
+    text: 'Ach, du bist das.',
+  },
   noch: { von: 6.5, bis: 7.48, silben: 5, text: 'Brauchst du die noch?' },
   ich: { von: 8.4, bis: 9.71, silben: 2, text: 'Und ich?' },
   jeff: { von: 15.9, bis: 16.87, silben: 2, text: 'Jeff dich.' },
@@ -42,6 +57,12 @@ const mund = (satz, t) => {
   if (!spricht(satz, t) || (satz.pause && t > satz.pause[0] && t < satz.pause[1])) return 0;
   const u = (t - satz.von) / (satz.bis - satz.von);
   return Math.abs(Math.sin(u * satz.silben * Math.PI)) ** 0.7;
+};
+
+/** Kleine Mundbilder für ruhiges Sprechen; danach bleibt ein Schmunzeln. */
+const mundbild = (satz, t) => {
+  if (t >= satz.bis) return 'schmunzeln';
+  return satz.formen.findLast(([ab]) => t >= ab)?.[1] ?? 'neutral';
 };
 
 const Flaeche = ({ children, style }) => (
@@ -481,8 +502,7 @@ function Wiese() {
               hoehe={620}
               pose={{
                 kopf: 7 * stufe(t, SATZ.du.von - 0.3, SATZ.du.von + 0.1),
-                mimik:
-                  mund(SATZ.du, t) > 0.55 ? 'singen' : t > SATZ.du.bis ? 'zwinkern' : 'neutral',
+                mimik: mundbild(SATZ.du, t),
               }}
             />
           </div>
