@@ -9,7 +9,7 @@ const LAGE = { position: 'absolute', left: 0, top: 0, width: '100%', height: '10
  * Mit bewegt laufen Wasser, Nebel, Tiere, Lava und Licht: <Umgebung name="maar_nacht" bewegt />.
  * band stellt die spielende Band auf die Bühne (nur name="buehne_…" mit bewegt).
  * Gemeinschaftsräume: <Umgebung name="kino_nacht" bewegt>{figuren}</Umgebung> stellt die Figuren hinter Sitzreihen, Tafel oder Bank.
- * ohne: ids von Gruppen, die nicht gezeigt werden (nur mit bewegt), etwa ohne="hublift".
+ * ohne: ids von Gruppen, die nicht gezeigt werden (nur mit bewegt), etwa ohne="treppe".
  */
 export const Umgebung = ({ name, bewegt = false, band = false, ohne = '', children }) =>
   bewegt ? (

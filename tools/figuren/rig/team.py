@@ -2,8 +2,8 @@
 'rollstuhl' schaltet die sitzende Fassung ein, 'grund' ist die Ruhehaltung im Rollstuhl."""
 from frontal import K
 from figuren import F,PAL
-from form import dunkler,straehnen,locken,groesser,gedreht,pts,breiter
-import copy,math,rumpf
+from form import abtasten,dunkler,straehnen,locken,groesser,gedreht,pts,breiter
+import copy,math,pathlib,re,rumpf
 def spiegel(q): return [(-x,y,c) for x,y,c in pts(q)]
 def toene(p,**k):
     """ergaenzt zu den Grundfarben je einen Schattenton (_s) und fuer Rohre ein Licht (_h)"""
@@ -619,3 +619,159 @@ f.update(muetze=[('glas',B_[0][0])],brille=B_,creole=[(142,250)],risse=dict(sche
  haarlinien=['70,172 72,154 86,138','86,178 88,158 106,134','102,184 108,160 128,132','120,196 128,166 148,134','142,194 150,170 168,144','164,200 172,180 182,164','164,226 178,206 186,188'])
 weicher_hals(f); groesser(f,1.04,(110,279)); f['creole_s']=.8
 F['blondfigur']=f
+
+# ---------------------------------------------------------------- Lila Figur mit Baerenohren: aermellose Weste mit ausgefransten Armloechern, Perlenkette, Medaillon (stehend, breit)
+PAL['baerenfigur']=dict(haut='#83589F',haut_h='#9A6FB6',haar='#2A1838',iris='#1B1416',lippen='#83589F',zunge='#C24A5A',weiss='#FFFFFF',gold='#D3A94A',top='#1E1E23',shirt='#3C4159',perle='#D77FB4',hose='#2A2A33',rot='#B5473A',metall='#C9CDD3')
+PAL['baerenfigur']['schwarz']=PAL['baerenfigur']['hose']; toene(PAL['baerenfigur'],haut='#5F3D78',top=.7,hose=.7,shirt=.68); PAL['baerenfigur'].update(jacke=PAL['baerenfigur']['shirt'],jacke_s=PAL['baerenfigur']['shirt_s'])
+def perlen(T,s,r=2.7):
+    p=abtasten(s,14); d=0; l=p[0]; T.k('perle',*l[:2],r,1)
+    for q in p[1:]:
+        d+=math.dist(l[:2],q[:2]); l=q
+        if d>=2*r: T.k('perle',*q[:2],r,1); d=0
+    return T
+def fransen(T,p,f_,l=9):
+    """ausgefranster Rand: kurze Zacken entlang der Punkte p, nach aussen gerichtet"""
+    for (a,b),(c,d) in zip(p,p[1:]):
+        n=math.dist((a,b),(c,d)); x,y=(a+c)/2+(d-b)/n*-0+(abs(d-b)/n)*l,(b+d)/2-(abs(c-a)/n)*l*.6+(l*.5 if b>343 else 0); T.fl('jacke',f_(f'{a},{b}! {x:.1f},{y:.1f}! {c},{d}!'),1.8)
+    return T
+def baerenfigur_extra(T):
+    T.fl('top','0,366! 26,360 46,342 54,318! 62,322! 54,352 32,374 0,380! -32,374 -54,352 -62,322! -54,318! -46,342 -26,360',2.2)
+    perlen(T,'-50,312 -44,336 -24,354 0,360 24,354 44,336 50,312'); perlen(T,'-46,310 -38,330 -20,344 0,349 20,344 38,330 46,310',2.2)
+    T.s('gold',['-58,320 -40,372 0,402','58,320 40,372 0,402'],2).k('gold',0,418,17,2.2).k('rot',0,418,11,1.4).ls(['-11,418 11,418','0,407 0,429'],1.4).k('gold',0,418,4,1.2)
+    for f_ in(lambda q:pts(q),spiegel):
+        T.fl('jacke',f_('50,310! 66,316 90,326 114,342! 105,362 99,386 98,404! 101,430 97,470 95,510 99,556! 78,564 56,567! 58,500 58,440 56,384! 52,340')).sch('jacke_s',(f_('101,430 97,470 95,510 98,554'),-12 if f_ is spiegel else 12))
+        fransen(T,[(88,326),(101,334),(113,343),(107,356),(103,368),(100,380),(98,394),(98,406)],f_)
+        T.ls([f_('56,551 78,549 98,541'),f_('66,424 80,427 96,424'),f_('66,424 66,456 80,462 94,456 96,424'),f_('66,434 80,440 96,434')],1.4).k('metall',f_('81,437')[0][0],437,2.4,1)
+        for y in(476,508,540): T.k('metall',f_(f'63,{y}')[0][0],y,2.5,1)
+        T.fl('jacke',f_('50,310! 64,316 80,330! 90,374! 72,370! 63,426! 56,382 50,344'),2.4).fl('jacke',f_('42,302! 56,302 72,314! 80,342! 58,350! 50,330'),2.4).k('metall',f_('82,364')[0][0],364,2.4,1).k('metall',f_('70,337')[0][0],337,2.4,1)
+    return T
+RUECKB='0,318! 30,314 52,308! 68,316 92,326 114,342! 105,362 99,386 98,404! 101,430 97,470 95,510 99,556! 50,567 0,570!'
+def baerenfigur_extra_hinten(T):
+    T.fl('jacke',pts(RUECKB)+spiegel(RUECKB)[::-1]).sch('jacke_s',('101,430 97,470 95,510 98,554',12),(spiegel('101,430 97,470 95,510 98,554'),-12))
+    for f_ in(lambda q:pts(q),spiegel): fransen(T,[(88,326),(101,334),(113,343),(107,356),(103,368),(100,380),(98,394),(98,406)],f_)
+    T.ls(['-99,392 -48,400 0,402 48,400 99,392','-98,541 -50,551 0,554 50,551 98,541'],1.5).ls(['-46,402 -42,470 -44,550','46,402 42,470 44,550','-16,460 2,466 20,460'],1.3)
+    return T.fl('jacke','0,302 30,303 54,308! 68,324! 38,339 0,343! -38,339 -68,324! -54,308! -30,303',2.4)
+k=copy.deepcopy(K['bartfigur'])
+for n in('armfarbe','manschette'): k.pop(n)
+k.update(schulter=(104,362,38))
+for n in('oberarm','unterarm'): k[n]=breiter(k[n],1.06,97,104)
+k['ellbogen']=(104+(k['ellbogen'][0]-97)*1.06,k['ellbogen'][1],29); k['hand']=(104+(k['hand'][0]-97)*1.06,*k['hand'][1:4],1.2)
+k['armlinien']={n:breiter(v,1.06,97,104) for n,v in k['armlinien'].items()}; k['armlinien']['ober']=k['armlinien']['ober'][1:2]
+k['schatten']={n:[(breiter(q,1.06,97,104),b) for q,b in l] for n,l in k['schatten'].items()}
+HALB='-52,244! -52,304 -62,322 -88,342! -70,400! 70,400! 88,342! 62,322 52,304 52,244!'; TOPB='50,312! 66,316 90,326 114,342! 105,362 99,386 98,404! 101,430 97,470 95,510 99,556! 50,566 0,569!'
+k['vorn'].update(hals=HALB,halslinien=['-34,316 -20,332 -8,344','34,316 20,332 8,344'],halsschatten='-51,262! 51,262! 53,306! 30,322 0,326 -30,322 -53,306!',extra=baerenfigur_extra,top=dict(form='0,366! 26,360 44,342 52,314! '+TOPB,linien=['-46,480 -24,488 -8,488','46,470 26,480 10,482'],fein=['-46,520 -18,528 10,526'],schatten=[]))
+k['hinten'].update(hals=HALB,extra=baerenfigur_extra_hinten,top=dict(form='0,326! 30,322 '+TOPB,linien=['0,400 0,401'],fein=['0,400 0,401'],schatten=[]))
+for n in('becken','schenkel','schiene'): k[n]=breiter(k[n],1.08)
+k.update(huefte=(49,588,48),knie=(61.5,758,28.6)); K['baerenfigur']=k
+KOPF_LEER=dict(haar='120,250! 130,250! 130,256!',haarlinien=[],ohr='120,250! 124,250! 124,254!',ohrlinien=[],gesicht='100,240! 120,240! 120,260!',gesichtlinie='110,250 112,252',kiefer='96,262! 120,262! 110,274!',kieferlinie='104,268 110,270',kieferpunkt=(130,250),kieferlinien=[],nase=[],lippen=('110,250! 114,250! 114,254!','110,254! 114,254! 114,258!'),zaehne=0)
+def baer_seite(t):
+    t.fl('haut','84,170! 74,146 80,122 100,108 122,112 134,132!').f('haut_s','90,160! 84,142 92,126 106,120 118,126! 104,144')
+    t.fl('haut','66,186! 72,158 94,138 128,130 164,138 194,164 208,200 206,238 190,270 162,294 126,304 92,303 70,294 60,280! 58,270 62,262! 57,254 58,246! 46,246 36,238 35,226 44,217 56,214! 60,200')
+    t.sch('haut_s',('206,238 190,270 162,294 126,304 92,303 70,294',13)).f('haut_h','104,146! 126,137 150,140 162,150! 140,158 116,158')
+    t.f('haut_s','36,228! 44,238 58,240 66,234! 62,246 46,246 37,239').ls(['58,246 70,242 74,230 68,220','44,217 52,222 56,230'],2.2).f('linie','43,234! 50,230 56,236! 50,240')
+    t.f('haar','68,290! 74,278! 80,284! 85,273! 91,283! 97,274! 101,286! 100,300! 95,312! 90,304! 85,311! 80,301! 75,304!').ls(['110,276 114,286 112,294'],1.3)
+    t.fl('haut','128,196! 108,170 104,138 118,112 146,100 176,110 192,138 188,172 168,196 146,206!').f('haut_s','136,190! 122,166 122,138 138,122 160,124 172,144 168,170 154,188').ls(['140,178 132,158 138,138','150,180 158,162 156,142'],1.5)
+    return t.ls(['130,262 142,272 158,274','136,250 148,258 162,258'],1.4)
+def baer_auge(t): t.k('linie',78,207,12.5,0,16.5).f('weiss','67,206! 68,196 75,191.5 83,194 86,201! 79,199 74,203 72,209 73,217! 69,213')
+f=copy.deepcopy(F['rotfigur'])
+for n in('muetze','kappenrippen','bart','haarband'): f.pop(n,None)
+f['muetze']=[]; f.update(KOPF_LEER); f.update(kopf=baer_seite,auge=baer_auge,creole=[],nacken=(136,280),oben='60,262 70,256 82,256 94,264 98,270',unten='60,262 70,256 82,256 94,264 98,270',braue='64,184! 74,178 88,180 96,187! 86,184 74,183',
+ weiss='76,204! 80,204! 80,208!',iris=(78,207,3,4),lid='66,207 78,193 90,207',unten_lid='66,208 78,222 90,208',zu='65,206 74,214 84,214 91,207')
+dA=lambda v:breiter(v,1.2,148)
+for n in('oberarm','unterarm'): f[n]=dA(f[n])
+f.update(schulter=(148,350),ellbogen=(155,462,21),hand=(116,580,13,96,1.2))
+f['schatten']['oberarm']=[(a,*[(dA(q),b) for q,b in l]) for a,*l in f['schatten']['oberarm']]; f['schatten']['unterarm']=[(a,*[(dA(q),b) for q,b in l]) for a,*l in f['schatten']['unterarm']]; f['schatten'].update(kiefer=[],ohr=[],haar=[])
+F['baerenfigur']=f
+
+# ---------------------------------------------------------------- Lila Figur im Festival-Shirt: sehr breit, Fell an den Unterarmen, blauviolette Hose (stehend; die Vorlage sitzt)
+PAL['festivalfigur']=dict(haut='#80559C',lila='#80559C',lila_s='#583870',lila_h='#9468AE',fell='#6C4787',rot='#D23A30',haar='#1A171D',haar_h='#4A4551',iris='#1B1416',lippen='#B4323C',zunge='#D98A9A',weiss='#FFFFFF',gold='#D9BE86',top='#26262C',schrift='#FFFFFF',hose='#4C4C86',umschlag='#5B5B98',schuh1='#2B2B31',schuh2='#2B2B31',schuh3='#2B2B31',kappe='#2B2B31',sohle='#8F8D92',metall='#C9CDD3')
+PAL['festivalfigur']['schwarz']=PAL['festivalfigur']['hose']; toene(PAL['festivalfigur'],haut='#583870',top=.64,hose=.72)
+LOGO=re.findall(r' d="([^"]+)"',(pathlib.Path(__file__).resolve().parents[3]/'shared/brand/logos/wortmarke-weiss.svg').read_text())
+def logo(T,x,y,breite):
+    """Wortmarke aus shared/brand/logos, unverzerrt; x ist die Mitte, y die Oberkante der Buchstaben"""
+    s=breite/267; T.roh(f'<g data-druck="" transform="translate({x-184.5*s:.2f} {y-49*s:.2f}) scale({s:.4f})">'+''.join(f'<path data-farbe="schrift" fill="{T.pal["schrift"]}" d="{d}"/>' for d in LOGO)+'</g>'); return T
+FESTB='54,324! 82,332 116,350! 128,392 132,440 140,490 146,540 142,596! 92,614 40,620 0,621!'
+def festivalfigur_extra(T):
+    T.f('lila','-50.5,262! 50.5,262! 50.5,304 60,323! 46,344 0,362 -46,344 -60,323! -50.5,304').f('lila_s','-50.5,262! 50.5,262! 50.5,304! 36,326 0,336 -36,326 -50.5,304!')
+    T.fl('top','0,362! 26,358 46,344 54,320! 64,326! 54,354 32,372 0,376! -32,372 -54,354 -64,326! -54,320! -46,344 -26,358',2.4)
+    for q in('-60,324 -46,372 -18,404 0,410 18,404 46,372 60,324','-54,322 -40,364 -16,392 0,398 16,392 40,364 54,322'): T.l(q,3.6).s('gold',[q],2)
+    return logo(T,0,428,176)
+def festivalfigur_extra_hinten(T): return T.f('lila_s','-50.5,262! 50.5,262! 50.5,304 60,322! 0,330 -60,322! -50.5,304').fl('top','0,326! 28,325 52,318! 64,326! 36,337 0,340! -36,337 -64,326! -52,318! -28,325',2.4)
+k=copy.deepcopy(K['rapfigur']); S_=k['schulter']; fe=lambda v:breiter(v,1.26,S_[0],S_[0]+21)
+for n in('kurzhose','socke'): k.pop(n,None)
+for n in('oberarm','unterarm'): k[n]=fe(k[n])
+k['armlinien']={n:fe(v) for n,v in k['armlinien'].items()}; k['schatten']={n:[(fe(q),b) for q,b in l] for n,l in k['schatten'].items()}
+k.update(schulter=(S_[0]+21,S_[1],42),ellbogen=(S_[0]+21+(k['ellbogen'][0]-S_[0])*1.26,k['ellbogen'][1],35),hand=(S_[0]+21+(k['hand'][0]-S_[0])*1.26,*k['hand'][1:4],1.34))
+FELL=['160,536 168,544 178,540','190,540 198,548 208,542','172,558 180,566 190,561','196,566 204,572 212,566','182,582 190,588 200,583']
+k['unterarmflecken']=lambda t:t.ls(FELL,1.5)
+_foto=K['fotofigur']
+for n in('becken','schenkel','schiene','umschlag','beinschatten'): k[n]=copy.deepcopy(_foto[n])
+for n in('becken','schenkel','schiene','umschlag'): k[n]=breiter(k[n],1.42)
+k['beinschatten']={n:[(breiter(q,1.42),b) for q,b in l] for n,l in k['beinschatten'].items()}
+k.update(huefte=(64,588,63),knie=(81,758,37.6),stiefel=(55,1.14,880,1006),schritt=632)
+HFE='-52,250! -52,304 -62,322 -92,344! -110,420! 110,420! 92,344! 62,322 52,304 52,250!'; FSAUM=['-144,585 -92,602 -40,608 0,609 40,608 92,602 144,585']; FFAL=['108,400 92,414 86,430','-108,400 -92,414 -86,430','-138,520 -114,534 -90,538','138,516 116,532 92,536','-142,560 -106,574 -60,577','142,558 108,574 64,577']
+_h=dict(hosenlinien=['0,560 0,561'],schenkellinien=['44,656 62,662 84,658','104,704 86,712 70,712'],schienenlinien=['60,800 78,806 98,802','112,826 98,834 84,834'])
+k['vorn']=dict(hals=HFE,halslinien=['0,330 0,331'],halsschatten='-51,262! 51,262! 52,322! 0,341 -52,322!',extra=festivalfigur_extra,top=dict(form='0,362 26,358 46,344 54,322! '+FESTB,linien=FSAUM,fein=FFAL,schatten=[('128,392 132,440 140,490 146,540 142,594',18)]),**_h)
+k['hinten']=dict(hals=HFE,halslinien=[],extra=festivalfigur_extra_hinten,top=dict(form='0,330 28,328 52,320! '+FESTB,linien=FSAUM,fein=FFAL+['-40,450 0,460 40,454','-24,510 6,518 36,514'],schatten=[('128,392 132,440 140,490 146,540 142,594',18)]),**copy.deepcopy(_h)); K['festivalfigur']=k
+def festival_seite(t):
+    from form import wuschel,locken
+    t.fl('lila','66,176! 60,196 60,208 64,218! 52,224 40,234 38,246 48,254 60,254! 54,264 58,274! 60,290 74,304 100,310 136,306 168,292 190,262 196,220 184,170! 120,150').sch('lila_s',('60,290 74,304 100,310 136,306 168,292',-9))
+    t.fl('fell',wuschel('126,232! 156,220 188,216 204,240 206,276 192,304 162,318 128,312 112,290 114,258',20,3.6,3)).ls(['136,254 144,262 154,256','166,244 176,252 186,246','142,284 150,292 160,286','170,276 180,284 190,276','126,272 132,280 140,276'],1.5)
+    t.f('lila_h','88,236! 104,232 118,240 118,254! 104,262 90,254').ls(['90,258 104,268 118,262 126,246','112,280 108,292 98,298'],1.6)
+    t.f('lila_s','42,248! 52,254 64,250 68,242! 66,256 52,256').ls(['60,254 71,250 73,240 66,232','50,226 56,232'],2.3).f('linie','47,244! 54,240 59,246! 53,250')
+    H='58,178! 50,146 58,114 86,92 124,86 164,94 194,120 204,160 200,200 186,226! 164,220 146,206! 140,190 118,182 88,186'; t.fl('haar',wuschel(H,28,5.5,8)).s('haar_h',locken(H,13,4,3.4,6),1.6)
+    return t.fl('lila','128,232! 126,212 136,196 158,178 192,158 216,150! 212,176 196,204 172,226 146,240!').f('lila_s','142,222! 144,206 166,186 202,166! 194,190 170,214 152,226').ls(['150,216 164,202 182,188'],1.5)
+def festival_auge(t): t.f('linie','62,206! 72,194 92,194 106,204! 96,220 78,222 66,216').k('weiss',79,208,9.4,0,7.6).k('linie',75.4,207,4.8,0,5.2).k('rot',74.8,207,2.3,0)
+f=copy.deepcopy(F['rapfigur']); b_=F['fotofigur']
+for n in('muetze','kappenrippen','bart','kurzhose','socke'): f.pop(n,None)
+f['muetze']=[]; f.update(KOPF_LEER); f.update({n:copy.deepcopy(b_[n]) for n in('becken','schenkel','schiene','umschlag','turnschuh','hosenlinien')}); f['schatten'].update({n:copy.deepcopy(b_['schatten'][n]) for n in('schenkel','schiene')})
+di=lambda v:breiter(v,1.3,130)
+for n in('becken','schenkel','schiene','umschlag'): f[n]=di(f[n])
+f['hosenlinien']={n:di(v) for n,v in f['hosenlinien'].items()}
+for n in('schenkel','schiene'): f['schatten'][n]=[(a,*[(di(q),b) for q,b in l]) for a,*l in f['schatten'][n]]
+f.update(huefte=(126,575,75),knie=(136.5,750,35),boot=(28,196,885,1001),risse=dict(schenkel=[]))
+f.update(kopf=festival_seite,auge=festival_auge,creole=[],nacken=(134,284),oben='56,266 72,268 90,264 106,254 112,246',unten='56,266 72,268 90,264 106,254 112,246',zaehne=1,braue='60,194! 72,186 94,186 110,198! 94,193 74,193',
+ weiss='76,204! 80,204! 80,208!',iris=(78,207,3,4),lid='62,206 78,195 104,204',unten_lid='66,215 82,221 98,218',zu='62,208 76,215 92,214 105,206')
+fa=lambda v:breiter(v,1.22,146)
+for n in('oberarm','unterarm'): f[n]=fa(f[n])
+f['armlinien']={n:fa(v) for n,v in f['armlinien'].items()}
+for n in('oberarm','unterarm'): f['schatten'][n]=[(a,*[(fa(q),b) for q,b in l]) for a,*l in f['schatten'][n]]
+f['schatten'].update(kiefer=[],ohr=[],haar=[]); f.update(ellbogen=(158,484,34),hand=(121,592,13,92,1.34)); f['armlinien']['unter']+=['132,522 140,530 150,526','140,544 148,552 158,546','156,528 164,534 172,528']
+F['festivalfigur']=f
+
+# ---------------------------------------------------------------- Figur mit Dreadlocks, Hakennase und grossem Auge: dunkler offener Mantel, rot gemustertes Hemd, schwarze Stiefel (stehend)
+PAL['dreadfigur']=dict(haut='#5F3F52',haut_h='#73505F',haar='#46252F',iris='#3A2028',lippen='#8E3B5E',zunge='#C46A92',zahn='#E3C08A',weiss='#FFFFFF',gold='#D9B45A',top='#A8332C',muster='#3F7A3A',muster2='#E0A03A',jacke='#2F2C35',hose='#26262D',metall='#C9CDD3')
+PAL['dreadfigur']['schwarz']=PAL['dreadfigur']['hose']; toene(PAL['dreadfigur'],haut='#432A3B',haar='#2C161E',top=.7,hose=.7,jacke=.66)
+def muster(T,punkte,r=5.5):
+    """Hemd mit klaren kleinen Rauten und Punkten statt des unruhigen Musters der Vorlage"""
+    for i,(x,y) in enumerate(punkte):
+        if i%2: T.k('muster2',x,y,r*.5,1)
+        else: T.fl('muster',f'{x},{y-r*1.25}! {x+r},{y}! {x},{y+r*1.25}! {x-r},{y}!',1.2)
+    return T
+SEITEM='108,340! 101,362 95,386 95,404! 100,430 97,470 97,520 104,580 112,650 118,700! '
+def dreadfigur_extra(T):
+    muster(T,[(x+(9 if j%2 else 0),y) for j,y in enumerate(range(368,560,17)) for x in(-36,-18,0,18,36) if abs(x+(9 if j%2 else 0))<44])
+    T.ls(['0,352 0,564'],1.6)
+    for y in(374,408,442,476,510,544): T.k('gold',0,y,2.6,1.1)
+    for f_ in(lambda q:pts(q),spiegel): T.fl('top',f_('0,352! 20,344 36,326 40,306! 52,316! 48,344 26,372!'),2.2)
+    for f_ in(lambda q:pts(q),spiegel):
+        T.fl('jacke',f_('38,304! 58,314 84,324 '+SEITEM+'94,712 70,716! 60,640 50,570 50,500 48,384! 42,340')).sch('jacke_s',(f_('100,430 97,470 97,520 104,580 112,650 117,698'),-13 if f_ is spiegel else 13))
+        T.ls([f_('70,560 86,568 104,564'),f_('70,560 72,574 88,582 106,578'),f_('92,470 82,480 72,484'),f_('76,630 80,660 80,690')],1.4)
+        T.fl('jacke',f_('30,298! 48,298 70,314 82,340! 78,392 58,456! 46,400 42,340'),2.4).ls([f_('72,350 66,376 58,404')],1.3)
+    return T
+RUECKM='0,318! 24,314 42,306! 58,314 84,324 '+SEITEM+'60,716 0,722!'
+def dreadfigur_extra_hinten(T):
+    T.fl('jacke',pts(RUECKM)+spiegel(RUECKM)[::-1]).sch('jacke_s',('100,430 97,470 97,520 104,580 112,650 117,698',13),(spiegel('100,430 97,470 97,520 104,580 112,650 117,698'),-13))
+    T.ls(['0,540 0,640 0,720','-96,500 -50,508 0,510 50,508 96,500','-96,512 -50,520 0,522 50,520 96,512'],1.6).ls(['-60,560 -66,620 -64,690','60,560 66,620 64,690'],1.3)
+    return T.fl('jacke','0,298 28,300 48,306! 60,324! 32,337 0,340! -32,337 -60,324! -48,306! -28,300',2.4)
+k=copy.deepcopy(K['bartfigur'])
+k['vorn'].update(extra=dreadfigur_extra); k['hinten'].update(extra=dreadfigur_extra_hinten); K['dreadfigur']=k
+f=copy.deepcopy(F['bartfigur']); g_=copy.deepcopy(F['grossauge'])
+for n in('bart','muetze','kappenrippen','creole_s'): f.pop(n,None)
+for n in('haar','haarlinien','gesicht','gesichtlinie','kiefer','kieferlinie','kieferlinien','kieferpunkt','lippen','oben','unten','nase','zaehne','zu','ohr','ohrlinien','nacken'): f[n]=g_[n]
+f['schatten'].update(kiefer=[],haar=[],ohr=g_['schatten']['ohr']); f.update(muetze=[],creole=[])
+f.update(haar='46,140! 54,104 84,82 122,76 160,90 186,122 190,166 178,210 156,238! 138,224 126,184! 108,146 82,128',
+ zotten_hinten=[('150,150 214,150 250,190 262,250',30),('150,180 206,204 232,260 230,330',30),('120,90 150,56 196,56 220,84',22),('100,100 90,58 58,44 28,62',22),('92,108 62,96 40,112 32,146',20)],
+ zotten=[('130,96 180,76 228,92 262,140',30),('150,120 204,120 246,158 266,216',30),('154,148 206,164 240,214 250,286',30),('152,174 196,200 222,254 224,330',29),('146,196 178,232 200,288 198,356',28),('138,214 160,252 174,304 166,366',27)],
+ weiss='30,176 38,158 56,150 75,157 84,175 76,194 57,202 39,194',iris=(50,176,12,14),lid='29,178 37,158 56,149 76,157 86,176',unten_lid='29,176 38,195 57,203 77,195 86,175',zu='30,176 40,186 60,188 84,174',braue='32,146! 36,150! 56,140 84,150! 66,134 46,134')
+groesser(f,.84,(150,312)); F['dreadfigur']=f

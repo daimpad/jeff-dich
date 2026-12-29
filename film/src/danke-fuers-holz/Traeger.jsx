@@ -1,5 +1,4 @@
 import { beinmasse, schreiten, GANGARTEN } from '../../../shared/brand/figuren/rigs/gangarten.js';
-import { rollen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { Element } from '../Element.jsx';
 import { EINHEITEN, Figur } from '../Figur.jsx';
 import { Latte } from '../Holz.jsx';
@@ -53,33 +52,31 @@ function Laeufer({ name, x, nach, takt = 0 }) {
 /** Höhe der Last über dem Boden, sie hüpft im Schritt mit. */
 const last = (x) => -LAST - 22 - 6 * Math.abs(Math.sin(x / 45));
 
-const Rollende = ({ name, x, hoehe = 470 }) => {
-  const rad = ((160 * Math.PI) / 2) * (hoehe / EINHEITEN);
+/** Treibt einen Treckerreifen vor sich her. */
+function Reifenlauf({ x }) {
+  const hoehe = 520;
+  const weite = GANGARTEN.fest.weite * (hoehe / EINHEITEN);
+  const mass = 1.7;
+  const radius = 74 * mass;
+  const pose = (svg) => ({
+    ...schreiten(beinmasse(svg), 'fest', x / weite),
+    oberkoerper: -14,
+    kopf: 10,
+    kiefer: 7,
+    oberarm_nah: 58,
+    unterarm_nah: 8 + 14 * Math.sin(x / 30),
+    oberarm_fern: 64,
+    unterarm_fern: 8 - 14 * Math.sin(x / 30),
+  });
   return (
     <>
-      <Figur
-        name={name}
-        nach="rechts"
-        x={x}
-        y={6}
-        hoehe={hoehe}
-        pose={{ ...rollen(x / rad), kopf: -4, kiefer: 6 }}
-      />
-      {/* Der Stapel liegt quer auf dem Schoß */}
-      {[0, 1, 2].map((n) => (
-        <Brett
-          key={n}
-          saat={`schoss${name}${n}`}
-          x={x + 62 + 8 * n}
-          y={-134 - 30 * n - 3 * Math.abs(Math.sin(x / 40 + n))}
-          lang={330 - 30 * n}
-          breite={34}
-          dreh={-3 + 4 * n}
-        />
-      ))}
+      <Figur name="fotofigur" nach="rechts" x={x} y={0} hoehe={hoehe} pose={pose} />
+      <Ort x={x + 205} y={-radius} dreh={((x / radius) * 180) / Math.PI}>
+        <Element name="treckerreifen" x={0} y={radius} mass={mass} />
+      </Ort>
     </>
   );
-};
+}
 
 const EINSTELLUNGEN = [
   // Drei Leute, zwei lange Bretter
@@ -117,14 +114,13 @@ const EINSTELLUNGEN = [
       );
     },
   },
-  // Zwei im Rollstuhl mit Stapeln auf dem Schoß
+  // Ein Treckerreifen, immer der Bühne nach
   {
     hoch: [0, -230, 800],
     quer: [0, -215, 460],
     Bild: ({ u }) => (
       <>
-        <Rollende name="grossauge" x={-300 + (TEMPO + 120) * u} />
-        <Rollende name="elfe" x={60 + (TEMPO + 120) * u} />
+        <Reifenlauf x={-260 + TEMPO * u} />
       </>
     ),
   },

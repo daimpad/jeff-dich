@@ -129,6 +129,9 @@ const JE_FIGUR = {
   bartfigur: mikro(12, 0.7, -155, 0),
   blondfigur: mikro(12, 0.7, -155, 0),
   lederfigur: mikro(12, 0.7, -155, 0),
+  festivalfigur: mikro(12, 0.7, -155, 0),
+  baerenfigur: mikro(12, 0.7, -155, 0),
+  dreadfigur: mikro(12, 0.7, -155, 0),
   // Breite Figur: der freie Arm bleibt näher am Körper, damit die Hand im Bild bleibt
   wuschelfigur: {
     singen: { ...mikro(12, 0.7, -155, 0).singen, oberarm_links: 14, unterarm_links: 8 },

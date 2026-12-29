@@ -8,7 +8,7 @@ feine Lichtschnitte, Glut als einziger leuchtender Akzent. Konturen in `#0D0E0E`
 | `vulkaneifel_<zeit>.svg`     | Vulkan, Herz-Maar mit Kapelle, Dorf, Aussichtsturm, Basalt, Ginster     |
 | `buehne_<zeit>.svg`          | Festivalbühne mit Vulkandach auf der Wiese, ohne Band                   |
 | `buehne-teile/hinten_…svg`   | Rückwand, Vorhang, Boden, Licht – liegt hinter der Band                 |
-| `buehne-teile/vorn_…svg`     | Dach, Pfeiler, Boxen, Treppe, Hublift – liegt vor der Band              |
+| `buehne-teile/vorn_…svg`     | Dach, Pfeiler, Boxen, Treppe – liegt vor der Band                       |
 | `ebenen/<szene>_<zeit>/…svg` | Szenen in Ebenen, bewegte Teile mit Animation (siehe unten)             |
 | `objekte/<name>_….svg`       | 67 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
 
@@ -73,7 +73,7 @@ kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt 
 ## Objekte für Festival, Teilhabe und Eifel
 
 - **Festival:** `biergarnitur`, `foodtruck`, `wimpelkette`, `wegweiser` (Bildzeichen statt Text), `kuppelzelt`
-- **Teilhabe:** `rampe` (sechs Prozent Steigung), `rollstuhlpodest` mit Hublift, `rollstuhl`, `ruhezelt`
+- **Teilhabe** (Rampe, Podest und Hublift zurückgestellt, siehe `REGELN.md`): `rampe` (sechs Prozent Steigung), `rollstuhlpodest` mit Hublift, `rollstuhl`, `ruhezelt`
 - **Eifel:** `traktor`, `strohballen`, `kuh` mit Kopfhörern, `lavabrocken`
 
 Gezeichnet in `tools/umgebungen/objekte_festival.py` mit den Bausteinen aus `rock.py` (`stueck`, `stange`, `balken`, `schn`); Kuh und Traktor in `tiere.py`, als Maßstab für den raueren Rock-Stil
