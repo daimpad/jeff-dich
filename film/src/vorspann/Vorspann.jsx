@@ -330,7 +330,7 @@ function Dorf() {
           mass={hoch ? 2.6 : 2.5}
         >
           {i % 2 ? (
-            <Bild name="kirche" box={[-50, -312, 225, 322]} />
+            <Bild name="kirche" box={[-122, -372, 330, 382]} />
           ) : (
             <Bild name="haus" box={[-80, -150, 180, 160]} />
           )}

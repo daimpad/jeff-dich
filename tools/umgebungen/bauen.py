@@ -81,14 +81,15 @@ def raeume(v):
     for name, (fn, titel) in r.RAEUME.items():
         zurueck()
         hinten, vorn = fn(VARIANTEN[v])
-        schreibe(f'raeume/{name}_{v}', gruppe('hinten', hinten) + gruppe('vorn', vorn), titel=f'{titel}, {v}')
+        fertig = name in r.FERTIG
+        schreibe(f'raeume/{name}_{v}', gruppe('hinten', hinten) + gruppe('vorn', vorn), fertig=fertig, titel=f'{titel}, {v}')
         # Dieselbe Szene in zwei Teilen: Die Figuren stehen dazwischen
-        schreibe(f'raeume/teile/{name}_hinten_{v}', hinten, titel=f'{titel}, Hintergrund, {v}')
-        schreibe(f'raeume/teile/{name}_vorn_{v}', vorn, titel=f'{titel}, Vordergrund, {v}')
+        schreibe(f'raeume/teile/{name}_hinten_{v}', hinten, fertig=fertig, titel=f'{titel}, Hintergrund, {v}')
+        schreibe(f'raeume/teile/{name}_vorn_{v}', vorn, fertig=fertig, titel=f'{titel}, Vordergrund, {v}')
         zurueck()
         with lebendig(ohne=r.RUHIG):
             hinten, vorn = fn(VARIANTEN[v])
-        ebenen(name, v, titel, {'': hinten, 'vorn-': vorn})
+        ebenen(name, v, titel, {'': hinten, 'vorn-': vorn}, fertig=fertig)
 
 
 def ebenen(name, v, titel, bilder, fertig=False):

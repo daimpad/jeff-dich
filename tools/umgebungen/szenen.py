@@ -9,6 +9,7 @@ from objekte import *  # noqa: F403
 from rock import CI_GOLD, CI_GRUEN
 from bewegung import glutfluss, stil, teil
 from metal import milane
+from steiningen import dorf as steiningen_dorf, einsetzen, allscheid
 from vulkane import HAUPTLAUF, LINIEN, vulkan_klein, vulkan_mittel
 from zeichnen import *  # noqa: F403
 
@@ -219,9 +220,7 @@ def vulkaneifel(p, ebenen=False):
     wolke = gruppe('dampf', teil('dampf', ballung(dampf, p['dampf'], wuerfel(6), 0.9, None, 0.4)))
     dorf = gruppe(
         'dorf',
-        setze(kirche, 318, 742, 0.86, 0.85, p=p), setze(haus, 176, 748, 0.62, 0.85, p=p), setze(haus, 492, 754, 0.6, 0.85, p=p, spiegeln=True),
-        setze(haus, 222, 790, 0.72, 0.9, p=p, tuer=False, rauch=True), setze(haus, 418, 798, 0.74, 0.9, p=p), setze(laubbaum, 112, 776, 0.7, 0.9, p=p, seed=8),
-        setze(laubbaum, 322, 806, 0.5, 0.9, p=p, seed=4),
+        einsetzen(bool(p['stern']), steiningen_dorf, 246, 786, 0.58),
     )
     kap = gruppe('kapelle', setze(laubbaum, 1470, 790, 0.95, 0.95, p=p, seed=21), setze(kapelle, 1560, 806, 0.86, 0.95, p=p), setze(laubbaum, 1680, 812, 0.8, 0.95, p=p, seed=15))
     vorn = [(-20, 890), (250, 868), (600, 906), (1000, 934), (1400, 912), (1700, 874), (1940, 858)]

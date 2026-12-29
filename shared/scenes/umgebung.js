@@ -1,5 +1,5 @@
 /**
- * Bewegte Umgebungen: Vulkaneifel, Festivalbühne, vier Landschaften und sechs Gemeinschaftsräume, bei Tag oder Nacht.
+ * Bewegte Umgebungen: Vulkaneifel, Festivalbühne, sechs Landschaften und sieben Räume, bei Tag oder Nacht.
  *
  *   const scene = await mountUmgebung(container, { szene: 'buehne', zeit: 'nacht', band: true });
  *   scene.play(); scene.pause(); scene.destroy();
@@ -39,6 +39,19 @@ const SZENEN = {
   buchenwald: {
     label: 'Buchenwald mit Lichterkette, Rothirsch und leuchtenden Pilzen',
     focus: [0.45, 0.6],
+  },
+  steiningen: {
+    label:
+      'Blick auf Steiningen mit der Kirche St. Mauritius, Fachwerkhaus, Bürgerhaus und Pferden auf der Wiese',
+    focus: [0.45, 0.6],
+  },
+  allscheid: {
+    label: 'Kapelle bei Allscheid an der Landstraße, in der Ferne liegt Steiningen',
+    focus: [0.3, 0.6],
+  },
+  allscheidinnen: {
+    label: 'Kapelle bei Allscheid von innen, Nische aus rotem Sandstein mit Kerzen und Figuren',
+    focus: [0.5, 0.5],
   },
   kino: {
     label: 'Kinosaal mit Vulkanfilm auf der Leinwand, Lavalampen und Popcornwagen',

@@ -39,6 +39,9 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Gegenstände mit wenigen großen statt vielen kleinteiligen Texturen. Schatten sind ein dunklerer Ton des Materials mit ruhiger Kante,
   keine ganz schwarzen oder ausgefransten Flächen.
 - Zwischen Realität und Fantasie: Die Eifel bleibt wiedererkennbar (Maare, kleine Kirche, Wald).
+- Das Festival findet in Steiningen statt. Das Dorf ist in den Landschaften immer in der Nähe, als wiederkehrende, abstrahierte Kulisse.
+  Dazu gehören die Kirche St. Mauritius, die Kapelle bei Allscheid (innen und außen), Bürgerhaus, Rasenmäher-Fachhandel, Friedhof und
+  die einzige Bushaltestelle. Das Ortswappen erscheint hier und da, wo es Sinn ergibt.
 - Räume: Der Zweck ist sofort klar, das Aussehen etwas überspitzt.
 - Vulkan: natürlich, etwas symmetrisch, nicht gestaucht, in verschiedenen Größen, überall nach dem Vorbild unseres Vulkans.
   Keine Linie am vorderen Kraterrand, dort strömt die Lava aus.
@@ -134,6 +137,10 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich: höher, bissig und ein bisschen knatschig.
   Einstellungen: [`film/stimmen`](film/stimmen/README.md).
 - Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
+- Unter jeder Szene liegt ein leises Hintergrundgeräusch, das zum Ort passt: nachts am ruhigsten und mit Grillen, auf dem Festivalgelände leise,
+  in der Stadt etwas mehr, in der Kneipe etwas lauter.
+- Die Stimmen kommen auch auf dem Handy klar heraus. Außer beim Konzert und in der Kneipe bleibt alles andere deutlich leiser als sie.
+- Bei Gags, kurz davor oder kurz danach darf Stille herrschen.
 - Bestätigte Aufnahmen wiederverwenden. Neue Sätze zuerst mit kostenloser Leitspur planen.
 
 ## Noch nicht entschieden
