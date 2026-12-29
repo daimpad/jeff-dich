@@ -1,13 +1,16 @@
+import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
+import { nickenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../Element.jsx';
-import { Muff } from '../Muff.jsx';
+import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
+import { huschen, kriechen } from '../muffgang.js';
 import { Termin } from '../Termin.jsx';
 import { Umgebung } from '../Umgebung.jsx';
-import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
+import { Flaeche, Ort as FesterOrt } from '../danke-fuers-holz/helfer.jsx';
 import { Buehne, BuehneFern, Grasrand, Wiesenblick } from '../klo-vier/kulissen.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
 import {
-  Blick,
-  F,
+  Blick as Ausschnitt,
+  F as Mensch,
   FREUDE,
   GESTE,
   MIES,
@@ -15,21 +18,108 @@ import {
   STAUNEN,
   tut,
 } from '../musikwettbewerb/bilder.jsx';
-import { Fahrtwind, Laut, Staub } from '../musikwettbewerb/requisiten.jsx';
+import * as M from '../musikwettbewerb/requisiten.jsx';
 import { DorfFern, Strasse } from '../weltstadt/kulissen.jsx';
 import { L } from '../weltstadt/strich.js';
-import { BuehneHinten, FeldOben, Huegel, Kornfeld, Kornrand, TreckerOben } from './kulissen.jsx';
-import * as R from './requisiten.jsx';
+import * as K from './kulissen.jsx';
+import { belebe, gerade, lebt, muffbild, useLauf, von, zug } from './lauf.jsx';
+import * as Requisiten from './requisiten.jsx';
 
 const TAG = 'steiningen_tag';
 const NACHT = 'steiningen_nacht';
+const lebendig = (teile) =>
+  Object.fromEntries(Object.entries(teile).map(([name, Bauteil]) => [name, lebt(Bauteil)]));
+const { BuehneHinten, FeldOben, Huegel, KleinerKreis, Kornfeld, Kornrand, TreckerOben } =
+  lebendig(K);
+const { Fahrtwind, Laut, Staub } = lebendig(M);
+const Ort = lebt(FesterOrt);
+const Verpufft = lebt(Zerstieben);
+
+/** Im Storyboard der Bildausschnitt, im Film führt film.jsx die Kamera */
+const Blick = ({ children, ...ort }) =>
+  useLauf().film ? children : <Ausschnitt {...ort}>{children}</Ausschnitt>;
+/** Ton, zu dem die Tagfarben der Figuren in der Szene gemischt werden, wie bei den Kulissen: deckend, nicht als Schleier */
+const LICHTTON = {
+  [NACHT]: { id: 'reifen-nacht', farbe: [11, 26, 28], anteil: 0.44 },
+  [TAG]: { id: 'reifen-abend', farbe: [38, 26, 44], anteil: 0.17 },
+};
+const Lichtton = ({ id, farbe, anteil, children }) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      width: 1920,
+      height: 1080,
+      filter: `url(#${id})`,
+    }}
+  >
+    <svg width={0} height={0} style={{ position: 'absolute' }}>
+      <filter
+        id={id}
+        filterUnits="userSpaceOnUse"
+        x={-400}
+        y={-400}
+        width={2720}
+        height={1880}
+        colorInterpolationFilters="sRGB"
+      >
+        <feColorMatrix
+          values={farbe
+            .map((f, i) =>
+              [0, 1, 2, 3]
+                .map((k) => (k === i ? 1 - anteil : 0))
+                .concat((f / 255) * anteil)
+                .join(' '),
+            )
+            .concat('0 0 0 1 0')
+            .join(' ')}
+        />
+      </filter>
+    </svg>
+    {children}
+  </div>
+);
+const F = lebt(function Belebt({ n, pose, ...mehr }) {
+  const lauf = useLauf();
+  const haltung =
+    lauf.film && pose === 'rennen' ? gehen((lauf.t * 1.5 + n.length * 0.13) % 1) : pose;
+  const figur = <Mensch n={n} pose={belebe(haltung, n, lauf)} {...mehr} />;
+  return LICHTTON[mehr.licht] ? <Lichtton {...LICHTTON[mehr.licht]}>{figur}</Lichtton> : figur;
+});
+/** Wippt im Film im Takt der Musik */
+const Tanz = ({ pose, ...mehr }) => {
+  const { film, t } = useLauf();
+  return <F pose={film ? nickenFrontal((t * 2) % 1, pose) : pose} {...mehr} />;
+};
 const P = ({ basis = 420, ...mehr }) => <F licht={TAG} basis={basis} {...mehr} />;
-const Klein = ({ bild, tag = true, ...ort }) => (
-  <Muff bild={`${tag ? 'tag/' : ''}${bild}`} {...ort} />
-);
-const Breit = ({ bild, tag = true, ...ort }) => (
-  <Muff figur="breider-muff" bild={`${tag ? 'tag/' : ''}${bild}`} {...ort} />
-);
+const Klein = lebt(function KleinerMuff({ bild, tag = true, ...ort }) {
+  return <Muff bild={`${tag ? 'tag/' : ''}${muffbild(bild, 'klein', useLauf())}`} {...ort} />;
+});
+const Breit = lebt(function BreiterMuff({ bild, tag = true, ...ort }) {
+  const datei = muffbild(bild, 'breit', useLauf());
+  return <Muff figur="breider-muff" bild={`${tag ? 'tag/' : ''}${datei}`} {...ort} />;
+});
+const R = {
+  ...lebendig(Requisiten),
+  Reifen: lebt(function MitMuffs({ breit, klein, ...mehr }) {
+    const lauf = useLauf();
+    return (
+      <Requisiten.Reifen
+        breit={muffbild(breit, 'breit', lauf)}
+        klein={muffbild(klein, 'klein', lauf)}
+        {...mehr}
+      />
+    );
+  }),
+};
+/** Rollwinkel in Grad nach dem Weg, damit der Reifen nicht rutscht */
+const rollwinkel = (weg, mass) => ((weg / (152 * mass)) * 180) / Math.PI;
+/** Reifen auf gerader Strecke: x und dreh im Film, von a mit tempo Einheiten je Sekunde ab der Sekunde ab */
+const strecke = (x, dreh, mass, a, tempo, ab = 0) => ({
+  x: von(x, (t) => a + tempo * Math.max(0, t - ab)),
+  dreh: von(dreh, (t) => rollwinkel(tempo * Math.max(0, t - ab), mass)),
+});
 const seite = (werte, gesicht = {}) => ({ ...werte, gesicht });
 const KNIET = {
   oberschenkel_nah: 88,
@@ -44,7 +134,7 @@ const BRETT = (mass) => ({
 });
 const HAELT_BRETT = { oberarm_links: 24, unterarm_links: -72, hand_form_links: 'faust' };
 /** Reifen in voller Fahrt nach rechts, mit allem, was bisher daran hängt */
-const Rollt = ({ huhn, leine, latten, wind = true, ...ort }) => (
+const Rollt = lebt(({ huhn, leine, latten, wind = true, ...ort }) => (
   <>
     {wind && <Fahrtwind x={ort.x - 150 * ort.mass} y={ort.y} mass={ort.mass * 0.9} />}
     <R.Reifen
@@ -69,14 +159,24 @@ const Rollt = ({ huhn, leine, latten, wind = true, ...ort }) => (
       }
     />
   </>
-);
+));
 
 /* ---------- 1. Diebstahl ---------- */
 
 const Schraube = () => (
   <Wiesenblick zeit="nacht">
     <R.Achse nacht x={620} y={430} mass={1.5} />
-    <R.Mutter nacht x={1330} y={770} mass={1.5} dreh={24} />
+    <R.Mutter
+      nacht
+      x={von(1330, (t) => (t < 1.8 ? 817 : gerade(t, 1.8, 2.25, 817, 1330)))}
+      y={von(770, (t) =>
+        t < 1.8
+          ? 316
+          : 316 - 700 * (t - 1.8) * Math.max(0, 2.02 - t) + gerade(t, 1.95, 2.25, 0, 454),
+      )}
+      mass={von(1.5, (t) => gerade(t, 1.8, 2.25, 0.5, 1.5))}
+      dreh={von(24, (t) => (t < 1.8 ? t * 210 : 24 + gerade(t, 1.8, 2.25, 300, 0)))}
+    />
     <Klein tag={false} bild="ertappt_halb_links" x={1580} y={640} mass={0.85} />
     <Grasrand zeit="nacht" y={1085} hoch={1.7} />
   </Wiesenblick>
@@ -85,15 +185,36 @@ const Feldrand = () => (
   <Wiesenblick zeit="nacht">
     <BuehneFern x={1310} y={880} mass={0.5} zeit="nacht" band={false} />
     <R.Trecker ohneRad={false} zeit="nacht" x={590} y={890} mass={1.5} />
-    <Klein tag={false} bild="ertappt_halb_rechts" x={820} y={930} mass={0.4} />
-    <Breit tag={false} bild="ratlos_halb_links" x={1010} y={950} mass={0.42} />
+    <Klein
+      tag={false}
+      bild="ertappt_halb_rechts"
+      x={von(820, (t) => 560 + huschen(t, 0.4).x)}
+      y={930}
+      mass={0.4}
+      quetsch={von(1, (t) => huschen(t, 0.4).quetsch)}
+    />
+    <Breit
+      tag={false}
+      bild="ratlos_halb_links"
+      x={von(1010, (t) => 1090 - kriechen(t, 0.42).x)}
+      y={950}
+      mass={0.42}
+      quetsch={von(1, (t) => kriechen(t, 0.42).quetsch)}
+    />
     <Kornrand zeit="nacht" y={1110} hoehe={150} name="a" />
   </Wiesenblick>
 );
 const Abmachung = () => (
   <Blick x={960} y={770} hoehe={620}>
     <Wiesenblick zeit="nacht">
-      <R.Reifen tag={false} breit="ratlos_vorn" x={1240} y={985} mass={1.55} />
+      <R.Reifen
+        tag={false}
+        breit="ratlos_vorn"
+        x={1240}
+        y={985}
+        mass={1.55}
+        dreh={von(0, (t, l) => Math.sin(t * 2.4) * gerade(t, 1, l.dauer, 0.5, 9))}
+      />
       <Klein tag={false} bild="meckert_halb_rechts" x={700} y={990} mass={0.8} />
       <Grasrand zeit="nacht" y={1090} />
     </Wiesenblick>
@@ -102,9 +223,30 @@ const Abmachung = () => (
 const RolltLos = () => (
   <Wiesenblick zeit="nacht">
     <R.Trecker zeit="nacht" x={420} y={870} mass={1.35} />
-    <Fahrtwind x={1240} y={960} mass={0.8} />
-    <R.Reifen tag={false} breit="gaehnt_vorn" dreh={42} x={1380} y={960} mass={1.05} />
-    <Klein tag={false} bild="laut_a" x={930} y={985} mass={0.46} quetsch={0.86} />
+    <Fahrtwind
+      x={von(1240, (t) => 480 + 330 * Math.max(0, t - 0.7))}
+      y={960}
+      mass={0.8}
+      da={(t) => t > 1.6}
+    />
+    <R.Reifen
+      tag={false}
+      breit="gaehnt_vorn"
+      {...strecke(1380, 42, 1.05, 640, 330, 0.7)}
+      y={960}
+      mass={1.05}
+    />
+    <Klein
+      tag={false}
+      bild="laut_a"
+      x={von(930, (t) => 240 + huschen(Math.max(0, t - 1.1), 0.46, { pause: 0.12, ruck: 0.2 }).x)}
+      y={985}
+      mass={0.46}
+      quetsch={von(
+        0.86,
+        (t) => huschen(Math.max(0, t - 1.1), 0.46, { pause: 0.12, ruck: 0.2 }).quetsch,
+      )}
+    />
     <Kornrand zeit="nacht" y={1110} hoehe={130} name="b" />
   </Wiesenblick>
 );
@@ -130,19 +272,21 @@ const Rechnet = () => (
     </Wiesenblick>
   </Blick>
 );
-const Runden = () => (
-  <FeldOben
-    zeit="nacht"
-    kreis={0.72}
-    zweiter={
-      <>
-        <path d="M640 545L560 300L712 270Z" fill="#d9b04c" stroke={L} strokeWidth={4} />
-        <path d="M646 540L600 330L682 312Z" fill="#f4dc8e" />
-        <TreckerOben zeit="nacht" x={654} y={590} dreh={-86} mass={1.25} />
-      </>
-    }
-  />
-);
+/** Anteil der gefahrenen Runde */
+const runde = von(0.72, (t, l) => gerade(t, 0, l.dauer, 0.03, 0.97));
+const Lichttrecker = lebt(({ u }) => {
+  const w = u * Math.PI * 2 - Math.PI / 2;
+  return (
+    <g
+      transform={`translate(${960 + 310 * Math.cos(w)} ${540 + 310 * Math.sin(w)}) rotate(${(w * 180) / Math.PI + 90})`}
+    >
+      <path d="M70 0L330 -78L330 78Z" fill="#d9b04c" stroke={L} strokeWidth={4} />
+      <path d="M78 0L300 -42L300 42Z" fill="#f4dc8e" />
+      <TreckerOben zeit="nacht" mass={1.25} />
+    </g>
+  );
+});
+const Runden = () => <FeldOben zeit="nacht" kreis={runde} zweiter={<Lichttrecker u={runde} />} />;
 
 /* ---------- 3. Kornkreis ---------- */
 
@@ -164,21 +308,36 @@ const Halm = () => (
     </Kornfeld>
   </Blick>
 );
-const VonOben = () => <FeldOben zweiter={<TreckerOben x={452} y={300} dreh={-118} mass={1.1} />} />;
+const VonOben = () => (
+  <FeldOben
+    zweiter={
+      <TreckerOben
+        x={von(452, (t) => 500 - 16 * t)}
+        y={von(300, (t) => 390 - 30 * t)}
+        dreh={-118}
+        mass={1.1}
+      />
+    }
+  />
+);
 
 /* ---------- 4. Ermittlung ---------- */
 
 const LupeNah = () => (
   <Wiesenblick>
     <R.Spur von={[1700, 640, 60]} bis={[1500, 1080, 250]} />
-    <R.Lupe x={760} y={530} mass={2}>
+    <R.Lupe
+      x={von(760, (t) => 760 + 60 * Math.sin(t * 1.9))}
+      y={von(530, (t) => 530 + 26 * Math.sin(t * 2.7))}
+      mass={2}
+    >
       <R.Lupenauge haut="#C98A6A" iris="#2F6F73" />
     </R.Lupe>
   </Wiesenblick>
 );
 const EineSpur = () => (
   <Wiesenblick>
-    <Rollt x={1060} y={720} mass={0.72} dreh={35} leine />
+    <Rollt {...strecke(1060, 35, 0.72, -120, 400)} y={720} mass={0.72} leine />
     <P n="oma" blick="rechts" x={250} y={800} basis={350} pose={seite({ kopf: -2 }, NEUGIER)} />
     <P n="bauer" blick="rechts" x={390} y={810} basis={350} pose={seite({ kopf: -3 }, FREUDE)} />
     <R.Spur von={[1500, 800, 46]} bis={[1010, 1090, 150]} />
@@ -209,7 +368,7 @@ const EineSpur = () => (
 const Befragung = () => (
   <Blick x={960} y={590} hoehe={800}>
     <Wiesenblick>
-      <Rollt x={1000} y={650} mass={0.7} dreh={120} leine huhn />
+      <Rollt {...strecke(1000, 120, 0.7, 240, 130)} y={650} mass={0.7} leine huhn />
       <P
         n="kommissarin"
         blick="rechts"
@@ -236,62 +395,65 @@ const Befragung = () => (
   </Blick>
 );
 /** Blick aus dem Reifen: Die Welt steht schräg, der Gummi rahmt das Bild */
-const ImReifen = () => (
-  <>
-    <div
-      style={{
-        position: 'absolute',
-        inset: 0,
-        transformOrigin: '960px 540px',
-        transform: 'rotate(152deg) scale(1.25)',
-      }}
-    >
-      <Wiesenblick>
-        {[
-          ['kommissarin', 700, 'rechts'],
-          ['kommissar', 600, 'rechts'],
-          ['buergermeister', 480, 'rechts'],
-          ['baecker', 370, 'rechts'],
-          ['kind-1', 280, 'rechts'],
-        ].map(([n, x, blick]) => (
-          <P key={n} n={n} x={x + 200} y={800} basis={220} blick={blick} pose="rennen" />
-        ))}
-      </Wiesenblick>
-    </div>
-    <Flaeche>
-      <path
-        fillRule="evenodd"
-        d="M-20 -20H1940V1100H-20ZM960 30A640 510 0 1 0 960.1 30Z"
-        fill="#262c30"
-        stroke={L}
-        strokeWidth={9}
-      />
-      <path
-        fillRule="evenodd"
-        d="M960 -40A730 580 0 1 0 960.1 -40ZM960 30A640 510 0 1 0 960.1 30Z"
-        fill="#15191c"
-      />
-      {Array.from({ length: 30 }, (_, i) => {
-        const w = (i / 30) * Math.PI * 2;
-        const [c, s] = [Math.cos(w), Math.sin(w)];
-        return (
-          <path
-            key={i}
-            d={`M${960 + 780 * c} ${540 + 630 * s}L${960 + 900 * c} ${540 + 740 * s}`}
-            stroke="#3d464b"
-            strokeWidth={16}
-            strokeLinecap="round"
-          />
-        );
-      })}
-    </Flaeche>
-    <Breit bild="gelangweilt_halb_links" x={1000} y={1035} mass={1.15} />
-    <Klein bild="laut_a" x={760} y={90} mass={1.05} dreh={174} />
-  </>
-);
+const ImReifen = () => {
+  const { film, t } = useLauf();
+  return (
+    <>
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          transformOrigin: '960px 540px',
+          transform: `rotate(${152 + (film ? t * 62 : 0)}deg) scale(1.25)`,
+        }}
+      >
+        <Wiesenblick>
+          {[
+            ['kommissarin', 700, 'rechts'],
+            ['kommissar', 600, 'rechts'],
+            ['buergermeister', 480, 'rechts'],
+            ['baecker', 370, 'rechts'],
+            ['kind-1', 280, 'rechts'],
+          ].map(([n, x, blick]) => (
+            <P key={n} n={n} x={x + 200} y={800} basis={220} blick={blick} pose="rennen" />
+          ))}
+        </Wiesenblick>
+      </div>
+      <Flaeche>
+        <path
+          fillRule="evenodd"
+          d="M-20 -20H1940V1100H-20ZM960 30A640 510 0 1 0 960.1 30Z"
+          fill="#262c30"
+          stroke={L}
+          strokeWidth={9}
+        />
+        <path
+          fillRule="evenodd"
+          d="M960 -40A730 580 0 1 0 960.1 -40ZM960 30A640 510 0 1 0 960.1 30Z"
+          fill="#15191c"
+        />
+        {Array.from({ length: 30 }, (_, i) => {
+          const w = (i / 30) * Math.PI * 2;
+          const [c, s] = [Math.cos(w), Math.sin(w)];
+          return (
+            <path
+              key={i}
+              d={`M${960 + 780 * c} ${540 + 630 * s}L${960 + 900 * c} ${540 + 740 * s}`}
+              stroke="#3d464b"
+              strokeWidth={16}
+              strokeLinecap="round"
+            />
+          );
+        })}
+      </Flaeche>
+      <Breit bild="gelangweilt_halb_links" x={1000} y={1035} mass={1.15} />
+      <Klein bild="laut_a" x={760} y={90} mass={1.05} dreh={174} />
+    </>
+  );
+};
 const Dorfstrasse = () => (
   <Strasse>
-    <Rollt x={1010} y={900} mass={1.15} dreh={345} leine huhn latten />
+    <Rollt {...strecke(1010, 345, 1.15, -250, 330)} y={900} mass={1.15} leine huhn latten />
     <P
       n="crew-1"
       blick="links"
@@ -378,10 +540,32 @@ const AmZiel = () => (
 const Einparken = () => (
   <Kornfeld buehne={false}>
     <BuehneFern x={420} y={740} mass={0.34} />
-    <R.Ufo x={1130} y={930} mass={1.02} licht />
-    <Laut text="Piep" x={1560} y={300} groesse={74} />
-    <Laut text="Piep" x={1700} y={400} groesse={56} />
-    <P n="ufovater" blick="hinten" x={560} y={1050} basis={470} pose={GESTE.jubel} />
+    <R.Ufo
+      x={von(1130, (t) => 1130 + 26 * Math.sin(t * 2.1) * gerade(t, 0, 4.6, 1, 0))}
+      y={von(930, (t) => zug(t, 0, 2.4, 330, 720) + zug(t, 2.9, 4.8, 0, 210))}
+      mass={1.02}
+      licht={von(true, (t) => t < 5.1)}
+    />
+    <Laut da={(t) => t < 5.1 && (t - 0.4) % 1.24 < 0.4} text="Piep" x={1560} y={300} groesse={74} />
+    <Laut
+      da={(t) => t < 5.1 && (t + 0.22) % 1.24 < 0.4}
+      text="Piep"
+      x={1700}
+      y={400}
+      groesse={56}
+    />
+    <P
+      n="ufovater"
+      blick="hinten"
+      x={560}
+      y={1050}
+      basis={470}
+      pose={von(GESTE.jubel, (t) => ({
+        ...GESTE.jubel,
+        unterarm_links: 24 + 34 * Math.sin(t * 5),
+        unterarm_rechts: 24 + 34 * Math.sin(t * 5),
+      }))}
+    />
     <P n="ufokind" blick="hinten" x={350} y={1040} basis={470} pose={GESTE.winken('rechts')} />
   </Kornfeld>
 );
@@ -454,7 +638,8 @@ const AufDemHuegel = () => (
       'kommissar',
       'kommissarin',
     ].map((n, i) => (
-      <P
+      <Tanz
+        licht={TAG}
         key={n}
         n={n}
         x={1190 + i * 62}
@@ -469,7 +654,7 @@ const AufDemHuegel = () => (
       breit="gelangweilt_vorn"
       klein="meckert_vorn"
       kleinDreh={18}
-      dreh={8}
+      dreh={von(8, (t) => 8 * Math.sin(t * 2.2))}
       x={500}
       y={506}
       mass={1.1}
@@ -484,10 +669,10 @@ const Kante = () => (
         <R.Reifen
           breit="selbstzufrieden_vorn"
           klein="laut_a"
-          x={0}
+          x={von(0, (t, l) => 14 * Math.sin(t * 3) + zug(t, l.dauer - 0.8, l.dauer, 0, 330))}
           y={0}
           mass={2.1}
-          dreh={6}
+          dreh={von(6, (t, l) => 7 * Math.sin(t * 3) + zug(t, l.dauer - 0.8, l.dauer, 0, 60))}
           kleinDreh={14}
         />
       </Ort>
@@ -507,14 +692,13 @@ const Donnert = () => (
   <Blick x={1000} y={610} hoehe={860}>
     <Wiesenblick>
       <BuehneHinten x={1440} y={840} mass={1.02} />
-      <Fahrtwind x={420} y={990} mass={1.5} />
-      <Staub x={560} y={1010} mass={1.8} />
+      <Fahrtwind x={von(420, (t) => -260 + 330 * t)} y={990} mass={1.5} />
+      <Staub x={von(560, (t) => -120 + 330 * t)} y={1010} mass={1.8} />
       <R.Reifen
         breit="gaehnt_vorn"
         klein="laut_o"
-        dreh={24}
+        {...strecke(620, 24, 1.75, -60, 330)}
         kleinDreh={-8}
-        x={620}
         y={1010}
         mass={1.75}
       />
@@ -524,13 +708,26 @@ const Donnert = () => (
 const TuerAuf = () => (
   <Wiesenblick>
     <BuehneHinten x={1830} y={850} mass={0.86} />
-    <R.Ufo x={1080} y={930} mass={1.36} offen />
-    <Fahrtwind x={800} y={975} mass={0.95} />
-    <R.Reifen breit="ratlos_vorn" klein="ertappt_vorn" dreh={12} x={935} y={975} mass={0.86} />
+    <R.Ufo x={1080} y={930} mass={1.36} offen={von(true, (t) => t > 1.3 && t < 4.6)} />
+    <Fahrtwind
+      da={(t) => t > 2.7 && t < 4}
+      x={von(800, (t) => zug(t, 2.5, 4.05, -400, 930))}
+      y={975}
+      mass={0.95}
+    />
+    <R.Reifen
+      breit="ratlos_vorn"
+      klein="ertappt_vorn"
+      da={(t) => t < 4.15}
+      dreh={von(12, (t) => rollwinkel(gerade(t, 2.4, 4.05, -1300, 0), 0.86))}
+      x={von(935, (t) => gerade(t, 2.4, 4.05, -200, 1080))}
+      y={von(975, (t) => zug(t, 3.8, 4.1, 975, 930))}
+      mass={von(0.86, (t) => zug(t, 3.8, 4.12, 0.86, 0.5))}
+    />
     <P
       n="ufomutter"
       blick="rechts"
-      x={1400}
+      x={von(1400, (t) => zug(t, 1.9, 2.7, 1235, 1400))}
       y={1050}
       basis={500}
       pose={seite(
@@ -538,7 +735,12 @@ const TuerAuf = () => (
         { lid: 0.3, winkel: 0.7, braue: 0.2 },
       )}
     />
-    <R.Kuehlbox x={1455} y={1010} mass={0.85} />
+    <R.Kuehlbox
+      da={(t) => t > 1.9}
+      x={von(1455, (t) => zug(t, 1.9, 2.7, 1290, 1455))}
+      y={1010}
+      mass={0.85}
+    />
   </Wiesenblick>
 );
 const ImKofferraum = () => (
@@ -552,9 +754,9 @@ const ImKofferraum = () => (
         ['kommissar', 1590, 1068, GESTE.hoch('links')],
         ['buergermeister', 1760, 1062, GESTE.klatschen],
       ].map(([n, x, y, pose]) => (
-        <F key={n} n={n} blick="hinten" licht="buehne_tag" x={x} y={y} basis={390} pose={pose} />
+        <Tanz key={n} n={n} blick="hinten" licht="buehne_tag" x={x} y={y} basis={390} pose={pose} />
       ))}
-      <F
+      <Tanz
         n="ufokind"
         blick="rechts"
         licht="buehne_tag"
@@ -588,7 +790,10 @@ const Rueckgabe = () => (
           x={0}
           y={-2}
           basis={330}
-          pose={tut(GESTE.winken('links'), { ...FREUDE, auf: 0.6 }, -0.4)}
+          pose={von(tut(GESTE.winken('links'), { ...FREUDE, auf: 0.6 }, -0.4), (t) => ({
+            ...tut(GESTE.winken('links'), FREUDE, -0.4),
+            unterarm_links: 66 + 22 * Math.sin(t * 7),
+          }))}
         />
       </Ort>
     </R.Ufo>
@@ -598,25 +803,39 @@ const Rueckgabe = () => (
 const Verweigert = () => (
   <Blick x={690} y={850} hoehe={400}>
     <Kornfeld buehne={false}>
-      <R.Paket zettel x={640} y={1000} mass={1.15} />
+      <R.Paket
+        zettel
+        x={640}
+        y={1000}
+        mass={1.15}
+        dreh={von(0, (t, l) => (l.spricht('breit') ? Math.sin(t * 19) * 1.3 : 0))}
+      />
     </Kornfeld>
   </Blick>
 );
 
 /* ---------- Schluss ---------- */
 
+const Traktor = lebt(Element);
 const NichtAmReifen = () => (
   <Blick x={960} y={620} hoehe={860}>
     <Kornfeld buehne={false}>
       {/* Der Bauer sitzt hinter der Motorhaube, zur Kommissarin gedreht */}
       <P
         n="bauer"
-        x={1003}
+        x={von(1003, (t) => 943 + 17 * t)}
         y={920}
         basis={620}
         pose={tut(GESTE.gruss('links'), FREUDE, -0.9, -4)}
       />
-      <Element name="traktor" zeit="tag" x={1130} y={1000} mass={2.35} spiegeln />
+      <Traktor
+        name="traktor"
+        zeit="tag"
+        x={von(1130, (t) => 1070 + 17 * t)}
+        y={1000}
+        mass={2.35}
+        spiegeln
+      />
       <P
         n="kommissarin"
         blick="rechts"
@@ -631,30 +850,156 @@ const NichtAmReifen = () => (
     </Kornfeld>
   </Blick>
 );
-const Schluss = () => (
-  <FeldOben
-    zweiter={
-      <>
-        <circle cx={1500} cy={250} r={150} fill="none" stroke={L} strokeWidth={62} />
-        <circle cx={1500} cy={250} r={150} fill="none" stroke="#cfa24a" strokeWidth={52} />
-        <circle
-          cx={1500}
-          cy={250}
-          r={150}
-          fill="none"
-          stroke="#7f5a22"
-          strokeWidth={7}
-          strokeDasharray="30 12"
-        />
-        <TreckerOben rad x={1500} y={100} dreh={0} mass={0.95} />
-      </>
-    }
-  >
-    <Ort x={-40} y={420} mass={0.86}>
-      <Termin zeilen={['27. bis 29.', 'August 2027']} ab={-6} />
-    </Ort>
-  </FeldOben>
+/** Der Trecker zieht das Paket an einer Schnur hinter sich her: x ist die Stelle des Treckers */
+const holpern = (t) => Math.abs(Math.sin(t * 5.3)) * 9;
+const Zugschnur = lebt(function Zugschnur({ x, bis, y }) {
+  const d = `M${x} ${y}Q${(x + bis) / 2} ${y + 34} ${bis} 912`;
+  return (
+    <svg
+      width={1}
+      height={1}
+      style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}
+    >
+      <path d={d} fill="none" stroke={L} strokeWidth={17} strokeLinecap="round" />
+      <path d={d} fill="none" stroke="#d9c391" strokeWidth={10} strokeLinecap="round" />
+      <path d={d} fill="none" stroke="#8d7444" strokeWidth={10} strokeDasharray="3 13" />
+    </svg>
+  );
+});
+const Gespann = ({ x }) => (
+  <>
+    <P
+      n="bauer"
+      x={von(x.bild - 108, (t, l) => x.film(t, l) - 108)}
+      y={940}
+      basis={530}
+      pose={tut(GESTE.gruss('links'), FREUDE, 0.9, 4)}
+    />
+    <Traktor name="traktor" zeit="tag" x={x} y={1000} mass={2} spiegeln />
+  </>
 );
+const ImSchlepp = () => {
+  const zieht = (t) => 1400 + 14 * t;
+  return (
+    <Kornfeld buehne={false}>
+      <Zugschnur
+        x={von(800, (t) => 800 + 14 * t)}
+        y={von(905, (t) => 905 - holpern(t))}
+        bis={von(1400, zieht)}
+      />
+      <Gespann x={von(1400, zieht)} />
+      <Staub x={von(360, (t) => 340 + 14 * t)} y={1015} mass={0.9} />
+      <R.Paket
+        zettel
+        x={von(520, (t) => 520 + 14 * t)}
+        y={von(1015, (t) => 1015 - holpern(t))}
+        dreh={von(
+          -2,
+          (t, l) => Math.sin(t * 5.3) * 1.6 + (l.spricht('klein') ? Math.sin(t * 37) * 1.4 : 0),
+        )}
+        mass={1.05}
+      />
+    </Kornfeld>
+  );
+};
+/** Zeiten in „Geplatzt“: Paket platzt, der Kleine schwillt an und verpufft, der Breite folgt */
+const PLATZT = 0.35;
+const WUT = [2.7, 3.7];
+const PLOPP = 5;
+const wurf = (t, a, b, y0, y1) => {
+  const u = gerade(t, PLATZT, PLATZT + 0.55, 0, 1);
+  return { x: a + (b - a) * u, y: y0 + (y1 - y0) * u - 420 * u * (1 - u) };
+};
+const Geplatzt = () => {
+  const klein = (t) => wurf(t, 480, 330, 860, 1040);
+  const breit = (t) => wurf(t, 560, 1010, 860, 1050);
+  return (
+    <Kornfeld buehne={false}>
+      <Gespann x={von(1640, (t) => 1440 + 14 * t + 55 * Math.max(0, t - PLATZT))} />
+      <R.Paket
+        zettel
+        leer={von(true, (t) => t > PLATZT)}
+        x={560}
+        y={985}
+        dreh={von(3, (t) => (t < PLATZT ? Math.sin(t * 60) * 3 : 3))}
+        mass={von(0.95, (t) => (t < PLATZT ? 0.95 + 0.25 * t : 0.95))}
+      />
+      <Staub da={(t) => t > PLATZT && t < 1.1} x={560} y={1010} mass={1.5} />
+      <Breit
+        da={(t) => t > PLATZT && t < PLOPP}
+        bild={von('selbstzufrieden_halb_links', (t) =>
+          t < WUT[1]
+            ? 'selbstzufrieden_halb_links'
+            : t < PLOPP - 0.5
+              ? 'ratlos_halb_links'
+              : 'ertappt_vorn',
+        )}
+        x={von(1010, (t) => breit(t).x)}
+        y={von(1050, (t) => breit(t).y)}
+        mass={von(0.72, (t) => 0.72 + 0.09 * gerade(t, PLOPP - 0.25, PLOPP, 0, 1))}
+        quetsch={von(
+          1,
+          (t) => 1 - 0.12 * Math.max(0, Math.sin((t - 0.9) * 9)) * (t > 0.9 && t < 1.25),
+        )}
+      />
+      <Klein
+        da={(t) => t > PLATZT && t < WUT[1]}
+        bild={von('meckert_halb_rechts', (t) =>
+          t < 0.9 ? 'laut_a' : t < WUT[0] ? 'meckert_halb_rechts' : 'laut_e',
+        )}
+        x={von(330, (t) => klein(t).x + (t > WUT[0] ? Math.sin(t * 61) * 5 : 0))}
+        y={von(
+          1040,
+          (t) => klein(t).y - (t > 1 && t < WUT[0] ? Math.abs(Math.sin(t * 9)) * 26 : 0),
+        )}
+        mass={von(0.78, (t) => zug(t, WUT[0], WUT[1], 0.78, 1.25))}
+      />
+      <Verpufft
+        da={(t) => t >= WUT[1]}
+        x={330}
+        y={1040}
+        mass={1.15}
+        alter={von(-1, (t) => t - WUT[1])}
+        richtung={[-240, -260]}
+      />
+      <Verpufft
+        da={(t) => t >= PLOPP}
+        x={1010}
+        y={1050}
+        mass={1.25}
+        alter={von(-1, (t) => t - PLOPP)}
+        richtung={[260, -240]}
+        farben={FLUSEN_BREIT}
+      />
+    </Kornfeld>
+  );
+};
+const Schluss = () => {
+  const { film } = useLauf();
+  return (
+    <FeldOben
+      zweiter={
+        <>
+          <KleinerKreis />
+          <TreckerOben
+            rad
+            x={von(1500, (t) => 1500 + 150 * Math.sin(t * 0.8))}
+            y={von(100, (t) => 250 - 150 * Math.cos(t * 0.8))}
+            dreh={von(0, (t) => (t * 0.8 * 180) / Math.PI)}
+            mass={0.95}
+          />
+        </>
+      }
+    >
+      {/* Im Film liegt der Termin fest über der Kamerafahrt, siehe film.jsx */}
+      {!film && (
+        <Ort x={-40} y={420} mass={0.86}>
+          <Termin zeilen={['27. bis 29.', 'August 2027']} ab={-6} />
+        </Ort>
+      )}
+    </FeldOben>
+  );
+};
 
 /* ---------- Reihenfolge ---------- */
 
@@ -757,7 +1102,7 @@ export const SZENEN = [
         'Der Reifen kommt mit dem halben Gartenzaun. Die Sonderkommission misst.',
         [
           ['Crew', 'Der Reifen hat voll den Run.'],
-          ['Nachbar', 'Er kommt gerade wieder.'],
+          ['Nachbarin', 'Er kommt gerade wieder.'],
           [SIE, 'Bitte. Wir arbeiten.'],
         ],
       ],
@@ -855,8 +1200,55 @@ export const SZENEN = [
           ['Bauer', 'Dann lag’s nicht am Reifen.'],
         ],
       ],
+      [
+        'Halbtotale',
+        ImSchlepp,
+        'Hinten am Trecker hängt das Paket und muss mit in den Kreis.',
+        [
+          [KM, 'Halt an!'],
+          [BM, 'Da waren wir schon.'],
+          [KM, 'Ohne uns wär keiner gekommen!'],
+        ],
+      ],
+      [
+        'Halbtotale',
+        Geplatzt,
+        'Das Paket platzt. Der böse Muff schwillt an vor Wut und verpufft, de breide Muff hinterher.',
+        [[BM, 'Gern geschehen.']],
+      ],
       ['Von oben', Schluss, 'Der nächste Kreis, daneben der Termin.'],
     ],
   },
 ];
 export const BILDER = SZENEN.flatMap(({ bilder }) => bilder.map(([, Bild]) => Bild));
+/** Dieselben Bilder nach Namen, für den Film */
+export const NACH_NAME = {
+  Schraube,
+  Feldrand,
+  Abmachung,
+  RolltLos,
+  Rechnet,
+  Runden,
+  Halm,
+  VonOben,
+  LupeNah,
+  EineSpur,
+  Befragung,
+  ImReifen,
+  Dorfstrasse,
+  AmZiel,
+  Einparken,
+  Parkplatz,
+  Einladung,
+  AufDemHuegel,
+  Kante,
+  Donnert,
+  TuerAuf,
+  ImKofferraum,
+  Rueckgabe,
+  Verweigert,
+  NichtAmReifen,
+  ImSchlepp,
+  Geplatzt,
+  Schluss,
+};
