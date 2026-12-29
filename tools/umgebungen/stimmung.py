@@ -9,6 +9,7 @@ import festplatz
 import speisen
 import tiere
 from objekte import NACHT, TAG
+from zeichnen import mische
 
 # Glut und Marke bleiben, sie sind der Akzent
 FEST = {'#131211': '#0D0E0E', '#E33E12': '#D8431A', '#F7871D': '#F28A1D', '#FFB92E': '#EDAA2C', '#FFD774': '#F6CF73', '#E42441': '#E42441',
@@ -51,9 +52,14 @@ def farbe(f, zeit):
 
 def fertig(text):
     """Bild aus der Palette von metal.py: Seine Farben sind schon abgestimmt, faerben() lässt sie stehen."""
-    return text.replace('"#', '"fertig:#')
+    return _mischen(text, lambda f: f).replace('"#', '"fertig:#')
+
+
+def _mischen(text, ton):
+    """Mischtöne aus mischton() ausrechnen; ton stimmt die beiden Ausgangsfarben ab."""
+    return re.sub(r'(?<=")misch:(#[0-9A-Fa-f]{6}):(#[0-9A-Fa-f]{6}):([0-9.]+)(?=")', lambda m: 'fertig:' + mische(ton(m[1]), ton(m[2]), float(m[3])), text)
 
 
 def faerben(text, zeit):
     """Alle Farbangaben eines SVGs umrechnen."""
-    return re.sub(r'(?<=")#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})(?=")', lambda m: farbe(m.group(0), zeit), text).replace('"fertig:#', '"#')
+    return re.sub(r'(?<=")#(?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})(?=")', lambda m: farbe(m.group(0), zeit), _mischen(text, lambda f: farbe(f, zeit))).replace('"fertig:#', '"#')
