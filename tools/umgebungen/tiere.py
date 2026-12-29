@@ -2,6 +2,7 @@
 
 import math
 
+from bewegung import teil
 from zeichnen import ballung, kreis, maske, ohne_licht, pfad, rund, schraffur, setze, wuerfel
 
 FELL, FELL2, SCHWARZ, HAUT = '#DDD3BC', '#A99F8C', '#242128', '#B98078'
@@ -13,7 +14,10 @@ def zacke(pts, tiefe=1.0):
     return 'M' + 'L'.join(f'{x} {y}' for x, y in pts)
 
 
-def _kuh(p, bein_v=0, bein_h=0):
+NACKEN = (-150, -262)  # Drehpunkt des Kopfes
+
+
+def _kuh(p):
     rumpf = rund([(-158, -322), (-108, -314), (-66, -300), (-4, -288), (56, -291), (104, -306), (134, -310), (164, -297), (188, -281),
                   (199, -250), (197, -205), (190, -165), (168, -134), (124, -120), (72, -110), (12, -94), (-48, -100), (-100, -120), (-142, -142),
                   (-176, -170), (-192, -206), (-200, -244), (-196, -290)], True)
@@ -38,11 +42,11 @@ def _kuh(p, bein_v=0, bein_h=0):
     o += pfad(e, HAUT) + schraffur(e, 0.7)
     # Irokese hinter Kopf und Nacken
     iro = [(-232, -338), (-262, -372), (-228, -362), (-246, -408), (-208, -372), (-214, -428), (-184, -376), (-174, -432), (-160, -372), (-136, -418), (-134, -360), (-102, -390), (-112, -344), (-80, -354), (-100, -308), (-170, -310)]
-    o += pfad(zacke(iro) + 'Z', LILA) + pfad('M-216 -344L-238 -390M-198 -346L-208 -402M-176 -342L-176 -402M-154 -336L-142 -394M-132 -328L-112 -368M-116 -322L-94 -344M-186 -344L-190 -376M-164 -338L-156 -368', 'none', 1.1)
+    o += teil('kopf', pfad(zacke(iro) + 'Z', LILA) + pfad('M-216 -344L-238 -390M-198 -346L-208 -402M-176 -342L-176 -402M-154 -336L-142 -394M-132 -328L-112 -368M-116 -322L-94 -344M-186 -344L-190 -376M-164 -338L-156 -368', 'none', 1.1), um=NACKEN)
     # Schwanz
     sw = [(184, -286), (212, -272), (222, -226), (216, -176), (222, -134)]
-    o += pfad(rund(sw), 'none', 4.4) + pfad(rund(sw), 'none', 2.2, linie=FELL)
-    o += pfad(zacke([(212, -150), (206, -112), (212, -120), (208, -76), (218, -98), (222, -58), (229, -96), (240, -72), (236, -112), (242, -108), (230, -152)]) + 'Z', SCHWARZ)
+    quaste = pfad(zacke([(212, -150), (206, -112), (212, -120), (208, -76), (218, -98), (222, -58), (229, -96), (240, -72), (236, -112), (242, -108), (230, -152)]) + 'Z', SCHWARZ)
+    o += teil('schwanz', pfad(rund(sw), 'none', 4.4) + pfad(rund(sw), 'none', 2.2, linie=FELL) + quaste, um=(188, -284))
     # Rumpf: schwarze, ausgefranste Platten, Rippen und Hüfte
     platten = [
         [(-120, -340), (-104, -300), (-114, -268), (-98, -252), (-106, -226), (-84, -214), (-78, -190), (-58, -196), (-46, -176), (-30, -196), (-12, -204), (-18, -228), (2, -246), (-8, -268), (8, -310)],
@@ -63,10 +67,10 @@ def _kuh(p, bein_v=0, bein_h=0):
         o += pfad(f'M{x - b * 0.45} {y + a * 0.45}L{x + a * 1.35} {y + b * 1.35}L{x + b * 0.45} {y - a * 0.45}Z', STAHL, 0.9)
     o += ''.join(kreis(x, y, 4.6, STAHL, 0.7) for x, y in ((-137, -296), (-147, -266), (-161, -241), (-178, -218)))
     glocke = 'M-204 -200L-218 -158Q-200 -148 -174 -155L-182 -198Q-194 -204 -204 -200Z'
-    o += kreis(-195, -150, 7, SCHWARZ, 0.7) + pfad(glocke, '#A98432') + schraffur(glocke, 0.8) + pfad('M-215 -167Q-198 -159 -177 -165M-200 -190L-206 -172', 'none', 0.8)
+    o += teil('glocke', kreis(-195, -150, 7, SCHWARZ, 0.7) + pfad(glocke, '#A98432') + schraffur(glocke, 0.8) + pfad('M-215 -167Q-198 -159 -177 -165M-200 -190L-206 -172', 'none', 0.8), 0.2, um=(-193, -204))
     # Ohr mit Marke und Kerbe
     ohr = 'M-184 -318Q-160 -352 -122 -350L-132 -338L-118 -334Q-134 -302 -178 -298Z'
-    o += pfad(ohr, SCHWARZ) + pfad('M-172 -314Q-156 -334 -136 -340Q-146 -318 -170 -306Z', HAUT, 0.6) + pfad('M-148 -320L-138 -300L-122 -308L-132 -328Z', '#C79A2E', 0.9)
+    schaedel = teil('ohr', pfad(ohr, SCHWARZ) + pfad('M-172 -314Q-156 -334 -136 -340Q-146 -318 -170 -306Z', HAUT, 0.6) + pfad('M-148 -320L-138 -300L-122 -308L-132 -328Z', '#C79A2E', 0.9), um=(-180, -308))
     # Hörner
     fern = 'M-226 -340Q-262 -352 -268 -386Q-270 -402 -258 -416Q-256 -384 -238 -366Q-222 -354 -212 -350Z'
     nah = 'M-206 -346Q-218 -368 -206 -392Q-198 -410 -178 -420Q-188 -396 -182 -376Q-178 -358 -184 -342Z'
@@ -74,19 +78,20 @@ def _kuh(p, bein_v=0, bein_h=0):
     ki = pfad(zacke([(-200, -360), (-222, -330), (-214, -306), (-236, -290), (-228, -268), (-250, -254), (-244, -232), (-226, -214), (-150, -230), (-150, -360)]) + 'Z', SCHWARZ, 0.5)
     ki += pfad(rund([(-300, -246), (-284, -232), (-272, -212), (-266, -178), (-330, -172), (-330, -236)], True), HAUT, 0.9)
     ki += pfad('M-262 -288L-268 -270M-254 -278L-262 -258M-272 -256L-264 -246M-238 -214L-252 -200M-258 -320L-248 -326', 'none', 0.9)
-    o += pfad(fern, HORN) + schraffur(fern, 0.7) + pfad(kopf, FELL, 0) + maske(kopf, ki + schraffur(kopf, 0.7, 0.9)) + pfad(kopf, 'none', 1.2)
-    o += pfad(nah, HORN) + schraffur(nah, 0.8) + pfad('M-207 -372Q-196 -368 -186 -372M-206 -384Q-196 -380 -187 -385M-206 -360Q-196 -355 -184 -359', 'none', 0.7)
+    schaedel += pfad(fern, HORN) + schraffur(fern, 0.7) + pfad(kopf, FELL, 0) + maske(kopf, ki + schraffur(kopf, 0.7, 0.9)) + pfad(kopf, 'none', 1.2)
+    schaedel += pfad(nah, HORN) + schraffur(nah, 0.8) + pfad('M-207 -372Q-196 -368 -186 -372M-206 -384Q-196 -380 -187 -385M-206 -360Q-196 -355 -184 -359', 'none', 0.7)
     # Auge: halb geschlossen, schwere Braue
-    o += pfad('M-254 -300Q-246 -312 -228 -306Q-230 -290 -244 -288Q-252 -290 -254 -300Z', '#E9DDBE', 0.9) + kreis(-243, -297, 5, SCHWARZ, 0) + pfad('M-256 -303Q-242 -308 -226 -303L-228 -311Q-244 -319 -257 -309Z', FELL2, 0.8)
-    o += pfad('M-262 -314Q-246 -330 -222 -318', 'none', 2 * 0.8) + pfad('M-246 -284Q-238 -282 -230 -288', 'none', 0.7)
+    schaedel += pfad('M-254 -300Q-246 -312 -228 -306Q-230 -290 -244 -288Q-252 -290 -254 -300Z', '#E9DDBE', 0.9) + kreis(-243, -297, 5, SCHWARZ, 0) + pfad('M-256 -303Q-242 -308 -226 -303L-228 -311Q-244 -319 -257 -309Z', FELL2, 0.8)
+    schaedel += pfad('M-262 -314Q-246 -330 -222 -318', 'none', 2 * 0.8) + pfad('M-246 -284Q-238 -282 -230 -288', 'none', 0.7)
     # Nüstern, Maul, Nasenring
-    o += pfad('M-306 -222Q-296 -228 -292 -218Q-298 -208 -305 -212Z', SCHWARZ, 0.6) + pfad('M-309 -198Q-292 -190 -276 -196Q-264 -202 -256 -214M-258 -218Q-250 -214 -250 -206', 'none', 1.15)
-    o += pfad('M-312 -212C-326 -206 -326 -184 -311 -184C-299 -184 -298 -198 -303 -205', 'none', 2.6) + pfad('M-312 -212C-326 -206 -326 -184 -311 -184C-299 -184 -298 -198 -303 -205', 'none', 1.1, linie=STAHL)
+    schaedel += pfad('M-306 -222Q-296 -228 -292 -218Q-298 -208 -305 -212Z', SCHWARZ, 0.6) + pfad('M-309 -198Q-292 -190 -276 -196Q-264 -202 -256 -214M-258 -218Q-250 -214 -250 -206', 'none', 1.15)
+    schaedel += pfad('M-312 -212C-326 -206 -326 -184 -311 -184C-299 -184 -298 -198 -303 -205', 'none', 2.6) + pfad('M-312 -212C-326 -206 -326 -184 -311 -184C-299 -184 -298 -198 -303 -205', 'none', 1.1, linie=STAHL)
     # Kopfhörer über dem Kopf
     b = 'M-197 -306Q-197 -336 -211 -351'
-    o += pfad(b, 'none', 5.2) + pfad(b, 'none', 3, linie=ROT)
+    schaedel += pfad(b, 'none', 5.2) + pfad(b, 'none', 3, linie=ROT)
     ohrm = rund([(-218, -302), (-212, -322), (-196, -328), (-180, -320), (-174, -300), (-180, -282), (-196, -274), (-212, -282)], True)
-    o += pfad(ohrm, ROT) + schraffur(ohrm, 0.9, 1.4) + kreis(-198, -301, 11, SCHWARZ, 0.8) + pfad('M-201 -310L-207 -299H-199L-202 -290L-190 -303H-197L-193 -310Z', '#D9A02B', 0)
+    schaedel += pfad(ohrm, ROT) + schraffur(ohrm, 0.9, 1.4) + kreis(-198, -301, 11, SCHWARZ, 0.8) + pfad('M-201 -310L-207 -299H-199L-202 -290L-190 -303H-197L-193 -310Z', '#D9A02B', 0)
+    o += teil('kopf', schaedel, um=NACKEN)
     # Gras um die Hufe
     return o + pfad('M-160 6L-172 -20M-154 6L-156 -26M-148 6L-136 -14M-60 6L-68 -16M-54 6L-50 -20M118 6L106 -18M124 6L124 -22M182 6L192 -18M188 6L204 -10', 'none', 1.1)
 
@@ -99,7 +104,7 @@ def kuh(p):
 LACK, LACK2, ROST, GLUT, LAVA, GOLD = '#55623F', '#39432C', '#7F4527', '#E0772A', '#C93A1B', '#D9A02B'
 
 
-def _rad(x, r, stollen, seed):
+def _rad(x, r, stollen, seed, dauer):
     """Ackerreifen mit abgefahrenen Stollen, verbeulter Felge und Speichen. Steht auf y = 0."""
     z = wuerfel(seed)
     y, d = -r, []
@@ -117,23 +122,25 @@ def _rad(x, r, stollen, seed):
         p2 = (x + math.cos(a + 0.12) * r * 0.74, y + math.sin(a + 0.12) * r * 0.74)
         profil += f'M{p1[0]:.1f} {p1[1]:.1f}L{p2[0]:.1f} {p2[1]:.1f}'
     felge = rund([(x + math.cos(a) * r * 0.62 * (1 + z.uniform(-0.02, 0.02)), y + math.sin(a) * r * 0.62 * (1 + z.uniform(-0.02, 0.02))) for a in (i * math.pi / 5 for i in range(10))], True)
-    o = pfad(reifen, SCHWARZ) + pfad(profil, 'none', 1.6, linie='#5A565F') + pfad(felge, '#8C2A2C') + schraffur(felge, 0.9, 1.3)
+    o = pfad(reifen, SCHWARZ) + pfad(profil, 'none', 1.6, linie='#5A565F') + pfad(felge, '#8C2A2C')
     loch = ''
     for i in range(6):
         a = i * math.pi / 3 + 0.3
         w = [(a - 0.3, 0.44), (a + 0.3, 0.44), (a + 0.2, 0.25), (a - 0.2, 0.25)]
         loch += zacke([(round(x + math.cos(b) * r * q, 1), round(y + math.sin(b) * r * q, 1)) for b, q in w]) + 'Z'
     o += pfad(loch, SCHWARZ, 0.7) + kreis(x, y, r * 0.15, STAHL2, 0.9)
-    return o + ''.join(kreis(x + math.cos(a) * r * 0.085, y + math.sin(a) * r * 0.085, r * 0.022, SCHWARZ, 0) for a in (i * math.pi * 2 / 5 for i in range(5)))
+    o += ''.join(kreis(x + math.cos(a) * r * 0.085, y + math.sin(a) * r * 0.085, r * 0.022, SCHWARZ, 0) for a in (i * math.pi * 2 / 5 for i in range(5)))
+    # Die Schattenschraffur bleibt stehen, während sich das Rad dreht
+    return teil('rad', o, um=(x, y), d=dauer) + schraffur(felge, 0.9, 1.3)
 
 
-def _traktor(p):
+def _traktor(p, fahrt=False):
     # Auspuff: Flamme und schwarzer Qualm
     z = wuerfel(12)
     qualm = [(-128, -400, 16), (-108, -426, 24), (-76, -440, 30), (-36, -438, 27), (2, -430, 19), (28, -436, 11)]
-    o = ballung(qualm, '#4A464E', z, 1, SCHWARZ, 0.6)
+    o = teil('rauch', ballung(qualm, '#4A464E', z, 1, SCHWARZ, 0.6))
     flamme = 'M-158 -346Q-176 -376 -158 -404Q-156 -390 -148 -386Q-152 -418 -128 -436Q-134 -410 -122 -398Q-114 -404 -114 -416Q-100 -390 -112 -368Q-118 -354 -126 -346Z'
-    o += pfad(flamme, LAVA) + pfad('M-152 -348Q-160 -370 -148 -384Q-146 -374 -140 -372Q-142 -388 -130 -400Q-132 -384 -122 -374Q-122 -360 -132 -348Z', GOLD, 0)
+    o += teil('fontaene', pfad(flamme, LAVA) + pfad('M-152 -348Q-160 -370 -148 -384Q-146 -374 -140 -372Q-142 -388 -130 -400Q-132 -384 -122 -374Q-122 -360 -132 -348Z', GOLD, 0))
     rohr = 'M-158 -226L-160 -344L-168 -350L-122 -352L-128 -342L-126 -226Z'
     o += pfad(rohr, STAHL2) + schraffur(rohr, 0.9, 1.4) + pfad('M-159 -300L-127 -304M-159 -290L-127 -294M-150 -270L-146 -250', 'none', 0.9)
     # Überrollbügel, Sitz, Lenkrad
@@ -172,16 +179,19 @@ def _traktor(p):
     tritt = 'M-10 -96L36 -98L40 -72L-6 -70Z'
     o += pfad(tritt, ROST) + schraffur(tritt, 0.8) + pfad('M-60 -92Q-40 -52 -4 -78', 'none', 2.2, extra=' stroke-dasharray="7 5"')
     # Hinterrad mit Kotflügel, Vorderrad
-    o += _rad(130, 110, 17, 3)
+    o = teil('tuckern', o, um=(0, -90)) + _rad(130, 110, 17, 3, 4)
     kot = 'M-2 -120Q-2 -196 56 -232Q124 -262 192 -226Q230 -204 244 -168L226 -156Q206 -194 170 -210Q120 -228 68 -204Q26 -180 24 -116Z'
-    o += pfad(kot, LACK) + maske(kot, pfad(zacke([(190, -240), (196, -214), (210, -206), (206, -190), (222, -184), (216, -160), (260, -150), (260, -240)]) + 'Z', ROST, 0.5) + schraffur(kot, 0.8, 1.2)) + pfad(kot, 'none', 1.1)
-    o += pfad(zacke([(74, -226), (92, -222), (86, -212)]) + 'Z', SCHWARZ, 0) + ''.join(kreis(a, b, 3, STAHL, 0.6) for a, b in ((8, -128), (18, -168), (44, -202)))
-    o += _rad(-196, 66, 13, 5)
+    blech = pfad(kot, LACK) + maske(kot, pfad(zacke([(190, -240), (196, -214), (210, -206), (206, -190), (222, -184), (216, -160), (260, -150), (260, -240)]) + 'Z', ROST, 0.5) + schraffur(kot, 0.8, 1.2)) + pfad(kot, 'none', 1.1)
+    blech += pfad(zacke([(74, -226), (92, -222), (86, -212)]) + 'Z', SCHWARZ, 0) + ''.join(kreis(a, b, 3, STAHL, 0.6) for a, b in ((8, -128), (18, -168), (44, -202)))
+    o += teil('tuckern', blech, um=(0, -90)) + _rad(-196, 66, 13, 5, 2.4)
+    if fahrt:
+        return o + ''.join(teil('dreck', pfad(f'M{x} {y}l10 -8l9 6l-4 9l-9 1Z', '#6B4E30', 0.8), i * 0.17, w=w, y=-h)
+                           for i, (x, y, w, h) in enumerate(((206, -34, 96, 60), (212, -26, 70, 34), (200, -30, 120, 88), (216, -20, 84, 48), (-150, -14, 60, 24), (-146, -10, 40, 14))))
     # Dreck und Gras
     return o + pfad('M-262 6L-276 -14M-256 6L-258 -22M-118 6L-108 -16M10 6L-2 -20M16 6L20 -24M244 6L258 -20M250 6L272 -8', 'none', 1.1) + \
         ''.join(pfad(f'M{a} {b}l7 -5l6 4l-3 6Z', '#4B3A28', 0.6) for a, b in ((258, -40), (270, -66), (252, -92), (-122, -22)))
 
 
-def traktor(p):
-    """Alter, rostiger Traktor mit Flammenlack, Hörnern am Kühler und Feuer aus dem Auspuff; fährt nach links."""
-    return ohne_licht(setze, _traktor, 8, 0, 0.5, 0.74, p=p)
+def traktor(p, fahrt=False):
+    """Alter, rostiger Traktor mit Flammenlack, Hörnern am Kühler und Feuer aus dem Auspuff; fährt nach links. fahrt=True: ohne Gras, mit Dreck von den Rädern."""
+    return ohne_licht(setze, _traktor, 8, 0, 0.5, 0.74, p=p, fahrt=fahrt)
