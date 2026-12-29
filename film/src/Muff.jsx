@@ -1,20 +1,28 @@
 import { Img, random, staticFile } from 'remotion';
 
+/** Maße der Zeichenflächen; beide im selben Maßstab, gleiches mass ergibt das richtige Größenverhältnis */
+const FLAECHE = {
+  muff: { links: 260, oben: 300, breite: 520, hoehe: 330 },
+  'breider-muff': { links: 450, oben: 400, breite: 900, hoehe: 440 },
+};
+
 /**
- * Der Muff, eine Wollmaus. bild: Datei aus shared/brand/figuren/muff, x/y Standpunkt.
+ * Der Muff, eine Wollmaus. bild: Datei aus shared/brand/figuren/<figur>, x/y Standpunkt.
+ * figur: 'muff' (der kleine) oder 'breider-muff'.
  * quetsch: 1 = normal, kleiner = flach und breit, größer = hoch und schmal.
  */
-export function Muff({ bild, x = 0, y = 0, mass = 1, quetsch = 1, dreh = 0 }) {
+export function Muff({ bild, figur = 'muff', x = 0, y = 0, mass = 1, quetsch = 1, dreh = 0 }) {
+  const f = FLAECHE[figur];
   return (
     <Img
-      src={staticFile(`figuren/muff/${bild}.svg`)}
+      src={staticFile(`figuren/${figur}/${bild}.svg`)}
       style={{
         position: 'absolute',
-        left: x - 260 * mass,
-        top: y - 300 * mass,
-        width: 520 * mass,
-        height: 330 * mass,
-        transformOrigin: `50% ${(300 / 330) * 100}%`,
+        left: x - f.links * mass,
+        top: y - f.oben * mass,
+        width: f.breite * mass,
+        height: f.hoehe * mass,
+        transformOrigin: `50% ${(f.oben / f.hoehe) * 100}%`,
         transform: `rotate(${dreh}deg) scale(${1 / Math.sqrt(quetsch)}, ${quetsch})`,
       }}
     />

@@ -93,13 +93,15 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Abspann: dunkelgrüner CI-Grund, Namen nacheinander, darüber klein die Funktion in der Fließtextschrift, leicht schwankend wie ein
   Comic-Strip. Links kommentiert der Muff argwöhnisch jeden Namen und wird am Ende weggeblasen. Ausblendung in ein Rohr, das Logo bleibt stehen.
 
-## 7. Der Muff
+## 7. Der Muff und de breide Muff
 
-- Er steht für rechte, ausländer- und schwulenfeindliche Haltungen. Diese werden nie als einzelner Mensch gezeigt.
-- Gestalt: Wollmaus, hellgrau, unauffällig, fast langweilig. Der gezeichnete Hintergrund (Nachtwiese) gehört dazu.
-- Wesen: träge, dümmlich, langsam, selbstbezogen. Erst bedrohlich, dann lächerlich. Nie als psychische Krankheit lesbar.
-- Nur dort, wo es politischer wird und eine Gegenposition braucht. Nicht glorifizieren, nicht mystifizieren, nicht an ihm abarbeiten;
-  niemand soll seine Position einnehmen können.
+- Sie sind ein Paar und stehen beide für rechte, ausländer- und schwulenfeindliche, rückwärtsgewandte Haltungen. Diese werden nie als einzelner Mensch gezeigt.
+- Gestalt: Wollmäuse, hellgrau, unauffällig, fast langweilig. Der gezeichnete Hintergrund (Nachtwiese) gehört dazu.
+- Der Muff ist der kleinere: bissig, mit etwas mehr Verstand als der andere.
+- De breide Muff ist deutlich größer, breit und dick: träge, dümmlich, langsam. So heißt er, in dieser Schreibweise.
+- Beide sind selbstbezogen. Erst bedrohlich, dann lächerlich. Nie als psychische Krankheit lesbar.
+- Nur dort, wo es politischer wird und eine Gegenposition braucht. Nicht glorifizieren, nicht mystifizieren, nicht an ihnen abarbeiten;
+  niemand soll ihre Position einnehmen können.
 
 ## 8. Mundart und Stimmen
 
