@@ -67,6 +67,11 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Die türkise Frau (`tuerkisfigur`) steht und geht, sie sitzt nicht im Rollstuhl.
 - `rapfigur` trägt vorerst ein Shirt ohne Schrift. Die Fassung mit Schrift bleibt als Variante erhalten.
 - Schultern und Arme locker, Hals und Kopf gehen weich ineinander über, keine starke Kieferlinie.
+- Die Autoprolls sind ein bisschen prollig, ein bisschen dümmlich, aber insgesamt gutmütig. In Clips sieht man sie nur in ihren Autos,
+  und die sind typische Wagen, wie sie in Deutschland gefahren werden.
+- Dazu kommen in Szenen mit Fahrzeugen ein einzelner Mofa-Fahrer auf einem ganz alten Mofa und eine Zweier-Gang auf E-Scootern:
+  ein viel zu großer Typ und eine viel zu kleine Frau, die sich oben am Lenker festhält. Die beiden fahren wie bescheuert und sind
+  extrem gezeichnet, eher fantastische Figuren.
 - Historische Figuren sind historisch korrekt und immer behutsam dargestellt.
   Beim Festival erscheinen sie wie eine alte Fotografie: Braun- und Cremetöne mit goldenem Schein, fest auf dem Boden, kein Spuk.
 - Figuren stehen immer im Licht ihrer Szene. Form, Gesicht und Farben bleiben dabei unverändert.

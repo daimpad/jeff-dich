@@ -128,6 +128,12 @@ def muff(id='muff', name_='Der Muff'):
     return eintrag(id, name_, 'muff', 'bild', [v for _, v in sorted(bilder, key=lambda b: b[0])], bewegt=False)
 
 
+def autoprolls():
+    """Fahrzeuge mit ihren Leuten. Zeichnung: tools/figuren/rig/autoprolls.py, Bewegung: figuren/autoprolls/steuerung.js."""
+    titel = json.loads((MARKE / 'bibliothek/eintraege/autoprolls.json').read_text())
+    return [eintrag(x['id'], x['titel'], 'autoprolls', 'bild', [{'titel': 'Seite', 'fassungen': einzeln(x['datei'])}], bewegt=False, offen=['Bewegt sich bisher nur im Film', 'Nur von der Seite gezeichnet']) for x in titel]
+
+
 def nachtwiese():
     """Nur in Ebenen vorhanden, siehe figuren/muff/README.md; lagen von hinten nach vorn."""
     aufbau = (('', ('himmel', 'wald', 'wiese')), (', mit großem Muff', ('himmel', 'muff-gross', 'wald', 'wiese')), (', im Scheinwerferlicht', ('himmel', 'wald', 'wiese', 'scheinwerfer')))
@@ -188,13 +194,13 @@ def schreibe_bestand():
     katalog = json.loads((MARKE / 'bibliothek/katalog.json').read_text())
     themen = {k: v for k, v in katalog['themen'].items() if k != 'figuren'}
     gruppen = {
-        'band': ('Band, beweglich', 'figuren'), 'team': ('Team, beweglich', 'figuren'), 'muff': ('Die Muffs', 'figuren'), 'motive': ('Band, fertige Motive', 'figuren'),
+        'band': ('Band, beweglich', 'figuren'), 'team': ('Team, beweglich', 'figuren'), 'muff': ('Die Muffs', 'figuren'), 'autoprolls': ('Autoprolls, Mofa, Stehroller', 'figuren'), 'motive': ('Band, fertige Motive', 'figuren'),
         'landschaften': ('Landschaften', 'szenen'), 'raeume': ('Bühne und Räume', 'szenen'),
         **{k: (v, 'gegenstaende') for k, v in themen.items()},
         'logos': ('Logos', 'marke'), 'vorlagen': ('Vorlagen', 'marke'),
     }
     liste = [
-        *figuren(), muff(), muff('breider-muff', 'De breide Muff'), *motive(),
+        *figuren(), muff(), muff('breider-muff', 'De breide Muff'), *autoprolls(), *motive(),
         *[szene(n, t, '' if n in ('vulkaneifel', 'buehne') else 'landschaften/' if da(f'umgebungen/landschaften/{n}_tag.svg') else 'raeume/') for n, t in SZENEN.items()], nachtwiese(),
         *[gegenstand(e) for e in katalog['elemente'] if e['thema'] != 'figuren'], *bandinstrumente(),
         *marke(),

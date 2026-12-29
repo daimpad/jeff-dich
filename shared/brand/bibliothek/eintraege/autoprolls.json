@@ -1,0 +1,32 @@
+[
+  {
+    "id": "kompaktwagen",
+    "titel": "Tiefergelegter Kompaktwagen mit zwei Leuten",
+    "thema": "figuren",
+    "datei": "figuren/autoprolls/kompaktwagen.svg"
+  },
+  {
+    "id": "limousine",
+    "titel": "Alte Limousine mit zwei Leuten",
+    "thema": "figuren",
+    "datei": "figuren/autoprolls/limousine.svg"
+  },
+  {
+    "id": "mofafahrer",
+    "titel": "Mofa-Fahrer mit altem Mofa und Huhn",
+    "thema": "figuren",
+    "datei": "figuren/autoprolls/mofafahrer.svg"
+  },
+  {
+    "id": "rollerriese",
+    "titel": "Riese auf zu kleinem Stehroller",
+    "thema": "figuren",
+    "datei": "figuren/autoprolls/rollerriese.svg"
+  },
+  {
+    "id": "rollerwinzling",
+    "titel": "Winzige Frau am Lenker eines Stehrollers",
+    "thema": "figuren",
+    "datei": "figuren/autoprolls/rollerwinzling.svg"
+  }
+]

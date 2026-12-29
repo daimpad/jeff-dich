@@ -16,7 +16,7 @@ npm run film -- probe --bild=45   # Standbild
 
 Eine Datei `clips/<name>.jsx` mit `export const dauer` (Sekunden) und `export function Clip()`. Sie erscheint
 von selbst als `<name>-hoch` (1080 × 1920) und `<name>-quer` (1920 × 1080), je 30 Bilder pro Sekunde.
-`clips/probe.jsx` zeigt alle Bausteine, `clips/gangarten.jsx` die Gangarten; beide sind nicht zum Veröffentlichen gedacht.
+`clips/probe.jsx` zeigt alle Bausteine, `clips/gangarten.jsx` die Gangarten, `clips/autoprolls.jsx` die Fahrzeuge; alle drei sind nicht zum Veröffentlichen gedacht.
 
 | Baustein                  | Aufgabe                                                                                                                                                                                                   |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -24,6 +24,7 @@ von selbst als `<name>-hoch` (1080 × 1920) und `<name>-quer` (1920 × 1080), je
 | `Kamera`                  | Fahrt über eine Szene von 1920 × 1080 Einheiten, je Format eigene Wegpunkte                                                                                                                               |
 | `Umgebung`                | Szene aus `shared/brand/umgebungen`; mit `bewegt` laufen Wasser, Nebel, Tiere, Lava und Licht, mit `band` spielt die Band auf der Bühne; in Räumen stehen Figuren als Inhalt darin                        |
 | `Figur`                   | Bandfigur von der Seite, von vorn oder von hinten, mit Pose und Schatten; `seil` spannt ein Seil aus der Hand zu einem Punkt                                                                              |
+| `Autoproll`               | Fahrzeug mit Leuten aus `figuren/autoprolls/`; die Räder drehen sich mit `x`                                                                                                                              |
 | `Geher`                   | Gang von A nach B, ein Schritt je Schlag, Füße rutschen nicht; `gangVon()` gibt jeder Figur ihren aufrechten Alltagsgang (`rigs/gangarten.js`). `art: 'stampfen'` und `'grooven'` nur für einzelne Szenen |
 | `Schicht`                 | Bewegte Ebene aus `umgebungen/ebenen/`, einzelne Gruppen ausblendbar                                                                                                                                      |
 | `Muff`, `Zerstieben`      | Der Muff mit Ausdruck und Mundformen; Staubwolke, wenn er davonweht                                                                                                                                       |
