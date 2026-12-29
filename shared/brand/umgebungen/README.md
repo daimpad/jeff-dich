@@ -9,7 +9,21 @@ geschlossene Konturen in `#131211`. Alles gibt es bei Tag (`_tag`) und bei Nacht
 | `buehne_<zeit>.svg`        | Festivalbühne mit Vulkandach auf der Wiese, ohne Band                   |
 | `buehne-teile/hinten_…svg` | Rückwand, Vorhang, Boden, Licht – liegt hinter der Band                 |
 | `buehne-teile/vorn_…svg`   | Dach, Pfeiler, Boxen, Treppe, Hublift – liegt vor der Band              |
-| `objekte/<name>_….svg`     | 35 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
+| `objekte/<name>_….svg`     | 64 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
+
+## Gemeinschaftsräume
+
+`raeume/<name>_<zeit>.svg`: `kino`, `dorfgemeinschaftshaus`, `kneipe`, `grillhuette`, `backhaus`, `bushaltestelle`.
+Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<zeit>.svg` liegt hinter den Figuren,
+`<name>_vorn_<zeit>.svg` davor.
+
+- **Kino:** Bei Tag ist die Leinwand leer (Gruppe `leinwand`), bei Nacht läuft ein Vulkanfilm (Gruppe `film`). Beide lassen
+  sich durch eigene Bilder oder Videos ersetzen. Die drei Sitzreihen sind einzelne Gruppen.
+- **Beweglich gedacht:** `discoherz`, `lichterkette`, `schwenkgrill`, `bus`, `projektorstrahl`, `ofen`.
+- **Einrichtung einzeln:** 29 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `hirsch`, `bus`, `brot`.
+
+Gezeichnet in `tools/umgebungen/raeume.py` (Szenen), `moebel.py` (Einrichtung) und `freihand.py` (runde Ecken, Rohre,
+Schrift als Pfade aus Alata).
 
 ## Vulkantypen
 
