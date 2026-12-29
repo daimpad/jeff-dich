@@ -375,7 +375,7 @@ def buehne_vorn(p):
 def band_bild(x, y, b):
     """Nur für die Vorschau: Band aus shared/brand/figuren einblenden."""
     pfad_ = (MARKE / 'figuren' / 'band' / 'band_buehne.svg').as_uri()
-    h = b * 1600 / 3227
+    h = b * 1600 / 3312
     return f'<image href="{pfad_}" x="{n(x - b / 2)}" y="{n(y - h * 0.975)}" width="{n(b)}" height="{n(h)}"/>'
 
 

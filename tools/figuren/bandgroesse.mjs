@@ -31,12 +31,12 @@ const BILDER = {
       bassistin: [1502, 254, 1540, 1719.5, 1536],
     },
   },
-  // Der Gitarrist wächst nach links, damit die Gitarre die Sängerin nicht berührt
+  // Der Gitarrist steht so weit links, dass die Gitarre die Hand der Sängerin nicht berührt
   buehne: {
-    box: [-30, -30, 3227, 1600],
+    box: [-115, -30, 3312, 1600],
     eins: 1385,
     figuren: {
-      gitarrist: [1439, 900, 1290, 944, 1399],
+      gitarrist: [1439, 900, 1290, 859, 1399],
       saengerin: [1305, 330, 1235, 1123, 1495],
       schlagzeuger: [1491, 636, 1070, 1842, 1154],
       bassistin: [1502, 472, 1440, 2765, 1411],
