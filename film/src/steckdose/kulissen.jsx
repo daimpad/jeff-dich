@@ -185,3 +185,94 @@ export const Kirchplatz = ({ children }) => (
     {children}
   </>
 );
+
+/* Kabel, die von der Leiste herabkommen: [Verlauf, Farbe]; hinten zuerst */
+const HERAB = [
+  ['M180 -40C200 260 120 420 210 640C250 760 90 800 -40 770', 0],
+  ['M420 -40C390 200 500 330 430 560C400 700 560 760 700 740C820 725 960 850 1080 1110', 3],
+  [
+    'M690 -40C740 180 640 300 700 470C740 600 620 660 560 780C520 860 300 850 180 900C120 925 40 905 -40 935',
+    4,
+  ],
+  [
+    'M1010 -40C980 160 1080 260 1020 430C980 560 1100 640 1240 700C1400 760 1500 700 1640 760S1860 790 1960 780',
+    2,
+  ],
+  ['M1290 -40C1340 220 1230 330 1310 520C1360 650 1500 640 1560 740C1610 830 1800 790 1960 860', 8],
+  ['M1540 -40C1500 200 1610 380 1550 560C1510 700 1700 780 1960 740', 11],
+  ['M1760 -40C1800 260 1690 420 1770 600C1810 720 1880 700 1960 690', 6],
+];
+/**
+ * Hinter der Steckdose, unter dem Tisch: Hier wohnen die Muffs. ohne: so viele Kabel sind schon gezogen,
+ * children stehen auf den Dielen bei etwa 880, davor liegt ein Kabelknäuel, wenn wirr gesetzt ist.
+ */
+export const Dahinter = ({ ohne = 0, wirr, children }) => (
+  <>
+    <Flaeche>
+      <path d="M-20 -20H1940V720H-20Z" fill="#14302a" />
+      {[150, 520, 860, 1230, 1600].map((x, i) => (
+        <path
+          key={x}
+          d={`M${x} 90Q${x + (i % 2 ? 9 : -8)} 400 ${x + 4} 720`}
+          fill="none"
+          {...strich}
+          strokeWidth={6}
+        />
+      ))}
+      <path
+        d="M230 210q26 60 10 130M640 330q-18 60 4 120M1010 180q20 70 2 120M1400 380q-20 50 0 100M1720 200q18 60 4 130"
+        fill="none"
+        stroke="#23493f"
+        strokeWidth={7}
+        strokeLinecap="round"
+      />
+      <path d="M-20 610Q900 590 1940 612V726Q900 706 -20 728Z" fill="#432b1a" {...strich} />
+      <path d="M-20 690Q900 672 1940 692V726Q900 706 -20 728Z" fill="#2a1a10" />
+      <path d="M-20 722Q900 702 1940 720V1100H-20Z" fill="#4a3120" {...strich} />
+      <path
+        d="M-20 800Q900 782 1940 802M-20 920Q900 906 1940 926M300 716L170 796M960 708L940 790M1560 714L1660 796M620 790L520 914M1300 790L1370 912M260 920L90 1100M980 912L970 1100M1640 922L1800 1100"
+        fill="none"
+        {...strich}
+        strokeWidth={5}
+      />
+      {/* Tischplatte von unten */}
+      <path d="M-20 -20H1940V84Q960 104 -20 88Z" fill="#6a4527" {...strich} strokeWidth={8} />
+      <path d="M-20 52Q960 70 1940 50V84Q960 104 -20 88Z" fill="#432b1a" />
+      {HERAB.slice(0, HERAB.length - ohne).map(([d, f]) => (
+        <Kabel key={d} d={d} farbe={KABEL[f]} dicke={26} />
+      ))}
+      {/* Was so unter Tische rollt: Knopf, Plektrum, Kronkorken */}
+      <path
+        d="M322 984C322 968 374 966 376 984C376 1002 324 1004 322 984Z"
+        fill="#8300E9"
+        {...duenn}
+      />
+      <path d="M338 982h4M354 982h4" {...duenn} />
+      <path
+        d="M1500 1000C1512 976 1560 980 1566 996C1556 1016 1528 1030 1518 1028C1508 1024 1498 1010 1500 1000Z"
+        fill="#E42441"
+        {...duenn}
+      />
+    </Flaeche>
+    {children}
+    {wirr && (
+      <Flaeche>
+        <Kabel
+          d="M-40 560C260 500 420 590 700 575S1080 720 1290 640S1700 560 1960 600"
+          farbe={KABEL[0]}
+          dicke={26}
+        />
+        <Kabel
+          d="M-40 760C200 860 440 830 700 840S1080 700 1200 850S1640 860 1960 900"
+          farbe={KABEL[4]}
+          dicke={26}
+        />
+        <Kabel
+          d="M260 1110C300 900 470 700 520 540S640 420 700 480S900 905 1080 885S1500 930 1560 720S1540 300 1580 -40"
+          farbe={KABEL[2]}
+          dicke={26}
+        />
+      </Flaeche>
+    )}
+  </>
+);

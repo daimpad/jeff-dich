@@ -456,12 +456,13 @@ export const Laempchen = (ort) => (
   </Teil>
 );
 
-/** Augenpaar im Dunkeln, mehr ist nicht zu sehen. lid: 0 offen bis 1 zu, blick: [x, y] von -1 bis 1, froh: von unten zugekniffen */
+/** Augenpaar im Dunkeln, mehr ist nicht zu sehen. lid: 0 offen bis 1 zu, blick: [x, y] von -1 bis 1, froh: von unten zugekniffen, zorn: Lider fallen nach innen (braucht lid) */
 export const Augenpaar = ({
   farbe = '#8f7a2c',
   lid = 0,
   blick = [0, 0],
   froh,
+  zorn = 0,
   weit = 58,
   ...ort
 }) => (
@@ -482,7 +483,10 @@ export const Augenpaar = ({
             </g>
           )}
           {lid > 0 && !froh && (
-            <path d={`M-40 -44H40V${oben + 5}Q0 ${oben - 5} -40 ${oben + 5}Z`} fill="#04070a" />
+            <path
+              d={`M-40 -44H40V${oben + 5 - 15 * zorn * s}Q0 ${oben - 5} -40 ${oben + 5 + 15 * zorn * s}Z`}
+              fill="#04070a"
+            />
           )}
         </g>
       );
