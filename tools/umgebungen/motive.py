@@ -11,7 +11,7 @@ from fein import inszene
 from freihand import eck, eck_d, kasten, schrift, stab, strich
 from metal import monogramm
 from rock import CI_GOLD, CI_GRUEN
-from zeichnen import kreis, maske, pfad, rund, schraffur, setze, strom, wuerfel
+from zeichnen import LINIE, kreis, maske, mischton, pfad, rund, schraffur, setze, strom, wuerfel
 
 SCHWARZ, RUSS, EISEN, EISEN2 = '#131211', '#24272D', '#4A4F52', '#2E3236'
 KNOCHEN, KNOCHEN2 = '#D8CDAE', '#9C8F70'
@@ -94,7 +94,7 @@ def riss(x, y, l, w=90, seed=1, k=0.8):
     return pfad(spitz(pts, False), 'none', k) + o
 
 
-def dampffahne(x, y, h=34, anz=6, r=8, farbe='#E3EAE0'):
+def dampffahne(x, y, h=34, anz=6, r=8, farbe=mischton('#FBF6E9', LINIE, 0.45)):
     """Dampf über heißen Getränken als runde Schwaden; nur in der bewegten Fassung. Keine S-Linien, die erinnern an Runen."""
     if not lebt():
         return ''
