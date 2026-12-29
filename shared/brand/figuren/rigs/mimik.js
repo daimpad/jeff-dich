@@ -858,20 +858,20 @@ export const KINETIK = {
     doppelt: 0.12,
     grund: { winkel: 0.4 },
   },
-  // Verschmitzt: langsame Lider, kleiner Mund, plötzlich ein Seitenblick
+  // Trocken und souverän: schwere Lider, sparsamer Mund, lange gehaltener Blick, dann ein Seitenblick
   oma: {
-    pause: 3.4,
-    schlag: 0.38,
-    lid: 0.1,
-    blick: [0.7, 2.9],
-    braue: 0.55,
-    mund: 0.75,
-    breite: 0.9,
-    traegheit: 0.07,
-    schief: -0.12,
-    kopf: 1.4,
-    doppelt: 0.3,
-    grund: { winkel: 0.35 },
+    pause: 4.2,
+    schlag: 0.42,
+    lid: 0.14,
+    blick: [0.75, 3.2],
+    braue: 0.8,
+    mund: 0.8,
+    breite: 0.95,
+    traegheit: 0.075,
+    schief: -0.16,
+    kopf: 1.1,
+    doppelt: 0.2,
+    grund: { winkel: 0.25 },
   },
   // Herzhaft: weiter Mund, wacher Blick durch den Raum
   wirtin: {

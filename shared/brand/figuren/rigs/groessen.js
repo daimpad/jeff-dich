@@ -33,7 +33,7 @@ export const GROESSE = {
   handwerkerin: 0.93,
   lehrer: 1.04,
   altenpfleger: 0.92,
-  oma: 0.8,
+  oma: 0.96,
   wirtin: 0.89,
   baeuerin: 0.92,
   bauer: 0.95,
