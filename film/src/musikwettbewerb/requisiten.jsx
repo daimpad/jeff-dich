@@ -66,8 +66,8 @@ export function Plakat({ art = 0, ...ort }) {
   );
 }
 
-/** Butterbrot: zwei Scheiben Graubrot mit Käse, Gurke und Radieschen, oben rechts abgebissen. Mitte der Scheibe. */
-export const Butterbrot = (ort) => (
+/** Butterbrot: zwei Scheiben Graubrot mit Käse, Gurke und Radieschen, oben rechts abgebissen. Mitte der Scheibe. haut: Farbe der Finger, die es halten. */
+export const Butterbrot = ({ haut, ...ort }) => (
   <Teil {...ort}>
     <path
       d="M-50 -20Q-62 -44 -34 -48Q0 -58 36 -48Q62 -42 50 -18L50 44Q0 54 -50 46Z"
@@ -113,6 +113,21 @@ export const Butterbrot = (ort) => (
         <path d="M-8 0Q-8 -7 0 -7Q8 -7 8 0Q7 7 0 7Q-8 7 -8 0Z" fill={innen} />
       </g>
     ))}
+    {/* Fingerkuppen über der Kante: Das Brot liegt in der Hand, nicht davor */}
+    {haut &&
+      [
+        [-34, 40, 14],
+        [-12, 44, 4],
+        [10, 44, -4],
+      ].map(([x, y, w]) => (
+        <path
+          key={x}
+          transform={`translate(${x} ${y}) rotate(${w})`}
+          d="M-10 24L-10 -6Q-10 -18 0 -18Q10 -18 10 -6L10 24Z"
+          fill={haut}
+          {...strich}
+        />
+      ))}
   </Teil>
 );
 
@@ -173,64 +188,218 @@ export const Mikrostaender = ({ hoehe = 240, neige = 0, ...ort }) => (
   </Teil>
 );
 
-/** Der Scheinwerfer als eigenes Wesen: langer Hals, müder Blick. kopf: Lage des Kopfes, blick: Drehung. */
+/** Der Scheinwerfer als eigenes Wesen: Stativ, Schwanenhals, Bügel, Kopf mit Linse als Auge. kopf: Drehpunkt, blick: Drehung. */
 export function Scheinwerferwesen({
   x,
   y,
+  mass = 1,
   kopf = [0, -420],
   blick = 0,
   lid = 0.55,
   gaehnt = false,
   stecker,
 }) {
+  const id = `lampe${useId().replace(/\W/g, '')}`;
   const [kx, ky] = kopf;
-  const hals = `M0 -34C${-kx * 0.25 - 60} ${ky * 0.4} ${kx - 90} ${ky * 0.55} ${kx} ${ky}`;
+  const [hx, hy] = [kx, ky + 122];
+  const hals = `M0 -92C${-kx * 0.25 - 70} ${hy * 0.45} ${hx - 96} ${hy * 0.72} ${hx} ${hy}`;
+  const lider = -62 + lid * 62;
+  const drehung = `rotate(${blick})${Math.cos((blick * Math.PI) / 180) < 0 ? ' scale(1 -1)' : ''}`;
   return (
-    <Teil x={x} y={y}>
+    <Teil x={x} y={y} mass={mass}>
       {stecker && (
         <g fill="none" strokeLinecap="round">
           <path d={stecker} stroke={L} strokeWidth={13} />
           <path d={stecker} stroke="#59636b" strokeWidth={6} />
         </g>
       )}
+      {/* Dreibein mit Gummifüßen, Schelle und Flügelschraube */}
+      <path d="M-7 -40L7 -40L10 2L-10 2Z" fill="#232a2f" {...strich} />
       {[-1, 1].map((s) => (
-        <path
-          key={s}
-          d={`M${s * 16} -46L${s * 74} -8L${s * 92} 0L${s * 52} 4L${s * 6} -24Z`}
-          fill="#2f373d"
-          {...strich}
-        />
+        <g key={s} transform={`scale(${s} 1)`}>
+          <path d="M4 -62L22 -60L98 -8L88 2L6 -40Z" fill="#454f56" {...strich} />
+          <path d="M12 -52L88 -3" stroke="#6f7b83" strokeWidth={3} strokeLinecap="round" />
+          <path d="M82 -14Q98 -18 104 -6L104 5L80 5Z" fill="#1b2024" {...strich} />
+        </g>
       ))}
-      <path d="M-34 -52Q0 -66 34 -52L28 -14Q0 -4 -28 -14Z" fill="#454f56" {...strich} />
-      <path d={hals} fill="none" stroke={L} strokeWidth={34} strokeLinecap="round" />
-      <path d={hals} fill="none" stroke="#454f56" strokeWidth={25} strokeLinecap="round" />
-      <path d={hals} fill="none" stroke="#2f373d" strokeWidth={25} strokeDasharray="5 13" />
-      <g transform={`translate(${kx} ${ky}) rotate(${blick})`}>
-        {/* Gehäuse, Klappen als Ohren, das Glas ist das Auge */}
-        <path d="M-92 -46Q-104 0 -92 46L-14 62L-12 -62Z" fill="#2f373d" {...strich} />
-        <path d="M-84 -20L-60 -24M-86 0L-60 0M-84 20L-60 24" fill="none" {...strich} />
-        <path d="M-16 -66L20 -108L62 -98L22 -60Z" fill="#454f56" {...strich} />
-        <path d="M-16 66L20 104L58 92L22 60Z" fill="#454f56" {...strich} />
-        <path d="M-16 -68Q36 -72 40 0Q36 72 -16 68Q-30 0 -16 -68Z" fill="#59636b" {...strich} />
-        <ellipse cx={10} cy={0} rx={24} ry={54} fill="#FFE9A8" {...strich} />
-        <ellipse cx={16} cy={8} rx={8} ry={16} fill={L} />
-        <path
-          d={`M-16 0Q-16 -56 10 -56Q36 -56 35 ${-54 + lid * 62}Q10 ${-40 + lid * 62} -15 ${-54 + lid * 62}Z`}
-          fill="#454f56"
-          {...strich}
-        />
-        <path
-          d="M-12 40Q10 58 32 40Q28 56 10 56Q-8 56 -12 40Z"
-          fill="#37424a"
-          {...strich}
-          strokeWidth={3}
-        />
-        {gaehnt && (
-          <g>
-            <path d="M-14 26Q8 8 32 26Q44 84 10 90Q-26 84 -14 26Z" fill="#17100b" {...strich} />
-            <path d="M-12 68Q8 50 32 66Q28 86 10 87Q-10 86 -12 68Z" fill="#E42441" />
+      <path d="M-20 -104L20 -104L24 -46Q0 -38 -24 -46Z" fill="#37424a" {...strich} />
+      <path d="M8 -102L20 -104L24 -46Q16 -43 9 -42Z" fill="#232a2f" />
+      <path
+        d="M-22 -84Q0 -76 22 -84M-23 -62Q0 -54 23 -62"
+        fill="none"
+        {...strich}
+        strokeWidth={3}
+      />
+      <path d="M22 -78L38 -78" {...strich} strokeWidth={8} />
+      <path d="M36 -92Q50 -94 48 -80Q50 -62 36 -64Z" fill="#c23b2a" {...strich} strokeWidth={3} />
+      {/* Schwanenhals aus einzelnen Ringen, eine Seite im Licht */}
+      <path d={hals} fill="none" stroke={L} strokeWidth={38} strokeLinecap="round" />
+      <path d={hals} fill="none" stroke="#454f56" strokeWidth={30} strokeLinecap="round" />
+      <path
+        d={hals}
+        fill="none"
+        stroke="#6f7b83"
+        strokeWidth={6}
+        strokeDasharray="8 6"
+        transform="translate(-7 0)"
+      />
+      <path
+        d={hals}
+        fill="none"
+        stroke="#2a3238"
+        strokeWidth={9}
+        strokeDasharray="8 6"
+        transform="translate(9 0)"
+      />
+      <path d={hals} fill="none" stroke={L} strokeWidth={30} strokeDasharray="2.5 11.5" />
+      <g transform={`translate(${kx} ${ky})`}>
+        <path d="M-19 104L19 104L24 134Q0 142 -24 134Z" fill="#37424a" {...strich} />
+        <g transform={drehung}>
+          {/* Kabel und Rückwand */}
+          <path
+            d="M-86 22Q-122 26 -118 64Q-112 96 -72 92"
+            fill="none"
+            stroke={L}
+            strokeWidth={13}
+            strokeLinecap="round"
+          />
+          <path
+            d="M-86 22Q-122 26 -118 64Q-112 96 -72 92"
+            fill="none"
+            stroke="#59636b"
+            strokeWidth={6}
+            strokeLinecap="round"
+          />
+          <path d="M-98 8L-78 6L-78 38L-96 36Z" fill="#1b2024" {...strich} />
+          {/* hintere Torblenden */}
+          <path d="M40 -84L74 -78L112 -126L46 -136Z" fill="#2a3238" {...strich} />
+          <path d="M50 -90L74 -84L100 -118" fill="none" stroke="#59636b" strokeWidth={3} />
+          {/* Gehäuse mit Kühlrippen, Lüftungsschlitzen, Nieten */}
+          <path
+            d="M-66 -54Q-88 -44 -88 0Q-88 44 -66 54L48 82Q20 0 48 -82Z"
+            fill="#454f56"
+            {...strich}
+          />
+          <path d="M-86 14Q-84 46 -66 54L48 82Q36 46 34 12Q-30 26 -86 14Z" fill="#2f373d" />
+          <path
+            d="M-62 -50Q-20 -62 38 -76"
+            fill="none"
+            stroke="#8b979f"
+            strokeWidth={4}
+            strokeLinecap="round"
+          />
+          {[-64, -46, -28].map((a, k) => (
+            <path
+              key={a}
+              d={`M${a} ${-56 - k * 5}Q${a - 20} 0 ${a} ${56 + k * 5}L${a + 8} ${57 + k * 5}Q${a - 11} 0 ${a + 8} ${-57 - k * 5}Z`}
+              fill="#59636b"
+              {...strich}
+              strokeWidth={3}
+            />
+          ))}
+          {[-44, -30, 36, 50].map((b) => (
+            <path key={b} d={`M-4 ${b}L18 ${b * 1.06}`} {...strich} strokeWidth={5} />
+          ))}
+          {[
+            [28, -66],
+            [28, 66],
+            [16, 0],
+          ].map(([a, b]) => (
+            <circle key={b} cx={a} cy={b} r={3.4} fill="#8b979f" stroke={L} strokeWidth={2} />
+          ))}
+          <path
+            d="M-66 -54Q-88 -44 -88 0Q-88 44 -66 54L48 82Q20 0 48 -82Z"
+            fill="none"
+            {...strich}
+          />
+        </g>
+        {/* Bügel mit Drehknopf */}
+        <path d="M-11 0Q-13 60 -10 112L10 112Q13 60 11 0Z" fill="#59636b" {...strich} />
+        <path d="M-4 22L-3 100" stroke="#8b979f" strokeWidth={4} strokeLinecap="round" />
+        <circle r={20} fill="#37424a" {...strich} />
+        <circle r={11} fill="#c23b2a" {...strich} strokeWidth={3} />
+        <path d="M-6 -4L6 4" {...strich} strokeWidth={3} />
+        <g transform={drehung}>
+          {/* untere Torblende: beim Gähnen klappt sie als Unterkiefer auf */}
+          <path
+            d={gaehnt ? 'M42 82L76 84L88 148L28 146Z' : 'M40 84L74 78L112 118L50 134Z'}
+            fill="#2a3238"
+            {...strich}
+          />
+          <path
+            d={gaehnt ? 'M46 90L72 91L80 138' : 'M50 90L74 85L100 114'}
+            fill="none"
+            stroke="#59636b"
+            strokeWidth={3}
+          />
+          {/* Stirnring mit Scharnieren */}
+          <path
+            d="M48 -88Q92 -92 100 0Q92 92 48 88Q20 60 20 0Q20 -60 48 -88Z"
+            fill="#6f7b83"
+            {...strich}
+          />
+          <path d="M56 -74Q82 -72 88 0Q82 74 56 74Q32 52 32 0Q32 -52 56 -74Z" fill="#232a2f" />
+          {[-1, 1].map((s) => (
+            <path key={s} d={`M40 ${s * 80}L66 ${s * 86}`} stroke={L} strokeWidth={9} />
+          ))}
+          {/* Linse mit Ringen als Auge */}
+          <clipPath id={id}>
+            <ellipse cx={61} cy={-20} rx={25} ry={42} />
+          </clipPath>
+          <g clipPath={`url(#${id})`}>
+            <rect x={30} y={-66} width={62} height={92} fill="#FFE9A8" />
+            {[34, 25].map((r) => (
+              <ellipse
+                key={r}
+                cx={62}
+                cy={-18}
+                rx={r * 0.6}
+                ry={r}
+                fill="none"
+                stroke="#E9B628"
+                strokeWidth={3}
+              />
+            ))}
+            <ellipse cx={65} cy={-10} rx={9} ry={15} fill={L} />
+            <circle cx={69} cy={-17} r={3.6} fill="#fff" />
+            <path
+              d={`M30 -70L92 -70L92 ${lider - 2}Q62 ${lider + 14} 30 ${lider}Z`}
+              fill="#59636b"
+              {...strich}
+            />
+            <path
+              d={`M38 ${lider - 11}Q62 ${lider + 1} 84 ${lider - 12}`}
+              fill="none"
+              stroke="#37424a"
+              strokeWidth={3}
+            />
+            <path d="M30 14Q62 2 92 14L92 30L30 30Z" fill="#454f56" {...strich} strokeWidth={3} />
           </g>
-        )}
+          <ellipse cx={61} cy={-20} rx={25} ry={42} fill="none" {...strich} />
+          {/* Mund */}
+          {gaehnt ? (
+            <g>
+              <path
+                d="M40 38Q60 22 82 38Q92 72 78 106Q60 118 42 106Q30 72 40 38Z"
+                fill="#17100b"
+                {...strich}
+              />
+              <path
+                d="M39 88Q60 68 82 88Q80 104 76 107Q60 116 44 106Q38 98 39 88Z"
+                fill="#c9304a"
+              />
+              <path d="M60 80L60 104" stroke="#8d1d33" strokeWidth={3} strokeLinecap="round" />
+            </g>
+          ) : (
+            <path
+              d="M44 48Q60 58 78 46"
+              fill="none"
+              stroke="#8b979f"
+              strokeWidth={5}
+              strokeLinecap="round"
+            />
+          )}
+        </g>
       </g>
     </Teil>
   );
@@ -274,23 +443,29 @@ export const LeereGitarre = (ort) => (
   </Teil>
 );
 
-export const Lampenschirm = (ort) => (
-  <Teil {...ort}>
-    <path d="M-46 -112L46 -114L98 6Q0 28 -98 8Z" fill="#E9B628" {...strich} />
-    <path d="M46 -114L98 6Q60 16 34 17L22 -113Z" fill="#b5861a" />
-    <path d="M-46 -112L46 -114L98 6Q0 28 -98 8Z" fill="none" {...strich} />
-    {Array.from({ length: 13 }, (_, i) => -90 + i * 15).map((a) => (
+/** Lampenschirm für `traegt` am Schlagzeuger: deckt Haare, Ohren und Augen, Nase und Mund bleiben frei. */
+export const Lampenschirm = () => (
+  <g transform="translate(6 0) rotate(-3 0 80)">
+    <path d="M-48 0Q2 -15 52 -2L104 140Q4 178 -98 142Z" fill="#E9B628" />
+    <path d="M52 -2L104 140Q70 155 38 160L26 -9Z" fill="#b5861a" />
+    <path d="M-26 -5L-52 154M0 -9L-4 162" fill="none" stroke="#b5861a" strokeWidth={3} />
+    <path d="M-88 116Q4 150 95 114L104 140Q4 178 -98 142Z" fill="#c23b2a" />
+    <path d="M-48 0Q2 -15 52 -2L104 140Q4 178 -98 142Z" fill="none" {...strich} />
+    <path d="M-88 116Q4 150 95 114" fill="none" {...strich} strokeWidth={3} />
+    <path d="M-48 0Q2 -15 52 -2Q4 11 -48 0Z" fill="#6f5210" {...strich} strokeWidth={3.5} />
+    {Array.from({ length: 15 }, (_, k) => -91 + k * 13.4).map((a, k) => (
       <path
         key={a}
-        d={`M${a} ${19 - (a / 98) ** 2 * 11}l-2 22`}
-        stroke="#E42441"
-        strokeWidth={5}
+        d={`M${a} ${160 - ((a - 3) / 100) ** 2 * 17}l${k % 2 ? 1 : -1} ${12 + (k % 3)}`}
+        stroke="#E9B628"
+        strokeWidth={4.5}
         strokeLinecap="round"
       />
     ))}
-    <path d="M62 14L64 92" fill="none" stroke="#f2ead2" strokeWidth={3} />
-    <circle cx={64} cy={96} r={7} fill="#f2ead2" {...strich} strokeWidth={3} />
-  </Teil>
+    <path d="M78 150Q82 190 79 222" fill="none" stroke={L} strokeWidth={5} />
+    <path d="M78 150Q82 190 79 222" fill="none" stroke="#f2ead2" strokeWidth={2.4} />
+    <circle cx={79} cy={227} r={6} fill="#f2ead2" {...strich} strokeWidth={3} />
+  </g>
 );
 
 export const Topf = (ort) => (
@@ -317,28 +492,95 @@ export const Blaetter = ({ winkel, laenge = 170, ...ort }) => (
   </Teil>
 );
 
-export const Hut = (ort) => (
-  <Teil {...ort}>
-    <path d="M-88 4Q0 -20 88 2Q70 24 0 22Q-72 24 -88 4Z" fill="#5a3b24" {...strich} />
+/** Hut für `traegt` an der Sängerin: sitzt über der Stirn auf dem Haar, oben sticht eine Strähne durch. */
+export const Hut = () => (
+  <g transform="rotate(-4 -10 80)">
     <path
-      d="M-48 2Q-52 -60 -26 -62Q0 -50 28 -62Q52 -58 48 2Q0 14 -48 2Z"
+      d="M-26 -6Q-40 -28 -34 -48Q-22 -34 -18 -20Q-18 -44 -4 -58Q-4 -36 0 -22Q10 -36 24 -38Q12 -22 12 -4Z"
+      fill="#CC4022"
+      {...strich}
+    />
+    <path
+      d="M-88 88Q-92 20 -72 2Q-52 -12 -30 -5L-22 6L-10 -4L0 7L10 -5Q38 -12 52 6Q70 26 66 88Q-10 112 -88 88Z"
       fill="#74502f"
       {...strich}
     />
-    <path d="M-49 -14Q0 0 49 -14L48 2Q0 14 -48 2Z" fill="#E42441" {...strich} strokeWidth={3} />
-  </Teil>
+    <path d="M30 -8Q46 -8 52 6Q70 26 66 88Q52 94 36 97Q46 40 30 -8Z" fill="#54371e" />
+    <path d="M-60 8Q-44 26 -46 50" fill="none" {...strich} strokeWidth={3} />
+    <path d="M-90 62Q-10 88 67 62L66 90Q-10 114 -88 90Z" fill="#E42441" {...strich} />
+    <path d="M38 73Q54 69 67 62L66 90Q54 96 37 99Z" fill="#a3182e" />
+    <path
+      d="M-88 84Q-10 110 66 84Q104 78 122 66Q134 82 100 98Q-8 134 -124 100Q-158 86 -144 68Q-124 80 -88 84Z"
+      fill="#74502f"
+      {...strich}
+    />
+    <path
+      d="M-124 100Q-150 90 -148 78Q-60 118 -8 116Q70 114 126 76Q126 88 100 98Q-8 134 -124 100Z"
+      fill="#54371e"
+    />
+    <path
+      d="M-88 84Q-10 110 66 84Q104 78 122 66Q134 82 100 98Q-8 134 -124 100Q-158 86 -144 68Q-124 80 -88 84Z"
+      fill="none"
+      {...strich}
+    />
+  </g>
 );
 
-export const Schnurrbart = (ort) => (
-  <Teil {...ort}>
+/** Angeklebter Schnurrbart für `traegt` an der Sängerin: zwischen Nase und Oberlippe, im Dreiviertelblick. */
+export const Schnurrbart = () => (
+  <g transform="translate(8 158)">
     <path
-      d="M0 -4Q-14 -14 -28 -2Q-38 6 -46 -4Q-40 18 -22 14Q-8 12 0 4Q8 12 22 14Q40 18 46 -4Q38 6 28 -2Q14 -14 0 -4Z"
+      d="M1 -5Q-10 -10 -20 -3Q-29 3 -39 -5Q-37 9 -23 10Q-9 11 1 3Q8 9 17 8Q28 6 30 -6Q23 1 16 -4Q8 -9 1 -5Z"
       fill="#17100b"
       {...strich}
-      strokeWidth={2.5}
+      strokeWidth={2}
     />
-  </Teil>
+    <path
+      d="M-32 2Q-20 5 -8 -2M24 1Q16 4 8 -2"
+      fill="none"
+      stroke="#4a3a2c"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+    />
+  </g>
 );
+
+/** Rückkopplung: wellige Ringe um das Mikrofon und das Pfeifen als Schriftzug. */
+export const Rueckkopplung = (ort) => {
+  const welle = (r, k) =>
+    Array.from({ length: 73 }, (_, i) => {
+      const w = (i / 72) * 2 * Math.PI;
+      const q = r + Math.sin(w * 14 + k) * r * 0.055;
+      return `${i ? 'L' : 'M'}${(q * Math.cos(w)).toFixed(1)} ${(q * Math.sin(w)).toFixed(1)}`;
+    }).join('');
+  return (
+    <Teil {...ort}>
+      {[34, 56, 82, 112].map((r, k) => (
+        <path
+          key={r}
+          d={welle(r, k)}
+          fill="none"
+          stroke="#E9B628"
+          strokeWidth={5 - k}
+          opacity={0.95 - k * 0.2}
+        />
+      ))}
+      <g fontFamily="Alata" fill="#E9B628" stroke={L} strokeWidth={5} paintOrder="stroke">
+        {[...'fiiiiep'].map((b, i) => (
+          <text
+            key={i}
+            x={-262 + i * 21}
+            y={14 - Math.sin(i * 1.1) * 9}
+            fontSize={34 + i * 3}
+            strokeLinejoin="round"
+          >
+            {b}
+          </text>
+        ))}
+      </g>
+    </Teil>
+  );
+};
 
 const BRILLEN = {
   // Gemessen am neutralen Kopf von vorn, 800 Punkte auf 300 Einheiten: Bügel, Steg, zwei Gläser, zwei Glanzflächen
@@ -808,4 +1050,78 @@ export const Bodenschatten = ({ breite = 150, ...ort }) => (
       opacity={0.5}
     />
   </Teil>
+);
+
+/** Große Trommel von der Seite, Standpunkt unten Mitte */
+export const BassdrumSeite = (ort) => (
+  <Teil {...ort}>
+    <path d="M-34 -30L-58 0M34 -30L58 0" {...strich} strokeWidth={9} />
+    <path d="M-46 -150Q0 -156 46 -150L46 -8Q0 -2 -46 -8Z" fill="#a83220" {...strich} />
+    <path d="M-46 -52L46 -52L46 -8Q0 -2 -46 -8Z" fill="#7c2115" />
+    <path d="M-40 -132L40 -132" stroke="#d8604b" strokeWidth={5} strokeLinecap="round" />
+    {[-1, 1].map((s) => (
+      <path
+        key={s}
+        d={`M${s * 46 - 9} -156L${s * 46 + 9} -156L${s * 46 + 9} -2L${s * 46 - 9} -2Z`}
+        fill="#c9c2ae"
+        {...strich}
+      />
+    ))}
+    {[-118, -80, -42].map((y) => (
+      <path
+        key={y}
+        d={`M-34 ${y}L34 ${y}`}
+        stroke="#8b979f"
+        strokeWidth={6}
+        strokeLinecap="round"
+      />
+    ))}
+  </Teil>
+);
+
+/** Fahrtwind: weiche, geschwungene Linien hinter etwas Schnellem, nach links auslaufend */
+export const Fahrtwind = (ort) => (
+  <Teil {...ort}>
+    {[
+      [0, -250, 300, 7],
+      [-30, -170, 420, 9],
+      [10, -95, 340, 7],
+      [-20, -28, 470, 9],
+    ].map(([x, y, l, b]) => (
+      <path
+        key={y}
+        d={`M${x} ${y}Q${x + 14} ${y + b} ${x - 6} ${y + b}Q${x - l * 0.5} ${y + b * 0.4} ${x - l} ${y + 12}Q${x - l * 0.5} ${y - 14} ${x} ${y}Z`}
+        fill="#f2ead2"
+        opacity={0.55}
+      />
+    ))}
+  </Teil>
+);
+
+/** Feierliches Licht von oben mit schwebendem Staub */
+export const Gnadenlicht = ({ x, y, breite = 90 }) => (
+  <Flaeche>
+    {[1, 0.68, 0.36].map((k) => (
+      <path
+        key={k}
+        d={`M${x - breite * 0.3 * k} ${y - 420}L${x + breite * 0.3 * k} ${y - 420}L${x + breite * 1.5 * k} ${y}L${x - breite * 1.5 * k} ${y}Z`}
+        fill="#FFE9A8"
+        opacity={0.12}
+      />
+    ))}
+    {Array.from({ length: 34 }, (_, i) => {
+      const u = (i * 0.618) % 1;
+      const v = (i * 0.377 + 0.1) % 1;
+      return (
+        <circle
+          key={i}
+          cx={x + (u - 0.5) * breite * (1 + v * 1.8)}
+          cy={y - 400 + v * 390}
+          r={0.7 + (i % 4) * 0.45}
+          fill="#fff3c9"
+          opacity={0.35 + (i % 3) * 0.25}
+        />
+      );
+    })}
+  </Flaeche>
 );
