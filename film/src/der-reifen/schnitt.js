@@ -204,9 +204,10 @@ export const SCHNITT = {
     [10, [1040, 580, 1000], [1120, 580, 1080]],
   ],
   Einladung: [
-    [0, [960, 560, 1000], [940, 560, 1080]],
-    [0.45, [865, 530, 200], [865, 540, 330]],
-    [1.75, [920, 590, 380], [910, 600, 560]],
+    [0, [1110, 740, 680], [1010, 720, 900]],
+    [0.6, [895, 610, 190], [890, 620, 300]],
+    [1.55, [1110, 740, 330], [1110, 740, 560]],
+    [2.75, [1140, 760, 620], [1040, 740, 860]],
   ],
   AufDemHuegel: [
     [0, TOTALE, [620, 540, 1080]],
@@ -287,16 +288,14 @@ export const SCHNITT = {
     [4.4, [1010, 950, 250], [1010, 940, 420]],
     [4.95, [860, 740, 760], [860, 720, 960]],
   ],
-  Schluss: [
-    [0, zweiterKreis(230), zweiterKreis(380)],
-    [
-      1.7,
-      [[1300, 400, 780], TOTALE],
-      [
-        [1410, 400, 800],
-        [1230, 540, 1080],
-      ],
-    ],
+  Schluss: [[0, zweiterKreis(230), zweiterKreis(380)]],
+  // Fahrt ohne Schnitt, siehe bilder.jsx; die Zeiten gelten nur für die Standbilder im Storyboard
+  Flug: [
+    [0, TOTALE, TOTALE],
+    [0.9, TOTALE, TOTALE],
+    [1.5, TOTALE, TOTALE],
+    [2.2, TOTALE, TOTALE],
+    [2.3, TOTALE, TOTALE],
   ],
 };
 
