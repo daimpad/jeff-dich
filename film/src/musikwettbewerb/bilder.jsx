@@ -21,7 +21,7 @@ const HALTESTELLE = 'bushaltestelle_nacht';
 const GRILLHUETTE = 'grillhuette_nacht';
 
 /** Einstellung: Bildmitte und sichtbare Höhe, für beide Formate gleich (Storyboard). */
-const Blick = ({ x, y, hoehe, children }) => (
+export const Blick = ({ x, y, hoehe, children }) => (
   <Kamera hoch={[{ sek: 0, x, y, hoehe }]} quer={[{ sek: 0, x, y, hoehe }]}>
     {children}
   </Kamera>
@@ -37,7 +37,7 @@ const Dunkel = ({ deckung = 0.62 }) => (
 );
 
 /** Figur; blick: vorn, hinten, links oder rechts (von der Seite) */
-const F = ({ n, x, y, basis = 330, pose, blick = 'vorn', licht = SAAL, ...mehr }) => {
+export const F = ({ n, x, y, basis = 330, pose, blick = 'vorn', licht = SAAL, ...mehr }) => {
   const seite = blick === 'links' || blick === 'rechts';
   const haltung =
     typeof pose === 'string' ? (seite ? poseFuer(n, pose) : poseFuerFrontal(n, pose)) : pose;
@@ -95,7 +95,15 @@ const Kuh = ({ x, y, mass = 0.98, licht = SAAL }) => {
 /** Auf der Bühne im Seitblick: Größe nach der Tiefe des Standpunkts */
 const aufDerBuehne = (y) => (430 * (y - 381)) / 371;
 /** Leute im Saal: [Figur, x, y, Pose, Blickrichtung, was sie halten]; wer weiter vorn steht, ist größer und liegt vorn. */
-const Leute = ({ liste, basis = 330, bezug = 830, tiefe = 0.7, blick = 'hinten', licht, haelt }) =>
+export const Leute = ({
+  liste,
+  basis = 330,
+  bezug = 830,
+  tiefe = 0.7,
+  blick = 'hinten',
+  licht,
+  haelt,
+}) =>
   [...liste]
     .sort((a, b) => a[2] - b[2])
     .map(([n, x, y, pose, wohin = blick, ding], i) => {
@@ -118,7 +126,7 @@ const Leute = ({ liste, basis = 330, bezug = 830, tiefe = 0.7, blick = 'hinten',
     });
 
 /** Verdutzt: Brauen hoch, Augen auf, kleiner runder Mund */
-const STAUNEN = { braue: 1, lid: -0.28, auf: 0.28, rund: 0.7 };
+export const STAUNEN = { braue: 1, lid: -0.28, auf: 0.28, rund: 0.7 };
 const staunt = (mehr = {}) => ({ gesicht: STAUNEN, ...mehr });
 /** Hand am Kinn */
 const GRUEBELT = {
@@ -140,7 +148,7 @@ const beide = (werte) =>
   );
 const auf = (seite, werte) =>
   Object.fromEntries(Object.entries(werte).map(([k, v]) => [`${k}_${seite}`, v]));
-const GESTE = {
+export const GESTE = {
   klatschen: beide({ oberarm: 14, unterarm: -122, kurz_oberarm: 0.82 }),
   arme_zu: { ...beide({ oberarm: 12, unterarm: -92 }), hand_form: 'faust' },
   spaehen: auf('rechts', { oberarm: 100, unterarm: 128 }),
@@ -162,12 +170,12 @@ const GESTE = {
   frei: {},
 };
 /* Mienen: gespannt und zugewandt, ohne dass alle gleich schauen */
-const NEUGIER = { braue: 0.5, lid: -0.12, winkel: 0.6 };
-const FREUDE = { braue: 0.4, winkel: 0.9, auf: 0.5, zaehne: 0.8 };
-const MIES = { braue: -0.3, zorn: 0.5, lid: 0.28, winkel: -0.9 };
-const BETRETEN = { braue: 0.3, lid: 0.3, blick_y: 0.9, winkel: -0.5 };
+export const NEUGIER = { braue: 0.5, lid: -0.12, winkel: 0.6 };
+export const FREUDE = { braue: 0.4, winkel: 0.9, auf: 0.5, zaehne: 0.8 };
+export const MIES = { braue: -0.3, zorn: 0.5, lid: 0.28, winkel: -0.9 };
+export const BETRETEN = { braue: 0.3, lid: 0.3, blick_y: 0.9, winkel: -0.5 };
 /** Haltung aus Geste, Miene, Blick zur Seite (-1 bis 1, im Bild) und Kopfneigung */
-const tut = (geste, miene, blick_x = 0, kopf = 0, mehr) => ({
+export const tut = (geste, miene, blick_x = 0, kopf = 0, mehr) => ({
   ...geste,
   kopf,
   gesicht: { ...miene, blick_x, ...mehr },
