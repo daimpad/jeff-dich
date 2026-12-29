@@ -35,13 +35,16 @@ Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<z
 
 - **Kino:** Bei Tag ist die Leinwand leer (Gruppe `leinwand`), bei Nacht läuft ein Vulkanfilm (Gruppe `film`). Beide lassen
   sich durch eigene Bilder oder Videos ersetzen. Die drei Sitzreihen sind einzelne Gruppen.
+- **Band auf der Bühne:** `band_buehne.svg` so einsetzen, dass alle Füße auf dem Bühnenboden stehen (Koordinaten 1920 × 1080):
+  Kino Höhe 420, links 537, oben 291; Dorfgemeinschaftshaus Höhe 320, links 638, oben 339.
 - **Beweglich gedacht:** `spiegelplektrum`, `lichterkette`, `schwenkgrill`, `bus`, `projektorstrahl`, `ofen`.
-- **Einrichtung einzeln:** 31 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `geweih`, `bus`, `brot`.
+- **Einrichtung einzeln:** 33 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `geweih`, `bus`, `brot`.
 
-Regeln für alle Bilder: keine Waffen, und nichts, was an Halloween erinnert (Fledermäuse, Totenköpfe, leuchtende Augen).
+Regeln für alle Bilder: keine Waffen, keine gezackten Blitze (Nähe zum SS-Zeichen) und nichts, was an Halloween erinnert
+(Fledermäuse, Totenköpfe, leuchtende Augen). Als Zeichen dienen Jeff-Dich-Logo, Regenbogenflagge und Anarchiezeichen.
 
 Gezeichnet in `tools/umgebungen/raeume.py` (Szenen), `moebel.py` (Einrichtung), `motive.py` (Plektren, Geweih,
-Kerzen, Hopfenranken, Blitze, Tourbus), `raumlicht.py` (Schattenflächen, Lichtschnitte, Glutkruste) und `freihand.py` (runde Ecken, Rohre,
+Kerzen, Hopfenranken, Tourbus, dazu die Zeichen `logo`, `regenbogenflagge`, `anarchie`), `raumlicht.py` (Schattenflächen, Lichtschnitte) und `freihand.py` (runde Ecken, Rohre,
 Schrift als Pfade aus Alata).
 
 ## Vulkantypen

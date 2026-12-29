@@ -87,41 +87,4 @@ def standschatten(x, y, b, h=16, seed=1):
     return spiegelung(x, y - h * 0.4, b * 1.5, h, K, max(8, int(b / 9)), seed, 0.9)
 
 
-def _zelle(m, saat):
-    """Voronoi-Zelle um den Punkt m: das Einheitsfeld, an jeder Mittelsenkrechten beschnitten."""
-    q = [(-0.1, -0.1), (1.1, -0.1), (1.1, 1.1), (-0.1, 1.1)]
-    for s in saat:
-        if s == m:
-            continue
-        nx, ny = s[0] - m[0], s[1] - m[1]
-        c = nx * (s[0] + m[0]) / 2 + ny * (s[1] + m[1]) / 2
-        neu = []
-        for a, b in zip(q, q[1:] + q[:1]):
-            u, v = nx * a[0] + ny * a[1] - c, nx * b[0] + ny * b[1] - c
-            if u <= 0:
-                neu.append(a)
-            if u * v < 0:
-                t = u / (u - v)
-                neu.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
-        q = neu
-    return q
-
-
-def glutkruste(d, y1, y2, mitte, breite, p, seed=1, spalten=6, zeilen=9):
-    """Erstarrte Lava: dunkle Schollen, zwischen denen es glüht. mitte(y) und breite(y) beschreiben den Lauf."""
-    z = wuerfel(seed)
-    saat = [((i + z.uniform(0.05, 0.95)) / spalten, (j + z.uniform(0.05, 0.95)) / zeilen) for j in range(zeilen) for i in range(spalten)]
-    o = ''
-    for m in saat:
-        q, f = _zelle(m, saat), z.uniform(0.84, 0.95)
-        pts = []
-        for u, v in q:
-            u, v = m[0] + (u - m[0]) * f, m[1] + (v - m[1]) * f
-            y = y1 + (y2 - y1) * max(0, v + 0.1) ** 1.35 - 12
-            pts.append((mitte(y) + (u - 0.5) * breite(y) * 1.2, y))
-        farbe = z.choice((p['basalt2'], p['schiefer2'], K, K))
-        o += f'<path fill="{farbe}" d="M{"L".join(pt(a) for a in metal.kante(pts + pts[:1], 2, 18))}Z"/>'
-    return maske(d, f'<path fill="{LAVA}" d="{d}"/>' + o)
-
-
-__all__ = ['GLUT', 'K', 'glutkruste', 'metal', 'rund', 'schatten', 'kerben', 'spiegelung', 'standschatten', 'stil', 'strom', 'vignette']
+__all__ = ['GLUT', 'K', 'metal', 'rund', 'schatten', 'kerben', 'spiegelung', 'standschatten', 'stil', 'strom', 'vignette']
