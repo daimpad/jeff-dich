@@ -15,6 +15,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: resolve(ROOT, 'index.html'),
+        clips: resolve(ROOT, 'clips.html'),
         artefakte: resolve(ROOT, 'artefakte.html'),
         ...Object.fromEntries(
           listArtifacts().map((id) => [id, resolve(ARTIFACTS_DIR, id, 'index.html')]),

@@ -55,7 +55,18 @@ Lichtrand und Bodenschatten passend zu deren Lichtquelle.
 Was in Clips gezeigt und gesagt wird, regelt [`REGELN.md`](../REGELN.md).
 
 Fertige Filme gehören nicht ins Repository (`dist/` wird ignoriert), sondern in die WordPress-Mediathek oder
-auf die jeweilige Plattform.
+auf die jeweilige Plattform. Nur verkleinerte Fassungen zum Ansehen liegen in `gezeigt/`.
+
+## Auf der Seite „Clips“ zeigen
+
+```bash
+npm run zeigen -- danke-fuers-holz --hoch=hoch.mp4 --quer=quer.mp4 --titel="Danke fürs Holz"
+npm run zeigen -- danke-fuers-holz --stand=Freigegeben   # nur den Stand ändern
+```
+
+Das rechnet kleine Fassungen mit Vorschaubild und trägt den Clip in `gezeigt/clips.json` ein. Nach dem Mergen steht er
+auf <https://daimpad.github.io/jeff-dich/clips.html>, ohne `--stand` als „Arbeitsstand“. Nur fertig gemischte Filme
+verwenden, nie einzelne Klänge oder Stimmen: Das Repository ist öffentlich.
 
 ## Lizenz
 

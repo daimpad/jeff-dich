@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio src/index.jsx",
-    "film": "node film.mjs"
+    "film": "node film.mjs",
+    "zeigen": "node zeigen.mjs"
   },
   "dependencies": {
     "@fontsource/alata": "6.0.1",
