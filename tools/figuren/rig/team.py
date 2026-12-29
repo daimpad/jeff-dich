@@ -22,7 +22,7 @@ def weicher_hals(f):
 STUHL=dict(rohr='#7E868F',reifen='#26292E',polster='#33373E',sohle='#CDBB97',kappe='#F1EDE2')
 PAL['rollstuhlfahrerin']=dict(STUHL,haut='#45B9AD',haar='#2E8C88',iris='#1D4F57',lippen='#2C8E88',top='#F4F0E6',hose='#3A3F47',schuh1='#6C9E48',schuh2='#E3B233',schuh3='#2F7FA6')
 toene(PAL['rollstuhlfahrerin'],haar=.78,haut='#319A92')
-k=copy.deepcopy(K['bassistin']); ohne_band(k)
+k=copy.deepcopy(K['bassistin']); ohne_band(k); k.pop('spielt',None)
 k['rollstuhl']=dict(breite=102,schuhart='sneaker',streifen=True)
 for s in('vorn','hinten'):
     for n in('halsband','halsnieten','guertel','nieten','schnalle','risse','gesaess','gesaesslinien','schlaufen'): k[s].pop(n,None)
@@ -65,7 +65,7 @@ K['elfe']=k
 # ---------------------------------------------------------------- Seite (Blick nach links; die nahe Seite ist die linke der Figur)
 SITZ=dict(oberschenkel_nah=88,unterschenkel_nah=88,oberschenkel_fern=83,unterschenkel_fern=83)
 for n in('rollstuhlfahrerin','elfe'): PAL[n]['schwarz']=PAL[n]['hose']
-f=copy.deepcopy(F['bassistin'])
+f=copy.deepcopy(F['bassistin']); f.pop('spielt',None)
 for n in('guertel','schopf'): f.pop(n,None)
 f.update(turnschuh=True,risse=dict(schenkel=[]),schiene=('113,776 121,808 126,842 126,868 123,893!','169,777 178,804 180,834 179,864 180,893!'),
  streifen=['146,768! 153,800 156,840 156,890! 160,890! 160,840 157,800 150,768!','154,768! 161,800 164,840 164,890! 168,890! 168,840 165,800 158,768!'],

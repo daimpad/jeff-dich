@@ -176,11 +176,19 @@ export function augeForm(auge, name, g, feld) {
   const xs = Array.from({ length: 25 }, (_, i) =>
     misch(xa, xb, (1 - Math.cos((Math.PI * i) / 24)) / 2),
   );
+  // Im Profil ist der Lidstrich länger als die Öffnung. Er wandert als Ganzes in die Linie des geschlossenen Auges
+  const strich =
+    auge.lidlinie &&
+    [verschoben(auge.lidlinie), verschoben(auge.zu)].reduce((offen, zu) =>
+      offen.map(([x, y]) => [x, misch(y, hoeheBei(zu, x), lid)]),
+    );
+  const geschlossen = strich && verschoben(auge.zu);
   const teile = xs.map((x) => {
     const [o, u] = [hoeheBei(oben, x), hoeheBei(unten, x)];
     const unterlid = u - (u - o) * 0.3 * klemme(g.unterlid ?? 0, 0, 1);
-    const schluss = misch(o, u, auge.schluss ?? 0.8);
-    const oberlid = lid < 0 ? o + lid * (u - o) * 0.35 : misch(o, schluss, lid);
+    const schluss = strich ? hoeheBei(geschlossen, x) : misch(o, u, auge.schluss ?? 0.8);
+    let oberlid = lid < 0 ? o + lid * (u - o) * 0.35 : misch(o, schluss, lid);
+    if (strich) oberlid = klemme(hoeheBei(strich, x), o, u);
     return { x, o, u, oberlid, unterlid: misch(unterlid, schluss, weich((lid - 0.55) / 0.45)) };
   });
   const oberkante = teile.map((t) => [t.x, t.oberlid]);
@@ -200,8 +208,20 @@ export function augeForm(auge, name, g, feld) {
   const cy = py + tief * auge.blick[1];
   const offen = lid < 0.97;
   const [glx, gly, glr] = auge.glanz ?? [0, 0, 0];
+  const [randOben, randUnten] = auge.aussen ?? [0, 0];
+  let wimpern = oberkante.map(([x, y]) => [x, y - randOben]);
+  let unterlinie = unterkante.map(([x, y]) => [x, y + randUnten]);
+  if (strich) {
+    wimpern = strich;
+    const treffen = auge.fest ? 0 : weich((lid - 0.4) / 0.6);
+    unterlinie = glatt(auge.unterstrich).map(([x, y]) => [
+      x,
+      misch(y, hoeheBei(wimpern, x), treffen),
+    ]);
+  }
   return {
-    weiss: vieleck([...oberkante, ...unterkante.slice().reverse()]),
+    grund: vieleck([...oben, ...unten.slice().reverse()]),
+    weiss: offen ? vieleck([...oberkante, ...unterkante.slice().reverse()]) : '',
     iris: auge.iris && offen ? rund(cx, cy, ...auge.iris) : '',
     pupille: offen ? rund(cx, cy, prx, pry) : '',
     glanz:
@@ -210,8 +230,8 @@ export function augeForm(auge, name, g, feld) {
         : '',
     lid: lid > 0.01 ? vieleck([...oben, ...oberkante.slice().reverse()]) : '',
     unterlid: vieleck([...unten, ...unterkante.slice().reverse()]),
-    wimpern: zug(oberkante),
-    unterlinie: zug(unterkante),
+    wimpern: zug(wimpern),
+    unterlinie: zug(unterlinie),
     zacken: (auge.zacken ?? [])
       .map(([x, l]) => {
         const y = hoeheBei(oberkante, x);

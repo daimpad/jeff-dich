@@ -1,10 +1,10 @@
 """Zeichnung der vier Profilfiguren. Masse in Bildpunkten der Profilvorlage, Ausschnitt je Figur.
 Schreibweise der Punkte: siehe form.py ('x,y' glatt, 'x,y!' Ecke)."""
 ALLG=dict(schwarz='#3A3F47',metall='#C9CED2',weiss='#FBF6E9',mund='#5A1518',zunge='#C4504A',holz='#A8682F',linie='#131211')
-PAL=dict(saengerin=dict(haut='#77BB3A',haar='#CC3F22',iris='#2F8272',lippen='#3F7F2B',jeans='#3F6A87',shirt='#F2BA2B'),
+PAL=dict(saengerin=dict(haut='#77BB3A',haar='#CC3F22',iris='#2F8272',lippen='#3F7F2B',jeans='#3F6A87',shirt='#F2BA2B',haut_s='#5F962E',haar_s='#A3321B',jeans_s='#32556C',shirt_s='#CB9A22',hose_s='#2A2D33'),
  gitarrist=dict(haut='#8A4FB0',haar='#E5702A',iris='#F2B531',haut_s='#6E3F8D',haar_s='#B75A22',hose_s='#2A2D33',schwarz_s='#2A2D33'),
- bassistin=dict(haut='#6DBB44',haar='#1E8A98',iris='#2F8272',lippen='#2F7E4A',top='#24272D'),
- schlagzeuger=dict(haut='#D93A1E',haar='#F4C544',iris='#131211',jeans='#3F6A87',shirt='#EADBBC'))
+ bassistin=dict(haut='#6DBB44',haar='#1E8A98',iris='#2F8272',lippen='#2F7E4A',top='#24272D',haut_s='#579636',haar_s='#186E7A',top_s='#16181C',hose_s='#2A2D33'),
+ schlagzeuger=dict(haut='#D93A1E',haar='#F4C544',iris='#131211',jeans='#3F6A87',shirt='#EADBBC',haut_s='#AE2E18',haar_s='#C39D37',jeans_s='#32556C',shirt_s='#C9BA98',hose_s='#2A2D33'))
 F={}
 F['saengerin']=dict(
  huefte=(118,510,64),knie=(131,712,33),boot=(33,181,857,994),nacken=(108,198),
@@ -126,3 +126,17 @@ F['schlagzeuger'].update(
  weiss='86.5,141! 99.5,141! 96,144.4 91,146 87.5,144!',iris=(91,142.8,2.4,2.6),lid='80,142 88,139.6 97,140 107,138.5',unten_lid='83.5,145.5 89.5,149.6 98,147 104.5,142.5',zu='80,143.5 88,147 97,145.5 106.5,139.5',
  ohr='185,113.5! 172,119 160,125.5 148,131.5 142,139 140.5,153 141,167! 146,173.5 153,170.5 162,159.5 172,144.5 180,128',ohrlinien=['174.5,125 160,132 149.5,141 146,150 150,158 143.5,163.5','174.5,125 170,140 162,152 154,162.5'],
 )
+F['saengerin']['schatten']=dict(oberarm=[('haut_s',('171.5,306 172.5,340 172,372 170.5,396',7))],unterarm=[('haut_s',('170,414 162,441 152,468 144,492',7))],aermel=[('shirt_s',('173,250 177.5,274 178.8,299',7))],
+ schenkel=[('hose_s',('178,548 170,590 165,640 163.5,692',9))],schiene=[('hose_s',('173,750 179,772 180,800 177,830 178,848',8))],
+ haar=[('haar_s',('149,126 162,141 173,156 175,171 171,186',6),('133,133 147,160 145,180 146,194',-6),('72,99.5 63,90 57.5,81',4),('152,54 163,68 171,85 176,104',5))],
+ kiefer=[('haut_s',('54,189.5 60.5,190.5 72,188 85,183 101,172.5 108.5,163.5',-7))])
+F['bassistin']['schatten']=dict(oberarm=[('haut_s',('175.5,334 176.5,352 174,378 172,408 171.5,445',7))],unterarm=[('haut_s',('170,482 163,507 154,533 147,552',6))],
+ schenkel=[('hose_s',('180,612 171,650 165,690 162.5,728',9))],schiene=[('hose_s',('170,782 178,804 180,826 176,856 177,880',7))],
+ haar=[('haar_s',('131,162.5 138,141 136,119 126,105 113,98',6),('92,169 94,151 88,134 74,118 62,102',6),('168,206 182,208 194,212',5),('156,233 164,246 180,255',5))],
+ kiefer=[('haut_s',('75.5,278.5 82,279.5 97,276 110,268.5 118.5,260 123,250',-6))])
+F['schlagzeuger']['schatten']=dict(oberarm=[('haut_s',('245,296 247.5,322 249.5,358 249,392 247,415',10))],unterarm=[('haut_s',('246,448 237,474 223,502 208,532',9))],
+ schenkel=[('hose_s',('206,584 204,620 204,665 205.5,706',12))],schiene=[('hose_s',('218,765 225,786 227,810 224,836 228,854',10))],
+ haar=[('haar_s',('178,137 188,146 199,150',4),('173,147 180,164 191,176',5),('91,99 100,82 112,70 125,64',5),('127,105 145,103.5 162,106.5 178,102 189,93',5))],
+ kiefer=[('haut_s',('78.5,218 87,220.5 97,218 116.5,208.5 135,195.5 139.5,185.5',-8))])
+F['bassistin']['spielt']=dict(name='bass',ort=(62,512),winkel=31,drehung=20,schulter=(148,348),schlag=(-36,-49),handwinkel=50,hand=.84,
+ gurt=dict(breite=17,links=[dict(start=(150,316),zug=(100,330),ende='HORN')],rechts=[dict(start=(112,330),zug=(80,370),ende='HORN'),dict(start=(168,330),zug=(170,480),ende='ENDE')]))

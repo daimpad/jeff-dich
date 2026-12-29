@@ -8,7 +8,7 @@
  * 'rechts' das Bild spiegeln (scaleX(-1)), dann bleibt die Gitarre rechtshändig.
  *
  * spiel: { griff: 0 (am Korpus) bis 1 (am Sattel), schlag: -1 (über den Saiten) bis 1 (darunter),
- *   hals: Neigung des Halses in Grad (positiv = höher), x, y: Versatz, finger: [0…1] je Finger angehoben,
+ *   zupf: [0…1, 0…1] Zeige- und Mittelfinger der Schlaghand am Bass, hals: Neigung des Halses in Grad (positiv = höher), x, y: Versatz, finger: [0…1] je Finger angehoben,
  *   links: false, rechts: false (Arm bleibt frei) }
  * Die Maße stehen im SVG (data-spiel, gebaut mit tools/figuren/rig/instrument.py).
  */
@@ -28,7 +28,7 @@ export function legeArm(gruppen, ellbogen, handgelenk, handwinkel, schulter) {
   for (const gruppe of gruppen) {
     const [S, E, H] = JSON.parse(gruppe.dataset.punkte);
     // Hängt der Arm am Körper, setzt seine Innenseite an der Achsel an (Punkte mit !), sonst steht er frei
-    const frei = ellbogen[0] > S[0] + 42;
+    const frei = ellbogen[0] > S[0] + 0.32 * abstand(S, E);
     const lagen = { ober: [S, E, schulter ?? S, ellbogen], unter: [E, H, ellbogen, handgelenk] };
     for (const pfad of gruppe.querySelectorAll('[data-glied]')) {
       const [a0, b0, a, b] = lagen[pfad.dataset.glied];
@@ -105,7 +105,7 @@ export function setzeSpiel(svg, spiel) {
   }
   if (!instrument) return;
   const mass = JSON.parse(instrument.dataset.spiel);
-  const { griff = 0.55, schlag = 0, hals = 0, x = 0, y = 0, finger = [] } = spiel;
+  const { griff = 0.55, schlag = 0, hals = 0, x = 0, y = 0, finger = [], zupf = [] } = spiel;
   const ort = [mass.ort[0] + x, mass.ort[1] + y];
   const bild = (p) => [0, 1].map((i) => mass.achsen.reduce((s, a, j) => s + a[i] * (p[j] ?? 0), 0));
   const zuBild = (p) => dreh(bild(p), -hals).map((v, i) => v + ort[i]);
@@ -123,6 +123,11 @@ export function setzeSpiel(svg, spiel) {
       ? `translate(${(-6 * hoch).toFixed(2)} ${(3 * hoch).toFixed(2)})`
       : `translate(0 ${(8.4 * hoch).toFixed(2)}) scale(1 ${1 - 0.3 * hoch})`;
     f.setAttribute('transform', hoch ? gehoben : '');
+  }
+  // Schlaghand am Bass: Zeige- (1) und Mittelfinger (2) ziehen durch die Saite
+  for (const f of [...arme.rechts].flatMap((g) => [...g.querySelectorAll('[data-zupf]')])) {
+    const { zupf: nummer, px, py } = f.dataset;
+    f.setAttribute('transform', `rotate(${(20 * (zupf[nummer - 1] ?? 0)).toFixed(1)} ${px} ${py})`);
   }
   for (const gurt of gurte) {
     const { start, zug, knopf } = JSON.parse(gurt.dataset.gurt);
@@ -165,6 +170,16 @@ export const SPIELART = {
     hals: 2.2,
     griffe: [0.3, 0.3, 0.62, 0.46],
   },
+  // Ruhig und tief im Takt: zupft Achtel im Wechsel von Zeige- und Mittelfinger, die Hand bleibt fast liegen
+  bassistin: {
+    tempo: 116,
+    weite: 0.12,
+    zupfen: true,
+    kopf: 2,
+    koerper: 2.2,
+    hals: 1.4,
+    griffe: [0.42, 0.42, 0.7, 0.2],
+  },
 };
 
 const weich = (x) => {
@@ -190,6 +205,11 @@ export function spielen(figur, t, { von } = {}) {
   // Der erste Schlag im Takt ist der weiteste, jeder vierte Aufschlag fällt fast aus
   const weite = art.weite * [1, 0.82, 0.92, 0.7][Math.floor(imTakt)];
   const federn = (1 - Math.cos(p)) / 2;
+  // Ein Finger holt weich aus und zieht dann rasch durch
+  const zug = (versatz) => {
+    const q = (((schlaege + versatz) % 1) + 1) % 1;
+    return q < 0.75 ? -0.7 * weich(q / 0.75) : -0.7 + 1.5 * weich((q - 0.75) / 0.12) - 0.8 * weich((q - 0.88) / 0.12);
+  };
   return {
     kopf: art.kopf * (federn - 0.4),
     oberkoerper: art.koerper * Math.sin(p / 4),
@@ -201,6 +221,7 @@ export function spielen(figur, t, { von } = {}) {
       finger: [0, 1, 2, 3].map((i) =>
         Math.max(gehoben, 0.55 * Math.max(0, Math.sin(p / 2 + i * 1.9)) ** 6),
       ),
+      ...(art.zupfen && { zupf: [zug(0), zug(0.5)] }),
       ...(von && { von }),
     },
   };

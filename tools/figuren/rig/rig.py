@@ -161,10 +161,10 @@ def am_instrument(d,T,pal,ok):
     for x,y in bd[1]: Bd.k('metall',x,y,bd[2])
     von=lambda s:f' data-von="{s}"'; o={}
     for s in('links','rechts'):
-        vorn=s=='rechts'; flaeche,greifer=instrument.griff_seite(N,M,vorn); hand=dict(links=flaeche,rechts=str(instrument.zupfhand(haende.Hand(pal,(0,0),0,hd[3]*.92,hd[4])).T))
-        arm=lambda a,s=s,hand=hand:Z.gruppe(a,Z.seitlich(hand[a],str(Bd),d["armlinien"],dict(ober=[q for f in d["schatten"]["oberarm"] for q in f[1:]],unter=[q for f in d["schatten"]["unterarm"] for q in f[1:]]),innen),von(s)); finger=f'<g data-griffstelle="">{greifer}</g>'; bild=instrument.gitarre((0,0),M,vorn,pal)
+        vorn=s=='rechts'; flaeche,greifer=instrument.griff_seite(N,M,vorn,i.get('hand',1)); hand=dict(links=flaeche,rechts=str(instrument.schlaghand(i['name'],haende.Hand(pal,(0,0),0,hd[3]*.92,hd[4])).T))
+        arm=lambda a,s=s,hand=hand:Z.gruppe(a,Z.seitlich(hand[a],str(Bd),d["armlinien"],dict(ober=[q for f in d["schatten"]["oberarm"] for q in f[1:]],unter=[q for f in d["schatten"]["unterarm"] for q in f[1:]]),innen),von(s)); finger=f'<g data-griffstelle="">{greifer}</g>'; bild=instrument.zeichnung(i['name'],(0,0),M,vorn,pal)
         m=instrument.mass(i,M,schulter=i['schulter'],nah=s); lage=f"<g{von(s)} data-spiel='{m}' data-name=\"{i['name']}\" display=\"none\"><g data-lage=\"\">{(bild+finger) if vorn else finger+bild}</g></g>"
-        gu=[instrument.gurt(dict(start=q['start'],zug=q['zug'],knopf=getattr(instrument,q['ende'])),i['gurt']['breite'],pal,von(s)) for q in i['gurt'][s]]
+        gu=[instrument.gurt(dict(start=q['start'],zug=q['zug'],knopf=getattr(instrument.MODELLE[i['name']],q['ende'])),i['gurt']['breite'],pal,von(s)) for q in i['gurt'][s]]
         o[s]=(arm,lage,gu)
     (al,gl,ul),(ar,gr,ur)=o['links'],o['rechts']
     return dict(hinten=ok(ur[0]+al('rechts')+gl+ar('links')),rumpf=ul[0]+ur[1],vorn=gr+al('links')+ar('rechts'))
