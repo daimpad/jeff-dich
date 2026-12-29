@@ -1,4 +1,5 @@
 import { AbsoluteFill } from 'remotion';
+import { hoeheVon } from '../../shared/brand/figuren/rigs/groessen.js';
 import { poseFuerFrontal } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../src/Element.jsx';
 import { Figur } from '../src/Figur.jsx';
@@ -17,6 +18,7 @@ export const dauer = 25;
 
 const zeilen = Object.values(SATZ).map((s) => ({ ...s, bis: s.bis + 0.2 }));
 
+const BASIS = 260;
 const PLATZ = 775;
 // Wer außer der Rollstuhlfahrerin vor der Bühne steht; die Äußeren sind nur im Querformat zu sehen
 const PUBLIKUM = [
@@ -64,7 +66,7 @@ function Finale() {
           ansicht={ansicht}
           x={x}
           y={1064 - 10 * Math.abs(Math.sin((t + i * 0.13) * 6.283))}
-          hoehe={250}
+          hoehe={hoeheVon(name, BASIS)}
           pose={poseFuerFrontal(name, pose)}
         />
       ))}
@@ -74,7 +76,7 @@ function Finale() {
         ansicht="vorn"
         x={PLATZ}
         y={1066}
-        hoehe={260}
+        hoehe={hoeheVon('elfe', BASIS)}
         pose={{
           kopf: 3 * Math.sin(t * 5),
           mimik: wach > 0.5 ? 'singen' : t > SATZ.rein.bis ? 'zwinkern' : 'grinsen',
@@ -86,7 +88,7 @@ function Finale() {
         ansicht="vorn"
         x={1200}
         y={1066}
-        hoehe={245}
+        hoehe={hoeheVon('pinkfigur', BASIS)}
         pose={{
           ...poseFuerFrontal('pinkfigur', 'breit'),
           // Mit dem ausgestreckten Arm zeigt sie auf die Bank

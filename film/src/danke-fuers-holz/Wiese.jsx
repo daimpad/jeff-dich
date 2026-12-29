@@ -1,6 +1,9 @@
+import { Fragment } from 'react';
 import { random } from 'remotion';
+import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { rollen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { poseFuerFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
+import { Element } from '../Element.jsx';
 import { EINHEITEN, Figur } from '../Figur.jsx';
 import { Balken, Latte } from '../Holz.jsx';
 import { Kamera } from '../Kamera.jsx';
@@ -25,6 +28,7 @@ import { PLOPP, SATZ, SCHNITT } from './zeiten.js';
 
 /* Der Zaun auf der Nachtwiese, bis die letzte Latte weg ist */
 
+const BASIS = 580;
 const ZAUN_Y = -34;
 const LATTEN = Array.from({ length: 10 }, (_, i) => ({
   i,
@@ -167,16 +171,17 @@ function Flug({ t, halt }) {
 
 // Wer hinter dem Zaun steht und welche Latten er oder sie herausreißt
 const MANNSCHAFT = [
-  { name: 'gitarrist', x: -240, latten: [0, 1], hoehe: 640 },
-  { name: 'tollenfigur', x: -110, latten: [2, 3], hoehe: 600 },
-  { name: 'pinkfigur', x: 20, latten: [4, 5], hoehe: 620 },
-  { name: 'schlagzeuger', x: 150, latten: [6, 7], hoehe: 650 },
-  { name: 'bassistin', x: 285, latten: [9], hoehe: 630 },
+  { name: 'gitarrist', x: -240, latten: [0, 1] },
+  { name: 'tollenfigur', x: -125, latten: [2, 3] },
+  // Die Kleinste steht auf einem Strohballen, sonst sähe sie nicht über die Querbalken
+  { name: 'pinkfigur', x: 38, latten: [4, 5], ballen: 1.25 },
+  { name: 'schlagzeuger', x: 150, latten: [6, 7] },
+  { name: 'bassistin', x: 285, latten: [9] },
 ];
 function Mannschaft({ t }) {
   const da = t - SCHNITT.latten + 0.3;
   if (da < 0) return null;
-  return MANNSCHAFT.map(({ name, x, latten, hoehe }, n) => {
+  return MANNSCHAFT.map(({ name, x, latten, ballen }, n) => {
     const griff = Math.max(
       ...latten.map((i) => {
         const alter = t - WEG.get(i);
@@ -184,29 +189,32 @@ function Mannschaft({ t }) {
       }),
     );
     const jubel = poseFuerFrontal(name, 'jubel');
+    const auftritt = 330 * (1 - feder(da - n * 0.05));
     return (
-      <Figur
-        key={name}
-        name={name}
-        ansicht="vorn"
-        x={x}
-        y={ZAUN_Y - 22 + 330 * (1 - feder(da - n * 0.05)) - 14 * Math.abs(Math.sin(t * 6.283 + n))}
-        hoehe={hoehe}
-        pose={{
-          ...jubel,
-          oberarm_links: mische(20, 150, griff),
-          oberarm_rechts: mische(20, 150, griff),
-          unterarm_links: mische(70, 14, griff),
-          unterarm_rechts: mische(70, 14, griff),
-          hand_form: 'faust',
-          kopf: 5 * Math.sin(t * 6.283 + n * 2),
-        }}
-      />
+      <Fragment key={name}>
+        {ballen && <Element name="strohballen" x={x} y={ZAUN_Y - 20 + auftritt} mass={ballen} />}
+        <Figur
+          name={name}
+          ansicht="vorn"
+          x={x}
+          y={ZAUN_Y - 22 - 92 * (ballen ?? 0) + auftritt - 14 * Math.abs(Math.sin(t * 6.283 + n))}
+          hoehe={hoeheVon(name, BASIS)}
+          pose={{
+            ...jubel,
+            oberarm_links: mische(20, 150, griff),
+            oberarm_rechts: mische(20, 150, griff),
+            unterarm_links: mische(70, 14, griff),
+            unterarm_rechts: mische(70, 14, griff),
+            hand_form: 'faust',
+            kopf: 5 * Math.sin(t * 6.283 + n * 2),
+          }}
+        />
+      </Fragment>
     );
   });
 }
 
-const ELFE = { hoehe: 480 };
+const ELFE = { hoehe: hoeheVon('elfe', BASIS) };
 const RADWEG = ((160 * Math.PI) / 2) * (ELFE.hoehe / EINHEITEN);
 const ELFE_LOS = SATZ.noch.bis + 0.15;
 /** Weg der Rollstuhlfahrerin: von rechts heran, Halt für den Satz, dann mit Schwung hinaus. */
@@ -229,7 +237,7 @@ function ElfeMitKabel({ t, halt }) {
   const x = elfeOrt(t, halt);
   const gedreht = t >= ELFE_LOS - 0.05;
   const [erste] = LATTEN.filter(({ i }) => i === ERSTE);
-  const griff = [x + (gedreht ? -38 : 38), -187];
+  const griff = [x + (gedreht ? -44 : 44), -216];
   const fest = t < PLOPP;
   const haken = fest
     ? [erste.x + 6, ZAUN_Y - 215]
@@ -292,8 +300,8 @@ export function Wiese() {
       schnitt(l, 0, -330, 1080),
       blick(l, 0, -350, 1190),
       schnitt(k, 0, -335, 1070),
-      blick(k, 95, -260, 1000),
-      schnitt(PLOPP, 105, -260, 960),
+      blick(k, 120, -260, 1020),
+      schnitt(PLOPP, 150, -260, 1020),
       blick(PLOPP + 0.3, 20, -200, 720),
       schnitt(latten, 0, -200, 700),
       blick(latten, 0, -330, 1130),
@@ -356,8 +364,8 @@ export function Wiese() {
               name="saengerin"
               ansicht="vorn"
               x={250}
-              y={900 + ZAUN_Y - 14 + 260 * (1 - stufe(seit, 0.15, 0.42))}
-              hoehe={620}
+              y={900 + ZAUN_Y - 68 + 260 * (1 - stufe(seit, 0.15, 0.42))}
+              hoehe={hoeheVon('saengerin', BASIS)}
               pose={{
                 kopf: 7 * stufe(t, SATZ.joode.von + 0.5, SATZ.joode.von + 0.8),
                 mimik: mundbild(SATZ.joode, t),
