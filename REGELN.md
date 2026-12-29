@@ -159,6 +159,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   - „Ah, de biese Muff.“ (Sängerin, ironisch, weiches D, langes i; „biese“ heißt „böse“)
   - „Watt soll dat werden, wenn et fertisch is?“ (Muff, abschätzig verwundert)
 - Bezug ist die Mundart um Steiningen, nicht allgemein Rheinisch oder Kölsch. Formen Wort für Wort belegen, keine Lautregel übertragen.
+- In der Mundart heißt „nicht“ immer „net“, auch nicht „nich“. Das gilt für alle Figuren, die Mundart sprechen, in allen Clips.
 - Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich: höher, bissig und ein bisschen knatschig.
   Einstellungen: [`film/stimmen`](film/stimmen/README.md).
 - Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
