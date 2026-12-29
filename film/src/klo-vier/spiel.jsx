@@ -10,6 +10,9 @@ export const Spiel = createContext({ saetze: [], mal: 3 });
 
 const SILBE = 0.19;
 
+/** Kennung der Figur, die als erster Gast in die Vier geht und in Lissabon landet */
+export const GAST = 'buerger-5';
+
 /** t: Sekunde, mal: Durchgang, spricht(wer): kommt zu Wort?, mund(wer): Öffnung 0 bis 1, satz(i): Beginn des Satzes i */
 export function useSpiel() {
   const { saetze, mal } = useContext(Spiel);

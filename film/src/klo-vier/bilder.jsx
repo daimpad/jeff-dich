@@ -29,11 +29,17 @@ import { Globus, ImRohr } from './weltkugel.jsx';
 import { Cockpit, Zittern } from './cockpit.jsx';
 import * as R from './requisiten.jsx';
 import { Rutsche } from './rutsche.jsx';
-import { Fahrt, fall, huepf, lebt, tuer, tuerZu, useHoch, useSpiel } from './spiel.jsx';
+import { GAST, Fahrt, fall, huepf, lebt, tuer, tuerZu, useHoch, useSpiel } from './spiel.jsx';
 
 export const TAG = 'steiningen_tag';
 /** Wer in den Sätzen welche Figur ist */
-const ROLLE = { oma: 'Oma', zahnputzer: 'Mann', braut: 'Braut', pilotin: 'Pilotin' };
+const ROLLE = {
+  oma: 'Oma',
+  zahnputzer: 'Mann',
+  braut: 'Braut',
+  pilotin: 'Pilotin',
+  [GAST]: 'Gast',
+};
 
 // Das Maß der Figuren hat oben Luft, daher der Zuschlag: So reichen Erwachsene bis über den Riegel der Tür
 export const P = ({ basis = 345, pose, ...props }) => {
@@ -385,6 +391,55 @@ const GehtHinein = ({ n, kabine, ab = 0, zu, von = 60, basis = 345, ...mehr }) =
     />
   );
 };
+/** Der Gast muss dringend und meldet sich beim Nachbarn ab */
+const Muss = () => {
+  const { t } = useSpiel();
+  const zappelt = Math.sin(t * 13);
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(3) - 60, 640, 620],
+        [7, KX(3) - 40, 630, 560],
+      ]}
+      hoch={[
+        [0, KX(3) - 60, 640, 760],
+        [7, KX(3) - 60, 630, 700],
+      ]}
+    >
+      <Kloplatz rot={[5]}>
+        <P
+          n="altenpfleger"
+          x={KX(3) - 190}
+          y={895}
+          basis={430}
+          blick="rechts"
+          pose={seite({ oberarm_nah: 14, unterarm_nah: 62, kopf: 3 }, NEUGIER)}
+        />
+        <P
+          n={GAST}
+          x={KX(3) + 60 + 3 * zappelt}
+          y={895 - 7 * Math.abs(zappelt)}
+          basis={430}
+          blick="links"
+          pose={seite(
+            {
+              oberarm_nah: 20,
+              unterarm_nah: 66,
+              oberarm_fern: 26,
+              unterarm_fern: 58,
+              oberschenkel_nah: 26 + 8 * zappelt,
+              unterschenkel_nah: 42 + 10 * zappelt,
+              oberschenkel_fern: 12 - 5 * zappelt,
+              unterschenkel_fern: 20 - 6 * zappelt,
+              oberkoerper: 9,
+            },
+            { ...FREUDE, braue: 0.9, winkel: 0.5 },
+          )}
+        />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
 const HineinVier = () => {
   const { t } = useSpiel();
   const auf = t < 2 ? tuer(t, 0.15, 0.4) : tuerZu(t, 2.05);
@@ -404,7 +459,7 @@ const HineinVier = () => {
       ]}
     >
       <Kloplatz offen={{ 4: ['leer', auf] }} rot={t > 2.9 && t < 3.9 ? [4, 5] : [5]}>
-        <GehtHinein n="buerger-5" kabine={4} zu={2} />
+        <GehtHinein n={GAST} kabine={4} zu={2} />
       </Kloplatz>
     </Fahrt>
   );
@@ -642,7 +697,7 @@ const Toertchen = () => {
       <Kloplatz offen={{ 4: ['lissabon', 0.7 + 0.3 * tuer(t, 0, 0.2)] }}>
         {da && (
           <P
-            n="buerger-5"
+            n={GAST}
             {...ort}
             pose={tut(
               geht ? { ...gehenFrontal((t * 1.6) % 1), ...arm } : { ...arm, ...GESTE.frei },
@@ -2162,7 +2217,15 @@ export const SZENEN = [
         'Weltkugel',
         Globus,
         'Die Rohre laufen quer durch die Erde und enden an anderen Türen.',
-        [[BM, 'Weg is weit.']],
+        [
+          [KM, 'Guck. Das hier is die Erde. Obendrauf: wir un die Klos.'],
+          [KM, 'Un unsere Rohre gehen jetzt einmal quer durch.'],
+          [
+            KM,
+            'Wer oben spült, kommt am anderen Ende raus. Lissabon, Flugzeug, ganz egal. Hauptsache weg!',
+          ],
+          [BM, 'Weg is weit.'],
+        ],
       ],
       [
         'Nah',
@@ -2179,6 +2242,15 @@ export const SZENEN = [
   {
     titel: '2. Einer weniger',
     bilder: [
+      [
+        'Halbnah',
+        Muss,
+        'Der Gast muss dringend und meldet sich beim Nachbarn ab.',
+        [
+          ['Gast', 'Ach, heute ist ein schöner Tag, um einen braunen Barsch ins Wasser zu lassen.'],
+          ['Gast', 'Bin gleich wieder da.'],
+        ],
+      ],
       [
         'Von hinten',
         HineinVier,
@@ -2414,6 +2486,7 @@ export const TEILE = {
   Umstecken,
   Globus,
   ImRohr,
+  Muss,
   Zweifel,
   Einsicht,
   HineinVier,

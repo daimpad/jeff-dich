@@ -17,7 +17,7 @@ import {
 import { Breit, Klein } from './muffs.jsx';
 import { Grasrand, KX, Kabine, Kloplatz, Leitung, Wiesenblick } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
-import { Fahrt, useHoch, useSpiel } from './spiel.jsx';
+import { GAST, Fahrt, useHoch, useSpiel } from './spiel.jsx';
 
 /* Andere Standpunkte: von innen, über die Schulter, von der Bühne, aus dem Rohr, auf das Klemmbrett */
 
@@ -70,7 +70,7 @@ const Tuerrahmen = ({ bad }) => (
 export const VonInnen = () => (
   <Fahrt quer={GANZ} hoch={GANZ}>
     <Wiesenblick>
-      <P n="buerger-5" x={985} y={1330} basis={1150} pose={gehenFrontal(0.2)} />
+      <P n={GAST} x={985} y={1330} basis={1150} pose={gehenFrontal(0.2)} />
     </Wiesenblick>
     <Tuerrahmen />
   </Fahrt>
@@ -271,7 +271,7 @@ export const BadLissabon = () => {
         pose={seite(gehen(0.2 + t * 0.4), FREUDE)}
       />
       <P
-        n="buerger-5"
+        n={GAST}
         x={wx + 40 * wm}
         y={hoch ? 1225 : 1290}
         basis={760 * wm}

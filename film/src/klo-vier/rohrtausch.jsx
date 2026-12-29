@@ -181,7 +181,7 @@ const Bogen = ({ x, y, mass = 1, dreh = 0 }) => (
   </g>
 );
 /** Pömpel als Taktstock, Griff unten bei 0/0 */
-const Poempel = ({ x, y, mass, dreh }) => (
+export const Poempel = ({ x, y, mass, dreh }) => (
   <g transform={`translate(${x} ${y}) rotate(${dreh}) scale(${mass})`}>
     <path d="M-9 20L-7 -210H7L9 20Z" fill="#c99a5b" {...strich} />
     <path d="M2 14V-206H7L9 14Z" fill="#8f6838" />
