@@ -1,5 +1,5 @@
 {
-  "dauer": 175.667,
+  "dauer": 177.667,
   "bilder": [
     {
       "name": "Schraube",
@@ -139,7 +139,12 @@
     {
       "name": "Schluss",
       "ab": 168.667,
-      "dauer": 7.0
+      "dauer": 4.5
+    },
+    {
+      "name": "Termin",
+      "ab": 173.167,
+      "dauer": 4.5
     }
   ],
   "saetze": [
@@ -211,13 +216,13 @@
       "wer": "kommissarin",
       "text": "Das sagen hier alle.",
       "von": 5.33,
-      "bis": 6.37
+      "bis": 6.38
     },
     {
       "bild": "Befragung",
       "wer": "oma",
       "text": "Wer viel fragt, kriegt viel Antwort.",
-      "von": 7.07,
+      "von": 7.08,
       "bis": 10.73
     },
     {
@@ -323,7 +328,7 @@
       "wer": "saengerin",
       "text": "Un ihr? Kommt rein!",
       "von": 0.6,
-      "bis": 2.29
+      "bis": 2.28
     },
     {
       "bild": "AufDemHuegel",
@@ -358,7 +363,7 @@
       "wer": "ufokind",
       "text": "Jeff dich.",
       "von": 2.2,
-      "bis": 2.72
+      "bis": 2.73
     },
     {
       "bild": "Verweigert",
