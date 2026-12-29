@@ -387,7 +387,7 @@ def buehne(p, band=False, ebenen=False):
     hin = gruppe('huegel-fern', flaeche([(-20, 610), (160, 560), (420, 600), (900, 560), (1400, 604), (1740, 548), (1940, 590)], 1080, p['fern'], 0.7))
     wd = gruppe('wald', flaeche(kante, 1080, p['wiese2'], 0.8), wald(p, (-10, 480, lambda x: g(x) + 6), 31, 27, (90, 140), 0.35), wald(p, (1440, 1935, lambda x: g(x) + 6), 33, 27, (90, 140), 0.35))
     acker = flaeche([(-20, 800), (400, 780), (960, 790), (1500, 780), (1940, 804)], 1080, p['wiese'])
-    zelte = gruppe('zelte', setze(zelt, 190, 838, 0.7, 0.95, p=p, farbe='#1E8A98', dunkel='#156873'), setze(zelt, 78, 872, 1, 0.95, p=p), setze(zelt, 1752, 840, 0.7, 0.95, p=p, farbe='#D93A1E', dunkel='#A32A14'), setze(zelt, 1846, 880, 1, 0.95, p=p, spiegeln=True, farbe='#8A4FB0', dunkel='#633481'))
+    zelte = gruppe('zelte', setze(zelt, 190, 838, 0.7, 0.95, p=p, farbe='#1E8A98', dunkel='#156873'), setze(zelt, 78, 872, 1, 0.95, p=p, zeichen=True), setze(zelt, 1752, 840, 0.7, 0.95, p=p, farbe='#D93A1E', dunkel='#A32A14'), setze(zelt, 1846, 880, 1, 0.95, p=p, spiegeln=True, farbe='#8A4FB0', dunkel='#633481'))
     feld = flaeche([(-20, 964), (400, 958), (960, 962), (1500, 958), (1940, 966)], 1080, p['wiese'], 0.9)
     gitter = gruppe('absperrung', ''.join(setze(absperrung, 120 + i * 168, 1050, 1.08, spiegeln=i % 3 == 1, tuch=i in (2, 7)) for i in range(11)))
 
