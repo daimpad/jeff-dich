@@ -117,5 +117,26 @@
     "thema": "figuren",
     "datei": "figuren/rigs/lederfigur_front.svg",
     "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "festivalfigur",
+    "titel": "Lila Figur im Festival-Shirt",
+    "thema": "figuren",
+    "datei": "figuren/rigs/festivalfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "baerenfigur",
+    "titel": "Lila Figur mit Bärenohren",
+    "thema": "figuren",
+    "datei": "figuren/rigs/baerenfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "dreadfigur",
+    "titel": "Figur mit Dreadlocks",
+    "thema": "figuren",
+    "datei": "figuren/rigs/dreadfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
   }
 ]
