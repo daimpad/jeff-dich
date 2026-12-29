@@ -118,6 +118,7 @@
     {"id": "rollstuhlpodest", "titel": "Rollstuhlpodest", "thema": "teilhabe", "box": [-200, -285, 515, 295], "datei": "bibliothek/rollstuhlpodest_{zeit}.svg", "teile": [{"name": "banner", "bewegung": "wiegen"}, {"name": "schere", "bewegung": "schere"}, {"name": "plattform", "bewegung": "hub"}]},
     {"id": "ruhezelt", "titel": "Ruhezelt", "thema": "teilhabe", "box": [-160, -258, 320, 271], "datei": "bibliothek/ruhezelt_{zeit}.svg", "teile": [{"name": "fahne", "bewegung": "schaukeln"}, {"name": "schein", "bewegung": "glimmen"}, {"name": "flamme", "bewegung": "flackern"}]},
     {"id": "rampe", "titel": "Rampe", "thema": "teilhabe", "box": [-350, -135, 700, 145], "datei": "umgebungen/objekte/rampe_{zeit}.svg", "teile": []},
+    {"box": null, "teile": [], "id": "limousine", "titel": "Alte Limousine mit zwei Leuten", "thema": "figuren", "datei": "figuren/autoprolls/limousine.svg"},
     {"box": null, "teile": [], "id": "oma", "titel": "Alte Oma", "thema": "figuren", "datei": "figuren/rigs/oma_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "altenpfleger", "titel": "Altenpfleger", "thema": "figuren", "datei": "figuren/rigs/altenpfleger_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "bassistin", "titel": "Bassistin", "thema": "figuren", "datei": "figuren/rigs/bassistin_front.svg", "steuerung": "figuren/rigs.html"},
@@ -156,12 +157,14 @@
     {"box": null, "teile": [], "id": "lehrer", "titel": "Lehrer", "thema": "figuren", "datei": "figuren/rigs/lehrer_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "festivalfigur", "titel": "Lila Figur im Festival-Shirt", "thema": "figuren", "datei": "figuren/rigs/festivalfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "baerenfigur", "titel": "Lila Figur mit Bärenohren", "thema": "figuren", "datei": "figuren/rigs/baerenfigur_front.svg", "steuerung": "figuren/rigs.html"},
+    {"box": null, "teile": [], "id": "mofafahrer", "titel": "Mofa-Fahrer mit altem Mofa und Huhn", "thema": "figuren", "datei": "figuren/autoprolls/mofafahrer.svg"},
     {"box": null, "teile": [], "id": "buergermeister", "titel": "Oberbürgermeister", "thema": "figuren", "datei": "figuren/rigs/buergermeister_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "pfauenfigur", "titel": "Pfauenmensch mit Spiegelrad", "thema": "figuren", "datei": "figuren/rigs/pfauenfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "polizist-1", "titel": "Polizist mit Bart", "thema": "figuren", "datei": "figuren/rigs/polizist-1_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "polizist-2", "titel": "Polizist mit Sommersprossen", "thema": "figuren", "datei": "figuren/rigs/polizist-2_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "polizistin", "titel": "Polizistin", "thema": "figuren", "datei": "figuren/rigs/polizistin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "wuschelfigur", "titel": "Regenbogenfigur", "thema": "figuren", "datei": "figuren/rigs/wuschelfigur_front.svg", "steuerung": "figuren/rigs.html"},
+    {"box": null, "teile": [], "id": "rollerriese", "titel": "Riese auf zu kleinem Stehroller", "thema": "figuren", "datei": "figuren/autoprolls/rollerriese.svg"},
     {"box": null, "teile": [], "id": "rotfigur", "titel": "Rote Figur mit Kappe", "thema": "figuren", "datei": "figuren/rigs/rotfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "sanitaeter", "titel": "Sanitäter", "thema": "figuren", "datei": "figuren/rigs/sanitaeter_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "sanitaeterin", "titel": "Sanitäterin", "thema": "figuren", "datei": "figuren/rigs/sanitaeterin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
@@ -171,7 +174,9 @@
     {"box": null, "teile": [], "id": "sparkassenleitung", "titel": "Sparkassenleitung", "thema": "figuren", "datei": "figuren/rigs/sparkassenleitung_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "steinbrucharbeiter", "titel": "Steinbrucharbeiter", "thema": "figuren", "datei": "figuren/rigs/steinbrucharbeiter_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "saengerin", "titel": "Sängerin", "thema": "figuren", "datei": "figuren/rigs/saengerin_front.svg", "steuerung": "figuren/rigs.html"},
+    {"box": null, "teile": [], "id": "kompaktwagen", "titel": "Tiefergelegter Kompaktwagen mit zwei Leuten", "thema": "figuren", "datei": "figuren/autoprolls/kompaktwagen.svg"},
     {"box": null, "teile": [], "id": "tuerkisfigur", "titel": "Türkise Frau mit weißem Top", "thema": "figuren", "datei": "figuren/rigs/tuerkisfigur_front.svg", "steuerung": "figuren/rigs.html"},
+    {"box": null, "teile": [], "id": "rollerwinzling", "titel": "Winzige Frau am Lenker eines Stehrollers", "thema": "figuren", "datei": "figuren/autoprolls/rollerwinzling.svg"},
     {"box": null, "teile": [], "id": "wirtin", "titel": "Wirtin", "thema": "figuren", "datei": "figuren/rigs/wirtin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"}
   ]
 }

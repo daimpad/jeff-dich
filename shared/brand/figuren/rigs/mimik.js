@@ -237,6 +237,10 @@ export function augeForm(auge, name, g, feld) {
     grund: vieleck([...oben, ...unten.slice().reverse()]),
     weiss: offen ? vieleck([...oberkante, ...unterkante.slice().reverse()]) : '',
     iris: auge.iris && offen ? rund(cx, cy, ...auge.iris) : '',
+    licht:
+      auge.licht && offen
+        ? rund(cx + auge.licht[0], cy + auge.licht[1], auge.licht[2], auge.licht[3])
+        : '',
     pupille: offen ? rund(cx, cy, prx, pry) : '',
     glanz:
       glr && offen
@@ -248,8 +252,15 @@ export function augeForm(auge, name, g, feld) {
     wimpern: auge.punkt && lid < 0.6 ? '' : zug(wimpern),
     unterlinie: zug(unterlinie),
     zacken: (auge.zacken ?? [])
-      .map(([x, l]) => {
+      .map(([x, l, neigung = 0]) => {
         const y = hoeheBei(oberkante, x);
+        // Nach oben gebogene Wimpern klappen beim Schließen mit dem Lid nach unten
+        if (l < 0)
+          return vieleck([
+            [x - 1.7, y + 1],
+            [x + neigung, y + l * (1 - 1.7 * klemme(lid, 0, 1))],
+            [x + 1.7, y + 1],
+          ]);
         return vieleck([
           [x - 1.3, y - 1],
           [x + 0.2, y + l * (1 - 0.6 * klemme(lid, 0, 1))],

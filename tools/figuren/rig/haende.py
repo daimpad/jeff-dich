@@ -55,6 +55,12 @@ def deckel(h,o):
         if (a[2]<=g)!=(b[2]<=g): t=(g-a[2])/(b[2]-a[2]); o.append((a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))
     r=(RUND*h.l-1.6)
     return f'<path data-farbe="haut" fill="{h.T.pal["haut"]}" d="M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in o)+'Z"/>'
+def ringe(h,*q):
+    """Ringe mit Stein fuer Paletten mit 'ring': je Finger x von, x bis, y im Handmass"""
+    if 'ring' not in h.T.pal: return h
+    for i,(a,b,y) in enumerate(q):
+        h.fl(f'{a},{y-3}! {(a+b)/2},{y-1.6} {b},{y-3}! {b},{y+3}! {(a+b)/2},{y+4.4} {a},{y+3}!','ring',1.6); x,z=h.p(((a+b)/2,y+.6))[:2]; h.T.k('stein' if i%2 else 'stein2',x,z,round(5*h.l,1),1.4)
+    return h
 def offen_fein(h,fern=False):
     """offene Hand der Teamfiguren: Schatten an der Aussenseite, Fingernaegel oder Handlinien"""
     h.fl(rund(OFFEN)); g=1 if h.d>0 else -1
@@ -64,14 +70,14 @@ def offen_fein(h,fern=False):
     else:
         h.li('-21,42.5 -19.5,34 -15,26'); h.li('-21.5,91 -20.6,86.5 -16.6,86 -14.8,90','-8.6,97 -7.8,92 -2.6,92 -1,96.5','5.8,91.5 6.6,87 11,86.6 12.6,90','18,79 18.4,75 22,74 24.4,76.6',w=1.2)
         h.li('-14.5,55 -12.5,52.6 -10.5,53.6','-5.6,52 -3.6,50 -1.4,51','6,50 8,48 10,49',w=1.2)
-    return h
+    return ringe(h,(-22.4,-10.8,63),(2.4,14,65),(-10.8,2,72))
 def faust_fein(h,fern=False):
     global FAUST_FERN,FAUST_NAH
     a,b=FAUST_FERN,FAUST_NAH; FAUST_FERN,FAUST_NAH=rund(a),rund(b)
     try: faust(h,fern)
     finally: FAUST_FERN,FAUST_NAH=a,b
     if not fern: h.T.sch('haut_s',(h.pp('27.8,46 26,30 22,20'),-6*h.l*(1 if h.d>0 else -1)))
-    return h
+    return ringe(h,(5.8,18.6,52)) if fern else ringe(h,(-24.6,-10,52.5),(4.2,16.2,53))
 def faust(h,fern=False):
     if fern: # vier eingerollte Finger, der Daumen liegt quer darueber
         h.fl(FAUST_FERN)
@@ -144,7 +150,7 @@ def geste(h,name,fern=False,fein=False):
         if name!='daumen': # Daumen liegt quer ueber den eingerollten Fingern
             m=5 if name=='peace' else 0; D=f'-26.5,24 -28.6,34 -28.8,46! -19,51 -8,53 {2+m},52 {7+m},47 {6+m},40.5 {0+m},37 -8,35.5 -14,29 -13,20'
             h.T.f('haut',h.pp(f'-26,26! -15,22! -14,30 -8,35.5 {0+m},37 {6+m},40.5 {7+m},47 {2+m},52 -8,53 -19,51 -28,46!')); h.li(D,w=WK)
-        return h
+        return ringe(h,(5.8,18.6,52)) if fein else h
     B=[(-23,46,-19,40.5,-13,39.5,-8.6,45),(-8.6,45,-7,39.5,-1.5,38,3.7,44),(3.7,44,6,38.5,11,37.5,15,43),(15,43,18.5,37.5,23,37.5,26.8,42)]; E=[(-10,54,-8.6,45),(4.2,54,3.7,44),(16.2,52,15,43)]
     h.li(*[f'{W(P[i])} {a},{b} {c},{d}' for i,(a,b,c,d) in enumerate(E) if not(F[i] and F[i+1])],w=WK if fein is False else 2.4)
     h.li(*[' '.join(f'{b[k]},{b[k+1]}' for k in range(0,8,2)) for i,b in enumerate(B) if not F[i]])
@@ -154,7 +160,7 @@ def geste(h,name,fern=False,fein=False):
         for f in F:
             if f: q=lambda a,b:(f['o'][0]+f['u'][0]*a+f['n'][0]*b,f['o'][1]+f['u'][1]*a+f['n'][1]*b); t=f['t']; h.li(W(q(t+1.5,3.3),q(t-3,2.4),q(t-3,-2.4),q(t+1.5,-3.3)),w=1.2)
         if name=='daumen': h.li('-56.5,28.5 -51.5,27.4 -51.5,21.6 -56.5,20.4',w=1.2)
-    return h
+    return ringe(h,(4.2,16.2,53)) if fein else h
 FORMEN=('offen','faust',*STRECK); GEBALLT=' '.join(FORMEN[1:]) # am Handgelenk sind alle ausser der offenen Hand gleich
 def mikro(h):
     """Mikrofon quer durch die Faust, Kopf auf der Daumenseite"""

@@ -215,7 +215,14 @@ const JE_FIGUR = {
   pfauenfigur: mikro(12, 0.7, -155, 0),
   spiegelfigur: {
     ...mikro(12, 0.7, -155, 0),
-    spiegel: { instrument: 'spiegel', oberarm_rechts: 12, unterarm_rechts: 96, kopf: -7 },
+    // Handfläche nach vorn, damit das Glas über der Faust steht
+    spiegel: {
+      instrument: 'spiegel',
+      oberarm_rechts: 14,
+      unterarm_rechts: 104,
+      flaeche_rechts: 'b',
+      kopf: -7,
+    },
   },
   // Breite Figur: der freie Arm bleibt näher am Körper, damit die Hand im Bild bleibt
   wuschelfigur: {

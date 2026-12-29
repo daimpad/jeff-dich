@@ -1,0 +1,175 @@
+/**
+ * Bewegung der Autoprolls, des Mofa-Fahrers und der Zweier-Gang, allein aus der Zeit gerechnet: Alles wiederholt sich nach 6 Sekunden.
+ *
+ *   import { setzeAutoproll } from './steuerung.js';
+ *   setzeAutoproll(svg, sekunde, { strecke });   // bei jedem Bild
+ *
+ * strecke: zurückgelegter Weg in Einheiten der Zeichnung, dreht die Räder. Ohne Angabe steht das Fahrzeug.
+ * Zeichnung: tools/figuren/rig/autoprolls.py. Die Fahrzeuge fahren nach links, Standlinie 700.
+ */
+export const STANDLINIE = 700;
+
+/** Mitte zwischen den Achsen, Radhalbmesser, halbe Breite des Bodenschattens. */
+export const MASSE = {
+  kompaktwagen: { mitte: 770, rad: 104, breite: 720 },
+  limousine: { mitte: 825, rad: 102, breite: 720 },
+  mofafahrer: { mitte: 435, rad: 78, breite: 300 },
+  rollerriese: { mitte: 400, rad: 62, breite: 130 },
+  rollerwinzling: { mitte: 400, rad: 96, breite: 150 },
+};
+export const DAUER = 6;
+
+const welle = (t, versatz = 0) => Math.sin(2 * Math.PI * (t - versatz));
+const rest = (t, n) => ((t % n) + n) % n;
+/** Kurzer Schlag am Anfang jeder Sekunde, wie der Bass. */
+const schlag = (t) => {
+  const u = rest(t, 1);
+  return (1 - u) ** 3 * Math.min(1, u * 12);
+};
+/** 1 zwischen von und bis, an den Rändern weich. */
+const zwischen = (t, von, bis, weich = 0.2) =>
+  Math.min(1, Math.max(0, (t - von) / weich)) * Math.min(1, Math.max(0, (bis - t) / weich));
+
+function werkzeug(svg) {
+  const teile = (name) => svg.querySelectorAll(`[data-teil="${name}"]`);
+  return {
+    teil(name, { dreh = 0, x = 0, y = 0, mass = 1 }) {
+      for (const g of teile(name)) {
+        const [px, py] = [Number(g.dataset.px), Number(g.dataset.py)];
+        g.setAttribute(
+          'transform',
+          `translate(${px + x} ${py + y}) rotate(${dreh}) scale(${mass}) translate(${-px} ${-py})`,
+        );
+      }
+    },
+    /** Bringt den Drehpunkt eines Teils an einen Ort der Zeichnung. */
+    nach(name, { ort, mass, deckung }) {
+      for (const g of teile(name)) {
+        const [px, py] = [Number(g.dataset.px), Number(g.dataset.py)];
+        g.setAttribute('transform', `translate(${ort}) scale(${mass}) translate(${-px} ${-py})`);
+        g.setAttribute('opacity', deckung);
+      }
+    },
+    zustand(name, welcher) {
+      for (const g of teile(name))
+        for (const z of g.children) {
+          if (z.dataset.zustand === welcher) z.removeAttribute('display');
+          else z.setAttribute('display', 'none');
+        }
+    },
+  };
+}
+
+/** Blinzeln alle drei Sekunden, je Person versetzt; blick von -1 (links) bis 1 (rechts). */
+function gesicht({ teil, zustand }, name, t, { versatz, blick, mund }) {
+  zustand(`${name}-augen`, rest(t + versatz, 3) < 0.13 ? 'zu' : 'offen');
+  teil(`${name}-blick`, { x: 5.5 * blick });
+  for (const i of [1, 2]) teil(`${name}-braue-${i}`, { y: -4 * Math.abs(blick) });
+  if (mund) zustand(`${name}-mund`, mund);
+}
+
+const ABLAUF = {
+  kompaktwagen(w, t) {
+    const blick = zwischen(t, 3, 4.8);
+    const biss = t > 1 && t < 2 ? Math.sin(Math.PI * (t - 1)) : 0;
+    const kaut = t > 2 && t < 4 && welle(2 * t) > 0.4;
+    w.teil('membran', { mass: 1 + 0.14 * schlag(t) });
+    w.teil('antenne', { dreh: 2.5 * welle(2 * t) * (0.4 + schlag(t)) });
+    w.teil('fahrer-kopf', { dreh: 3.5 * welle(t), y: 3 * schlag(t) });
+    w.teil('mitfahrer-kopf', { dreh: -2.6 * welle(t, 0.12), y: 3 * schlag(t - 0.1) });
+    w.teil('mitfahrer-imbiss', { dreh: 5 * biss, x: 34 * biss, y: -4 * biss });
+    gesicht(w, 'fahrer', t, {
+      versatz: 1.2,
+      blick,
+      mund: t > 1.5 && t < 4.8 ? 'lachen' : 'zu',
+    });
+    gesicht(w, 'mitfahrer', t, {
+      versatz: 0.3,
+      blick: -blick,
+      mund: (t > 1.2 && t < 1.65) || kaut ? 'offen' : t > 4.6 && t < 5.8 ? 'lachen' : 'zu',
+    });
+  },
+  limousine(w, t) {
+    const blick = zwischen(t, 3, 4.8);
+    // Die Kaugummiblase wächst, platzt und beginnt klein von vorn
+    const blase = t < 3.6 ? 0.12 + (0.95 * t) / 3.6 : t < 3.75 ? 1.35 : 0.12;
+    w.teil('antenne', { dreh: 2 * welle(2 * t) * (0.4 + schlag(t)) });
+    w.teil('fuchsschwanz', { dreh: 7 * welle(t, 0.13) });
+    w.teil('fahrer-kopf', { dreh: 2.6 * welle(t / 2), y: 2 * schlag(t) });
+    w.teil('fahrer-zahnstocher', { dreh: 9 * welle(t / 2) });
+    w.teil('fahrer-schnauzer', { dreh: 2 * welle(t / 2) });
+    w.teil('mitfahrer-kopf', { dreh: -2.4 * welle(t, 0.12), y: 2 * schlag(t - 0.1) });
+    w.teil('mitfahrer-zopf', { dreh: 4 * welle(t, 0.16) });
+    w.teil('mitfahrer-creole', { dreh: -9 * welle(t, 0.1) });
+    w.teil('mitfahrer-kaugummi', { mass: blase });
+    w.teil('wackeldackel', { dreh: 9 * welle(1.5 * t) });
+    gesicht(w, 'fahrer', t, { versatz: 0.7, blick: -blick });
+    gesicht(w, 'mitfahrer', t, { versatz: 1.9, blick });
+  },
+  mofafahrer(w, t) {
+    w.teil('fahrer', { dreh: 0.8 * welle(t) });
+    w.teil('huhn', { y: -3 * schlag(t - 0.15) });
+    // Hühner nicken ruckartig
+    w.teil('huhn-kopf', { x: -9 * zwischen(rest(t, 1), 0.1, 0.5, 0.1), dreh: 3 * welle(t) });
+    for (const i of [1, 2, 3]) {
+      // Der Qualm wächst aus dem Endrohr, zieht nach hinten und löst sich auf
+      const u = rest(t * 1.5 + i / 3, 1);
+      w.nach(`qualm-${i}`, {
+        ort: [758 + 130 * u, 634 - 60 * u ** 1.5],
+        mass: 0.3 + 0.8 * u,
+        deckung: Math.min(1, 3 * (1 - u)),
+      });
+    }
+    w.teil('fahrer-kopf', { dreh: 3 * welle(t, 0.08), y: 2 * schlag(t) });
+    // Der Helm ist zu groß und schlackert dem Kopf hinterher
+    w.teil('fahrer-helm', { dreh: 4 * welle(t, 0.3), y: 4 * schlag(t - 0.12) });
+    gesicht(w, 'fahrer', t, {
+      versatz: 0.9,
+      blick: -zwischen(t, 1, 2.4) + zwischen(t, 3.6, 5),
+      mund: t > 0.6 && t < 4.4 ? 'lachen' : 'zu',
+    });
+  },
+  rollerriese(w, t) {
+    w.teil('fahrer', { dreh: 1.6 * welle(t, 0.1), y: 5 * schlag(t) });
+    w.teil('fahrer-kopf', { dreh: -4 * welle(t, 0.18), y: 4 * schlag(t - 0.1) });
+    w.teil('fahrer-helm', { dreh: 5 * welle(2 * t), y: -5 * schlag(t - 0.2) });
+    gesicht(w, 'fahrer', t, {
+      versatz: 0.4,
+      blick: zwischen(t, 1, 2.6) - zwischen(t, 3.4, 5),
+      mund: t > 1.2 && t < 2.6 ? 'offen' : t > 3.2 && t < 5.4 ? 'lachen' : 'zu',
+    });
+  },
+  rollerwinzling(w, t) {
+    // Sie hängt am Lenker und flattert hinterher wie eine Fahne
+    w.teil('fahrer', { dreh: 5 * welle(t) + 2.5 * welle(3 * t) });
+    w.teil('fahrer-kopf', { dreh: -4 * welle(t, 0.1) });
+    w.teil('bein-1', { dreh: 11 * welle(2 * t) });
+    w.teil('bein-2', { dreh: -11 * welle(2 * t, 0.1) });
+    w.teil('schal', { dreh: 7 * welle(3 * t) });
+    w.teil('haare', { dreh: 5 * welle(3 * t, 0.2) });
+    w.teil('ohr-hinten', { dreh: 6 * welle(4 * t) });
+    gesicht(w, 'fahrer', t, {
+      versatz: 1.7,
+      blick: -zwischen(t, 0.8, 2) + zwischen(t, 3, 4.6),
+      mund: rest(t, 3) < 2.2 ? 'lachen' : 'offen',
+    });
+  },
+};
+
+/** Setzt ein Fahrzeug samt Insassen auf den Zeitpunkt sekunde. */
+export function setzeAutoproll(svg, sekunde, { strecke = 0 } = {}) {
+  const w = werkzeug(svg);
+  const name = svg.dataset.figur;
+  const t = rest(sekunde, DAUER);
+  // Autos wippen im Bass, das Mofa rüttelt, die Stehroller eiern wild
+  const [neigung, huepfer] = name.startsWith('roller')
+    ? [5 * welle(t) + 2.5 * welle(2 * t, 0.2), 3 * Math.abs(welle(2 * t))]
+    : name === 'mofafahrer'
+      ? [0.35 * welle(t), 2 * Math.abs(welle(4 * t))]
+      : [0.25 * welle(t), 5 * schlag(t)];
+  w.teil('aufbau', { dreh: neigung, y: -huepfer });
+  w.teil('auspuff', { y: -huepfer + 1.2 * welle(8 * t) });
+  const dreh = -((strecke / MASSE[name].rad) * 180) / Math.PI;
+  for (const rad of ['rad-vorn', 'rad-hinten']) w.teil(rad, { dreh });
+  ABLAUF[name](w, t);
+}

@@ -66,17 +66,18 @@ V['festivalfigur']=A(lidfarbe='lila',irisfarbe='linie',pupillenfarbe='rot',augen
  brauen=A(rechts=(296,500,460),links=(562,744,455)),mund='426,690 490,694 560,684 630,664 676,636',strich=2.8,kinn=840)
 V['dreadfigur']=A(augen=A(links=A(rund=(780,478,88,88),pupille=(767,484,27*.28,28*.28),iris=(44*.28*1.22,46*.28*1.22),irisrand=5.4,glanz=(9,-7,6),blick=(6,4.5),wimpern=3,unterlinie=2)),
  brauen=A(links=(640,870,380),rechts=(500,580,440)),mund='548,752 620,758 710,744 790,706 846,650',strich=2.8,kinn=932,enger=1.2)
-KEEP=('pupille','iris','glanz','blick','punkt','wimpern','unterlinie','irisrand')
+KEEP=('zacken','licht','pupille','iris','glanz','blick','punkt','wimpern','unterlinie','irisrand')
 def masse_vorn(fig,m):
     d=V[fig]; o0=m([(0,0,0)])[0]; o1=m([(100,0,0)])[0]; s=math.hypot(o1[0]-o0[0],o1[1]-o0[1])/100; M=lambda x,y:m([(x,y,0)])[0][:2]; r=lambda *v:[round(q,2) for q in v]; augen={}
     for n,a in d['augen'].items():
         w=m(a['weiss']) if 'weiss' in a else m(ellipse(*a['rund'])); o,u=raender(w); x,y=M(*a['pupille'][:2])
         augen[n]=dict(oben=o,unten=u,**({'fest':True} if 'rund' in a else {}),**{k:(list(map(lambda q:round(q,2),a[k])) if isinstance(a[k],tuple) else a[k]) for k in KEEP if k in a}); augen[n]['pupille']=r(x,y,*a['pupille'][2:])
+        if 'zacken' in a: augen[n]['zacken']=[r(M(q[0],0)[0],*q[1:]) for q in a['zacken']]
     brauen={}
     for n,(a,b,y) in d['brauen'].items():
         p,q=M(a,y),M(b,y); brauen[n]=dict(mitte=r((p[0]+q[0])/2,(p[1]+q[1])/2),radius=r((q[0]-p[0])/2/.62,13),innen=1 if n=='rechts' else -1,hub=d.get('hub',3.8))
     L=abtasten(m(d['mund']),4); x0,x1=L[0][0],L[-1][0]; breit=x1-x0; kinn=M(0,d['kinn'])[1] if fig!='rapfigur' else M(320,d['kinn'])[1]; tief=kinn-max(q[1] for q in L)
-    mund=dict(linie=[r(*q) for q in L],weite=round(d.get('weite',min(13,.5*tief)),1),oben=d.get('oben',8),unten=round(tief*.85,1),kinn=r(x0-breit*.6,x1+breit*.6),rand=[3,3],nah=8,enger=[d.get('enger',1.9)]*2,flach=.8,**({'band':d['band']} if 'band' in d else {}))
+    mund=dict(linie=[r(*q) for q in L],weite=round(d.get('weite',min(13,.5*tief)),1),oben=d.get('oben',8),unten=round(tief*.85,1),kinn=r(x0-breit*.6,x1+breit*.6),rand=[3,3],nah=d.get('nah',8),enger=[d.get('enger',1.9)]*2,flach=.8,**({'band':d['band']} if 'band' in d else {}))
     zonen=[(b['mitte'][0]-b['radius'][0],b['mitte'][1]-b['radius'][1],b['mitte'][0]+b['radius'][0],b['mitte'][1]+b['radius'][1]) for b in brauen.values()]
     zonen.append((min(mund['kinn'][0],x0-8),min(q[1] for q in L)-mund['oben']-9,max(mund['kinn'][1],x1+8),kinn+30))
     return dict({k:d[k] for k in('irisfarbe','pupillenfarbe') if k in d},zonen=zonen,augfarbe=d.get('augfarbe','weiss'),lidfarbe=d.get('lidfarbe','haut'),glanzfarbe='weiss',grund=False,augen=augen,brauen=brauen,mund=mund)
