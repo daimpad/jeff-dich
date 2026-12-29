@@ -1,8 +1,8 @@
 """Setzt die gezeichneten Teile zu einer beweglichen Figur (SVG mit Gelenken) zusammen."""
 import math,pathlib,sys
-from form import zotte,Teil,pts,kurve,abtasten,bogen,WK,WI
+from form import zotte,Teil,pts,kurve,abtasten,bogen,innen,WK,WI
 from figuren import F,PAL,ALLG
-import haende,rumpf,rollstuhl,grundpose,team
+import haende,rumpf,rollstuhl,grundpose,team,gesicht,instrument
 BOOT_REF=(33,181,857,994)
 SCHRITT=5.5 # Grad, um die das abgewandte Bein in der Ruhehaltung vorn steht
 FERN=dict(arm=(-2,-4),bein=(0,-5)) # Versatz der abgewandten Glieder
@@ -129,8 +129,12 @@ def zeichne(fig):
     if d.get('kieferlinien'): t.ls(d['kieferlinien'])
     T['kiefer']=t
     P=lambda s:' '.join(f'{x:.1f},{y:.1f}' for x,y in abtasten(s,5)); ob=abtasten(d['oben'],5); ku='M'+' '.join(f'{x:.1f} {y:.1f}' for x,y in ob)
-    T['mund']=f'<g data-mund="" data-farbe="{pal["mund"]}" data-oben="{P(d["oben"])}" data-unten="{P(d["unten"])}" data-zaehne="{d.get("zaehne",0)}"><path fill="none" stroke="{pal["linie"]}" stroke-width="{WI:g}" d="{ku}"/><path data-farbe="weiss" fill="{pal["weiss"]}" d=""/></g>'+(str(N().fl('weiss',d['fang'],1.5)) if d.get('fang') else '')
-    t=N(); x,y,r,ry=d['iris']; t.f('weiss',d['weiss']).k('iris',x,y,r,0,ry).k('linie',x-.4,y,r*.5,0,ry*.55).l(d['unten_lid'],1.5).l(d['lid'],3); T['auge']=t
+    T['mund']=f'<g data-mund="" data-farbe="{pal["mund"]}" data-oben="{P(d["oben"])}" data-unten="{P(d["unten"])}" data-zaehne="{d.get("zaehne",0)}"><path fill="none" stroke="{pal["linie"]}" stroke-width="{WI:g}" d="{ku}"/><path data-farbe="weiss" fill="{pal["weiss"]}" d=""/></g>'+(f'<g data-zahn="{",".join(f"{v:g}" for v in pts(d["fang"])[0][:2])}">{N().fl("weiss",d["fang"],1.5)}</g>' if d.get('fang') else '')
+    t=N(); x,y,r,ry=d['iris']; t.f(d.get('augfarbe','weiss'),d['weiss']); T['auge']=t
+    if 'glanz' in d: t.k('linie',x,y,r,0,ry).k('iris',*d['glanz']) # ganze Oeffnung in Irisfarbe, Pupille mit Lichtpunkt wie im Kopf von vorn
+    else: t.k('iris',x,y,r,0,ry).k('linie',x-.4,y,r*.5,0,ry*.55)
+    t.l(d['unten_lid'],1.5).l(d['lid'],3)
+    if 'lidschatten' in d: T['kopf'].f('linie',d['lidschatten'])
     if 'auge' in d: t=N(); d['auge'](t); T['auge']=t
     T['auge_zu']=N().l(d['zu'],3).l(pts(d['lid'])[:3],1.5)
     T['braue']=N().f('linie',d['braue'])
@@ -147,6 +151,23 @@ def kette(s,pal):
         w=math.degrees(math.atan2(p[j+1][1]-p[j][1],p[j+1][0]-p[j][0])); o+=f'<ellipse data-farbe="metall" cx="{x:.1f}" cy="{y:.1f}" rx="5" ry="{3.2 if i%2==0 else 1.9}" fill="{pal["metall"]}" stroke="{pal["linie"]}" stroke-width="1.5" transform="rotate({w:.0f} {x:.1f} {y:.1f})"/>'
     return o
 def g(teil,p,inh): return f'<g data-teil="{teil}" data-px="{p[0]:g}" data-py="{p[1]:g}">{inh}</g>'
+def am_instrument(d,T,pal,ok):
+    """Einschuebe fuer das Spielen im Profil. Von links gesehen kommt der Hals auf den Betrachter zu, die Greifhand ist nah;
+    von rechts gesehen (Bild wird gespiegelt eingesetzt) liegt die Decke zum Betrachter, die Schlaghand ist nah"""
+    i=d['spielt']; M=instrument.achsen_seite(i['winkel'],i['drehung']); N=lambda:Teil(pal); el,hd=d['ellbogen'],d['hand']; ez=achse(d['schulter'],el[:2],hd); ua,ub,kap=oberes(el[:2],el[2],ez)
+    OA=pts(d['oberarm'][0])+pts(d['oberarm'][1])+list(reversed(kap)); q=Teil(pal); r=rand(el[:2],ez,el[2])[2]; UA=bogen(*el[:2],el[2],r-90,r-270)+pts(d['unterarm'][0])+pts(d['unterarm'][1])[::-1]
+    OA=[(x,y,False) for x,y,*_ in OA]; UA=[(x,y,k>8) for k,(x,y,*_) in enumerate(UA)]; Z=instrument.Spielarm(d['schulter'],el,hd,OA,UA,pal); bd=d['band'] or ('',[]); Bd=N()
+    if bd[0]: Bd.fl('schwarz',bd[0])
+    for x,y in bd[1]: Bd.k('metall',x,y,bd[2])
+    von=lambda s:f' data-von="{s}"'; o={}
+    for s in('links','rechts'):
+        vorn=s=='rechts'; flaeche,greifer=instrument.griff_seite(N,M,vorn); hand=dict(links=flaeche,rechts=str(instrument.zupfhand(haende.Hand(pal,(0,0),0,hd[3]*.92,hd[4])).T))
+        arm=lambda a,s=s,hand=hand:Z.gruppe(a,Z.seitlich(hand[a],str(Bd),d["armlinien"],dict(ober=[q for f in d["schatten"]["oberarm"] for q in f[1:]],unter=[q for f in d["schatten"]["unterarm"] for q in f[1:]]),innen),von(s)); finger=f'<g data-griffstelle="">{greifer}</g>'; bild=instrument.gitarre((0,0),M,vorn,pal)
+        m=instrument.mass(i,M,schulter=i['schulter'],nah=s); lage=f"<g{von(s)} data-spiel='{m}' data-name=\"{i['name']}\" display=\"none\"><g data-lage=\"\">{(bild+finger) if vorn else finger+bild}</g></g>"
+        gu=[instrument.gurt(dict(start=q['start'],zug=q['zug'],knopf=getattr(instrument,q['ende'])),i['gurt']['breite'],pal,von(s)) for q in i['gurt'][s]]
+        o[s]=(arm,lage,gu)
+    (al,gl,ul),(ar,gr,ur)=o['links'],o['rechts']
+    return dict(hinten=ok(ur[0]+al('rechts')+gl+ar('links')),rumpf=ul[0]+ur[1],vorn=gr+al('links')+ar('rechts'))
 def baue(fig):
     d=F[fig]; N=lambda:Teil({**ALLG,**PAL[fig]}); T=zeichne(fig); hu,kn,el=d['huefte'][:2],d['knie'][:2],d['ellbogen'][:2]; ho=d['hand'][:2]; kc=tuple(round(v,1) for v in d['knoechel'][:2])
     v=lambda n,t,an=True:f'<g data-variante="{n}"{"" if an else " display=\"none\""}>{t}</g>'
@@ -155,9 +176,11 @@ def baue(fig):
     arm=lambda s:g('oberarm_'+s,d['schulter'],g('unterarm_'+s,el,str(T['unterarm_'+s]) if 'unterarm_'+s in T else hand(s)+str(T['unterarm'])+(g('hand_'+s,ho,v('offen',T['deckel'][0])+v('faust',T['deckel'][1],False)) if T['deckel'] else ''))+str(T['oberarm']))
     bein=lambda s:g('oberschenkel_'+s,hu,g('unterschenkel_'+s,kn,g('fuss_'+s,kc,T['fuss'] if s=='nah' else f'<g transform="rotate({-SCHRITT} {kc[0]} {kc[1]})">{T["fuss"]}</g>')+str(T['unterschenkel']))+str(T['oberschenkel' if s=='nah' else 'oberschenkel_fern']))
     taille=(hu[0],hu[1]-60); br=pts(d['braue']); bx=max(p[0] for p in br); by=sum(p[1] for p in br)/len(br)
-    kopf=g('kopf',d['nacken'],g('kiefer',d['kieferpunkt'],T['kiefer'])+str(T['kopf'])+T['creole']+T['mund']+v('auge_offen',T['auge'])+v('auge_zu',T['auge_zu'],False)+str(T.get('brille',''))+g('braue',(bx,round(by,1)),T['braue']))
+    kf=g('kiefer',d['kieferpunkt'],T['kiefer'])+str(T['kopf'])+T['creole']; au=v('auge_offen',T['auge'])+v('auge_zu',T['auge_zu'],False); bu=str(T.get('brille',''))+g('braue',(bx,round(by,1)),T['braue'])
+    kopf=g('kopf',d['nacken'],gesicht.seite(fig,kf,T['mund'],au,bu,{**ALLG,**PAL[fig]}) if fig in gesicht.S else kf+T['mund']+au+bu)
     ver=lambda q,i,n:f'<g data-ebene="{n}" transform="translate({q[0]} {q[1]})">{i}</g>'
-    korp=(ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+str(T.get('guertel',''))+g('oberkoerper',taille,str(T['oberkoerper'])+kopf+(str(d['ueberkopf'](N())) if 'ueberkopf' in d else '')+arm('nah')))
+    J=am_instrument(d,T,{**ALLG,**instrument.FARBEN,**PAL[fig]},lambda x:g('oberkoerper',taille,x)) if 'spielt' in d else dict(hinten='',rumpf='',vorn='')
+    korp=(ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+J['hinten']+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+str(T.get('guertel',''))+g('oberkoerper',taille,str(T['oberkoerper'])+J['rumpf']+kopf+(str(d['ueberkopf'](N())) if 'ueberkopf' in d else '')+arm('nah')+J['vorn']))
     if 'oberschenkel_nah' in d.get('grund',{}):
         hinter,lehne,vor=rollstuhl.seite(lambda:Teil({**ALLG,**PAL[fig]})); ok=lambda x:g('oberkoerper',taille,x)
         korp=(hinter+ver(FERN['arm'],ok(arm('fern')),'arm_fern')+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+lehne+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+ok(str(T['oberkoerper'])+kopf)+vor+ok(arm('nah')))

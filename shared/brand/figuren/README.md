@@ -1,7 +1,8 @@
 # Band-Figuren: eine Fassung je Figur
 
 Sängerin, Gitarrist, Bassistin und Schlagzeuger in vereinfachtem Comicstil: Jede Figur hat einen Kopf und je
-Material genau eine Farbe, ohne Schatten und Verläufe (Teamfiguren: ein flächiger Schattenton je Material, keine Verläufe). Vorlage ist das gemeinsame Bandbild. Zum Durchsehen:
+Material eine Farbe, ohne Verläufe. Bewegliche Figuren (`rigs/`) haben dazu je Material einen flächigen Schattenton, Band und Team
+gleich; die fertigen Motive sind älter und noch ohne Schattenton. Vorlage ist das gemeinsame Bandbild. Zum Durchsehen:
 [`uebersicht.html`](https://daimpad.github.io/jeff-dich/brand/figuren/uebersicht.html) (nach dem Deploy).
 
 Eigene Posen: Im [Figuren-Baukasten](https://daimpad.github.io/jeff-dich/brand/figuren/baukasten/baukasten.html) lassen sich
@@ -33,15 +34,15 @@ Rückansichten (`ruecken`, `ruecken_jubel`) gibt es mit je einem Gesicht. Alle M
 
 ## Bewegliche Figuren
 
-Es gibt zwei Fassungen:
+`rigs/` ist die Fassung, die weiter ausgebaut wird. `baukasten/` ist der ältere Stand und bleibt, bis dort alles übernommen ist:
 
-|                   | `baukasten/`                                          | `rigs/`                                              |
-| ----------------- | ----------------------------------------------------- | ---------------------------------------------------- |
-| Zeichnung         | aus den gezeichneten Motiven zerlegt, gleicher Strich | neu konstruiert, glatte Formen, einheitlicher Strich |
-| Ansichten         | vorn, Seite links und rechts, hinten                  | vorn, Seite, hinten                                  |
-| Instrumente       | Gitarre, Bass, Schlagzeug, Mikrofon, Sticks           | Mikrofon, Sticks                                     |
-| Gesicht im Profil | eines je Figur                                        | Kiefer, Brauen und Augen beweglich                   |
-| Dateien           | JSON und JavaScript                                   | SVG mit Gruppen je Gelenk                            |
+|             | `baukasten/`                                          | `rigs/`                                              |
+| ----------- | ----------------------------------------------------- | ---------------------------------------------------- |
+| Zeichnung   | aus den gezeichneten Motiven zerlegt, gleicher Strich | neu konstruiert, glatte Formen, einheitlicher Strich |
+| Ansichten   | vorn, Seite links und rechts, hinten                  | vorn, Seite, hinten                                  |
+| Instrumente | Gitarre, Bass, Schlagzeug, Mikrofon, Sticks           | Mikrofon, Sticks, Gitarre (Gitarrist)                |
+| Gesicht     | feste Köpfe, im Profil eines je Figur                 | Augen, Lider, Brauen, Mund (bisher Gitarrist)        |
+| Dateien     | JSON und JavaScript                                   | SVG mit Gruppen je Gelenk                            |
 
 ### Fassung `rigs/`
 
@@ -81,7 +82,33 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 
 **Stehende Teamfiguren:** `fotofigur` (blau, lila Haar, Strickmütze, Kamera), `brillenfigur` (gelb, Brille, gemustertes Hemd, Tasche mit Ace-Flagge), `wuschelfigur` (Fell in Regenbogenfarben, Kapuzenpulli „NUR NEIN!“, breiter Körper), `rapfigur` (umgedrehte Kappe, Schnurrbart, Shirt ohne Schrift, Cargohose; der Aufdruck „RAP GEGEN RECHTS“ bleibt als Variante erhalten), `tollenfigur` (blau, Haartolle, olivfarbene Weste, Armbänder, Hosenkette), `rotfigur` (rot, Kappe, Shirt „FCK AFD“, Stiefel), `bartfigur` (Bart, Kappe, offene Lederjacke, Shirt „YES HOMO“), `blondfigur` (grün, blonde Tolle, Sonnenbrille, olivfarbene Weste), `lederfigur` (grün, kurzes schwarzes Haar, Lederjacke, helles Shirt), `festivalfigur` (lila, Lockenkopf, Shirt mit der Wortmarke, Fell an den Unterarmen), `baerenfigur` (lila, runde Ohren, ausgefranste Jeansweste, Perlenkette, Medaillon), `dreadfigur` (Hakennase, großes Auge, dunkler Mantel, gemustertes Hemd) und `pinkfigur` (gelb, pinke Zöpfe, Jeansweste, Ukulele; in Ruhe liegen die Hände am Instrument). Posen und Gangarten wie bei der Band. Schriftzüge auf Shirts liegen in einer Gruppe `data-druck` und lassen sich über `display` ein- und ausblenden.
 
-Gitarre, Bass und Schlagzeug fehlen in dieser Fassung noch, ebenso passende Griffe.
+**Gesicht (bisher Gitarrist):** [`rigs/mimik.js`](rigs/mimik.js) bewegt Augen, Lider, Brauen und Mund am gezeichneten Kopf, vorn und
+im Profil. Ohne `gesicht` bleibt der Originalkopf unverändert.
+
+```js
+const spur = lautspur('Un ihr? Kommt rein!', 0.5, 2); // Laute mit Anfang und Ende in Sekunden
+setzePoseFrontal(svg, {
+  gesicht: gesichtBei('gitarrist', sekunde, { spur }),
+  kopf: kopfBeimSprechen('gitarrist', sekunde, spur),
+});
+```
+
+- Einzelwerte in `gesicht`: `lid`, `unterlid`, `blick_x`, `blick_y`, `braue`, `zorn`, `auf`, `breit`, `rund`, `winkel` und weitere, siehe Dateikopf.
+- `KINETIK` legt je Person Lidschlag, Blickwechsel, Weite des Mundes und Kopfbewegung fest.
+
+**Instrument (bisher Gitarrist):** [`rigs/instrument.js`](rigs/instrument.js) legt Gitarre, Gurt und beide Arme.
+
+```js
+setzePoseFrontal(svg, { spiel: { griff: 0.4, schlag: -1 } }); // Haltung
+setzePoseFrontal(svg, spielen('gitarrist', sekunde)); // Spielen im Takt, vorn und hinten
+setzePose(svg, spielen('gitarrist', sekunde, { von: 'rechts' })); // Seite, Schlaghand vorn; Bild dann spiegeln
+```
+
+- `griff` führt die Greifhand am Hals entlang, `schlag` die Schlaghand über die Saiten, `finger` hebt einzelne Finger.
+- `links: false` oder `rechts: false` gibt einen Arm frei, er folgt dann wieder den Gelenken.
+- Gehen und Spielen lassen sich verbinden: `{ ...gehen(t), spiel }`.
+
+Bass und Schlagzeug fehlen in dieser Fassung noch.
 
 ### Fassung `baukasten/`
 

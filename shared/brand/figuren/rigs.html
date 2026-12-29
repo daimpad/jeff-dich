@@ -136,6 +136,8 @@
         rollenFrontal,
         setzePoseFrontal,
       } from './rigs/steuerung-frontal.js';
+      import { spielen } from './rigs/instrument.js';
+      import { gesichtBei, kopfBeimSprechen, lautspur } from './rigs/mimik.js';
 
       const lade = (datei) => fetch(`rigs/${datei}.svg`).then((r) => r.text());
       const FRONTAL = {
@@ -191,6 +193,7 @@
         ernst: 'Ernst',
         zwinkern: 'Zwinkern',
       };
+      const INSTRUMENT = { gitarrist: 'Gitarre' };
       const wahl = {
         ansicht: 'front',
         figur: 'saengerin',
@@ -242,7 +245,13 @@
         [
           'bewegung',
           'Bewegung',
-          { aus: 'Aus', gehen: sitzt() ? 'Fahren' : 'Gehen', nicken: 'Kopfnicken' },
+          {
+            aus: 'Aus',
+            gehen: sitzt() ? 'Fahren' : 'Gehen',
+            nicken: 'Kopfnicken',
+            ...(svg.querySelector('[data-spiel]') && { spielen: 'Spielen' }),
+            ...(svg.querySelector('[data-gesicht]') && { sprechen: 'Sprechen' }),
+          },
         ],
         [
           'mimik',
@@ -256,7 +265,16 @@
           'Shirt',
           svg.querySelector('[data-druck]') ? { aus: 'Ohne Schrift', an: 'Mit Schrift' } : {},
         ],
-        ['instrument', 'In der Hand', { ohne: 'Nichts', mikro: 'Mikrofon', stick: 'Sticks' }],
+        [
+          'instrument',
+          'In der Hand',
+          {
+            ohne: 'Nichts',
+            mikro: 'Mikrofon',
+            stick: 'Sticks',
+            ...(svg.querySelector('[data-spiel]') && { eigenes: INSTRUMENT[wahl.figur] }),
+          },
+        ],
         [ansicht().handform, 'Hände', { offen: 'Offen', faust: 'Faust' }],
         ...(wahl.ansicht === 'profil'
           ? [
@@ -286,13 +304,16 @@
           return svg.querySelector('[data-mimik]:not([display="none"])')?.dataset.mimik;
         if (gruppe === 'druck')
           return svg.querySelector('[data-druck]:not([display="none"])') ? 'an' : 'aus';
+        if (gruppe === 'instrument' && pose.spiel) return 'eigenes';
         return wahl[gruppe] ?? pose[gruppe] ?? (gruppe === 'instrument' ? 'ohne' : 'offen');
       }
       const gespiegelt = () => wahl.ansicht === 'profil' && wahl.blick === 'rechts';
 
       function zeichne(p = pose) {
         if (!svg) return;
-        ansicht().setzePose(svg, p);
+        // Von rechts gesehen liegt die Schlaghand vorn
+        const spiel = p.spiel && { ...p.spiel, von: gespiegelt() ? 'rechts' : 'links' };
+        ansicht().setzePose(svg, { ...p, spiel });
         svg.style.transform = gespiegelt() ? 'scaleX(-1)' : '';
         buehne.style.background = wahl.grund;
       }
@@ -311,7 +332,7 @@
         if (nummer !== laden) return;
         if (!behalten) {
           if (!(wahl.pose in posen())) wahl.pose = 'stehen';
-          pose = ansicht().poseFuer(wahl.figur, wahl.pose);
+          pose = { ...ansicht().poseFuer(wahl.figur, wahl.pose), spiel: pose.spiel };
         }
         svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
         pose = { ...grundpose(svg), ...pose };
@@ -326,10 +347,21 @@
             wert === 'an' ? e.removeAttribute('display') : e.setAttribute('display', 'none');
           return aktualisiere();
         }
+        if (gruppe === 'instrument') {
+          pose.spiel = wert === 'eigenes' ? {} : undefined;
+          if (wert === 'eigenes') wert = 'ohne';
+          else if (wahl.bewegung === 'spielen') wahl.bewegung = 'aus';
+        }
+        if (gruppe === 'bewegung' && wert === 'spielen')
+          Object.assign(pose, { spiel: {}, instrument: 'ohne' });
         if (gruppe in wahl) wahl[gruppe] = wert;
         else pose[gruppe] = wert;
         // Vorn und hinten teilen sich die Gelenke: Beim Umdrehen bleibt die Pose stehen
         if (gruppe === 'ansicht') return wechsle(hole === ansicht().poseFuer);
+        if (gruppe === 'figur') {
+          delete pose.spiel;
+          if (['spielen', 'sprechen'].includes(wahl.bewegung)) wahl.bewegung = 'aus';
+        }
         if (gruppe === 'figur') return wechsle(wahl.pose === 'eigene' && !sitzt());
         if (gruppe === 'pose') pose = { ...grundpose(svg), ...hole(wahl.figur, wert) };
         // Ein Instrument braucht die Faust, eine offene Hand hält nichts
@@ -415,6 +447,8 @@
         c.toBlob((blob) => speichere(blob, 'png'));
       });
 
+      const SATZ = [...lautspur('Un ihr?', 0.8, 1.35), ...lautspur('Kommt rein!', 1.7, 2.6)];
+      const versetzt = (um) => (l) => ({ ...l, von: l.von + um, bis: l.bis + um });
       function takt(zeit) {
         const { gehen: laufe, rollen: rolle, nicken: nicke, handform } = ansicht();
         const { auge, mimik, [handform]: hand } = pose;
@@ -422,8 +456,29 @@
           const fahrt = rolle((zeit / 1500) % 1, wahl.figur !== 'elfe');
           zeichne({ ...pose, ...fahrt, auge, mimik });
         } else if (svg && wahl.bewegung === 'gehen')
-          zeichne({ ...laufe((zeit / 1100) % 1), auge, mimik, [handform]: hand });
+          zeichne({
+            ...laufe((zeit / 1100) % 1),
+            auge,
+            mimik,
+            [handform]: hand,
+            spiel: pose.spiel,
+          });
         if (svg && wahl.bewegung === 'nicken') zeichne(nicke((zeit / 600) % 1, pose));
+        const sekunde = zeit / 1000;
+        if (svg && wahl.bewegung === 'spielen')
+          zeichne({
+            ...pose,
+            ...spielen(wahl.figur, sekunde),
+            gesicht: gesichtBei(wahl.figur, sekunde),
+          });
+        if (svg && wahl.bewegung === 'sprechen') {
+          const t = sekunde % 5;
+          zeichne({
+            ...pose,
+            kopf: (pose.kopf ?? 0) + kopfBeimSprechen(wahl.figur, t, SATZ),
+            gesicht: gesichtBei(wahl.figur, sekunde, { spur: SATZ.map(versetzt(sekunde - t)) }),
+          });
+        }
         requestAnimationFrame(takt);
       }
       requestAnimationFrame(takt);

@@ -10,6 +10,8 @@
  * Kopf und Oberkörper: positiv = Neigung zur linken Seite der Figur.
  * kurz_<teil>: Verkürzung für Glieder, die auf den Betrachter zu oder von ihm weg zeigen (1 = volle Länge).
  */
+import { setzeSpiel } from './instrument.js';
+import { setzeGesicht } from './mimik.js';
 import { IM_ROLLSTUHL, grundpose, ohneBeine } from './steuerung.js';
 
 export const GELENKE_FRONTAL = {
@@ -156,6 +158,7 @@ const summe = (pose, seite) =>
 /** Pose auf ein geladenes Front- oder Rückenbild anwenden; nicht genannte Gelenke gehen in die Ruhelage. */
 export function setzePoseFrontal(svg, winkelwerte = {}) {
   const pose = { ...grundpose(svg), ...winkelwerte };
+  setzeSpiel(svg, pose.spiel);
   const hinten = svg.dataset.ansicht === 'hinten';
   for (const g of svg.querySelectorAll('[data-teil]')) {
     const { teil, px, py } = g.dataset;
@@ -209,7 +212,13 @@ export function setzePoseFrontal(svg, winkelwerte = {}) {
   const koepfe = [...svg.querySelectorAll('[data-mimik]')];
   const ersatz = { singen: 'schreien', schreien: 'singen', lachen: 'grinsen', grinsen: 'lachen' };
   const wunsch = pose.mimik ? [pose.mimik, ersatz[pose.mimik], 'lachen'] : [];
-  const mimik = wunsch.find((m) => koepfe.some((k) => k.dataset.mimik === m)) ?? 'neutral';
+  // Lebendiges Gesicht: der Kopf mit den Maßen für mimik.js, meist der neutrale
+  const lebendig = pose.gesicht && !pose.mimik && svg.querySelector('[data-mimik] [data-gesicht]');
+  const mimik =
+    lebendig?.closest('[data-mimik]').dataset.mimik ??
+    wunsch.find((m) => koepfe.some((k) => k.dataset.mimik === m)) ??
+    'neutral';
+  setzeGesicht(svg, lebendig ? pose.gesicht : null);
   for (const k of koepfe) zeige(k, k.dataset.mimik === mimik);
 }
 
