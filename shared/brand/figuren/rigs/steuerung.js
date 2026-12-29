@@ -30,6 +30,16 @@ export const GELENKE = {
   fuss_fern: ['Fuß hinten', -20, 20],
 };
 
+/** Handformen; alle Figuren haben sie in jeder Ansicht. */
+export const HANDFORMEN = {
+  offen: 'Offen',
+  faust: 'Faust',
+  rock: 'Rockhand',
+  peace: 'Peace',
+  zeigen: 'Zeigen',
+  daumen: 'Daumen',
+};
+
 export const POSEN = {
   stehen: {},
   schritt: {
@@ -90,6 +100,37 @@ export const POSEN = {
     y: 5,
     hand: 'faust',
   },
+  rennen: {
+    oberkoerper: -9,
+    kopf: 5,
+    oberarm_nah: -46,
+    unterarm_nah: 82,
+    oberarm_fern: 42,
+    unterarm_fern: 88,
+    oberschenkel_nah: 58,
+    unterschenkel_nah: 66,
+    oberschenkel_fern: -28,
+    unterschenkel_fern: 52,
+    fuss_fern: -16,
+    y: -14,
+    hand: 'faust',
+  },
+  rock: {
+    kopf: 6,
+    oberarm_nah: -10,
+    unterarm_nah: 20,
+    oberarm_fern: 120,
+    unterarm_fern: 18,
+    oberschenkel_nah: 9,
+    oberschenkel_fern: -10,
+    unterschenkel_fern: 6,
+    y: 4,
+    hand_form_fern: 'rock',
+  },
+  winken: { kopf: 3, oberarm_fern: 104, unterarm_fern: 46 },
+  peace: { kopf: 2, oberarm_fern: 78, unterarm_fern: 78, hand_form_fern: 'peace' },
+  zeigen: { oberarm_fern: 82, unterarm_fern: 6, hand_form_fern: 'zeigen' },
+  daumen: { oberarm_fern: 34, unterarm_fern: 58, hand_form_fern: 'daumen' },
   sprung: {
     kopf: 6,
     braue: 8,
@@ -124,19 +165,41 @@ export const POSEN = {
 
 /** Breite Schultern, kurze Reichweite: Mikrofon weiter vom Mund, erhobene Faust weiter vor dem Gesicht. */
 const FAUST_FREI = { oberarm_fern: 116, unterarm_fern: 4 };
+// Hand vor dem Gesicht statt dahinter
+const HAND_FREI = {
+  rock: FAUST_FREI,
+  winken: { oberarm_fern: 94, unterarm_fern: 30 },
+  peace: { oberarm_fern: 62, unterarm_fern: 58 },
+};
 const JE_FIGUR = {
+  festivalfigur: HAND_FREI,
+  rotfigur: HAND_FREI,
+  // Kurze Arme an einem breiten Körper: Die Hand braucht mehr Abstand
+  wuschelfigur: {
+    rock: { oberarm_fern: 104, unterarm_fern: 8 },
+    winken: { oberarm_fern: 98, unterarm_fern: 12 },
+    peace: { oberarm_fern: 84, unterarm_fern: 14 },
+    daumen: { oberarm_fern: 66, unterarm_fern: 20 },
+  },
+  grossauge: HAND_FREI,
+  dreadfigur: HAND_FREI,
   gitarrist: {
+    ...HAND_FREI,
     singen: { oberarm_nah: 67, unterarm_nah: 54, hand_nah: 14 },
     faust: FAUST_FREI,
     sprung: FAUST_FREI,
   },
   // Der linke Arm endet unter dem Ellbogen, der rechte ist kurz und hält das Mikrofon
   elfe: {
+    rock: { oberarm_fern: 92, unterarm_fern: 14 },
+    winken: { oberarm_fern: 82, unterarm_fern: 22 },
+    peace: { oberarm_fern: 76, unterarm_fern: 28 },
     singen: { oberarm_nah: 12, unterarm_nah: 40, oberarm_fern: 66, unterarm_fern: 66 },
     sticks: { oberarm_nah: 20, unterarm_nah: 40, oberarm_fern: 74, unterarm_fern: 50 },
     faust: { oberarm_nah: 10, unterarm_nah: 40, oberarm_fern: 92, unterarm_fern: 14 },
   },
   schlagzeuger: {
+    ...HAND_FREI,
     singen: { oberarm_nah: 71, unterarm_nah: 53, hand_nah: 12 },
     faust: FAUST_FREI,
     sprung: FAUST_FREI,
@@ -241,9 +304,14 @@ export function setzePose(svg, winkelwerte = {}) {
     }
   };
   const instrument = pose.instrument ?? 'ohne';
-  const faust = pose.hand === 'faust' || instrument !== 'ohne';
-  zeige('[data-variante="offen"]', !faust);
-  zeige('[data-variante="faust"]', faust);
+  // hand gilt für beide Hände, hand_form_nah und hand_form_fern für eine
+  for (const seite of ['nah', 'fern']) {
+    const form =
+      instrument === 'ohne' ? (pose[`hand_form_${seite}`] ?? pose.hand ?? 'offen') : 'faust';
+    const hand = `[data-teil="hand_${seite}"] [data-variante`;
+    zeige(`${hand}]`, false);
+    zeige(`${hand}~="${form}"]`, true);
+  }
   zeige('[data-variante="auge_offen"]', pose.auge !== 'zu');
   zeige('[data-variante="auge_zu"]', pose.auge === 'zu');
   zeige('[data-instrument]', false);
@@ -334,4 +402,29 @@ export function nicken(t, pose = {}) {
     oberarm_nah: (pose.oberarm_nah ?? 0) + 5 * s,
     unterarm_nah: (pose.unterarm_nah ?? 0) + 6 * s,
   };
+}
+
+/** Kräftiges Kopfschwingen im Takt über einer beliebigen Pose, t von 0 bis 1. */
+export function headbangen(t, pose = {}) {
+  const s = (1 - Math.cos(t * 2 * Math.PI)) / 2;
+  return {
+    ...pose,
+    kopf: (pose.kopf ?? 0) - 24 * s,
+    oberkoerper: (pose.oberkoerper ?? 0) - 7 * s,
+    oberarm_nah: (pose.oberarm_nah ?? 0) + 8 * s,
+    unterarm_nah: (pose.unterarm_nah ?? 0) + 8 * s,
+  };
+}
+
+/** Arme wiegen über einer beliebigen Pose, erhobene stärker als hängende; t von 0 bis 1, für alle Ansichten. */
+export function armeBewegen(t, pose = {}, seiten = ['nah', 'fern']) {
+  const neu = { ...pose };
+  seiten.forEach((seite, i) => {
+    const [o, u] = [pose[`oberarm_${seite}`] ?? 0, pose[`unterarm_${seite}`] ?? 0];
+    const hoch = Math.abs(o) > 55 || Math.abs(o + u) > 95;
+    const welle = (v) => Math.sin((t + i / 2 + v) * 2 * Math.PI);
+    neu[`oberarm_${seite}`] = o + (hoch ? 5 : 2) * welle(0);
+    neu[`unterarm_${seite}`] = u + (hoch ? 12 : 3) * welle(-0.08);
+  });
+  return neu;
 }

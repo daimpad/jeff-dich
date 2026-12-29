@@ -113,7 +113,7 @@ def baue(fig,sicht,teile):
     def deckel(s):
         h=lambda m:haende.Hand(pal,H[:2],H[2],H[3],H[4]*m); o=''
         for seite,(fern,m) in dict(a=(not vorn,1),b=(vorn,-1)).items():
-            for n,u in(('offen',haende.OFFEN),('faust',haende.FAUST_FERN if fern else haende.FAUST_NAH)): o+=f'<g data-variante="{n}" data-seite="{seite}"{"" if (seite,n)==("a","offen") else " display=\"none\""}>{haende.deckel(h(m),u)}</g>'
+            for n,u in(('offen',haende.OFFEN),(haende.GEBALLT,haende.umriss_von('faust',fern))): o+=f'<g data-variante="{n}" data-seite="{seite}"{"" if (seite,n)==("a","offen") else " display=\"none\""}>{haende.deckel(h(m),u)}</g>'
         return g('hand_'+s,H,o)
     offen,faust=(haende.offen_fein,haende.faust_fein) if fein else (haende.offen,haende.faust)
     spielt=d.get('spielt')
@@ -123,6 +123,7 @@ def baue(fig,sicht,teile):
             ins=lambda n,T:f'<g data-instrument="{n}" display="none">{T}</g>'
             o+=f'<g data-variante="offen" data-seite="{seite}"{"" if seite=="a" else " display=\"none\""}>{offen(h(m),fern).T}</g>'
             o+=f'<g data-variante="faust" data-seite="{seite}" display="none">{ins("mikro",haende.mikro(h(m)).T)}{ins("stick",haende.stick(h(m)).T)}{faust(h(m),fern).T}</g>'
+            for n in haende.STRECK: o+=f'<g data-variante="{n}" data-seite="{seite}" display="none">{haende.geste(h(m),n,fern,fein).T}</g>'
         return o
     unterarm=lambda s,extra='':g('unterarm_'+s,E,schub('unterarm_'+s,E,H,g('hand_'+s,H,hand(s)))+kurz('unterarm_'+s,E,H,str(B))+schub('unterarm_'+s,E,H,'' if arm_u!='haut' else deckel(s) if fein else str(Bd)))
     kurze=d.get('arme',{}) # Seite -> Gelenkkreis, in dem ein kuerzerer Arm ohne Hand endet

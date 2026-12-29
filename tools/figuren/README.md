@@ -25,11 +25,11 @@ nicht im Repo.
 2. **Zerlegen:** `rigplan.py` enthält je Figur und Ansicht Schnitte und Gelenke, `rigbau.py` schneidet die Teile und
    ergänzt verdeckte Flächen.
 3. **Hände und Dinge:** `rigteile.py` zeichnet Handformen und legt fest, wie Instrumente gehalten werden.
-4. **Ausgabe:** `rigdaten.py` schreibt die JSON-Dateien für `shared/brand/figuren/baukasten`, `bogen.mjs` einen Prüfbogen mit
-   allen Posen, `rigmotive.py` (mit `einzel.mjs`) Rig-Posen als fertige Motive mit einem Pfad je Farbe.
-5. **Baukasten als Einzeldatei:** `node tools/figuren/baukasten-einzeln.mjs <ausgabe.html>`.
+4. **Ausgabe:** `rigdaten.py` schreibt die Teile als JSON, `bogen.mjs` einen Prüfbogen mit allen Posen, `rigmotive.py` (mit
+   `einzel.mjs`) Rig-Posen als fertige Motive mit einem Pfad je Farbe.
 
-`bogen.mjs` und `einzel.mjs` gehören neben `figur-rig.js`.
+Diese Schritte gehörten zum früheren Figuren-Baukasten (`shared/brand/figuren/baukasten/`), der durch `rigs/` ersetzt ist. Seine
+Dateien, darunter `figur-rig.js` für `bogen.mjs` und `einzel.mjs`, stehen noch in der Git-Historie (bis Pull Request 85).
 
 Voraussetzungen: Python 3 mit OpenCV, NumPy, Pillow, potracer und PyTorch, dazu `rsvg-convert`, SVGO und das Modell
 `RealESRGAN_x4plus_anime_6B` (nicht im Repo). In `vorlage/` liegen Hilfen für Bildquellen und Passung.

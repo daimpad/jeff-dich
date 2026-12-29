@@ -40,6 +40,7 @@ def offen(h,fern=False):
 RUND=15.3 # Halbmesser des Handgelenks im Handmass
 def rund(o):
     """ersetzt das gerade Ende am Handgelenk durch den Gelenkkreis"""
+    if not isinstance(o,str): o=' '.join(f'{x:.2f},{y:.2f}'+('!' if e else '') for x,y,e in o)
     q=o.split()[1:-1]; k=' '.join(f'{RUND*math.cos(math.radians(a)):.2f},{RUND*math.sin(math.radians(a)):.2f}' for a in range(0,-181,-20)); return k+' '+' '.join(q)
 def deckel(h,o):
     """Flicken ohne Linie ueber dem Gelenkkreis: die Kappe des Unterarms verschwindet bei jedem Winkel"""
@@ -80,6 +81,81 @@ def faust(h,fern=False):
     if 'haut_s' in h.T.pal and FAUST_NAH[:3]=='-13': h.T.sch('haut_s',(h.pp('27.8,46 26,30 22,20'),-6*h.l*(1 if h.d>0 else -1)))
     h.li(f'{NK[0][0]:.1f},{NK[0][1]:.1f} -10,54 -8.6,45! -13,39.5 -19,40.5 -23,46',f'{NK[1][0]:.1f},{NK[1][1]:.1f} 4.2,54 3.7,44! -1.5,38 -7,39.5 -8.6,45',f'{NK[2][0]:.1f},{NK[2][1]:.1f} 16.2,52 15,43! 11,37.5 6,38.5 3.7,44','15,43 18.5,37.5 23,37.5 26.8,42','-24.7,51 -24.6,45 -22,36 -16,28')
     return h
+# ---------------------------------------------------------------- Zeichen mit der Hand: einzelne Finger gestreckt, die uebrigen eingerollt
+# Grundglied je Finger bei der Faust: x, y, Halbmesser; danach Richtung (90 = gerade) und Laenge des gestreckten Fingers
+KN=dict(nah=[(-17.2,59.5,7.8),(-3,62.8,7.9),(10.3,61,7.4),(21.6,53.6,7)],fern=[(-18,59.5,9),(-1.2,62.8,8.4),(13,61,7.8),(22.8,51.5,7)])
+STRECK={'rock':{0:(94,91),3:(80,82)},'peace':{0:(103,92),1:(83,97)},'zeigen':{0:(92,94)},'daumen':{}}
+def zeichen(name,seite):
+    """Umriss und Innenlinien einer Handform; seite: nah = Handruecken, fern = Handflaeche"""
+    K=KN[seite]; S=STRECK[name]; fern=seite=='fern'; F=[]
+    for i,(x,y,r) in enumerate(K):
+        if i not in S: F.append(None); continue
+        w,l=S[i]; a=math.radians(w); ux,uy=math.cos(a),math.sin(a); h=6.3 if i<3 else 5.7; y0=44; t=(l-y0)/uy # Achse vom Grundgelenk zur Kuppe
+        F.append(dict(o=(x,y0),u=(ux,uy),n=(-uy,ux),h=h,t=t,w=w)) # n zeigt zur Daumenseite
+    def kante(f,s,t): h=f['h']*(1-.09*t/f['t']); return f['o'][0]+f['u'][0]*t+s*f['n'][0]*h,f['o'][1]+f['u'][1]*t+s*f['n'][1]*h
+    def schnitt(f,s,c):
+        """wo die Fingerkante aus dem Kreis des eingerollten Nachbarn tritt"""
+        for j in range(400,0,-1):
+            p=kante(f,s,f['t']*j/400)
+            if math.dist(p,c[:2])<=c[2]: return p
+        return kante(f,s,f['t']*.25)
+    P=[] # Schnittpunkt zwischen Finger i und i+1
+    for i in range(3):
+        a,b=F[i],F[i+1]
+        if a and b: # Gabel zwischen zwei gestreckten Fingern
+            p=min(((math.dist(kante(a,-1,a['t']*j/200),kante(b,1,b['t']*j/200)),j) for j in range(1,200)),key=lambda q:abs(q[0]-3.4)); u,v=kante(a,-1,a['t']*p[1]/200),kante(b,1,b['t']*p[1]/200); P.append(((u[0]+v[0])/2,(u[1]+v[1])/2))
+        elif a: P.append(schnitt(a,-1,K[i+1]))
+        elif b: P.append(schnitt(b,1,K[i]))
+        else: P.append((NK if not fern else FK)[i])
+    o=[]
+    for i,(x,y,r) in enumerate(K):
+        f=F[i]
+        if i: o.append((*P[i-1],True))
+        if f:
+            t=f['t']; ab=lambda p:(p[0]-f['o'][0])*f['u'][0]+(p[1]-f['o'][1])*f['u'][1]
+            a=ab(P[i-1]) if i else t*.12; b=ab(P[i]) if i<3 else t*.12
+            if i==0: o.append((*kante(f,1,a),True))
+            o+=[(*kante(f,1,a+(t-a)*q),False) for q in(.45,.86)]
+            o+=[(*[float(v) for v in q.split(',')],False) for q in ku(f['o'][0]+f['u'][0]*t,f['o'][1]+f['u'][1]*t,f['h']*.91,f['w']).split()]
+            o+=[(*kante(f,-1,b+(t-b)*q),False) for q in(.86,.45)]
+            if i==3: o.append((*kante(f,-1,b),False))
+        else:
+            c=lambda p:math.degrees(math.atan2(p[1]-y,p[0]-x)); u=c(P[i-1]) if i else 172; v=c(P[i]) if i<3 else 8
+            if i and u<v: u+=360
+            n=max(3,round(abs(u-v)/38)+1); o+=[(x+r*math.cos(math.radians(u+(v-u)*j/(n-1))),y+r*math.sin(math.radians(u+(v-u)*j/(n-1))),False) for j in range(1 if i else 0,n-1 if i<3 else n)]
+    if name=='daumen': d='-13,-9! -16,4 -22,13 -33,17 -46,17.5 '+ku(-55,24.5,6.6,186,ang=80)+' -46,33.5 -36,37 -28.5,43!'
+    elif fern: d='-13,-9! -17.5,5 -24,17 -28,30 -28,42'
+    else: d=f'-13,-9! -17,5 -24,15 -31,25 -35.5,36 -36.3,45 {ku(-30.7,50.5,5.4,110,ang=72)} -24.7,51!'
+    return pts(d)+o+pts('28.8,40 26,24 20.5,7 15,-9!' if fern else '27.6,40 25.3,25 20,8 15,-9!'),P,F
+def umriss_von(name,fern): return {'offen':OFFEN,'faust':FAUST_FERN if fern else FAUST_NAH}.get(name) or zeichen(name,'fern' if fern else 'nah')[0]
+def geste(h,name,fern=False,fein=False):
+    """Handform aus STRECK zeichnen; fein: runder Ansatz am Handgelenk und feinere Linien wie bei den Teamfiguren"""
+    U,P,F=zeichen(name,'fern' if fern else 'nah'); g=1 if h.d>0 else -1; W=lambda *l:' '.join(f'{x:.2f},{y:.2f}' for x,y in l)
+    h.fl(rund(U) if fein else U)
+    if 'haut_s' in h.T.pal and not(F[3] and fern): h.T.sch('haut_s',(h.pp('27.8,46 26,30 22,20') if not fern else h.pp('28.6,42 26,28 22,16'),-6*h.l*g))
+    if fern:
+        S=[f'{W(P[0])} -8.8,55 -8,48'] if not(F[0] and F[1]) else []
+        if not F[1]: S.append(f'{W(P[1])} 6.4,50 4.5,36 -1.5,30 -8,32')
+        elif not F[2]: S.append(f'{W(P[1])} 5.4,53 5.2,49')
+        if not F[2]: S.append(f'{W(P[2])} 19,46 16.5,33 10.5,27.5 4,32')
+        if not F[3]: S.append('18.7,42 22.5,33 28,33')
+        if name=='daumen': S+=['-8,48 -9.5,34 -16,29 -23.5,33','-28.5,43 -25,35 -16,24 -13,14']; S[0]=f'{W(P[0])} -8.8,56 -8,48'
+        h.li(*S)
+        if name!='daumen': # Daumen liegt quer ueber den eingerollten Fingern
+            m=5 if name=='peace' else 0; D=f'-26.5,24 -28.6,34 -28.8,46! -19,51 -8,53 {2+m},52 {7+m},47 {6+m},40.5 {0+m},37 -8,35.5 -14,29 -13,20'
+            h.T.f('haut',h.pp(f'-26,26! -15,22! -14,30 -8,35.5 {0+m},37 {6+m},40.5 {7+m},47 {2+m},52 -8,53 -19,51 -28,46!')); h.li(D,w=WK)
+        return h
+    B=[(-23,46,-19,40.5,-13,39.5,-8.6,45),(-8.6,45,-7,39.5,-1.5,38,3.7,44),(3.7,44,6,38.5,11,37.5,15,43),(15,43,18.5,37.5,23,37.5,26.8,42)]; E=[(-10,54,-8.6,45),(4.2,54,3.7,44),(16.2,52,15,43)]
+    h.li(*[f'{W(P[i])} {a},{b} {c},{d}' for i,(a,b,c,d) in enumerate(E) if not(F[i] and F[i+1])],w=WK if fein is False else 2.4)
+    h.li(*[' '.join(f'{b[k]},{b[k+1]}' for k in range(0,8,2)) for i,b in enumerate(B) if not F[i]])
+    if name!='daumen': h.li('-24.7,51 -24.6,45 -22,36 -16,28')
+    else: h.li('-28.5,43 -23,36 -18,27')
+    if fein: # Naegel auf den gestreckten Fingern
+        for f in F:
+            if f: q=lambda a,b:(f['o'][0]+f['u'][0]*a+f['n'][0]*b,f['o'][1]+f['u'][1]*a+f['n'][1]*b); t=f['t']; h.li(W(q(t+1.5,3.3),q(t-3,2.4),q(t-3,-2.4),q(t+1.5,-3.3)),w=1.2)
+        if name=='daumen': h.li('-56.5,28.5 -51.5,27.4 -51.5,21.6 -56.5,20.4',w=1.2)
+    return h
+FORMEN=('offen','faust',*STRECK); GEBALLT=' '.join(FORMEN[1:]) # am Handgelenk sind alle ausser der offenen Hand gleich
 def mikro(h):
     """Mikrofon quer durch die Faust, Kopf auf der Daumenseite"""
     x=1/abs(h.d); g=lambda s:' '.join(f'{(float(a.split(",")[0]))*x:.2f},{a.split(",")[1]}' for a in s.split())
