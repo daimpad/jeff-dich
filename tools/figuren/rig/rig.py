@@ -2,7 +2,7 @@
 import math,pathlib,sys
 from form import zotte,Teil,pts,kurve,abtasten,bogen,innen,WK,WI
 from figuren import F,PAL,ALLG
-import haende,rumpf,rollstuhl,grundpose,team,gesicht,instrument
+import haende,rumpf,rollstuhl,grundpose,team,gesicht,instrument,schlagzeug
 BOOT_REF=(33,181,857,994)
 SCHRITT=5.5 # Grad, um die das abgewandte Bein in der Ruhehaltung vorn steht
 FERN=dict(arm=(-2,-4),bein=(0,-5)) # Versatz der abgewandten Glieder
@@ -161,13 +161,34 @@ def am_instrument(d,T,pal,ok):
     for x,y in bd[1]: Bd.k('metall',x,y,bd[2])
     von=lambda s:f' data-von="{s}"'; o={}
     for s in('links','rechts'):
-        vorn=s=='rechts'; flaeche,greifer=instrument.griff_seite(N,M,vorn); hand=dict(links=flaeche,rechts=str(instrument.zupfhand(haende.Hand(pal,(0,0),0,hd[3]*.92,hd[4])).T))
-        arm=lambda a,s=s,hand=hand:Z.gruppe(a,Z.seitlich(hand[a],str(Bd),d["armlinien"],dict(ober=[q for f in d["schatten"]["oberarm"] for q in f[1:]],unter=[q for f in d["schatten"]["unterarm"] for q in f[1:]]),innen),von(s)); finger=f'<g data-griffstelle="">{greifer}</g>'; bild=instrument.gitarre((0,0),M,vorn,pal)
+        vorn=s=='rechts'; flaeche,greifer=instrument.griff_seite(N,M,vorn,i.get('hand',1)); hand=dict(links=flaeche,rechts=str(instrument.schlaghand(i['name'],haende.Hand(pal,(0,0),0,hd[3]*.92,hd[4])).T))
+        arm=lambda a,s=s,hand=hand:Z.gruppe(a,Z.seitlich(hand[a],str(Bd),d["armlinien"],dict(ober=[q for f in d["schatten"]["oberarm"] for q in f[1:]],unter=[q for f in d["schatten"]["unterarm"] for q in f[1:]]),innen),von(s)); finger=f'<g data-griffstelle="">{greifer}</g>'; bild=instrument.zeichnung(i['name'],(0,0),M,vorn,pal)
         m=instrument.mass(i,M,schulter=i['schulter'],nah=s); lage=f"<g{von(s)} data-spiel='{m}' data-name=\"{i['name']}\" display=\"none\"><g data-lage=\"\">{(bild+finger) if vorn else finger+bild}</g></g>"
-        gu=[instrument.gurt(dict(start=q['start'],zug=q['zug'],knopf=getattr(instrument,q['ende'])),i['gurt']['breite'],pal,von(s)) for q in i['gurt'][s]]
+        gu=[instrument.gurt(dict(start=q['start'],zug=q['zug'],knopf=getattr(instrument.MODELLE[i['name']],q['ende'])),i['gurt']['breite'],pal,von(s)) for q in i['gurt'][s]]
         o[s]=(arm,lage,gu)
     (al,gl,ul),(ar,gr,ur)=o['links'],o['rechts']
     return dict(hinten=ok(ur[0]+al('rechts')+gl+ar('links')),rumpf=ul[0]+ur[1],vorn=gr+al('links')+ar('rechts'))
+def im_raum(d,pal,taille):
+    """Einschuebe fuer Mikrofon und Schlagzeug im Profil; raum.js legt Arme, Haende und Stoecke"""
+    ra=d['raum']; N=lambda:Teil(pal); el,hd=d['ellbogen'],d['hand']; ez=achse(d['schulter'],el[:2],hd); ua,ub,kap=oberes(el[:2],el[2],ez); r=rand(el[:2],ez,el[2])[2]; hart='aermel' in d
+    OA=[(x,y,False) for x,y,*_ in pts(d['oberarm'][0])+pts(d['oberarm'][1])+list(reversed(kap))]; UA=[(x,y,k>8) for k,(x,y,*_) in enumerate(bogen(*el[:2],el[2],r-90,r-270)+pts(d['unterarm'][0])+pts(d['unterarm'][1])[::-1])]
+    Z=instrument.Spielarm(d['schulter'],el,hd,OA,UA,pal); bd=d['band'] or ('',[]); Bd=N()
+    if bd[0]: Bd.fl('schwarz',bd[0])
+    for x,y in bd[1]: Bd.k('metall',x,y,bd[2])
+    if len(bd)>3: Bd.ls(bd[3])
+    sch=lambda n:[q for f in d['schatten'][n] for q in f[1:]]; o=dict(ganz='',hinten='',mitte='',vorn=''); trommelt=ra['name']=='schlagzeug'
+    for von in('links','rechts'):
+        k=f' data-von="{von}"'; fern='rechts' if von=='links' else 'links'
+        def arm(s,f):
+            HD=lambda:haende.Hand(pal,(0,0),0,hd[3],hd[4]); hand=('' if trommelt else str(haende.mikro(HD()).T))+str(haende.faust(HD(),f).T); q=Z.seitlich(hand,str(Bd),d['armlinien'],dict(ober=sch('oberarm'),unter=sch('unterarm')),innen)
+            if hart: q+=Z.aermel(d['aermel'][0],sch('aermel'),d['aermel'][1])
+            return Z.gruppe(s,(schlagzeug.stock(pal) if trommelt else '')+q,k) if s in ra['arme'] else ''
+        m=dict(schulter=[*d['schulter'][:2]],x=ra['x'],mitte=ra['mitte'],faust=round(hd[3]/100,3)); spitze=''; B_={}
+        if trommelt:
+            m.pop('mitte'); B_=schlagzeug.aufbau(schlagzeug.Sicht(von,pal,ra['mitte']),ra['tief'],m); spitze=f'<g{k} data-stockspitze="{von}" display="none">{schlagzeug.stock(pal)}</g>'; mass=B_['mass']
+        else: mass=f"<g data-spiel='{schlagzeug.masse('mikro',ansicht=von,mund=ra['mund'],winkel=ra['winkel'],pol=ra['pol'],kopf=ra['kopf'],**m)}' data-name=\"mikro\" display=\"none\"></g>"
+        t=lambda n:B_.get(n,'').replace('data-spielteil=""','data-spielteil=""'+k); o['ganz']+=mass.replace('<g ',f'<g{k} ',1)+t('hinten'); o['mitte']+=t('mitte')+arm(fern,True); o['vorn']+=arm(von,False)+t('vorn')+t('oben')+spitze
+    return o
 def baue(fig):
     d=F[fig]; N=lambda:Teil({**ALLG,**PAL[fig]}); T=zeichne(fig); hu,kn,el=d['huefte'][:2],d['knie'][:2],d['ellbogen'][:2]; ho=d['hand'][:2]; kc=tuple(round(v,1) for v in d['knoechel'][:2])
     v=lambda n,t,an=True:f'<g data-variante="{n}"{"" if an else " display=\"none\""}>{t}</g>'
@@ -180,7 +201,8 @@ def baue(fig):
     kopf=g('kopf',d['nacken'],gesicht.seite(fig,kf,T['mund'],au,bu,{**ALLG,**PAL[fig]}) if fig in gesicht.S else kf+T['mund']+au+bu)
     ver=lambda q,i,n:f'<g data-ebene="{n}" transform="translate({q[0]} {q[1]})">{i}</g>'
     J=am_instrument(d,T,{**ALLG,**instrument.FARBEN,**PAL[fig]},lambda x:g('oberkoerper',taille,x)) if 'spielt' in d else dict(hinten='',rumpf='',vorn='')
-    korp=(ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+J['hinten']+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+str(T.get('guertel',''))+g('oberkoerper',taille,str(T['oberkoerper'])+J['rumpf']+kopf+(str(d['ueberkopf'](N())) if 'ueberkopf' in d else '')+arm('nah')+J['vorn']))
+    J={**dict(ganz='',mitte=''),**(im_raum(d,{**ALLG,**(schlagzeug.FARBEN if d['raum']['name']=='schlagzeug' else {}),**PAL[fig]},taille) if 'raum' in d else J)}; J.setdefault('rumpf','')
+    korp=(J['ganz']+ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+J['hinten']+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+J['mitte']+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+str(T.get('guertel',''))+g('oberkoerper',taille,str(T['oberkoerper'])+J['rumpf']+kopf+(str(d['ueberkopf'](N())) if 'ueberkopf' in d else '')+arm('nah')+('' if 'raum' in d else J['vorn']))+(J['vorn'] if 'raum' in d else ''))
     if 'oberschenkel_nah' in d.get('grund',{}):
         hinter,lehne,vor=rollstuhl.seite(lambda:Teil({**ALLG,**PAL[fig]})); ok=lambda x:g('oberkoerper',taille,x)
         korp=(hinter+ver(FERN['arm'],ok(arm('fern')),'arm_fern')+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+lehne+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+ok(str(T['oberkoerper'])+kopf)+vor+ok(arm('nah')))

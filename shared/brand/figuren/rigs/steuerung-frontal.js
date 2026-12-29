@@ -8,6 +8,7 @@
  * „links“ und „rechts“ meinen die Seite der Figur, nicht die des Bildes. Dieselbe Pose passt deshalb
  * auf Front und Rücken. Winkel in Grad, 0 = Ruhelage. Arme und Beine: positiv = vom Körper weg.
  * Kopf und Oberkörper: positiv = Neigung zur linken Seite der Figur.
+ * hinten: { … } gilt nur für das Rückenbild, zum Beispiel für Beine, die beim Sitzen vom Betrachter weg zeigen.
  * kurz_<teil>: Verkürzung für Glieder, die auf den Betrachter zu oder von ihm weg zeigen (1 = volle Länge).
  */
 import { setzeSpiel } from './instrument.js';
@@ -157,9 +158,10 @@ const summe = (pose, seite) =>
 
 /** Pose auf ein geladenes Front- oder Rückenbild anwenden; nicht genannte Gelenke gehen in die Ruhelage. */
 export function setzePoseFrontal(svg, winkelwerte = {}) {
-  const pose = { ...grundpose(svg), ...winkelwerte };
-  setzeSpiel(svg, pose.spiel);
   const hinten = svg.dataset.ansicht === 'hinten';
+  // hinten: abweichende Werte nur für die Rückansicht
+  const pose = { ...grundpose(svg), ...winkelwerte, ...(hinten && winkelwerte.hinten) };
+  setzeSpiel(svg, pose.spiel, pose);
   for (const g of svg.querySelectorAll('[data-teil]')) {
     const { teil, px, py } = g.dataset;
     const mitte = /^(kopf|oberkoerper|figur)$/.test(teil);

@@ -2,11 +2,11 @@
 Ansatz fuer geschlossene Umrisse: Zwei Glieder teilen sich am Gelenk einen Kreis. Beide sind ringsum geschlossen gezeichnet,
 danach deckt ein Flicken (Flaeche ohne Linie) die Linien zu, die innen liegen. Das haelt bei jedem Winkel."""
 import json,math,pathlib,re,sys
-from form import Teil,pts,kurve,abtasten,bogen,innen,WK,WI
+from form import Teil,pts,kurve,abtasten,bogen,innen,sichel,WK,WI
 from figuren import PAL,ALLG
 from rig import rand,achse,kette
 from frontal import K
-import team,koepfe,rollstuhl,grundpose,gesicht,instrument
+import team,koepfe,rollstuhl,grundpose,gesicht,instrument,schlagzeug
 import haende,rueckseite
 HIER=pathlib.Path(__file__).resolve().parent
 VORLAGE=dict(saengerin=(.745,243.3,32.3,26.7),gitarrist=(.726,300,35.4,17),bassistin=(.668,231.7,41.5,17),schlagzeuger=(.671,325.4,29.6,29)) # Massstab, Mitte, Oberkante, Zielhoehe
@@ -78,16 +78,16 @@ def am_instrument(d,vorn,pal):
     """Instrument zwischen den Armen. Von vorn liegt es vor dem Greifarm, von hinten vor der Schlaghand; steuerung-frontal.js
     fuehrt die Haende nach data-spiel an Hals und Saiten"""
     i=d['spielt']; w=math.radians(i['winkel']); c,s_=math.cos(w),math.sin(w); M=((c,-s_),(s_,c),(0,0)); x,y=i['ort']; g_=lambda t:t if vorn else f'<g transform="scale(-1 1)">{t}</g>'
-    bild=instrument.gitarre((0,0),((1,0),(0,1),(0,0)),vorn,pal); finger=f'<g data-griffstelle="">{instrument.griff_finger(Teil(pal))}</g>'; ellbogen=i['ellbogen']
+    bild=instrument.zeichnung(i['name'],(0,0),((1,0),(0,1),(0,0)),vorn,pal); finger=f'<g data-griffstelle="">{instrument.griff_finger(Teil(pal),i.get('hand',1))}</g>'; ellbogen=i['ellbogen']
     m=instrument.mass(i,M,ellbogen=ellbogen,ruhe=[round(x+i['schlag'][0]*c+i['schlag'][1]*s_,1),round(y-i['schlag'][0]*s_+i['schlag'][1]*c,1)])
     return g_(f"<g data-spiel='{m}' data-name=\"{i['name']}\" display=\"none\"><g data-lage=\"\" transform=\"translate({x} {y})\"><g transform=\"rotate({-i['winkel']})\">{(bild+finger) if vorn else finger+bild}</g></g></g>")
 def gurt(d,vorn,pal):
     """Tragegurt ueber der linken Schulter; steuerung-frontal.js zieht ihn bis zum Gurtknopf des Instruments nach"""
     if 'spielt' not in d: return ''
-    i=d['spielt']['gurt']; q=dict(i['vorn' if vorn else 'hinten'],knopf=(instrument.HORN if vorn else instrument.ENDE))
+    i=d['spielt']['gurt']; q=dict(i['vorn' if vorn else 'hinten'],knopf=(lambda m:m.HORN if vorn else m.ENDE)(instrument.MODELLE[d['spielt']['name']]))
     t=instrument.gurt(q,i['breite'],pal); return t if vorn else f'<g transform="scale(-1 1)">{t}</g>'
 def baue(fig,sicht,teile):
-    d=K[fig]; v=d['vorn' if sicht=='vorn' else 'hinten']; vorn=sicht=='vorn'; pal={**ALLG,**(instrument.FARBEN if 'spielt' in d else {}),**PAL[fig]}; N=lambda:Teil(pal)
+    d=K[fig]; v=d['vorn' if sicht=='vorn' else 'hinten']; vorn=sicht=='vorn'; pal={**ALLG,**(instrument.FARBEN if 'spielt' in d else {}),**(schlagzeug.FARBEN if d.get('raum',{}).get('name')=='schlagzeug' else {}),**PAL[fig]}; N=lambda:Teil(pal)
     seiten=('links','rechts') if vorn else ('rechts','links'); paar=lambda f:(f(seiten[0]),'<g transform="scale(-1 1)">'+f(seiten[1])+'</g>'); beide=lambda f:''.join(paar(f))
     flick=lambda farbe,p:f'<path data-farbe="{farbe}" fill="{pal[farbe]}" d="{eck(p)}"/>'
     fein='fein' in d; arm=d.get('armfarbe','haut'); arm_u=d.get('unterarmfarbe',arm); halb_=arm!=arm_u; S,E,H=d['schulter'],d['ellbogen'],d['hand']; ez=achse(S,E,H); hu,kn=d['huefte'],d['knie']
@@ -98,6 +98,7 @@ def baue(fig,sicht,teile):
     if 'schatten' in d: A.sch(arm+'_s',*d['schatten']['ober'])
     if 'oberarmfarbe' in d: d['oberarmfarbe'](A)
     if 'aermel' in d: A.fl('shirt',d['aermel'])
+    if not fein and 'aermel' in d.get('schatten',{}): A.sch('shirt_s',*d['schatten']['aermel'])
     if fein and 'aermel' in d: A.sch('top_s',*d['schatten']['aermel']).ls(d['aermellinien'],1.5)
     B=N().fl(arm_u,UA)
     if 'schatten' in d: B.sch(arm_u+'_s',*d['schatten']['unter'])
@@ -135,16 +136,32 @@ def baue(fig,sicht,teile):
     else:
         arm_unten=paar(lambda s:g('oberarm_'+s,S,schub('oberarm_'+s,SK,E,unterarm(s))))
         arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A))+('' if halb_ else naht('oberarm_'+s,schub('oberarm_'+s,SK,E,g('unterarm_'+s,E,kurz('unterarm_'+s,E,H,flB(s))+ul_))))))
-    if 'spielt' in d:
-        sp=d['spielt']; Z=instrument.Spielarm(S,E,H,OA,UA,pal,arm); achsel=sp['achsel']; rand_=''.join(f'!{x},{y} ' for x,y in achsel)
-        ln=lambda n:Z.schatten(n,d['schatten']['ober' if n=='ober' else 'unter'])+Z.linien(n,lin.get(n,[])); greif=f'<g transform="rotate({-sp["winkel"]})">{instrument.griff_handflaeche(N(),1,vorn)}</g>'
-        zupf=instrument.zupfhand(haende.Hand(pal,(0,0),0,H[3],H[4])).T; hd_={'links':greif,'rechts':zupf}
+    ra=d.get('raum'); im_raum={}
+    if 'spielt' in d or ra:
+        sp=d.get('spielt') or {**ra}; Z=instrument.Spielarm(S,E,H,OA,UA,pal,arm); achsel=sp['achsel']; rand_=''.join(f'!{x},{y} ' for x,y in achsel)
+        ln=lambda n:Z.schatten(n,d['schatten']['ober' if n=='ober' else 'unter'])+Z.linien(n,lin.get(n,[])); HD=lambda:haende.Hand(pal,(0,0),0,H[3],H[4])
+        if ra: hd_=dict.fromkeys(('links','rechts'),(str(haende.mikro(HD()).T) if ra['name']=='mikro' else '')+str(faust(HD(),not vorn).T))
+        else:
+            greif=f'<g transform="rotate({-sp["winkel"]})">{instrument.griff_handflaeche(N(),sp.get('hand',1),vorn)}</g>'
+            zupf=instrument.schlaghand(sp['name'],haende.Hand(pal,(0,0),0,H[3],H[4])).T; hd_={'links':greif,'rechts':zupf}
+        stab=schlagzeug.stock(pal) if ra and ra['name']=='schlagzeug' else ''
         def unten(s):
-            if not vorn: return Z.gruppe(s,Z.am_gelenk('hand',hd_[s])+Z.ganz('unter')+ln('unter')+Z.am_gelenk('band',str(Bd)))
-            q=Z.ab('ober',.42)
-            return Z.gruppe(s,Z.am_gelenk('hand',hd_[s])+Z.strich('ober',q,False,rand_)+Z.strich('unter')+Z.flaeche('ober',innen(q),rand_)+Z.flaeche('unter',innen(Z.dicht('unter')))+ln('ober')+ln('unter')+Z.am_gelenk('band',str(Bd)))
-        def oben(s): return Z.gruppe(s,Z.ganz('ober')+ln('ober')+('' if vorn else f'<g data-naht-ab="{E[0]+3}">{Z.flaeche("unter",[q for q in innen(Z.dicht("unter")) if math.dist(q,E[:2])<45])}{ln("unter")}</g>'))
-        u=paar(unten); arm_unten=arm_unten[0]+u[0]+am_instrument(d,vorn,pal)+arm_unten[1]+u[1]; arm_oben+=beide(oben)
+            if not vorn: return Z.gruppe(s,stab+Z.am_gelenk('hand',hd_[s])+Z.ganz('unter')+ln('unter')+Z.am_gelenk('band',str(Bd)))
+            q=Z.ab('ober',ra.get('ab',.42) if ra else .42)
+            return Z.gruppe(s,stab+Z.am_gelenk('hand',hd_[s])+Z.strich('ober',q,False,rand_)+Z.strich('unter')+Z.flaeche('ober',innen(q),rand_)+(ln('ober') if ra else '')+Z.flaeche('unter',innen(Z.dicht('unter')))+('' if ra else ln('ober'))+ln('unter')+Z.am_gelenk('band',str(Bd)))
+        # Schatten nur auf dem Stueck, das ueber dem Ellbogen liegt, sonst schaut er neben dem Arm hervor
+        naht_s=''.join(Z.flaeche('unter',[p for p in sichel(q,b,n=3,punkte=True) if math.dist(p,E[:2])<45],farbe=arm+'_s') for q,b in d['schatten']['unter'] if any(math.dist(p,E[:2])<45 for p in sichel(q,b,n=3,punkte=True)))+Z.linien('unter',lin.get('unter',[]))
+        def oben(s): return Z.gruppe(s,Z.ganz('ober')+ln('ober')+(Z.aermel(d['aermel'],d['schatten']['aermel']) if ra and 'aermel' in d else '')+('' if vorn or (ra and ra['name']=='mikro') else f'<g data-naht-ab="{E[0]+3}">{Z.flaeche("unter",[q for q in innen(Z.dicht("unter")) if math.dist(q,E[:2])<45])}{naht_s}</g>'))
+        if ra:
+            nur=lambda f:(lambda s:f(s) if s in ra['arme'] else ''); im_raum=dict(unten=''.join(paar(nur(unten))),oben=beide(nur(oben)),hinten='',vorn='',ueber='',hocker=''); m=dict(schulter=[*S[:2]],z=ra['z'],faust=round(H[3]/100,3))
+            if ra['name']=='schlagzeug':
+                B_=schlagzeug.aufbau(schlagzeug.Sicht(sicht,pal),ra['tief'],m); im_raum.update({k:v_ for k,v_ in B_.items() if k in('hinten','vorn','hocker')},mass=B_['mass'])
+                if vorn: im_raum['ueber']=B_['oben']+''.join(paar(lambda s:f'<g data-stockspitze="{s}" display="none">{stab}</g>'))
+            else: im_raum['mass']=f"<g data-spiel='{schlagzeug.masse('mikro',ansicht=sicht,mund=ra['mund'],winkel=ra['winkel'],pol=ra['pol'],kopf=ra['kopf'],**m)}' data-name=\"mikro\" display=\"none\"></g>"
+            if not vorn and ra['name']=='mikro': im_raum['unten']+=im_raum['oben']; im_raum['oben']='' # der angewinkelte Arm liegt ganz vor dem Koerper
+            arm_unten=''.join(arm_unten)
+        else:
+            u=paar(unten); arm_unten=arm_unten[0]+u[0]+am_instrument(d,vorn,pal)+arm_unten[1]+u[1]; arm_oben+=beide(oben)
     else: arm_unten=''.join(arm_unten)
     # ---------- Beine
     kz=achse(hu,kn,(*[(a[0]+b[0])/2 for a,b in[(pts(d['schiene'][0])[-1],pts(d['schiene'][1])[-1])]],pts(d['schiene'][0])[-1][1]))
@@ -190,7 +207,9 @@ def baue(fig,sicht,teile):
     HA=pts(v['hals']); a.fl('haut',HA)
     if v.get('halsschatten'): a.f('haut_s',v['halsschatten']).l(HA,WK,True)
     if fig=='gitarrist' and vorn: a.ls(v['halslinien'])
-    if 'hemd' in v: a.fl('shirt',sym(v['hemd'])).ls(v['hemdlinien'])
+    if 'hemd' in v: a.fl('shirt',sym(v['hemd']))
+    if 'hemdschatten' in v: a.sch('shirt_s',*v['hemdschatten'],*[(spiegel(q),-b_) for q,b_ in v['hemdschatten']])
+    if 'hemd' in v: a.ls(v['hemdlinien'])
     if 'hemd' in v and v.get('halslinien'): a.ls(v['halslinien'])
     if 'halsband' in v:
         o,u=map(pts,v['halsband']); q=N()
@@ -229,6 +248,7 @@ def baue(fig,sicht,teile):
         for q in v['top'].get('schrift',[]): c.f('schrift',q)
         if 'schrift' in v['top']: c.f('top','-61,404! -54,403.5 -53,410 -61,412!').f('top','-22,406 -17,415 -22,425 -28,415')
     # ---------- Kopf
+    I=lambda k:im_raum.get(k,'')
     if vorn and fig in koepfe.VORN:
         nk=(0,d['hals']); kopf=''.join(f'<g data-mimik="{n}"{"" if n=="neutral" else " display=\"none\""}>{q}</g>' for n,q in koepfe.VORN[fig](N).items())
     elif vorn:
@@ -244,7 +264,8 @@ def baue(fig,sicht,teile):
     kopf=g('kopf',nk,kopf)+(str(v['ueberkopf'](N())) if 'ueberkopf' in v else ''); tl=(0,d['taille']); ok=lambda x:g('oberkoerper',tl,x)
     if stuhl and vorn: inh=hinter+ok(str(a))+beine+vor+ok(str(b)+arm_oben+str(c)+kopf+'<g data-platz="instrument"></g>'+arm_unten)
     elif stuhl: inh=hinter+ok(arm_unten+str(a)+str(b)+arm_oben+str(c)+kopf)+vor
-    elif vorn: inh=ok(str(a))+beine+ok(str(b)+arm_oben+str(c)+halsband+gurt(d,vorn,pal)+kopf+'<g data-platz="instrument"></g>'+arm_unten)
+    elif vorn: inh=I('mass')+I('hinten')+ok(str(a))+beine+ok(str(b)+arm_oben)+I('oben')+ok(str(c)+halsband+gurt(d,vorn,pal)+kopf+'<g data-platz="instrument"></g>'+arm_unten)+I('vorn')+I('unten')+I('ueber') if im_raum else ok(str(a))+beine+ok(str(b)+arm_oben+str(c)+halsband+gurt(d,vorn,pal)+kopf+'<g data-platz="instrument"></g>'+arm_unten)
+    elif im_raum: inh=I('mass')+I('hinten')+I('unten')+ok(arm_unten+str(a))+beine+I('hocker')+ok(str(b)+arm_oben)+I('oben')+ok(str(c)+halsband+kopf)
     else: inh=ok(arm_unten+str(a))+beine+ok(str(b)+arm_oben+str(c)+halsband+gurt(d,vorn,pal)+kopf)
     if stuhl: return grundpose.svg(fig,f' data-ansicht="{sicht}"','-330 -140 660 1180',d['grund'],g('figur',(0,d['taille']),inh),sicht)
     if 'grund' in d: return grundpose.svg(fig,f' data-ansicht="{sicht}"','-330 -140 660 1180',d['grund'],g('figur',(0,d['taille']),inh),sicht,0)

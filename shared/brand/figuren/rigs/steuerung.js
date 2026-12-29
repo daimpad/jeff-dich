@@ -230,7 +230,7 @@ export function setzePose(svg, winkelwerte = {}) {
     const lage = teil === 'figur' ? `translate(${pose.x ?? 0} ${pose.y ?? 0}) ` : '';
     g.setAttribute('transform', `${lage}rotate(${winkel} ${px} ${py})`);
   }
-  setzeSpiel(svg, pose.spiel);
+  setzeSpiel(svg, pose.spiel, pose);
   setzeGesicht(svg, pose.gesicht);
   oeffneMund(svg, pose.kiefer ?? 0, verformungFuer(svg, pose.gesicht));
   kuerzeBeckenlinie(svg, pose.oberschenkel_nah ?? 0);
