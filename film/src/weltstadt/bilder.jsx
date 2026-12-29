@@ -25,6 +25,7 @@ import {
   Strasse,
   StrasseTief,
 } from './kulissen.jsx';
+import { Kreis, Rundentafel } from './kreis.jsx';
 import { useLage } from './lage.jsx';
 import * as R from './requisiten.jsx';
 import { L } from './strich.js';
@@ -634,6 +635,40 @@ const NichtsSehen = () => (
 
 /* ---------- 5. Freitag ---------- */
 
+const Striche = () => {
+  const { film, t } = useLage();
+  // Erst schaut er dem Bus nach, dann zieht er den Strich
+  const neu = film ? klemme((t - 0.7) / 0.35) : 1;
+  return (
+    <Blick x={960} y={600} hoehe={860}>
+      <Strasse>
+        <Bus weg={420 * useLage().m} ziel="Lima" x={330} y={880} mass={0.62} />
+        <Rundentafel x={1180} y={1010} mass={0.92} neu={neu} />
+        <P
+          n="buergermeister"
+          wer="Bürgermeister"
+          blick="rechts"
+          x={730}
+          y={1020}
+          basis={640}
+          pose={seite(
+            { oberarm_fern: 72 + 10 * neu, unterarm_fern: 34, hand_form_fern: 'faust', kopf: -2 },
+            { ...MIES, auf: 0.25 },
+          )}
+        />
+        <P
+          n="oma"
+          blick="links"
+          x={1640}
+          y={1020}
+          basis={600}
+          pose={seite({ kopf: 2 }, { ...NEUGIER, winkel: 0.1 })}
+        />
+      </Strasse>
+    </Blick>
+  );
+};
+
 const DritteRunde = () => {
   const { film, t, m } = useLage();
   const weg = 150 * m;
@@ -837,6 +872,50 @@ const Gesagt = () => {
 
 /* ---------- 7. Alle aussteigen ---------- */
 
+const Stillstand = () => {
+  const { film, t } = useLage();
+  // Vom Ruck ist die Klappe aufgesprungen, die Schilder pendeln aus
+  const pendel = film ? 9 * Math.exp(-2.2 * t) * Math.sin(t * 9) : 0;
+  return (
+    <Blick x={960} y={640} hoehe={720}>
+      <Strasse>
+        <Heck x={960} y={985} hoehe={1200} licht={TAG}>
+          <R.Schild ort="Tokio" x={-165} y={500} mass={0.7} dreh={-22 + pendel} brille />
+          <R.Schild ort="New York" x={175} y={500} mass={0.7} dreh={20 + pendel} brille />
+          <R.Schild x={10} y={505} mass={0.92} dreh={pendel * 0.6} brille />
+          <Breit bild="ertappt_halb_rechts" x={110} y={520} mass={0.4} />
+          <Klein bild="ertappt_halb_links" x={-125} y={520} mass={0.44} />
+        </Heck>
+      </Strasse>
+    </Blick>
+  );
+};
+const Bremsen = () => {
+  const { film, t, laut } = useLage();
+  const nah = film ? 1 + 0.07 * Math.min(1, t / 1.1) : 1.07;
+  return (
+    <Blick x={960} y={600} hoehe={860}>
+      <StrasseTief>
+        <BusFront still={t > 1.1} nah={nah} ziel="Oslo" x={960} y={560} mass={0.17} licht />
+        <BusFront still={t > 1.1} nah={nah} ziel="Lima" x={860} y={640} mass={0.3} licht />
+        <BusFront still={t > 1.1} nah={nah} ziel="Lagos" x={1090} y={700} mass={0.4} licht />
+        <BusFront still={t > 1.1} nah={nah} ziel="New York" x={600} y={840} mass={0.62} licht />
+        <BusFront still={t > 1.1} nah={nah} ziel="Tokio" x={1370} y={900} mass={0.74} licht />
+        <BusFront
+          still={t > 1.1}
+          nah={nah}
+          ziel="Paris"
+          x={950}
+          y={1000}
+          mass={0.95}
+          licht
+          rede={laut('Busfahrer') ?? true}
+        />
+      </StrasseTief>
+    </Blick>
+  );
+};
+
 const Halt = () => {
   const { m, laut } = useLage();
   const geht = (x) => x - 210 * m;
@@ -876,39 +955,50 @@ const Halt = () => {
     </Strasse>
   );
 };
+/** De breide Muff, das H-Schild steckt ihm im Fell */
+const MitSchild = ({ x, y, mass, dreh = 9, ...muff }) => (
+  <>
+    <Schild x={x + 60 * mass} y={y - 150 * mass} mass={mass * 1.05} dreh={dreh} wiegt={1.5} />
+    <Breit x={x} y={y} mass={mass} {...muff} />
+  </>
+);
 const Aufgeklappt = () => {
   const { film, t, ende } = useLage();
-  // Nach „Jeff dich.“ zerstieben beide
-  const alter = film ? t - ende - 0.3 : -1;
+  // Nach „Jeff dich.“ purzeln beide heraus und machen sich davon, das H bleibt im Fell hängen
+  const flucht = film ? t - ende - 0.25 : -1;
+  const weg = Math.max(0, flucht) * 170;
+  const hops = Math.abs(Math.sin(flucht * 7)) * 26;
   return (
-    <Blick x={1010} y={640} hoehe={720} bis={{ hoehe: 690 }}>
+    <Blick x={870} y={640} hoehe={800}>
       <Strasse>
-        <Heck x={820} y={985} hoehe={1200} licht={TAG}>
+        <Heck x={900} y={985} hoehe={1150} licht={TAG}>
           <Schild ort="Tokio" x={-160} y={500} mass={0.7} dreh={-26} wiegt={1} brille />
           <Schild ort="New York" x={170} y={500} mass={0.7} dreh={24} wiegt={1} brille />
-          <Schild x={-20} y={505} mass={0.72} dreh={-3} wiegt={1} brille />
-          {alter < 0 && (
+          {flucht < 0 && (
             <>
+              <Schild x={-20} y={505} mass={0.72} dreh={-3} wiegt={1} brille />
               <Breit bild="ratlos_halb_rechts" x={95} y={520} mass={0.42} />
               <Klein bild="ertappt_halb_rechts" x={-120} y={520} mass={0.46} />
             </>
           )}
         </Heck>
-        <Zerstieben
-          x={918}
-          y={790}
-          mass={0.78}
-          alter={alter}
-          dauer={1.3}
-          richtung={[-1300, -620]}
-          farben={FLUSEN_BREIT}
-        />
-        <Zerstieben x={696} y={790} mass={0.6} alter={alter} dauer={1.2} richtung={[-1500, -700]} />
+        {flucht >= 0 && (
+          <>
+            <Klein bild="ertappt_halb_links" x={520 - weg * 1.3} y={1010 - hops} mass={0.5} />
+            <MitSchild
+              bild="ertappt_halb_links"
+              x={860 - weg}
+              y={1035 - hops * 0.4}
+              mass={0.5}
+              dreh={14}
+            />
+          </>
+        )}
         <P
           n="oma"
           wer="Oma"
           blick="links"
-          x={1420}
+          x={1440}
           y={1010}
           basis={720}
           pose={seite(
@@ -929,7 +1019,6 @@ const Konzert = () => {
       {[
         ['Tokio', 300, 1050, -5],
         ['Paris', 520, 1070, 6],
-        [null, 1010, 1060, -3],
         ['New York', 1420, 1065, 5],
         ['Lagos', 1640, 1050, -6],
       ].map(([ort, x, y, dreh], i) => (
@@ -1036,6 +1125,106 @@ const Umsteigen = () => {
     </Blick>
   );
 };
+
+/* ---------- 9. An uns ---------- */
+
+/** Am Straßenrand; busse: alle stehen da, Türen offen */
+const Draussen = ({ busse, children }) => (
+  <Strasse>
+    {busse && (
+      <>
+        <Bus ziel="Lagos" x={1560} y={885} mass={0.62} offen />
+        <Bus ziel="Tokio" x={800} y={888} mass={0.62} offen>
+          <P n="buerger-1" x={870} y={-172} pose={{ gesicht: FREUDE }} />
+        </Bus>
+        <Bus ziel="Paris" x={40} y={892} mass={0.62} offen>
+          <P n="buerger-2" x={870} y={-172} pose={{ gesicht: FREUDE }} />
+        </Bus>
+      </>
+    )}
+    {children}
+  </Strasse>
+);
+const Ruhe = () => (
+  <Blick x={960} y={690} hoehe={760}>
+    <Draussen>
+      <Klein bild="meckert_halb_rechts" x={690} y={1040} mass={0.72} />
+      <MitSchild bild="gelangweilt_halb_links" x={1190} y={1050} mass={0.7} />
+    </Draussen>
+  </Blick>
+);
+const AlleHalten = () => {
+  const { m } = useLage();
+  const geht = (x, s) => x + s * 80 * m;
+  return (
+    <Draussen busse>
+      <P n="crew-3" blick="rechts" x={geht(250, 1)} y={985} basis={400} pose="gehen" />
+      <P n="kind-2" x={450} y={990} basis={400} pose={tut(GESTE.winken('rechts'), FREUDE)} />
+      <P n="buerger-5" blick="rechts" x={geht(610, 1)} y={985} basis={400} pose="gehen" />
+      <P n="buerger-6" blick="links" x={geht(1330, -1)} y={985} basis={400} pose="gehen" />
+      <R.Koffer x={1440} y={992} mass={0.7} />
+      <P n="festivalfigur" x={1530} y={985} basis={400} pose={tut(GESTE.jubel, FREUDE)} />
+      <P n="buerger-4" blick="links" x={geht(1730, -1)} y={985} basis={400} pose="gehen" />
+      <Klein bild="meckert_halb_rechts" x={820} y={1066} mass={0.5} />
+      <MitSchild bild="ratlos_halb_links" x={1120} y={1070} mass={0.5} />
+    </Draussen>
+  );
+};
+const AnUns = () => {
+  const { film, t, ende } = useLage();
+  // Der kleine Muff bebt immer stärker, bis es ihn zerreißt; den breiden pustet der Bus davon
+  const wut = film ? klemme((t - ende) / 1.1) : 0;
+  const puff = film ? t - ende - 1.2 : -1;
+  const pust = film ? t - ende - 3.4 : -1;
+  const beben = 9 * wut * Math.sin(t * 46);
+  return (
+    <Blick x={960} y={690} hoehe={760}>
+      <Draussen busse>
+        {puff < 0 &&
+          (wut ? (
+            <Muff bild="tag/meckert_vorn" x={690 + beben} y={1040} mass={0.72 * (1 + 0.16 * wut)} />
+          ) : (
+            <Klein bild="ertappt_halb_rechts" x={690} y={1040} mass={0.72} />
+          ))}
+        <Zerstieben x={690} y={980} mass={0.95} alter={puff} dauer={1.5} richtung={[-260, -620]} />
+        {pust < 0 && (
+          <MitSchild
+            bild={puff < 0.3 ? 'selbstzufrieden_halb_links' : 'ertappt_halb_links'}
+            x={1190}
+            y={1050}
+            mass={0.7}
+          />
+        )}
+        {pust >= 0 && <Schild x={1232} y={1045} mass={0.735} dreh={9 * Math.exp(-pust)} />}
+        <Zerstieben
+          x={1190}
+          y={960}
+          mass={1.15}
+          alter={pust}
+          dauer={1.6}
+          richtung={[900, -420]}
+          farben={FLUSEN_BREIT}
+        />
+      </Draussen>
+    </Blick>
+  );
+};
+const NaechsterHalt = () => (
+  <Blick x={960} y={640} hoehe={860} bis={{ hoehe: 920 }}>
+    <Strasse>
+      <Schild x={1010} y={1040} mass={0.95} dreh={2} wiegt={1} />
+      <P
+        n="lehrer"
+        blick="rechts"
+        x={760}
+        y={1045}
+        basis={600}
+        pose={seite({ kopf: -5 }, NEUGIER)}
+      />
+      <R.Koffer x={630} y={1050} mass={1.1} farbe="#2c5f94" />
+    </Strasse>
+  </Blick>
+);
 
 /* ---------- Reihenfolge ---------- */
 
@@ -1181,9 +1370,15 @@ export const SZENEN = [
     titel: '5. Freitag',
     bilder: [
       [
+        'Von oben',
+        Kreis,
+        'Steiningen von oben. Die Kolonne ist ein geschlossener Ring: Vor der Limousine fährt schon wieder der letzte Bus. Wer hier wen verfolgt, weiß niemand mehr.',
+      ],
+      ['Halbnah', Striche, 'Der Bürgermeister führt Buch.', [['Bürgermeister', 'Vierhundertelf.']]],
+      [
         'Halbtotale',
         DritteRunde,
-        'Keiner gibt nach. Die Kolonne kreist seit drei Tagen.',
+        'Keiner gibt nach. Es geht in die nächste Runde.',
         [
           ['Bürgermeister', 'War das Paris?'],
           ['Oma', 'Das war Paris. Runde vierhundertzwölf.'],
@@ -1252,19 +1447,27 @@ export const SZENEN = [
     titel: '7. Alle aussteigen',
     bilder: [
       [
+        'Von hinten',
+        Stillstand,
+        'Die Limousine steht, genau vor dem Festival. Vom Ruck springt die Klappe auf. Zum ersten Mal seit Dienstag stehen die Schilder still.',
+      ],
+      [
+        'Von vorn',
+        Bremsen,
+        'Ein Schild, das steht, ist eine Haltestelle. Alle Busse bremsen.',
+        [['Busfahrer', 'Haltestelle!']],
+      ],
+      [
         'Totale',
         Halt,
-        'Er hält an, genau vor dem Festival. Alle Busse halten, alle Türen gehen auf.',
+        'Endlich dürfen sie halten. Alle Türen gehen auf, die Band ist frei.',
         [['Busfahrer', 'Steiningen. Bitte alle aussteigen.']],
       ],
       [
         'Halbnah',
         Aufgeklappt,
-        'Die Oma öffnet den Kofferraum.',
-        [
-          [BM, 'Ich hab gesagt: an uns.'],
-          ['Oma', 'Jeff dich.'],
-        ],
+        'Die Oma findet die Diebe. Beide purzeln heraus und machen sich davon. Dass dem breiden Muff das H im Fell steckt, merkt keiner.',
+        [['Oma', 'Jeff dich.']],
       ],
       ['Totale', Konzert, 'Acht Uhr. Die Band spielt, die Haltestellen tanzen mit. Der Termin.'],
     ],
@@ -1286,6 +1489,30 @@ export const SZENEN = [
           ['Oma', 'Da müssen Sie in Steiningen umsteigen.'],
         ],
       ],
+    ],
+  },
+  {
+    titel: '9. An uns',
+    bilder: [
+      [
+        'Totale',
+        Ruhe,
+        'Am Samstag am Straßenrand. Weit und breit kein Mensch.',
+        [[KM, 'Endlich. Keiner da.']],
+      ],
+      [
+        'Totale',
+        AlleHalten,
+        'Ein Bus hält. Dann noch einer. Dann alle. Lauter gut gelaunte Leute steigen aus.',
+        [[KM, 'Wieso halten die hier?']],
+      ],
+      [
+        'Halbnah',
+        AnUns,
+        'Der kleine Muff bebt vor Wut und verpufft. De breide schaut ihm nach. Dann schließt der Bus die Türen, und der Luftstoß pustet auch ihn weg.',
+        [[BM, 'An uns. Hab ich doch gesagt.']],
+      ],
+      ['Totale', NaechsterHalt, 'Übrig bleibt eine Haltestelle. Es steht schon jemand an.'],
     ],
   },
 ];
