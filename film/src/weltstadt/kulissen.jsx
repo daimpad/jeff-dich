@@ -466,8 +466,8 @@ export const Schwebt = ({ x, y, dreh, ...ort }) => {
     />
   );
 };
-/** Straße in Paris, Gehweg ab 800, Fahrbahn ab 900 */
-export const Stadt = ({ blume = 622, children }) => (
+/** Straße in Paris, Gehweg ab 800, Fahrbahn ab 900; turm: Neigung des Turms in Grad */
+export const Stadt = ({ blume = 622, turm = 0, children }) => (
   <>
     <Ort x={-420} y={-60} mass={1.55}>
       <Img
@@ -495,7 +495,9 @@ export const Stadt = ({ blume = 622, children }) => (
             strokeLinecap="round"
           />
         ))}
-        <Turm x={1105} y={560} mass={1.12} />
+        <g transform={`rotate(${turm} 1105 560)`}>
+          <Turm x={1105} y={560} mass={1.12} />
+        </g>
         {[
           [-40, 226, 452],
           [190, 168, 520],

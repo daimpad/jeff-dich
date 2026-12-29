@@ -29,12 +29,12 @@ export const Blick = ({ x, y, hoehe, children }) => (
   </Kamera>
 );
 /** Der Saal; children stehen hinter Stühlen und Kuchentafel. leer: ohne beides, für Bilder im vorderen Saal. */
-const Saal = ({ leer, children }) => (
+export const Saal = ({ leer, children }) => (
   <Umgebung name={`raeume/${SAAL}`} bewegt ohne={leer ? 'stuhlstapel kuchentafel' : ''}>
     {children}
   </Umgebung>
 );
-const Dunkel = ({ deckung = 0.62 }) => (
+export const Dunkel = ({ deckung = 0.62 }) => (
   <div style={{ position: 'absolute', inset: 0, background: '#05090c', opacity: deckung }} />
 );
 
@@ -195,7 +195,7 @@ const HERZCHEN = (farbe = '#E42441', hand = 'hand_rechts', mass = 0.75) => ({
 });
 /** Das Dorf im Saal, von der Bühne aus: feste Plätze für alle Gegenschüsse. */
 const PLATZ = {
-  buergermeister: [452, 800],
+  buergermeister: [652, 890],
   lehrer: [590, 796],
   foersterin: [716, 802],
   'buerger-5': [846, 796],
@@ -206,17 +206,17 @@ const PLATZ = {
   'buerger-1': [1482, 798],
   wirtin: [400, 888],
   tollenfigur: [524, 884],
-  handwerkerin: [652, 890],
+  handwerkerin: [452, 800],
   blondfigur: [780, 884],
   lederfigur: [1052, 884],
-  altenpfleger: [1180, 890],
+  altenpfleger: [1106, 990],
   'buerger-3': [1304, 884],
   'buerger-2': [1420, 890],
   brillenfigur: [470, 985],
   'crew-4': [592, 990],
   'kind-2': [712, 984],
   elfe: [930, 1000],
-  oma: [1106, 990],
+  oma: [1180, 890],
   'kind-1': [1222, 984],
   fotofigur: [1350, 990],
   'crew-2': [1500, 984],
@@ -1264,7 +1264,7 @@ const Stulle = (mass, haut, dreh = -10) => ({
   inhalt: <R.Butterbrot x={12 * mass} y={-34 * mass} mass={mass} dreh={dreh} haut={haut} />,
 });
 /** Gitarre der Dudus: die Bandgitarre aus der Bibliothek, ohne ihr Aufhängeband */
-const Gitarre = ({ x, y, dreh, mass }) => (
+export const Gitarre = ({ x, y, dreh, mass }) => (
   <Ort x={x} y={y} dreh={dreh}>
     <div
       style={{
