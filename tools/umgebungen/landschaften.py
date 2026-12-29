@@ -7,11 +7,19 @@ import math
 
 from metal import *  # noqa: F403
 from metal import K, L, P, U, bei, bogenkeil, federn, form, kante, keil, koerper, linie, n, pt, rund, schein, strom, tusche, wuerfeln
+from motive import anarchie, logo, regenbogenflagge
 from zeichnen import herz_d, neue_id
 
 
 def gruppe(name, *teile):
     return f'<g id="{name}">' + ''.join(teile) + '</g>'
+
+
+def fahne(p, x, y, h, b=110, links=False):
+    """Regenbogenflagge am Holzmast; (x, y) = Fuß, h = Masthöhe."""
+    o = form(L(kante([(-4, 2), (4, 2), (3, -h), (-3, -h), (-4, 2)], 0.8, 30)), p['holz'], 3) + P(''.join(keil((1, -t), (1, -t - 22), 1.3) for t in range(8, int(h) - 24, 30)), p['holzl'])
+    t = f'<g transform="translate({n((-1 if links else 1) * (b / 2 + 3))} {n(-h + b * 0.34)}) scale({-1 if links else 1} 1)" opacity="{0.94 if p["zeit"] == "tag" else 0.84}">{regenbogenflagge(b, b * 0.62, b * 0.05)}</g>'
+    return bei(x, y, t + o + f'<circle cx="0" cy="{-h - 4}" r="5" fill="{p["messing"]}" stroke="{K}" stroke-width="2.4"/>', klasse='fahne')
 
 
 # --- Maar -----------------------------------------------------------------
@@ -92,7 +100,7 @@ def steg(p):
             q = [(x, 808 + j - x * 0.012), (x + b, 806 + U(-4, 4) - x * 0.012), (x + b + 34, 876 + U(-8, 12) - x * 0.02), (x + 32, 878 + U(-8, 12) - x * 0.02)]
             o += form(L(q), hz, 3) + P(''.join(keil((x + b * k + U(0, 4), 812), (x + b * k + 30 + U(-3, 3), 868), U(1.1, 2.4)) for k in (0.3, 0.6, 0.85)), hl)
         x += b + 3
-    o += bei(232, 850, boxenturm(p))
+    o += fahne(p, 176, 846, 262, 124, True) + bei(232, 850, boxenturm(p)) + bei(303, 780, anarchie(30, p['horn']))
     o += '<path d="M330 846Q430 900 470 872T560 880Q640 910 690 868T800 836" fill="none" stroke="#0A0D0D" stroke-width="5"/>' + bei(438, 780, gitarre_v(p), 1.02, -13)
     o += form(L(kante([(584, 840), (597, 840), (596, 668), (586, 668), (584, 840)], 1.5, 26)), hz, 3) + f'<path d="M590 676Q610 652 640 664L642 676" fill="none" stroke="{hz}" stroke-width="7"/>'
     return gruppe('steg', o) + bei(641, 688, laterne(p), name='laterne', klasse='licht')
@@ -333,10 +341,10 @@ def steinbruch(p):
         fk += fackel(p, round(960 + math.sin(a) * rr * 1.12), round(y0 - math.cos(a) * rr * 0.36 - st * 33))
     o += gruppe('fackeln', fk) + bei(512, 268, uhu(p), 1.05, name='uhu')
     # Backline auf dem Säulenrund, davor bleibt Platz für die Band
-    o += gruppe('backline', *(bei(x, y, P('M-7 2L98 5L122 -10L20 -16Z', K, 0.6) + boxenturm(p, 96, 92), 0.84, spiegeln=g) for x, y, g in ((840, 762, False), (1082, 762, True), (736, 776, False), (1186, 776, True))))
+    o += gruppe('backline', *(bei(x, y, P('M-7 2L98 5L122 -10L20 -16Z', K, 0.6) + boxenturm(p, 96, 92) + bei(48, -47, anarchie(21, p['horn']) if x < 800 or x > 1100 else logo(24, p['horn']), spiegeln=g), 0.84, spiegeln=g) for x, y, g in ((840, 762, False), (1082, 762, True), (736, 776, False), (1186, 776, True))))
     o += nebel(p, 'nebel', ((330, 852, 640, 14, 0.2, 22), (1560, 846, 560, 14, 0.2, 22)))
     vg = P(L(kante([(-20, 1090), (-20, 902), (120, 914), (270, 968), (420, 1012), (600, 1052), (690, 1090)], 6, 24)) + L(kante([(1230, 1090), (1340, 1046), (1500, 1012), (1650, 962), (1800, 908), (1940, 892), (1940, 1090)], 6, 24)), p['vorn'])
-    vg += bei(1712, 1004, grubenkran(p), 1.5, spiegeln=True, name='grubenkran')
+    vg += fahne(p, 1698, 556, 118, 112) + bei(1712, 1004, grubenkran(p), 1.5, spiegeln=True, name='grubenkran')
     for x, y, b, h in ((330, 990, 210, 116), (440, 1034, 120, 60), (1540, 1030, 150, 74), (1690, 1010, 220, 110), (90, 1000, 260, 130)):
         vg += bei(x, y, fels(p, b, h))
     wuerfeln(31)
@@ -559,9 +567,10 @@ def streuobstwiese(p):
     o += nebel(p, 'nebel', ((420, 700, 900, 18, 0.3, 36), (1560, 716, 900, 18, 0.3, 36)))
     o += gruppe('baum-links', knorrbaum(p, 372, 956, 640, 14, ((v_haengend, -238, 246, 0.62), (trommel, -150, 214, 0.7), (becken, -150, 302, 0.72), (mikro, 146, 304, 0.6), (trompete, 146, 212, 0.72), (bass, 236, 238, 0.62), (mikro, 304, 312, 0.7))))
     o += gruppe('baum-rechts', knorrbaum(p, 1590, 968, 660, 27, ((becken, -304, 312, 0.76), (trompete, -190, 232, 0.72), (mikro, -148, 304, 0.6), (trommel, 150, 210, 0.74), (v_haengend, 226, 236, 0.6))))
+    o += gruppe('flagge', fahne(p, 982, 756, 176, 92))
     o += gruppe('leiter', bei(506, 984, leiter(p), 1.08, -17)) + gruppe('schafe', bei(894, 772, bock(p, 6), 0.42), bei(1130, 900, bock(p, 2), 0.92), bei(1366, 1000, bock(p, 4), 1.1, spiegeln=True))
     wuerfeln(17)
-    o += gruppe('ernte', bei(716, 1022, kiste(p), 1.05))
+    o += gruppe('ernte', bei(716, 1022, kiste(p) + bei(0, -38, anarchie(46, p['holzl'])), 1.05))
     o += gruppe('bienenkaesten', bei(1812, 1010, bienenkasten(p), 1.05), bei(1690, 1046, bienenkasten(p), 0.95), *(biene(p, *a) for a in ((1716, 846, 1.1), (1786, 806, 0.9), (1878, 830, 1.0), (1620, 912, 0.8), (1250, 640, 0.7), (760, 850, 0.8))))
     vg = gras(p, 150, (-10, 800), (1030, 1085), (18, 54)) + gras(p, 150, (1060, 1930), (1030, 1085), (18, 54)) + P(''.join(keil((x, 1090), (x + U(-18, 18), 1090 - U(30, 84)), U(3, 6), U(-0.1, 0.1)) for x in [z for z in (U(-10, 1930) for _ in range(230)) if not 800 < z < 1050]), p['vorn'])
     bf = P(''.join(keil((x, y), (x + U(8, 16), y + U(-6, 8)), 3.2, 0.12) for x, y in [(U(60, 1880), U(560, 1010)) for _ in range(34)]), p['horn'], 0.8)
@@ -761,6 +770,7 @@ def buchenwald(p):
     gr += form(fe, p['fenster'], 8) + P(L([(tx - 8, 668), (tx - 3, 668), (tx - 3, 744), (tx - 8, 744)]) + L([(tx - 38, 706), (tx + 28, 704), (tx + 28, 709), (tx - 38, 711)]) + f'M{tx + 5} 730H{tx + 19}L{tx + 17} 744H{tx + 7}ZM{tx + 11} 731L{tx + 3} 716L{tx + 11} 722L{tx + 12} 709L{tx + 15} 722L{tx + 22} 715L{tx + 14} 731Z', K)
     hz = rau(herz_d(200, 434, 74, -6), 2, 12)
     gr += form(hz, K, 5) + P(federn(hz, 2.4, 1, 1.2, (-0.6, 0.8)), p['rindel']) + P(strom([(166, 404), (194, 430), (206, 434), (238, 464)], [2, 5, 5, 2]), p['rindel'])
+    gr += f'<g transform="translate({tx - 2} 789)" opacity="0.9">{regenbogenflagge(74, 44, 2)}</g>' + bei(188, 800, anarchie(54, K))
     o += gruppe('hausbaum', gr)
     # Lampen an einem alten Kabel
     ka, la_ = '', ''
