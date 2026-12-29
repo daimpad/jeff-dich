@@ -82,7 +82,7 @@ farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `ris
 
 ## Farbstimmung und Schraffur
 
-- **Palette:** `TAG` (Gewitterabend) und `NACHT` (Mondnacht) in `objekte.py` sind die einzige Quelle für Farben.
+- **Palette:** `TAG` (glühender Abend) und `NACHT` (Mondnacht) in `objekte.py` sind die einzige Quelle für Farben.
 - **Feste Farben** im Code rechnet `stimmung.py` beim Schreiben in diese Stimmung um. Lava, Gold und Weiß bleiben Akzent.
 - **Licht und Schatten:** `pfad()` setzt an größere gefüllte Formen rechts unten schwarze Keile und links oben Lichtschnitte.
   `ohne_licht(fn, …)` schaltet das für von Hand schraffierte Motive ab.
