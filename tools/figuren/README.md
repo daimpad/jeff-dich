@@ -64,6 +64,7 @@ und hinten. Beide Skripte oben bauen sie mit.
 - `fotofigur`: stehende Figur mit Kamera, Tasche und Leinenschuhen (`schuhart='chuck'`). `unterarmfarbe` ergibt hochgeschobene Ärmel, `umschlag` den Hosensaum, `extra` zeichnet Gegenstände auf den Oberkörper.
 - `brillenfigur`: stehende Figur, Brille in der Seitenansicht über `brille`.
 - `pinkfigur`: stehende Figur mit Ukulele (`ukulele()` in `rumpf.py`). `kurzhose` legt Hosenbeine mit Aufschlag über die Leggings, `manschette` ein Armband um den Unterarm, `grund` gilt auch im Stehen und führt die Hände zum Instrument.
+- `wuschelfigur`: breite Figur mit eigenem Kopf in der Seitenansicht (`kopf`, `auge`). `wuschel()` in `form.py` zeichnet den Fellrand, `regenbogen()` in `rumpf.py` die Farbbänder, `schrift()` Druckbuchstaben auf Kleidung (keine Zacken, damit nichts an Blitze erinnert).
 - Kopfgröße an der Vorlage messen: `GROSS` in `koepfe.py` und `groesser()` in `form.py` vergrößern Köpfe, ohne die Striche zu verdicken.
 - `rollstuhl.py` zeichnet Rollstuhl, sitzende Beine und Turnschuhe für alle Ansichten. `breite` passt den Stuhl an die Figur an.
 - `grundpose.py` schreibt die Ruhehaltung ins SVG (`data-grund`). Die Steuerung geht davon aus und lässt die Beine sitzen;

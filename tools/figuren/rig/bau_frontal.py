@@ -93,10 +93,12 @@ def baue(fig,sicht,teile):
     lin=v.get('armlinien',d.get('armlinien',{}))
     A=N().fl(arm,OA).ls(lin.get('ober',[]) or ['0,0 0,0']) if lin.get('ober') else N().fl(arm,OA)
     if fein: A.sch(arm+'_s',*d['schatten']['ober'])
+    if 'oberarmfarbe' in d: d['oberarmfarbe'](A)
     if 'aermel' in d: A.fl('shirt',d['aermel'])
     if fein and 'aermel' in d: A.sch('top_s',*d['schatten']['aermel']).ls(d['aermellinien'],1.5)
     B=N().fl(arm_u,UA)
     if fein: B.sch(arm_u+'_s',*d['schatten']['unter'])
+    if 'unterarmflecken' in d: d['unterarmflecken'](B)
     if 'manschette' in d: d['manschette'](B)
     ul_=str(N().ls(lin['unter'])) if lin.get('unter') else ''
     if vorn: B.roh(ul_)
@@ -122,7 +124,7 @@ def baue(fig,sicht,teile):
     ganz=unterarm; unterarm=lambda s:g('unterarm_'+s,E,kurz('unterarm_'+s,E,H,str(N().fl('haut',stumpf(s)).sch('haut_s',([(*q[:2],False) for q in stumpf(s)[-2:]+stumpf(s)[:2]],7))))) if s in kurze else ganz(s)
     ux,uy=E[0]-S[0],E[1]-S[1]; ul=math.hypot(ux,uy); SK=(round(S[0]-ux/ul*S[2],2),round(S[1]-uy/ul*S[2],2))
     weit=lambda q:q+4 if kurze else 1.25*q+6 # bei kurzen Armen reicht der Aermel fast bis zum Ellbogen
-    flA=flick(arm,innen(halb(dicht(OA),E,w,-weit(E[2])))); flB=lambda s:flick(arm,innen(halb(dicht(stumpf(s) if s in kurze else UA),E,w+180,-weit(E[2]))))
+    flA=flick(arm,innen(halb(dicht(OA),E,w,-weit(E[2]))))+(str((lambda q:(d['oberarmfarbe'](q),q)[1])(N())) if 'oberarmfarbe' in d else ''); flB=lambda s:flick(arm,innen(halb(dicht(stumpf(s) if s in kurze else UA),E,w+180,-weit(E[2]))))
     if vorn:
         arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A))))
         arm_unten=beide(lambda s:g('oberarm_'+s,S,schub('oberarm_'+s,SK,E,unterarm(s)+(str(N().f(arm,bogen(*E[:2],E[2]-WK/2-.05,0,340,18)).l(bogen(*E,w-90,w+90,11),WK))+g('unterarm_'+s,E,str(N().l(bogen(*E,w-90,w+90,11),WK))) if halb_ else ''))+kurz('oberarm_'+s,SK,E,flick(arm,innen(halb(dicht(OA),E,w,-E[2]-2)))+str(N().ls(lin.get('ober',[]))) if halb_ else naht('oberarm_'+s,flA))))

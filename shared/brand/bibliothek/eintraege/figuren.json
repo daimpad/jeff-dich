@@ -68,5 +68,12 @@
     "thema": "figuren",
     "datei": "figuren/rigs/pinkfigur_front.svg",
     "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "wuschelfigur",
+    "titel": "Regenbogenfigur",
+    "thema": "figuren",
+    "datei": "figuren/rigs/wuschelfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
   }
 ]

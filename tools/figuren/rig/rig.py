@@ -73,6 +73,7 @@ def zeichne(fig):
     ez=achse(d['schulter'],el,hd); ua,ub,kap=oberes(el,er,ez); v,h=pts(d['oberarm'][0]),pts(d['oberarm'][1])
     t.f(arm,list(reversed(kap))[0:0]+v+h+list(reversed(kap)))
     fl_(t,'oberarm')
+    if 'oberarmfarbe' in d: d['oberarmfarbe'](t)
     t.ls(d['armlinien']['ober']) if d['armlinien']['ober'] else None
     if 'aermel' in d: t.l(v[::-1]+[ua],WK).l(h+[ub],WK).fl('shirt',d['aermel'][0]); fl_(t,'aermel').ls(d['aermel'][1])
     else: t.l([ua]+v+h+[ub],WK)
@@ -116,6 +117,7 @@ def zeichne(fig):
     if 'kappenrippen' in d: t.ls(d['kappenrippen'],1.4)
     for x,y,r in d.get('ohrschmuck',[]): t.k('metall',x,y,r)
     T['creole']=''.join(f'<ellipse data-farbe="{q}" fill="none" stroke="{pal[q]}" stroke-width="{w}" cx="{x}" cy="{y}" rx="{12*d.get("creole_s",1):g}" ry="{16*d.get("creole_s",1):g}"/>' for x,y in d.get('creole',[]) for q,w in(('linie',7.6),('gold',4)))
+    if 'kopf' in d: t=N(); d['kopf'](t)
     T['kopf']=t
     t=N(); fl_(t.f('haut',d['kiefer']),'kiefer'); 
     if 'lippen' in d: t.f('lippen',d['lippen'][1])
@@ -125,6 +127,7 @@ def zeichne(fig):
     P=lambda s:' '.join(f'{x:.1f},{y:.1f}' for x,y in abtasten(s,5)); ob=abtasten(d['oben'],5); ku='M'+' '.join(f'{x:.1f} {y:.1f}' for x,y in ob)
     T['mund']=f'<g data-mund="" data-farbe="{pal["mund"]}" data-oben="{P(d["oben"])}" data-unten="{P(d["unten"])}" data-zaehne="{d.get("zaehne",0)}"><path fill="none" stroke="{pal["linie"]}" stroke-width="{WI:g}" d="{ku}"/><path data-farbe="weiss" fill="{pal["weiss"]}" d=""/></g>'+(str(N().fl('weiss',d['fang'],1.5)) if d.get('fang') else '')
     t=N(); x,y,r,ry=d['iris']; t.f('weiss',d['weiss']).k('iris',x,y,r,0,ry).k('linie',x-.4,y,r*.5,0,ry*.55).l(d['unten_lid'],1.5).l(d['lid'],3); T['auge']=t
+    if 'auge' in d: t=N(); d['auge'](t); T['auge']=t
     T['auge_zu']=N().l(d['zu'],3).l(pts(d['lid'])[:3],1.5)
     T['braue']=N().f('linie',d['braue'])
     if 'brille' in d: t=N(); [t.l(q,3.4,zu) for q,zu in d['brille']]; T['brille']=t

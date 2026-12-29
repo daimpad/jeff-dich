@@ -1,6 +1,6 @@
 """Gezeichnete Koepfe der Teamfiguren von vorn und von hinten. Vorn sind die Punkte ueber dem Ausschnitt der Vorlage
 gesetzt; masz() rechnet sie in das Koerpermass um. Je Kopf mehrere Gesichter, 'neutral' ist das der Vorlage."""
-from form import zotte,pts,straehnen,locken,WK,WI
+from form import wuschel,welle, zotte,pts,straehnen,locken,WK,WI
 def masz(x0,y0,s,t): return lambda p:[((x-x0)*s,(y-y0)*s+t,c) for x,y,c in pts(p)]
 def spiegel(p): return [(-x,y,c) for x,y,c in pts(p)]
 # ---------------------------------------------------------------- Rollstuhlfahrerin
@@ -297,3 +297,38 @@ def pinkfigur_hinten(t):
     for f in(pts,spiegel): t.fl('gruen',f('62,122! 74,146 80,178 74,212! 66,208! 70,178 66,150 56,128!'),2.2).ls([f('68,150 76,148'),f('70,178 80,178'),f('68,200 76,203')],1.2)
     return t
 VORN['pinkfigur']=pinkfigur_vorn; HINTEN['pinkfigur']=pinkfigur_hinten
+# ---------------------------------------------------------------- Regenbogenfigur mit Kapuzenpulli ('wuschelfigur'), Vorlage r40 ab 7180,1860
+WUSCHEL='290,34 375,48 445,95 500,170 532,250 556,330 574,410 556,480 500,550 430,606 330,652 230,610 160,556 100,486 72,405 92,320 108,240 140,160 200,85'
+def bunt(t,p,y):
+    """Farbbaender und kleine Fellstriche; y: Hoehen der Kanten von Gruen bis Rot"""
+    import rumpf
+    rumpf.regenbogen(t,p,[('gruen',welle(y[0],3,4,-.05)),('gelb',welle(y[1],5,6)),('orange',welle(y[2],8,5)),('rot',welle(y[3],2,6)),('rot_s',welle(y[4],9,5))]); return t.eck('',p,3)
+def wuschelfigur_vorn(N):
+    m=masz(323,30,.38,196); o={}; L=lambda *a:[m(q) for q in a]
+    P=wuschel(m(WUSCHEL),46,6,4)
+    def basis():
+        t=bunt(N(),P,(240,268,356,386,414))
+        t.f('gelb_h',m('176,250 196,226 214,206 236,222 250,246 236,262 206,256 192,272')).f('gelb_h',m('360,226 376,196 400,180 420,192 446,186 460,210 440,232 414,226 396,244')).f('gelb',m('150,430 190,420 206,446 172,460')).f('orange',m('250,520 300,508 316,536 270,548'))
+        return t.ls(L('190,120 206,104 224,110','300,92 318,80 332,92','400,120 416,108 430,122','150,210 162,194 180,200','466,196 480,184 494,200','116,330 128,316 142,326','508,300 522,290 534,306','116,384 126,404 146,404 156,384','200,540 214,552 230,544','300,590 316,600 332,590','440,540 456,546 468,532','520,440 534,436 542,420','250,150 264,140 278,150','354,150 370,142 382,156'),1.4)
+    def augen(t,zu):
+        for x,y in((300,334),(432,330)):
+            a,b=m(f'{x},{y}')[0][:2]
+            t.f('rot',m(f'{x-44},{y-22}! {x-20},{y-46} {x+14},{y-46} {x+38},{y-22}! {x+10},{y-36} {x-18},{y-36}'))
+            if zu: t.k('gelb',a,b,13.4,2.4).l(m(f'{x-34},{y} {x},{y+12} {x+34},{y}'),2.6)
+            else: t.k('auge',a,b,13.4,2.6).k('linie',a,b,8.4,0,9.6).k('iris',a,b,6.6,0,7.8).k('weiss',a-2.6,b-3.4,2,0)
+        return t
+    def brauen(t,h): return t.ls(L(f'254,{306-h} 284,{286-h} 330,{292-h}',f'404,{290-h} 436,{284-h} 466,{300-h}'),2.4)
+    def nase(t): return t.l(m('356,370 366,374 376,386 392,388 402,378 398,364'),2.8)
+    def mund(n,t):
+        if n in('neutral','zwinkern'): t.l(m('246,386 238,398 246,414 262,410 284,404 306,408 324,404 350,418 376,422 404,416 428,406 452,404 468,410 476,398 474,384'),2.8)
+        elif n=='lachen': t.fl('mund',m('240,392! 290,410 350,418 420,410 478,388! 470,446 420,486 354,494 288,480 250,440'),2.8).f('zunge',m('290,474! 326,452 380,452 418,474! 384,490 328,490')).ls(L('232,384 240,392 250,392','468,390 478,388 486,380'),2.4)
+        elif n=='singen': t.fl('mund',m('322,420 336,398 366,394 394,406 400,440 384,470 352,474 328,454'),2.8).f('zunge',m('338,460! 360,446 384,456! 372,470 350,470'))
+        else: t.l(m('260,414 300,402 350,400 410,402 456,412'),2.8)
+        return t if n in('lachen','singen') else t.f('rot',m('328,462! 350,470 388,468 418,460! 402,482 374,490 346,482')).l(m('328,462 350,470 388,468 418,460'),1.3)
+    for n in('neutral','lachen','singen','ernst','zwinkern'):
+        t=basis(); augen(t,n=='zwinkern'); brauen(t,14 if n in('singen','lachen') else -5 if n=='ernst' else 0); nase(t); o[n]=str(mund(n,t))
+    return o
+def wuschelfigur_hinten(t):
+    m=masz(323,30,.38,196); bunt(t,wuschel([(-x,y,c) for x,y,c in m(WUSCHEL)],46,6,11),(240,276,344,384,414))
+    return t.ls([m(q) for q in('190,120 206,104 224,110','300,92 318,80 332,92','400,120 416,108 430,122','150,210 162,194 180,200','466,196 480,184 494,200','260,200 276,188 292,200','370,220 384,208 400,220','200,290 216,278 232,290','310,300 326,288 342,300','430,300 446,288 462,300','150,370 166,358 180,370','250,390 266,378 282,390','370,390 386,378 402,390','480,380 496,368 510,382','210,470 226,460 242,470','320,480 336,470 352,480','430,470 446,460 462,470')],1.5)
+VORN['wuschelfigur']=wuschelfigur_vorn; HINTEN['wuschelfigur']=wuschelfigur_hinten
