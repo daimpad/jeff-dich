@@ -3,6 +3,14 @@
 Design-Artefakte (Animationen, interaktive Elemente) für jeff-dich.de (WordPress, Divi 5).
 Antworten und Kommentare auf Deutsch.
 
+## Gestaltungsregeln (zuerst lesen)
+
+@REGELN.md
+
+`REGELN.md` ist die einzige verbindliche Quelle für CI, Symbolik, Szenen, Figuren, Bewegung, Clips und Mundart. Vor jeder
+gestalterischen Arbeit lesen und das Ergebnis vor dem Mergen dagegen prüfen. READMEs beschreiben nur die technische Umsetzung.
+Neue Entscheidungen dort eintragen und die alte Regel ersetzen, Regeln nirgends doppelt führen.
+
 ## Aufbau eines Artefakts
 
 - `artifacts/<id>/` – id: `^[a-z][a-z0-9-]*$`; Ordner mit `_` am Anfang werden nicht gebaut.
@@ -23,14 +31,11 @@ Antworten und Kommentare auf Deutsch.
 - Keine externen CDNs oder Google Fonts (DSGVO); alles über npm bündeln.
 - Große Medien (Video) nicht importieren, sondern aus der WordPress-Mediathek per URL laden.
 
-## CI (Quelle: https://jeff-dich.de/design/, Tokens in shared/theme.css)
+## CI im Code (Regeln: REGELN.md, Tokens: shared/theme.css)
 
-- Farben: primary `#002808` Dunkelgrün, secondary `#E9B628` Gold, accent `#8300E9` Lila,
-  signal `#E42441` Rot. Nur diese plus Weiß/Schwarz; Abstufungen über Opazität.
+- Farbklassen in Artefakten: `primary`, `secondary`, `accent`, `signal`. Nur diese plus Weiß/Schwarz; Abstufungen über Opazität.
   Gute Kontraste: Gold oder Weiß auf Dunkelgrün. Lila und Rot nicht als Text auf Dunkelgrün.
-- Schrift: Alata Regular (`font-sans`) für alles; Blaka (`font-display`) nur für die Hauptüberschrift,
-  dann `@import '../../shared/fonts/blaka.css'` in `style.css` ergänzen.
-- Schreibweise: „Jeff Dich Festival“ – kein Bindestrich, keine durchgehenden Versalien.
+- Schrift: Alata ist `font-sans`, Blaka ist `font-display`; für Blaka `@import '../../shared/fonts/blaka.css'` in `style.css` ergänzen.
 
 ## Marke (shared/brand, siehe shared/brand/README.md)
 

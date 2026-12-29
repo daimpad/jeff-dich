@@ -54,9 +54,7 @@ Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<z
   `<Umgebung name="kino_nacht" bewegt>…</Umgebung>`. Beides liegt hinter Sitzreihen, Tafel und Bank.
 - **Einrichtung einzeln:** 33 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `geweih`, `bus`, `brot`.
 
-Regeln für alle Bilder: keine Waffen, keine gezackten Blitze (Nähe zum SS-Zeichen) und nichts, was an Halloween erinnert
-(Fledermäuse, Totenköpfe, leuchtende Augen). Als Zeichen dienen Jeff-Dich-Logo, Regenbogenflagge und Anarchiezeichen.
-Flagge und Anarchiezeichen sparsam setzen, nicht in jedem Bild. Schilder und Logo stehen in den CI-Farben (`CI_GRUEN`, `CI_GOLD`), Lila
+Verbindliche Regeln: [`REGELN.md`](../../../REGELN.md). Umsetzung in den Räumen: keine Fledermäuse, Totenköpfe oder leuchtenden Augen. Schilder und Logo stehen in den CI-Farben (`CI_GRUEN`, `CI_GOLD`), Lila
 (`CI_LILA`) nur als Bühnenlicht.
 
 Gezeichnet in `tools/umgebungen/raeume.py` (Szenen), `moebel.py` (Einrichtung), `motive.py` (Plektren, Geweih,
@@ -92,8 +90,8 @@ Stil „Metal-Plattencover“: schwarze Schattenflächen, Licht als keilförmige
 „Tag“ ist ein Gewitterabend. Palette (`MTAG`, `MNACHT`) und Bausteine liegen in `tools/umgebungen/metal.py`, die Szenen in
 `landschaften.py`, ihre Tiere, Pflanzen und Instrumente mit beweglichen Teilen in `elemente.py` (Katalog: `bibliothek.py`). Neue Formen dort mit `koerper()` (Fläche, Schatten, Schnitte), `keil()` und `strom()` zeichnen.
 
-Regeln von Damian: keine Waffen in den Bildern. Etwas unheimlich ist gut, nichts darf an Halloween erinnern (keine Fledermäuse,
-Schädel, Grabkreuze, glühenden Augen im Dunkeln, kein Orange auf Schwarz als Grundstimmung).
+Umsetzung der Halloween-Regel aus [`REGELN.md`](../../../REGELN.md) in den Landschaften: keine Fledermäuse, Schädel, Grabkreuze
+oder glühenden Augen im Dunkeln, kein Orange auf Schwarz als Grundstimmung.
 
 Bewegt unter `ebenen/` (siehe oben), hier als ruhendes Gesamtbild. Bewegliche Teile tragen `data-teil`. Die Dateien sind 0,5 bis 1 MB groß; auf der Webseite als Standbild besser ein WebP einsetzen.
 
@@ -112,7 +110,7 @@ farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `ris
 - **Neue Gegenstände:** mit `rock.py` zeichnen. `stueck()` legt das Material zum Licht versetzt auf eine schwarze Form; Materialfarben
   stehen dort paarweise (Grundton, Lichtschnitt). Keine gezackten Blitze, keine Kreuze im Kreis, keine Zackenräder (Nähe zu NS-Symbolen).
 - **CI-Farben:** `CI_GRUEN`, `CI_GOLD`, `CI_LILA`, `CI_ROT` in `rock.py` für Stoffe, Lack, Aufkleber und Schilder verwenden, wo es passt.
-- **Zeichen sparsam:** Regenbogenflagge und Anarchiezeichen nicht in jedem Bild; das Logo steht in Gold auf Dunkelgrün.
+- **Logo:** steht in Gold auf Dunkelgrün.
 - **Eigene Schnitte:** `schnitte()` und `schraffur()` in `zeichnen.py`; `halme()`, `gestirn()`, `milane()` (aus `metal.py`) und
   `himmel(p, mond=(x, y, r))` in `szenen.py`.
 - `kompakt.py` verkleinert die Pfade beim Schreiben, ohne das Bild zu ändern.
