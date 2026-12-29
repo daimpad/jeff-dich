@@ -6,7 +6,7 @@ from zeichnen import (
     ballung, hand, herz_d, kreis, maske, n, pfad, poly, rechteck, rund, strom, technik, wuerfel,
 )
 from vulkane import (  # noqa: F401
-    GLUT, GOLD, HERZEN, LAVA, ROSA, ROT, ausbruch, basaltkuppe, caldera, herzen, schlackenkegel, vulkan, zwillingsvulkan,
+    GLUT, GOLD, HERZEN, LAVA, ROSA, ROT, ausbruch, basaltkuppe, caldera, herzen, schlackenkegel, vulkan, vulkan_klein, vulkan_mittel, zwillingsvulkan,
 )
 
 TAG = dict(
@@ -15,7 +15,7 @@ TAG = dict(
     acker='#D9B24A', acker2='#C49A3B', raps='#F2CF3A', stamm='#7A4E2B', fels='#5A5578', fels2='#443F62',
     basalt='#6A6F7A', basalt2='#4F535E', basaltkopf='#8A8F99', putz='#FBF6E9', putz2='#E0D6BE',
     schiefer='#4A5563', schiefer2='#39424E', fenster='#7FB4C4', wasser='#3F8EA6', wasser2='#5FAABB',
-    weg='#E3CFA0', ginster='#F6C927', tuer='#8A4B2A', fels3='#746F95', schlacke='#8A4A42', schlacke2='#6A3432', schlacke3='#A5614F', laden='#4E7F5B', dampf='#FBF6E9', stern=None, lampe='#FBF6E9',
+    weg='#E3CFA0', ginster='#F6C927', tuer='#8A4B2A', fels3='#746F95', fels4='#7A5F7E', kohle='#24213A', schlacke='#8A4A42', schlacke2='#6A3432', schlacke3='#A5614F', laden='#4E7F5B', dampf='#FBF6E9', stern=None, lampe='#FBF6E9',
 )
 NACHT = dict(
     himmel=['#002808', '#06341A', '#0F4430', '#2A5C50'], wolke='#2A5C50', wolke2='#1F4F48', fern='#1F4F48', fern2='#1A443C',
@@ -23,7 +23,7 @@ NACHT = dict(
     acker='#6E6532', acker2='#5C5429', raps='#97852F', stamm='#4A3020', fels='#443F62', fels2='#302C4A',
     basalt='#4B4F60', basalt2='#363947', basaltkopf='#666B7C', putz='#C9CBB8', putz2='#9DA396',
     schiefer='#2D3543', schiefer2='#222934', fenster='#F4C544', wasser='#154C5A', wasser2='#23616C',
-    weg='#7D7550', ginster='#D9AE28', tuer='#5E3520', fels3='#59547A', schlacke='#62373A', schlacke2='#47272C', schlacke3='#7A484A', laden='#2C5240', dampf='#A9C4B8', stern='#FBF6E9', lampe='#F4C544',
+    weg='#7D7550', ginster='#D9AE28', tuer='#5E3520', fels3='#59547A', fels4='#5E4A66', kohle='#17152A', schlacke='#62373A', schlacke2='#47272C', schlacke3='#7A484A', laden='#2C5240', dampf='#A9C4B8', stern='#FBF6E9', lampe='#F4C544',
 )
 HOLZ, HOLZ2 = '#A8682F', '#85501F'
 METALL, METALL2, DUNKEL, SCHWARZ = '#C9CED2', '#9AA1A8', '#3A3F47', '#24272D'
@@ -406,9 +406,9 @@ def zelt(p, farbe='#E9B628', dunkel='#B98C15'):
 
 
 OBJEKTE = dict(
-    vulkan=(vulkan, (-500, -590, 1060, 610)), schlackenkegel=(schlackenkegel, (-330, -300, 690, 315)),
+    vulkan=(vulkan, (-470, -450, 940, 470)), vulkan_mittel=(vulkan_mittel, (-295, -285, 590, 300)), vulkan_klein=(vulkan_klein, (-175, -170, 350, 180)), schlackenkegel=(schlackenkegel, (-330, -300, 690, 315)),
     zwillingsvulkan=(zwillingsvulkan, (-490, -450, 980, 465)), caldera=(caldera, (-490, -300, 1010, 315)),
-    basaltkuppe=(basaltkuppe, (-350, -255, 730, 275)), ausbruch=(ausbruch, (-200, -330, 590, 370)),
+    basaltkuppe=(basaltkuppe, (-350, -255, 730, 275)), ausbruch=(ausbruch, (-310, -320, 620, 360)),
     fichte=(fichte, (-50, -130, 100, 140)), laubbaum=(laubbaum, (-70, -150, 140, 160)), ginster=(ginster, (-150, -145, 300, 160)),
     basaltsaeulen=(basaltsaeulen, (-225, -355, 450, 370)), felsbrocken=(felsbrocken, (-80, -80, 160, 90)),
     haus=(haus, (-80, -150, 180, 160)), kirche=(kirche, (-60, -325, 240, 335)), kapelle=(kapelle, (-105, -240, 240, 250)),

@@ -1,7 +1,9 @@
-"""Zeichenhilfen: geschlossene Formen mit gleichmäßiger Kontur, wie bei den Band-Figuren."""
+"""Zeichenhilfen: geschlossene Formen mit einer Kontur wie von Hand getuscht."""
 
 import math
 import random
+
+from tusche import tusche
 
 LINIE = '#131211'
 GRUND = 3.4
@@ -36,8 +38,13 @@ def zurueck(start=0):
 
 def pfad(d, fuell='none', k=1.0, linie=LINIE, extra=''):
     """Pfad; k = Konturstärke relativ zur Grundlinie, 0 = ohne Kontur."""
-    s = f' stroke="{linie}" stroke-width="{lw(k)}"' if k else ''
-    return f'<path fill="{fuell}"{s}{extra} d="{d}"/>'
+    if k and ('stroke-' in extra or k > 1.7 or (linie != LINIE and fuell == 'none' and k > 1)):
+        # Rohre, Seile und Muster behalten eine gleichmäßige Stärke
+        return f'<path fill="{fuell}" stroke="{linie}" stroke-width="{lw(k)}"{extra} d="{d}"/>'
+    o = f'<path fill="{fuell}"{extra} d="{d}"/>' if fuell != 'none' or not k else ''
+    if k:
+        o += f'<path fill="{linie}"{extra} d="{tusche(d, lw(k) * 1.12, _lw[-1] / GRUND, 0.45 + 0.55 * min(1.3, _unruhe[-1]))}"/>'
+    return o
 
 
 def _zufall(*werte):
@@ -74,17 +81,34 @@ def poly(pts, fuell='none', k=1.0, zu=True, **kw):
     return pfad(hand(pts, zu), fuell, k, **kw)
 
 
+def klecks_punkte(x, y, r, z, m=9, streu=0.1):
+    return [(x + math.cos(2 * math.pi * i / m) * r * (1 + z.uniform(-streu, streu)),
+             y + math.sin(2 * math.pi * i / m) * r * (1 + z.uniform(-streu, streu))) for i in range(m)]
+
+
 def klecks(x, y, r, z, m=9, streu=0.1):
     """Unregelmäßig runde Form."""
-    return rund([(x + math.cos(2 * math.pi * i / m) * r * (1 + z.uniform(-streu, streu)),
-                  y + math.sin(2 * math.pi * i / m) * r * (1 + z.uniform(-streu, streu))) for i in range(m)], True)
+    return rund(klecks_punkte(x, y, r, z, m, streu), True)
+
+
+def vergroessert(kl, b, dx, dy):
+    """Klecks (x, y, Punkte) um b nach außen gesetzt und verschoben."""
+    x, y, pts = kl
+    out = []
+    for a, c in pts:
+        r = math.dist((a, c), (x, y)) or 1
+        out.append((a + (a - x) / r * b + dx, c + (c - y) / r * b + dy))
+    return rund(out, True)
 
 
 def ballung(kreise, fuell, z, k=1.0, schatten=None, falten=0.35):
     """Wolke oder Laub aus vielen Ballen mit einer gemeinsamen Außenkontur und einzelnen Innenbögen."""
-    ds = [klecks(x, y, r, z, 9, 0.07) for x, y, r in kreise]
-    alle = ''.join(ds)
-    o = f'<path fill="{LINIE}" stroke="{LINIE}" stroke-width="{round(lw(k) * 2, 2)}" d="{alle}"/><path fill="{fuell}" d="{alle}"/>'
+    punkte = [(x, y, klecks_punkte(x, y, r, z, 9, 0.07)) for x, y, r in kreise]
+    alle = ''.join(rund(q, True) for _, _, q in punkte)
+    # Kontur: dieselben Ballen etwas größer und leicht nach unten rechts versetzt, je Ballen verschieden kräftig
+    b = lw(k)
+    aussen = ''.join(vergroessert(kl, b * z.uniform(0.75, 1.35), b * 0.22, b * 0.3) for kl in punkte)
+    o = f'<path fill="{LINIE}" d="{aussen}"/><path fill="{fuell}" d="{alle}"/>'
     innen = ''
     if schatten:
         mx = sum(q[0] for q in kreise) / len(kreise)
@@ -171,8 +195,15 @@ def fluss(pts, breiten, fuell, k=1.0, ab=0):
 
 
 def kreis(x, y, r, fuell='none', k=1.0, ry=None, linie=LINIE):
-    s = f' stroke="{linie}" stroke-width="{lw(k)}"' if k else ''
-    return f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(r)}" ry="{n(ry or r)}" fill="{fuell}"{s}/>'
+    """Freihändig gezogener Kreis oder Ellipse."""
+    ry = ry or r
+    if not k and max(r, ry) * _skala[-1] < 4:
+        return f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(r)}" ry="{n(ry)}" fill="{fuell}"/>'
+    a = min(0.035 * max(r, ry), 1.6 / _skala[-1]) * _unruhe[-1]
+    m = 8
+    pts = [(x + math.cos(w) * (r + a * _zufall(x, y, r, i)), y + math.sin(w) * (ry + a * _zufall(x, y, r, i + 20)))
+           for i, w in ((i, 2 * math.pi * i / m) for i in range(m))]
+    return pfad(rund(pts, True), fuell, k, linie=linie)
 
 
 def rechteck(x, y, b, h, fuell='none', k=1.0, r=0):

@@ -41,7 +41,10 @@ Schrift als Pfade aus Alata).
 
 ## Vulkantypen
 
-`vulkan` (Schichtvulkan), `schlackenkegel` (aufgebrochener Krater), `zwillingsvulkan`, `caldera` (Kessel mit See und
+Nach dem Vulkan der Marke (`szenen/vulkan.svg`), symmetrisch und mit verästelten Lavaadern, in drei Größen: `vulkan`,
+`vulkan_mittel`, `vulkan_klein`. Für kleine Darstellungen die kleinere Fassung nehmen, nicht die große verkleinern.
+
+Weitere Formen: `schlackenkegel` (aufgebrochener Krater), `zwillingsvulkan`, `caldera` (Kessel mit See und
 kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt getrennt, Nullpunkt am Krater.
 
 ## Objekte für Festival, Teilhabe und Eifel
@@ -62,6 +65,12 @@ Gezeichnet in `tools/umgebungen/objekte_festival.py`.
 Gut zu animierende Ebenen: `glutherz`, `lichterkette`, `maarwesen`, `mofetten`, `nebel-hinten`/`-mitte`/`-vorn`,
 `bluetenblaetter`, `gluehwuermchen` (nur Nacht), `pilze-vorn`, `leuchtsporen`. Einzelne Instrumente tragen die Klasse `frucht`.
 Gezeichnet in `tools/umgebungen/landschaften.py`, Pflanzen und Licht in `natur.py`.
+
+## Tuschestrich
+
+`pfad()` zieht jede Kontur über `tools/umgebungen/tusche.py` wie mit dem Pinselstift: Die Linie schwillt an und ab, setzt an
+Ecken neu an und läuft an freien Enden spitz aus. Neue Szenen bekommen das ohne eigenes Zutun. Linien ab `k > 1.7` und
+farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `risse()` und `pinsel()` in `vulkane.py`.
 
 ## Zeichenstil für neue Szenen
 
