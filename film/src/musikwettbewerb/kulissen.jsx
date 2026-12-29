@@ -151,52 +151,112 @@ export const Gegenblick = () => (
   </Flaeche>
 );
 
-/** Blick an der Bühnenkante entlang: links der Saal, rechts die Bühne von der Seite, Bühnenboden bei y 700 bis 760. */
-export const Seitblick = ({ kante = 1130 }) => (
-  <Flaeche>
-    <Wand bis={650} />
-    <Fenster x={130} y={210} />
-    <Fenster x={560} y={210} />
-    <Wimpel von={[-20, 130]} nach={[kante + 20, 150]} zahl={12} />
-    <Dielen oben={650} flucht={600} />
-    {/* Bühnenraum: dunkle Seitenbühne, Scheinwerferbänder, Vorhang in Falten */}
-    <path d={`M${kante} 0L1920 0L1920 700L${kante} 700Z`} fill="#24121d" />
-    {[
-      [1370, '#8300E9'],
-      [1560, '#E9B628'],
-      [1740, '#E42441'],
-    ].map(([x, f]) => (
+/**
+ * Blick quer durch den Saal: links das Publikum, rechts die Bühne von der Seite. Alles läuft auf den Fluchtpunkt
+ * (600, 381) zu, die Bühne reicht bis zu ihrer Rückwand am rechten Rand. Bühnenboden bei y 610 (hinten) bis 780 (vorn);
+ * wer dort steht, ist im Maßstab (y - 381) / 371 so groß wie bei y 752.
+ */
+export const Seitblick = ({ kante = 1130 }) => {
+  const flucht = ([x, y], k = 0.55) => [600 + (x - 600) * k, 381 + (y - 381) * k].map(Math.round);
+  const [ho, hu] = [flucht([kante, 780]), flucht([kante, 870])];
+  const wand = flucht([2400, 780]);
+  const wandVorn = [1960, 381 + ((780 - 381) / 1800) * 1360];
+  const tiefe = (x, k) => flucht([x, 780], k);
+  return (
+    <Flaeche>
+      <Wand bis={650} />
+      <Fenster x={130} y={210} />
+      <Fenster x={560} y={210} />
+      <Wimpel von={[-20, 130]} nach={[ho[0] + 20, 150]} zahl={10} />
+      <Dielen oben={650} flucht={600} />
+      {/* Seitenbühne gegenüber */}
+      <path d={`M${ho[0]} 0L1920 0L1920 700L${ho[0]} 700Z`} fill="#24121d" />
+      {[1130, 1300, 1470].map((x) => (
+        <g key={x}>
+          <path
+            d={`M${x} 0L${x + 92} 0Q${x + 84} 330 ${x + 90} ${ho[1] + 4}L${x + 2} ${ho[1] + 4}Q${x + 10} 330 ${x} 0Z`}
+            fill="#3a1620"
+            {...strich}
+          />
+          <path
+            d={`M${x + 32} 0Q${x + 40} 330 ${x + 32} ${ho[1]}M${x + 62} 0Q${x + 56} 330 ${x + 62} ${ho[1]}`}
+            fill="none"
+            stroke="#220c13"
+            strokeWidth={9}
+          />
+        </g>
+      ))}
+      {/* Rückwand der Bühne mit Nachthimmel, Mond und Tannen, stark verkürzt */}
+      <path d={`M${wand[0]} 0L1960 0L${wandVorn}L${wand}Z`} fill="#2b1534" {...strich} />
+      <ellipse cx={1745} cy={300} rx={48} ry={92} fill="#d8cc9c" opacity={0.9} />
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const x = wand[0] + 26 + i * 54 + i * i * 4;
+        const u = wand[1] + ((x - wand[0]) / (1960 - wand[0])) * (wandVorn[1] - wand[1]);
+        const h = 130 + i * 24;
+        const b = 22 + i * 4;
+        return (
+          <path
+            key={i}
+            d={`M${x} ${u - h}L${x + b * 0.6} ${u - h * 0.6}L${x + b * 0.35} ${u - h * 0.62}L${x + b} ${u - h * 0.25}L${x + b * 0.5} ${u - h * 0.28}L${x + b * 1.2} ${u}L${x - b * 1.2} ${u}L${x - b * 0.5} ${u - h * 0.28}L${x - b} ${u - h * 0.25}L${x - b * 0.35} ${u - h * 0.62}L${x - b * 0.6} ${u - h * 0.6}Z`}
+            fill="#143529"
+            {...strich}
+            strokeWidth={3}
+          />
+        );
+      })}
+      {/* Scheinwerferbänder */}
+      {[
+        [1240, '#8300E9'],
+        [1420, '#E9B628'],
+        [1610, '#E42441'],
+      ].map(([x, f]) => (
+        <path
+          key={x}
+          d={`M${x - 12} 0L${x + 12} 0L${x + 170} 740L${x - 170} 740Z`}
+          fill={f}
+          opacity={0.13}
+        />
+      ))}
+      {/* Bühnenboden bis zur Rückwand, Dielen quer zur Blickrichtung des Publikums */}
+      <path d={`M${ho}L${wand}L${wandVorn}L1960 780L${kante} 780Z`} fill="#4b3320" {...strich} />
+      {[1310, 1490, 1670, 1850, 2030, 2210].map((x) => (
+        <path key={x} d={`M${x} 780L${tiefe(x, 0.55)}`} {...strich} strokeWidth={3} />
+      ))}
+      {[
+        [1200, 0.7, 60],
+        [1420, 0.82, 80],
+        [1600, 0.66, 70],
+        [1800, 0.9, 60],
+      ].map(([x, k, b]) => (
+        <path key={x} d={`M${tiefe(x, k)}l${b} 0`} {...strich} strokeWidth={3} />
+      ))}
+      {/* Vorderkante zum Saal (schräg weg) und Seitenwange */}
+      <path d={`M${kante} 780L${ho}L${hu}L${kante} 870Z`} fill="#2b1d13" {...strich} />
+      <path d={`M${kante} 780L1960 780L1960 870L${kante} 870Z`} fill="#38261a" {...strich} />
+      {[180, 360, 540, 720].map((x) => (
+        <path key={x} d={`M${kante + x} 782L${kante + x + 2} 868`} {...strich} strokeWidth={3} />
+      ))}
+      <path d={`M${kante} 780L1960 780`} stroke="#7a5a38" strokeWidth={4} />
       <path
-        key={x}
-        d={`M${x - 10} 60L${x + 10} 60L${x + 150} 730L${x - 150} 730Z`}
-        fill={f}
-        opacity={0.13}
+        d={`M${hu}L${kante} 870L1960 870L1960 900L${kante - 10} 892L${hu[0] - 26} 652Z`}
+        fill={L}
+        opacity={0.4}
       />
-    ))}
-    <path d={`M${kante + 40} 690L1920 690L1920 780L${kante} 780Z`} fill="#4b3320" {...strich} />
-    <path
-      d={`M${kante + 170} 692L${kante + 140} 778M${kante + 350} 692L${kante + 340} 778M${kante + 540} 692L${kante + 550} 778M${kante + 80} 726L1920 726`}
-      {...strich}
-      strokeWidth={3}
-    />
-    <path d={`M${kante} 780L1920 780L1920 850L${kante} 850Z`} fill="#38261a" {...strich} />
-    {[150, 330, 520, 700].map((x) => (
-      <path key={x} d={`M${kante + x} 782L${kante + x + 2} 848`} {...strich} strokeWidth={3} />
-    ))}
-    <path d={`M${kante} 850L1920 850L1920 880L${kante + 20} 872Z`} fill={L} opacity={0.45} />
-    <path
-      d={`M${kante + 20} 0L${kante + 170} 0Q${kante + 150} 340 ${kante + 160} 700Q${kante + 90} 716 ${kante + 34} 700Q${kante + 44} 330 ${kante + 20} 0Z`}
-      fill="#6d1f2b"
-      {...strich}
-    />
-    {[56, 92, 128].map((x) => (
+      {/* Hauptvorhang, zur Wand gerafft */}
       <path
-        key={x}
-        d={`M${kante + x} 0Q${kante + x + 12} 340 ${kante + x} 704`}
-        fill="none"
-        stroke="#3c1019"
-        strokeWidth={12}
+        d={`M${ho[0] - 6} 0L${ho[0] + 150} 0Q${ho[0] + 132} 320 ${ho[0] + 138} ${ho[1] + 12}Q${ho[0] + 70} ${ho[1] + 26} ${ho[0] + 8} ${ho[1] + 12}Q${ho[0] + 18} 320 ${ho[0] - 6} 0Z`}
+        fill="#6d1f2b"
+        {...strich}
       />
-    ))}
-  </Flaeche>
-);
+      {[34, 70, 106].map((x) => (
+        <path
+          key={x}
+          d={`M${ho[0] + x} 0Q${ho[0] + x + 12} 320 ${ho[0] + x} ${ho[1] + 14}`}
+          fill="none"
+          stroke="#3c1019"
+          strokeWidth={12}
+        />
+      ))}
+    </Flaeche>
+  );
+};
