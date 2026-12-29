@@ -45,6 +45,13 @@ def baum_id(p, art, h, seed, k):
     return BAEUME[key][0]
 
 
+def vorlagen():
+    """Alle bisher benutzten Baumvorlagen als <defs>; leert die Sammlung."""
+    o = '<defs>' + ''.join(s for _, s in BAEUME.values()) + '</defs>'
+    BAEUME.clear()
+    return o
+
+
 def mit_vorlagen(*teile):
     """Nur die Baumvorlagen voranstellen, die in den Teilen vorkommen."""
     text = ''.join(teile)
