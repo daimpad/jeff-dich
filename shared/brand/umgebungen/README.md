@@ -23,8 +23,8 @@ schließt nach 12 Sekunden nahtlos. Die Band liegt in `ebenen/band.svg` und geh�
   Bewegung steht sie still.
 - **Film:** SVGs inline einsetzen und am Container `--lauf: paused; --t: 2.5s` setzen. Das ergibt genau das Bild bei
   2,5 Sekunden (für Remotion: `--t` aus `frame / fps`).
-- **Einzeln:** `objekte/bewegt/kuh_<zeit>.svg` (nickt im Takt, Schwanz, Ohr, Glocke) und `traktor_<zeit>.svg` (Räder, Motor, Flamme,
-  Dreck; fährt nach links, die Strecke gibt die Szene vor). Auch als `<img>` verwendbar, Steuerung wie bei den Szenen.
+- **Einzeln:** Alle beweglichen Elemente liegen in der [Bibliothek](../bibliothek/README.md), etwa Kuh, Traktor (fährt nach links,
+  die Strecke gibt die Szene vor), Uhu oder Ungeheuer. Auch als `<img>` verwendbar, Steuerung wie bei den Szenen.
 - Bewegungen ändern in `tools/umgebungen/bewegung.py`; Dauern müssen Teiler von 12 Sekunden sein.
 
 ## Gemeinschaftsräume
@@ -76,7 +76,7 @@ Gezeichnet in `tools/umgebungen/objekte_festival.py` mit den Bausteinen aus `roc
 
 Stil „Metal-Plattencover“: schwarze Schattenflächen, Licht als keilförmige Schnitte, wenige dunkle Farben, Glut sparsam.
 „Tag“ ist ein Gewitterabend. Palette (`MTAG`, `MNACHT`) und Bausteine liegen in `tools/umgebungen/metal.py`, die Szenen in
-`landschaften.py`. Neue Formen dort mit `koerper()` (Fläche, Schatten, Schnitte), `keil()` und `strom()` zeichnen.
+`landschaften.py`, ihre Tiere, Pflanzen und Instrumente mit beweglichen Teilen in `elemente.py` (Katalog: `bibliothek.py`). Neue Formen dort mit `koerper()` (Fläche, Schatten, Schnitte), `keil()` und `strom()` zeichnen.
 
 Regeln von Damian: keine Waffen in den Bildern. Etwas unheimlich ist gut, nichts darf an Halloween erinnern (keine Fledermäuse,
 Schädel, Grabkreuze, glühenden Augen im Dunkeln, kein Orange auf Schwarz als Grundstimmung).

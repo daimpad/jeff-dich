@@ -10,6 +10,7 @@ IDs tragen den Dateinamen als Präfix (z. B. `vulkan_svg__Ebene_6`). Gruppen und
 | `logos/monogramm-weiss.svg`, `logos/monogramm-gruen.svg`                | Monogramm „JD“                                                           |
 | `band/bass.svg`, `band/drums.svg`, `band/gitarre.svg`, `band/voice.svg` | Band-Figuren, je eine Ebene (~0,5–1 MB)                                  |
 | [`figuren/`](figuren/README.md)                                         | 112 Motive der Band-Figuren, Einzelteile, Farben, bewegliche Rigs        |
+| [`bibliothek/`](bibliothek/README.md)                                   | Katalog aller wiederkehrenden Elemente mit beweglichen Teilen            |
 | `szenen/vulkan.svg`, `szenen/vulkan-landschaft.svg`                     | Vulkan mit Herzen, ohne bzw. mit grüner Landschaft                       |
 
 Nicht übernommen: PNG-Varianten der Logos (die SVGs sind gleichwertig), `Voice.png` (als `band/voice.svg`
