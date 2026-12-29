@@ -71,6 +71,13 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 - Der hintere Arm und das hintere Bein sind Kopien der vorderen; die hintere Hand ist eigens gezeichnet (Handfläche statt
   Handrücken).
 
+**Teamfiguren im Rollstuhl:** `elfe` (weißes Haar, Rock-Shirt) und `rollstuhlfahrerin` (türkis, weißes Top), Dateien wie oben.
+
+- Die Ruhehaltung steht im SVG (`data-grund`), Posen bewegen nur Kopf, Oberkörper und Arme.
+- `rollen(t, schieben)` und `rollenFrontal(t, schieben)` lassen den Rollstuhl fahren, mit `schieben` treiben die Hände die
+  Greifreifen an. Von der Seite drehen sich `rad_nah`, `rad_fern`, `lenkrad_nah` und `lenkrad_fern` auch einzeln.
+- `elfe` hat rechts einen kurzen Arm mit kleiner Hand, links endet der Arm unter dem Ellbogen, wie in der Vorlage.
+
 Gitarre, Bass und Schlagzeug fehlen in dieser Fassung noch, ebenso passende Griffe.
 
 ### Fassung `baukasten/`
