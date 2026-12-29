@@ -68,7 +68,18 @@ const Probe = ({ zustand, laut, gesicht = FREUDE }) => (
     {laut}
   </Vulkanwiese>
 );
-const ProbeTotale = () => <Probe zustand="schlaf" />;
+/* Die beiden Muffs dösen schon hier auf dem Deckel, damit sie am Ende nicht aus dem Nichts kommen */
+const ProbeTotale = () => (
+  <Probe
+    zustand="schlaf"
+    laut={
+      <>
+        <Muff figur="breider-muff" bild="eingenickt_vorn" x={526} y={96} mass={0.2} />
+        <Muff bild="gelangweilt_vorn" x={622} y={94} mass={0.2} />
+      </>
+    }
+  />
+);
 const TieferTon = ({ x = 1590, y = 690, hoehe = 430 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="schlaf">
@@ -888,7 +899,13 @@ const Fahrt = ({ x, y, hoehe }) => (
 const FahrtAb = () => <Fahrt x={800} y={400} hoehe={760} />;
 const FahrtOrt = () => <Fahrt x={1230} y={470} hoehe={250} />;
 const FahrtHaus = () => <Fahrt x={1545} y={484} hoehe={84} />;
-const Schwenkziel = hinein(Antwort, 640, 280, 520);
+const Schwenkziel = () => (
+  <Blick x={640} y={280} hoehe={520}>
+    <Antwort />
+    <Muff figur="breider-muff" bild="ertappt_vorn" x={352} y={262} mass={0.24} dreh={-38} />
+    <Muff bild="meckert_vorn" x={775} y={285} mass={0.24} dreh={32} />
+  </Blick>
+);
 const Abendkurs = () => <OmaKommt x={960} y={628} hoehe={115} ruhig />;
 const Mammutauge = nah(Fels, 1250, 700, 250);
 const Tropfen = () => (
@@ -1004,7 +1021,7 @@ export const SZENEN = [
       [
         'Totale',
         ProbeTotale,
-        'Die Band probt auf der Wiese. Hinter ihr schläft der Vulkan, seit der Eiszeit. An seinem Hang wachsen längst Bäume.',
+        'Die Band probt auf der Wiese. Hinter ihr schläft der Vulkan, seit der Eiszeit. Oben auf dem Deckel dösen zwei Muffs.',
         [['Gitarrist', 'Heute Bandprobe im Freien.']],
       ],
       ['Detail', Finger, 'Finger auf der dicksten Saite.'],
@@ -1013,7 +1030,8 @@ export const SZENEN = [
       [
         'Kleiner Schwenk',
         Schwenkziel,
-        'Die Kamera schwenkt von der Band hinüber zum Vulkan. Von dort kommt der Ton.',
+        'Die Kamera schwenkt von der Band hinüber zum Vulkan. Von dort kommt der Ton. Die Muffs fliegen in hohem Bogen vom Deckel.',
+        [['De biese Muff', 'Kann man hier net mal in Ruhe schlafen?']],
       ],
       ['Ganz nah', WerWarDas, 'Nur ihr Gesicht.', [['Sängerin', 'Wer war das?']]],
       [
@@ -1060,7 +1078,7 @@ export const SZENEN = [
       [
         'Detail',
         Loch,
-        'Er brennt sich durch einen Gartenstuhl.',
+        'Sie brennt sich durch einen Gartenstuhl.',
         [['Oma', 'Das sagt ihm keiner. Wenn er weint, läuft er über.']],
       ],
       ['Ganz nah', Geweint, 'Er sieht auf das Loch.', [['Gitarrist', 'Hat er schon mal geweint?']]],
@@ -1089,7 +1107,7 @@ export const SZENEN = [
         'Totale',
         Sitzung,
         'Krisensitzung im Bürgerhaus. Alle sind aufgeregt und reden durcheinander.',
-        [['Oma', 'Um acht will er den Gerd sehen.']],
+        [['Oma', 'Um acht will er den Gerd sehen. Sonst weint er.']],
       ],
       [
         'Ganz nah',
@@ -1097,7 +1115,7 @@ export const SZENEN = [
         'Der Bürgermeister ordnet die Lage ein.',
         [
           ['Bürgermeister', 'Kommt Zeit, kommt Rat.'],
-          ['Tierforscherin', 'Bis acht kommt ein Mammut.'],
+          ['Tierforscherin', 'Bis acht kommt kein Mammut mehr. Dann bauen wir eben eins.'],
         ],
       ],
       [
@@ -1160,14 +1178,14 @@ export const SZENEN = [
         'Das Wiedersehen. Der Vulkan grollt.',
         [
           ['Oma', 'Er sagt: Gerd! Du hast dich gar nicht verändert.'],
-          ['Oma', 'Und das Ungeheuer im Maar wartet noch auf seinen Fisch.'],
+          ['Oma', 'Und du hast noch Schulden beim Ungeheuer im Maar. Einen Fisch.'],
         ],
       ],
       [
         'Nah',
         OmaProfil,
         'Die Bassistin spielt weiter, Oma hört hin.',
-        [['Oma', 'Du bist jetzt verheiratet.']],
+        [['Oma', 'Jetzt hast du ihm gesagt, du bist verheiratet.']],
       ],
       [
         'Ganz nah, Gegenschuss',
@@ -1186,7 +1204,10 @@ export const SZENEN = [
         'Schwenk, Halbtotale',
         Familie,
         'Dazu die Katze und der Rasenmäher.',
-        [['Crew', 'Family Goals. Aber highkey ausgestorben.']],
+        [
+          ['Handwerkerin', 'Schneller ging’s net.'],
+          ['Crew', 'Family Goals. Aber highkey ausgestorben.'],
+        ],
       ],
     ],
   },
@@ -1275,7 +1296,7 @@ export const SZENEN = [
         'Der Vulkan hält den Autobass für Gerds Stimme und grollt böse zurück. Oma sieht dem Auto nach.',
         [
           ['Bassistin', 'Was hat der Vulkan gesagt?'],
-          ['Oma', 'Das übersetze ich nicht.'],
+          ['Oma', 'Er meint, das warst du. Den Rest übersetze ich nicht.'],
         ],
       ],
       [
@@ -1323,7 +1344,7 @@ export const SZENEN = [
       [
         'Halbnah, Stille',
         EinTon,
-        'Ein Ton. Alle halten die Luft an.',
+        'Noch ein Ton, ganz allein. Alle halten die Luft an.',
         [['Oma', 'Jetzt hast du gesagt: Ich bin der Gerd und zahle meine Schulden.']],
       ],
       [
@@ -1358,7 +1379,7 @@ export const SZENEN = [
       [
         'Halbnah',
         NichtGerd,
-        'Alle Fische hat hier keiner. Der Kopf kommt näher.',
+        'Alle Fische hat hier keiner. Sickelzahn drückt der Bassistin hastig den Bass in die Hand, der Kopf kommt näher.',
         [
           ['Ungeheuer', 'Butter bei die Fische! Dann fress ich eben den Gerd.'],
           ['Sickelzahn', 'Ich bin gar nicht der Gerd!'],
@@ -1377,7 +1398,7 @@ export const SZENEN = [
       [
         'Halbnah',
         Angerichtet,
-        'Die Wirtin legt es ihm auf den Kopf. Jetzt ist er der Teller.',
+        'Die Wirtin legt es ihm auf den Kopf. Jetzt ist er der Teller. Das Ungeheuer bedient sich und taucht zufrieden ab.',
         [
           ['Wirtin', 'Dann ist ja angerichtet.'],
           ['Ungeheuer', 'Der Hunger treibt’s rein. Stimmt so.'],
@@ -1411,7 +1432,7 @@ export const SZENEN = [
       [
         'Halbnah',
         Schluss,
-        'Alle atmen aus.',
+        'Alle atmen aus. Vor Erleichterung zupft die Bassistin eine Saite.',
         [
           ['Bassistin', 'Morgen hab ich Probe.'],
           ['Oma', 'Ich weiß. Hast du ihm eben erzählt.'],
@@ -1421,7 +1442,7 @@ export const SZENEN = [
         'Halbtotale',
         Eingeschlafen,
         'Der Vulkan verstummt. Die Glut erlischt, der Deckel liegt wieder auf dem Krater.',
-        [['Oma', 'Jetzt schläft er wieder.']],
+        [['Oma', 'Jetzt schläft er wieder. Bis morgen.']],
       ],
       [
         'Totale',
@@ -1439,8 +1460,8 @@ export const SZENEN = [
       [
         'Ganz nah, plötzlich',
         MuffWut,
-        'Einer freut sich nicht.',
-        [['Der böse Muff', 'Die freuen sich. Ohne uns!']],
+        'Die Muffs liegen wieder auf ihrem Deckel. Einer freut sich nicht.',
+        [['De biese Muff', 'Die freuen sich. Ohne uns!']],
       ],
       [
         'Halbtotale',
@@ -1448,7 +1469,7 @@ export const SZENEN = [
         'Die beiden Muffs, ganz oben auf dem Deckel aus Stein.',
         [
           ['De breide Muff', 'Freuen wir uns mit?'],
-          ['Der böse Muff', 'Stampfen!'],
+          ['De biese Muff', 'Stampfen!'],
         ],
       ],
       [
@@ -1457,7 +1478,7 @@ export const SZENEN = [
         'Sie stampfen vor Wut auf und ab, immer höher. Der Deckel bekommt Risse.',
         [
           ['De breide Muff', 'Du. Dat wackelt.'],
-          ['Der böse Muff', 'Dat muss so.'],
+          ['De biese Muff', 'Dat muss so.'],
         ],
       ],
       [
