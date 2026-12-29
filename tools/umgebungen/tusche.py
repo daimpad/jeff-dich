@@ -152,7 +152,7 @@ def _strich(pts, frei_a, frei_b, b, e, ruhe, z):
     m = max(2, math.ceil(kosten[-1]))
     f1, f2, p1, p2 = z.uniform(0.012, 0.03), z.uniform(0.05, 0.09), z.uniform(0, 6.3), z.uniform(0, 6.3)
     li, re, j = [], [], 0
-    ueber = b * 0.3
+    ueber = b * 0.42
     for i in range(m + 1):
         ko = kosten[-1] * i / m
         while j < len(pts) - 2 and kosten[j + 1] < ko:
@@ -173,13 +173,16 @@ def _strich(pts, frei_a, frei_b, b, e, ruhe, z):
             q = min(1, abst / zone)
             w *= (0.12 + 0.88 * math.sin(q * math.pi / 2)) if frei else 1 - 0.28 * ruhe * rand * (1 - q)
         zit = 0.45 * e * ruhe * rand * (math.sin(s / e * f2 + p1) + z.uniform(-0.5, 0.5)) * min(1, s / (6 * e), (l - s) / (6 * e))
-        if i == 0 and not frei_a:
-            x, y = x - tx * ueber, y - ty * ueber
-        if i == m and not frei_b:
-            x, y = x + tx * ueber, y + ty * ueber
         h = b * w / 2
+        # An Ecken läuft der Strich ein Stück über und wird dabei schmal, statt stumpf zu enden
+        if i == 0 and not frei_a:
+            li.append((x - tx * ueber - ty * h * 0.45, y - ty * ueber + tx * h * 0.45))
+            re.append((x - tx * ueber + ty * h * 0.45, y - ty * ueber - tx * h * 0.45))
         li.append((x - ty * (h + zit), y + tx * (h + zit)))
         re.append((x + ty * (h - zit), y - tx * (h - zit)))
+        if i == m and not frei_b:
+            li.append((x + tx * ueber - ty * h * 0.45, y + ty * ueber + tx * h * 0.45))
+            re.append((x + tx * ueber + ty * h * 0.45, y + ty * ueber - tx * h * 0.45))
     return _band(li + re[::-1], len(li))
 
 
@@ -221,3 +224,47 @@ def tusche(d, breite, e, ruhe=1.0):
     """Kontur zu Pfad d als gefüllte Tuschelinie."""
     z = random.Random(zlib.crc32(d.encode()))
     return ''.join(_strich(*s, breite, e, ruhe, z) for zug, zu in linienzug(d) for s in _zuege(zug, zu, e))
+
+
+def federn(d, breite, e, dichte=1.0, licht=(-0.62, -0.78)):
+    """Schraffur wie bei Rockplakaten: spitze Striche von der Schattenkante nach innen.
+
+    Nur geschlossene, genügend große Formen; die Länge folgt der Formgröße, die Dichte dem Winkel zum Licht.
+    """
+    z = random.Random(zlib.crc32(d.encode()) ^ 77)
+    o = []
+    for pts, zu in linienzug(d):
+        if not zu and math.dist(pts[0], pts[-1]) > e:
+            continue
+        pts = _sauber(pts, 0.25 * e)
+        if len(pts) < 4:
+            continue
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        klein = min(max(xs) - min(xs), max(ys) - min(ys))
+        if klein < 22 * e:
+            continue
+        flaeche = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+        r = 1 if flaeche > 0 else -1
+        lang = min(klein * 0.26, 34 * e)
+        rest = z.uniform(3, 9) * e
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            l = math.dist(a, b)
+            if not l:
+                continue
+            tx, ty = (b[0] - a[0]) / l, (b[1] - a[1]) / l
+            nx, ny = ty * r, -tx * r
+            schatten = -(nx * licht[0] + ny * licht[1])
+            while rest < l:
+                if schatten > 0.3 and z.random() < 0.35 + schatten * 0.6:
+                    x, y = a[0] + tx * rest, a[1] + ty * rest
+                    h = lang * (0.35 + 0.65 * schatten) * z.uniform(0.3, 1)
+                    # leicht schräg, damit die Striche nicht wie ein Kamm wirken
+                    s = 0.45 + z.uniform(-0.15, 0.2)
+                    ix, iy = -nx + tx * s, -ny + ty * s
+                    w = breite * z.uniform(0.5, 1.0)
+                    kx, ky = x + ix * h * 0.5 + tx * h * 0.06, y + iy * h * 0.5 + ty * h * 0.06
+                    o.append(f'M{_n(x - tx * w)} {_n(y - ty * w)}Q{_n(kx)} {_n(ky)} {_n(x + ix * h)} {_n(y + iy * h)}'
+                             f'Q{_n(kx + tx * w * 0.5)} {_n(ky + ty * w * 0.5)} {_n(x + tx * w)} {_n(y + ty * w)}z')
+                rest += z.uniform(4.5, 9.5) * e / dichte
+            rest -= l
+    return ''.join(o)

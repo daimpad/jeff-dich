@@ -3,7 +3,7 @@
 import math
 import random
 
-from tusche import tusche
+from tusche import federn, tusche
 
 LINIE = '#131211'
 GRUND = 3.4
@@ -45,6 +45,11 @@ def pfad(d, fuell='none', k=1.0, linie=LINIE, extra=''):
     if k:
         o += f'<path fill="{linie}"{extra} d="{tusche(d, lw(k) * 1.12, _lw[-1] / GRUND, 0.45 + 0.55 * min(1.3, _unruhe[-1]))}"/>'
     return o
+
+
+def schraffur(d, k=0.8, dichte=1.0):
+    """Schraffur an den Schattenkanten einer geschlossenen Form."""
+    return f'<path fill="{LINIE}" d="{federn(d, lw(k), _lw[-1] / GRUND, dichte)}"/>'
 
 
 def _zufall(*werte):

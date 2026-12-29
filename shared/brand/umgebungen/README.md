@@ -53,7 +53,8 @@ kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt 
 - **Teilhabe:** `rampe` (sechs Prozent Steigung), `rollstuhlpodest` mit Hublift, `rollstuhl`, `ruhezelt`
 - **Eifel:** `traktor`, `strohballen`, `kuh` mit Kopfhörern, `lavabrocken`
 
-Gezeichnet in `tools/umgebungen/objekte_festival.py`.
+Gezeichnet in `tools/umgebungen/objekte_festival.py`; Kuh und Traktor in `tiere.py`, als Maßstab für den raueren Rock-Stil
+(schwarze Flächen, `schraffur()` an den Schattenkanten, gedämpfte Farben).
 
 ## Landschaften (`landschaften/<name>_<zeit>.svg`)
 
