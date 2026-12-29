@@ -1,5 +1,6 @@
 """Baut Szenen, Einzelobjekte und Bibliothek: python3 tools/umgebungen/bauen.py [zielordner]"""
 
+import json
 import re
 import sys
 from multiprocessing import Pool
@@ -10,6 +11,7 @@ import objekte as o
 import raeume as r
 import szenen as s
 from bewegung import benutzt, mit_stil, stil
+from ebenen import schichten
 from kompakt import kompakt
 from landschaften import LANDSCHAFTEN
 from moebel import MOEBEL
@@ -38,6 +40,11 @@ def schreibe(name, inhalt, ordner=ZIEL, fertig=False, **kw):
     return text
 
 
+def ebenenliste(name, liste):
+    """ebenen.json: Ebenen einer Szene von hinten nach vorn, für Web und Film."""
+    (ZIEL / f'ebenen/{name}/ebenen.json').write_text(json.dumps(liste, indent=2) + '\n')
+
+
 def szenen(v):
     p = VARIANTEN[v]
     zurueck()
@@ -47,8 +54,13 @@ def szenen(v):
     # Getrennte Ebenen für Web und Film; die bewegten enthalten ihre Animation
     for szene, fn in (('vulkaneifel', s.vulkaneifel), ('buehne', s.buehne)):
         zurueck()
+        liste = []
         for ebene, inhalt in fn(p, ebenen=True).items():
-            schreibe(f'ebenen/{szene}_{v}/{ebene}', inhalt, titel=f'{szene} {v}: {ebene}')
+            text = schreibe(f'ebenen/{szene}_{v}/{ebene}', inhalt, titel=f'{szene} {v}: {ebene}')
+            liste.append({'datei': f'{ebene}.svg', 'bewegt': stil() in text})
+            if ebene == '4-licht':
+                liste.append({'datei': '../band.svg', 'bewegt': True, 'band': True})
+        ebenenliste(f'{szene}_{v}', liste)
     # Bühne ohne Umgebung in zwei Teilen: Die Band steht dazwischen
     for teil, fn in (('hinten', s.buehne_hinten), ('vorn', s.buehne_vorn)):
         zurueck()
@@ -58,7 +70,18 @@ def szenen(v):
 def landschaften(v):
     for name, (fn, titel) in LANDSCHAFTEN.items():
         zurueck()
-        schreibe(f'landschaften/{name}_{v}', fn(VARIANTEN[v]), fertig=True, titel=f'{titel}, {v}')
+        bild = fn(VARIANTEN[v])
+        schreibe(f'landschaften/{name}_{v}', bild, fertig=True, titel=f'{titel}, {v}')
+        # Dieselbe Szene in Ebenen, abwechselnd ruhend und bewegt
+        ordner = ZIEL / f'ebenen/{name}_{v}'
+        for alt in ordner.glob('*.svg'):
+            alt.unlink()
+        liste = []
+        for i, (bewegt, inhalt) in enumerate(schichten(bild), 1):
+            ebene = f'{i}-{"bewegt" if bewegt else "ruhend"}'
+            schreibe(f'ebenen/{name}_{v}/{ebene}', stil() * bewegt + inhalt, fertig=True, titel=f'{titel}, {v}: Ebene {i}')
+            liste.append({'datei': f'{ebene}.svg', 'bewegt': bewegt})
+        ebenenliste(f'{name}_{v}', liste)
 
 
 def raeume(v):

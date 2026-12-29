@@ -18,8 +18,8 @@ export const dauer = 20;
 const SATZ = {
   du: { von: 3.8, bis: 5.66, silben: 5, pause: [4.41, 4.75], text: 'Ach, du bist das.' },
   noch: { von: 6.5, bis: 7.48, silben: 5, text: 'Brauchst du die noch?' },
-  ich: { von: 8.4, bis: 9.74, silben: 2, text: 'Und ich?' },
-  jeff: { von: 15.9, bis: 17.0, silben: 2, text: 'Jeff dich.' },
+  ich: { von: 8.4, bis: 9.64, silben: 2, text: 'Und ich?' },
+  jeff: { von: 15.9, bis: 17.06, silben: 2, text: 'Jeff dich.' },
   ihr: { von: 17.5, bis: 18.01, silben: 2, text: 'Un ihr?' },
   rein: { von: 18.4, bis: 19.07, silben: 2, text: 'Kommt rein!' },
 };
@@ -706,7 +706,7 @@ export function Clip() {
     <AbsoluteFill style={{ background: '#0b1113' }}>
       {t < SCHNITT.rampe ? <Wiese /> : <Buehne />}
       <Termin />
-      <Untertitel zeilen={zeilen} />
+      <Untertitel oben={t >= SCHNITT.finale} zeilen={zeilen} />
     </AbsoluteFill>
   );
 }

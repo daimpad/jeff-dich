@@ -120,6 +120,7 @@ const JE_FIGUR = {
   schlagzeuger: mikro(12, 0.5, -138, 10),
   rollstuhlfahrerin: mikro(12, 0.7, -155, 0),
   grossauge: mikro(12, 0.7, -155, 0),
+  fotofigur: mikro(12, 0.7, -155, 0),
   // Kurzer rechter Arm: Das Mikrofon steht schräg vor dem Kinn
   elfe: mikro(34, 0.9, -172, 0),
 };

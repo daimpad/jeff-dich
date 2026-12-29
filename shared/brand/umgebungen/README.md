@@ -12,17 +12,28 @@ feine Lichtschnitte, Glut als einziger leuchtender Akzent. Konturen in `#0D0E0E`
 | `ebenen/<szene>_<zeit>/…svg` | Szenen in Ebenen, bewegte Teile mit Animation (siehe unten)             |
 | `objekte/<name>_….svg`       | 67 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
 
+## Figuren im Szenenlicht
+
+Figuren stehen immer im Licht ihrer Szene: schwarze Schattenflächen, ein Lichtrand zur Lichtquelle hin, Schatten am Boden.
+Form, Gesicht und Farben der Figuren bleiben unverändert.
+
+- **Lichtquellen:** `SZENENLICHT` in `shared/brand/figuren/szenenlicht.js`, Ort und Farbe je Szene. Neue Szene: dort eintragen.
+- **Film:** `<Figur licht="maar_nacht" …>`, das Licht folgt jeder Pose und jedem Schritt.
+- **Webseite:** In `ebenen/band.svg` ist das Licht als Pfad enthalten, ohne Filter. Ändert sich die Band oder das Licht:
+  `BROWSER=<chrome> node tools/figuren/band-licht.mjs`, danach `bauen.py`.
+
 ## Bewegte Szenen
 
-`ebenen/vulkaneifel_<zeit>/` und `ebenen/buehne_<zeit>/` enthalten dieselben Bilder als deckungsgleiche Ebenen, nummeriert
-von hinten nach vorn. Lava, Rauch, Funken, Herzen, Dampf, Licht und Pegel tragen ihre Bewegung als CSS in der Datei; alles
-schließt nach 12 Sekunden nahtlos. Die Band liegt in `ebenen/band.svg` und gehört zwischen `4-licht` und `5-buehne-vorn`.
+`ebenen/<szene>_<zeit>/` enthält Vulkaneifel, Bühne und die vier Landschaften als deckungsgleiche Ebenen; `ebenen.json` nennt sie
+von hinten nach vorn. Bewegte Ebenen tragen ihre Bewegung als CSS in der Datei, alles schließt nach 12 Sekunden nahtlos.
+Die Landschaften teilt `tools/umgebungen/ebenen.py` von selbst in ruhende und bewegte Ebenen. Damit es wenige bleiben, in der Szene
+erst das Ruhende und dann das Bewegliche zeichnen. Die Band liegt in `ebenen/band.svg`, vor `5-buehne-vorn`.
 
 - **Web:** `mountUmgebung(container, { szene, zeit, band })` aus `shared/scenes/umgebung.js`; fertige Artefakte
-  `umgebung-vulkaneifel` und `umgebung-buehne`. Außerhalb des sichtbaren Bereichs pausiert die Szene, bei reduzierter
+  `umgebung-<szene>` mit `vulkaneifel`, `buehne`, `maar`, `steinbruch`, `streuobstwiese`, `buchenwald`. Außerhalb des sichtbaren Bereichs pausiert die Szene, bei reduzierter
   Bewegung steht sie still.
-- **Film:** SVGs inline einsetzen und am Container `--lauf: paused; --t: 2.5s` setzen. Das ergibt genau das Bild bei
-  2,5 Sekunden (für Remotion: `--t` aus `frame / fps`).
+- **Film:** `<Umgebung name="maar_nacht" bewegt />`. Ohne Remotion: SVGs inline einsetzen und am Container `--lauf: paused; --t: 2.5s` setzen. Das ergibt genau das Bild bei
+  2,5 Sekunden.
 - **Einzeln:** Alle beweglichen Elemente liegen in der [Bibliothek](../bibliothek/README.md), etwa Kuh, Traktor (fährt nach links,
   die Strecke gibt die Szene vor), Uhu oder Ungeheuer. Auch als `<img>` verwendbar, Steuerung wie bei den Szenen.
 - Bewegungen ändern in `tools/umgebungen/bewegung.py`; Dauern müssen Teiler von 12 Sekunden sein.
@@ -81,9 +92,7 @@ Stil „Metal-Plattencover“: schwarze Schattenflächen, Licht als keilförmige
 Regeln von Damian: keine Waffen in den Bildern. Etwas unheimlich ist gut, nichts darf an Halloween erinnern (keine Fledermäuse,
 Schädel, Grabkreuze, glühenden Augen im Dunkeln, kein Orange auf Schwarz als Grundstimmung).
 
-Gut zu animierende Ebenen: `wind`, `milane`, `glutherz`, `fackeln`, `rauchfahne` (Klasse), `maarwesen`, `lichtbahn`,
-`nebel…`, `lichterkette`, `bluetenblaetter`, `gluehwuermchen` (nur Nacht), `leuchtsporen`, `hirsch`. Instrumente am Baum tragen
-die Klasse `frucht`. Die Dateien sind 0,5 bis 1 MB groß; auf der Webseite als Standbild besser ein WebP einsetzen.
+Bewegt unter `ebenen/` (siehe oben), hier als ruhendes Gesamtbild. Bewegliche Teile tragen `data-teil`. Die Dateien sind 0,5 bis 1 MB groß; auf der Webseite als Standbild besser ein WebP einsetzen.
 
 ## Tuschestrich
 

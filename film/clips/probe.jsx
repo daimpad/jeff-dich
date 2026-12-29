@@ -40,11 +40,13 @@ export function Clip() {
           x={560}
           y={1010}
           hoehe={480}
+          licht="vulkaneifel_nacht"
           pose={nickenFrontal(takt, poseFuerFrontal('schlagzeuger', 'sticks'))}
         />
         <Geher
           name="saengerin"
           y={1030}
+          licht="vulkaneifel_nacht"
           danach={poseFuer('saengerin', 'singen')}
           gang={gangVon({ name: 'saengerin', von: 1500, bis: 820, bpm: 112 })}
         />

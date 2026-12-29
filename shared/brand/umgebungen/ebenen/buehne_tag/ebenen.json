@@ -1,0 +1,31 @@
+[
+  {
+    "datei": "1-hintergrund.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "2-ausbruch.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "3-buehne-hinten.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "4-licht.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "../band.svg",
+    "bewegt": true,
+    "band": true
+  },
+  {
+    "datei": "5-buehne-vorn.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "6-lava-pegel-herzen.svg",
+    "bewegt": true
+  }
+]

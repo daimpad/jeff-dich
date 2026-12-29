@@ -48,8 +48,8 @@ const weich = (u) => u * u * (3 - 2 * u);
 /** Gang einer Figur: { name, von, bis, start, bpm, hoehe }, ohne `art` geht sie wie im Alltag. */
 export const gangVon = ({ name, ...gang }) => ({ art: GANG_JE_FIGUR[name], ...gang });
 
-/** Gehende Bandfigur mit Staub an den Füßen. Bleibt am Ende in der Pose danach stehen. */
-export function Geher({ name, y, danach, gang, staub }) {
+/** Gehende Bandfigur mit Staub an den Füßen. Bleibt am Ende in der Pose danach stehen. licht wie bei Figur. */
+export function Geher({ name, y, danach, gang, staub, licht }) {
   const t = useSekunde();
   const { schritte, weite, schlag, richtung, tritte } = gangplan(gang);
   const n = Math.max(0, (t - (gang.start ?? 0)) / schlag);
@@ -68,6 +68,7 @@ export function Geher({ name, y, danach, gang, staub }) {
         y={y}
         hoehe={gang.hoehe ?? 480}
         pose={pose}
+        licht={licht}
       />
       {tritte.map((tritt) => (
         <Staub

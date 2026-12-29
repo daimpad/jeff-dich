@@ -1,0 +1,18 @@
+[
+  {
+    "datei": "1-hintergrund.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "2-ausbruch.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "3-landschaft.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "4-lava-herzen.svg",
+    "bewegt": true
+  }
+]
