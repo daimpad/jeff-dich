@@ -3,7 +3,7 @@
 import math
 
 from freihand import bogen_d, eck, eck_d, kasten, schrift, stab, strich
-from motive import BLUT, BLUT2, EISEN, KNOCHEN, anarchie, bus, distel, funken, geweih, kerze, plektrum, regenbogenflagge, riss, spiegelplektrum, spitz
+from motive import BLUT, BLUT2, EISEN, CI_GOLD, CI_GRUEN, KNOCHEN, anarchie, bus, distel, funken, geweih, kerze, logo, plektrum, regenbogenflagge, riss, spiegelplektrum, spitz
 from objekte import DUNKEL, GLUT, GOLD, HOLZ, HOLZ2, LAVA, METALL, METALL2, ROSA, ROT, SCHWARZ, fichte, laubbaum
 from vulkane import vulkan as schichtvulkan
 from zeichnen import ballen, flaeche, herz_d, kreis, maske, pfad, rund, setze, strom, wolke_d, wuerfel
@@ -249,7 +249,7 @@ def pinnwand():
         o += f'<g transform="rotate({w} {x + b / 2} {y + h / 2})">' + kasten(x, y, b, h, f, 0.8, 2, 2)
         o += ''.join(strich([(x + 8, y + h * t), (x + b - 9 - 8 * j % 13, y + h * t)], 0.6) for j, t in enumerate((0.5, 0.66, 0.82)))
         o += kreis(x + b / 2, y + 7, 3.5, ROT, 0.6) + '</g>'
-    return o + setze(regenbogenflagge, -50, 26, 1, b=38, h=22, welle=1.5) + setze(anarchie, 58, -36, 1, g=24, farbe=CREME)
+    return o + setze(logo, 58, -34, 1, b=28, farbe=CREME)
 
 
 # --- Bäume als Bauteile ---------------------------------------------------
@@ -410,7 +410,7 @@ def brottisch():
 
 def haltestellenschild():
     """Haltestellenmast mit H-Zeichen und Notenfahrplan. 90 breit, 400 hoch."""
-    o = stab([(0, 0), (1, -330)], 9, METALL, 1.1) + kreis(0, -352, 46, '#2F7A3E', 1.2) + kreis(0, -352, 38, GOLD, 0) + schrift('H', 0, -331, 60, '#2F7A3E')
+    o = stab([(0, 0), (1, -330)], 9, METALL, 1.1) + kreis(0, -352, 46, CI_GRUEN, 1.2) + kreis(0, -352, 38, CI_GOLD, 0) + schrift('H', 0, -331, 60, CI_GRUEN)
     o += kasten(-36, -270, 72, 104, CREME, 1.1, 5, 2) + kasten(-36, -270, 72, 20, '#2F7A3E', 0.9, 4, 1)
     for i in range(5):
         o += strich([(-28, -238 + i * 9), (28, -238 + i * 9)], 0.45, amp=1)

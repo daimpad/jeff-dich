@@ -92,7 +92,7 @@ def kino(p):
     st_d = sturz + rund(tropf).replace('M', 'L', 1) + 'Z'
     lava = pfad(st_d, LAVA, 0) + maske(st_d, pfad(rund([(360, 176), (460, 160), (640, 164), (800, 150), (960, 158), (1130, 150), (1290, 164), (1460, 160), (1560, 176)]) + 'L1560 60H360Z', p['basalt2'], 0.9)
                                      + ''.join(strich(q, 0.7) for q in ([(470, 126), (500, 152)], [(700, 100), (684, 140)], [(1230, 100), (1250, 142)], [(1430, 124), (1410, 150)]))) + pfad(st_d)
-    schild = eck([(824, 58), (1098, 54), (1112, 150), (810, 152)], SAMT, 1.3, 16) + schrift('Kino', 961, 132, 84, CREME, weite=0.05)
+    schild = eck([(824, 58), (1098, 54), (1112, 150), (810, 152)], CI_GRUEN, 1.3, 16) + schrift('Kino', 961, 132, 84, CI_GOLD, weite=0.05)
     for i in range(12):
         x = 836 + i * 22.6
         schild += kreis(x, 61 - i * 0.2, 5, GOLD, 0.7) + kreis(x, 145, 5, GOLD, 0.7)
@@ -172,7 +172,7 @@ def dorfgemeinschaftshaus(p):
     bu += dielen((650, 1270), (606, 1314), 572, 658, HOLZ, 11) + vorhangbahn(650, 768, 288, 622, 54, BLUT, BLUT2, 3) + vorhangbahn(1270, 1152, 288, 622, -54, BLUT, BLUT2, 3)
     borte = 'M640 334C700 270 860 252 960 252C1064 252 1222 272 1280 334' + ''.join(f'q{-20 - i % 2 * 3} {34 - i % 3 * 5} {-42.6} {(-9, -7, -5, -3, -2, -1, 0, 0, 1, 2, 3, 5, 7, 9, 0)[i]}' for i in range(15)) + 'Z'
     bu += pfad(borte, BLUT) + kasten(600, 656, 720, 62, HOLZ2, 1, 4) + ''.join(strich([(604 + i * 71, 660), (606 + i * 71, 716)], 0.6) for i in range(1, 10))
-    bu += setze(plektrum, 960, 714, 0.48, farbe=BLUT)
+    bu += setze(plektrum, 960, 714, 0.48)
     ramp = eck([(1318, 656), (1580, 718), (1700, 760), (1330, 760), (1308, 718)], HOLZ, 1, 3) + strich([(1318, 716), (1590, 720)], 0.7)
     ramp += stab([(1320, 656), (1322, 598), (1586, 664), (1588, 716)], 6, METALL, 0.8) + strich([(1450, 624), (1452, 680)], 1.2)
     o += gruppe('buehne', bu, ramp)
@@ -204,7 +204,7 @@ def dorfgemeinschaftshaus(p):
     o += gruppe('wimpel', wimpelkette([(372, 372), (660, 262), (960, 176), (1260, 262), (1548, 372)]))
     dh = setze(spiegelplektrum, 960, 84, 1.05)
     if nacht:
-        dh = ''.join(strahl(960, 214, w, 1300, 70, f, 0.1) for w, f in ((-58, ROT), (-36, CREME), (-13, GLUT), (13, CREME), (36, GLUT), (58, ROT))) + dh
+        dh = ''.join(strahl(960, 214, w, 1300, 70, f, 0.1) for w, f in ((-58, ROT), (-36, CI_GOLD), (-13, CI_LILA), (13, CI_GOLD), (36, CI_LILA), (58, ROT))) + dh
     o += gruppe('spiegelplektrum', dh)
     # Vorn: Tafel und Stuhlstapel am Rand, Mitte bleibt frei
     t = setze(stuhl, 120, 960, 1.15) + setze(stuhl, 262, 960, 1.15, farbe=BLUT, dunkel=BLUT2) + setze(stuhl, 404, 960, 1.15, farbe=DUNKEL, dunkel=SCHWARZ)
@@ -252,7 +252,7 @@ def kneipe(p):
     o += gruppe('geweih', setze(geweih, 960, 398, 0.92))
     # Tresen, rechts abgesenkt
     tr = eck([(500, 590), (1400, 590), (1420, 846), (484, 846)], HOLZ, 1.2, 6) + ''.join(kasten(520 + i * 126, 624, 106, 190, HOLZ2, 0.9, 12) for i in range(7))
-    tr += setze(logo, 951, 718, 1, b=88, farbe=TEIG) + ''.join(setze(anarchie, x, 718, 1, g=66, farbe=TEIG) for x in (699, 1203))
+    tr += setze(logo, 951, 718, 1, b=88, farbe=CI_GOLD)
     tr += eck([(1404, 690), (1650, 690), (1664, 846), (1414, 846)], HOLZ, 1.2, 6) + kasten(1440, 726, 190, 120, SCHWARZ, 0.9, 8) + setze(regenbogenflagge, 1535, 784, 1, b=136, h=78)
     tr += MARKE + eck([(470, 566), (1424, 566), (1430, 600), (462, 600)], HOLZ, 1.2, 12) + eck([(1396, 668), (1682, 668), (1686, 698), (1396, 698)], HOLZ, 1.2, 10)
     tr += stab([(490, 822), (1410, 822)], 8, GOLD, 0.9)
@@ -261,8 +261,8 @@ def kneipe(p):
     dkl = schatten([(482, 630), (960, 622), (1420, 630)], [(1422, 600), (470, 600)], (0, 1), 70, 47) + kerben((490, 700, 1410, 830), HOLZ, 60, 90, (14, 50), (0.8, 2), 6, None, 0.7)
     o += gruppe('tresen', standschatten(1070, 850, 900, 30, 5), tr[:tr.index(MARKE)], dkl, tr[tr.index(MARKE) + len(MARKE):])
     o += gruppe('ofen', setze(vulkanofen, 238, 760, 1.12))
-    tf = eck([(98, 118), (404, 112), (408, 242), (96, 246)], HOLZ2, 1.2, 6) + eck([(112, 130), (392, 126), (394, 230), (110, 232)], '#2B3530', 0.8, 4)
-    tf += schrift('Live-Musik', 252, 196, 48, CREME, -1.5)
+    tf = eck([(98, 118), (404, 112), (408, 242), (96, 246)], HOLZ2, 1.2, 6) + eck([(112, 130), (392, 126), (394, 230), (110, 232)], CI_GRUEN, 0.8, 4)
+    tf += schrift('Live-Musik', 252, 196, 48, CI_GOLD, -1.5)
     o += gruppe('tafel', tf)
     # Balkendecke
     bd = eck([(-20, -20), (1940, -20), (1940, 78), (-20, 78)], decke, 1, 2) + kasten(-20, 66, 1960, 34, HOLZ2, 1.1, 3, 7)
@@ -364,7 +364,7 @@ def grillhuette(p):
     pf = ''.join(eck([(x - 22, 480), (x + 22, 480), (x + 25, 868), (x - 25, 868)], HOLZ, 1.1, 5, 8, schatten=[([(x + 7, 470), (x + 40, 470), (x + 40, 880), (x + 9, 880)], HOLZ2)]) for x in (468, 1450))
     pf += ''.join(stab([(x + s * 6, 590), (x + s * 86, 492)], 15, HOLZ2, 1) for x, s in ((468, 1), (1450, -1)))
     pf += ''.join(setze(basaltsaeulen, x, 896, 0.62, p=p, hoehen=(70, 104, 84), glut=False) for x in (468, 1450))
-    o += gruppe('dach', pf, dach, setze(plektrum, 960, 420, 1.35, farbe=BLUT))
+    o += gruppe('dach', pf, dach, setze(plektrum, 960, 420, 1.35))
     o += gruppe('lichterkette', lichterkette([(-20, 430), (380, 472)], nacht) + lichterkette([(1546, 476), (1940, 410)], nacht))
     v = vorn(p, [(-20, 950), (400, 984), (960, 1004), (1500, 982), (1940, 946)]) + halme(p, 4, y=(1010, 1070), anz=26)
     v = gruppe('wiese-vorn', v)
@@ -480,13 +480,13 @@ def bushaltestelle(p):
     h += gruppe('wandbild', maske(innen, bild)) + pfad(innen)
     h += eck([(462, 860), (1372, 860), (1284, 798), (554, 798)], p['basaltkopf'], 1, 2)
     # Bühne rechts
-    b = dielen((900, 1276), (872, 1330), 752, 800, HOLZ, 8) + kasten(870, 800, 462, 40, HOLZ2, 1.1, 4) + setze(anarchie, 1101, 820, 1, g=28, farbe=KNOCHEN)
+    b = dielen((900, 1276), (872, 1330), 752, 800, HOLZ, 8) + kasten(870, 800, 462, 40, HOLZ2, 1.1, 4)
     b += vorhangbahn(900, 968, 404, 776, 30, falten=2) + vorhangbahn(1284, 1214, 404, 776, -30, falten=2)
     borte = 'M888 408H1292' + ''.join(f'q-22 {40 if i % 2 else 32} -40.4 {4 if i in (0, 9) else 0}' for i in range(10)) + 'Z'
     b += pfad(borte, SAMT) + setze(mikrofon, 1092, 780, 1.15) + setze(bassbox, 948, 800, 0.62) + setze(bassbox, 1236, 800, 0.62)
     if nacht:
-        b += strahl(1010, 474, -14, 300, 52, GOLD, 0.16) + strahl(1174, 474, 14, 300, 52, ROT, 0.16)
-    b += setze(scheinwerfer, 1010, 446, 0.8, farbe=GOLD, w=-14) + setze(scheinwerfer, 1174, 446, 0.8, farbe=ROT, w=14)
+        b += strahl(1010, 474, -14, 300, 52, GOLD, 0.16) + strahl(1174, 474, 14, 300, 52, CI_LILA, 0.3)
+    b += setze(scheinwerfer, 1010, 446, 0.8, farbe=GOLD, w=-14) + setze(scheinwerfer, 1174, 446, 0.8, farbe='#A45BFF', w=14)
     # Bank links
     bk = ''.join(stab([(x, 744), (x - 3, 826)], 8, METALL2, 1) for x in (708, 832)) + ''.join(eck([(690, y), (850, y - 2), (852, y + 22), (688, y + 24)], f, 1, 7) for y, f in ((620, HOLZ), (656, HOLZ2)))
     bk += ''.join(stab([(x, 612), (x, 744)], 7, METALL2, 0.9) for x in (716, 824)) + eck([(682, 728), (856, 726), (866, 758), (672, 760)], HOLZ, 1.1, 8) + rollstuhlzeichen(616, 600, 1.15)
@@ -495,7 +495,7 @@ def bushaltestelle(p):
     h += ''.join(setze(basaltsaeulen, x, 866, 0.86, p=p, hoehen=(560, 566), glut=False) for x in (506, 1332))
     d = rund([(396, 402), (470, 318), (560, 236), (634, 186)]) + rund([(634, 186), (780, 176), (960, 184), (1120, 174), (1206, 186)]).replace('M', 'L', 1) + rund([(1206, 186), (1290, 250), (1370, 322), (1446, 404)]).replace('M', 'L', 1) + 'Q920 424 396 402Z'
     dach = schuppendach(d, [(222 + i * 38, 590 - i * 44, 1250 + i * 44) for i in range(5)], p['schiefer'], pfad('M1130 160Q1200 280 1240 430H1500V160Z', p['schiefer2'], 0) + schatten([(1190, 170), (1260, 280), (1330, 420)], [(1500, 420), (1500, 170)], (-1, 0.1), 110, 73), 58)
-    dach += eck([(716, 226), (1130, 220), (1138, 316), (710, 322)], SCHWARZ, 1.2, 14) + schrift('Haltestelle', 924, 290, 62, GOLD)
+    dach += eck([(716, 226), (1130, 220), (1138, 316), (710, 322)], CI_GRUEN, 1.2, 14) + schrift('Haltestelle', 924, 290, 62, CI_GOLD)
     h += gruppe('dach', dach, eck([(620, 172), (1218, 170), (1224, 196), (614, 198)], p['schiefer2'], 1.1, 7))
     o += gruppe('wartehaeuschen', h)
     if nacht:

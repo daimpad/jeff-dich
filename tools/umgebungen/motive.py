@@ -7,6 +7,7 @@ import math
 
 from freihand import eck, eck_d, kasten, schrift, stab, strich
 from metal import monogramm
+from rock import CI_GOLD, CI_GRUEN
 from zeichnen import kreis, maske, pfad, rund, schraffur, setze, strom, wuerfel
 
 SCHWARZ, RUSS, EISEN, EISEN2 = '#131211', '#24272D', '#4A4F52', '#2E3236'
@@ -15,6 +16,8 @@ BLUT, BLUT2 = '#7E1A20', '#4C1014'
 GLUT, LAVA, GOLD = '#F7871D', '#E33E12', '#FFB92E'
 HORN, HORN2 = '#8A7A5A', '#5A4E39'
 DORN = '#3B2A1E'
+# Lila nur als Licht: rgb() bleibt beim Umfärben unverändert
+CI_LILA = 'rgb(131,0,233)'
 REGENBOGEN = ('#E42441', '#F7871D', '#FFD23E', '#3E9B4F', '#2F6FC4', '#8300E9')
 
 
@@ -126,11 +129,12 @@ def plektrum_d(x, y, g):
     return rund([(x + a * g, y + b * g) for a, b in q + [(-a, b) for a, b in q[-2:0:-1]]], True)
 
 
-def plektrum(farbe=EISEN, g=110):
-    """Plektrum mit dem Jeff-Dich-Monogramm. Nullpunkt = Spitze unten."""
+def plektrum(farbe=CI_GRUEN, g=110):
+    """Plektrum in Dunkelgrün mit goldener Kante und Jeff-Dich-Monogramm. Nullpunkt = Spitze unten."""
     d = plektrum_d(0, -g / 2, g)
-    o = pfad(d, farbe, 0) + maske(d, pfad(f'M{g * 0.14} {-g}Q{g * 0.3} {-g * 0.5} 0 0H{g}V{-g}Z', EISEN2 if farbe == EISEN else BLUT2, 0) + schraffur(d, 0.7))
-    return o + pfad(d, 'none', 1.2) + f'<g transform="translate(0 {-g * 0.6:.1f})">{logo(g * 0.52, GOLD)}</g>'
+    o = pfad(d, farbe, 0) + maske(d, pfad(f'M{g * 0.14} {-g}Q{g * 0.3} {-g * 0.5} 0 0H{g}V{-g}Z', BLUT2 if farbe == BLUT else RUSS if farbe == EISEN else '#001A05', 0) + schraffur(d, 0.7))
+    o += pfad(plektrum_d(0, -g * 0.51, g * 0.86), 'none', 1.05, linie=CI_GOLD)
+    return o + pfad(d, 'none', 1.2) + f'<g transform="translate(0 {-g * 0.6:.1f})">{logo(g * 0.5, CI_GOLD)}</g>'
 
 
 def spiegelplektrum(g=132):
@@ -144,7 +148,7 @@ def spiegelplektrum(g=132):
             w, w2 = (math.sin((t / m - 0.5) * math.pi) * g * 0.48 for t in (s, s + 1))
             y = 58 + r * g / m
             i += eck([(w, y + 1), (w2, y + 1), (w2, y + g / m + 1), (w, y + g / m + 1)], z.choice(farben[:4] if s > 5 else farben), 0.45, 1, 2)
-    for dx, f in ((2.5, SCHWARZ), (0, GOLD)):
+    for dx, f in ((2.5, SCHWARZ), (0, CI_GOLD)):
         i += f'<g transform="translate({dx} {my - g * 0.08 + dx:.1f})">{logo(g * 0.52, f)}</g>'
     kette = ''.join(kreis(0, 6 + j * 11, 4 if j % 2 else 6, 'none', 0.9, ry=7) for j in range(5))
     return kette + maske(d, i) + pfad(d, 'none', 1.2)
@@ -196,6 +200,6 @@ def bus(an=False):
     for x in (-60, 60):
         hell = an or x < 0
         o += (''.join(f'<circle cx="{x}" cy="-54" r="{r}" fill="{GOLD}" fill-opacity=".2"/>' for r in (36, 22)) if an else '') + kreis(x, -54, 14, EISEN) + kreis(x, -54, 9.5, GOLD if hell else '#8E8868', 0.8)
-    o += riss(54, -60, 14, 50, 9, 0.6) + setze(plektrum, 0, -33, 0.46, farbe=BLUT)
+    o += riss(54, -60, 14, 50, 9, 0.6) + setze(plektrum, 0, -33, 0.46)
     o += stab([(-82, -26), (82, -26)], 9, EISEN, 1)
     return o
