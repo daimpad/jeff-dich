@@ -6,3 +6,5 @@ package-lock.json
 artifacts/**/*.json
 tools/figuren/**/*.json
 shared/brand/figuren/baukasten/*.json
+shared/brand/bibliothek/katalog.json
+shared/brand/bibliothek/bewegungen.js

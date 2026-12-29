@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bibliothek der Elemente · Jeff Dich Festival</title>
+    <style>
+      :root {
+        --gruen: #002808;
+        --gold: #e9b628;
+        --grund: linear-gradient(#20372f, #4a6b57);
+      }
+      :root[data-zeit='tag'] {
+        --grund: linear-gradient(#74575a, #c9a27a);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--gruen);
+        color: #fff;
+        font:
+          16px/1.4 'Alata Regular',
+          Alata,
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      header,
+      main,
+      .leiste > div {
+        max-width: 1500px;
+        margin: auto;
+        padding: 20px 24px;
+      }
+      header {
+        padding-bottom: 8px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        color: var(--gold);
+        font-size: 30px;
+        font-weight: 400;
+      }
+      h2 {
+        margin: 28px 0 12px;
+        color: var(--gold);
+        font-size: 21px;
+        font-weight: 400;
+      }
+      p {
+        margin: 0;
+      }
+      .leiste {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        border-bottom: 1px solid rgb(255 255 255 / 0.25);
+        background: var(--gruen);
+      }
+      .leiste > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding-block: 10px;
+      }
+      button,
+      select,
+      input[type='search'] {
+        padding: 6px 13px;
+        border: 1px solid rgb(255 255 255 / 0.5);
+        border-radius: 999px;
+        background: var(--gruen);
+        color: #fff;
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--gold);
+        background: var(--gold);
+        color: var(--gruen);
+      }
+      :is(button, input, select, a):focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .raster {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .karte {
+        display: block;
+        width: 100%;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        border-radius: 8px;
+        background: rgb(255 255 255 / 0.1);
+        text-align: left;
+      }
+      .bild {
+        display: block;
+        height: 190px;
+        padding: 16px;
+        overflow: hidden;
+        background: var(--grund);
+      }
+      .bild > div {
+        height: 100%;
+      }
+      .name {
+        display: block;
+        padding: 9px 12px 0;
+      }
+      .info {
+        display: block;
+        padding: 0 12px 10px;
+        color: rgb(255 255 255 / 0.75);
+        font-size: 14px;
+      }
+      dialog {
+        width: min(980px, calc(100vw - 24px));
+        max-height: calc(100dvh - 24px);
+        padding: 0;
+        border: 1px solid rgb(255 255 255 / 0.35);
+        border-radius: 10px;
+        background: var(--gruen);
+        color: #fff;
+      }
+      dialog::backdrop {
+        background: rgb(0 0 0 / 0.7);
+      }
+      .gross {
+        height: min(54dvh, 520px);
+        padding: 44px;
+        overflow: hidden;
+        background: var(--grund);
+      }
+      .gross > div {
+        height: 100%;
+      }
+      .angaben {
+        display: grid;
+        gap: 14px;
+        padding: 18px 22px 22px;
+      }
+      .angaben h2 {
+        margin: 0;
+      }
+      .zeile {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+      }
+      pre {
+        margin: 0;
+        padding: 12px 14px;
+        overflow-x: auto;
+        border-radius: 6px;
+        background: rgb(255 255 255 / 0.1);
+        font:
+          14px/1.5 ui-monospace,
+          Consolas,
+          monospace;
+      }
+      a {
+        color: var(--gold);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Bibliothek der Elemente</h1>
+      <p id="stand" role="status">Lädt …</p>
+    </header>
+    <div class="leiste"><div id="leiste"></div></div>
+    <main id="liste"></main>
+    <dialog id="detail" aria-labelledby="detail-titel"></dialog>
+
+    <script type="module">
+      import { baueElement } from './element.js';
+      import { BEWEGUNGEN } from './bewegungen.js';
+
+      const { themen, elemente } = await fetch('katalog.json').then((r) => r.json());
+      const $ = (id) => document.getElementById(id);
+      const h = (tag, eigenschaften = {}, ...kinder) => {
+        const el = Object.assign(document.createElement(tag), eigenschaften);
+        el.append(...kinder);
+        return el;
+      };
+      const stand = {
+        zeit: 'nacht',
+        thema: '',
+        suche: '',
+        nurBewegt: false,
+        laeuft: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+      };
+      const cache = new Map();
+      const lade = (e) => {
+        const url = '../' + e.datei.replace('{zeit}', stand.zeit);
+        if (!cache.has(url))
+          cache.set(
+            url,
+            fetch(url).then((r) => r.text()),
+          );
+        return cache.get(url);
+      };
+
+      // Karten laden und bewegen sich nur, solange sie zu sehen sind
+      const aktiv = new Map();
+      const beobachter = new IntersectionObserver(
+        (eintraege) => {
+          for (const { target, isIntersecting } of eintraege) {
+            if (!isIntersecting) {
+              aktiv.get(target)?.pause();
+              continue;
+            }
+            if (aktiv.has(target)) {
+              if (stand.laeuft) aktiv.get(target).play();
+              continue;
+            }
+            aktiv.set(target, null);
+            lade(target.element).then((markup) => {
+              const el = baueElement(markup);
+              if (!stand.laeuft) el.pause();
+              aktiv.set(target, el);
+              target.replaceChildren(el.root);
+            });
+          }
+        },
+        { rootMargin: '150px' },
+      );
+
+      function karte(e) {
+        const bild = h('span', { className: 'bild', element: e });
+        beobachter.observe(bild);
+        const namen = [...new Set(e.teile.map((t) => t.name))];
+        const info = e.steuerung ? 'Posen über Skript' : namen.length ? 'bewegt sich' : 'Standbild';
+        return h(
+          'li',
+          {},
+          h(
+            'button',
+            { className: 'karte', type: 'button', onclick: () => zeigeDetail(e) },
+            bild,
+            h('span', { className: 'name', textContent: e.titel }),
+            h('span', { className: 'info', textContent: info }),
+          ),
+        );
+      }
+
+      function zeigeListe() {
+        beobachter.disconnect();
+        aktiv.clear();
+        const passt = (e) =>
+          (!stand.thema || e.thema === stand.thema) &&
+          (!stand.nurBewegt || e.teile.length || e.steuerung) &&
+          `${e.id} ${e.titel}`.toLowerCase().includes(stand.suche.toLowerCase());
+        const treffer = elemente.filter(passt);
+        $('stand').textContent =
+          `${treffer.length} von ${elemente.length} Elementen. Ein Klick zeigt Bewegungen und Code.`;
+        $('liste').replaceChildren(
+          ...Object.entries(themen).flatMap(([id, titel]) => {
+            const karten = treffer.filter((e) => e.thema === id).map(karte);
+            return karten.length
+              ? [h('h2', { textContent: titel }), h('ul', { className: 'raster' }, ...karten)]
+              : [];
+          }),
+        );
+      }
+
+      const schalter = (text, an, onclick) => {
+        const b = h('button', { type: 'button', textContent: text, onclick });
+        b.setAttribute('aria-pressed', an);
+        return b;
+      };
+      const auswahl = (name, paare, wert, onchange) => {
+        const s = h(
+          'select',
+          { onchange: () => onchange(s.value) },
+          ...paare.map(([value, textContent]) => h('option', { value, textContent })),
+        );
+        s.value = wert;
+        s.setAttribute('aria-label', name);
+        return s;
+      };
+
+      function zeigeLeiste() {
+        document.documentElement.dataset.zeit = stand.zeit;
+        const setze = (neu, liste = true) => {
+          Object.assign(stand, neu);
+          zeigeLeiste();
+          if (liste) zeigeListe();
+        };
+        const suche = h('input', {
+          type: 'search',
+          placeholder: 'Suchen',
+          value: stand.suche,
+          oninput: () => {
+            stand.suche = suche.value;
+            zeigeListe();
+          },
+        });
+        suche.setAttribute('aria-label', 'Elemente suchen');
+        $('leiste').replaceChildren(
+          suche,
+          auswahl('Thema', [['', 'Alle Themen'], ...Object.entries(themen)], stand.thema, (thema) =>
+            setze({ thema }),
+          ),
+          schalter('Nacht', stand.zeit === 'nacht', () => setze({ zeit: 'nacht' })),
+          schalter('Abend', stand.zeit === 'tag', () => setze({ zeit: 'tag' })),
+          schalter('Nur bewegliche', stand.nurBewegt, () => setze({ nurBewegt: !stand.nurBewegt })),
+          schalter('Bewegung', stand.laeuft, () => {
+            setze({ laeuft: !stand.laeuft }, false);
+            for (const el of aktiv.values()) stand.laeuft ? el?.play() : el?.pause();
+          }),
+        );
+      }
+
+      async function zeigeDetail(e) {
+        const markup = await lade(e);
+        const teile = [...new Set(e.teile.map((t) => t.name))];
+        const wahl = { bewegung: '', ruhig: new Set() };
+        const buehne = h('div', { className: 'gross' });
+        const code = h('pre');
+        const knoepfe = h('div', { className: 'zeile' });
+
+        const zeige = () => {
+          const optionen = {
+            ...(wahl.bewegung && { bewegung: wahl.bewegung }),
+            ...(wahl.ruhig.size && { ruhig: [...wahl.ruhig] }),
+          };
+          const el = baueElement(markup, optionen);
+          if (!stand.laeuft) el.pause();
+          buehne.replaceChildren(el.root);
+          const js = Object.entries({ zeit: stand.zeit, ...optionen })
+            .map(([k, w]) => `${k}: ${JSON.stringify(w).replaceAll('"', "'")}`)
+            .join(', ');
+          code.textContent = `await mountElement(container, '${e.id}', { ${js} });`;
+          knoepfe.replaceChildren(
+            ...teile.map((t) =>
+              schalter(t, !wahl.ruhig.has(t), () => {
+                if (!wahl.ruhig.delete(t)) wahl.ruhig.add(t);
+                zeige();
+              }),
+            ),
+          );
+        };
+        const aussen = Object.entries(BEWEGUNGEN)
+          .filter(([, b]) => b.aussen)
+          .map(([id, b]) => [id, `${id}: ${b.titel}`]);
+        const steuerung = e.steuerung
+          ? [
+              h(
+                'p',
+                {},
+                'Gelenke und Posen werden per Skript gesteuert: ',
+                h('a', { href: '../' + e.steuerung, textContent: 'bewegliche Figuren ansehen' }),
+              ),
+            ]
+          : [
+              ...(teile.length
+                ? [
+                    h(
+                      'div',
+                      { className: 'zeile' },
+                      h('span', { textContent: 'Bewegte Teile:' }),
+                      knoepfe,
+                    ),
+                  ]
+                : []),
+              h(
+                'div',
+                { className: 'zeile' },
+                h('span', { textContent: 'Ganzes Element:' }),
+                auswahl('Bewegung', [['', 'steht'], ...aussen], '', (b) => {
+                  wahl.bewegung = b;
+                  zeige();
+                }),
+              ),
+              code,
+            ];
+        const titel = h('h2', { id: 'detail-titel', textContent: e.titel });
+        $('detail').replaceChildren(
+          buehne,
+          h(
+            'div',
+            { className: 'angaben' },
+            titel,
+            ...steuerung,
+            h(
+              'div',
+              { className: 'zeile' },
+              h('a', {
+                href: '../' + e.datei.replace('{zeit}', stand.zeit),
+                download: '',
+                textContent: 'SVG laden',
+              }),
+              h('button', {
+                type: 'button',
+                textContent: 'Schließen',
+                onclick: () => $('detail').close(),
+              }),
+            ),
+          ),
+        );
+        zeige();
+        $('detail').showModal();
+      }
+      $('detail').addEventListener('close', () => $('detail').replaceChildren());
+      $('detail').addEventListener('click', (ev) => ev.target === $('detail') && ev.target.close());
+
+      zeigeLeiste();
+      zeigeListe();
+    </script>
+  </body>
+</html>
