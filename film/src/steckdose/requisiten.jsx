@@ -89,16 +89,44 @@ export const Stecker = ({ farbe = '#E9B628', kabel, dicke = 8, ...ort }) => (
   </Teil>
 );
 
+/** Sickelzahns Lampen am Kabel: von, über, bis als [x, y] im Bild */
+export const Lampenkette = ({ von, ueber, bis, zahl = 9, mass = 1 }) => {
+  const punkt = (t) =>
+    [0, 1].map((k) => (1 - t) ** 2 * von[k] + 2 * t * (1 - t) * ueber[k] + t * t * bis[k]);
+  return (
+    <Teil x={0} y={0}>
+      <Kabel d={`M${von}Q${ueber} ${bis}`} farbe="#e8e4d8" dicke={7 * mass} />
+      {Array.from({ length: zahl }, (_, i) => {
+        const [x, y] = punkt((i + 1) / (zahl + 0.4));
+        return (
+          <g
+            key={i}
+            transform={`translate(${x} ${y}) rotate(${((i * 37) % 24) - 12}) scale(${mass})`}
+          >
+            <path d="M-8 2L8 1L9 15L-8 16Z" fill="#94701f" {...duenn} />
+            <path
+              d="M-9 15C-24 27 -20 51 1 52C21 51 24 28 9 15Z"
+              fill={i % 4 === 3 ? '#fff6d8' : '#E9B628'}
+              {...duenn}
+            />
+          </g>
+        );
+      })}
+    </Teil>
+  );
+};
+
 const PLATZ = (i) => -330 + i * 60;
 /**
  * Die Mehrfachsteckdose: 12 Plätze, Mitte 0, Unterkante auf y. ohne: leere Plätze (Nummern ab 0).
+ * ohneKabel: Plätze, an denen statt des Kabels in die Welt etwas anderes hängt, etwa eine Lampenkette.
  * hoch: { Platz: Hub } zieht einzelne Stecker halb heraus. tausch: Farben in anderer Reihenfolge (falsch gesteckt).
  * Die Kabel laufen in einem Bogen hinter den Tisch.
  */
-export const Leiste = ({ ohne = [], hoch = {}, tausch, hinten = 60, ...ort }) => (
+export const Leiste = ({ ohne = [], ohneKabel = [], hoch = {}, tausch, hinten = 60, ...ort }) => (
   <Teil {...ort}>
     {KABEL.map((_, i) => {
-      if (ohne.includes(i)) return null;
+      if (ohne.includes(i) || ohneKabel.includes(i)) return null;
       const n = tausch?.[i] ?? i;
       const x = PLATZ(i);
       const hub = hoch[i] ?? 0;
