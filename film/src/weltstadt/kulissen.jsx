@@ -3,6 +3,7 @@ import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Element } from '../Element.jsx';
 import { Wiesenblick } from '../klo-vier/kulissen.jsx';
 import { Bank } from './ausstattung.jsx';
+import { useLage } from './lage.jsx';
 import { Rau } from './requisiten.jsx';
 import { L, duenn, strich, ton } from './strich.js';
 import { Hauskrake, Hausschnecke, Luftcroissant, Riesentaube, Schnappblume } from './unsinn.jsx';
@@ -453,6 +454,18 @@ const Turm = ({ x, y, mass = 1 }) => (
     />
   </g>
 );
+/** Luftcroissant zieht langsam über den Himmel */
+export const Schwebt = ({ x, y, dreh, ...ort }) => {
+  const { t, m } = useLage();
+  return (
+    <Luftcroissant
+      x={x - 14 * m}
+      y={y + 6 * Math.sin(t * 1.1)}
+      dreh={dreh + 2 * Math.sin(t * 0.8)}
+      {...ort}
+    />
+  );
+};
 /** Straße in Paris, Gehweg ab 800, Fahrbahn ab 900 */
 export const Stadt = ({ blume = 622, children }) => (
   <>
@@ -463,7 +476,9 @@ export const Stadt = ({ blume = 622, children }) => (
       />
     </Ort>
     <Flaeche>
-      <Luftcroissant x={890} y={120} mass={0.72} dreh={-5} />
+      <Schwebt x={890} y={120} mass={0.72} dreh={-5} />
+    </Flaeche>
+    <Flaeche style={{ willChange: 'transform' }}>
       <Rau kasten={[-60, -60, 2040, 1220]} fein={6} weit={26}>
         {/* ferne Dächer */}
         <path
@@ -624,8 +639,22 @@ export const Strasse = ({ zeit = 'tag', children }) => (
   </Wiesenblick>
 );
 
+/** Mittelstreifen in der Tiefe; lauf: gefahrener Weg, wachsend entfernt er sich */
+const Striche = ({ lauf }) =>
+  Array.from({ length: 13 }, (_, i) => {
+    const d = 0.75 + 0.9 * i + (((lauf % 0.9) + 0.9) % 0.9);
+    const [u, o] = [592 / d, 592 / (d + 0.42)];
+    const b = (v) => 2 + v * 0.055;
+    return (
+      <path
+        key={i}
+        d={`M${960 - b(o)} ${508 + o}H${960 + b(o)}L${961 + b(u)} ${508 + u}H${959 - b(u)}Z`}
+        fill="#d8d2bd"
+      />
+    );
+  });
 /** Landstraße, die aus der Tiefe auf uns zukommt: Fluchtpunkt etwa 960/500 */
-export const StrasseTief = ({ zeit = 'tag', children }) => (
+export const StrasseTief = ({ zeit = 'tag', lauf = 0, children }) => (
   <Wiesenblick zeit={zeit}>
     <Flaeche>
       <path
@@ -639,10 +668,7 @@ export const StrasseTief = ({ zeit = 'tag', children }) => (
         stroke="#d8d2bd"
         strokeWidth={8}
       />
-      <path
-        d="M957 520L963 520L965 556L955 556ZM953 590L967 590L971 650L949 650ZM946 700L974 700L980 800L940 800ZM936 870L984 870L992 1040L928 1040Z"
-        fill="#d8d2bd"
-      />
+      <Striche lauf={lauf} />
     </Flaeche>
     {children}
   </Wiesenblick>
@@ -691,66 +717,73 @@ export const Handtuch = ({ x, y, farbe = '#E42441', b = 300 }) => (
 );
 
 /** Innenraum des Busses, Blick auf die Fensterseite: Fenster 230 bis 560, Boden ab 880. children stehen im Gang. */
-export const Innenraum = ({ buehne, children }) => (
-  <>
-    <Landschaft name="landschaften/steiningen_tag" y={-110} />
-    {buehne && (
-      <Ort x={352} y={-28} mass={0.63}>
-        <Img
-          src={staticFile('umgebungen/buehne_tag.svg')}
-          style={{ position: 'absolute', width: 1920, height: 1080 }}
-        />
+export const Innenraum = ({ buehne, children }) => {
+  const { film, t, m, dauer } = useLage();
+  // Der Bus fährt nach rechts, draußen zieht das Dorf nach links
+  const tempo = film ? Math.min(90, 740 / dauer) : 0;
+  return (
+    <>
+      <Ort x={-384 - tempo * m} y={-262} mass={1.4}>
+        <Landschaft name="landschaften/steiningen_tag" />
       </Ort>
-    )}
-    <Flaeche>
-      <path
-        fillRule="evenodd"
-        d="M-20 -20H1940V900H-20ZM60 232Q300 222 600 230L604 566Q330 574 58 566ZM680 230Q960 224 1240 230L1242 566Q960 572 678 566ZM1320 230Q1580 224 1864 232L1862 566Q1600 574 1318 566Z"
-        fill="#c9bd9a"
-        {...strich}
-      />
-      <path d="M-20 -20H1940V96Q960 116 -20 98Z" fill="#e4dabb" {...strich} />
-      <path
-        d="M60 232Q300 222 600 230L604 566Q330 574 58 566ZM680 230Q960 224 1240 230L1242 566Q960 572 678 566ZM1320 230Q1580 224 1864 232L1862 566Q1600 574 1318 566Z"
-        fill="none"
-        stroke="#2b3034"
-        strokeWidth={20}
-        strokeLinejoin="round"
-      />
-      <path
-        d="M60 330L602 328M680 328L1240 328M1320 328L1863 330"
-        stroke="#2b3034"
-        strokeWidth={10}
-      />
-      <path d="M-20 160Q960 178 1940 160" fill="none" stroke={L} strokeWidth={22} />
-      <path d="M-20 160Q960 178 1940 160" fill="none" stroke="#E9B628" strokeWidth={13} />
-      {[150, 520, 1010, 1420, 1790].map((x, i) => (
-        <g key={x}>
-          <path d={`M${x} 170L${x - 3} 214`} {...strich} strokeWidth={8} />
-          <path
-            d={`M${x - 3} 212L${x - 30} 258L${x + 25} 259Z`}
-            fill="none"
-            stroke={i % 2 ? '#8b9492' : '#8b9492'}
-            strokeWidth={10}
-            strokeLinejoin="round"
+      {buehne && (
+        <Ort x={352 - 260 * m} y={-28} mass={0.63}>
+          <Img
+            src={staticFile('umgebungen/buehne_tag.svg')}
+            style={{ position: 'absolute', width: 1920, height: 1080 }}
           />
-        </g>
-      ))}
-      <path d="M-20 700Q960 690 1940 700V890H-20Z" fill="#a3966f" {...duenn} />
-      <path d="M-20 880Q960 868 1940 880V1100H-20Z" fill="#4c4f50" {...strich} />
-      <path
-        d="M-20 950Q960 936 1940 950M-20 1030Q960 1016 1940 1030"
-        fill="none"
-        stroke="#3a3d3f"
-        strokeWidth={6}
-      />
-      {[250, 640, 1030, 1420].map((x) => (
-        <Bank key={x} x={x} />
-      ))}
-    </Flaeche>
-    {children}
-  </>
-);
+        </Ort>
+      )}
+      <Flaeche>
+        <path
+          fillRule="evenodd"
+          d="M-20 -20H1940V900H-20ZM60 232Q300 222 600 230L604 566Q330 574 58 566ZM680 230Q960 224 1240 230L1242 566Q960 572 678 566ZM1320 230Q1580 224 1864 232L1862 566Q1600 574 1318 566Z"
+          fill="#c9bd9a"
+          {...strich}
+        />
+        <path d="M-20 -20H1940V96Q960 116 -20 98Z" fill="#e4dabb" {...strich} />
+        <path
+          d="M60 232Q300 222 600 230L604 566Q330 574 58 566ZM680 230Q960 224 1240 230L1242 566Q960 572 678 566ZM1320 230Q1580 224 1864 232L1862 566Q1600 574 1318 566Z"
+          fill="none"
+          stroke="#2b3034"
+          strokeWidth={20}
+          strokeLinejoin="round"
+        />
+        <path
+          d="M60 330L602 328M680 328L1240 328M1320 328L1863 330"
+          stroke="#2b3034"
+          strokeWidth={10}
+        />
+        <path d="M-20 160Q960 178 1940 160" fill="none" stroke={L} strokeWidth={22} />
+        <path d="M-20 160Q960 178 1940 160" fill="none" stroke="#E9B628" strokeWidth={13} />
+        {[150, 520, 1010, 1420, 1790].map((x, i) => (
+          <g key={x} transform={`rotate(${film ? 7 * Math.sin(t * 2.6 + i) : 0} ${x} 168)`}>
+            <path d={`M${x} 170L${x - 3} 214`} {...strich} strokeWidth={8} />
+            <path
+              d={`M${x - 3} 212L${x - 30} 258L${x + 25} 259Z`}
+              fill="none"
+              stroke={i % 2 ? '#8b9492' : '#8b9492'}
+              strokeWidth={10}
+              strokeLinejoin="round"
+            />
+          </g>
+        ))}
+        <path d="M-20 700Q960 690 1940 700V890H-20Z" fill="#a3966f" {...duenn} />
+        <path d="M-20 880Q960 868 1940 880V1100H-20Z" fill="#4c4f50" {...strich} />
+        <path
+          d="M-20 950Q960 936 1940 950M-20 1030Q960 1016 1940 1030"
+          fill="none"
+          stroke="#3a3d3f"
+          strokeWidth={6}
+        />
+        {[250, 640, 1030, 1420].map((x) => (
+          <Bank key={x} x={x} />
+        ))}
+      </Flaeche>
+      {children}
+    </>
+  );
+};
 
 /** Im Kofferraum: Teppich, Deckel, ein Spalt Licht */
 export const Kofferraum = ({ children, spalt = 20 }) => (

@@ -6,6 +6,7 @@
  *
  * strecke: zurückgelegter Weg in Einheiten der Zeichnung, dreht die Räder. Ohne Angabe steht das Fahrzeug.
  * Varianten: farbe (Name aus FARBEN), besetzung ('voll', 'fahrer', 'leer'), lichter (true), stimmung (Name aus STIMMUNGEN).
+ * reden: { fahrer, mitfahrer } mit Mundöffnung 0 bis 1, geht der Stimmung vor.
  * Dateien: <name>.svg Seite, <name>_front.svg, <name>_ruecken.svg.
  * Zeichnung: tools/figuren/rig/autoprolls.py und autoprolls_ansichten.py. Die Fahrzeuge fahren nach links, Standlinie 700.
  */
@@ -243,7 +244,7 @@ function statte(svg, name, { farbe, besetzung, lichter }) {
 export function setzeAutoproll(
   svg,
   sekunde,
-  { strecke = 0, farbe, besetzung = 'voll', lichter = false, stimmung } = {},
+  { strecke = 0, farbe, besetzung = 'voll', lichter = false, stimmung, reden } = {},
 ) {
   const w = werkzeug(svg);
   const { figur: name, ansicht } = svg.dataset;
@@ -272,4 +273,6 @@ export function setzeAutoproll(
       w.zustand(`${person}-mund`, STIMMUNGEN[stimmung]);
       if (stimmung === 'doest') w.zustand(`${person}-augen`, 'zu');
     }
+  for (const [person, auf] of Object.entries(reden ?? {}))
+    w.zustand(`${person}-mund`, auf > 0.3 ? 'offen' : 'zu');
 }

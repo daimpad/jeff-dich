@@ -207,12 +207,19 @@ const Muetze = ({ y, seitlich }) => (
     <path d="M-51 0Q0 -15 51 -2L49 13Q0 -1 -49 14Z" fill="#E9B628" {...fein} />
     <path d="M-50 6Q0 -9 50 4" fill="none" stroke="#8f6a12" strokeWidth={3} strokeDasharray="4 4" />
     <g transform={seitlich ? 'translate(-26 2)' : undefined}>
+      {/* Abzeichen: Haltestelle */}
       <path
-        d="M0 -37L5 -28L14 -29L10 -20L15 -12L5 -12L0 -4L-5 -12L-15 -12L-10 -20L-14 -29L-5 -28Z"
+        d="M-15 -21Q-15 -36 0 -36Q15 -36 15 -21Q14 -6 0 -5Q-14 -6 -15 -21Z"
         fill="#E9B628"
         {...fein}
       />
-      <circle cy={-20} r={4.5} fill="#8300E9" {...fein} strokeWidth={1.6} />
+      <path
+        d="M-5 -28V-13M5 -28V-13M-5 -20.500H5"
+        fill="none"
+        stroke="#1d3b24"
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
     </g>
     <path
       d={

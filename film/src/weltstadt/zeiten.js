@@ -1,12 +1,21 @@
 // Zeitplan der ersten bewegten Fassung, gerechnet aus den Längen der vorläufigen Stimmen (Leitspur).
 /** Länge je Einstellung in Sekunden, Reihenfolge wie BILDER */
-export const DAUER = [4.6, 3.8667, 3.3333, 4.2, 6.8333, 3.6, 4.6, 7.5667, 6.2, 3.0667, 4.2333, 4.4, 5.1333, 4.3667, 5.3, 7.1667, 8.9667, 2.7, 4.0667, 3.7667, 1.2333, 8.1333, 5.0333, 5.6, 6.5, 3.6, 6.7667];
+export const DAUER = [
+  4.6, 3.8667, 3.3333, 4.2, 6.8333, 3.6, 4.6, 7.5667, 6.2, 3.0667, 4.2333, 4.4, 5.1333, 4.3667, 5.3,
+  7.1667, 8.9667, 2.7, 4.0667, 3.7667, 1.2333, 8.1333, 5.0333, 5.6, 6.5, 3.6, 7.9667,
+];
 
 /** Sätze: Einstellung (ab 1), wer spricht, Text, Beginn und Ende innerhalb der Einstellung */
 export const SAETZE = [
   [2, 'Busfahrer', 'Moment. Sie sind doch die Haltestelle.', 0.5, 2.98],
   [3, 'Crew', 'Haltestelle hat uns einfach geghostet.', 0.8, 2.74],
-  [5, 'Bürgermeister', 'Ein Bus hält nur, wo eine Haltestelle steht. Da beißt die Maus keinen Faden ab.', 0.9, 6.35],
+  [
+    5,
+    'Bürgermeister',
+    'Ein Bus hält nur, wo eine Haltestelle steht. Da beißt die Maus keinen Faden ab.',
+    0.9,
+    6.35,
+  ],
   [7, 'Oma', 'Oslo auf die Zwei. Lagos dreht noch eine Runde.', 0.6, 4.0],
   [8, 'Crew', 'Steiningen ist lowkey der Hauptbahnhof vom Planeten.', 0.5, 3.18],
   [8, 'Kind', 'Wir haben gar keinen Bahnhof.', 3.58, 5.43],
@@ -46,6 +55,17 @@ export const SAETZE = [
   [23, 'Busfahrer', 'Steiningen. Bitte alle aussteigen.', 1.5, 3.75],
   [24, 'De breide Muff', 'Ich hab gesagt: an uns.', 0.7, 2.91],
   [24, 'Oma', 'Jeff dich.', 3.36, 3.91],
-  [27, 'Besucherin', 'Von Paris nach New York?', 0.7, 2.33],
-  [27, 'Oma', 'Da müssen Sie in Steiningen umsteigen.', 2.78, 4.86],
+  [27, 'Besucherin', 'Von Paris nach New York?', 1.9, 3.53],
+  [27, 'Oma', 'Da müssen Sie in Steiningen umsteigen.', 3.98, 6.06],
 ];
+
+/** Einblendung am Anfang einer Einstellung: Ort oder Zeit */
+export const TAFELN = {
+  1: 'Paris',
+  4: 'Eifel, kurz darauf',
+  9: 'Montagnacht',
+  12: 'Dienstag',
+  16: 'Freitag',
+  19: 'Fünf vor acht',
+  26: 'Samstag',
+};

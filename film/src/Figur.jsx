@@ -67,6 +67,7 @@ const STAND = [
  * nur für nach="links" und die Ansichten vorn und hinten.
  * haelt: { hand, inhalt } oder eine Liste davon legt ein Requisit (um den Nullpunkt gezeichnet) in die Hand, etwa hand_rechts;
  * vorn und hinten.
+ * kleide: Funktion (svg) => svg, zieht der Figur etwas anderes an; außerhalb der Komponente festlegen.
  * traegt: SVG-Inhalt in den Einheiten der Figur, der am Kopf sitzt und jede Kopfbewegung mitmacht, etwa eine Brille.
  */
 export function Figur({
@@ -83,6 +84,7 @@ export function Figur({
   seil,
   haelt,
   traegt,
+  kleide,
 }) {
   const { endung, mitte, setze } = ANSICHTEN[ansicht];
   const id = `figur${useId().replace(/\W/g, '')}`;
@@ -105,10 +107,10 @@ export function Figur({
       .catch(cancelRender);
   }, [name, endung]);
 
-  const inhalt = useMemo(
-    () => ({ __html: fotografie ? alsFotografie(svg ?? '') : (svg ?? '') }),
-    [svg, fotografie],
-  );
+  const inhalt = useMemo(() => {
+    const angezogen = svg && kleide ? kleide(svg) : (svg ?? '');
+    return { __html: fotografie ? alsFotografie(angezogen) : angezogen };
+  }, [svg, fotografie, kleide]);
   const mass = hoehe / EINHEITEN;
   const gespiegelt = ansicht === 'seite' && nach === 'rechts';
 

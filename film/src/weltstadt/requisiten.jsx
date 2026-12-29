@@ -212,7 +212,7 @@ export const FELL = {
   Oslo: '#d85c86',
 };
 /** Bus von vorn, steht auf 0/0, 440 breit und 560 hoch. blinkt: 'links', 'rechts'; licht: Scheinwerfer an */
-export const BusVorn = ({ ziel = 'Paris', blinkt, licht, fahrerin = true, ...ort }) => {
+export const BusVorn = ({ ziel = 'Paris', rede, blinkt, licht, fahrerin = true, ...ort }) => {
   const f = BUS[ziel];
   const [d, dd, h] = [dunkler(f, 0.24), dunkler(f, 0.48), heller(f)];
   const id = `scheibe${useId().replace(/\W/g, '')}`;
@@ -296,7 +296,7 @@ export const BusVorn = ({ ziel = 'Paris', blinkt, licht, fahrerin = true, ...ort
               <path d="M-188 -466Q0 -476 189 -465Q198 -350 193 -252Q0 -240 -194 -251Q-198 -350 -188 -466Z" />
             </clipPath>
             <g clipPath={`url(#${id})`}>
-              <Fahrwesen farbe={FELL[ziel]} x={94} y={-168} mass={0.72} />
+              <Fahrwesen farbe={FELL[ziel]} rede={rede} x={94} y={-168} mass={0.72} />
               <path d="M30 -246Q94 -304 160 -246" fill="none" stroke={L} strokeWidth={12} />
             </g>
           </g>
@@ -423,7 +423,7 @@ const Sitz = ({ x }) => (
     />
   </g>
 );
-const Rad = ({ x, farbe }) => (
+const Rad = ({ x, farbe, dreh = 0 }) => (
   <g transform={`translate(${x} -62)`}>
     <path d="M-92 -6Q-92 -98 -2 -100Q92 -98 94 -6Z" fill="#0e1113" {...strich} />
     <path
@@ -461,17 +461,20 @@ const Rad = ({ x, farbe }) => (
       fill="#59615f"
       {...duenn}
     />
-    {Array.from({ length: 8 }, (_, i) => {
-      const w = (i * Math.PI) / 4 + 0.3;
-      return (
-        <path
-          key={i}
-          d={`M${35 * Math.cos(w)} ${35 * Math.sin(w)}h0.1`}
-          {...strich}
-          strokeWidth={7}
-        />
-      );
-    })}
+    <g transform={`rotate(${dreh})`}>
+      {Array.from({ length: 8 }, (_, i) => {
+        const w = (i * Math.PI) / 4 + 0.3;
+        return (
+          <path
+            key={i}
+            d={`M${35 * Math.cos(w)} ${35 * Math.sin(w)}h0.1`}
+            {...strich}
+            strokeWidth={7}
+          />
+        );
+      })}
+      <path d="M-24 -10L-14 -6M24 10L14 6" {...duenn} strokeWidth={4} />
+    </g>
     <path d="M-11 0Q-10 -11 1 -11Q11 -10 11 1Q10 11 -1 11Q-11 9 -11 0Z" fill="#b9bfb6" {...duenn} />
   </g>
 );
@@ -481,6 +484,7 @@ export const BusSeite = ({
   fahrer = 'links',
   rede,
   hand,
+  lauf = 0,
   x,
   y,
   mass = 1,
@@ -696,8 +700,8 @@ export const BusSeite = ({
             strokeWidth={9}
             strokeLinecap="round"
           />
-          <Rad x={300} farbe={h} />
-          <Rad x={890} farbe={h} />
+          <Rad x={300} farbe={h} dreh={lauf / mass / 1.15} />
+          <Rad x={890} farbe={h} dreh={lauf / mass / 1.15} />
           <path
             d="M792 -556Q900 -560 1008 -556L1006 -514Q900 -510 794 -514Z"
             fill="#14181b"
