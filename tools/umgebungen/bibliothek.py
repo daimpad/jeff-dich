@@ -16,6 +16,9 @@ import steiningen as st
 import wildtiere as wild
 from bewegung import AUSSEN, BEWEGUNGEN, benutzt, css, teil
 from dorftiere_element import element as dorftier
+from fein import einzeln
+from felsbild import felsbild
+from gartenstuhl import gartenstuhl
 from landschaften import knorrbaum
 from tiere import kuh
 
@@ -72,7 +75,7 @@ ELEMENTE = {
     'trompete': ('Trompete am Seil', 'instrumente', haengend(e.trompete), (-70, -10, 140, 260)),
     'mikro': ('Mikrofon am Seil', 'instrumente', haengend(e.mikro), (-50, -10, 100, 225)),
     'becken': ('Becken am Seil', 'instrumente', haengend(e.becken), (-85, -10, 170, 125)),
-    'boxenturm': ('Verstärker mit Box', 'buehne', lambda p: m.bei(-85, 0, m.boxenturm(p)), (-95, -230, 200, 240)),
+    'boxenturm': ('Verstärker mit Box', 'buehne', lambda p: m.bei(-85, 0, m.boxenturm(p)), (-95, -240, 200, 252)),
     'bienenkasten': ('Bienenkasten als Verstärker', 'buehne', e.bienenkasten, (-85, -178, 170, 186)),
     'spiegelkugel': ('Spiegelkugel', 'buehne', lambda p: teil('pendeln', e.spiegelkugel(p), um=(0, 0), d=6, grad=1.6, name='kette'), (-68, -8, 136, 205)),
     'laterne': ('Laterne', 'buehne', lambda p: m.laterne(p), (-138, -112, 276, 270)),
@@ -85,6 +88,9 @@ ELEMENTE = {
     'treckerreifen': ('Treckerreifen', 'technik', bau.treckerreifen, (-84, -160, 168, 170)),
     'bassdrum': ('Bassdrum mit Logo', 'instrumente', bau.bassdrum, (-110, -180, 220, 190)),
     'fels': ('Fels', 'vulkane', lambda p: m.fels(p), (-105, -118, 210, 126)),
+    'felsbild': ('Felsen mit uralter Malerei', 'vulkane', lambda p: einzeln(felsbild, 1), (-410, -500, 820, 540)),
+    'gartenstuhl': ('Gartenstuhl', 'einrichtung', lambda p: einzeln(gartenstuhl, 1), (-165, -420, 330, 445)),
+    'gartenstuhl-loch': ('Gartenstuhl mit Lavaloch', 'einrichtung', lambda p: einzeln(gartenstuhl, 1, loch=True), (-165, -420, 330, 450)),
     'kapelle': ('Kapelle am Maar', 'bauten', m.kapelle, (-55, -315, 235, 330)),
     'kirche': ('Kirche St. Mauritius, Steiningen', 'bauten', st.mauritius, (-122, -372, 330, 382)),
     'kapelle-allscheid': ('Kapelle bei Allscheid', 'bauten', st.allscheid, (-84, -252, 256, 262)),

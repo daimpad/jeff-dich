@@ -62,7 +62,7 @@ export function Vulkan({ x, y, mass = 1, zustand = 'wach' }) {
   );
 }
 
-/** Bäume, Moos und ein Vogelnest: So lange hat er geschlafen. Maße des Vulkans, Fußmitte im Nullpunkt */
+/** Bäume und ein Deckel aus Stein: So lange hat er geschlafen. Maße des Vulkans, Fußmitte im Nullpunkt */
 const Bewuchs = ({ x, y, mass, wach }) => (
   <Ort x={x} y={y} mass={mass}>
     {[
@@ -77,10 +77,18 @@ const Bewuchs = ({ x, y, mass, wach }) => (
     ))}
     {!wach && (
       <Flaeche>
+        {/* Über dem Krater liegt ein Deckel aus erkaltetem Stein */}
         <path
-          d="M-70 -420Q-40 -446 0 -441Q44 -446 72 -418L60 -398L44 -410L30 -388L10 -408L-8 -384L-24 -406L-44 -388L-54 -408Z"
-          fill="#2f5638"
+          d="M-74 -414Q-66 -432 -44 -434Q-30 -446 -8 -440Q14 -449 34 -438Q58 -438 73 -416Q80 -402 66 -398Q58 -382 44 -392Q34 -374 20 -389Q6 -372 -6 -390Q-20 -376 -30 -392Q-46 -380 -56 -396Q-78 -398 -74 -414Z"
+          fill="#1d1a2c"
           {...strich}
+        />
+        <path
+          d="M-52 -418Q-30 -428 -12 -424M8 -430Q30 -430 46 -422M-26 -408L-14 -414L-4 -406L10 -412M30 -410L44 -406"
+          fill="none"
+          stroke="#3d3757"
+          strokeWidth={3}
+          strokeLinecap="round"
         />
       </Flaeche>
     )}
@@ -205,4 +213,22 @@ export const Vulkanwiese = ({
     </Flaeche>
     {children}
   </>
+);
+
+/** Blick in den offenen Krater, leicht von oben; der vordere Rand ist die Glutkante des Vulkans */
+export const Schlund = () => (
+  <Flaeche>
+    <path
+      d="M484 99Q496 90 520 88Q544 82 566 86Q594 82 612 89Q630 91 637 99Q620 108 594 109Q560 113 528 109Q498 108 484 99Z"
+      fill="#54212a"
+      stroke={L}
+      strokeWidth={2.4}
+      strokeLinejoin="round"
+    />
+    <path
+      d="M506 101Q530 93 562 95Q596 92 616 101Q596 107 562 109Q526 108 506 101Z"
+      fill="#D8431A"
+    />
+    <path d="M528 103Q560 98 594 103Q562 109 528 103Z" fill="#F6CF73" />
+  </Flaeche>
 );

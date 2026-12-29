@@ -117,6 +117,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - In Clips keine Shirts mit politischen Parolen.
 - Kamera: Einstellungen wechseln oft. Nahaufnahme, hinaus in die Totale, wieder nah, Schuss und Gegenschuss, Blick von der Seite
   oder von hinten, Zoom hinein und hinaus, Schnitte aufs Licht. Nicht durchgehend Halbtotale. Das gilt für alle Clips.
+  Figuren nicht ständig in ganzer Größe zeigen: Auch nur ein Ausschnitt eines Gesichts, eine Hand oder ein Gegenstand füllt das Bild.
+  Jede Einstellung zeigt etwas Bestimmtes, nicht immer alles; Größe und Position wechseln von Schnitt zu Schnitt.
 - Wer miteinander spricht, ist einander zugewandt und spielt nicht zum Publikum.
 - Vorspann: höchstens 10 Sekunden, schnelle, dichte Collage nach dem Aufbau des Simpsons-Intros.
   Nur hier dürfen Figuren auch auf reinen Farbflächen erscheinen, ohne Szenenlicht und Standfläche, und die Band darf springen.
