@@ -1,5 +1,6 @@
 """Autoprolls, Mofa-Fahrer und Zweier-Gang von vorn und von hinten. Masse wie in der Seitenansicht (autoprolls.py): Standlinie 700, Mitte 400.
 Fahrer sitzen links im Wagen, von vorn also rechts im Bild. Mitfahrer sitzen hinten rechts, deshalb von vorn kleiner."""
+import re
 from form import Teil,pts,kurve
 import autoprolls as A
 from autoprolls import g,setze,wer,kopfteil,faust,schlauch,karosserie,umriss,WAGEN,KW,BRAUN,ROSA,toene
@@ -18,7 +19,12 @@ def schein(N,punkte,r,farbe='licht'):
     """Lichter an: zwei ruhige Hoefe um jede Leuchte, sonst ausgeblendet"""
     t=''.join(f'<circle fill="{N().pal[farbe]}" opacity="{o}" cx="{x}" cy="{y}" r="{r*k:.0f}"/>' for x,y in punkte for k,o in((2.6,.16),(1.6,.3)))+''.join(str(N().k('weiss' if farbe=='licht' else farbe,x,y,r*.62,0)) for x,y in punkte)
     return f'<g data-teil="lichter" display="none">{t}</g>'
-def schild(t,x,y,w=.0): return t.fl('weiss',f'{x-62},{y-15}! {x+62},{y-15}! {x+62},{y+15}! {x-62},{y+15}!',2.4).f('blau',f'{x-60},{y-13}! {x-49},{y-13}! {x-49},{y+13}! {x-60},{y+13}!').s('dunkel',[f'{x-38},{y} {x-14},{y}',f'{x-4},{y} {x+12},{y}',f'{x+22},{y} {x+50},{y}'],8)
+def schild(t,x,y): # Kennzeichen JD 2027, Schrift aus Strichen
+    def zeichen(dx,*wege): return [' '.join(f'{x+dx+float(px):g},{y+float(py):g}{e}' for px,py,e in re.findall(r'(-?[\d.]+),(-?[\d.]+)(!?)',w)) for w in wege]
+    zwei,null,sieben='0,-5 4,-8 9,-5 6,1 0,8! 9,8!','4.5,-8 0,0 4.5,8 9,0 4.5,-8','0,-8! 9,-8! 3,8!'
+    schrift=zeichen(-37,'10,-8! 10,4 5,8 0,5')+zeichen(-18,'0,-8! 0,8! 8,6 10,0 8,-6 0,-8!')
+    for dx,w in((5,zwei),(19,null),(33,zwei),(47,sieben)): schrift+=zeichen(dx,w)
+    return t.fl('weiss',f'{x-62},{y-15}! {x+62},{y-15}! {x+62},{y+15}! {x-62},{y+15}!',2.4).f('blau',f'{x-60},{y-13}! {x-49},{y-13}! {x-49},{y+13}! {x-60},{y+13}!').s('dunkel',schrift,3.4)
 
 # ================================================================ Koepfe von hinten
 def sitzlehne(t,x,y): return t.fl('sitz',f'{x-52},{y+90}! {x-56},{y} {x-40},{y-44} {x},{y-54} {x+40},{y-44} {x+56},{y} {x+52},{y+90}!',2.6).l(f'{x-34},{y-6} {x},{y} {x+34},{y-6}',1.6)
