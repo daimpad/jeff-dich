@@ -1,8 +1,10 @@
 import { Flaeche, feder, klemme, mische, stufe } from '../danke-fuers-holz/helfer.jsx';
 import { F } from '../musikwettbewerb/bilder.jsx';
 import { Kabine, Leitung, ROHRFARBE } from './kulissen.jsx';
+import { Breit, Klein } from './muffs.jsx';
+import { Poempel } from './rohrtausch.jsx';
 import * as R from './requisiten.jsx';
-import { Fahrt, useHoch, useSpiel } from './spiel.jsx';
+import { GAST, Fahrt, useHoch, useSpiel } from './spiel.jsx';
 
 /*
  * Die Weltkugel im Müllall, räumlich gerechnet: Punkte liegen auf und in einer Kugel mit Radius 1
@@ -645,11 +647,18 @@ const treibt = (t, i, weite = 16) => ({
   w: 14 * t + i * 40,
 });
 /** Was hinter und vor der Erde treibt; ganz vorn groß und angeschnitten */
-const Muell = ({ t, vorn, hoch }) => {
+const Muell = ({ t, vorn, hoch, vortrag }) => {
   const o = (i, x, y, mass, dreh = 0) => {
     const { dx, dy } = treibt(t, i);
     return { x: x + dx, y: y + dy, mass, dreh: dreh + 8 * Math.sin(t * 0.9 + i) };
   };
+  // Beim Vortrag stehen die Muffs auf Schallplatten, dann rückt der Müll zur Seite
+  if (vortrag && vorn)
+    return hoch ? (
+      <R.Ente {...o(1, 1130, 1020, 0.8, -14)} />
+    ) : (
+      <R.Ente {...o(1, 120, 790, 1.4, -16)} />
+    );
   if (hoch)
     return vorn ? (
       <>
@@ -659,7 +668,7 @@ const Muell = ({ t, vorn, hoch }) => {
     ) : (
       <>
         <Flaeche>
-          <Platte {...o(3, 1150, 900, 0.95, -24)} flach={0.5} lauf={t * 3} />
+          {!vortrag && <Platte {...o(3, 1150, 900, 0.95, -24)} flach={0.5} lauf={t * 3} />}
         </Flaeche>
         <R.Gebiss {...o(4, 760, 230, 1, -25)} />
         <R.Stiefel {...o(5, 1000, 1010, 0.55, 60)} />
@@ -675,13 +684,46 @@ const Muell = ({ t, vorn, hoch }) => {
     <>
       <Flaeche>
         <Platte {...o(3, 1700, 210, 1.35, -24)} flach={0.5} lauf={t * 3} />
-        <Platte {...o(7, 470, 830, 0.6, 30)} flach={0.3} farbe="#8300E9" lauf={t * 3} />
+        {!vortrag && (
+          <Platte {...o(7, 470, 830, 0.6, 30)} flach={0.3} farbe="#8300E9" lauf={t * 3} />
+        )}
       </Flaeche>
       <R.Gebiss {...o(4, 300, 330, 1.5, -25)} />
       <R.Stiefel {...o(5, 1860, 640, 0.9, 40)} />
       <R.Klorolle {...o(8, 640, 1010, 1.1, -20)} />
       <R.Krone {...o(6, 1330, 130, 0.8, 24)} />
       <R.Toertchen {...o(9, 90, 560, 1.1, 30)} />
+    </>
+  );
+};
+
+/** Der böse Muff hält mit dem Pömpel einen Vortrag, beide Muffs reisen auf Schallplatten mit */
+const Vortrag = ({ t, hoch }) => {
+  const { satz } = useSpiel();
+  const zeigt = t < satz(1) ? 0 : t < satz(2) ? 1 : 2;
+  const wippt = 7 * Math.sin(t * 1.7);
+  const [kx, ky, km] = hoch ? [1105, 880 + wippt, 0.4] : [1625, 905 + wippt, 0.6];
+  const [bx, by, bm] = hoch ? [835, 1000 - wippt, 0.34] : [365, 965 - wippt, 0.46];
+  return (
+    <>
+      <Flaeche>
+        <Platte x={kx} y={ky - 8 * km} mass={3.1 * km} flach={0.26} lauf={t * 3} />
+        <Platte x={bx} y={by - 8 * bm} mass={5.2 * bm} flach={0.2} farbe="#8300E9" lauf={t * 2} />
+        <Poempel
+          x={kx - 150 * km}
+          y={ky - 120 * km}
+          mass={km * 1.15}
+          dreh={[-22, -58, -40][zeigt] + 9 * Math.sin(t * 6)}
+        />
+      </Flaeche>
+      <Klein tag={false} bild="meckert_halb_links" zu="ertappt" x={kx} y={ky} mass={km} />
+      <Breit
+        tag={false}
+        bild={t > satz(3) - 0.4 ? 'gelangweilt_halb_rechts' : 'ratlos_halb_rechts'}
+        x={bx}
+        y={by}
+        mass={bm}
+      />
     </>
   );
 };
@@ -711,13 +753,14 @@ const Reisender = ({ n, ort: [x, y, , f], dreh }) => (
  * mal 2: Der Gast rauscht nach Lissabon. mal 3: Auf demselben Rohr kommt der Mann aus Lissabon zurück.
  */
 export const Globus = () => {
-  const { t, mal } = useSpiel();
+  const { t, mal, satz } = useSpiel();
   const hoch = useHoch();
-  const offen = mal === 1 ? stufe(t, 1.2, 2) : 1;
-  const wachsen = mal === 1 ? stufe(t, 1.7, 3.6) : 1;
+  const auf = satz(1);
+  const offen = mal === 1 ? stufe(t, auf, auf + 0.8) : 1;
+  const wachsen = mal === 1 ? stufe(t, auf + 0.5, satz(2) + 0.6) : 1;
   const dreh =
     mal === 1
-      ? mische(-150, 0, stufe(t, -0.4, 1.9)) + 9 * Math.sin(t * 0.9) * offen
+      ? mische(-150, 0, stufe(t, -0.4, auf + 0.6)) + 9 * Math.sin(t * 0.9) * offen
       : 9 * Math.sin(t * 0.9 + mal);
   const b = blick(dreh, 13, -7 + 3 * Math.sin(t * 0.6));
   // Die Klos bleiben im Blick, auch wenn sich die Kugel darunter dreht
@@ -728,11 +771,11 @@ export const Globus = () => {
   const stelle =
     vier[Math.round((vier.length - 1) * mische(0.12, 1, mal === 2 ? fahrt : 1 - fahrt))];
   const deckel = zug(reihe(24, (u) => b.bild(kugel(-dreh - 100 + 200 * u, DECKEL))));
-  const ruckelt = mal === 1 && t > 1.2 && t < 3.4 ? 5 : 0;
+  const ruckelt = mal === 1 && t > auf && t < satz(2) + 0.4 ? 5 : 0;
   return (
     <Fahrt quer={GANZ} hoch={GANZ}>
       <All />
-      <Muell t={t} hoch={hoch} />
+      <Muell t={t} hoch={hoch} vortrag={mal === 1} />
       <div
         style={{
           position: 'absolute',
@@ -784,7 +827,7 @@ export const Globus = () => {
           {wachsen > 0.75 &&
             ZIELE.map((ziel, i) => {
               const [n, , [lon, lat, r], , tuer] = ziel;
-              const da = mal === 1 ? Math.max(0.01, feder(t - 3.1 - i * 0.12)) : 1;
+              const da = mal === 1 ? Math.max(0.01, feder(t - satz(2) - 0.2 - i * 0.12)) : 1;
               const fuss = fussVon(ziel);
               return (
                 <g key={n}>
@@ -835,7 +878,7 @@ export const Globus = () => {
             <text x={hoch ? 700 : 620} y={hoch ? 40 : 200} textAnchor={hoch ? 'start' : 'end'}>
               Steiningen
             </text>
-            {(mal > 1 || t > 3.4) &&
+            {(mal > 1 || t > satz(2) + 0.5) &&
               ZIELE.map((ziel) => {
                 const [n, , , name, , [dx, dy, anker]] = ziel;
                 const [x, y] = b.bild(fussVon(ziel));
@@ -853,14 +896,11 @@ export const Globus = () => {
           </g>
         </Flaeche>
         {reisend && (
-          <Reisender
-            n={mal === 2 ? 'buerger-5' : 'zahnputzer'}
-            ort={b.bild(stelle)}
-            dreh={t * 200}
-          />
+          <Reisender n={mal === 2 ? GAST : 'zahnputzer'} ort={b.bild(stelle)} dreh={t * 200} />
         )}
       </div>
-      <Muell t={t} hoch={hoch} vorn />
+      <Muell t={t} hoch={hoch} vortrag={mal === 1} vorn />
+      {mal === 1 && <Vortrag t={t} hoch={hoch} />}
     </Fahrt>
   );
 };
@@ -978,7 +1018,7 @@ export const ImRohr = () => {
         }}
       >
         <F
-          n="buerger-5"
+          n={GAST}
           frei
           licht="steiningen_tag"
           x={gast.x}

@@ -1,7 +1,7 @@
 import { Muff } from '../Muff.jsx';
 import { useSpiel } from './spiel.jsx';
 
-export const KM = 'Der böse Muff';
+export const KM = 'De biese Muff';
 export const BM = 'De breide Muff';
 const LAUTE = {
   [KM]: ['mund_i', 'mund_u', 'mund_n', 'laut_a'],

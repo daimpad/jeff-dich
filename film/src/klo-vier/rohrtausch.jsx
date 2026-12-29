@@ -181,7 +181,7 @@ const Bogen = ({ x, y, mass = 1, dreh = 0 }) => (
   </g>
 );
 /** Pömpel als Taktstock, Griff unten bei 0/0 */
-const Poempel = ({ x, y, mass, dreh }) => (
+export const Poempel = ({ x, y, mass, dreh }) => (
   <g transform={`translate(${x} ${y}) rotate(${dreh}) scale(${mass})`}>
     <path d="M-9 20L-7 -210H7L9 20Z" fill="#c99a5b" {...strich} />
     <path d="M2 14V-206H7L9 14Z" fill="#8f6838" />
@@ -235,7 +235,7 @@ export const Wirbel = () => {
   const hoch = useHoch();
   const mass = hoch ? 0.6 : 1;
   const strickt = t >= satz(3) - 0.05;
-  const klonk = satz(3) + 2.7;
+  const klonk = satz(3) + 4.7;
   // Es wird mit jedem Satz wilder
   const wild = mische(0.35, 1, stufe(t, 0, satz(2)));
   const [bx, by, bm] = hoch ? [1110, 1035, 0.38] : [1600, 1050, 0.62];
