@@ -232,6 +232,7 @@
         rollenFrontal,
         setzePoseFrontal,
       } from './rigs/steuerung-frontal.js';
+      import { HISTORISCH, SCHEIN, alsFotografie } from './rigs/fotografie.js';
       import { GROESSE, GROESSTE } from './rigs/groessen.js';
       import { mountGriffe } from './rigs/griffe.js';
       import { spielen } from './rigs/instrument.js';
@@ -331,6 +332,7 @@
         ansicht: 'front',
         // rigs.html?figur=elfe öffnet gleich diese Figur
         figur: new URLSearchParams(location.search).get('figur') ?? 'saengerin',
+        erscheinung: 'farbe',
         pose: 'stehen',
         bewegung: 'aus',
         blick: 'links',
@@ -401,10 +403,51 @@
             baerenfigur: 'Lila Figur mit Bärenohren',
             dreadfigur: 'Figur mit Dreadlocks',
             tuerkisfigur: 'Türkise Frau mit weißem Top',
+            mausefallenkraemer: 'Mausefallenkrämer aus Neroth, um 1890',
+            auswanderer: 'Auswanderer aus Allscheid, 1852',
+            auswanderin: 'Auswanderin aus Allscheid, 1852',
+            auswanderkind: 'Auswandererkind aus Allscheid, 1852',
             sickelzahn: 'Sickelzahn, Porzellanfigur',
             pfauenfigur: 'Pfauenmensch',
             spiegelfigur: 'Schöne mit Handspiegel',
+            buergermeister: 'Oberbürgermeister',
+            sparkassenleitung: 'Sparkassenleitung',
+            baecker: 'Bäcker',
+            handwerkerin: 'Handwerkerin',
+            lehrer: 'Lehrer',
+            altenpfleger: 'Altenpfleger',
+            oma: 'Alte Oma',
+            wirtin: 'Wirtin',
+            baeuerin: 'Bäuerin',
+            bauer: 'Bauer',
+            foersterin: 'Försterin',
+            steinbrucharbeiter: 'Steinbrucharbeiter',
+            'polizist-1': 'Polizist mit Bart',
+            'polizist-2': 'Polizist mit Sommersprossen',
+            polizistin: 'Polizistin',
+            feuerwehrfrau: 'Feuerwehrfrau',
+            feuerwehrmann: 'Feuerwehrmann',
+            sanitaeter: 'Sanitäter',
+            sanitaeterin: 'Sanitäterin',
+            'buerger-1': 'Bürger mit Streifenpulli',
+            'buerger-2': 'Bürgerin mit langem Haar',
+            'buerger-3': 'Bürgerin mit Kopftuch',
+            'buerger-4': 'Bürger mit Schirmmütze',
+            'buerger-5': 'Bürger mit Kapuzenpulli',
+            'buerger-6': 'Bürgerin mit Strickjacke',
+            'kind-1': 'Kind mit Latzhose',
+            'kind-2': 'Kind mit welligem Haar',
+            'crew-1': 'Crew: gelbe Mütze',
+            'crew-2': 'Crew: Kopfhörer',
+            'crew-3': 'Crew: Steppjacke',
+            'crew-4': 'Crew: Trikot',
+            'crew-5': 'Crew: Kapuze',
           },
+        ],
+        [
+          'erscheinung',
+          'Erscheinung',
+          HISTORISCH.has(wahl.figur) ? { farbe: 'Eigene Farben', foto: 'Alte Fotografie' } : {},
         ],
         ['pose', 'Pose', posen()],
         [
@@ -491,6 +534,7 @@
         }
         return wahl[gruppe] ?? pose[gruppe] ?? (gruppe === 'instrument' ? 'ohne' : 'offen');
       }
+      const foto = () => HISTORISCH.has(wahl.figur) && wahl.erscheinung === 'foto';
       const gespiegelt = () => wahl.ansicht === 'profil' && wahl.blick === 'rechts';
 
       function zeichne(p = pose) {
@@ -506,7 +550,9 @@
         const rand = `0 0 ${KONTUR / 4}px ${CREME}`;
         svg.style.filter = wahl.kontur
           ? Array.from({ length: 4 }, () => `drop-shadow(${rand})`).join(' ')
-          : '';
+          : foto()
+            ? SCHEIN
+            : '';
         // Am Instrument führt das Spiel die Arme, bei laufender Bewegung ruhen die Punkte
         griffe.ordne(
           svg,
@@ -555,7 +601,8 @@
       }
       async function wechsle(behalten = false, genau = false) {
         const nummer = ++laden;
-        const text = await lade(wahl.figur + ansicht().endung);
+        const datei = await lade(wahl.figur + ansicht().endung);
+        const text = foto() ? alsFotografie(datei) : datei;
         if (nummer !== laden) return;
         if (!behalten) {
           if (!(wahl.pose in posen())) wahl.pose = 'stehen';
@@ -605,6 +652,7 @@
           if (['spielen', 'sprechen'].includes(wahl.bewegung)) wahl.bewegung = 'aus';
         }
         if (gruppe === 'figur') return wechsle(wahl.pose === 'eigene' && !sitzt());
+        if (gruppe === 'erscheinung') return wechsle(true, true);
         if (gruppe === 'pose') pose = { ...grundpose(svg), ...hole(wahl.figur, wert) };
         // Ein Instrument braucht die Faust, eine offene Hand hält nichts
         if (gruppe === 'instrument') pose[handform] = wert === 'stick' ? 'faust' : 'offen';
