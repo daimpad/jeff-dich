@@ -1,0 +1,16 @@
+[
+  {
+    "id": "danke-fuers-holz",
+    "titel": "Danke fürs Holz",
+    "text": "Aus dem Zaun des Muffs baut das Dorf eine Bühne. 25 Sekunden.",
+    "stand": "Arbeitsstand",
+    "vom": "2026-12-29"
+  },
+  {
+    "id": "vorspann",
+    "titel": "Vorspann",
+    "text": "Die Collage vor jedem Clip, 9,5 Sekunden.",
+    "stand": "Arbeitsstand",
+    "vom": "2026-12-29"
+  }
+]

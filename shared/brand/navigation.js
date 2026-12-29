@@ -8,6 +8,7 @@ const SEITEN = {
   figuren: ['Figuren bewegen', ({ marke }) => `${marke}figuren/rigs.html`],
   bestand: ['Bibliothek', ({ marke }) => `${marke}bibliothek/`],
   motive: ['Motive der Band', ({ marke }) => `${marke}figuren/uebersicht.html`],
+  clips: ['Clips', ({ wurzel }) => `${wurzel}clips.html`],
   artefakte: ['Für die Webseite', ({ wurzel }) => `${wurzel}artefakte.html`],
 };
 
