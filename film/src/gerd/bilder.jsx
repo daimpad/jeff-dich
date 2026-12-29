@@ -40,6 +40,7 @@ const ANGST = {
   zaehne: 0.9,
   winkel: -0.9,
 };
+const AUFGEREGT = { braue: 1, zorn: -0.4, lid: -0.35, auf: 0.7, zaehne: 0.6, winkel: -0.4 };
 const BRETT = (mass) => ({
   hand: 'hand_links',
   inhalt: <Klemmbrett mass={mass} y={26 * mass} dreh={8} />,
@@ -90,7 +91,7 @@ const Antwort = () => (
 
 /* ---------- 2. Drei Semester Vulkanisch ---------- */
 
-const OmaKommt = ({ x = 1110, y = 680, hoehe = 520 }) => (
+const OmaKommt = ({ x = 1110, y = 680, hoehe = 520, ruhig }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
       <P n="gitarrist" blick="links" x={1420} y={925} basis={490} pose={seite({}, STAUNEN)} />
@@ -102,7 +103,27 @@ const OmaKommt = ({ x = 1110, y = 680, hoehe = 520 }) => (
         basis={490}
         pose={seite(REDET, { ...STAUNEN, auf: 0.4 })}
       />
-      <P n="oma" blick="rechts" x={940} y={950} basis={490} pose={seite(REDET, TROCKEN)} />
+      <P
+        n="oma"
+        blick="rechts"
+        x={940}
+        y={950}
+        basis={490}
+        pose={
+          ruhig
+            ? seite(REDET, TROCKEN)
+            : seite(
+                {
+                  oberarm_fern: 96,
+                  unterarm_fern: 34,
+                  oberarm_nah: 58,
+                  unterarm_nah: 74,
+                  kopf: 7,
+                },
+                AUFGEREGT,
+              )
+        }
+      />
     </Vulkanwiese>
   </Blick>
 );
@@ -147,7 +168,6 @@ const Saal = ({ children }) => (
 );
 const S = (mehr) => <P licht={SAAL} basis={430} {...mehr} />;
 /* Krisensitzung: alle aufgeregt, alle reden und fuchteln durcheinander */
-const AUFGEREGT = { braue: 1, zorn: -0.4, lid: -0.35, auf: 0.7, zaehne: 0.6, winkel: -0.4 };
 const Sitzung = () => (
   <Saal>
     <S n="wirtin" x={872} y={790} basis={400} pose={tut(GESTE.haende_am_mund, AUFGEREGT, 0.8, 6)} />
@@ -731,7 +751,9 @@ const Finger = nah(TieferTon, 1600, 755, 170);
 const Lautsprecher = nah(TieferTon, 1890, 700, 210);
 const WerWarDas = hinein(Antwort, 1014, 602, 95);
 const BinTakt = hinein(Antwort, 1480, 520, 210);
-const Abendkurs = nah(OmaKommt, 960, 628, 115);
+/* Kleiner Schwenk: von der Band hinüber zum Krater, der gerade aufwacht */
+const Schwenkziel = hinein(Antwort, 640, 280, 520);
+const Abendkurs = () => <OmaKommt x={960} y={628} hoehe={115} ruhig />;
 const Mammutauge = nah(Fels, 1250, 700, 250);
 const Tropfen = nah(Stuhl, 735, 480, 230);
 const Loch = nah(Stuhl, 870, 850, 300);
@@ -816,12 +838,17 @@ export const SZENEN = [
       ['Detail', Finger, 'Finger auf der dicksten Saite.'],
       ['Nah', Lautsprecher, 'Der Verstärker gibt alles.'],
       ['Totale', Antwort, 'Von hinten antwortet ein noch tieferer Ton. Der Krater glimmt.'],
+      [
+        'Kleiner Schwenk',
+        Schwenkziel,
+        'Die Kamera schwenkt von der Band hinüber zum Vulkan. Von dort kommt der Ton.',
+      ],
       ['Ganz nah', WerWarDas, 'Nur ihr Gesicht.', [['Sängerin', 'Wer war das?']]],
       [
         'Nah',
         BinTakt,
         'Er sitzt hinter der Trommel fest.',
-        [['Schlagzeuger', 'Ich nicht. Ich bin Takt.']],
+        [['Schlagzeuger', 'Ich nicht. Ich bin im Takt.']],
       ],
     ],
   },
@@ -831,16 +858,16 @@ export const SZENEN = [
       [
         'Halbnah',
         OmaKommt,
-        'Oma kommt dazu, sie versteht jedes Wort.',
+        'Oma kommt aufgeregt dazu, sie versteht jedes Wort.',
         [
           ['Oma', 'Er hat den Bass gehört. Er fragt, wo der Gerd ist.'],
-          ['Sängerin', 'Sie verstehen den?'],
+          ['Sängerin', 'Du verstehst den?'],
         ],
       ],
       [
         'Ganz nah',
         Abendkurs,
-        'Oma, ohne eine Miene zu verziehen.',
+        'Auf die Frage wird Oma ganz ruhig, ohne eine Miene zu verziehen.',
         [
           ['Oma', 'Abendkurs. Drei Semester.'],
           ['Oma', 'Der Vulkan ist schwer am Suchen.'],
