@@ -317,49 +317,6 @@ const Horizont = () => {
     </StrasseTief>
   );
 };
-const Einweisen = () => {
-  const { film, t, m } = useLage();
-  const wink = film ? 16 * Math.sin(t * 6) : 0;
-  return (
-    <Blick x={960} y={610} hoehe={760}>
-      <Strasse>
-        <BusFront
-          still
-          ziel="Tokio"
-          x={560 - 26 * m}
-          y={905 + 10 * m}
-          mass={0.8 + 0.03 * m}
-          licht
-        />
-        <BusFront
-          still
-          ziel="New York"
-          x={1440 + 26 * m}
-          y={900 + 10 * m}
-          mass={0.8 + 0.03 * m}
-          blinkt={!film || t % 0.8 < 0.4 ? 'links' : undefined}
-        />
-        <P
-          n="feuerwehrfrau"
-          x={990}
-          y={945}
-          basis={540}
-          pose={tut(
-            {
-              ...GESTE.hoch('rechts'),
-              ...GESTE.zeigen('links'),
-              unterarm_rechts: 22 + wink,
-              unterarm_links: 40 - wink * 0.8,
-            },
-            { ...NEUGIER, winkel: 0.3 },
-            0.7,
-            3,
-          )}
-        />
-      </Strasse>
-    </Blick>
-  );
-};
 const Durchsage = () => {
   const { m } = useLage();
   return (
@@ -763,52 +720,6 @@ const Band = () => {
         <Fahrerplatz x={1580} t={t} />
       </Innenraum>
     </Blick>
-  );
-};
-const Gewaechshaus = () => {
-  const { film, t } = useLage();
-  const wiegt = (n) => (film ? 2.4 * Math.sin(t * 2.6 + n) : 0);
-  const zeigt = (n) => ({
-    oberarm_fern: 60 + (film ? 7 * Math.sin(t * 5 + n) : 0),
-    unterarm_fern: 40,
-    hand_form_fern: 'zeigen',
-  });
-  return (
-    <Innenraum>
-      <R.Wahlzettel zeilen={['Fenster', 'auf!']} x={290} y={640} mass={1.15} dreh={-4} />
-      <R.Wahlzettel
-        zeilen={['Fenster', 'zu!']}
-        x={1650}
-        y={645}
-        mass={1.15}
-        dreh={4}
-        farbe="#8300E9"
-        schrift="#fff"
-      />
-      <P
-        n="buerger-4"
-        wer="Partei eins"
-        blick="rechts"
-        x={520}
-        y={985}
-        basis={680}
-        pose={seite(zeigt(0), { ...MIES, auf: 0.4 })}
-      />
-      <P
-        n="buerger-6"
-        wer="Partei zwei"
-        blick="links"
-        x={1360}
-        y={985}
-        basis={680}
-        pose={seite(zeigt(2), { ...MIES, auf: 0.4 })}
-      />
-      <R.Tomaten x={760} y={1010} mass={1.35} wiegen={wiegt(0)} />
-      <R.Tomaten x={950} y={1040} mass={1.55} wiegen={wiegt(0.5)} />
-      <R.Tomaten x={1130} y={1010} mass={1.3} wiegen={wiegt(1)} />
-      <R.Tomaten x={90} y={1060} mass={1.3} wiegen={wiegt(1.6)} />
-      <R.Tomaten x={1840} y={1060} mass={1.3} wiegen={wiegt(2.2)} />
-    </Innenraum>
   );
 };
 
@@ -1279,11 +1190,6 @@ export const SZENEN = [
         ],
       ],
       [
-        'Halbtotale',
-        Einweisen,
-        'Niemand staunt, alle können das. Die Feuerwehrfrau winkt Tokio nach links und New York nach rechts.',
-      ],
-      [
         'Halbnah',
         Durchsage,
         'Die Oma macht die Durchsagen. Alle Welt versteht sie.',
@@ -1405,15 +1311,6 @@ export const SZENEN = [
           ['Busfahrer', 'Steht da ein Schild?'],
           ['Sängerin', 'Ein sehr großes.'],
           ['Busfahrer', 'Mit H?'],
-        ],
-      ],
-      [
-        'Im Bus',
-        Gewaechshaus,
-        'Weiter hinten hat sich eine Gesellschaft gebildet: Tomaten im Gang, zwei Parteien, Stichwahl.',
-        [
-          ['Partei eins', 'Fenster auf!'],
-          ['Partei zwei', 'Fenster zu!'],
         ],
       ],
     ],
