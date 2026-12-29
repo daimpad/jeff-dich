@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bewegliche Band-Figuren · Jeff Dich Festival</title>
+    <style>
+      :root {
+        --gruen: #002808;
+        --gold: #e9b628;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--gruen);
+        color: #fff;
+        font:
+          16px/1.4 'Alata Regular',
+          Alata,
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      .seite {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 20px 28px;
+        max-width: 1400px;
+        margin: auto;
+        padding: 20px 24px;
+      }
+      h1 {
+        grid-column: 1 / -1;
+        margin: 0;
+        color: var(--gold);
+        font-size: 28px;
+        font-weight: 400;
+      }
+      #buehne {
+        position: sticky;
+        top: 16px;
+        height: calc(100dvh - 110px);
+        min-height: 420px;
+        border-radius: 8px;
+        background: #fff;
+        overflow: hidden;
+      }
+      #buehne svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      fieldset {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0 0 16px;
+        padding: 0;
+        border: 0;
+      }
+      legend {
+        padding: 0 0 6px;
+        color: var(--gold);
+      }
+      button {
+        padding: 5px 12px;
+        border: 1px solid rgb(255 255 255 / 0.5);
+        border-radius: 999px;
+        background: none;
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--gold);
+        background: var(--gold);
+        color: var(--gruen);
+      }
+      :is(button, input):focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      label {
+        display: grid;
+        grid-template-columns: 140px 1fr 44px;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+        font-size: 15px;
+      }
+      output {
+        text-align: right;
+      }
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--gold);
+      }
+      @media (max-width: 860px) {
+        .seite {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 14px;
+        }
+        #buehne {
+          top: 0;
+          z-index: 1;
+          height: 52dvh;
+          min-height: 300px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="seite">
+      <h1>Bewegliche Band-Figuren</h1>
+      <div id="buehne" role="img" aria-label="Figur in der gewählten Pose"></div>
+      <div id="regler"></div>
+    </div>
+    <script type="module">
+      import { GELENKE, gehen, nicken, poseFuer, setzePose } from './rigs/steuerung.js';
+      import {
+        GELENKE_FRONTAL,
+        gehenFrontal,
+        nickenFrontal,
+        poseFuerFrontal,
+        setzePoseFrontal,
+      } from './rigs/steuerung-frontal.js';
+
+      const lade = (datei) => fetch(`rigs/${datei}.svg`).then((r) => r.text());
+      const FRONTAL = {
+        gelenke: GELENKE_FRONTAL,
+        posen: {
+          stehen: 'Stehen',
+          breit: 'Breit stehen',
+          singen: 'Singen',
+          sticks: 'Sticks hoch',
+          faust: 'Faust hoch',
+          jubel: 'Jubel',
+          huefte: 'Hände an der Hüfte',
+          sprung: 'Sprung',
+          sitzen: 'Sitzen',
+        },
+        handform: 'hand_form',
+        gehen: gehenFrontal,
+        nicken: nickenFrontal,
+        poseFuer: poseFuerFrontal,
+        setzePose: setzePoseFrontal,
+      };
+      const ANSICHTEN = {
+        front: { ...FRONTAL, titel: 'Vorn', endung: '_front' },
+        profil: {
+          titel: 'Seite',
+          endung: '',
+          gelenke: GELENKE,
+          posen: {
+            stehen: 'Stehen',
+            schritt: 'Schritt',
+            singen: 'Singen',
+            sticks: 'Sticks hoch',
+            faust: 'Faust hoch',
+            sprung: 'Sprung',
+            sitzen: 'Sitzen',
+          },
+          handform: 'hand',
+          gehen,
+          nicken,
+          poseFuer,
+          setzePose,
+        },
+        ruecken: { ...FRONTAL, titel: 'Hinten', endung: '_ruecken' },
+      };
+      const MIMIK = {
+        neutral: 'Neutral',
+        grinsen: 'Grinsen',
+        lachen: 'Lachen',
+        singen: 'Singen',
+        schreien: 'Schreien',
+        zwinkern: 'Zwinkern',
+      };
+      const wahl = {
+        ansicht: 'front',
+        figur: 'saengerin',
+        pose: 'stehen',
+        bewegung: 'aus',
+        blick: 'links',
+        grund: '#ffffff',
+      };
+      const ansicht = () => ANSICHTEN[wahl.ansicht];
+      const gruppen = () => [
+        ['ansicht', 'Ansicht', { front: 'Vorn', profil: 'Seite', ruecken: 'Hinten' }],
+        [
+          'figur',
+          'Figur',
+          {
+            saengerin: 'Sängerin',
+            gitarrist: 'Gitarrist',
+            bassistin: 'Bassistin',
+            schlagzeuger: 'Schlagzeuger',
+          },
+        ],
+        ['pose', 'Pose', ansicht().posen],
+        ['bewegung', 'Bewegung', { aus: 'Aus', gehen: 'Gehen', nicken: 'Kopfnicken' }],
+        [
+          'mimik',
+          'Gesicht',
+          Object.fromEntries(
+            Object.entries(MIMIK).filter(([m]) => svg.querySelector(`[data-mimik="${m}"]`)),
+          ),
+        ],
+        ['instrument', 'In der Hand', { ohne: 'Nichts', mikro: 'Mikrofon', stick: 'Sticks' }],
+        [ansicht().handform, 'Hände', { offen: 'Offen', faust: 'Faust' }],
+        ...(wahl.ansicht === 'profil'
+          ? [
+              ['auge', 'Augen', { offen: 'Offen', zu: 'Geschlossen' }],
+              ['blick', 'Blickrichtung', { links: 'Links', rechts: 'Rechts' }],
+            ]
+          : []),
+        [
+          'grund',
+          'Hintergrund',
+          { '#ffffff': 'Weiß', '#e9b628': 'Gold', '#8300e9': 'Lila', '#002808': 'Dunkelgrün' },
+        ],
+      ];
+      let pose = {};
+      let svg;
+      let laden = 0;
+      const buehne = document.querySelector('#buehne');
+      const regler = document.querySelector('#regler');
+      const el = (name, eigenschaften, ...kinder) => {
+        const e = Object.assign(document.createElement(name), eigenschaften);
+        e.append(...kinder);
+        return e;
+      };
+
+      function stand(gruppe) {
+        if (gruppe === 'mimik')
+          return svg.querySelector('[data-mimik]:not([display="none"])')?.dataset.mimik;
+        return wahl[gruppe] ?? pose[gruppe] ?? (gruppe === 'instrument' ? 'ohne' : 'offen');
+      }
+      const gespiegelt = () => wahl.ansicht === 'profil' && wahl.blick === 'rechts';
+
+      function zeichne(p = pose) {
+        if (!svg) return;
+        ansicht().setzePose(svg, p);
+        svg.style.transform = gespiegelt() ? 'scaleX(-1)' : '';
+        buehne.style.background = wahl.grund;
+      }
+      function aktualisiere() {
+        zeichne();
+        for (const b of regler.querySelectorAll('button[data-gruppe]'))
+          b.setAttribute('aria-pressed', String(stand(b.dataset.gruppe) === b.dataset.wert));
+        for (const i of regler.querySelectorAll('input')) {
+          i.value = pose[i.name] ?? 0;
+          i.nextElementSibling.value = `${i.value}°`;
+        }
+      }
+      async function wechsle(behalten = false) {
+        const nummer = ++laden;
+        const text = await lade(wahl.figur + ansicht().endung);
+        if (nummer !== laden) return;
+        if (!behalten) {
+          if (!(wahl.pose in ansicht().posen)) wahl.pose = 'stehen';
+          pose = ansicht().poseFuer(wahl.figur, wahl.pose);
+        }
+        svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+        buehne.replaceChildren(svg);
+        baueRegler();
+        aktualisiere();
+      }
+      function waehle(gruppe, wert) {
+        const { handform, poseFuer: hole } = ansicht();
+        if (gruppe in wahl) wahl[gruppe] = wert;
+        else pose[gruppe] = wert;
+        // Vorn und hinten teilen sich die Gelenke: Beim Umdrehen bleibt die Pose stehen
+        if (gruppe === 'ansicht') return wechsle(hole === ansicht().poseFuer);
+        if (gruppe === 'figur') return wechsle(wahl.pose === 'eigene');
+        if (gruppe === 'pose') pose = hole(wahl.figur, wert);
+        // Ein Instrument braucht die Faust, eine offene Hand hält nichts
+        if (gruppe === 'instrument') pose[handform] = wert === 'stick' ? 'faust' : 'offen';
+        if (gruppe === 'instrument' && wert === 'mikro' && handform === 'hand') pose.hand = 'faust';
+        if (gruppe === handform && wert === 'offen') pose.instrument = 'ohne';
+        aktualisiere();
+      }
+
+      function baueRegler() {
+        const { gruppe, wert } = document.activeElement?.dataset ?? {};
+        regler.replaceChildren();
+        for (const [name, titel, werte] of gruppen()) {
+          if (!Object.keys(werte).length) continue;
+          const feld = el('fieldset', {}, el('legend', { textContent: titel }));
+          for (const [w, text] of Object.entries(werte)) {
+            const b = el('button', { type: 'button', textContent: text });
+            Object.assign(b.dataset, { gruppe: name, wert: w });
+            b.addEventListener('click', () => waehle(name, w));
+            feld.append(b);
+          }
+          regler.append(feld);
+        }
+        const gelenke = el('fieldset', {}, el('legend', { textContent: 'Gelenke' }));
+        for (const [name, [titel, min, max]] of Object.entries(ansicht().gelenke)) {
+          const i = el('input', { type: 'range', name, min, max, step: 1, value: 0 });
+          i.addEventListener('input', () => {
+            pose[name] = Number(i.value);
+            i.nextElementSibling.value = `${i.value}°`;
+            if (wahl.bewegung === 'gehen') wahl.bewegung = 'aus';
+            wahl.pose = 'eigene';
+            aktualisiere();
+          });
+          gelenke.append(el('label', {}, titel, i, el('output', { textContent: '0°' })));
+        }
+        regler.append(gelenke, ausgabe);
+        // Der Tastaturfokus bleibt auf dem gewählten Knopf
+        if (gruppe) regler.querySelector(`[data-gruppe="${gruppe}"][data-wert="${wert}"]`)?.focus();
+      }
+
+      // Export: aktueller Bildstand, auf die Figur zugeschnitten
+      function exportSvg() {
+        const kopie = svg.cloneNode(true);
+        for (const e of kopie.querySelectorAll('[display="none"]')) e.remove();
+        kopie.removeAttribute('style');
+        const b = svg.firstElementChild.getBBox();
+        const rand = 8;
+        const [x, y, w, h] = [b.x - rand, b.y - rand, b.width + 2 * rand, b.height + 2 * rand].map(
+          Math.round,
+        );
+        // getBBox kennt die eigene Verschiebung der Gruppe nicht
+        const g = kopie.firstElementChild;
+        g.setAttribute('transform', gespiegelt() ? `translate(${2 * x + w} 0) scale(-1 1)` : '');
+        kopie.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+        kopie.setAttribute('width', w);
+        kopie.setAttribute('height', h);
+        return { text: new XMLSerializer().serializeToString(kopie), w, h };
+      }
+      function speichere(blob, endung) {
+        const a = el('a', {
+          href: URL.createObjectURL(blob),
+          download: `${wahl.figur}_${wahl.ansicht}_${wahl.pose}.${endung}`,
+        });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      const ausgabe = el('fieldset', {}, el('legend', { textContent: 'Speichern' }));
+      const knopf = (text, tun) => {
+        const b = el('button', { type: 'button', textContent: text });
+        b.addEventListener('click', tun);
+        ausgabe.append(b);
+      };
+      knopf('SVG', () => speichere(new Blob([exportSvg().text], { type: 'image/svg+xml' }), 'svg'));
+      knopf('PNG transparent', async () => {
+        const { text, w, h } = exportSvg();
+        const bild = new Image();
+        bild.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
+        await bild.decode();
+        const f = 2000 / h;
+        const c = el('canvas', { width: Math.round(w * f), height: 2000 });
+        c.getContext('2d').drawImage(bild, 0, 0, c.width, c.height);
+        c.toBlob((blob) => speichere(blob, 'png'));
+      });
+
+      function takt(zeit) {
+        const { gehen: laufe, nicken: nicke, handform } = ansicht();
+        const { auge, mimik, [handform]: hand } = pose;
+        if (svg && wahl.bewegung === 'gehen')
+          zeichne({ ...laufe((zeit / 1100) % 1), auge, mimik, [handform]: hand });
+        if (svg && wahl.bewegung === 'nicken') zeichne(nicke((zeit / 600) % 1, pose));
+        requestAnimationFrame(takt);
+      }
+      requestAnimationFrame(takt);
+      wechsle();
+    </script>
+  </body>
+</html>

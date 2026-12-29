@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
-const rig = new URL('../../shared/brand/figuren/rig/', import.meta.url);
+const rig = new URL('../../shared/brand/figuren/baukasten/', import.meta.url);
 const lies = (n) => readFileSync(new URL(n, rig), 'utf8');
 const ergebnis = await build({
   configFile: false,

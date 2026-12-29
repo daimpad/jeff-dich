@@ -5,4 +5,4 @@ package-lock.json
 *.php
 artifacts/**/*.json
 tools/figuren/**/*.json
-shared/brand/figuren/rig/*.json
+shared/brand/figuren/baukasten/*.json

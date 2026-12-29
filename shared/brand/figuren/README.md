@@ -4,8 +4,8 @@ Sängerin, Gitarrist, Bassistin und Schlagzeuger in vereinfachtem Comicstil: Jed
 Material genau eine Farbe, ohne Schatten und Verläufe. Vorlage ist das gemeinsame Bandbild. Zum Durchsehen:
 [`uebersicht.html`](https://daimpad.github.io/jeff-dich/brand/figuren/uebersicht.html) (nach dem Deploy).
 
-Eigene Posen: Im [Figuren-Baukasten](https://daimpad.github.io/jeff-dich/brand/figuren/rig/baukasten.html) lassen sich
-alle vier Figuren bewegen und als SVG oder PNG speichern. Technik dazu in [`rig/`](rig/README.md).
+Eigene Posen: Im [Figuren-Baukasten](https://daimpad.github.io/jeff-dich/brand/figuren/baukasten/baukasten.html) lassen sich
+alle vier Figuren bewegen und als SVG oder PNG speichern. Technik dazu in [`baukasten/`](baukasten/README.md).
 
 | Figur        | Posen | Mimik                               | Motive |
 | ------------ | ----: | ----------------------------------- | -----: |
@@ -28,7 +28,54 @@ Rückansichten (`ruecken`, `ruecken_jubel`) gibt es mit je einem Gesicht. Alle M
 | `teile/<figur>/`    | Köpfe und Körper getrennt, dazu `posen.json` mit der Lage des Kopfes je Pose |
 | `instrumente/`      | Gitarre, Bass, Mikrofon, Schlagzeug, Sticks                                  |
 | `band/`             | alle vier zusammen: stehend, auf der Bühne und unterwegs (Seitenansicht)     |
-| `rig/`              | bewegliche Figuren und Baukasten                                             |
+| `baukasten/`        | bewegliche Figuren in der gezeichneten Fassung, mit Instrumenten und Posen   |
+| `rigs/`             | bewegliche Figuren in der geometrischen Fassung, je Ansicht ein SVG          |
+
+## Bewegliche Figuren
+
+Es gibt zwei Fassungen:
+
+|                   | `baukasten/`                                          | `rigs/`                                              |
+| ----------------- | ----------------------------------------------------- | ---------------------------------------------------- |
+| Zeichnung         | aus den gezeichneten Motiven zerlegt, gleicher Strich | neu konstruiert, glatte Formen, einheitlicher Strich |
+| Ansichten         | vorn, Seite links und rechts, hinten                  | vorn, Seite, hinten                                  |
+| Instrumente       | Gitarre, Bass, Schlagzeug, Mikrofon, Sticks           | Mikrofon, Sticks                                     |
+| Gesicht im Profil | eines je Figur                                        | Kiefer, Brauen und Augen beweglich                   |
+| Dateien           | JSON und JavaScript                                   | SVG mit Gruppen je Gelenk                            |
+
+### Fassung `rigs/`
+
+In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` (vorn), `<figur>.svg` (Seite) und
+`<figur>_ruecken.svg` (hinten). Ausprobieren, Posen einstellen und als SVG oder PNG speichern:
+[`rigs.html`](https://daimpad.github.io/jeff-dich/brand/figuren/rigs.html) (nach dem Deploy).
+
+- Beweglich sind Kopf, Oberkörper, Schultern, Ellbogen, Handgelenke, Hüften, Knie und Füße. Hände wechseln zwischen
+  offen und Faust, in die Faust passen Mikrofon und Sticks.
+- Jedes Gelenk ist eine Gruppe mit `data-teil` und Drehpunkt `data-px`/`data-py`.
+- Alle Flächen sind geschlossen und haben eine einheitliche Strichstärke: 3 außen, 2 innen, 1,5 für sehr kleine Details.
+  Ausnahme sind die Köpfe von vorn, sie sind unverändert die Originale.
+
+**Vorn und hinten** steuert [`rigs/steuerung-frontal.js`](rigs/steuerung-frontal.js) mit `setzePoseFrontal()`.
+
+- Beide Ansichten haben dieselben Gelenke, eine Pose passt deshalb auf beide. „links“ und „rechts“ meinen die Seite der
+  Figur.
+- Vorn sitzen die Originalköpfe aus `teile/<figur>/kopf_<mimik>.svg`, wählbar über `mimik`.
+- `kurz_<teil>` verkürzt ein Glied, das auf den Betrachter zu zeigt (Sitzen, Singen, Gehen).
+- Ist der Arm erhoben, zeigt die Hand automatisch die andere Seite. `flaeche_links`/`flaeche_rechts` (`a` oder `b`)
+  legt sie fest.
+
+**Seite** steuert [`rigs/steuerung.js`](rigs/steuerung.js) mit `setzePose()`.
+
+- Zusätzlich beweglich sind Kiefer, Brauen und Augen.
+- Das Profilgesicht folgt einer neuen Vorlage, weil es im Bandbild kein Profil gibt.
+- Der hintere Arm und das hintere Bein sind Kopien der vorderen; die hintere Hand ist eigens gezeichnet (Handfläche statt
+  Handrücken).
+
+Gitarre, Bass und Schlagzeug fehlen in dieser Fassung noch, ebenso passende Griffe.
+
+### Fassung `baukasten/`
+
+Posen, Bewegungen und Einbindung stehen in [`baukasten/README.md`](baukasten/README.md).
 
 ## Farben
 
@@ -52,6 +99,6 @@ img.src = brandUrl('figuren/saengerin/svg/mikro_singend_singen.svg');
 
 ## Grenzen
 
-- Der Kopf schaut in allen Vorderansichten im Dreiviertelblick.
-- In den fertigen Motiven sind Arme und Beine fest. Beweglich sind sie im Rig.
+- Der Kopf schaut in allen Vorderansichten im Dreiviertelblick, auch in den beweglichen Figuren.
+- In den fertigen Motiven ist nur der Kopf beweglich, Arme und Beine bewegen sich in den Rigs.
 - Stiefel und Falten sind je Pose etwas unterschiedlich fein gezeichnet.

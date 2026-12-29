@@ -1,0 +1,221 @@
+/**
+ * Steuerung der 2D-Rigs von vorn und von hinten.
+ *
+ *   import { setzePoseFrontal, poseFuerFrontal, gehenFrontal } from './steuerung-frontal.js';
+ *   setzePoseFrontal(svg, poseFuerFrontal('saengerin', 'singen'));
+ *   setzePoseFrontal(svg, { oberarm_links: 90, mimik: 'lachen' });
+ *
+ * „links“ und „rechts“ meinen die Seite der Figur, nicht die des Bildes. Dieselbe Pose passt deshalb
+ * auf Front und Rücken. Winkel in Grad, 0 = Ruhelage. Arme und Beine: positiv = vom Körper weg.
+ * Kopf und Oberkörper: positiv = Neigung zur linken Seite der Figur.
+ * kurz_<teil>: Verkürzung für Glieder, die auf den Betrachter zu oder von ihm weg zeigen (1 = volle Länge).
+ */
+export const GELENKE_FRONTAL = {
+  kopf: ['Kopf neigen', -18, 18],
+  oberkoerper: ['Oberkörper', -10, 10],
+  oberarm_links: ['Schulter links', -10, 165],
+  unterarm_links: ['Ellbogen links', -150, 90],
+  hand_links: ['Handgelenk links', -40, 40],
+  oberarm_rechts: ['Schulter rechts', -10, 165],
+  unterarm_rechts: ['Ellbogen rechts', -150, 90],
+  hand_rechts: ['Handgelenk rechts', -40, 40],
+  oberschenkel_links: ['Hüfte links', -10, 60],
+  unterschenkel_links: ['Knie links', -60, 20],
+  fuss_links: ['Fuß links', -12, 12],
+  oberschenkel_rechts: ['Hüfte rechts', -10, 60],
+  unterschenkel_rechts: ['Knie rechts', -60, 20],
+  fuss_rechts: ['Fuß rechts', -12, 12],
+};
+
+const beide = (werte) =>
+  Object.fromEntries(
+    Object.entries(werte).flatMap(([k, v]) => [
+      [`${k}_links`, v],
+      [`${k}_rechts`, v],
+    ]),
+  );
+
+export const POSEN_FRONTAL = {
+  stehen: {},
+  breit: { ...beide({ oberarm: 14, unterarm: 6, oberschenkel: 12, fuss: -4 }), y: 13 },
+  singen: {
+    mimik: 'singen',
+    kopf: 3,
+    oberkoerper: -1,
+    oberarm_links: 26,
+    unterarm_links: 20,
+    flaeche_rechts: 'a',
+    ...beide({ oberschenkel: 7, fuss: -3 }),
+    y: 5,
+    instrument: 'mikro',
+  },
+  sticks: {
+    mimik: 'schreien',
+    ...beide({ oberarm: 62, unterarm: 88, hand: 0, oberschenkel: 8, fuss: -3 }),
+    y: 6,
+    instrument: 'stick',
+  },
+  faust: {
+    mimik: 'schreien',
+    kopf: -4,
+    oberarm_rechts: 122,
+    unterarm_rechts: 44,
+    oberarm_links: 20,
+    unterarm_links: 6,
+    ...beide({ oberschenkel: 9, fuss: -3 }),
+    y: 7,
+    hand_form: 'faust',
+  },
+  jubel: {
+    mimik: 'lachen',
+    ...beide({ oberarm: 128, unterarm: 24, hand: 6, oberschenkel: 7, fuss: -3 }),
+    y: 5,
+  },
+  huefte: {
+    ...beide({ oberarm: 42, unterarm: -96, hand: -14, oberschenkel: 6, fuss: -2 }),
+    hand_form: 'faust',
+    y: 4,
+  },
+  sprung: {
+    mimik: 'lachen',
+    ...beide({ oberarm: 118, unterarm: 30 }),
+    oberschenkel_links: 44,
+    unterschenkel_links: -58,
+    fuss_links: 8,
+    oberschenkel_rechts: 30,
+    unterschenkel_rechts: -8,
+    fuss_rechts: 8,
+    y: -50,
+    hand_form: 'faust',
+  },
+  sitzen: {
+    ...beide({
+      oberarm: 16,
+      unterarm: -34,
+      kurz_unterarm: 0.8,
+      oberschenkel: 26,
+      kurz_oberschenkel: 0.42,
+      unterschenkel: -24,
+      fuss: 0,
+    }),
+    y: 110,
+  },
+};
+
+/** Damit das Mikrofon bei jeder Figur vor dem Mund sitzt. */
+const mikro = (oberarm, kurz, unterarm, hand) => ({
+  singen: {
+    oberarm_rechts: oberarm,
+    kurz_oberarm_rechts: kurz,
+    unterarm_rechts: unterarm,
+    hand_rechts: hand,
+  },
+});
+const JE_FIGUR = {
+  saengerin: mikro(12, 0.6, -148, 6),
+  gitarrist: mikro(12, 0.5, -125, 0),
+  bassistin: mikro(12, 0.7, -155, 0),
+  schlagzeuger: mikro(12, 0.5, -138, 10),
+};
+
+/** Gespeicherte Pose, passend zur Figur. */
+export const poseFuerFrontal = (figur, name) => ({
+  ...POSEN_FRONTAL[name],
+  ...JE_FIGUR[figur]?.[name],
+});
+
+const summe = (pose, seite) =>
+  ['oberarm', 'unterarm', 'hand'].reduce((s, t) => s + (pose[`${t}_${seite}`] ?? 0), 0);
+
+/** Pose auf ein geladenes Front- oder Rückenbild anwenden; nicht genannte Gelenke gehen in die Ruhelage. */
+export function setzePoseFrontal(svg, pose = {}) {
+  const hinten = svg.dataset.ansicht === 'hinten';
+  for (const g of svg.querySelectorAll('[data-teil]')) {
+    const { teil, px, py } = g.dataset;
+    const mitte = /^(kopf|oberkoerper|figur)$/.test(teil);
+    const winkel = (pose[teil] ?? 0) * (mitte && !hinten ? 1 : -1);
+    let lage = '';
+    if (teil === 'figur') lage = `translate(${pose.x ?? 0} ${pose.y ?? 0}) `;
+    if (teil === 'kopf') lage = `translate(0 ${pose.kopf_y ?? 0}) `;
+    g.setAttribute('transform', `${lage}rotate(${winkel} ${px} ${py})`);
+  }
+  for (const g of svg.querySelectorAll('[data-kurz]')) {
+    const { kurz, px, py, achse } = g.dataset;
+    const k = pose[`kurz_${kurz}`] ?? 1;
+    g.setAttribute(
+      'transform',
+      k === 1
+        ? ''
+        : `translate(${px} ${py}) rotate(${achse}) scale(1 ${k}) rotate(${-achse}) translate(${-px} ${-py})`,
+    );
+  }
+  for (const g of svg.querySelectorAll('[data-schub]')) {
+    const { schub, dx, dy } = g.dataset;
+    const k = (pose[`kurz_${schub}`] ?? 1) - 1;
+    g.setAttribute(
+      'transform',
+      k ? `translate(${(dx * k).toFixed(2)} ${(dy * k).toFixed(2)})` : '',
+    );
+  }
+  const zeige = (e, an) => {
+    if (an) e.removeAttribute('display');
+    else e.setAttribute('display', 'none');
+  };
+  // Zeigt das Glied auf den Betrachter zu, liegt das nächste sichtbar davor: Umriss am Gelenk stehen lassen
+  for (const g of svg.querySelectorAll('[data-flicken]'))
+    zeige(g, (pose[`kurz_${g.dataset.flicken}`] ?? 1) > 0.72);
+  for (const g of svg.querySelectorAll('[data-davor]'))
+    zeige(g, (pose[`kurz_${g.dataset.davor}`] ?? 1) <= 0.72);
+  const instrument = pose.instrument ?? 'ohne';
+  for (const seite of ['links', 'rechts']) {
+    // Mikrofon nur in der rechten Hand, Sticks in beiden
+    const haelt = instrument === 'stick' || (instrument === 'mikro' && seite === 'rechts');
+    const form = haelt ? 'faust' : (pose[`hand_form_${seite}`] ?? pose.hand_form ?? 'offen');
+    // Hängt der Arm, zeigt der Handrücken nach vorn, ist er erhoben, die Handfläche
+    const gedreht = Math.abs(summe(pose, seite)) > 115;
+    const flaeche = pose[`flaeche_${seite}`] ?? (gedreht ? 'b' : 'a');
+    for (const e of svg.querySelectorAll(`[data-teil="hand_${seite}"] [data-variante]`))
+      zeige(e, e.dataset.variante === form && e.dataset.seite === flaeche);
+    for (const e of svg.querySelectorAll(`[data-teil="hand_${seite}"] [data-instrument]`))
+      zeige(e, haelt && e.dataset.instrument === instrument);
+  }
+  const koepfe = [...svg.querySelectorAll('[data-mimik]')];
+  const ersatz = { singen: 'schreien', schreien: 'singen', lachen: 'grinsen', grinsen: 'lachen' };
+  const wunsch = pose.mimik ? [pose.mimik, ersatz[pose.mimik], 'lachen'] : [];
+  const mimik = wunsch.find((m) => koepfe.some((k) => k.dataset.mimik === m)) ?? 'neutral';
+  for (const k of koepfe) zeige(k, k.dataset.mimik === mimik);
+}
+
+/** Gang auf den Betrachter zu oder von ihm weg, t von 0 bis 1 (endlos wiederholbar). */
+export function gehenFrontal(t) {
+  const p = t * 2 * Math.PI;
+  const pose = { x: -5 * Math.sin(p), oberkoerper: 1.2 * Math.sin(p), kopf: -1.2 * Math.sin(p) };
+  for (const [seite, q] of [
+    ['links', p],
+    ['rechts', p + Math.PI],
+  ]) {
+    const hub = Math.max(0, Math.sin(q));
+    const schwung = Math.max(0, -Math.sin(q));
+    pose[`oberschenkel_${seite}`] = -3 + 2 * hub;
+    pose[`kurz_oberschenkel_${seite}`] = 1 - 0.14 * hub;
+    pose[`kurz_unterschenkel_${seite}`] = 1 - 0.2 * hub;
+    pose[`oberarm_${seite}`] = 4 + 2 * schwung;
+    pose[`unterarm_${seite}`] = -4 - 8 * schwung;
+    pose[`kurz_oberarm_${seite}`] = 1 - 0.07 * schwung;
+    pose[`kurz_unterarm_${seite}`] = 1 - 0.24 * schwung;
+  }
+  pose.y = 5 * Math.cos(2 * p) - 5;
+  return pose;
+}
+
+/** Kopfnicken und Federn in den Knien über einer beliebigen Pose, t von 0 bis 1. */
+export function nickenFrontal(t, pose = {}) {
+  const s = (1 - Math.cos(t * 2 * Math.PI)) / 2;
+  const neu = { ...pose, kopf_y: 7 * s, y: (pose.y ?? 0) + 8 * s };
+  for (const seite of ['links', 'rechts'])
+    for (const teil of ['oberschenkel', 'unterschenkel']) {
+      const name = `kurz_${teil}_${seite}`;
+      neu[name] = (pose[name] ?? 1) * (1 - 0.022 * s);
+    }
+  return neu;
+}

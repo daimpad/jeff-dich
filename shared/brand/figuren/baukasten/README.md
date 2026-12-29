@@ -3,7 +3,7 @@
 Alle vier Figuren in Teilen, mit Gelenken an Hals, Schulter, Ellbogen, Hand, Hüfte, Knie und Fuß. Jede Figur gibt es
 von vorn, von der Seite (links und rechts) und von hinten.
 
-**Ausprobieren:** [Figuren-Baukasten](https://daimpad.github.io/jeff-dich/brand/figuren/rig/baukasten.html). Hände,
+**Ausprobieren:** [Figuren-Baukasten](https://daimpad.github.io/jeff-dich/brand/figuren/baukasten/baukasten.html). Hände,
 Füße, Kopf und Oberkörper ziehen, Gesicht, Handform und Instrument wählen, Varianten würfeln, als SVG oder PNG speichern.
 Mit `#gitarrist` am Ende der Adresse startet er direkt mit dieser Figur.
 
@@ -21,11 +21,11 @@ Mit `#gitarrist` am Ende der Adresse startet er direkt mit dieser Figur.
 
 ```js
 import { brandUrl } from '../../shared/brand.js';
-import { einsetzen } from '../../shared/brand/figuren/rig/einsetzen.js';
-import { laden } from '../../shared/brand/figuren/rig/figur-rig.js';
-import { POSEN } from '../../shared/brand/figuren/rig/posen.js';
+import { einsetzen } from '../../shared/brand/figuren/baukasten/einsetzen.js';
+import { laden } from '../../shared/brand/figuren/baukasten/figur-rig.js';
+import { POSEN } from '../../shared/brand/figuren/baukasten/posen.js';
 
-const rig = await laden('gitarrist', brandUrl('figuren/rig/'));
+const rig = await laden('gitarrist', brandUrl('figuren/baukasten/'));
 const aufraeumen = einsetzen(
   ziel,
   rig,
