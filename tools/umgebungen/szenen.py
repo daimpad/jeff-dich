@@ -371,10 +371,12 @@ def beleuchtet(treffer, licht, versatz):
     if name not in licht:
         return treffer.group(0)
     e = licht[name]
-    def flaeche_(d, farbe):
-        return f'<path fill="{farbe}" d="{d}"/>' if d else ''
-    o = treffer.group(0) + flaeche_(e['schwarz'], '#0D0E0E') + flaeche_(e['rand'], e['farbe'])
-    return flaeche_(e['wurf'], '#0D0E0E') + (teil('nicken', o, versatz) if name.endswith('-kopf') else o)
+    toene = licht['toene']
+    def flaeche_(d, farbe, deckung):
+        return f'<path fill="{farbe}" opacity="{deckung}" d="{d}"/>' if d else ''
+    dunkel = toene['schatten']['farbe'], toene['schatten']['deckung']
+    o = treffer.group(0) + flaeche_(e['schatten'], *dunkel) + flaeche_(e['rand'], e['farbe'], toene['rand'])
+    return flaeche_(e['wurf'], *dunkel) + (teil('nicken', o, versatz) if name.endswith('-kopf') else o)
 
 
 # Standlinie je Figur und Neigung des Schattens, weg vom Licht über der Bühnenmitte
@@ -384,7 +386,7 @@ STAND = {'schlagzeuger': (1070, 0.02), 'gitarrist': (1290, -0.2), 'saengerin': (
 def bodenschatten(figur, licht):
     name, lage = re.match(r'<g id="(\w+)" transform="([^"]+)"', figur).groups()
     y, schraeg = STAND[name]
-    return (f'<g transform="{lage}"><path fill="#0D0E0E" opacity=".6" transform="matrix(1 0 {-schraeg} -.13 {n(schraeg * y)} {n(y * 1.13)})" '
+    return (f'<g transform="{lage}"><path fill="#080D12" opacity=".4" transform="matrix(1 0 {-schraeg} -.13 {n(schraeg * y)} {n(y * 1.13)})" '
             f'd="{licht[name]["umriss"]}"/></g>')
 
 

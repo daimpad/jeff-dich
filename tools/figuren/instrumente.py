@@ -1,5 +1,6 @@
 """Saubere Instrumente: je Instrument genau eine Vektorzeichnung, die in jeder Pose per Abbildung wiederverwendet wird"""
 from karte import *
+from saiten import saitensatz
 def glatt_pfad(P,zu=True,ecken=()):
     """Catmull-Rom -> Bezier; ecken: Nummern der Punkte, die spitz bleiben"""
     P=[np.array(p,float) for p in P]; n=len(P); d='M%.1f %.1f'%tuple(P[0])
@@ -27,9 +28,7 @@ def gitarre():
     g+=rechteck(uG([(255,612)])[0],30,50,w,FEST['metall'],2.8,3)
     o0,o1,u0,u1=uG([(452,440),(976,146),(492,508),(998,183)]); g+=hals_(o0,o1,u0,u1,FEST['holz'],4,13)
     g+=F(glatt_pfad(uG([(976,146),(980,102),(1010,92),(1060,78),(1130,58),(1160,64),(1176,95),(1160,120),(1130,125),(1108,122),(1085,148),(1062,175),(1035,183),(998,183)]),ecken=(0,1,13)),FEST['holz'],4.6)
-    b0,b1=uG([(240,585)])[0],uG([(270,640)])[0]; n0,n1=o1,u1
-    for i in range(4): t=(i+.7)/4.4; g+=lin(zw(b0,b1,t),zw(n0,n1,t),1.15)
-    g+=lin(*uG([(976,146),(998,183)]),4.2); 
+    g+=saitensatz('gitarre'); g+=lin(*uG([(976,146),(998,183)]),4.2); 
     for i in range(6): c=uG([(996+i*28,84-i*8.4)])[0]; g+=kreis(c,7.2,FEST['metall'],2.6)
     for c in((332,647),(332,708),(320,768)): g+=kreis(uG([c])[0],8.6,FEST['metall'],2.6)
     c=uG([(245,752)])[0]; g+=f'<ellipse cx="{c[0]:.1f}" cy="{c[1]:.1f}" rx="8.5" ry="19" transform="rotate(12 {c[0]:.1f} {c[1]:.1f})" fill="{FEST["metall"]}" stroke="{TINTE}" stroke-width="2.6"/><ellipse cx="{c[0]:.1f}" cy="{c[1]:.1f}" rx="3.6" ry="8" transform="rotate(12 {c[0]:.1f} {c[1]:.1f})" fill="{TINTE}"/>'
@@ -42,8 +41,7 @@ def bass():
     o0,o1,u0,u1=uB([(348,518),(985,182),(386,582),(1004,223)]); g+=hals_(o0,o1,u0,u1,FEST['holz'],4,14)
     for i,c in enumerate(((1033,90),(1084,80),(1134,64),(1183,54))): p=uB([c])[0]; q=uB([(c[0]+3,c[1]+42)])[0]; g+=lin(p,q,7)+kreis(p,10.5,FEST['metall'],3)
     g+=F(glatt_pfad(uB([(985,182),(998,132),(1060,113),(1130,98),(1200,82),(1234,98),(1239,133),(1215,163),(1165,156),(1132,190),(1088,230),(1045,222),(1004,223)]),ecken=(0,1,12)),FEST['orange'],4.8)
-    b0,b1=uB([(76,662),(108,718)]); 
-    for i in range(4): t=(i+.7)/4.4; g+=lin(zw(b0,b1,t),zw(o1,u1,t),1.35,FEST['metall'])
+    g+=saitensatz('bass')
     g+=lin(*uB([(985,182),(1004,223)]),4.2)
     for c in((1024,150),(1074,137),(1125,124),(1176,112)): g+=kreis(uB([c])[0],4.6,FEST['metall'],2)
     for c in((183,795),(232,764)): g+=kreis(uB([c])[0],8,FEST['metall'],2.6)
