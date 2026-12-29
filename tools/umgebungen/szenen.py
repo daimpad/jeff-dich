@@ -397,21 +397,6 @@ def beleuchtet(treffer, licht, versatz):
 STAND = {'schlagzeuger': (1070, 0.02), 'gitarrist': (1290, -0.2), 'saengerin': (1235, -0.08), 'bassistin': (1440, 0.2)}
 
 
-# Gezeichnete Höhe im Stehen (Motive in shared/brand/figuren/<figur>/svg) und feste Mitte in band_buehne.svg; der Gitarrist wächst
-# nach links, damit die Gitarre die Sängerin nicht berührt
-GEZEICHNET = {'schlagzeuger': (1491, 636), 'gitarrist': (1439, 900), 'saengerin': (1305, 330), 'bassistin': (1502, 472)}
-
-
-def in_koerpergroesse(figur):
-    """Figur um ihre Standlinie auf die Körpergröße aus rigs/groessen.js bringen."""
-    name = re.match(r'<g id="(\w+)"', figur).group(1)
-    werte = dict(re.findall(r'^  (\w+): ([\d.]+),', (MARKE / 'figuren' / 'rigs' / 'groessen.js').read_text(), re.M))
-    hoehe, x = GEZEICHNET[name]
-    # 1385: gezeichnete Höhe, die dem Wert 1 entspricht; so bleibt die Band im Ganzen so groß wie bisher
-    s, y = float(werte[name]) * 1385 / hoehe, STAND[name][0]
-    return re.sub(r'transform="([^"]+)"', lambda m: f'transform="{m[1]} translate({n(x * (1 - s))} {n(y * (1 - s))}) scale({s:.3f})"', figur, count=1)
-
-
 def bodenschatten(figur, licht):
     name, lage = re.match(r'<g id="(\w+)" transform="([^"]+)"', figur).groups()
     y, schraeg = STAND[name]
@@ -424,14 +409,14 @@ def band_ebene():
     roh = (MARKE / 'figuren' / 'band' / 'band_buehne.svg').read_text()
     inhalt = re.search(r'</title>(.*)</svg>', roh, re.S).group(1)
     teile = re.split(r'(?=<g id="(?:schlagzeuger|gitarrist|bassistin|saengerin)" )', inhalt)
-    teile[1:] = [in_koerpergroesse(figur) for figur in teile[1:]]
     licht = json.loads((Path(__file__).parent / 'band-licht.json').read_text())
     o = teile[0] + ''.join(bodenschatten(figur, licht) for figur in teile[1:])
     for i, figur in enumerate(teile[1:]):
         figur = re.sub(r'<g id="(\w+-\w+)".*?</g>', lambda m: beleuchtet(m, licht, i * 0.04), figur, flags=re.S)
         o += figur if 'id="schlagzeuger"' in figur else teil('wippen', figur, i * 0.04)
     b = 800
-    band = f'<svg x="{960 - b / 2:g}" y="{n(842 - b * 1600 / 3227 * 0.975)}" width="{b}" height="{n(b * 1600 / 3227)}" viewBox="-30 -30 3227 1600" overflow="visible">{o}</svg>'
+    # 42 statt -30: Der gewachsene Gitarrist hat die Band im Bild nach rechts gerückt, auf der Bühne bleibt sie am Platz
+    band = f'<svg x="{960 - b / 2:g}" y="{n(842 - b * 1600 / 3227 * 0.975)}" width="{b}" height="{n(b * 1600 / 3227)}" viewBox="42 -30 3227 1600" overflow="visible">{o}</svg>'
     return stil() + setze(lambda: band, 178, 171, 0.815, name='band')
 
 

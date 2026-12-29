@@ -95,6 +95,9 @@ und hinten. Beide Skripte oben bauen sie mit.
 gleichmäßigen Schatten auf die abgewandte Seite (Umrisse mit `umriss.mjs`). Danach `rig/bau_frontal.py`, `rig/rig.py`, `band-licht.mjs`,
 `tools/umgebungen/bauen.py` und `bilder.py` (PNGs und Übersicht) ausführen.
 
+**Bandbilder:** `bandgroesse.mjs` stellt `band/band_*.svg` in den Körpergrößen aus `rigs/groessen.js` zusammen und zieht die helle Kontur
+neu. Nach einer Änderung der Größen ausführen, danach `tools/umgebungen/bauen.py` und `bilder.py`.
+
 **Feinheitsgrad der Teamfiguren:** Anders als die Band haben sie je Material einen zweiten, flächigen Ton für Schatten
 (`toene()` in `team.py`, Farbnamen auf `_s`, Lichtkanten auf `_h`). `Teil.sch()` legt ihn als Sichel an eine Konturlinie,
 `straehnen()` und `locken()` in `form.py` zeichnen Haar mit festem Startwert. Mit `fein` in den Maßen teilen sich Unterarm
