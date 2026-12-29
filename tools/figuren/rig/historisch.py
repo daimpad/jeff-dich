@@ -11,8 +11,8 @@ Familie aus Allscheid, Juli 1852
   Kittel mit feinen weissen Streifen, Kopftuch, gekreuztes Brusttuch unter dem Schuerzenband, gestreifter Tirtei-Rock (Heimatjahrbuch
   Kreis Ahrweiler 1993, Stuecke meist um 1900).
   angenommen: dass man sich in Allscheid 1852 so kleidete, Schirmmuetze, Gepaeck, Zusammensetzung der Familie. Kein Abbild wirklicher Personen."""
-import math
-from form import pts,gedreht
+import math,re
+from form import pts,gedreht,Teil
 from figuren import PAL
 from frontal import K
 import koepfe
@@ -142,3 +142,26 @@ gesicht('auswanderkind',kind_basis,lambda t:t.l('-3,257 -5,261 1,264 7,262 9,258
 _kind=koepfe.VORN['auswanderkind']
 koepfe.VORN['auswanderkind']=lambda N:{n:f'<g transform="translate(0 {308*(1-KG):.1f}) scale({KG})">{q}</g>' for n,q in _kind(N).items()}
 k=geruest('f',kind_extra); k['schuhart']='glatt'; k['manschette']=buendchen('f','top',1.05,2); K['auswanderkind']=k
+
+# ================================================================ Gepaeck der Familie: Reisetruhe und Buendel, Standpunkt bei 0,0
+GEPAECK=dict(linie='#131211',holz='#8A5E36',holz_s='#6A4626',eisen='#4A4C50',tuch='#8C3A46',tuch_s='#6A2A34',tupfen='#E8E2D2')
+def truhe():
+    t=Teil(GEPAECK); t.fl('holz','-128,-96! 0,-99 128,-96! 126,0! 0,2 -126,0!').sch('holz_s',('128,-96 127,-50 126,0',14)).ls(['-126,-50 0,-48 126,-50','-90,-78 -40,-76 -10,-78','20,-24 60,-22 100,-25','-100,-22 -70,-20'],1.5)
+    t.fl('holz','-134,-98! -130,-126 -96,-136 0,-139 96,-136 130,-126 134,-98! 0,-95').ls(['-130,-116 0,-122 130,-116','-60,-108 -20,-110'],1.5)
+    for x in(-84,84): t.fl('eisen',f'{x-9},-137! {x+9},-137! {x+9},0! {x-9},0!',2.2); [t.k('holz_s',x,y,2.4,1) for y in(-120,-76,-34,-10)]
+    t.fl('eisen','-14,-110! 14,-110! 13,-78 0,-70 -13,-78!',2.2).k('holz_s',0,-90,3.4,1.2)
+    return str(t)
+def buendel():
+    t=Teil(GEPAECK); t.fl('tuch','-10,-84! -52,-78 -72,-46 -62,-10 -30,2 20,3 56,-6 68,-40 50,-76 12,-84!').sch('tuch_s',('50,-76 68,-40 56,-6 20,3',12))
+    for x,y in((-40,-52),(-50,-24),(-18,-60),(-14,-30),(-24,-8),(14,-46),(20,-16),(40,-54),(46,-28)): t.k('tupfen',x,y,3,0)
+    t.ls(['-8,-82 -28,-62 -38,-40','6,-82 8,-58 4,-40','12,-82 32,-64'],1.5).fl('tuch','-4,-86! -34,-112 -46,-104! -30,-86 -4,-78!',2.2).fl('tuch','6,-86! 34,-116 48,-106! 32,-86 6,-78!',2.2).fl('tuch','-10,-92! 12,-92! 13,-76! -10,-76!',2.2)
+    return str(t)
+
+# ================================================================ Festival: wie eine alte Fotografie (REGELN.md, Abschnitt 4)
+def fotografie(g,k=.82):
+    """Rueckkehr: Farben einer alten Fotografie, braun bis creme, ein Rest der eigenen Farbe bleibt"""
+    def f(m):
+        c=[int(m[0][i:i+2],16) for i in(1,3,5)]; L=(.3*c[0]+.59*c[1]+.11*c[2])/255; L=min(1,L*1.18+.05); a,b=(38,24,14),(255,236,190)
+        return '#'+''.join(f'{round(v*(1-k)+(p+(q-p)*L)*k):02X}' for v,p,q in zip(c,a,b))
+    return re.sub(r'#[0-9A-Fa-f]{6}\b',f,g)
+SCHEIN='<filter id="schein" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="3"/><feGaussianBlur stdDeviation="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .78  0 0 0 0 .32  0 0 0 .75 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>' # goldener Schein um die ganze Gruppe
