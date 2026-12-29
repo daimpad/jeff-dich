@@ -447,52 +447,19 @@ const Euter = ({ x = 930, y = 680, hoehe = 690, schweigt }) => (
     </Vulkanwiese>
   </Blick>
 );
-const Vorbeifahrt = () => (
-  <Vulkanwiese zustand="wach" strasse>
-    <R.Gerd x={1330} y={770} mass={1.1} />
-    <P n="oma" blick="links" x={1530} y={775} basis={290} pose={seite({}, STAUNEN)} />
-    <P
-      n="bassistin"
-      blick="links"
-      x={1670}
-      y={780}
-      basis={290}
-      pose={{ ...BASS_SEITE, gesicht: STAUNEN }}
-    />
-    <Autoproll name="limousine" x={640} y={965} hoehe={520} licht={LICHT} />
-    <Laut text="bumm bumm" x={820} y={690} groesse={62} dreh={-6} />
-  </Vulkanwiese>
-);
-const Entschuldigung = ({ x = 1200, y = 610, hoehe = 430 }) => (
-  <Blick x={x} y={y} hoehe={hoehe}>
-    <Vulkanwiese zustand="glut">
-      <Element name="lavatropfen" x={800} y={520} mass={0.5} dreh={-32} />
-      <P
-        n="oma"
-        blick="rechts"
-        x={1090}
-        y={985}
-        basis={520}
-        pose={seite(REDET, { ...SPRICHT, zorn: 0.4 })}
-      />
-      <P
-        n="bassistin"
-        blick="links"
-        x={1420}
-        y={985}
-        basis={520}
-        pose={{ ...BASS_SEITE, gesicht: { ...BETRETEN, lid: -0.2 } }}
-      />
-      <Laut text="dumm dumm dumm" x={1130} y={440} groesse={42} dreh={-4} />
+const SchnelleFinger = () => (
+  <Blick x={1362} y={752} hoehe={105}>
+    <Vulkanwiese>
+      <P n="bassistin" blick="links" x={1420} y={985} basis={520} pose={BASS_SEITE} />
     </Vulkanwiese>
   </Blick>
 );
 
-/* Abgefahrene Riffs: schräge Kamera vor dem glühenden Berg, die Töne schlagen als Zacken aus dem Bass */
+/* Abgefahrene Riffs: schräge Kamera vor dem Berg, die Töne schlagen als Zacken aus dem Bass */
 const Riffs = () => (
   <div style={{ position: 'absolute', inset: 0, transform: 'rotate(-7deg) scale(1.2)' }}>
     <Blick x={715} y={690} hoehe={440}>
-      <Vulkanwiese zustand="glut">
+      <Vulkanwiese>
         <Flaeche>
           <g transform="translate(140 262) scale(0.8)">
             {[
@@ -916,14 +883,6 @@ const Tropfen = () => (
   </Blick>
 );
 const Loch = nah(Stuhl, 870, 850, 300);
-const Geweint = nah(Stuhl, 1180, 532, 125);
-const Regenwurm = () => (
-  <Blick x={1265} y={795} hoehe={210}>
-    <Vulkanwiese maar>
-      <Element name="regenwurm" x={1205} y={852} mass={0.42} />
-    </Vulkanwiese>
-  </Blick>
-);
 const Rat = hinein(Sitzung, 712, 682, 130);
 const WenBauen = hinein(Sitzung, 480, 590, 150);
 const Warum = hinein(Sitzung, 985, 600, 170);
@@ -956,9 +915,6 @@ const OmaGeschirr = nah(Geschirr, 1195, 632, 115);
 const EuterNah = nah(Euter, 1210, 820, 290);
 const DasIstGerd = nah(Euter, 640, 740, 440);
 const Schweigen = () => <Euter x={545} y={738} hoehe={215} schweigt />;
-const Fahrer = hinein(Vorbeifahrt, 690, 820, 230);
-const OmaTrocken = hinein(Vorbeifahrt, 1545, 575, 95);
-const Griffbrett = nah(Entschuldigung, 1362, 752, 105);
 const Zugriff = nah(Entreissen, 1200, 750, 230);
 const WelcheSchulden = nah(EinTon, 1246, 603, 105);
 const Ungeheuerauge = hinein(Forderung, 1650, 490, 240);
@@ -1081,16 +1037,6 @@ export const SZENEN = [
         'Sie brennt sich durch einen Gartenstuhl.',
         [['Oma', 'Das sagt ihm keiner. Wenn er weint, läuft er über.']],
       ],
-      ['Ganz nah', Geweint, 'Er sieht auf das Loch.', [['Gitarrist', 'Hat er schon mal geweint?']]],
-      [
-        'Nah, am Boden',
-        Regenwurm,
-        'Ein Regenwurm am Ufer, dahinter viel Wasser.',
-        [
-          ['Oma', 'Einmal. Wegen einem Regenwurm. Daher das Maar.'],
-          ['Gitarrist', 'Kannste dir nicht ausdenken.'],
-        ],
-      ],
     ],
   },
   {
@@ -1182,9 +1128,14 @@ export const SZENEN = [
         ],
       ],
       [
+        'Halbnah, schräge Kamera',
+        Riffs,
+        'Sie spielt abgefahrene Bassriffs, die Töne schlagen Zacken.',
+      ],
+      [
         'Nah',
         OmaProfil,
-        'Die Bassistin spielt weiter, Oma hört hin.',
+        'Die Bassistin hält den letzten Ton, Oma hört hin.',
         [['Oma', 'Jetzt hast du ihm gesagt, du bist verheiratet.']],
       ],
       [
@@ -1196,10 +1147,21 @@ export const SZENEN = [
       [
         'Halbnah, beide',
         Verheiratet,
-        'Sie spielt kurz weiter, Oma übersetzt wieder. Und da kommen sie schon.',
+        'Sie spielt kurz weiter, Oma übersetzt wieder.',
         [['Oma', 'Drei Kinder.']],
       ],
-      ['Nah', Hund, 'Kind eins: der Hund, mit Rüssel. Er maunzt auf.', [['Hund', 'Miau!']]],
+      [
+        'Detail',
+        SchnelleFinger,
+        'Vor Schreck werden die Finger immer schneller. Oma geht dazwischen.',
+        [['Oma', 'Reicht.']],
+      ],
+      [
+        'Nah',
+        Hund,
+        'Und da kommen sie schon. Kind eins: der Hund, mit Rüssel. Er maunzt auf.',
+        [['Hund', 'Miau!']],
+      ],
       [
         'Schwenk, Halbtotale',
         Familie,
@@ -1276,46 +1238,6 @@ export const SZENEN = [
         'Der Bürgermeister, völlig aufgelöst. Er will, dass Sickelzahn den Mund hält.',
         [['Bürgermeister', 'Reden ist Silber, Schweigen ist Gold!']],
       ],
-      [
-        'Totale',
-        Vorbeifahrt,
-        'Mitten in die Stille kommen die Autoprolls zurück, mit wummerndem Autobass.',
-      ],
-      [
-        'Nah',
-        Fahrer,
-        'Im Vorbeifahren, Arm aus dem Fenster.',
-        [
-          ['Fahrer', 'Digga, was geht?'],
-          ['Beifahrerin', 'Ich hab schon Pferde kotzen sehen. Aber keins mit Rüssel.'],
-        ],
-      ],
-      [
-        'Ganz nah',
-        OmaTrocken,
-        'Der Vulkan hält den Autobass für Gerds Stimme und grollt böse zurück. Oma sieht dem Auto nach.',
-        [
-          ['Bassistin', 'Was hat der Vulkan gesagt?'],
-          ['Oma', 'Er meint, das warst du. Den Rest übersetze ich nicht.'],
-        ],
-      ],
-      [
-        'Halbtotale',
-        Entschuldigung,
-        'Der Vulkan glüht. Die Bassistin spielt um ihr Leben.',
-        [['Oma', 'Du entschuldigst dich. Weiter. Weiter.']],
-      ],
-      [
-        'Halbnah, schräge Kamera',
-        Riffs,
-        'Sie spielt abgefahrene Bassriffs, die Töne schlagen Zacken.',
-      ],
-      [
-        'Detail',
-        Griffbrett,
-        'Die Finger werden immer schneller, dann halten sie an.',
-        [['Oma', 'Reicht.']],
-      ],
     ],
   },
   {
@@ -1324,7 +1246,7 @@ export const SZENEN = [
       [
         'Detail',
         Zugriff,
-        'Porzellanfinger packen den Bass.',
+        'Der Bürgermeister fuchtelt noch, da packen Porzellanfinger den Bass.',
         [
           [
             'Sickelzahn',
