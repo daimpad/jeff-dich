@@ -9,7 +9,7 @@ import math
 from bewegung import teil
 from metal import K, L, P, U, bei, drehknopf, federn, form, gitarre_v, griffbrett, kante, keil, koerper, mechanik, monogramm, n, nieten, rau, rund, strom, tonabnehmer, tusche, wuerfeln
 from motive import REGENBOGEN
-from zeichnen import herz_d, neue_id
+from zeichnen import herz_d, mische, neue_id
 
 
 def lid(d, farbe, v=0.0, linie=2.4):
@@ -146,12 +146,12 @@ def spiegelkugel(p):
     for k in range(34):
         i, j = k % 7 + 1, (k * 7 + k // 7 * 3) % 20
         a0, a1 = breiten[i] + 0.03, breiten[i + 1] - 0.03
-        farbe, deck = ((p['glut2'], 1), (p['horn'], 0.9), (p['stein'], 0.75), (p['metall'], 0.9), (K, 0.45))[k % 5]
+        farbe = (p['glut2'], p['horn'], p['stein'], p['metall'], mische(p['stein'], K, 0.45))[k % 5]
         hb = math.radians(9) * r
         d = L([(-hb * math.cos(a0), cy + math.sin(a0) * r), (hb * math.cos(a0), cy + math.sin(a0) * r), (hb * math.cos(a1), cy + math.sin(a1) * r), (-hb * math.cos(a1), cy + math.sin(a1) * r)])
         w = math.radians(-90 + 9 * (j % 20) + 4.5)
         rr = r * math.cos((a0 + a1) / 2)
-        kugel += teil('facette', P(d, farbe, deck), (j % 20 + 0.5) / 20 * dauer, r=rr, ruhe=f' transform="translate({n(rr * math.sin(w))} 0) scale({math.cos(w):.3f} 1)"')
+        kugel += teil('facette', P(d, farbe), (j % 20 + 0.5) / 20 * dauer, r=rr, ruhe=f' transform="translate({n(rr * math.sin(w))} 0) scale({math.cos(w):.3f} 1)"')
     for j in range(10):
         w = math.radians(-90 + 18 * j + 9)
         kugel += f'<g transform="translate(0 {cy})">' + teil('meridian', f'<path d="M0 {-r}A{r} {r} 0 0 1 0 {r}" fill="none" stroke="{K}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>', (j + 0.5) / 10 * dauer, ruhe=f' transform="scale({math.sin(w):.3f} 1)"') + '</g>'

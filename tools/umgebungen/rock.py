@@ -10,7 +10,7 @@ import zlib
 
 from bewegung import nur_bewegt, teil
 from tusche import federn, keile, tusche
-from zeichnen import GRUND, LINIE, SCHATTEN, _lw, _unruhe, lw, n, neue_id, pt, rund, strom
+from zeichnen import GRUND, LINIE, _lw, _unruhe, lw, n, neue_id, pt, rund, schattenton, strom
 
 # Material: (Grundton, Lichtschnitt)
 GUSS, GUSS_L = '#363D40', '#95A19F'
@@ -102,11 +102,11 @@ def stueck(d, f, hell=None, k=1.0, s=6, dicht=1.0, innen='', licht=(-0.62, -0.78
     """Körper: Schatten im dunkleren Ton des Materials, darüber zum Licht versetzt der Grundton, Schraffur, Lichtschnitte, Kontur."""
     e = ein()
     i = neue_id('clip')
-    o = f'<clipPath id="{i}"><path d="{d}"/></clipPath>' + fl(d, f) + fl(d, LINIE, SCHATTEN)
+    o = f'<clipPath id="{i}"><path d="{d}"/></clipPath>' + fl(d, schattenton(f))
     g = f'<path transform="translate({n(licht[0] * s)} {n(licht[1] * s)})" fill="{f}" d="{d}"/>' if s else fl(d, f)
     if hell:
         g += fl(federn(d, lw(0.55), e, hd, (-licht[0], -licht[1])), hell)
-    g += innen + fl(federn(d, lw(1.1), e, dicht * 0.5, licht), LINIE, SCHATTEN)
+    g += innen + fl(federn(d, lw(1.1), e, dicht * 0.5, licht), schattenton(f))
     return o + f'<g clip-path="url(#{i})">{g}</g>' + (zug(d, k) if k else '')
 
 

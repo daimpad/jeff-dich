@@ -11,7 +11,7 @@ from fein import inszene
 from freihand import eck, eck_d, kasten, schrift, stab, strich
 from metal import monogramm
 from rock import CI_GOLD, CI_GRUEN
-from zeichnen import kreis, maske, pfad, rund, schraffur, setze, strom, wuerfel
+from zeichnen import LINIE, kreis, maske, mischton, pfad, rund, schraffur, setze, strom, wuerfel
 
 SCHWARZ, RUSS, EISEN, EISEN2 = '#131211', '#24272D', '#4A4F52', '#2E3236'
 KNOCHEN, KNOCHEN2 = '#D8CDAE', '#9C8F70'
@@ -94,7 +94,7 @@ def riss(x, y, l, w=90, seed=1, k=0.8):
     return pfad(spitz(pts, False), 'none', k) + o
 
 
-def dampffahne(x, y, h=34, anz=6, r=8, farbe='#FBF6E9'):
+def dampffahne(x, y, h=34, anz=6, r=8, farbe=mischton('#FBF6E9', LINIE, 0.45)):
     """Dampf über heißen Getränken als runde Schwaden; nur in der bewegten Fassung. Keine S-Linien, die erinnern an Runen."""
     if not lebt():
         return ''
@@ -103,7 +103,7 @@ def dampffahne(x, y, h=34, anz=6, r=8, farbe='#FBF6E9'):
         q = r * (1, 0.75, 1.15, 0.8, 0.95, 0.7)[i % 6]
         ball = rund([(math.cos(w) * q * (1.25 if j % 2 else 1), math.sin(w) * q * (0.8 if j % 3 else 1)) for j, w in enumerate(k * math.pi / 3.5 for k in range(7))], True)
         o += teil('steigen', f'<path fill="{farbe}" d="{ball}" transform="translate({x + (0, -2.5, 1.5, 3, -1)[i % 5]:g} {y - h / 2:g})"/>', i * 4 / anz, d=4, h=h, x=(2.5, -3)[i % 2], name='dampf')
-    return nur_bewegt(f'<g opacity=".3">{o}</g>')
+    return nur_bewegt(o)
 
 
 def glanz(x, y, r=10, v=0.0, farbe='#FBF6E9'):
