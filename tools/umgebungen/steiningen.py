@@ -390,8 +390,8 @@ def _halme(x0, x1, y, h, dicht=2.6):
 
 
 def _traktorrad(x, r, felge, licht, stollen, profil):
-    """Ackerrad von der Seite: schräge Stollen, Flanke mit Lichtkante, tiefe Felge mit Schrauben; steht auf y = 0."""
-    y = -r
+    """Ackerrad von der Seite: schräge Stollen, Flanke mit Lichtkante, tiefe Felge mit Schrauben; steht mit den Stollen auf y = 0."""
+    y = -r * 1.06
 
     def kr(q, a=0.0):
         return rund([(x + math.cos(i * 0.5236) * (q + U(-a, a)), y + math.sin(i * 0.5236) * (q + U(-a, a))) for i in range(12)], True)
@@ -435,7 +435,8 @@ def aufsitzmaeher(p, blick='müde'):
     """Rasentraktor in CI-Rot, überzeichnet: riesiges Hinterrad, lange Haube mit Schmollmund, klappernder Auspuff; Blick nach rechts, 130 breit.
 
     Aufbau von hinten nach vorn: ferne Räder, Rahmen, Mähwerk, Motor, Lenkung, Sitz, Blech, Gesicht, nahe Räder. Alle Flächen sind deckend.
-    blick: müde (Lid halb unten), weit (verliebt), schreck (kleine Pupille), schlitz (fast geschlossen).
+    blick: müde (Lid halb unten), weit (verliebt), schreck (kleine Pupille), schlitz (fast geschlossen),
+    traurig (Lid fällt nach hinten ab, eine Träne aus Kühlwasser), wut (Lid fällt steil nach vorn ab).
     """
     rot, hell, tief = _lack(p)
     tag = p['zeit'] == 'tag'
@@ -451,8 +452,14 @@ def aufsitzmaeher(p, blick='müde'):
     def schraube(x, y, r=1.0):
         return P(rund([(x + math.cos(w) * r, y + math.sin(w) * r) for w in (0, 1.05, 2.1, 3.14, 4.2, 5.24)], True), K) + P(keil((x - r * 0.5, y - r * 0.3), (x + r * 0.5, y - r * 0.5), r * 0.3), stahlhell)
 
+    def abplatzer(x, y, r):
+        """Abgeplatzter Lack: kleine runde Stelle mit dunklem Rand."""
+        def fleck(q):
+            return rund([(x + math.cos(w) * r * q * k * 1.5, y + math.sin(w) * r * q * k) for w, k in ((0, 1), (0.9, 0.75), (1.8, 1.05), (2.7, 0.85), (3.6, 1.1), (4.5, 0.7), (5.4, 0.95))], True)
+        return P(fleck(1.35), dunkelrot) + P(fleck(1), rost)
+
     # Räder der abgewandten Seite, Rahmen mit Lochreihe, Kupplung hinten
-    o = ''.join(form(rund([(x + math.cos(i * 0.5236) * r, y + math.sin(i * 0.5236) * r) for i in range(12)], True), profil[0], 1.4) for x, y, r in ((-27, -25, 21), (52, -13.4, 11)))
+    o = ''.join(form(rund([(x + math.cos(i * 0.5236) * r, y + math.sin(i * 0.5236) * r) for i in range(12)], True), profil[0], 1.4) for x, y, r in ((-27, -23, 21), (52, -12.6, 11)))
     o += _rohr([(-58, -24), (-66, -23), (-69, -20)], 3.4, stahl) + form(rund([(-70, -23), (-67, -24.4), (-65.6, -21.6), (-68, -19.4), (-71, -20.4)], True), stahl, 1)
     o += form(L([(-34, -29), (62, -23), (63, -18.4), (-34, -21)]), stahltief, 1.6) + P(keil((-6, -25.6), (60, -21.8), 0.8), stahl)
     # Mähwerk: Aufhängung, Keilriemen, Haube mit Falz, Auswurf, Zähne, Stützrolle
@@ -461,7 +468,7 @@ def aufsitzmaeher(p, blick='müde'):
     o += P(''.join(L([(x, -6.2), (x + 4.9, -6), (x + 2.1 + U(-0.5, 0.5), 0.6 + U(-0.7, 0.4))]) for x in (-11, -5.4, 0.2, 5.8, 11.4, 17, 22.4)), K)
     o += P(''.join(L([(x + 0.6, -6.2), (x + 4.3, -6), (x + 2.1, -0.4 + U(-0.5, 0.4))]) for x in (-11, -5.4, 0.2, 5.8, 11.4, 17, 22.4)), zahn) + P(''.join(L([(x + 3, -6), (x + 4.3, -6), (x + 2.1, -0.8)]) for x in (-11, -5.4, 0.2, 5.8, 11.4, 17, 22.4)), zahntief)
     o += form('M-15 -5L-12.4 -14.4Q6 -18.6 25.4 -14.8L30 -5Q6 -2.4 -15 -5Z', rot, 1.7) + P('M-14.6 -5.2L-13.8 -8.6Q6 -5.6 28.8 -8.8L30 -5Q6 -2.4 -14.6 -5.2Z', tief) + P(keil((-9.6, -13.6), (21, -14), 1, -0.04), hell) + P(keil((-3, -14.6), (8, -15.4), 0.7), glanz)
-    o += schraube(-9.4, -10.6, 0.8) + schraube(24.4, -11, 0.8) + P(rau(L([(9, -9.2), (13, -10.4), (17, -9.4), (15, -7.6), (11, -7.8)]), 0.4, 3), rost)
+    o += schraube(-9.4, -10.6, 0.8) + schraube(24.4, -11, 0.8) + abplatzer(14, -8.6, 1.1)
     o += P(''.join(keil((x, -6), (x + U(-3, 3), 0.6 + U(-1, 1)), 0.7, 0.1) for x in (-13, -8, 4, 19, 27)), p['wiesel'])
     # Motor unter der Haube: Block, Kühlrippen, Ölfilter, Zündkabel
     o += form('M11 -24L10 -38L58 -38L59 -23Z', '#171C1D', 1.4) + form(L([(17, -24.4), (17, -36), (33, -36), (33.4, -23.6)]), stahltief, 1)
@@ -484,7 +491,7 @@ def aufsitzmaeher(p, blick='müde'):
     o += P(keil((-19, -66.4), (-16.6, -57.4), 0.8), K) + form(L([(-14.4, -64.4), (-8.6, -62.4), (-9.6, -59), (-15.4, -61)]), zahn, 0.9) + P(keil((-12.4, -63), (-13, -60.8), 0.4) + keil((-10.4, -62.2), (-11, -60.2), 0.4), zahntief)
     # Auspuff mit gelochtem Hitzeblech und Klappe
     o += form(L([(27, -48), (27.6, -53), (34.4, -53), (35, -48)]), stahltief, 1.2) + _rohr([(31, -51), (30.4, -62), (33.4, -71), (39, -75.4)], 4.8, stahlhell)
-    o += form(rund([(27.8, -66.4), (33.4, -65.2), (34, -55.4), (27.6, -55.4)], True), stahl, 1.2) + P(keil((29.2, -64.4), (28.8, -57), 0.9), stahlhell) + P(''.join(keil((31, y), (33, y + 0.4), 0.9) for y in (-63.4, -60.8, -58.2)), K) + P(rau(L([(28, -57.8), (30, -58.8), (33.6, -57.4), (33.8, -55.6), (28, -55.6)]), 0.4, 3), rost)
+    o += form(rund([(27.8, -66.4), (33.4, -65.2), (34, -55.4), (27.6, -55.4)], True), stahl, 1.2) + P(keil((29.2, -64.4), (28.8, -57), 0.9), stahlhell) + P(''.join(keil((31, y), (33, y + 0.4), 0.9) for y in (-63.4, -60.8, -58.2)), K) + P(rund([(28.4, -56), (29.4, -58), (31.4, -57), (33, -58), (33.6, -56)], True), rost)
     o += form(L([(36.4, -78), (43.4, -83.4), (44.6, -81.8), (38.4, -76.4)]), stahl, 1.1)
     # Trittbrett mit Riffelung
     o += form(L([(-14, -26), (12, -24.6), (12.4, -20.8), (-13, -21.4)]), stahltief, 1.4) + P(''.join(keil((x, -25), (x + 2.2, -22), 0.7) for x in (-10, -6, -2, 2, 6)), stahlhell)
@@ -492,29 +499,58 @@ def aufsitzmaeher(p, blick='müde'):
     o += form('M-68 -27Q-70.6 -57 -43 -59.4L-11.6 -55.6Q-4.6 -53 -5 -45L-8 -27.6L-13.4 -26.6Q-16 -50 -38 -52Q-60 -50 -61.4 -26.6Z', rot, 2)
     o += P('M-61.4 -26.6Q-60 -50 -38 -52Q-16 -50 -13.4 -26.6L-15 -26.6Q-18 -47.6 -38 -49.4Q-57.6 -47.6 -59.4 -26.6Z', dunkelrot) + P('M-13.4 -27.2Q-14.4 -45 -25.6 -49.6Q-12 -50.4 -6.2 -41.4L-8.2 -28Z', tief)
     o += P(keil((-65, -42), (-46, -57.4), 1.7, -0.13) + keil((-42, -57.2), (-12, -53.8), 1.8, 0.03), hell) + P(keil((-61.6, -49.4), (-52, -55.8), 0.8, -0.1) + keil((-34, -56.6), (-22, -55), 0.8), glanz)
-    o += P(rau(L([(-66.6, -28), (-66.8, -34), (-65, -36), (-63.6, -32), (-62.6, -28)]), 0.5, 3), rost) + P(keil((-27, -53.2), (-20, -52.2), 1.2, 0.2), tief) + schraube(-10.4, -48) + schraube(-11.4, -33)
+    o += abplatzer(-64.8, -31.6, 1.1) + schraube(-10.4, -48) + schraube(-11.4, -33)
     o += form(rund([(-69.6, -44.6), (-66, -46.6), (-64.2, -42.4), (-65.6, -38.6), (-69.4, -39.4)], True), felgenhell, 1.1) + P(keil((-68.4, -43.4), (-67.6, -40.4), 0.7), p['horn'])
-    # Haube: Oberseite, Knick, Seite mit Lüftungskiemen, Verschluss, abgewetzte Stellen
+    # Haube: Oberseite, Zierleiste am Knick, Seite mit Lüftungskiemen, Verschluss
     o += form('M8 -33L9.6 -49Q27 -57.4 49 -54.6Q65.6 -53 67.4 -41L66 -32.4Q36 -28.6 8 -33Z', rot, 2.1)
-    o += P('M8.2 -34L8.8 -38.4Q36 -34 66.8 -37.6L66 -32.4Q36 -28.6 8.2 -34Z', tief) + P('M10.4 -48.4Q27 -56.4 48.6 -53.6Q54 -53 57.4 -51.4Q36 -52 10 -45.6Z', hell) + P(keil((17, -50.6), (43, -53.2), 1.1, -0.05), glanz)
-    o += P(keil((10, -45), (46, -50), 0.7, -0.03), K)
-    for x in (15, 20.4, 25.8, 31.2):
-        o += P(f'M{n(x)} -44.4Q{n(x + 3.6)} -45.6 {n(x + 3.4)} -43.4L{n(x + 1.8)} -35.4Q{n(x - 0.6)} -34.6 {n(x - 1.4)} -36.2Z', K) + P(keil((x + 3.6, -43.6), (x + 2, -36), 0.8), hell)
-    o += form(L([(37.6, -37.4), (42, -37.6), (42, -33.4), (37.8, -33.2)]), stahl, 0.9) + P(keil((38.6, -36.4), (41.2, -36.6), 0.5), stahlhell) + schraube(11.6, -36.4, 0.9)
-    o += P(rau(L([(43, -31.8), (47, -34), (52, -33), (54, -31.4), (48, -30.8)]), 0.4, 3), rost) + P(keil((37, -47.4), (43, -46), 0.6) + keil((38, -45.6), (42, -44.8), 0.4), tief)
-    # Gesicht: Scheinwerfer in Chromring mit schwerem Lid, Schmollmund mit schiefen Zähnen, Stoßstange als Unterlippe
-    o += form(rund([(52.4, -50.6), (60.4, -47.8), (61, -39.4), (54.4, -34.8), (47, -37.6), (45.6, -45.6)], True), stahlhell, 1.5) + P(rund([(52.6, -48.8), (59, -46.4), (59.4, -39.8), (54.2, -36.4), (48.4, -38.8), (47.4, -45)], True), K)
-    o += P(rund([(52.8, -47.8), (58, -45.6), (58.4, -40.2), (54.2, -37.4), (49.4, -39.4), (48.4, -44.8)], True), p['auge']) + P('M49 -41.4Q52 -38.6 58 -41.2Q57 -38.2 54.2 -37.4Q50.6 -38 49 -41.4Z', messing)
-    if blick in ('müde', 'schlitz'):
-        o += P(rund([(55.4, -45), (57.6, -42.6), (56, -39.8), (53.4, -40.6), (53, -43.4)], True), K) + P(rund([(54.2, -43.6), (55.4, -43.8), (55.2, -42.4), (54.2, -42.4)], True), zahn)
-        o += form('M44.4 -44.6Q46.6 -54 55 -52.8Q62 -51 62.6 -44.6Q54 -47.6 44.4 -44.6Z' if blick == 'müde' else 'M44.6 -41.2Q45 -54 55 -52.8Q62.6 -51 62.2 -41.6Q54 -39 44.6 -41.2Z', tief, 1.4) + P(keil((47.6, -48), (58.6, -49), 1.1, -0.16), rot)
-    else:
-        q, y = (4.3, -43) if blick == 'weit' else (1.8, -41.6)
-        o += P(rund([(54.4 + math.cos(w) * q, y + math.sin(w) * q) for w in (0, 1.05, 2.1, 3.14, 4.2, 5.24)], True), K) + (P(rund([(52.4, -45.6), (54.8, -46), (54.4, -43.4), (52.4, -43.4)], True), zahn) if blick == 'weit' else '')
-        o += form('M45.6 -50Q50 -57.4 57 -54.4Q62 -51.6 62 -48.4Q54 -53.4 45.6 -50Z', tief, 1.3) + P(keil((49, -53.2), (58.6, -52.2), 0.9, -0.14), rot)
-    o += form('M47 -33.4Q57 -36.6 67 -32L66 -23Q56 -27.6 48 -25.4Z', '#120E0C', 1.2)
-    for i, (x, h) in enumerate(((48.8, 6), (52.4, 7), (56.2, 5.6), (59.8, 7.2), (63.2, 5.8))):
-        o += form(L([(x, -33.4 + i * 0.25), (x + 2.9, -33.5 + i * 0.3), (x + 2.6 + U(-0.4, 0.2), -33.4 + h), (x + 0.3, -33.8 + h + U(-0.4, 0.4))]), zahn, 0.5) + P(keil((x + 2.3, -32), (x + 2.1, -34 + h), 0.5), zahntief)
+    o += P('M8.2 -34L8.6 -37Q36 -32.8 66.8 -36.4L66 -32.4Q36 -28.6 8.2 -34Z', tief) + P('M10.4 -48.4Q27 -56.4 48.6 -53.6Q36 -51.6 10 -46Z', hell) + P(keil((17, -50.6), (40, -53), 1, -0.05), glanz)
+    o += P('M9.6 -45.6Q24 -49 41.4 -49.6L41.2 -47.4Q24 -46.8 9.4 -43.4Z', K) + P('M10.2 -45.1Q24 -48.3 40.7 -48.9L40.6 -48.1Q24 -47.4 10.1 -44.1Z', messing)
+    for x in (13.4, 19, 24.6, 30.2):
+        def kieme(e, x=x):
+            return f'M{n(x + 1.4 + e)} {n(-42.6 + e)}Q{n(x + 3.4)} {n(-43.8 + e)} {n(x + 4.4 - e)} {n(-42.8 + e)}L{n(x + 3 - e)} {n(-35.6 - e)}Q{n(x + 1.2)} {n(-34.5 - e)} {n(x + e)} {n(-35.5 - e)}Z'
+        o += form(kieme(0), dunkelrot, 0.9) + P(kieme(0.7), '#0F0A08') + P(keil((x + 4.7, -42.4), (x + 3.4, -35.4), 0.9), hell)
+    o += form(rund([(36, -40.6), (38, -41.4), (40.2, -40.6), (40.8, -37.4), (40, -34.6), (38, -33.8), (36, -34.6), (35.4, -37.4)], True), stahltief, 0.9) + P(rund([(36.6, -39.8), (39.4, -39.8), (39.6, -37), (36.6, -37)], True), stahl) + P(keil((36.8, -39.6), (39.4, -39.7), 0.5), stahlhell) + P(keil((37, -35.6), (39.4, -35.6), 0.5), stahl)
+    # Nase: Naht zur Haube mit Lichtkante und Nieten
+    o += P('M43 -54.9Q41.2 -43 43.4 -31L44.4 -31Q42.3 -43 44.1 -54.9Z', K) + P(keil((44.9, -53), (43.6, -42), 0.6), hell)
+    o += schraube(11.4, -36.6, 0.8) + schraube(41.6, -51.4, 0.55) + schraube(41.4, -33, 0.55) + abplatzer(33.6, -32.6, 0.6)
+
+    # Gesicht: Scheinwerfer als Auge mit Chromring, Reflektor und Blechlid
+    ex, ey = 54.4, -42.6
+
+    def ring(q, x=ex, y=ey, m=16):
+        return rund([(x + math.cos(i * 2 * math.pi / m) * q, y + math.sin(i * 2 * math.pi / m) * q) for i in range(m)], True)
+
+    def bogen(q0, q1, v0, v1, m=12):
+        """Mondsichel im Kreis um das Auge, an den Enden spitz."""
+        ws = [v0 + (v1 - v0) * i / m for i in range(m + 1)]
+        innen = [q0 + (q1 - q0) * math.sin(math.pi * i / m) for i in range(m + 1)]
+        return L([(ex + math.cos(v) * q0, ey + math.sin(v) * q0) for v in ws] + [(ex + math.cos(v) * q, ey + math.sin(v) * q) for v, q in zip(reversed(ws), reversed(innen))])
+
+    o += P(ring(10, ex - 0.7, ey + 0.7), tief) + form(ring(8.9), stahl, 1.5)
+    o += P(bogen(8.5, 6.6, 2.2, 5.6), stahlhell) + P(bogen(8.3, 7.5, 3.3, 4.6), zahn) + P(bogen(8.5, 7, -0.3, 1.9), stahltief)
+    o += ''.join(schraube(ex + math.cos(v) * 7.7, ey + math.sin(v) * 7.7, 0.45) for v in (0.5, 2.3, 3.2))
+    o += P(ring(6.7), K) + P(ring(6), p['auge']) + P(bogen(6, 3.2, 0.1, 3.0), messing) + P(bogen(5.8, 5, 3.6, 5.8), felgenhell)
+    o += P(''.join(keil((ex + math.cos(v) * 3.7, ey + math.sin(v) * 3.7), (ex + math.cos(v) * 5.5, ey + math.sin(v) * 5.5), 0.35) for v in (0.35, 0.8, 1.25, 1.7, 2.15, 2.6)), felgentief)
+    q, x, y = {'weit': (4.4, ex + 0.3, ey), 'schreck': (1.7, ex + 0.4, ey + 0.2), 'traurig': (3.7, ex + 0.6, ey + 1.9), 'wut': (2, ex + 1.4, ey + 1.6)}.get(blick, (2.7, ex + 1, ey + 0.8))
+    o += P(ring(q, x, y), K) + P(ring(max(0.6, q * 0.3), x - q * 0.36, y - q * 0.4, 8), zahn) + (P(ring(0.55, x + 1.7, y + 1.8, 8), zahn) if blick in ('weit', 'traurig') else '')
+    # Lid: gewölbtes Blech, folgt dem Ring; an beiden Enden ein Gelenk. Höhe hinten, Höhe vorn, Wölbung
+    hinten, vorn, wölbung = {'müde': (-44.2, -44.2, -1.6), 'schlitz': (-41, -41, 1.8), 'traurig': (-39.4, -48.6, -1.2), 'wut': (-49.6, -39.6, 0.6)}.get(blick, (-48.4, -48.4, -2.8))
+    unten, q = (hinten + vorn) / 2, 10.2
+    v0, v1 = math.pi - math.asin((hinten - ey) / q), math.tau + math.asin((vorn - ey) / q)
+    rand = [(ex + math.cos(w) * q, ey + math.sin(w) * q) for w in (v0 + (v1 - v0) * i / 10 for i in range(11))]
+    (x0, y0), (x1, y1) = rand[0], rand[-1]
+    o += form('M' + ' '.join(f'{n(a)} {n(b)}{"L" if i < 10 else ""}' for i, (a, b) in enumerate(rand)) + f'Q{n(ex)} {n(unten + 2 * wölbung)} {n(x0)} {n(y0)}Z', rot, 1.5)
+    o += P(f'M{n(x0 + 0.7)} {n(y0 - 0.5)}Q{n(ex)} {n(unten + 2 * wölbung - 0.4)} {n(x1 - 0.7)} {n(y1 - 0.5)}Q{n(ex)} {n(unten + 2 * wölbung - 4)} {n(x0 + 0.7)} {n(y0 - 0.5)}Z', tief) + P(bogen(9.4, 8.2, 3.9, 5.3), hell)
+    o += ''.join(form(ring(1.25, a, b, 8), stahl, 0.7) + P(ring(0.4, a - 0.2, b - 0.2, 6), stahlhell) for a, b in ((x0 + 0.3, y0), (x1 - 0.3, y1)))
+    # Schmollmund: Kühlergrill mit Blechlippe, schiefe Zähne mit runden Ecken
+    o += form('M46.6 -32.6Q57 -35.4 67.2 -31.4L66.2 -23.2Q56 -27 47.8 -24.8Z', '#120E0C', 1.2) + P(''.join(keil((x, -31.6), (x + 0.2, -25), 0.7) for x in (50.8, 54.6, 58.4, 62.2)), stahltief)
+    for i, (x, h) in enumerate(((48.2, 6), (51.8, 7), (55.6, 5.6), (59.3, 7.1), (62.8, 5.7))):
+        a, b, c = x, -32.8 + i * 0.24, 3 + U(-0.2, 0.2)
+        o += form(f'M{n(a)} {n(b)}L{n(a + c)} {n(b)}L{n(a + c - 0.3)} {n(b + h - 1)}Q{n(a + c - 0.5)} {n(b + h)} {n(a + c * 0.5)} {n(b + h + 0.1)}Q{n(a + 0.4)} {n(b + h)} {n(a + 0.2)} {n(b + h - 1)}Z', zahn, 0.6)
+        o += P(f'M{n(a + c - 0.9)} {n(b + 0.6)}L{n(a + c - 0.2)} {n(b + 0.6)}L{n(a + c - 0.5)} {n(b + h - 1)}Q{n(a + c - 0.8)} {n(b + h - 0.3)} {n(a + c * 0.5)} {n(b + h - 0.2)}Q{n(a + c - 1.2)} {n(b + h - 1.6)} {n(a + c - 0.9)} {n(b + 0.6)}Z', zahntief)
+    o += form('M45.4 -33.2Q57 -37.4 68.4 -32.2L68 -30.2Q57 -34.6 46 -31.2Z', rot, 1.2) + P(keil((48, -33.4), (64, -33.2), 0.7, -0.05), hell)
+    if blick == 'traurig':
+        o += form(f'M{n(ex - 9)} {n(ey + 4)}Q{n(ex - 5.6)} {n(ey + 9.4)} {n(ex - 6.4)} {n(ey + 11.6)}Q{n(ex - 9)} {n(ey + 14.4)} {n(ex - 11.6)} {n(ey + 11.6)}Q{n(ex - 12.4)} {n(ey + 9.4)} {n(ex - 9)} {n(ey + 4)}Z', '#CFE6EA', 1.1)
     o += _rohr([(46, -22.6), (56, -20.4), (68, -21.4), (69.4, -25)], 3.4, stahlhell) + _rohr([(30, -21), (43, -14)], 2.6, stahl)
     return o + _traktorrad(-38, 25, *felge, 15, profil) + _traktorrad(43, 13, *felge, 11, profil)
 
@@ -554,6 +590,67 @@ def _kunstrad(x, r, profil):
     o += form(kr(r * 0.62), flanke, r * 0.05) + P(''.join(keil(pol(v, r * 0.5), pol(v + 0.7, r * 0.5), r * 0.05, -0.14) for v in (3.6, 4.5)), licht)
     o += P(''.join(keil(pol(v, r * 0.2), pol(v, r * 0.46), r * 0.07) for v in (0.5, 1.55, 2.6, 3.65, 4.7, 5.75)), gummi)
     return o + form(kr(r * 0.17), licht, r * 0.05) + P(keil(pol(0.6, r * 0.1), pol(3.74, r * 0.1), r * 0.05), K)
+
+
+def plueschwuerfel(p, augen=(5, 4, 6), schnur=30):
+    """Ein Plüschwürfel an seiner Kordel: Vorderseite, rechte Seite und Oberseite, weich gepolstert, mit Nähten und Flor.
+
+    Nullpunkt = Aufhängung, `schnur` ihre Länge, die Kante misst rund 44. `augen` = Punkte vorn, rechts, oben (Gegenseiten ergeben sieben).
+    """
+    tag = p['zeit'] == 'tag'
+    lila, hell, tief, flor = ('#8300E9', '#A443F2', '#5A00A6', '#C07BF8') if tag else ('#5C0BA0', '#7630B8', '#3C0670', '#8F55C6')
+    creme, cremetief = ('#F4EDD8', '#CFC1EA') if tag else ('#BDB6A0', '#8E7FAE')
+    kordel, kordelhell = ('#E9B628', '#F6DA83') if tag else ('#A98320', '#CBAA55')
+    ox, oy = -26, schnur + 16
+    u, v, w = (40, 7), (-2, 42), (17, -15)
+
+    def pkt(a, b, c):
+        return ox + a * u[0] + b * v[0] + c * w[0], oy + a * u[1] + b * v[1] + c * w[1]
+
+    seiten = (lambda a, b: pkt(a, b, 0), lambda a, b: pkt(1, b, a), lambda a, b: pkt(a, 0, 1 - b))
+
+    def flaeche(f, bauch=0.045, rand=0.07):
+        e, g = rand, 1 - rand
+        return rund([f(*q) for q in ((e, e), (0.5, -bauch), (g, e), (1 + bauch, 0.5), (g, g), (0.5, 1 + bauch), (e, g), (-bauch, 0.5))], True)
+
+    # Flor am Umriss, dann der Körper mit drei klar abgesetzten Tönen
+    ecken = [pkt(*q) for q in ((0, 0, 0), (0, 0, 1), (1, 0, 1), (1, 1, 1), (1, 1, 0), (0, 1, 0))]
+    mx, my = pkt(0.5, 0.5, 0.5)
+    o, umriss = '', []
+    for i, a in enumerate(ecken):
+        b = ecken[(i + 1) % 6]
+        for t in range(1, 16):
+            q = 0.965 + 0.075 * math.sin(math.pi * t / 16) + (0.022 if t % 2 else -0.012) * (1 + 0.5 * math.sin(i * 2.1 + t * 1.7))
+            x, y = a[0] + (b[0] - a[0]) * t / 16, a[1] + (b[1] - a[1]) * t / 16
+            umriss.append((mx + (x - mx) * q, my + (y - my) * q))
+    # Kordel mit Knoten
+    kx, ky = pkt(0.5, 0, 0.5)
+    o += _rohr([(0, 0), (-2, schnur * 0.5), (kx, ky)], 2.6, kordel) + P(keil((-0.6, 2), (-1.8, schnur * 0.6), 0.9), kordelhell)
+    o += form(rund(umriss, True), lila, 3)
+    o += P(flaeche(seiten[2]), hell) + P(flaeche(seiten[1]), tief)
+    # Nähte an den drei vorderen Kanten
+    vorn = pkt(1, 0, 0)
+    for ziel in (pkt(0, 0, 0), pkt(1, 0, 1), pkt(1, 1, 0)):
+        o += P(keil((vorn[0] * 0.97 + ziel[0] * 0.03, vorn[1] * 0.97 + ziel[1] * 0.03), (vorn[0] * 0.06 + ziel[0] * 0.94, vorn[1] * 0.06 + ziel[1] * 0.94), 1.7, 0.03), K)
+    # Flor auf den Flächen, wenige kurze Büschel
+    for f, stellen, ton in ((seiten[0], ((0.1, 0.36), (0.36, 0.1), (0.72, 0.36), (0.3, 0.7), (0.88, 0.7), (0.5, 0.9)), hell), (seiten[2], ((0.12, 0.7), (0.5, 0.2), (0.86, 0.45)), flor), (seiten[1], ((0.25, 0.2), (0.75, 0.55), (0.3, 0.88)), lila)):
+        for a, b in stellen:
+            x, y = f(a, b)
+            o += P(keil((x, y), (x + 3.6, y + 3.4), 1.5, 0.15) + keil((x + 2.6, y - 1), (x + 5.4, y + 1.8), 1.2, 0.15), ton)
+    # Augen: aufgenähte Filzpunkte, je Fläche in deren Perspektive
+    lage = {1: 'm', 2: 'ad', 3: 'amd', 4: 'abcd', 5: 'abcdm', 6: 'abcdef'}
+    orte = {'a': (0.24, 0.24), 'b': (0.76, 0.24), 'c': (0.24, 0.76), 'd': (0.76, 0.76), 'e': (0.24, 0.5), 'f': (0.76, 0.5), 'm': (0.5, 0.5)}
+    for f, zahl, ton in zip(seiten, augen, (creme, cremetief, creme)):
+        for z in lage[zahl]:
+            a, b = orte[z]
+            for q, farbe in ((0.128, K), (0.096, ton)):
+                o += P(rund([f(a + math.cos(i * 0.785) * q, b + math.sin(i * 0.785) * q) for i in range(8)], True), farbe)
+    return o + form(rund([(kx + math.cos(i * 0.785) * 4, ky - 1 + math.sin(i * 0.785) * 3) for i in range(8)], True), kordel, 1.6)
+
+
+def plueschwuerfel_paar(p):
+    """Zwei Plüschwürfel an verschieden langen Kordeln, wie am Rückspiegel. Nullpunkt = Aufhängung, rund 110 breit und 130 hoch."""
+    return teil('pendeln', bei(0, 0, plueschwuerfel(p, (3, 5, 1), 34), 1, 22), um=(0, 0), grad=2.5, name='wuerfel-1') + teil('pendeln', bei(0, 0, plueschwuerfel(p, (5, 4, 6), 52), 1, -24), 0.4, um=(0, 0), grad=3, name='wuerfel-2')
 
 
 @_eigener_wurf(31)
@@ -602,11 +699,7 @@ def maehroboter(p):
     o += form(L([(-51, -46), (-44, -50), (-49, -73), (-56, -72)]), kunst, 2) + form(L([(-33, -54), (-26, -56), (-30, -76), (-37, -75)]), kunst, 2) + P(keil((-52, -69), (-47.6, -50), 0.9) + keil((-33.6, -72), (-29.6, -57), 0.9), kunsthell) + schraube(-49.4, -53, 1.3) + schraube(-31, -59, 1.3)
     o += form('M-78 -84Q-50 -80 -16 -80Q-10 -78 -13 -73.4Q-44 -71 -76 -74Z', petrol, 2.6) + P('M-77 -77.4Q-46 -74.400 -12.6 -76.400L-13 -73.4Q-44 -71 -76 -74Z', petroltief) + P(keil((-66, -80.6), (-24, -78.4), 1.3), petrolglanz) + form(L([(-82, -89), (-75, -87.6), (-73, -70), (-80, -69)]), petrol, 2.2) + P(keil((-79.4, -85.6), (-77.6, -73), 1), petrolhell)
     # Plüschwürfel an der Endplatte
-    o += P(keil((-77, -70), (-83, -58), 0.9) + keil((-77, -70), (-71, -55), 0.9), K)
-    for x, y, w in ((-84, -52, -14), (-70, -49, 12)):
-        w3 = form(rund([(-6, -5.4), (0, -6.4), (6, -5.4), (6.4, 0), (5.6, 6), (0, 6.4), (-6, 5.6), (-6.4, 0)], True), lila, 1.7)
-        w3 += P(''.join(rund([(u + math.cos(a) * 1.25, v + math.sin(a) * 1.25) for a in (0, 1.57, 3.14, 4.71)], True) for u, v in ((-3, -2.8), (3, -2.8), (0, 0.2), (-3, 3.2), (3, 3.2))), zahn)
-        o += bei(x, y, w3, 1, w)
+    o += bei(-77.4, -71, bei(0, 0, plueschwuerfel(p, (3, 5, 1), 34), 1, 22) + bei(0, 0, plueschwuerfel(p, (5, 4, 6), 52), 1, -24), 0.3)
     # Gesicht: großes Auge im Chromring, Lid, Milchzähne mit Lücke
     o += form(rund([(43, -53), (54.4, -49), (57, -37), (49.4, -28), (37, -28.6), (30.4, -38), (33, -49)], True), stahlhell, 2.2) + P(rund([(43.2, -50), (52, -46.6), (54, -37.4), (48.4, -31), (38.6, -31.4), (33.6, -38.4), (35.6, -46.8)], True), K)
     o += P(rund([(43.4, -48.4), (50.8, -45.4), (52.4, -37.6), (47.6, -32.6), (39.4, -33), (35.2, -38.8), (37, -45.6)], True), p['auge']) + P('M35.6 -36.600Q43 -33.600 52 -37Q51 -33.600 47.6 -32.6Q43 -31.800 39.4 -33Q36.400 -34.4 35.6 -36.600Z', p['messing'])

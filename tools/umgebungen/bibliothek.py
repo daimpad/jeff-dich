@@ -114,6 +114,7 @@ ELEMENTE = {
     'aufsitzmaeher': ('Aufsitzmäher', 'technik', st.aufsitzmaeher, (-72, -106, 146, 114)),
     'handmaeher': ('Schiebemäher', 'technik', st.handmaeher, (-76, -78, 116, 84)),
     'maehroboter': ('Mähroboter mit Heckflügel', 'technik', st.maehroboter, (-96, -116, 170, 122)),
+    'plueschwuerfel': ('Plüschwürfel an der Kordel', 'einrichtung', st.plueschwuerfel_paar, (-66, -6, 142, 128)),
     'huhn-hockt': ('Huhn mit Helm, hockend', 'tiere', st.huhn_hockt, (-68, -106, 114, 118)),
     'huhn-hockt-flug': ('Huhn mit Helm, hält das Gleichgewicht', 'tiere', lambda p: st.huhn_hockt(p, True), (-68, -106, 114, 118)),
     # Neben Figuren: Strich näher an ihrer Kontur, kein Gras an den Hufen

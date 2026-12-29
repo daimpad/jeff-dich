@@ -1,6 +1,6 @@
 import { Autoproll } from '../Autoproll.jsx';
 import { Element } from '../Element.jsx';
-import { Termin } from '../Termin.jsx';
+import { Terminbild } from '../Terminbild.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
@@ -833,32 +833,29 @@ const Fallen = () => (
   />
 );
 const Aus = () => (
-  <>
-    <Blick x={960} y={450} hoehe={1080}>
-      <Vulkanwiese zustand="schlaf">
-        <Zerstieben
-          x={KRATER.x - 30}
-          y={KRATER.y + 20}
-          mass={0.5}
-          alter={0.42}
-          richtung={[-260, -110]}
-          farben={FLUSEN_BREIT}
-        />
-        <Zerstieben
-          x={KRATER.x + 40}
-          y={KRATER.y + 20}
-          mass={0.36}
-          alter={0.42}
-          richtung={[460, -130]}
-        />
-      </Vulkanwiese>
-    </Blick>
-    {/* Der Termin steht auf der Wiese, damit Krater und Staub frei bleiben */}
-    <div style={{ position: 'absolute', left: 560, top: 580, width: 1300, height: 500 }}>
-      <Termin zeilen={['27. bis 29.', 'August 2027']} ab={0} />
-    </div>
-  </>
+  <Blick x={640} y={262} hoehe={600}>
+    <Vulkanwiese zustand="schlaf">
+      <Zerstieben
+        x={KRATER.x - 30}
+        y={KRATER.y + 20}
+        mass={0.5}
+        alter={0.42}
+        richtung={[-260, -110]}
+        farben={FLUSEN_BREIT}
+      />
+      <Zerstieben
+        x={KRATER.x + 40}
+        y={KRATER.y + 20}
+        mass={0.36}
+        alter={0.42}
+        richtung={[460, -130]}
+      />
+    </Vulkanwiese>
+  </Blick>
 );
+
+/** Gemeinsames Schlussbild aller Clips, als Standbild mit fertig eingeflogener Schrift */
+const Schlussbild = () => <Terminbild ab={-6} />;
 
 /* ---------- Ausschnitte: Gesichter, Hände und Dinge aus den Szenen oben ---------- */
 
@@ -1407,7 +1404,12 @@ export const SZENEN = [
         Fallen,
         'Der Deckel bricht. Sie verlieren das Gleichgewicht und fallen in den Vulkan.',
       ],
-      ['Totale', Aus, 'Paff. Zwei Staubwolken, der Vulkan schläft weiter. Aus. Der Termin.'],
+      ['Halbtotale', Aus, 'Paff. Zwei Staubwolken, der Vulkan schläft weiter. Aus.'],
+      [
+        'Totale, Schlussbild',
+        Schlussbild,
+        'Das gemeinsame Schlussbild aller Clips: Logo, Datum und Ort vor der Bühne.',
+      ],
     ],
   },
 ];

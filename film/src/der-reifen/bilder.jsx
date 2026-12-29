@@ -3,7 +3,7 @@ import { nickenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-fron
 import { Element } from '../Element.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { huschen, kriechen } from '../muffgang.js';
-import { Termin } from '../Termin.jsx';
+import { Terminbild } from '../Terminbild.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Flaeche, Ort as FesterOrt } from '../danke-fuers-holz/helfer.jsx';
 import { Buehne, BuehneFern, Grasrand, Wiesenblick } from '../klo-vier/kulissen.jsx';
@@ -974,32 +974,25 @@ const Geplatzt = () => {
     </Kornfeld>
   );
 };
-const Schluss = () => {
-  const { film } = useLauf();
-  return (
-    <FeldOben
-      zweiter={
-        <>
-          <KleinerKreis />
-          <TreckerOben
-            rad
-            x={von(1500, (t) => 1500 + 150 * Math.sin(t * 0.8))}
-            y={von(100, (t) => 250 - 150 * Math.cos(t * 0.8))}
-            dreh={von(0, (t) => (t * 0.8 * 180) / Math.PI)}
-            mass={0.95}
-          />
-        </>
-      }
-    >
-      {/* Im Film liegt der Termin fest über der Kamerafahrt, siehe film.jsx */}
-      {!film && (
-        <Ort x={-40} y={420} mass={0.86}>
-          <Termin zeilen={['27. bis 29.', 'August 2027']} ab={-6} />
-        </Ort>
-      )}
-    </FeldOben>
-  );
-};
+const Schluss = () => (
+  <FeldOben
+    zweiter={
+      <>
+        <KleinerKreis />
+        <TreckerOben
+          rad
+          x={von(1500, (t) => 1500 + 150 * Math.sin(t * 0.8))}
+          y={von(100, (t) => 250 - 150 * Math.cos(t * 0.8))}
+          dreh={von(0, (t) => (t * 0.8 * 180) / Math.PI)}
+          mass={0.95}
+        />
+      </>
+    }
+  />
+);
+
+/** Standbild des gemeinsamen Schlussbilds, im Film setzt film.jsx es ohne Kamera */
+const Termin = () => <Terminbild ab={-6} />;
 
 /* ---------- Reihenfolge ---------- */
 
@@ -1216,7 +1209,8 @@ export const SZENEN = [
         'Das Paket platzt. Der böse Muff schwillt an vor Wut und verpufft, de breide Muff hinterher.',
         [[BM, 'Gern geschehen.']],
       ],
-      ['Von oben', Schluss, 'Der nächste Kreis, daneben der Termin.'],
+      ['Von oben', Schluss, 'Der nächste Kreis.'],
+      ['Totale', Termin, 'Der Termin: Bühne, Band und Publikum, davor Logo, Datum und Ort.'],
     ],
   },
 ];
@@ -1251,4 +1245,5 @@ export const NACH_NAME = {
   ImSchlepp,
   Geplatzt,
   Schluss,
+  Termin,
 };

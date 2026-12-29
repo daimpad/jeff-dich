@@ -3,7 +3,7 @@ import { Sequence, useVideoConfig } from 'remotion';
 import { useFormat } from '../format.js';
 import { Kamera } from '../Kamera.jsx';
 import { Umgebung } from '../Umgebung.jsx';
-import { Termin } from '../Termin.jsx';
+import { Terminbild } from '../Terminbild.jsx';
 import { Untertitel } from '../Untertitel.jsx';
 import { NACH_NAME } from './bilder.jsx';
 import { Lauf } from './lauf.jsx';
@@ -108,6 +108,13 @@ export function Film() {
             </Fragment>
           );
         }
+        if (name === 'Termin') {
+          return (
+            <Sequence key={name} from={f(beginn)}>
+              <Terminbild />
+            </Sequence>
+          );
+        }
         const daten = { dauer, saetze };
         const kamera = {
           quer: wegpunkte(SCHNITT[name], dauer, 1),
@@ -116,18 +123,6 @@ export function Film() {
         return (
           <Sequence key={name} from={f(beginn)} durationInFrames={f(beginn + dauer) - f(beginn)}>
             <Einstellung Bild={NACH_NAME[name]} kamera={kamera} {...daten} />
-            {name === 'Schluss' && (
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  transformOrigin: '0 0',
-                  transform: hoch ? 'translateY(860px)' : 'translate(-40px, 420px) scale(0.86)',
-                }}
-              >
-                <Termin zeilen={['27. bis 29.', 'August 2027']} ab={2.6} />
-              </div>
-            )}
             <Untertitel
               oben={false}
               hochAb={hoch ? 230 : 0}

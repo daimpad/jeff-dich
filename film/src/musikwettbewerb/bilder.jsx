@@ -11,6 +11,7 @@ import { EINHEITEN, Figur } from '../Figur.jsx';
 import { Kamera } from '../Kamera.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Umgebung } from '../Umgebung.jsx';
+import { Terminbild } from '../Terminbild.jsx';
 import { Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Gegenblick, Hinterbuehne, Seitblick } from './kulissen.jsx';
 import { FEIN } from './nah.js';
@@ -2251,6 +2252,9 @@ const SchlussRest = () => (
   </Blick>
 );
 
+/** Gemeinsames Schlussbild aller Clips, als Standbild mit fertig gelandetem Logo. */
+const SchlussTermin = () => <Terminbild ab={-6} />;
+
 /** Szenen mit ihren Einstellungen: [Kamera, Bild, was geschieht, Sätze]. */
 export const SZENEN = [
   {
@@ -2665,11 +2669,16 @@ export const SZENEN = [
       [
         'Detail, am Boden',
         SchlussRest,
-        'Übrig bleiben zwei Flusen, die sich ärgern. Ihr eigenes Plakat fällt herunter und deckt sie zu. Abspann.',
+        'Übrig bleiben zwei Flusen, die sich ärgern. Ihr eigenes Plakat fällt herunter und deckt sie zu.',
         [
           ['Breider Muff, winzig', 'Nächstes Jahr wieder?'],
           ['Böser Muff, winzig', 'Klappe.'],
         ],
+      ],
+      [
+        'Totale, Schlussbild',
+        SchlussTermin,
+        'Bühne, Band und Publikum, davor Logo, Datum und Ort. Danach Abspann.',
       ],
     ],
   },
