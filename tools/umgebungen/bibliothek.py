@@ -76,7 +76,6 @@ ELEMENTE = {
     'glutherz': ('Glutherz im Fels', 'vulkane', e.glutherz, (-220, -218, 454, 436)),
     'badewanne': ('Badewanne', 'einrichtung', bau.badewanne, (-130, -162, 260, 172)),
     'treckerreifen': ('Treckerreifen', 'technik', bau.treckerreifen, (-84, -160, 168, 170)),
-    'banane': ('Banane', 'essen', bau.banane, (-100, -80, 210, 90)),
     'bassdrum': ('Bassdrum mit Logo', 'instrumente', bau.bassdrum, (-110, -180, 220, 190)),
     'fels': ('Fels', 'vulkane', lambda p: m.fels(p), (-105, -118, 210, 126)),
     'kapelle': ('Kapelle am Maar', 'bauten', m.kapelle, (-55, -315, 235, 330)),
@@ -96,7 +95,7 @@ OBJEKT_TITEL = {
     'technik': {'traktor': 'Traktor', 'bus': 'Tourbus', 'foodtruck': 'Foodtruck'},
     'einrichtung': {'kinosessel': 'Kinosessel', 'lavalampe': 'Lavalampe', 'stuhl': 'Stuhl', 'stuhlstapel': 'Stuhlstapel', 'pinnwand': 'Pinnwand', 'barhocker': 'Barhocker', 'geweih': 'Geweih', 'kerze': 'Kerze', 'geweihleuchter': 'Geweihleuchter',
                     'feuer': 'Feuer', 'vulkanofen': 'Vulkanofen', 'stammtisch': 'Stammtisch', 'baumbank': 'Baumbank', 'holzstapel': 'Holzstapel', 'haltestellenschild': 'Haltestellenschild'},
-    'essen': {'popcornwagen': 'Popcornwagen', 'kuchentafel': 'Kuchentafel', 'vulkankuchen': 'Vulkankuchen', 'kuchen': 'Kuchen', 'kaffeekanne': 'Kaffeekanne', 'tasse': 'Tasse', 'bierkrug': 'Bierkrug', 'zapfanlage': 'Zapfanlage', 'brezel': 'Brezel', 'wurst': 'Wurst', 'brot': 'Brot'},
+    'essen': {'popcornwagen': 'Popcornwagen', 'kuchentafel': 'Kuchentafel', 'vulkankuchen': 'Vulkankuchen', 'kuchen': 'Kuchen', 'kaffeekanne': 'Kaffeekanne', 'tasse': 'Tasse', 'bierkrug': 'Bierkrug', 'zapfanlage': 'Zapfanlage', 'brezel': 'Brezel', 'wurst': 'Wurst', 'brot': 'Brot', 'banane': 'Banane'},
     'festival': {'zelt': 'Zelt', 'kuppelzelt': 'Kuppelzelt', 'biergarnitur': 'Biergarnitur', 'wimpelkette': 'Wimpelkette', 'wegweiser': 'Wegweiser', 'absperrung': 'Absperrung', 'strohballen': 'Strohballen'},
     'teilhabe': {'hublift': 'Hublift', 'rampe': 'Rampe', 'rollstuhlpodest': 'Rollstuhlpodest', 'rollstuhl': 'Rollstuhl', 'ruhezelt': 'Ruhezelt'},
 }
