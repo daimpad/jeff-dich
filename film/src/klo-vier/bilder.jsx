@@ -618,7 +618,7 @@ const Besetzt = () => {
             schreck > 0.5 ? STAUNEN : NEUGIER,
           )}
         />
-        <Knall ab={satz(0)} bis={9} text="Besetzt!" x={KX(5) - 74} y={336} dreh={-5} groesse={34} />
+        <Knall ab={satz(0)} bis={9} text="Besetzt!" x={KX(5) - 74} y={512} dreh={-5} groesse={34} />
       </Kloplatz>
     </Fahrt>
   );
@@ -894,7 +894,7 @@ const KatzeFliegt = () => {
         <Element name="lavalampe" x={300} y={700} mass={0.8} />
         <R.Ente x={1480 + 26 * stufe(t, 2.4, 3.6)} y={690} mass={0.95} />
         {!kippt && (
-          <Element name="tasse" zeit="tag" x={mische(905, 812, schieben)} y={700} mass={1.5} />
+          <Element name="tasse" zeit="tag" x={mische(905, 812, schieben)} y={704} mass={2.9} />
         )}
         <Element name="dorfkatze-sitzt" zeit="tag" x={1090 - 10 * schieben} y={708} mass={1.32} />
         <R.Kopfhoerer x={962 - 10 * schieben} y={312} mass={1.36} dreh={-3} />
@@ -1059,13 +1059,15 @@ const VOLL = [
 const lebendig = (liste, t) =>
   liste.map(([n, x, y, pose, ...rest]) => [n, x, y, lebt(n, pose, t), ...rest]);
 const WieseVoll = () => {
-  const { t } = useSpiel();
+  const { t, satz } = useSpiel();
   return (
     <Fahrt
       quer={[
         [0, 940, 900, 330],
         [1.7, 960, 540, 1080],
-        [5, 960, 545, 1040],
+        [satz(0) - 0.2, 960, 545, 1050],
+        [satz(0) - 0.15, 950, 900, 380, true],
+        [5, 950, 900, 350],
       ]}
       hoch={[
         [0, 920, 860, 420],
@@ -1119,14 +1121,14 @@ const Flucht = () => {
         {breit < 1 && (
           <>
             <Sabberspur
-              x1={Math.min(von - 40, mische(von, KX(n), breit))}
-              x2={Math.max(von + 40, mische(von, KX(n), breit))}
+              x1={Math.min(von - 40, mische(von, KX(n), Math.min(breit, 0.7)))}
+              x2={Math.max(von + 40, mische(von, KX(n), Math.min(breit, 0.7)))}
               y={905}
             />
             <Breit
               bild={`ratlos_seite_${wohin}`}
               x={mische(von, KX(n), breit)}
-              y={mische(908, 770, breit ** 2)}
+              y={mische(908, 770, breit ** 5)}
               mass={mische(0.46, 0.3, breit)}
               quetsch={1 - 0.24 * stoss}
             />
@@ -1305,7 +1307,7 @@ const Hinein = () => {
             <Breit
               bild="ertappt_seite_rechts"
               x={mische(KX(6) - 400, KX(6), breit)}
-              y={mische(862, 768, breit ** 2)}
+              y={mische(862, 768, breit ** 5)}
               mass={mische(0.46, 0.27, breit ** 1.5)}
               quetsch={1 - 0.2 * stoss}
             />
@@ -1804,7 +1806,7 @@ export const SZENEN = [
         'Gegenschuss',
         OmaMustert,
         'Oma mustert ihn, trinkt einen Schluck und antwortet in fließendem Portugiesisch.',
-        [['Oma', 'Bom dia. O espelho ficou lá dentro.']],
+        [['Oma', 'Bom dia. O espelho ficou lá dentro.', 'Guten Tag. Der Spiegel ist noch drin.']],
       ],
       [
         'Halbtotale',

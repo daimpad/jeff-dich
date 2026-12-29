@@ -23,7 +23,13 @@ export const ABLAUF = ZEITEN.map(({ bild, dauer, saetze }) => {
     ab,
     dauer: Math.round(dauer * FPS),
     mal: Number(mal) || undefined,
-    saetze: saetze.map(([von, bis], i) => ({ wer: texte[i][0], text: texte[i][1], von, bis })),
+    saetze: saetze.map(([von, bis], i) => ({
+      wer: texte[i][0],
+      text: texte[i][1],
+      deutsch: texte[i][2],
+      von,
+      bis,
+    })),
   };
   ab += teil.dauer;
   return teil;
@@ -33,7 +39,7 @@ export const DAUER = ab / FPS;
 // Untertitel stehen etwas länger als der Satz, aber nie in den nächsten hinein
 const stehen = (saetze, ende) =>
   saetze.map((s, i) => ({
-    ...s,
+    text: s.deutsch ? `${s.text} (${s.deutsch})` : s.text,
     von: s.von - 0.05,
     bis: Math.min(s.bis + 0.55, saetze[i + 1]?.von - 0.05 || ende),
   }));
