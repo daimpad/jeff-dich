@@ -25,7 +25,8 @@ def schreibe(name, inhalt, **kw):
     text = svg(inhalt, **kw)
     text = re.sub(r'(id="|url\(#)clip-', rf'\1{praefix}-clip-', text)
     text = re.sub(r'(id="|href="#)baum-', rf'\1{praefix}-baum-', text)
-    if not name.endswith('band'):
+    # Band und Landschaften (metal.py) bringen fertig abgestimmte Farben mit
+    if not name.endswith('band') and not name.startswith('landschaften/'):
         text = faerben(text, 'nacht' if 'nacht' in name else 'tag')
     ziel.write_text(kompakt(text))
 
