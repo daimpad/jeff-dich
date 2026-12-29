@@ -16,7 +16,7 @@ import {
 import { Noten } from '../musikwettbewerb/requisiten.jsx';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Stadt } from '../weltstadt/kulissen.jsx';
-import { Abfluss, Duschhaube, Ente, Glocke, Leuchtturm } from './feinsachen.jsx';
+import { Abfluss, Duschhaube, Ente, Glocke } from './feinsachen.jsx';
 import { Dahinter, Glockenstube, Kabelsalat, Kirchplatz, LeeresMaar, Saal } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 
@@ -39,14 +39,6 @@ const greift = (mehr = {}) => ({
   hand_form_fern: 'faust',
   ...mehr,
 });
-const GEHT = {
-  oberschenkel_nah: 16,
-  unterschenkel_nah: 6,
-  oberschenkel_fern: -14,
-  unterschenkel_fern: 14,
-  oberarm_nah: -14,
-  oberarm_fern: 18,
-};
 
 /** Der Tisch mit der Steckdose, davor und dahinter laufen die Kabel in die Welt */
 const Tisch = (leiste) => (
@@ -517,18 +509,6 @@ const Hupen = () => (
     </Kirchplatz>
   </Blick>
 );
-const Watt = () => (
-  <Blick x={960} y={900} hoehe={260}>
-    <LeeresMaar ebbe>
-      {[
-        ['crew-1', 760],
-        ['crew-3', 1030],
-      ].map(([n, x]) => (
-        <F key={n} n={n} blick="rechts" licht="maar_nacht" x={x} y={985} basis={760} pose={GEHT} />
-      ))}
-    </LeeresMaar>
-  </Blick>
-);
 const TurmLaeutet = () => (
   <Blick x={1105} y={330} hoehe={620}>
     <Stadt turm={13} />
@@ -560,28 +540,6 @@ const KircheHupt = () => (
       ))}
     </Kirchplatz>
   </Blick>
-);
-const Ebbe = () => (
-  <LeeresMaar ebbe>
-    <Leuchtturm x={1560} y={790} mass={1.25} />
-    <Ente x={1330} y={960} mass={2} />
-    {[
-      ['kind-2', 1000, 975],
-      ['crew-3', 740, 995],
-      ['crew-1', 470, 985],
-    ].map(([n, x, y], i) => (
-      <F
-        key={n}
-        n={n}
-        blick="rechts"
-        licht="maar_nacht"
-        x={x}
-        y={y}
-        basis={500}
-        pose={i ? { ...GEHT, gesicht: FREUDE } : seite(ZEIGT, STAUNEN)}
-      />
-    ))}
-  </LeeresMaar>
 );
 const SoGut = () => (
   <Blick x={960} y={520} hoehe={900}>
@@ -973,13 +931,6 @@ export const SZENEN = [
       ['Halbtotale', TurmLaeutet, 'In Paris läutet der Eiffelturm.'],
       ['Detail', Hupen, 'Auf St. Mauritius sitzt jetzt etwas anderes.'],
       ['Totale', KircheHupt, 'Die Kirche hupt wie der Pariser Feierabendverkehr.'],
-      ['Detail', Watt, 'Schuhe im Schlick. Im Maar ist Ebbe.'],
-      [
-        'Totale',
-        Ebbe,
-        'Mit Leuchtturm und Wattwanderung.',
-        [['Crew', 'Weird. Das Meer ist gerade away from keyboard.']],
-      ],
       [
         'Halbnah',
         Verheddert,
