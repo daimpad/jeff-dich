@@ -319,9 +319,172 @@ const Pult = ({ schraeg }) => (
   </Flaeche>
 );
 
-/** Cockpit von innen; schraeg: das Flugzeug neigt sich, Hängendes und Wasser bleiben im Lot */
-export const Cockpit = ({ schraeg = 0, children }) => (
-  <>
+/** Deckenpult: Kippschalter und Lampen; bebt: Die Schalter springen, die Warnlampen gehen an */
+const Decke = ({ bebt, t }) => (
+  <g>
+    <path d="M300 -30H1620L1560 92Q960 40 360 92Z" fill="#0f3529" {...strich} />
+    <path d="M330 -30H1590L1544 70Q960 22 376 70Z" fill="#23222a" {...fein} />
+    {['LICHT', 'KAFFEE', 'EIFEL', 'WIPPE', 'OMA', 'HUPE', 'LUFT', 'SENF'].map((wort, i) => {
+      const x = 440 + i * 149 + (i > 3 ? 0 : -4);
+      const y = 34 - 12 * Math.sin(((x - 376) / 1168) * Math.PI);
+      const an = bebt > 0.1 ? Math.sin(t * 17 + i * 2) > 0 : i % 3 === 0;
+      return (
+        <g key={wort} transform={`translate(${x} ${y})`}>
+          <rect x={-52} y={-34} width={104} height={60} rx={8} fill="#4a5557" {...fein} />
+          <circle
+            cx={-28}
+            cy={-10}
+            r={11}
+            fill={an ? (bebt > 0.1 ? '#ff4a5f' : '#7fe08a') : '#5a1a22'}
+            {...fein}
+          />
+          <path
+            d={an ? 'M18 -4L30 -28' : 'M18 -4L8 -26'}
+            stroke={L}
+            strokeWidth={16}
+            strokeLinecap="round"
+          />
+          <path
+            d={an ? 'M18 -4L30 -28' : 'M18 -4L8 -26'}
+            stroke="#c8d2cd"
+            strokeWidth={9}
+            strokeLinecap="round"
+          />
+          <Wort x={0} y={21} g={19}>
+            {wort}
+          </Wort>
+        </g>
+      );
+    })}
+  </g>
+);
+/** Flugzeugnase und Flügelspitzen vor der Scheibe */
+const Nase = () => (
+  <g>
+    <path d="M470 640Q560 470 960 452Q1360 470 1450 640Z" fill="#f3ecd8" {...strich} />
+    <path d="M1130 470Q1370 500 1450 640H1290Q1270 520 1130 470Z" fill="#bdb498" />
+    <path
+      d="M520 566Q640 490 960 480T1400 566L1420 592Q1280 510 960 506T500 592Z"
+      fill="#E42441"
+      {...fein}
+    />
+  </g>
+);
+/** Fluginstrumente auf der Ablage: Horizont, Höhe, Kurs */
+const Instrumente = ({ schraeg, bebt, t }) => {
+  const zittert = bebt * 26 * Math.sin(t * 31);
+  return (
+    <g>
+      {[
+        [560, 640],
+        [1392, 640],
+      ].map(([x, y], i) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <path
+            d="M-178 62L-160 -66Q0 -92 160 -66L178 62Q0 40 -178 62Z"
+            fill="#23222a"
+            {...strich}
+          />
+          {[-82, 82].map((dx, k) => {
+            const nr = i * 2 + k;
+            return (
+              <g key={dx} transform={`translate(${dx} -12)`}>
+                <circle r={62} fill="#8d681c" {...fein} />
+                <circle r={52} fill={nr ? '#f1e8cf' : '#4f9fd0'} {...fein} />
+                {nr === 0 && (
+                  <g transform={`rotate(${schraeg + zittert * 0.4})`}>
+                    <path d="M-52 4A52 52 0 0 0 52 4Z" fill="#8f5a30" {...fein} strokeWidth={3} />
+                    <path d="M-18 -16H18M-26 -30H26M-18 22H18" stroke="#fff" strokeWidth={4} />
+                  </g>
+                )}
+                {nr === 0 && (
+                  <path d="M-34 4H-12L0 14L12 4H34" fill="none" stroke="#E9B628" strokeWidth={8} />
+                )}
+                {nr > 0 && (
+                  <>
+                    {Array.from({ length: 12 }, (_, m) => (
+                      <path
+                        key={m}
+                        d="M0 -46V-36"
+                        stroke={L}
+                        strokeWidth={4}
+                        transform={`rotate(${m * 30})`}
+                      />
+                    ))}
+                    <Zeiger w={[0, -40, 65, 150][nr] + zittert * (nr % 2 ? 1 : -1)} l={36} />
+                    <Wort x={0} y={34} g={18} f="#002808">
+                      {['', 'HOCH', 'KURS', 'SENF'][nr]}
+                    </Wort>
+                  </>
+                )}
+              </g>
+            );
+          })}
+        </g>
+      ))}
+    </g>
+  );
+};
+/** Lehnen von Pilotinnensitz und Beifahrersitz, von hinten angeschnitten */
+const Sitze = () => (
+  <g>
+    {[610, 1310].map((x) => (
+      <g key={x} transform={`translate(${x} 1090)`}>
+        <path
+          d="M-104 30Q-112 -86 -72 -100Q0 -122 72 -100Q112 -86 104 30Z"
+          fill="#7a2a38"
+          {...strich}
+        />
+        <path d="M40 -108Q112 -98 104 30H58Q76 -60 40 -108Z" fill="#4f1822" />
+        <path
+          d="M-66 -78Q0 -96 62 -78"
+          fill="none"
+          stroke="#b5505f"
+          strokeWidth={8}
+          strokeLinecap="round"
+        />
+      </g>
+    ))}
+  </g>
+);
+/** Wackelstriche an einem Gegenstand */
+export const Zittern = ({ x, y, b = 60, h = 60 }) => (
+  <Flaeche>
+    <g transform={`translate(${x} ${y})`} fill="none" strokeLinecap="round">
+      {[
+        [L, 15],
+        ['#f3ead2', 7],
+      ].map(([f, w]) => (
+        <path
+          key={f}
+          d={[-1, 1]
+            .map(
+              (s) =>
+                `M${s * b} ${-h / 2}Q${s * (b + 16)} 0 ${s * b} ${h / 2}M${s * (b + 24)} ${-h / 3}Q${s * (b + 38)} 0 ${s * (b + 24)} ${h / 3}`,
+            )
+            .join('')}
+          stroke={f}
+          strokeWidth={w}
+        />
+      ))}
+    </g>
+  </Flaeche>
+);
+
+/**
+ * Cockpit von innen; schraeg: das Flugzeug neigt sich, Hängendes und Wasser bleiben im Lot.
+ * bebt 0 bis 1: Alles wackelt, auch die Kamera; t treibt das Zittern an.
+ */
+export const Cockpit = ({ schraeg = 0, bebt = 0, t = 0, children }) => (
+  <div
+    style={{
+      position: 'absolute',
+      width: 1920,
+      height: 1080,
+      transformOrigin: '960px 540px',
+      transform: `translate(${bebt * 16 * Math.sin(t * 43)}px, ${bebt * 14 * Math.sin(t * 37 + 1)}px) rotate(${bebt * (-6 + 1.6 * Math.sin(t * 29))}deg) scale(${1 + 0.13 * bebt})`,
+    }}
+  >
     <Flaeche>
       <rect width={1920} height={1080} fill="#5d9db8" />
       <g transform={`rotate(${schraeg} 960 420)`}>
@@ -335,6 +498,7 @@ export const Cockpit = ({ schraeg = 0, children }) => (
         <Wolke x={1420} y={350} g={1.5} />
         <Wolke x={1000} y={170} g={0.8} />
       </g>
+      <Nase />
       <path
         fillRule="evenodd"
         d="M-20 -20H1940V1100H-20ZM130 640L214 170Q224 132 268 126L890 86V600ZM1030 86L1652 126Q1696 132 1706 170L1790 640L1030 600Z"
@@ -360,8 +524,9 @@ export const Cockpit = ({ schraeg = 0, children }) => (
           <circle key={`${x}${y}`} cx={x} cy={y} r={11} fill="#a5722f" {...fein} />
         )),
       )}
+      <Decke bebt={bebt} t={t} />
       {/* Spülkette als Schubhebel */}
-      <g transform={`rotate(${schraeg} 1590 40)`}>
+      <g transform={`rotate(${schraeg + bebt * 14} 1590 40)`}>
         <path
           d="M1590 30V330"
           stroke={L}
@@ -391,15 +556,19 @@ export const Cockpit = ({ schraeg = 0, children }) => (
       style={{
         position: 'absolute',
         inset: 0,
-        transform: `rotate(${schraeg}deg)`,
+        transform: `rotate(${schraeg + bebt * 16}deg)`,
         transformOrigin: '960px 60px',
       }}
     >
       <Element name="spiegelkugel" zeit="tag" x={960} y={40} mass={0.9} />
     </div>
     <Pult schraeg={schraeg} />
+    <Flaeche>
+      <Instrumente schraeg={schraeg} bebt={bebt} t={t} />
+      <Sitze />
+    </Flaeche>
     {children}
-  </>
+  </div>
 );
 
 /** Dasselbe Cockpit durch die Türöffnung, auf das Erkennbare verkürzt */
@@ -417,7 +586,32 @@ export const CockpitTuer = () => {
         d="M-78 -270Q-60 -292 -44 -276Q-28 -296 -6 -272V-238L-78 -228ZM6 -300Q26 -318 40 -298Q60 -306 78 -290V-262Q50 -254 6 -270Z"
         fill="#f3f0e4"
       />
+      <path d="M-90 -400H90V-368Q0 -384 -90 -368Z" fill="#23222a" {...d} />
+      {[-64, -40, -16, 8, 32, 56].map((x, i) => (
+        <circle
+          key={x}
+          cx={x + 4}
+          cy={-386}
+          r={6}
+          fill={i % 2 ? '#E42441' : '#7fe08a'}
+          {...d}
+          strokeWidth={2}
+        />
+      ))}
+      <path d="M-46 -236Q-34 -262 0 -264Q34 -262 46 -236Z" fill="#f3ecd8" {...d} />
       <path d="M-90 -232Q0 -246 90 -232V-200H-90Z" fill="#2c6655" {...d} />
+      {[-58, 58].map((x) => (
+        <g key={x} transform={`translate(${x} -228)`}>
+          <circle r={15} fill="#8d681c" {...d} />
+          <circle r={11} fill={x < 0 ? '#4f9fd0' : '#f1e8cf'} {...d} strokeWidth={2} />
+          <path
+            d={x < 0 ? 'M-11 2A11 11 0 0 0 11 0Z' : 'M0 2L5 -8'}
+            fill="#8f5a30"
+            stroke={L}
+            strokeWidth={2}
+          />
+        </g>
+      ))}
       <path d="M-90 -210Q0 -222 90 -210V-198Q0 -210 -90 -198Z" fill="#a5722f" {...d} />
       <path d="M-90 -198Q0 -210 90 -198V-10H-90Z" fill="#0f3529" />
       {/* Aquarium */}

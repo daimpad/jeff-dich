@@ -1,3 +1,4 @@
+import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { gehenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
 import { F, FREUDE, GESTE, Leute, NEUGIER, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
@@ -14,7 +15,7 @@ import {
   seite,
 } from './bilder.jsx';
 import { Breit, Klein } from './muffs.jsx';
-import { Grasrand, KX, Kloplatz, Wiesenblick } from './kulissen.jsx';
+import { Grasrand, KX, Kabine, Kloplatz, Leitung, Wiesenblick } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 import { Fahrt, useHoch, useSpiel } from './spiel.jsx';
 
@@ -207,6 +208,153 @@ export const AusDemRohr = () => (
     <Klein tag={false} bild="meckert_vorn" x={800} y={980} mass={1.3} />
   </Rohrblick>
 );
+/** Bad in Lissabon: Der Gast sitzt in der Wanne, der Mann mit der Zahnbürste geht an ihm vorbei aufs Klo */
+export const BadLissabon = () => {
+  const { t } = useSpiel();
+  const hoch = useHoch();
+  const [kx, mx, wx, wm] = hoch ? [810, 975, 1080, 0.78] : [420, 900, 1400, 1];
+  return (
+    <Fahrt quer={GANZ} hoch={GANZ}>
+      <Flaeche>
+        <rect width={1920} height={1080} fill="#f3ead2" />
+        <path d="M0 470H1920V880H0Z" fill="#d8dfe2" />
+        <g stroke="#2f5f9a" strokeWidth={5} fill="none">
+          {Array.from({ length: 48 }, (_, i) => {
+            const [x, y] = [(i % 16) * 124 + 40, 536 + Math.floor(i / 16) * 124];
+            return (
+              <g key={i}>
+                <path d={`M${x - 62} ${y - 62}h124v124h-124Z`} strokeWidth={3} />
+                <path
+                  d={`M${x} ${y - 40}L${x + 40} ${y}L${x} ${y + 40}L${x - 40} ${y}Z`}
+                  fill="#7fa9d6"
+                />
+                <circle cx={x} cy={y} r={11} fill="#E9B628" stroke="none" />
+              </g>
+            );
+          })}
+        </g>
+        <path d="M0 470H1920" stroke="#24508a" strokeWidth={22} />
+        <path d="M0 880H1920V1080H0Z" fill="#a8633c" {...strich} />
+        <path
+          d="M0 970H1920M300 880L200 1080M760 880L720 1080M1200 880L1240 1080M1640 880L1760 1080"
+          stroke="#7c4427"
+          strokeWidth={6}
+        />
+        {/* Fenster: Dächer und Fluss */}
+        <g transform={hoch ? 'translate(1090 210) scale(.8)' : 'translate(1130 210)'}>
+          <path d="M-190 -170H190V190H-190Z" fill="#f0b36a" {...strich} />
+          <circle cx={100} cy={-90} r={36} fill="#fbe3a4" />
+          <path d="M-190 10H190V80H-190Z" fill="#7fa7b5" />
+          <path
+            d="M-190 190V60L-130 10L-70 60V40L0 -14L70 40V70L130 24L190 70V190Z"
+            fill="#c65b36"
+            {...strich}
+          />
+          <path d="M-172 92H-90V190H-172ZM-52 78H52V190H-52ZM90 100H172V190H90Z" fill="#f3e7cd" />
+          <path d="M-20 120H22V190H-20Z" fill="#E9B628" {...strich} />
+          <path
+            d="M-190 -170H190V190H-190ZM0 -170V190"
+            fill="none"
+            stroke="#fbf7e9"
+            strokeWidth={20}
+          />
+          <path d="M-204 -184H204V204H-204Z" fill="none" {...strich} />
+        </g>
+        <Kabine n="4" x={kx} y={902} mass={hoch ? 1.35 : 1.75} innen="leer" />
+      </Flaeche>
+      <Putzer
+        blick="links"
+        traegt={<R.ZahnbuersteSeite />}
+        x={mx}
+        y={hoch ? 925 : 965}
+        basis={hoch ? 520 : 690}
+        pose={seite(gehen(0.2 + t * 0.4), FREUDE)}
+      />
+      <P
+        n="buerger-5"
+        x={wx + 40 * wm}
+        y={hoch ? 1225 : 1290}
+        basis={760 * wm}
+        frei
+        pose={tut(
+          { ...GESTE.winken('links'), oberarm_rechts: 60, unterarm_rechts: 70 },
+          { ...STAUNEN, auf: 0.7 },
+          -0.9,
+          -6,
+        )}
+      />
+      <Flaeche>
+        <g transform={`translate(${wx} 1010) scale(${wm})`}>
+          <path
+            d="M-420 -170H420Q412 -40 330 20H-330Q-412 -40 -420 -170Z"
+            fill="#fbf7e9"
+            {...strich}
+          />
+          <path d="M250 -168H420Q412 -40 330 20H200Q260 -60 250 -168Z" fill="#cfc7ae" />
+          <path d="M-306 10H306V240H-306Z" fill="#7fa9d6" {...strich} />
+          <path
+            d="M-300 20L-340 74M300 20L340 74"
+            stroke={L}
+            strokeWidth={34}
+            strokeLinecap="round"
+          />
+          <path
+            d="M-300 20L-340 74M300 20L340 74"
+            stroke="#E9B628"
+            strokeWidth={20}
+            strokeLinecap="round"
+          />
+          <path
+            d="M-420 -168Q-430 -230 -350 -224Q-320 -280 -250 -240Q-190 -290 -130 -236Q-70 -270 -20 -226Q40 -276 100 -232Q170 -284 230 -236Q300 -272 340 -222Q430 -232 420 -168Z"
+            fill="#eaf6f6"
+            {...strich}
+          />
+          <path
+            d="M-330 -196q30 -24 60 0M-120 -206q34 -26 66 0M110 -200q30 -24 62 0M280 -194q26 -20 52 0"
+            fill="none"
+            stroke="#9cc3c4"
+            strokeWidth={7}
+            strokeLinecap="round"
+          />
+          <path d="M-436 -186H436V-150H-436Z" fill="#fbf7e9" {...strich} />
+        </g>
+      </Flaeche>
+      <R.Ente x={wx - 260 * wm} y={1010 - 196 * wm} mass={1.1 * wm} dreh={-6} />
+    </Fahrt>
+  );
+};
+/** Am gelben Rohr hängt ein Haltestellenschild: Es führt in beide Richtungen */
+export const Fahrplan = () => {
+  const hoch = useHoch();
+  return (
+    <Fahrt quer={GANZ} hoch={GANZ}>
+      <Flaeche>
+        <rect width={1920} height={1080} fill="#140f0d" />
+        <path d="M0 860Q500 820 960 850T1920 840V1080H0Z" fill="#4a3524" {...strich} />
+        <Leitung
+          farbe="#c79a2c"
+          breite={hoch ? 150 : 190}
+          d={
+            hoch
+              ? 'M700 -40C700 200 1220 160 1220 420V1120'
+              : 'M-60 250C300 250 420 180 800 190S1500 260 1980 210'
+          }
+          muffen={
+            hoch
+              ? [[1220, 520]]
+              : [
+                  [330, 236, 84],
+                  [1560, 228, 93],
+                ]
+          }
+        />
+      </Flaeche>
+      <R.Haltestelle x={hoch ? 940 : 960} y={hoch ? 520 : 350} mass={hoch ? 1 : 1.9} dreh={-2} />
+      <R.Haufen x={hoch ? 720 : 240} y={1000} mass={hoch ? 1.2 : 2} fliege />
+      {!hoch && <R.Ente x={1690} y={985} mass={1.8} />}
+    </Fahrt>
+  );
+};
 /** Omas Liste, bildfüllend */
 export const Liste = () => (
   <Fahrt quer={GANZ} hoch={GANZ}>
@@ -308,8 +456,10 @@ const SKIZZE = [
   </g>,
 ];
 const TITEL = ['rein', 'Rohre um', 'weg', 'kein Festival'];
-/** Aufsicht auf den Boden der Höhle: Klopapier, darauf die Skizze */
+/** Aufsicht: Klopapier, darauf die Skizze. mal 1 im Gras, mal 2 im Gras und falsch herum gehalten; sonst in der Höhle */
 export const Plan = () => {
+  const { mal } = useSpiel();
+  const wiese = mal === 1 || mal === 2;
   const hoch = useHoch();
   // Im Hochformat läuft die Bahn von oben nach unten
   const ort = (i) => (hoch ? [960, 165 + i * 250] : [270 + i * 460, 540]);
@@ -317,53 +467,74 @@ export const Plan = () => {
   return (
     <Fahrt quer={GANZ} hoch={GANZ}>
       <Flaeche>
-        <rect width={1920} height={1080} fill="#4a3524" />
+        <rect width={1920} height={1080} fill={wiese ? '#3a4a24' : '#4a3524'} />
         <path
           d="M0 90Q500 30 900 80T1920 40V0H0ZM0 1000Q600 940 1100 1010T1920 980V1080H0Z"
-          fill="#3a291c"
+          fill={wiese ? '#2c3a1b' : '#3a291c'}
         />
         <path
           d="M90 210h60M400 150h40M1500 170h70M1780 230h50M160 900h60M760 930h50M1300 900h70M1700 910h40"
-          stroke="#6b4e36"
+          stroke={wiese ? '#566a35' : '#6b4e36'}
           strokeWidth={8}
           strokeLinecap="round"
         />
-        {SKIZZE.map((bild, i) => {
-          const [x, y] = ort(i);
-          return (
-            <g key={bild.key} transform={`translate(${x} ${y}) rotate(${[-1, 0.8, -0.6, 1][i]})`}>
-              <path d={`M${-b} ${-h}H${b}V${h}H${-b}Z`} fill="#fbf7e9" {...strich} />
-              <path
-                d={hoch ? `M${-b} ${h - 5}H${b}` : `M${b - 5} ${-h}V${h}`}
-                stroke="#b8b097"
-                strokeWidth={6}
-                strokeDasharray="18 14"
-              />
-              <g
-                transform={hoch ? 'translate(-100 14) scale(.56)' : 'translate(0 -30)'}
-                fill="none"
-                stroke="#002808"
-                strokeWidth={13}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                {bild}
+        <g transform={mal === 2 ? 'rotate(180 960 540)' : undefined}>
+          {SKIZZE.map((bild, i) => {
+            const [x, y] = ort(i);
+            return (
+              <g key={bild.key} transform={`translate(${x} ${y}) rotate(${[-1, 0.8, -0.6, 1][i]})`}>
+                <path d={`M${-b} ${-h}H${b}V${h}H${-b}Z`} fill="#fbf7e9" {...strich} />
+                <path
+                  d={hoch ? `M${-b} ${h - 5}H${b}` : `M${b - 5} ${-h}V${h}`}
+                  stroke="#b8b097"
+                  strokeWidth={6}
+                  strokeDasharray="18 14"
+                />
+                <g
+                  transform={hoch ? 'translate(-100 14) scale(.56)' : 'translate(0 -30)'}
+                  fill="none"
+                  stroke="#002808"
+                  strokeWidth={13}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  {bild}
+                </g>
+                <text
+                  x={hoch ? 125 : 0}
+                  y={hoch ? 14 : 205}
+                  fontFamily="Alata"
+                  fontSize={hoch ? 40 : 58}
+                  textAnchor="middle"
+                  fill="#002808"
+                >
+                  {TITEL[i]}
+                </text>
               </g>
-              <text
-                x={hoch ? 125 : 0}
-                y={hoch ? 14 : 205}
-                fontFamily="Alata"
-                fontSize={hoch ? 40 : 58}
-                textAnchor="middle"
-                fill="#002808"
-              >
-                {TITEL[i]}
-              </text>
-            </g>
-          );
-        })}
+            );
+          })}
+        </g>
+        {mal === 2 && (
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {[
+              [L, 44],
+              ['#E9B628', 28],
+            ].map(([farbe, breite]) => (
+              <path
+                key={farbe}
+                d={
+                  hoch
+                    ? 'M1206 70C1212 300 1212 700 1204 980M1180 940L1204 985L1226 940'
+                    : 'M260 190C700 90 1200 90 1650 170M1580 100L1656 172L1570 226'
+                }
+                stroke={farbe}
+                strokeWidth={breite}
+              />
+            ))}
+          </g>
+        )}
       </Flaeche>
-      {!hoch && <R.Haufen x={1800} y={1040} mass={1.6} />}
+      {!hoch && !wiese && <R.Haufen x={1800} y={1040} mass={1.6} />}
     </Fahrt>
   );
 };
