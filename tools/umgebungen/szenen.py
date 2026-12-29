@@ -339,13 +339,17 @@ def buehnendach():
     """Flaches Bogendach aus dunkler Plane, vorn mit Wortmarke."""
     def bogen_(y, h, b):
         return [(960 + b * (i / 12 - 1) , y - h * (1 - (i / 12 - 1) ** 2)) for i in range(25)]
-    aussen, innen = bogen_(344, 176, 760), bogen_(352, 22, 748)
+    aussen, innen = bogen_(344, 196, 760), bogen_(352, 22, 748)
     d = 'M' + 'L'.join(f'{n(x)} {n(y)}' for x, y in aussen + innen[::-1]) + 'Z'
     o = stueck(d, '#2A4238', None, 1.1, 8, 0.8)
-    naht = [((960 + x, 344 - 176 * (1 - (x / 760) ** 2) + 5), (960 + x * 0.985, 330 + 6 * (abs(x) / 760)), 2.6, 0) for x in range(-640, 641, 160) if abs(x) > 200]
+    naht = [((960 + x, 344 - 196 * (1 - (x / 760) ** 2) + 5), (960 + x * 0.985, 330 + 6 * (abs(x) / 760)), 2.6, 0) for x in range(-640, 641, 160) if abs(x) > 200]
     o += schn(naht, LINIE) + schn([((a[0] + 5, a[1] + 5), (e[0] + 5, e[1] - 20), 2.2, 0) for a, e, _, _ in naht], '#46584F')
     o += schn([(aussen[i], aussen[i + 1], 5, 0) for i in range(3, 20)], '#5C7268', 0.7)
-    return o + wortmarke(960, 194, 350)
+    # Wortmarke füllt das Feld zwischen den Nähten, mit gleichem Abstand zu Dachkante und Traverse; 965 gleicht den Rand im Logo aus
+    o += f'<g opacity=".94">{wortmarke(965, 99, 563)}</g>'
+    # Zug in der Plane läuft durch den Druck
+    falten = [((790, 196), (824, 330), 3.4, 0.05), ((905, 158), (916, 322), 3, 0.04), ((1040, 160), (1022, 326), 3.4, -0.04), ((1142, 200), (1104, 328), 3, -0.05)]
+    return o + schn(falten, LINIE, 0.22)
 
 
 def buehne_vorn(p):
@@ -361,7 +365,7 @@ def buehne_vorn(p):
     front = rechteck(280, 856, 1360, 92, SCHWARZ)
     front += schn([((x, 868), (x + 3 * (-1) ** (x // 34), 944), 6 if x // 34 % 3 else 10, 0.02) for x in range(398, 1630, 34)], '#26302F')
     front += rechteck(270, 850, 1380, 16, HOLZ2)
-    mon = ''.join(setze(monitorbox, x, 850, 1) for x in (560, 800, 1120, 1360))
+    mon = ''.join(setze(monitorbox, x, 856, 1) for x in (560, 800, 1120, 1360))
     subs = ''.join(setze(bassbox, x, y, 1) for x, y in ((168, 966), (168, 882), (1752, 966), (1752, 882)))
     # Treppe links
     tp = ''
@@ -369,6 +373,10 @@ def buehne_vorn(p):
         tp += rechteck(278, 858 + i * 20, 104, 20, HOLZ if i % 2 == 0 else HOLZ2)
     tp += ''.join(poly([(x, 960), (x, 890), (x, 792)], 'none', 2.4, zu=False) + poly([(x, 960), (x, 792)], 'none', 1.1, zu=False, linie=METALL) for x in (276, 384))
     return ''.join([gruppe('sidewings', sidewings(p)), masten, dach, gruppe('traverse', tr, lampen), gruppe('lautsprecher', boxen, subs), gruppe('front', front, mon), gruppe('treppe', tp)])
+
+
+# Standlinie der Band: alle Füße stehen hinter den Monitorboxen, keiner reicht vor oder über sie
+BAND_Y = 812
 
 
 def band_bild(x, y, b):
@@ -415,7 +423,7 @@ def band_ebene():
         o += figur if 'id="schlagzeuger"' in figur else teil('wippen', figur, i * 0.04)
     b = 800
     # 42 statt -30: Der gewachsene Gitarrist hat die Band im Bild nach rechts gerückt, auf der Bühne bleibt sie am Platz
-    band = f'<svg x="{960 - b / 2:g}" y="{n(842 - b * 1600 / 3227 * 0.975)}" width="{b}" height="{n(b * 1600 / 3227)}" viewBox="42 -30 3227 1600" overflow="visible">{o}</svg>'
+    band = f'<svg x="{960 - b / 2:g}" y="{n(BAND_Y - b * 1600 / 3227 * 0.975)}" width="{b}" height="{n(b * 1600 / 3227)}" viewBox="42 -30 3227 1600" overflow="visible">{o}</svg>'
     return stil() + setze(lambda: band, 178, 171, 0.815, name='band')
 
 
@@ -437,7 +445,7 @@ def buehne(p, band=False, ebenen=False):
         return setze(fn, 178, 171, 0.815, name=name)
     if not ebenen:
         return mit_vorlagen(*hinten, platz(lambda: ''.join([
-            gruppe('buehne-hinten', buehne_hinten(p)), band_bild(960, 842, 800) if band else '', gruppe('buehne-vorn', buehne_vorn(p))]), 'buehne'), *vorne)
+            gruppe('buehne-hinten', buehne_hinten(p)), band_bild(960, BAND_Y, 800) if band else '', gruppe('buehne-vorn', buehne_vorn(p))]), 'buehne'), *vorne)
     return {
         '1-hintergrund': mit_vorlagen(*hinten),
         '2-buehne-hinten': platz(lambda: buehne_hinten(p, False), 'buehne-hinten'),
