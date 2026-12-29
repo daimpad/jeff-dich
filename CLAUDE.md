@@ -33,7 +33,8 @@ Neue Entscheidungen dort eintragen und die alte Regel ersetzen, Regeln nirgends 
 
 ## CI im Code (Regeln: REGELN.md, Tokens: shared/theme.css)
 
-- Farbklassen in Artefakten: `primary`, `secondary`, `accent`, `signal`. Nur diese plus Weiß/Schwarz; Abstufungen über Opazität.
+- Farbklassen in Artefakten: `primary`, `secondary`, `accent`, `signal`. Nur diese plus Weiß/Schwarz; Abstufungen als deckende Mischtöne
+  (`color-mix`), nicht über Opazität.
   Gute Kontraste: Gold oder Weiß auf Dunkelgrün. Lila und Rot nicht als Text auf Dunkelgrün.
 - Schrift: Alata ist `font-sans`, Blaka ist `font-display`; für Blaka `@import '../../shared/fonts/blaka.css'` in `style.css` ergänzen.
 

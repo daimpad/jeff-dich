@@ -36,6 +36,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 
 - Stil „Metal-Plattencover“ für alle Landschaften, Räume und Gegenstände: dunkle Grün- und Petroltöne, Glut als Akzent.
 - Rau und wie von Hand gezeichnet, nicht geometrisch. Nicht kindlich, nicht quietschbunt.
+- Kontraste statt Halbtransparenzen: Flächen sind deckend. Licht und Schatten entstehen durch klar abgesetzte Farbtöne, nicht durch
+  durchscheinende Flächen oder einen Lichtschein. Ausnahmen wie das Bühnenlicht sind möglich, sonst sparsam bis gar nicht.
 - Gegenstände mit wenigen großen statt vielen kleinteiligen Texturen. Schatten sind ein dunklerer Ton des Materials mit ruhiger Kante,
   keine ganz schwarzen oder ausgefransten Flächen.
 - Zwischen Realität und Fantasie: Die Eifel bleibt wiedererkennbar (Maare, kleine Kirche, Wald).
