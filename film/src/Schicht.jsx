@@ -3,7 +3,7 @@ import { cancelRender, continueRender, delayRender, staticFile } from 'remotion'
 import { useSekunde } from './format.js';
 
 /**
- * Eine bewegte Ebene aus shared/brand/umgebungen/ebenen über die ganze Szene, etwa datei="buehne_nacht/4-licht".
+ * Eine bewegte Ebene aus shared/brand/umgebungen/ebenen über die ganze Szene, etwa datei="buehne_nacht/3-licht".
  * ohne: ids, die nicht gezeigt werden. sek: Zeit der Bewegung, wenn sie nicht mit dem Clip laufen soll.
  */
 export function Schicht({ datei, ohne = [], sek, style }) {

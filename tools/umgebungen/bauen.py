@@ -59,7 +59,7 @@ def szenen(v):
         for ebene, inhalt in fn(p, ebenen=True).items():
             text = schreibe(f'ebenen/{szene}_{v}/{ebene}', inhalt, titel=f'{szene} {v}: {ebene}')
             liste.append({'datei': f'{ebene}.svg', 'bewegt': stil() in text})
-            if ebene == '4-licht':
+            if ebene == '3-licht':
                 liste.append({'datei': '../band.svg', 'bewegt': True, 'band': True})
         ebenenliste(f'{szene}_{v}', liste)
     # Bühne ohne Umgebung in zwei Teilen: Die Band steht dazwischen

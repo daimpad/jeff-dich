@@ -6,7 +6,7 @@
  *   scene.figuren.append(el);  // Ebene für Figuren, in Räumen hinter Sitzreihen, Tafel oder Bank
  *
  * Gestapelte SVG-Ebenen aus shared/brand/umgebungen/ebenen/: ruhende als <img>, bewegte inline.
- * Die Bewegung (Lava, Rauch, Herzen, Licht, Pegel, Band) steckt als CSS in den SVGs selbst und schließt
+ * Die Bewegung (Lava, Rauch, Herzen, Licht, Band) steckt als CSS in den SVGs selbst und schließt
  * alle 12 Sekunden nahtlos. Reduzierte Bewegung zeigt das ruhige Bild.
  *
  * Der Container braucht eine Höhe (z. B. aspect-ratio); die Szene füllt ihn wie object-fit: cover.
@@ -21,7 +21,7 @@ const SZENEN = {
     focus: [0.35, 0.3],
   },
   buehne: {
-    label: 'Festivalbühne mit Vulkandach, aus dem Herzen steigen',
+    label: 'Festivalbühne mit Bogendach, links und rechts Planen mit dem Bild des Vulkans',
     focus: [0.5, 0.4],
   },
   steinbruch: {

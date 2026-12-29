@@ -4,15 +4,11 @@
     "bewegt": false
   },
   {
-    "datei": "2-ausbruch.svg",
-    "bewegt": true
-  },
-  {
-    "datei": "3-buehne-hinten.svg",
+    "datei": "2-buehne-hinten.svg",
     "bewegt": false
   },
   {
-    "datei": "4-licht.svg",
+    "datei": "3-licht.svg",
     "bewegt": true
   },
   {
@@ -21,11 +17,7 @@
     "band": true
   },
   {
-    "datei": "5-buehne-vorn.svg",
+    "datei": "4-buehne-vorn.svg",
     "bewegt": false
-  },
-  {
-    "datei": "6-lava-pegel-herzen.svg",
-    "bewegt": true
   }
 ]
