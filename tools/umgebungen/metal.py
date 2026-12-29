@@ -149,7 +149,7 @@ def himmel(p, gx, gy, gr=98, tief=420):
         wind += keil((x, y + math.sin(x / 210) * 26), (x + l, y + math.sin((x + l) / 210) * 26 + U(-8, 8)), U(0.8, 2.6), U(-0.04, 0.04))
     wind = P(wind, p['strich'], 0.55)
     s = ''.join(f'<circle cx="{gx}" cy="{gy}" r="{n(gr * r)}" fill="{p["gestirn"]}" fill-opacity="{q}"/>' for r, q in ((3.35, 0.05), (2.35, 0.07), (1.63, 0.1)))
-    s += P(L(kante([(gx + math.cos(i * 0.3927) * gr, gy + math.sin(i * 0.3927) * gr) for i in range(17)], 2, 12)), p['gestirn'])
+    s += P(rund([(gx + math.cos(i * 0.2244) * gr * U(0.985, 1.012), gy + math.sin(i * 0.2244) * gr * U(0.985, 1.012)) for i in range(28)], True), p['gestirn'])
     kr = ''
     for _ in range(40):
         w, r = U(0, 6.28), U(0.2, 0.8) * gr
@@ -259,7 +259,9 @@ def vulkan_fern(p, x, y, s=1.0):
     for i in range(17):
         t = i / 16
         a, b, q = -t * 350 + U(-16, 16), -238 - t * 176 + U(-18, 12), 17 + 58 * t ** 0.8 * U(0.85, 1.15)
-        bl += rund([(a + math.cos(j * 0.698) * q * U(0.88, 1.12), b + math.sin(j * 0.698) * q * U(0.82, 1.06)) for j in range(9)], True)
+        for w in (None, U(3.4, 4.6), U(4.6, 5.8), U(0.6, 2.2)):
+            a2, b2, q2 = (a, b, q) if w is None else (a + math.cos(w) * q * 0.72, b + math.sin(w) * q * 0.66, q * U(0.42, 0.62))
+            bl += rund([(a2 + math.cos(j * 0.698) * q2 * U(0.88, 1.12), b2 + math.sin(j * 0.698) * q2 * U(0.82, 1.06)) for j in range(9)], True)
         for e, m in ((0.86, 1.0), (0.66, 0.7), (0.44, 0.5)):
             w0 = U(-1.5, -1.1)
             ra += bogenkeil(a, b, q * e, w0, w0 + 1.9 * m, (3 + 5 * t) * m)

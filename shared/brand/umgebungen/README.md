@@ -58,14 +58,18 @@ Gezeichnet in `tools/umgebungen/objekte_festival.py`; Kuh und Traktor in `tiere.
 
 ## Landschaften (`landschaften/<name>_<zeit>.svg`)
 
-- `steinbruch`: Basaltsteinbruch als Amphitheater, Säulenrund als Bühne, Grubenkran mit Spiegelkugel, Uhu
-- `maar`: Maar im Morgennebel mit Kapelle, freundlichem Wesen, Steg und Boot
-- `streuobstwiese`: Apfelbäume, an denen Instrumente wachsen, Schafe, Bienenkästen als Verstärker
-- `buchenwald`: Buchen mit leuchtenden Pilzen, Lichterketten und bewohntem Baum
+- `steinbruch`: Basaltsteinbruch als Amphitheater, Säulenrund als Bühne, Glutherz in der Wand, Grubenkran mit Morgenstern, Uhu
+- `maar`: Maar mit Kapelle, rauchendem Vulkan und Ungeheuer, Steg mit Verstärker und Gitarre
+- `streuobstwiese`: knorrige Obstbäume, an denen Instrumente wachsen, Böcke mit Irokesen, Bienenkästen als Verstärker
+- `buchenwald`: Buchen mit Augen in der Rinde, Leuchtpilze mit Schädelhut, Lichterkette und bewohnter Baum
 
-Gut zu animierende Ebenen: `glutherz`, `lichterkette`, `maarwesen`, `mofetten`, `nebel-hinten`/`-mitte`/`-vorn`,
-`bluetenblaetter`, `gluehwuermchen` (nur Nacht), `pilze-vorn`, `leuchtsporen`. Einzelne Instrumente tragen die Klasse `frucht`.
-Gezeichnet in `tools/umgebungen/landschaften.py`, Pflanzen und Licht in `natur.py`.
+Stil „Metal-Plattencover“: schwarze Schattenflächen, Licht als keilförmige Schnitte, wenige dunkle Farben, Glut sparsam.
+„Tag“ ist ein Gewitterabend. Palette (`MTAG`, `MNACHT`) und Bausteine liegen in `tools/umgebungen/metal.py`, die Szenen in
+`landschaften.py`. Neue Formen dort mit `koerper()` (Fläche, Schatten, Schnitte), `keil()` und `strom()` zeichnen.
+
+Gut zu animierende Ebenen: `wind`, `fledermaeuse`, `glutherz`, `fackeln`, `rauchfahne` (Klasse), `maarwesen`, `lichtbahn`,
+`nebel…`, `lichterkette`, `bluetenblaetter`, `gluehwuermchen` (nur Nacht), `leuchtsporen`, `augen`. Instrumente am Baum tragen
+die Klasse `frucht`. Die Dateien sind 0,5 bis 1 MB groß; auf der Webseite als Standbild besser ein WebP einsetzen.
 
 ## Tuschestrich
 
