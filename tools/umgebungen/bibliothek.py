@@ -19,6 +19,7 @@ from dorftiere_element import element as dorftier
 from fein import einzeln
 from felsbild import felsbild
 from gartenstuhl import gartenstuhl
+from regenwurm import lavatropfen, regenwurm
 from landschaften import knorrbaum
 from tiere import kuh
 
@@ -91,6 +92,8 @@ ELEMENTE = {
     'felsbild': ('Felsen mit uralter Malerei', 'vulkane', lambda p: einzeln(felsbild, 1), (-410, -500, 820, 540)),
     'gartenstuhl': ('Gartenstuhl', 'einrichtung', lambda p: einzeln(gartenstuhl, 1), (-165, -420, 330, 445)),
     'gartenstuhl-loch': ('Gartenstuhl mit Lavaloch', 'einrichtung', lambda p: einzeln(gartenstuhl, 1, loch=True), (-165, -420, 330, 450)),
+    'regenwurm': ('Regenwurm', 'vulkane', lambda p: einzeln(regenwurm, 1), (-230, -190, 400, 210)),
+    'lavatropfen': ('Lavatropfen', 'vulkane', lambda p: einzeln(lavatropfen, 1), (-55, -200, 110, 265)),
     'kapelle': ('Kapelle am Maar', 'bauten', m.kapelle, (-55, -315, 235, 330)),
     'kirche': ('Kirche St. Mauritius, Steiningen', 'bauten', st.mauritius, (-122, -372, 330, 382)),
     'kapelle-allscheid': ('Kapelle bei Allscheid', 'bauten', st.allscheid, (-84, -252, 256, 262)),

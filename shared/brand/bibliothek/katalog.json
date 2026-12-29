@@ -70,6 +70,8 @@
     {"id": "fels", "titel": "Fels", "thema": "vulkane", "box": [-105, -118, 210, 126], "datei": "bibliothek/fels_{zeit}.svg", "teile": []},
     {"id": "felsbrocken", "titel": "Felsbrocken", "thema": "vulkane", "box": [-80, -80, 160, 90], "datei": "umgebungen/objekte/felsbrocken_{zeit}.svg", "teile": []},
     {"id": "felsbild", "titel": "Felsen mit uralter Malerei", "thema": "vulkane", "box": [-410, -500, 820, 540], "datei": "bibliothek/felsbild_{zeit}.svg", "teile": []},
+    {"id": "lavatropfen", "titel": "Lavatropfen", "thema": "vulkane", "box": [-55, -200, 110, 265], "datei": "bibliothek/lavatropfen_{zeit}.svg", "teile": []},
+    {"id": "regenwurm", "titel": "Regenwurm", "thema": "vulkane", "box": [-230, -190, 400, 210], "datei": "bibliothek/regenwurm_{zeit}.svg", "teile": []},
     {"id": "aussichtsturm", "titel": "Aussichtsturm", "thema": "bauten", "box": [-85, -390, 170, 400], "datei": "bibliothek/aussichtsturm_{zeit}.svg", "teile": [{"name": "welle", "bewegung": "welle"}, {"name": "falte", "bewegung": "falte"}]},
     {"id": "friedhof", "titel": "Friedhof mit Linden", "thema": "bauten", "box": [-216, -230, 432, 240], "datei": "bibliothek/friedhof_{zeit}.svg", "teile": [{"name": "krone", "bewegung": "wiegen"}]},
     {"id": "haus", "titel": "Haus", "thema": "bauten", "box": [-80, -198, 180, 208], "datei": "bibliothek/haus_{zeit}.svg", "teile": [{"name": "rauch", "bewegung": "rauch"}, {"name": "licht", "bewegung": "falte"}]},

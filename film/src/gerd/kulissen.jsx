@@ -162,6 +162,63 @@ const Gras = ({ oben }) => (
 export const BERG = { x: 560, y: 560, mass: 1.08 };
 export const KRATER = { x: BERG.x, y: BERG.y - 428 * BERG.mass };
 
+/** Schmale, an beiden Enden spitze Welle */
+const welle = (x, y, l, h) =>
+  `M${x} ${y}Q${x + l * 0.3} ${y - h} ${x + l * 0.55} ${y - h * 0.3}T${x + l} ${y + 1}Q${x + l * 0.7} ${y + h * 0.5} ${x + l * 0.5} ${y + h * 0.4}T${x} ${y}Z`;
+const UFER =
+  'M1128 745C1140 728 1158 722 1172 708C1196 694 1232 690 1262 680C1300 672 1346 670 1392 662C1470 655 1560 657 1650 648C1750 646 1850 641 1960 640V831C1890 836 1830 832 1764 840C1680 846 1610 838 1540 838C1470 838 1420 826 1356 819C1310 812 1262 803 1222 788C1190 778 1150 766 1128 745Z';
+/** Ein Halm mit Kolben oder ein Schilfblatt */
+const Schilf = ({ x, y, g = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${g})`}>
+    <path d="M-9 2Q-20 -34 -34 -52Q-14 -36 -3 0ZM4 2Q14 -40 32 -62Q20 -28 11 2Z" fill="#234a34" />
+    <path
+      d="M-2 2Q-4 -40 -1 -84M8 2Q12 -34 14 -62"
+      fill="none"
+      stroke="#3b6248"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-4 -98Q0 -103 3 -98L3 -78Q-1 -74 -5 -78ZM11 -78Q15 -82 18 -77L18 -60Q14 -56 11 -60Z"
+      fill="#5a3a24"
+      stroke={L}
+      strokeWidth={1.6}
+    />
+  </g>
+);
+/** Das Maar: unregelmäßiges Ufer, flacher Saum, feine Wellen, Schilf */
+const Wasser = () => (
+  <>
+    <path d={UFER} fill="#1c464f" {...strich} strokeWidth={3} />
+    <path
+      d="M1150 744C1166 728 1196 712 1232 702C1290 688 1380 678 1480 670C1620 662 1800 654 1960 652V816C1860 822 1720 830 1600 824C1480 822 1390 812 1310 796C1250 784 1184 768 1150 744Z"
+      fill="#10303a"
+    />
+    <path
+      d={Array.from({ length: 34 }, (_, i) => {
+        const u = z(`w${i}`);
+        const y = 672 + u * 138;
+        const links = 1180 + Math.abs(y - 742) * 2.4;
+        return welle(links + z(`v${i}`) * (1880 - links), y, 26 + 54 * u * z(`q${i}`), 2 + 2.6 * u);
+      }).join('')}
+      fill="#3b6f78"
+    />
+    <path
+      d={[
+        [1330, 772, 46],
+        [1500, 800, 60],
+        [1420, 716, 40],
+      ]
+        .map(([x, y, l]) => welle(x, y, l, 3))
+        .join('')}
+      fill="#7fa9a6"
+    />
+    <Schilf x={1330} y={682} g={0.5} />
+    <Schilf x={1352} y={680} g={0.62} />
+    <Schilf x={1712} y={654} g={0.5} />
+  </>
+);
+
 /** Die Wiese am Fuß des Vulkans, Boden ab 560. maar: Wasser rechts, strasse: Landstraße quer durchs Bild */
 export const Vulkanwiese = ({
   zustand = 'wach',
@@ -181,22 +238,7 @@ export const Vulkanwiese = ({
     <Bewuchs {...BERG} wach={zustand !== 'schlaf'} />
     <Flaeche>
       <Gras oben={556} />
-      {maar && (
-        <>
-          <path
-            d="M1130 742Q1180 672 1420 660T1960 640V830Q1700 850 1440 832T1130 742Z"
-            fill="#10303a"
-            {...strich}
-          />
-          <path
-            d="M1240 742h120M1420 704h170M1480 790h210M1700 740h150M1330 790h70M1640 690h90"
-            fill="none"
-            stroke="#3b6f78"
-            strokeWidth={5}
-            strokeLinecap="round"
-          />
-        </>
-      )}
+      {maar && <Wasser />}
       {strasse && (
         <>
           <path
@@ -213,6 +255,24 @@ export const Vulkanwiese = ({
     </Flaeche>
     {children}
   </>
+);
+
+/** Der Steindeckel bekommt Risse, darunter ist es noch heiß; Maße wie beim Deckel im Bewuchs */
+export const Risse = () => (
+  <Ort {...BERG}>
+    <Flaeche>
+      {[L, '#D8431A', '#F6CF73'].map((farbe, i) => (
+        <path
+          key={farbe}
+          d="M-70 -408L-50 -414L-38 -404L-22 -420L-8 -406L4 -428L16 -408L30 -418L44 -402L68 -410M-22 -420L-28 -436M4 -428L0 -441M30 -418L38 -434M-8 -406L-12 -390M16 -408L22 -392"
+          fill="none"
+          stroke={farbe}
+          strokeWidth={[9, 5, 1.8][i]}
+          strokeLinejoin="round"
+        />
+      ))}
+    </Flaeche>
+  </Ort>
 );
 
 /** Blick in den offenen Krater, leicht von oben; der vordere Rand ist die Glutkante des Vulkans */

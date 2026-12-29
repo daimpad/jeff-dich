@@ -3,12 +3,24 @@
 Nullpunkt = Mitte zwischen den Füßen, 270 breit, 400 hoch.
 """
 
-from fein import eckig, ellipse, fl, maske, rau, schnitte, stoff, strang, weich, zitter, zug
+import fein
+from fein import eckig, ellipse, fl, rau, schnitte, strang, weich, zitter
 from zeichnen import rund
 
 WEISS, WEISS2, WEISS3, WEISS_L = '#CFCBB6', '#9E9C8C', '#6D6F69', '#EDE8D2'
 ALGE, SCHWARZ, KOHLE = '#8C9270', '#15181A', '#2A1C18'
+RAUCH, KRUSTE = '#7F8984', '#3A1B17'
 GLUT, GLUT2, GLUT_L, GLUT_W = '#F28A1D', '#D8431A', '#F6CF73', '#FBE9B0'
+
+
+
+def stoff(d, f, dunkel, hell, s, k, **kw):
+    """Wie in fein.py, mit schlankerer Kontur."""
+    return fein.stoff(d, f, dunkel, hell, s, k * 0.62, **kw)
+
+
+def zug(d, k, f=fein.LINIE):
+    return fein.zug(d, k * 0.7, f)
 
 
 def _teil(pts, f=WEISS, f2=WEISS2, s=8, k=0.9, innen='', seed=1):
@@ -49,14 +61,42 @@ def gartenstuhl(loch=False):
     for s in (-1, 1):
         o += _teil([(s * 98, -276), (s * 112, -286), (s * 134, -282), (s * 148, -266), (s * 146, -244), (s * 132, -232), (s * 128, -190), (s * 120, -150), (s * 104, -150), (s * 110, -196), (s * 113, -236), (s * 101, -250)], seed=12 + s, s=6, innen=schnitte([((s * 112, -276), (s * 136, -270), 3.4, 0.05)], WEISS_L))
     if loch:
-        rand = weich([(-46, -152), (-30, -168), (-4, -164), (20, -170), (44, -156), (40, -140), (18, -130), (-8, -134), (-34, -130)], 1.5, 2)
-        o += fl(weich([(-60, -152), (-34, -178), (4, -172), (34, -178), (60, -158), (50, -132), (14, -122), (-14, -126), (-48, -122)], 2, 5), KOHLE)
-        o += fl(rand, SCHWARZ) + zug(rand, 0.9, GLUT)
-        # zähe Tropfen, die durch den Sitz hängen
-        for x, y, l, b in ((-24, -132, 34, 9), (2, -132, 78, 13), (26, -131, 24, 8)):
-            _, d = strang([(x, y - 4), (x + 1, y + l * 0.45), (x - 1, y + l * 0.8), (x, y + l)], [b * 1.2, b * 0.6, b * 1.1, b * 0.7], 5)
-            o += stoff(rund(d, True), GLUT, GLUT2, None, 3, 0.6, innen=schnitte([((x - 2, y + 6), (x - 2, y + l * 0.8), 2, 0)], GLUT_L), dicht=0)
-        lache = weich([(-58, 8), (-36, -4), (-6, -2), (22, -8), (54, 0), (66, 10), (36, 17), (4, 15), (-24, 20)], 1.5, 3)
-        o += stoff(lache, GLUT, GLUT2, None, 6, 0.9, innen=fl(weich([(-32, 6), (-4, 2), (30, 3), (14, 10), (-14, 11)], 1, 4), GLUT_W), dicht=0)
-        o += zug('M-30 -186Q-44 -210 -28 -226Q-14 -244 -30 -264', 0.7, WEISS3) + zug('M26 -186Q14 -206 28 -224Q38 -238 26 -252', 0.6, WEISS3)
+        o += _schmelzloch()
+    return o
+
+
+def _lache():
+    """Erkaltende Lava am Boden: dunkle Krustenschollen, dazwischen helle Fugen."""
+    rand = weich([(-64, 6), (-44, -3), (-16, -6), (14, -5), (42, -4), (63, 4), (56, 11), (30, 15), (2, 17), (-30, 15), (-54, 12)], 0.8, 3)
+    i = fl(weich([(-46, 5), (-10, 0), (40, 2), (34, 9), (-4, 12), (-36, 10)], 0.6, 4), GLUT) + fl(weich([(-26, 5), (0, 2), (24, 4), (18, 8), (-10, 9)], 0.6, 5), GLUT_L)
+    for x, y, b, h in ((-47, 4, 11, 4.4), (-31, -1, 9, 3), (-36, 11, 9, 3), (-12, 12.5, 10, 2.6), (13, 13, 9, 2.6), (36, 10, 10, 3.6), (48, 3, 9, 3.6), (28, -1.5, 10, 2.6), (3, -3, 9, 2)):
+        i += fl(weich(ellipse(x, y, b, h, m=8, a=0.9, seed=round(x))), KRUSTE)
+    return stoff(rand, GLUT2, GLUT2, None, 2, 0.6, innen=i, dicht=0, roh=0)
+
+
+def _schmelzloch():
+    """Loch in der Sitzfläche, schräg von oben gesehen: weich gezogener Kunststoff, dünner Glutrand, ein Faden Lava zum Boden."""
+    o = _lache()
+    # Faden unter dem Sitz: nach unten dünner, am Ende ein Tropfen
+    _, d = strang([(3, -110), (4, -84), (1, -60), (3, -38)], [9, 5, 3.2, 2.2], 7)
+    o += stoff(rund(d, True), GLUT, GLUT2, None, 1.6, 0.42, innen=schnitte([((2, -108), (2, -60), 1.3, 0)], GLUT_W), dicht=0, roh=0)
+    t = rund([(3, -36), (7.6, -23), (7, -14), (2, -10), (-3, -14), (-3, -23)], True)
+    o += stoff(t, GLUT_L, GLUT, None, 2, 0.42, innen=fl(weich(ellipse(0.6, -19, 1.7, 2.8, m=7)), GLUT_W), dicht=0, roh=0)
+    # Eingesunkene Mulde, dann die geschmolzene Lippe
+    o += fl(weich([(-64, -156), (-34, -172), (4, -175), (40, -171), (65, -155), (44, -138), (6, -132), (-38, -137)], 1, 5), WEISS2)
+    o += fl(weich([(-49, -154), (-26, -166), (4, -168), (32, -165), (50, -153), (32, -142), (4, -138), (-28, -141)], 0.8, 6), WEISS3)
+    kante = weich([(-41, -154), (-28, -161), (-12, -162), (4, -165), (20, -161), (33, -160), (42, -152), (28, -146), (14, -145), (2, -142), (-14, -145), (-30, -146)], 0.6, 7)
+    o += stoff(kante, KOHLE, KOHLE, None, 1, 0.75, innen='', dicht=0, roh=0)
+    glut = weich([(-35, -154), (-24, -159), (-8, -159), (5, -161), (20, -158), (35, -152), (22, -148), (6, -145.5), (-12, -147.5), (-26, -148)], 0.5, 8)
+    offen = weich([(-29, -152.6), (-18, -156), (4, -157.4), (20, -155), (29, -151.6), (16, -149.4), (2, -148.4), (-16, -149.6)], 0.4, 9)
+    o += fl(glut, GLUT) + zug(glut, 0.28, GLUT2) + fl(offen, SCHWARZ)
+    o += schnitte([((-26, -157.6), (0, -159.6), 1.4, 0.05)], GLUT_W)
+    # Feine Risse und zwei Blasen im Kunststoff
+    o += zug('M-46 -150L-58 -146L-66 -147', 0.34, WEISS3) + zug('M46 -158L58 -165L63 -172', 0.34, WEISS3) + zug('M18 -139L24 -130', 0.34, WEISS3)
+    for x, y, r in ((-55, -160, 3.4), (56, -148, 3)):
+        o += fl(weich(ellipse(x, y, r, r * 0.7, m=8)), WEISS_L) + zug(weich(ellipse(x, y, r, r * 0.7, m=8)), 0.26)
+    # Dünner Rauch
+    for q, b in (([(-6, -170), (-13, -196), (-3, -222), (-10, -250), (-4, -272)], [4, 5.4, 4.4, 3.2, 1.4]), ([(10, -170), (17, -190), (9, -210), (15, -230)], [3, 4, 3, 1.2])):
+        _, d = strang(q, b, 6)
+        o += fl(rund(d, True), RAUCH)
     return o
