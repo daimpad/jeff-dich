@@ -13,14 +13,19 @@ from zeichnen import LINIE, maske, mische, pt, strom, wuerfel
 MOND = '#B9C68A'
 
 
+def _klein(h):
+    """0 für einen großen Baum, 1 für einen fernen: Der bekommt eine dünnere Kontur und hellere Töne, sonst wird der Wald schwarz."""
+    return max(0.0, min(1.0, (125 - h / ein()) / 60))
+
+
 def _rand(d, f, k):
     """Fläche mit schlanker Kontur in einem Pfad: Der Rand ist schon unruhig genug und bleibt so klein als Datei."""
     return f'<path fill="{f}" stroke="{LINIE}" stroke-width="{lw(k)}" stroke-linejoin="round" d="{d}"/>'
 
 
-def _toene(grund, tief):
-    """Schatten, Grundton, Licht eines Materials."""
-    return mische(tief, LINIE, 0.12), mische(grund, tief, 0.35), mische(grund, MOND, 0.2), mische(grund, MOND, 0.5)
+def _toene(grund, tief, fern):
+    """Schatten, Grundton, Licht und Kante eines Materials."""
+    return mische(mische(tief, LINIE, 0.12), grund, 0.35 * fern), mische(grund, tief, 0.35 * (1 - fern)), mische(grund, MOND, 0.2 + 0.05 * fern), mische(grund, MOND, 0.5)
 
 
 # --- Fichte ----------------------------------------------------------------
@@ -49,7 +54,7 @@ def fichte(p, h=120, seed=1):
     lagen = 7 if h / e < 75 else 9 if h / e < 110 else 11
     m = 3 if h / e < 75 else 4 if h / e < 110 else 5
     nei = z.uniform(-0.035, 0.035) * h
-    schatten, grund, hell, kante = _toene(p['wald'], p['wald2'])
+    schatten, grund, hell, kante = _toene(p['wald'], p['wald2'], _klein(h))
     stamm = strom([(0, h * 0.015), (h * 0.004, -h * 0.1), (nei * 0.3, -h * 0.5), (nei, -h * 0.98)], [h * 0.062, h * 0.042, h * 0.028, h * 0.006])
     wurzeln = ''.join(strom([(0, -h * 0.035), (s * h * 0.024, -h * 0.008), (s * h * 0.055, h * 0.012)], [h * 0.03, h * 0.022, h * 0.004]) for s in (-1, 1))
     o = fl(stamm + wurzeln, p['stamm']) + schn([((-h * 0.014, -h * 0.005), (-h * 0.008, -h * 0.1), h * 0.007)], mische(p['stamm'], MOND, 0.35)) + zug(stamm, 0.5)
@@ -63,7 +68,7 @@ def fichte(p, h=120, seed=1):
         links = f'M{pt(gipfel)}Q{pt((x - w[0] * 0.12, y - dick * 0.2))} {pt((x - w[0] * 0.2, y - dick * 0.05))}' + _zweig(x, y, -1, w[0], dick, z, m) + 'Z'
         z.setstate(zust)
         rechts = f'M{pt(gipfel)}Q{pt((x + w[1] * 0.12, y - dick * 0.2))} {pt((x + w[1] * 0.2, y - dick * 0.05))}' + _zweig(x, y, 1, w[1], dick, z, m) + 'Z'
-        lage = _rand(links + rechts, schatten, 1.0) + fl(links, grund)
+        lage = _rand(links + rechts, schatten, 1.0 - 0.6 * _klein(h)) + fl(links, grund)
         lage += fl(f'M{pt((x, y - dick * 0.9))}L{pt((x + lw(0.8), y - dick * 0.7))}L{pt((x + lw(0.8), y + dick * 0.72))}L{pt((x, y + dick * 0.72))}Z', schatten)  # Naht in der Mitte
         # Schatten der oberen Lage, danach Licht auf den Ästen links und ein Streiflicht rechts
         if i < lagen - 1:
@@ -110,7 +115,7 @@ def laubbaum(p, h=130, seed=1):
     fein = h / e > 100
     m = 26 if fein else 17
     q = h * z.uniform(-0.04, 0.04)
-    schatten, grund, hell, kante = _toene(p['laub'], p['laub2'])
+    schatten, grund, hell, kante = _toene(p['laub'], p['laub2'], _klein(h))
     # Büschel: (x, y, Halbachsen) von hinten nach vorn, bewusst ungleich groß
     plan = [
         (-0.03, -0.87, 0.18, 0.13), (0.19, -0.81, 0.16, 0.125), (-0.23, -0.79, 0.16, 0.12), (0.34, -0.65, 0.13, 0.115), (-0.36, -0.63, 0.13, 0.105),
@@ -142,7 +147,7 @@ def laubbaum(p, h=130, seed=1):
     for i, (x, y, rx, ry) in enumerate(kr):
         hinten = i < 3 or i in (5, 6)
         rand = _laubrand(x, y, rx, ry, z, m)
-        b = _rand(rand, schatten, 0.8)
+        b = _rand(rand, schatten, 0.8 - 0.45 * _klein(h))
         b += fl(_laubrand(x - rx * 0.09, y - ry * 0.14, rx * 0.84, ry * 0.8, z, round(m * 0.85)), mische(grund, schatten, 0.45) if hinten else grund)
         if not hinten or fein:
             b += fl(_laubrand(x - rx * 0.26, y - ry * 0.36, rx * 0.5, ry * 0.42, z, round(m * 0.6)), mische(hell, grund, 0.55) if hinten else hell)
