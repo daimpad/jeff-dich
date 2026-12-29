@@ -1,6 +1,6 @@
 # Umgebungen: Vulkaneifel und Bühne
 
-Hintergründe und Einzelobjekte im Stil der Band-Figuren: eine Farbe je Material, höchstens ein Schattenton,
+Hintergründe und Einzelobjekte im Stil der Band-Figuren: wenige Farben je Material, ein Schattenton,
 geschlossene Konturen in `#131211`. Alles gibt es bei Tag (`_tag`) und bei Nacht (`_nacht`).
 
 | Datei                      | Inhalt                                                                  |
@@ -9,7 +9,21 @@ geschlossene Konturen in `#131211`. Alles gibt es bei Tag (`_tag`) und bei Nacht
 | `buehne_<zeit>.svg`        | Festivalbühne mit Vulkandach auf der Wiese, ohne Band                   |
 | `buehne-teile/hinten_…svg` | Rückwand, Vorhang, Boden, Licht – liegt hinter der Band                 |
 | `buehne-teile/vorn_…svg`   | Dach, Pfeiler, Boxen, Treppe, Hublift – liegt vor der Band              |
-| `objekte/<name>_….svg`     | 18 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
+| `objekte/<name>_….svg`     | 22 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
+
+## Vulkantypen
+
+`vulkan` (Schichtvulkan), `schlackenkegel` (aufgebrochener Krater), `zwillingsvulkan`, `caldera` (Kessel mit See und
+kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt getrennt, Nullpunkt am Krater.
+
+## Zeichenstil für neue Szenen
+
+- Bausteine aus `tools/umgebungen/zeichnen.py`: `poly`/`rechteck` ziehen Kanten wie von Hand, `ballung` zeichnet Laub,
+  Rauch und Wolken mit gemeinsamer Außenkontur, `setze` hält die Konturstärke bei jeder Größe gleich.
+- Neue Berge mit `Berg` und `zeichne` aus `vulkane.py`; Bäume über `wald` (Vorlagen werden mehrfach verwendet).
+- Farben nur aus den Paletten `TAG` und `NACHT` in `objekte.py`. Technisches Gerät mit `@technik` ruhiger zeichnen.
+
+## Aufbau
 
 Szenen: 1920 × 1080. Jede Ebene ist eine Gruppe mit eigener `id` (`himmel`, `vulkan`, `maar`, `dach`, `lichtkegel` …)
 und lässt sich einzeln ausblenden oder animieren. Die beiden Bühnenteile haben dieselbe viewBox und liegen deckungsgleich.

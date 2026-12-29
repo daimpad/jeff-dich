@@ -7,6 +7,7 @@ LINIE = '#131211'
 GRUND = 3.4
 _lw = [GRUND]
 _skala = [1.0]
+_unruhe = [1.0]
 _nr = [0]
 
 
@@ -39,8 +40,65 @@ def pfad(d, fuell='none', k=1.0, linie=LINIE, extra=''):
     return f'<path fill="{fuell}"{s}{extra} d="{d}"/>'
 
 
+def _zufall(*werte):
+    """Fester Zufallswert (-1 … 1) je Ort: gleiche Ecken und Kanten verformen sich überall gleich."""
+    h = 2166136261
+    for w in werte:
+        h = ((h ^ (int(round(w * 4)) & 0xFFFFFFFF)) * 16777619) & 0xFFFFFFFF
+        h ^= h >> 13
+    return (h % 2001) / 1000 - 1
+
+
+def hand(pts, zu=True):
+    """Vieleck wie von Hand gezogen: Ecken leicht versetzt, Kanten leicht gebogen."""
+    a = _unruhe[-1]
+    if not a:
+        return 'M' + 'L'.join(pt(p) for p in pts) + ('Z' if zu else '')
+    q = [(x + a * _zufall(x, y, 1), y + a * _zufall(x, y, 2)) for x, y in pts]
+    d = 'M' + pt(q[0])
+    for i in range(len(q) if zu else len(q) - 1):
+        j = (i + 1) % len(q)
+        (x1, y1), (x2, y2) = q[i], q[j]
+        l = math.dist(q[i], q[j])
+        u, v = sorted((pts[i], pts[j]))
+        b = min(l * 0.03, a * 3) * _zufall(*u, *v)
+        r = 1 if u == pts[i] else -1
+        if l < 1:
+            d += 'L' + pt(q[j])
+            continue
+        d += f'Q{n((x1 + x2) / 2 - (y2 - y1) / l * b * r)} {n((y1 + y2) / 2 + (x2 - x1) / l * b * r)} {pt(q[j])}'
+    return d + ('Z' if zu else '')
+
+
 def poly(pts, fuell='none', k=1.0, zu=True, **kw):
-    return pfad('M' + 'L'.join(pt(p) for p in pts) + ('Z' if zu else ''), fuell, k, **kw)
+    return pfad(hand(pts, zu), fuell, k, **kw)
+
+
+def klecks(x, y, r, z, m=9, streu=0.1):
+    """Unregelmäßig runde Form."""
+    return rund([(x + math.cos(2 * math.pi * i / m) * r * (1 + z.uniform(-streu, streu)),
+                  y + math.sin(2 * math.pi * i / m) * r * (1 + z.uniform(-streu, streu))) for i in range(m)], True)
+
+
+def ballung(kreise, fuell, z, k=1.0, schatten=None, falten=0.35):
+    """Wolke oder Laub aus vielen Ballen mit einer gemeinsamen Außenkontur und einzelnen Innenbögen."""
+    ds = [klecks(x, y, r, z, 9, 0.07) for x, y, r in kreise]
+    alle = ''.join(ds)
+    o = f'<path fill="{LINIE}" stroke="{LINIE}" stroke-width="{round(lw(k) * 2, 2)}" d="{alle}"/><path fill="{fuell}" d="{alle}"/>'
+    innen = ''
+    if schatten:
+        mx = sum(q[0] for q in kreise) / len(kreise)
+        my = sum(q[1] for q in kreise) / len(kreise)
+        unten = [(x + r * 0.3, y + r * 0.35, r) for x, y, r in kreise if (x - mx) * 0.8 + (y - my) > r * 0.15]
+        innen = f'<path fill="{schatten}" d="' + ''.join(klecks(x, y, r, z, 8) for x, y, r in unten) + '"/>'
+    for x, y, r in kreise:
+        if z.random() < falten:
+            w = z.uniform(3.3, 4.9)
+            r2 = r * 0.86
+            w2 = w + z.uniform(0.8, 1.3)
+            a, b = ((x + math.cos(s) * r2, y + math.sin(s) * r2) for s in (w, w2))
+            innen += pfad(f'M{pt(a)}A{n(r2)} {n(r2)} 0 0 1 {pt(b)}', 'none', k * 0.65)
+    return o + (maske(alle, innen) if innen else '')
 
 
 def rund(pts, zu=False, spannung=6.0):
@@ -118,9 +176,19 @@ def kreis(x, y, r, fuell='none', k=1.0, ry=None, linie=LINIE):
 
 
 def rechteck(x, y, b, h, fuell='none', k=1.0, r=0):
-    s = f' stroke="{LINIE}" stroke-width="{lw(k)}"' if k else ''
-    rr = f' rx="{n(r)}"' if r else ''
-    return f'<rect x="{n(x)}" y="{n(y)}" width="{n(b)}" height="{n(h)}"{rr} fill="{fuell}"{s}/>'
+    if not r:
+        return poly([(x, y), (x + b, y), (x + b, y + h), (x, y + h)], fuell, k)
+    q = min(r, b / 2, h / 2)
+    a = _unruhe[-1] * 0.7
+
+    def e(px, py, i):
+        return (px + a * _zufall(x, y, b, i), py + a * _zufall(x, y, h, i + 9))
+    ecken = [(x, y + q, x, y, x + q, y), (x + b - q, y, x + b, y, x + b, y + q),
+             (x + b, y + h - q, x + b, y + h, x + b - q, y + h), (x + q, y + h, x, y + h, x, y + h - q)]
+    d = ''
+    for i, (x1, y1, xe, ye, x2, y2) in enumerate(ecken):
+        d += ('L' if i else 'M') + pt(e(x1, y1, i)) + f'Q{pt((xe, ye))} {pt(e(x2, y2, i + 4))}'
+    return pfad(d + 'Z', fuell, k)
 
 
 def maske(form_d, inhalt):
@@ -141,13 +209,15 @@ def herz_d(x, y, g, w=0.0):
     return 'M' + pt(q[0]) + ''.join('C' + ' '.join(pt(p) for p in q[i:i + 3]) for i in range(1, 19, 3)) + 'Z'
 
 
-def setze(fn, x, y, s=1.0, k=1.0, spiegeln=False, name=None, **kw):
+def setze(fn, x, y, s=1.0, k=1.0, spiegeln=False, name=None, unruhe=1.0, **kw):
     """Objekt (Nullpunkt = Standpunkt) platzieren; die Kontur bleibt trotz Skalierung gleich stark."""
     _skala.append(_skala[-1] * s)
+    _unruhe.append(unruhe)
     _lw.append(GRUND * k / _skala[-1])
     inhalt = fn(**kw)
     _lw.pop()
     _skala.pop()
+    _unruhe.pop()
     sx = f'{-s if spiegeln else s:g} {s:g}'
     i = f' id="{name}"' if name else ''
     return f'<g{i} transform="translate({n(x)} {n(y)}) scale({sx})">{inhalt}</g>'
@@ -167,3 +237,14 @@ def svg(inhalt, box=(0, 0, 1920, 1080), titel=''):
 
 def wuerfel(seed):
     return random.Random(seed)
+
+
+def technik(fn):
+    """Technisches Gerät nur leicht verformen."""
+    def g(*a, **kw):
+        _unruhe.append(0.45)
+        o = fn(*a, **kw)
+        _unruhe.pop()
+        return o
+    g.__doc__ = fn.__doc__
+    return g

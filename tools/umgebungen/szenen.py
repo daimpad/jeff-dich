@@ -5,13 +5,14 @@ import re
 from pathlib import Path
 
 from objekte import *  # noqa: F403
+from vulkane import HAUPTLAUF, Berg, zeichne
 from zeichnen import *  # noqa: F403
 
 MARKE = Path(__file__).resolve().parents[2] / 'shared' / 'brand'
 
 
 def himmel(p, grenzen=(0, 210, 380, 520), sterne=True):
-    o = rechteck(0, 0, 1920, 1080, p['himmel'][0], 0)
+    o = rechteck(-20, -20, 1960, 1120, p['himmel'][0], 0)
     for i in range(1, 4):
         y = grenzen[i]
         o += flaeche([(-20, y), (300, y - 22), (700, y + 14), (1150, y - 18), (1560, y + 12), (1940, y - 10)], 1080, p['himmel'][i], 0)
@@ -23,25 +24,42 @@ def himmel(p, grenzen=(0, 210, 380, 520), sterne=True):
 
 
 def wolken(p):
-    def w(pts):
-        return pfad(wolke_d(pts), p['wolke'], 0.9)
-    a = [(150, 210), (168, 170), (220, 142), (285, 148), (330, 172), (372, 210), (300, 222), (225, 222)]
-    b = [(1560, 150), (1590, 116), (1646, 96), (1700, 110), (1748, 128), (1776, 160), (1710, 170), (1630, 168)]
-    return gruppe('wolken', w(a), w(b))
+    def w(x, y, s, seed):
+        z = wuerfel(seed)
+        b = [(-92, 6, 22), (-62, -8, 32), (-24, -26, 42), (22, -34, 38), (58, -14, 36), (96, 2, 24), (-30, 8, 28), (20, 8, 30), (128, 10, 13)]
+        return ballung([(x + a * s, y + c * s, r * s) for a, c, r in b], p['wolke'], z, 0.9, p['wolke2'], 0.4)
+    return gruppe('wolken', w(250, 180, 1, 2), w(1690, 130, 0.92, 7), w(1290, 236, 0.5, 11))
+
+
+BAEUME = {}
+
+
+def baum_id(p, art, h, seed, k):
+    """Baumvorlage einmal zeichnen und mehrfach verwenden (hält die Dateien klein)."""
+    key = (art, h, seed, k)
+    if key not in BAEUME:
+        fn = laubbaum if art == 'laub' else fichte
+        i = f'baum-{len(BAEUME) + 1}'
+        BAEUME[key] = (i, setze(fn, 0, 0, 1, k, p=p, h=h, seed=seed, name=i))
+    return BAEUME[key][0]
+
+
+def vorlagen():
+    o = '<defs>' + ''.join(s for _, s in BAEUME.values()) + '</defs>'
+    BAEUME.clear()
+    return o
 
 
 def wald(p, kante, seed, abstand=26, h=(56, 84), laub=0.25, k=0.8):
-    """Waldsaum entlang einer Linie; kante(x) liefert die Bodenhöhe."""
+    """Waldsaum entlang einer Linie; kante = (von, bis, Bodenhöhe(x))."""
     z = wuerfel(seed)
     x, ende, o = kante[0], kante[1], []
     while x < ende:
-        y = kante[2](x) + z.uniform(-4, 8)
-        hh = z.uniform(*h)
-        if z.random() < laub:
-            o.append((y, setze(laubbaum, x, y, 1, k, p=p, h=hh * 0.95, seed=z.randint(1, 99))))
-        else:
-            o.append((y, setze(fichte, x, y, 1, k, p=p, h=hh)))
-        x += abstand * z.uniform(0.75, 1.25)
+        y = kante[2](x) + z.uniform(-5, 9)
+        art = 'laub' if z.random() < laub else 'fichte'
+        hh = round((h[0] + (h[1] - h[0]) * z.random()) / 14) * 14
+        o.append((y, f'<use href="#{baum_id(p, art, hh, z.randint(1, 3), k)}" x="{n(x)}" y="{n(y)}"/>'))
+        x += abstand * z.uniform(0.6, 1.4)
     return ''.join(s for _, s in sorted(o, key=lambda t: t[0]))
 
 
@@ -65,14 +83,26 @@ def maar(p, cx, cy, b, h):
             t = 2 * math.pi * i / 40
             x = 16 * math.sin(t) ** 3
             y = -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))
-            pts.append((cx + x / 16 * b / 2 * f, cy + dy + (y - 2) / 15 * h / 2 * f))
+            v = 1 + 0.035 * math.sin(i * 2.1) * math.sin(i * 0.7 + 1) if i % 20 else 1
+            pts.append((cx + x / 16 * b / 2 * f * v, cy + dy + (y - 2) / 15 * h / 2 * f * v))
         return rund(pts, True)
+    z = wuerfel(3)
     ufer, see = herz(1.1, 3), herz(1)
     o = pfad(ufer, p['weg']) + pfad(see, p['wasser'], 0)
     wellen = ''
     for x, y, w in ((60, -30, 90), (120, 0, 120), (-10, 26, 80), (160, -50, 60), (40, 52, 60), (-60, 60, 34)):
         wellen += pfad(f'M{cx + x} {cy + y}q{w / 4} -7 {w / 2} 0t{w / 2} 0', 'none', 1, linie=p['wasser2'])
-    return o + maske(see, wellen) + pfad(see)
+    o += maske(see, wellen) + pfad(see)
+    # Schilf und Steine am Ufer
+    for x, y in ((cx + 236, cy + 6), (cx + 206, cy + 26), (cx - 70, cy + 72), (cx - 104, cy + 60), (cx + 92, cy + 66)):
+        for i in range(5):
+            xx, hh, v = x + i * 6 - 12, z.uniform(24, 40), z.uniform(-7, 7)
+            o += pfad(f'M{n(xx)} {n(y + 4)}Q{n(xx)} {n(y - hh * 0.6)} {n(xx + v)} {n(y - hh)}', 'none', 1.5, linie=p['laub2'])
+            if i % 2:
+                o += pfad(f'M{n(xx + v)} {n(y - hh + 2)}l{n(v * 0.2)} -10', 'none', 1.7, linie=p['stamm'])
+    for x, y, g in ((cx - 40, cy + 88, 9), (cx - 22, cy + 95, 6), (cx + 150, cy + 58, 8), (cx + 262, cy - 28, 7)):
+        o += poly([(x - g, y + g * 0.4), (x - g * 0.6, y - g * 0.6), (x + g * 0.4, y - g * 0.7), (x + g, y + g * 0.3), (x, y + g * 0.6)], p['basaltkopf'], 0.7)
+    return o
 
 
 def vulkaneifel(p):
@@ -88,8 +118,13 @@ def vulkaneifel(p):
     ley += turm + wald(p, (1180, 1930, f), 5, 23, (44, 64), 0.15) + ''.join(
         wald(p, (1130 if i > 1 else 1160, 1935, lambda x, i=i: f(x) + 34 * i), 5 + i, 25, (46 + i * 3, 66 + i * 4), 0.28) for i in range(1, 8)
     )
-    v = setze(ausbruch, 700, 276, 0.75, name='ausbruch', p=p) + setze(vulkan, 700, 690, 0.9, name='vulkankegel', p=p)
-    hz = setze(herzen, 700, 290, 0.9, name='herzen')
+    fern += gruppe('basaltkuppe', setze(basaltkuppe, 70, 668, 0.62, 0.8, p=p))
+    fern += gruppe('schlackenkegel', setze(schlackenkegel, 1120, 660, 0.62, 0.8, p=p))
+    vx, vy, vs = 660, 700, 0.88
+    v = setze(vulkan, vx, vy, vs, name='vulkankegel', p=p)
+    mitte, breite = HAUPTLAUF
+    v = setze(ausbruch, vx + 2, vy - 468, 0.72, name='ausbruch', p=p) + v
+    hz = setze(herzen, vx, 250, 0.92, name='herzen')
     kante = [(-20, 640), (180, 668), (420, 690), (700, 706), (1000, 688), (1260, 660), (1600, 676), (1940, 650)]
     g = zwischen(kante)
     guertel = gruppe('waldguertel', wald(p, (-10, 560, lambda x: g(x) + 6), 11, 25, (58, 92), 0.3), wald(p, (680, 1200, lambda x: g(x) + 8), 12, 25, (58, 92), 0.3))
@@ -98,16 +133,22 @@ def vulkaneifel(p):
     for i in range(6):
         boden += pfad(rund([(-20, 772 + i * 10), (150, 730 + i * 13), (300 + i * 8, 740 + i * 11)]), 'none', 0.6, linie=p['acker2'])
     boden += pfad(rund([(1420, 712), (1600, 686), (1940, 694), (1940, 752), (1700, 764), (1520, 756)], True), p['raps'], 0.8)
-    # Der Hauptlauf (Kegel, Maßstab 0,9) setzt sich über die Wiese bis ins Maar fort
-    lauf = [(669, 528), (614, 591), (637, 654), (592, 717), (604, 760), (680, 790), (790, 804), (880, 794), (938, 800)]
-    lava = fluss(lauf, [36, 31, 43, 54, 50, 44, 38, 32, 26], LAVA, ab=1) + fluss(lauf[:-1], [13, 11, 15.5, 19, 18, 15, 12, 5], GLUT, 0, ab=1)
-    dampf = [(920, 806), (914, 780), (934, 756), (962, 748), (990, 762), (1004, 786), (986, 806), (952, 814)]
-    see = gruppe('maar', maar(p, 1150, 812, 560, 170)) + gruppe('lavafluss', lava, pfad(wolke_d(dampf), p['dampf'], 0.9))
+    # Der Hauptlauf setzt sich ohne Knick über die Wiese bis ins Maar fort
+    lauf = [(vx + x * vs, vy + y * vs) for x, y in mitte]
+    b = [w * vs for w in breite]
+    m = len(lauf)
+    x, y = lauf[-1]
+    lauf += [(x + 8, y + 34), (x + 74, y + 72), (x + 176, y + 92), (x + 276, y + 80), (x + 350, y + 96), (936, 806)]
+    b += [50, 50, 42, 40, 32, 28]
+    kern = [w * (0.42 if i % 3 else 0.3) for i, w in enumerate(b)]
+    lava = fluss(lauf, b, LAVA, 0.8, ab=m - 4) + fluss(lauf[:-1], kern[:-2] + [4], GLUT, 0, ab=m - 6)
+    dampf = [(934, 800, 17), (958, 806, 16), (980, 798, 14), (944, 778, 18), (970, 774, 17), (958, 752, 14), (974, 734, 10), (984, 718, 6)]
+    see = gruppe('maar', maar(p, 1150, 812, 560, 170)) + gruppe('lavafluss', lava, ballung(dampf, p['dampf'], wuerfel(6), 0.9, None, 0.4))
     dorf = gruppe(
         'dorf',
         setze(kirche, 318, 742, 0.86, 0.85, p=p), setze(haus, 176, 748, 0.62, 0.85, p=p), setze(haus, 492, 754, 0.6, 0.85, p=p, spiegeln=True),
-        setze(haus, 222, 790, 0.72, 0.9, p=p, tuer=False), setze(haus, 418, 798, 0.74, 0.9, p=p), setze(laubbaum, 112, 776, 0.7, 0.9, p=p, seed=8),
-        setze(laubbaum, 322, 806, 0.5, 0.9, p=p, seed=4), setze(laubbaum, 534, 790, 0.6, 0.9, p=p, seed=6),
+        setze(haus, 222, 790, 0.72, 0.9, p=p, tuer=False, rauch=True), setze(haus, 418, 798, 0.74, 0.9, p=p), setze(laubbaum, 112, 776, 0.7, 0.9, p=p, seed=8),
+        setze(laubbaum, 322, 806, 0.5, 0.9, p=p, seed=4),
     )
     kap = gruppe('kapelle', setze(laubbaum, 1470, 790, 0.95, 0.95, p=p, seed=21), setze(kapelle, 1560, 806, 0.86, 0.95, p=p), setze(laubbaum, 1680, 812, 0.8, 0.95, p=p, seed=15))
     vorn = [(-20, 890), (250, 868), (600, 906), (1000, 934), (1400, 912), (1700, 874), (1940, 858)]
@@ -119,12 +160,16 @@ def vulkaneifel(p):
         x, y = z.uniform(20, 1880), z.uniform(950, 1064)
         if not 760 < x < 1180:
             wiese += pfad(f'M{n(x - 9)} {n(y - 12)}L{n(x)} {n(y)}L{n(x + 2)} {n(y - 17)}M{n(x)} {n(y)}L{n(x + 11)} {n(y - 10)}', 'none', 0.7)
+    for _ in range(26):
+        x, y = z.uniform(20, 1500), z.uniform(960, 1066)
+        if not 760 < x < 1180:
+            wiese += pfad(f'M{n(x)} {n(y)}q-1 -8 1 -14', 'none', 0.6) + kreis(x + 1, y - 16, 3.6, z.choice(('#FBF6E9', ROSA, GOLD)), 0.55)
     vg = gruppe(
         'vordergrund', wiese,
-        gruppe('basaltorgel', setze(basaltsaeulen, 1762, 1064, 1.0, p=p), setze(felsbrocken, 1580, 1052, 0.8, p=p), setze(felsbrocken, 1640, 1074, 0.55, p=p, spiegeln=True)),
-        gruppe('ginster', setze(ginster, 116, 1010, 1.1, p=p), setze(ginster, 300, 1052, 0.85, p=p, seed=7), setze(ginster, 1462, 1062, 0.7, p=p, seed=12)),
+        gruppe('basaltorgel', setze(basaltsaeulen, 1742, 1064, 0.96, p=p), setze(felsbrocken, 1548, 1058, 0.8, p=p), setze(felsbrocken, 1604, 1076, 0.5, p=p, spiegeln=True)),
+        gruppe('ginster', setze(ginster, 116, 1010, 1.1, p=p), setze(ginster, 300, 1052, 0.85, p=p, seed=7), setze(ginster, 1424, 1060, 0.7, p=p, seed=12)),
     )
-    return ''.join([himmel(p), '' if nacht else wolken(p), fern, gruppe('steineberger-ley', ley), gruppe('vulkan', v, hz), guertel,
+    return ''.join([vorlagen(), himmel(p), '' if nacht else wolken(p), fern, gruppe('steineberger-ley', ley), gruppe('vulkan', v, hz), guertel,
                     gruppe('wiesen', boden), see, dorf, kap, vg])
 
 
@@ -152,11 +197,12 @@ def buehne_hinten(p):
         a, b = math.radians(180 + i * 10), math.radians(185 + i * 10)
         strahlen += poly([(960, 660), (960 + math.cos(a) * 900, 660 + math.sin(a) * 900), (960 + math.cos(b) * 900, 660 + math.sin(b) * 900)], '#3B1A66', 0)
     wand = 'M380 330H1540V702H380Z'
-    berg = rund([(500, 712), (680, 650), (820, 580), (890, 510)]) + 'L920 502L960 510L1000 500L1030 510' + rund([(1030, 510), (1100, 580), (1240, 650), (1420, 712)]).replace('M', 'L', 1) + 'Z'
-    glut = pfad(strom([(960, 480), (940, 540), (985, 600), (950, 660), (970, 730)], [60, 36, 34, 34, 56]), LAVA, 0.8)
-    glut += pfad(strom([(908, 490), (880, 560), (820, 620)], [24, 16, 3]), LAVA, 0.8) + pfad(strom([(1012, 488), (1046, 570), (1110, 630)], [24, 16, 3]), LAVA, 0.8)
-    glut += pfad(rund([(880, 496), (878, 530), (900, 560), (918, 538), (940, 572), (962, 540), (984, 570), (1004, 538), (1024, 558), (1042, 530), (1040, 496)], True), LAVA, 0.8)
-    o += gruppe('rueckwand', maske(wand, strahlen + pfad(berg, '#5B2A8F') + maske(berg, glut) + pfad(berg) + pfad(herz_d(960, 455, 88), ROT)), pfad(wand))
+    lila = dict(p, fels='#5B2A8F', fels2='#43206B', fels3='#7538B0')
+    bb = Berg(19, 208, 330, 350, 104, neigung=-5, steil=0.35, rau=6)
+    berg = setze(lambda: zeichne(bb, lila, [-0.8, -0.5, -0.24, 0.3, 0.56, 0.82], [
+        dict(u0=0.5, u1=0.56, t0=0, t1=0.6, w0=16, w1=13), dict(u0=-0.55, u1=-0.5, t0=0, t1=0.5, w0=15, w1=12),
+        dict(u0=0, u1=0.1, t0=0, t1=1.05, w0=26, w1=44, zunge=False)], [(0, 0.3, 10)], gruen=0, steine=10), 960, 716)
+    o += gruppe('rueckwand', maske(wand, strahlen + berg + pfad(herz_d(960, 450, 82), ROT)), pfad(wand))
     vorh = ''
     for s in (-1, 1):
         x = 960 + s * 580
@@ -173,26 +219,24 @@ def buehne_hinten(p):
     return o + gruppe('lichtkegel', licht)
 
 
+def kegel_neu(db, p):
+    """Vulkandach; die Mitte bleibt ruhig, damit die Wortmarke lesbar ist."""
+    return zeichne(db, p, [-0.93, -0.78, -0.62, 0.56, 0.72, 0.9], [
+        dict(u0=0.62, u1=0.74, t0=0.0, t1=0.8, w0=30, w1=20, welle=0.05), dict(u0=0.68, u1=0.56, t0=0.36, t1=0.74, w0=14, w1=14, welle=0.03),
+        dict(u0=-0.62, u1=-0.7, t0=0.0, t1=0.84, w0=30, w1=20, welle=0.05), dict(u0=-0.68, u1=-0.5, t0=0.3, t1=0.7, w0=14, w1=14, welle=0.03),
+    ], [(0.1, 0.4, 10)], gruen=0, steine=0)
+
+
 def buehne_vorn(p):
     """Dach, Pfeiler, Boxen, Front, Zugänge."""
     o = ''
     for s in (-1, 1):
-        o += setze(basaltsaeulen, 960 + s * 640, 862, 1.0, p=p, spiegeln=s > 0, hoehen=(496, 500, 498, 500), glut=False)
+        o += setze(basaltsaeulen, 960 + s * 640, 862, 1.0, p=p, spiegeln=s > 0, hoehen=(496, 500, 498, 500), glut=False, schutt=False)
     saeulen = gruppe('basaltpfeiler', o)
-    dl = [(196, 352), (330, 318), (520, 262), (690, 190), (806, 110), (846, 74)]
-    rand = [(846, 74), (880, 64), (912, 78), (958, 66), (1000, 78), (1040, 64), (1074, 74)]
-    dr = [(1074, 74), (1114, 110), (1230, 190), (1400, 262), (1590, 318), (1724, 352)]
-    dach = rund(dl) + rund(rand).replace('M', 'L', 1) + rund(dr).replace('M', 'L', 1) + 'L1690 372L230 372Z'
-    innen = pfad(rund([(1010, 60), (1060, 160), (1200, 250), (1330, 330), (1380, 380), (1760, 380), (1700, 60)], True), p['fels2'], 0)
-    for a, b in (
-        ([(826, 134), (704, 212), (560, 262), (450, 306)], [16, 20, 14, 3]), ([(1094, 134), (1216, 212), (1356, 258), (1476, 306)], [16, 20, 14, 3]),
-        ([(870, 70), (820, 140), (740, 196), (700, 250), (600, 296), (560, 340)], [40, 30, 28, 20, 18, 3]),
-        ([(1050, 70), (1104, 136), (1172, 190), (1224, 250), (1330, 296), (1372, 344)], [40, 30, 28, 20, 18, 3]),
-    ):
-        innen += pfad(strom(a, b), LAVA, 0.8) + pfad(strom(a[:-1], [v * 0.36 for v in b[:-1]]), GLUT, 0)
-    innen += pfad(rund([(820, 50), (836, 100), (866, 124), (892, 104), (922, 132), (958, 108), (994, 134), (1026, 104), (1056, 124), (1084, 100), (1100, 50)]) + 'Z', LAVA, 0.8)
-    d = gruppe('dach', pfad(dach, p['fels'], 0), maske(dach, innen), pfad(dach), wortmarke(960, 128, 450))
-    au = gruppe('ausbruch', setze(ausbruch, 960, 82, 0.7, p=p), setze(herzen, 960, 130, 1.05))
+    db = Berg(27, 322, 672, 676, 164, neigung=-6, steil=0.3, rau=6, potenz=2.7)
+    unterkante = poly([(200, 352), (1720, 352), (1688, 372), (234, 372)], p['fels2'])
+    d = gruppe('dach', unterkante, setze(lambda: kegel_neu(db, p), 960, 356), wortmarke(960, 148, 420))
+    au = gruppe('ausbruch', setze(ausbruch, 960, 40, 0.79, p=p), setze(herzen, 960, 70, 1.1))
     tr = traverse(132, 1788, 366, 28)
     lampen = ''
     for x, w, f in ((520, -20, ROSA), (680, -10, GOLD), (840, 8, '#A45BFF'), (1080, -8, '#A45BFF'), (1240, 10, GOLD), (1400, 20, ROSA)):
@@ -229,8 +273,8 @@ def buehne(p, band=False):
     wd = gruppe('wald', flaeche(kante, 1080, p['wiese2'], 0.8), wald(p, (-10, 480, lambda x: g(x) + 6), 31, 27, (90, 140), 0.35), wald(p, (1440, 1935, lambda x: g(x) + 6), 33, 27, (90, 140), 0.35))
     acker = flaeche([(-20, 800), (400, 780), (960, 790), (1500, 780), (1940, 804)], 1080, p['wiese'])
     zelte = gruppe('zelte', setze(zelt, 190, 838, 0.7, 0.95, p=p, farbe='#1E8A98', dunkel='#156873'), setze(zelt, 78, 872, 1, 0.95, p=p), setze(zelt, 1752, 840, 0.7, 0.95, p=p, farbe='#D93A1E', dunkel='#A32A14'), setze(zelt, 1846, 880, 1, 0.95, p=p, spiegeln=True, farbe='#8A4FB0', dunkel='#633481'))
-    feld = flaeche([(-20, 962), (400, 956), (960, 960), (1500, 956), (1940, 964)], 1080, p['wiese'], 0.9)
-    gitter = gruppe('absperrung', ''.join(setze(absperrung, 120 + i * 168, 1050, 1.08) for i in range(11)))
+    feld = flaeche([(-20, 964), (400, 958), (960, 962), (1500, 958), (1940, 966)], 1080, p['wiese'], 0.9)
+    gitter = gruppe('absperrung', ''.join(setze(absperrung, 120 + i * 168, 1050, 1.08, spiegeln=i % 3 == 1) for i in range(11)))
 
     # Bühne etwas kleiner setzen, damit der Ausbruch ganz ins Bild passt
     def bau():
@@ -238,4 +282,4 @@ def buehne(p, band=False):
         if band:
             teile.append(band_bild(960, 842, 800))
         return ''.join(teile + [gruppe('buehne-vorn', buehne_vorn(p))])
-    return ''.join([himmel(p), '' if p['stern'] else wolken(p), hin, wd, gruppe('acker', acker), zelte, setze(bau, 154, 154, 0.84, name='buehne'), gruppe('feld', feld), gitter])
+    return ''.join([vorlagen(), himmel(p), '' if p['stern'] else wolken(p), hin, wd, gruppe('acker', acker), zelte, setze(bau, 178, 171, 0.815, name='buehne'), gruppe('feld', feld), gitter])

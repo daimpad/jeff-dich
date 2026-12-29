@@ -18,6 +18,7 @@ def schreibe(name, inhalt, **kw):
     praefix = re.sub(r'\W+', '-', name)
     text = svg(inhalt, **kw)
     text = re.sub(r'(id="|url\(#)clip-', rf'\1{praefix}-clip-', text)
+    text = re.sub(r'(id="|href="#)baum-', rf'\1{praefix}-baum-', text)
     ziel.write_text(text)
 
 
@@ -29,7 +30,7 @@ for v, p in VARIANTEN.items():
     # Bühne ohne Umgebung in zwei Teilen: Die Band steht dazwischen
     for teil, fn in (('hinten', s.buehne_hinten), ('vorn', s.buehne_vorn)):
         zurueck()
-        schreibe(f'buehne-teile/{teil}_{v}', gruppe(teil, fn(p)), box=(0, -240, 1920, 1320), titel=f'Bühne {teil}, {v}')
+        schreibe(f'buehne-teile/{teil}_{v}', gruppe(teil, fn(p)), box=(0, -260, 1920, 1340), titel=f'Bühne {teil}, {v}')
     for name, (fn, box) in o.OBJEKTE.items():
         zurueck()
         schreibe(f'objekte/{name}_{v}', setze(fn, 0, 0, 1, p=p, name=name), box=box, titel=name)
