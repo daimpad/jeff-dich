@@ -71,7 +71,7 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 - Der hintere Arm und das hintere Bein sind Kopien der vorderen; die hintere Hand ist eigens gezeichnet (Handfläche statt
   Handrücken).
 
-**Teamfiguren im Rollstuhl:** `elfe` (weißes Haar, Rock-Shirt) und `rollstuhlfahrerin` (türkis, weißes Top), Dateien wie oben.
+**Teamfiguren im Rollstuhl:** `elfe` (weißes Haar, Rock-Shirt), `rollstuhlfahrerin` (türkis, weißes Top) und `grossauge` (violett, rote Dreads, Jacke), Dateien wie oben.
 
 - Die Ruhehaltung steht im SVG (`data-grund`), Posen bewegen nur Kopf, Oberkörper und Arme.
 - `rollen(t, schieben)` und `rollenFrontal(t, schieben)` lassen den Rollstuhl fahren, mit `schieben` treiben die Hände die
