@@ -1317,7 +1317,7 @@ export const SZENEN = [
         'Der Kofferraum der Limousine steht offen.',
         [
           [KM, 'Hier findet uns keiner.'],
-          [BM, 'Ich find uns auch nich.'],
+          [BM, 'Ich find uns auch net.'],
         ],
       ],
     ],
@@ -1355,7 +1355,7 @@ export const SZENEN = [
         NichtsSehen,
         'Es rumpelt.',
         [
-          [KM, 'Ich seh das Problem nich.'],
+          [KM, 'Ich seh das Problem net.'],
           [BM, 'Ich seh gar nix.'],
           [KM, 'Eben.'],
         ],

@@ -3,6 +3,7 @@
 import math
 
 import festplatz
+from baeume import fichte, laubbaum
 from bewegung import lebt, rege
 from fein import einzeln, inszene
 from motive import logo, regenbogenflagge
@@ -11,7 +12,7 @@ from rock import (
     SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, balken, bogen, bruchstein, ein, fensterlicht, fl, grasbueschel, kratzer, niete, platt,
     rad_d, rau, rollizeichen, schieferdach, schn, stange, stueck, viereck, zug,
 )
-from zeichnen import LINIE, maske, mische, n, pt, strom, technik, wuerfel
+from zeichnen import LINIE, maske, mische, n, pt, setze, strom, technik, wuerfel
 from vulkane import (  # noqa: F401
     GLUT, GOLD, HERZEN, LAVA, ROSA, ROT, ausbruch, basaltkuppe, caldera, herzen, schlackenkegel, vulkan, vulkan_ausbruch, vulkan_klein, vulkan_mittel, zwillingsvulkan,
 )
@@ -48,80 +49,6 @@ def gesetzt(x, y, inhalt, w=0):
 
 
 # --- Pflanzen und Gelände -------------------------------------------------
-
-def fichte(p, h=120, seed=1):
-    """Zerzauste Wetterfichte: schwarze Schattenseite, Lichtschnitte entlang der Äste, abgebrochene Zweige."""
-    z = wuerfel(seed * 101 + round(h))
-    st, nei = 8 if h < 100 else 11, z.uniform(-0.05, 0.05) * h
-    li, re, hell, dunkel = [], [], [], []
-    for i in range(1, st + 1):
-        t = i / st
-        y, mx = -h + h * 0.95 * t, nei * (1 - t)
-        for s, seite in ((-1, li), (1, re)):
-            w = h * 0.27 * t ** 0.85 * z.uniform(0.62, 1.12) + h * 0.015
-            tip = (mx + s * w, y + h * z.uniform(0.0, 0.045))
-            seite += [tip, (mx + s * w * z.uniform(0.55, 0.7), y - h * 0.004), (mx + s * w * z.uniform(0.25, 0.42), y - h * z.uniform(0.0, 0.025))]
-            for q in (0.0, 0.035):
-                a = (mx + s * w * 0.1, y - h * (0.055 + q))
-                if s < 0 and t > 0.1:
-                    hell.append((a, (mx - w * z.uniform(0.6, 0.92), y - h * q * 0.6 - 1), h * 0.011, -0.1))
-                elif z.random() < 0.4 and t > 0.25 and not q:
-                    hell.append((a, (mx + w * z.uniform(0.35, 0.7), y - 2), h * 0.006, 0.1))
-        dunkel.append((mx + z.uniform(-0.02, 0.05) * h, y))
-    d = 'M' + 'L'.join(pt(q) for q in [(nei, -h * 1.03)] + re + [(0, -h * 0.03)] + li[::-1]) + 'Z'
-    schatten = 'M' + 'L'.join(pt(q) for q in [(nei, -h * 1.1)] + [(x + (h * 0.03 if i % 2 else -h * 0.015), y) for i, (x, y) in enumerate(dunkel)] + [(h, 0), (h, -h * 1.1)]) + 'Z'
-    stamm = fl(rau([(-h * 0.035, 2), (-h * 0.022, -h * 0.16), (h * 0.022, -h * 0.16), (h * 0.045, 2)]), LINIE) + schn([((-h * 0.012, 0), (-h * 0.008, -h * 0.05), h * 0.012)], p['stamm'])
-    return stamm + fl(d, p['wald']) + maske(d, fl(schatten, p['wald2'])) + zug(d, 0.8) + schn(hell, NADEL_L)
-
-
-def _laub(x, y, r, z, m=17):
-    """Büschel aus spitzen Blättern."""
-    v = z.uniform(0, 1)
-    return [(x + math.cos((i + v) * 2 * math.pi / m) * r * (z.uniform(0.98, 1.16) if i % 2 else z.uniform(0.78, 0.9)),
-             y + math.sin((i + v) * 2 * math.pi / m) * r * (z.uniform(0.98, 1.16) if i % 2 else z.uniform(0.78, 0.9))) for i in range(m)]
-
-
-def laubbaum(p, h=130, seed=1):
-    """Knorrige Hutebuche: gedrehter Stamm mit Wurzeln, sichtbare Äste, Laub in gezackten, schwarz unterlegten Schichten."""
-    z = wuerfel(seed * 57 + 3)
-    q, e = h * z.uniform(-0.05, 0.05), ein()
-    b, hh = h * z.uniform(0.3, 0.36), h * z.uniform(0.2, 0.25)
-    my = -h * 0.66
-    kr = []
-    m = 7 if h < 100 else 9
-    for i in range(m):
-        w = math.pi * (0.86 + 1.28 * i / (m - 1)) + z.uniform(-0.12, 0.12)
-        kr.append((q + math.cos(w) * b * z.uniform(0.82, 1.08), my - h * 0.02 + math.sin(w) * hh * z.uniform(0.85, 1.15), h * z.uniform(0.11, 0.15)))
-    kr += [(q - b * 0.45, my + h * 0.02, h * 0.15), (q + b * 0.42, my + h * 0.05, h * 0.14), (q, my - h * 0.06, h * 0.17), (q - b * 0.72, my + h * 0.13, h * 0.09), (q + b * 0.8, my + h * 0.14, h * 0.085)]
-    # Dunkle Rückseite der Krone, Äste, Stamm
-    o = fl(''.join('M' + 'L'.join(pt(c) for c in _laub(x + e, y + h * 0.02, r * 1.1 + 3 * e, wuerfel(i), 15)) + 'Z' for i, (x, y, r) in enumerate(kr)), LINIE)
-    aeste = ''.join(strom([(q * 0.5, -h * 0.2), ((x + q) / 2, (y - h * 0.24) / 2 + h * 0.02), (x, y)], [h * 0.07, h * 0.042, h * 0.014]) for x, y, _ in kr[-5:])
-    o += fl(aeste, LINIE)
-    stamm = [(-h * 0.17, h * 0.02), (-h * 0.075, -h * 0.035), (-h * 0.05, -h * 0.14), (-h * 0.06 + q * 0.6, -h * 0.3), (-h * 0.17 + q, -h * 0.43), (-h * 0.13 + q, -h * 0.45), (-h * 0.015 + q * 0.8, -h * 0.35), (h * 0.02 + q, -h * 0.46), (h * 0.055 + q, -h * 0.35),
-             (h * 0.16 + q, -h * 0.44), (h * 0.18 + q, -h * 0.41), (h * 0.06 + q * 0.5, -h * 0.26), (h * 0.055, -h * 0.12), (h * 0.085, -h * 0.03), (h * 0.17, h * 0.02), (h * 0.05, h * 0.005), (0, h * 0.025), (-h * 0.06, h * 0.003)]
-    st = rau(stamm, h * 0.008, h * 0.09)
-    rinde = [((-h * 0.05 + i * h * 0.018, -h * 0.01), (-h * 0.045 + i * h * 0.016 + q * 0.5, -h * z.uniform(0.2, 0.33)), h * 0.009, 0.07) for i in range(5)]
-    o += stueck(st, p['stamm'], None, 0.9, h * 0.028, 0.9, schn(rinde, BRETT_L) + schn([((-h * 0.03 + i * h * 0.022, 0), (-h * 0.03 + i * h * 0.02, -h * 0.25), h * 0.01, -0.06) for i in range(4)], LINIE))
-    # Laubschichten von hinten nach vorn
-    hell, dunkel = [], []
-    for i, (x, y, r) in enumerate(kr):
-        d = 'M' + 'L'.join(pt(c) for c in _laub(x, y - r * 0.08, r * 0.96, wuerfel(i + 50), 15)) + 'Z'
-        bueschel = fl('M' + 'L'.join(pt(c) for c in _laub(x + r * 0.07, y + r * 0.1, r * 1.04, wuerfel(i + 50), 15)) + 'Z', LINIE) + fl(d, p['laub'] if i % 3 else p['laub2'])
-        k = max(5, int(r / (1.9 * e)))
-        hell, dunkel = [], []
-        for _ in range(k):
-            w, g = z.uniform(3.0, 5.0), z.uniform(0.2, 0.92)
-            a = (x + math.cos(w) * r * g, y - r * 0.1 + math.sin(w) * r * g)
-            l, v = r * z.uniform(0.2, 0.36), w + z.uniform(1.2, 2.0)
-            hell.append((a, (a[0] + math.cos(v) * l, a[1] + math.sin(v) * l), max(0.9 * e, r * 0.055), 0.16))
-        for _ in range(k):
-            w, g = z.uniform(-0.4, 2.2), z.uniform(0.35, 0.95)
-            a = (x + math.cos(w) * r * g, y + math.sin(w) * r * g)
-            l, v = r * z.uniform(0.3, 0.55), w + math.pi + z.uniform(-0.7, 0.7)
-            dunkel.append((a, (a[0] + math.cos(v) * l, a[1] + math.sin(v) * l), max(1.4 * e, r * 0.11), 0.14))
-        o += rege('schaukeln', bueschel + schn(dunkel, LINIE) + schn(hell, OLIV_L), i * 0.83, um=(q, -h * 0.4), grad=1.3, name='laub')
-    return o
-
 
 def ginster(p, seed=3):
     """Eifelgold: wilder Ginster, schwarze Ruten wie Drahtborsten, Blüten als kleine Flammen. Etwa 220 breit."""
@@ -455,7 +382,7 @@ OBJEKTE = dict(
     vulkan=(vulkan, (-470, -450, 940, 470)), vulkan_mittel=(vulkan_mittel, (-295, -285, 590, 300)), vulkan_klein=(vulkan_klein, (-175, -170, 350, 180)), schlackenkegel=(schlackenkegel, (-330, -300, 690, 315)),
     zwillingsvulkan=(zwillingsvulkan, (-490, -450, 980, 465)), caldera=(caldera, (-490, -300, 1010, 315)),
     basaltkuppe=(basaltkuppe, (-350, -255, 730, 275)), ausbruch=(ausbruch, (-310, -330, 620, 402)), vulkan_ausbruch=(vulkan_ausbruch, (-470, -735, 940, 755)),
-    fichte=(lambda p: rege('wiegen', fichte(p), grad=1.6, name='baum'), (-50, -130, 100, 140)), laubbaum=(laubbaum, (-70, -150, 140, 160)), ginster=(lambda p: rege('wiegen', ginster(p), grad=2.5, name='busch'), (-150, -145, 300, 168)),
+    fichte=(lambda p: rege('wiegen', setze(fichte, 0, 0, 1, 0.38, p=p), grad=1.6, name='baum'), (-50, -130, 100, 140)), laubbaum=(lambda p: setze(laubbaum, 0, 0, 1, 0.38, p=p), (-76, -150, 152, 160)), ginster=(lambda p: rege('wiegen', ginster(p), grad=2.5, name='busch'), (-150, -145, 300, 168)),
     basaltsaeulen=(basaltsaeulen, (-225, -355, 450, 370)), felsbrocken=(felsbrocken, (-80, -80, 160, 90)),
     haus=(lambda p: haus(p, rauch=lebt()), (-80, -150, 180, 160), (-80, -198, 180, 208)), kirche=(kirche, (-60, -325, 240, 335)), kapelle=(kapelle, (-105, -240, 240, 250)),
     aussichtsturm=(aussichtsturm, (-85, -390, 170, 400)), zelt=(zelt, (-100, -85, 215, 100)),

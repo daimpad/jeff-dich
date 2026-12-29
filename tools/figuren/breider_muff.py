@@ -81,6 +81,13 @@ class Blick(m.Blick):
         a, b = s.f(x, y, hinten)
         return f'<g transform="translate({a:.1f} {b:.1f}) rotate({0 if gerade else dreh + 26 * a / s.w:.1f}) scale({min(1, 0.55 + 0.6 * t):.2f} 1)">{inhalt}</g>'
 
+    def am_mund(s, x, y, dx, dy):
+        """Punkt (dx, dy) eines mit `auf` geklebten Motivs im Bild, dazu die Breite, die ein Faden dort hat."""
+        e, (a, b) = 4, s.f(x, y)
+        u, w, v, t = s.f(x + e, y), s.f(x - e, y), s.f(x, y + e), s.f(x, y - e)
+        q = (u[0] - w[0]) / 2 / e
+        return a + q * dx + (v[0] - t[0]) / 2 / e * dy, b + (u[1] - w[1]) / 2 / e * dx + (v[1] - t[1]) / 2 / e * dy, min(1, 0.45 + 0.55 * q)
+
 
 def leib(huelle, feld, licht, w, links, falten):
     d, i = L(huelle), neue_id('b')
@@ -159,24 +166,57 @@ MUND = {
     'gaehnt': lambda: lippe([(-46, -14), (-24, -34), (24, -34), (46, -14)], [(-50, 18), (-28, 40), (28, 40), (50, 18)], 4.4),
     'schrei': lambda: lippe([(-50, -8), (-34, -34), (0, -42), (34, -34), (50, -8)], [(-58, 26), (-38, 50), (0, 58), (38, 50), (58, 26)], 4.6),
 }
-# Wo der Sabber austritt und wie lang er hängt; bei offenem Mund von der Unterlippe
+# Unterlippe je Mund (links nach rechts, in den Maßen des Munds): hier löst sich der Sabber, nie im Mund oder darüber
+def _offen(offen, breit):
+    return [(-breit * 0.94, 8), (-breit * 0.6, offen * 0.8), (0, offen), (breit * 0.6, offen * 0.8), (breit * 0.94, 9)]
+
+
+def _zu(breit=92, tiefe=0):
+    return [(x, y + tiefe * (abs(x) / breit) ** 2) for x, y in [(-breit, 5), (-breit * 0.55, -3), (0, -6), (breit * 0.55, -3), (breit, 6)]]
+
+
+UNTERLIPPE = {
+    'zu': _zu(), 'm': _zu(72, 3), 'schmollt': _zu(82, 19), 'grinst': _zu(100, -22), 'schief': [(-60, 8), (-24, 0), (18, 0), (62, 12)],
+    'a': _offen(38, 74), 'e': _offen(18, 80), 'o': [(-26, 8), (-12, 22), (12, 22), (26, 8)], 'u': [(-17, 5), (-8, 13), (8, 13), (17, 5)],
+    'gaehnt': [(-50, 18), (-28, 40), (28, 40), (50, 18)], 'schrei': [(-58, 26), (-38, 50), (0, 58), (38, 50), (58, 26)],
+}
+# Langer Faden und kurzer daneben: Abstand von der Mundmitte, Länge des langen
 SABBER_AN = {
-    'zu': (70, 3, 62), 'm': (54, 4, 48), 'schief': (52, 9, 58), 'grinst': (78, -12, 64), 'schmollt': (66, 15, 46), 'e': (56, 12, 56),
-    'a': (42, 28, 50), 'o': (15, 20, 48), 'u': (9, 11, 44), 'gaehnt': (28, 38, 52), 'schrei': (44, 42, 50),
+    'zu': (70, 50, 62), 'm': (54, 34, 48), 'schief': (48, 28, 58), 'grinst': (78, 58, 64), 'schmollt': (66, 46, 46), 'e': (52, 32, 56),
+    'a': (46, 25, 50), 'o': (9, -9, 48), 'u': (6, -7, 44), 'gaehnt': (28, 8, 52), 'schrei': (38, 17, 50),
 }
 
 
-def sabber(mund, mehr=1):
-    """Zäher Faden mit dickem Tropfen am Ende, daneben ein kurzer zweiter."""
-    l = SABBER_AN[mund][2] * mehr
+def lippe_y(mund, x):
+    """Höhe der Unterlippe an der Stelle x."""
+    pts = UNTERLIPPE[mund]
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        if x <= x2:
+            return y1 + (y2 - y1) * (x - x1) / (x2 - x1)
+    return pts[-1][1]
+
+
+def faden(l, kurz=False):
+    """Zäher Faden mit dickem Tropfen am Ende, oben breit an der Lippe; kurz = der zweite ohne eigenen Tropfen."""
     voll, glanz, tief = farbe['sabber']
-    form = [(-8, -3), (0, -5), (9, -2), (6, l * 0.22), (4, l * 0.5), (5, l * 0.68), (10, l * 0.84), (9, l * 0.98), (1, l * 1.06), (-7, l * 0.98), (-8, l * 0.84), (-3, l * 0.68), (-2, l * 0.45), (-4, l * 0.2)]
-    kurz = [(-22, -2), (-13, -3), (-13, 6), (-12, 14), (-16, 20), (-21, 14), (-20, 6)]
-    o = ''
-    for f in (kurz, form):
-        o += P(tusche(rund(f, True), 5, 1), K) + P(rund(f, True), voll)
+    form = [(-9, -3), (0, -4), (9, -3), (6, l * 0.22), (4, l * 0.5), (5, l * 0.68), (10, l * 0.84), (9, l * 0.98), (1, l * 1.06), (-7, l * 0.98), (-8, l * 0.84), (-3, l * 0.68), (-2, l * 0.45), (-5, l * 0.2)]
+    if kurz:
+        form = [(-7, -3), (0, -4), (7, -3), (4, 6), (5, 14), (1, 20), (-4, 14), (-4, 6)]
+    o = P(tusche(rund(form, True), 5, 1), K) + P(rund(form, True), voll)
+    if kurz:
+        return o
     o += P(rund([(5, l * 0.72), (9, l * 0.84), (8, l * 0.97), (1, l * 1.03), (-3, l * 1.01), (4, l * 0.92)], True), tief)
-    o += P(keil((-1, 1), (0, l * 0.5), 2.6, 0.04), glanz) + P(rund([(-5, l * 0.82), (-2, l * 0.77), (0, l * 0.83), (-2, l * 0.9), (-5, l * 0.89)], True), glanz)
+    return o + P(keil((-1, 1), (0, l * 0.5), 2.6, 0.04), glanz) + P(rund([(-5, l * 0.82), (-2, l * 0.77), (0, l * 0.83), (-2, l * 0.9), (-5, l * 0.89)], True), glanz)
+
+
+def sabber(b, mund, y0, mehr=1):
+    """Beide Fäden hängen senkrecht an der Unterlippe; von rechts gesehen im näheren, linken Mundwinkel."""
+    lang, kurz, l = SABBER_AN[mund]
+    s = -1 if math.sin(b.g) > 0.8 else 1
+    o = ''
+    for x, inhalt in ((kurz * s, faden(0, True)), (lang * s, faden(l * mehr))):
+        a, y, w = b.am_mund(2, y0, x, lippe_y(mund, x))
+        o += f'<g transform="translate({a:.1f} {y:.1f}) scale({w:.2f} 1)">{inhalt}</g>'
     return f'<g data-teil="sabber">{o}</g>'
 
 
@@ -201,10 +241,7 @@ def gesicht(b, ausdruck, mund=None):
     hoch = {'gaehnt': 16, 'schrei': 18}.get(mu, 0)
     o = b.auf(-52, -196 - hoch, f'<g data-teil="auge-links">{gross(li, -1)}</g>') + b.auf(52, -194 - hoch, f'<g data-teil="auge-rechts">{gross(re, 1)}</g>')
     o += b.auf(2, -124 - hoch * 0.6, f'<g data-teil="mund" data-mund="{mu}">{MUND[mu]()}</g>')
-    x, y, _ = SABBER_AN[mu]
-    if math.sin(b.g) > 0.8:  # von rechts gesehen läuft er aus dem näheren Mundwinkel
-        x = -x * 0.8
-    o += b.haften(2 + x, -124 - hoch * 0.6 + y, sabber(mu, 1.45 if ausdruck == 'eingenickt' else 1), gerade=True)
+    o += sabber(b, mu, -124 - hoch * 0.6, 1.45 if ausdruck == 'eingenickt' else 1)
     return f'<g data-teil="gesicht" data-ausdruck="{ausdruck}">{o}</g>'
 
 

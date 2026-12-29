@@ -911,7 +911,7 @@ export const SZENEN = [
         Nudeltag,
         'Hinter der Steckdose wird es leer.',
         [
-          ['De breide Muff', 'War Dienstag nicht Nudeltag?'],
+          ['De breide Muff', 'War Dienstag net Nudeltag?'],
           ['Der böse Muff', 'Weg damit.'],
         ],
       ],
