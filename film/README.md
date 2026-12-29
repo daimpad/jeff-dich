@@ -63,8 +63,8 @@ das, bitte die Bedingungen erneut prüfen.
 
 ## Danke fürs Holz
 
-`clips/danke-fuers-holz.jsx`, 20 Sekunden. Die Sprechzeiten stehen oben in `SATZ`; ändert sich die Aufnahme, genügt es, sie dort
-anzupassen. Die Stimmen liegen nicht im Repo, weil es öffentlich ist. `--ton` mischt eine Datei nach dem Rendern dazu:
+`clips/danke-fuers-holz.jsx`, 25 Sekunden, die Szenen liegen in `src/danke-fuers-holz/`. Alle Zeiten stehen in `zeiten.js`; ändert sich die
+Aufnahme, genügt es, sie dort anzupassen. Schnitte, Latten und Bauteile liegen auf 120 Schlägen pro Minute, die Bassdrum schlägt bei 20,0 s. Die Stimmen liegen nicht im Repo, weil es öffentlich ist. `--ton` mischt eine Datei nach dem Rendern dazu:
 
 ```bash
 npm run film -- danke-fuers-holz --ton=/pfad/zu/Stimmen.wav   # dist/danke-fuers-holz-hoch-ton.mp4 und -quer-ton.mp4

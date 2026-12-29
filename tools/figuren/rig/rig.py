@@ -115,7 +115,7 @@ def zeichne(fig):
     if 'schopf' in d: t.fl('haar',d['schopf'])
     if 'schopflinien' in d: t.sch('haar_s',*d['schopfschatten']).ls(d['schopflinien'],1.4)
     fl_(t.fl('haar',d['haar']),'haar'); [zotte(t,'haar',p,b) for p,b in d.get('zotten',[])]; t.ls(d['haarlinien'],*([1.3] if fein else [])); fl_(t.fl('haut',d['ohr']),'ohr').ls(d['ohrlinien'],*([1.5] if fein else []))
-    for f_,q in d.get('muetze',[]): t.fl('muetze',q) if f_ in('muetze','band') else t.s(f_,[q],2)
+    for f_,q in d.get('muetze',[]): t.fl('muetze',q) if f_ in('muetze','band') else t.f('glas',q) if f_=='glas' else t.s(f_,[q],2)
     for q in d.get('bart',[]): t.f('haar',q)
     if 'haarband' in d: t.fl('gruen',d['haarband'],2.2)
     if 'kappenrippen' in d: t.ls(d['kappenrippen'],1.4)
