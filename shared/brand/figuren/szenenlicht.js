@@ -132,7 +132,9 @@ export function beleuchte(svg, licht, id = `licht-${svg.dataset.figur}`) {
     // Eigene Hülle um die Figur: Die Lichtrichtung dreht sich nicht mit der Pose
     huelle = document.createElementNS(NS, 'g');
     huelle.dataset.licht = '';
-    const figur = svg.querySelector('[data-teil="figur"]');
+    // Äußerste Gruppe nehmen: Figuren im Rollstuhl sind als Ganzes auf die Standlinie verschoben
+    let figur = svg.querySelector('[data-teil="figur"]');
+    while (figur.parentNode !== svg) figur = figur.parentNode;
     figur.id = `${id}-figur`;
     huelle.append(figur);
     svg.append(document.createElementNS(NS, 'defs'), huelle);

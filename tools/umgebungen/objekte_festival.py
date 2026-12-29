@@ -2,12 +2,12 @@
 
 import math
 
-from motive import logo, regenbogenflagge
+from motive import logo
 from objekte import gesetzt, hublift
 from rock import (
-    BLAU, BLAU2, BLAU_L, BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, GUSS, GUSS_L, FLAMME, FLAMME2, FLAMME3, LEINEN, LEINEN_L, MESSING, MESSING_L,
-    ESSE, ESSE2, KRUSTE_L, OLIV, OLIV2, OLIV_L, QUALM, ROST, PECH, PECH_L, SCHILD, SCHILD_L, STAHL, STAHL_L, STROH, STROH2, STROH3, STROH_L,
-    TEER, TEER2, TEER_L, TUCH, TUCH2, TUCH_L, VIOLETT, VIOLETT_L, balken, bogen, fl,
+    BLAU, BLAU2, BLAU_L, BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, CI_GOLD, CI_GOLD_L, CI_GRUEN, CI_GRUEN_L, CI_LILA, CI_LILA_L, CI_ROT, CI_ROT_L, GUSS, GUSS_L, FLAMME, FLAMME2, FLAMME3, LEINEN, LEINEN_L, MESSING, MESSING_L,
+    ESSE, ESSE2, KRUSTE_L, OLIV, OLIV2, OLIV_L, LACKGRUEN, QUALM, ROST, PECH, PECH_L, SCHILD, SCHILD_L, STAHL, STAHL_L, STROH, STROH2, STROH3, STROH_L,
+    TEER, TEER_L, TUCH, TUCH2, TUCH_L, VIOLETT, VIOLETT_L, balken, bogen, fl,
     gluehen, grasbueschel, kratzer, niete, platt, rad_d, rau, rollizeichen, schn, stange, stueck, viereck, zug,
 )
 from tiere import kuh, traktor
@@ -69,14 +69,14 @@ def foodtruck(p):
     o += stueck(esse, ESSE, None, 1.1, 0, 1, fl(rau([(94, -236), (92, -212), (98, -190), (130, -190), (130, -236)], 1, 8), ESSE2) + fl(strom([(90, -232), (86, -216), (91, -204), (84, -190)], [15, 6, 5, 8]), FLAMME) + fl(strom([(90, -232), (87, -216), (90, -204)], [8, 3, 1]), FLAMME3))
     # Aufbau
     d = rau([(-168, -30), (-172, -66), (-166, -92), (-150, -124), (-136, -140), (-98, -146), (-98, -190), (-86, -200), (30, -202), (152, -198), (163, -186), (166, -110), (163, -30)], 1.2, 26)
-    innen = fl(rau([(136, -210), (142, -160), (134, -110), (141, -60), (136, -20), (180, -20), (180, -210)], 2.4, 14), TEER2)
-    innen += kratzer((-90, -196, 220, 26), 20, TEER_L, 3, (10, 34), (0.8, 2), 4) + kratzer((-160, -84, 290, 30), 14, LINIE, 6, (6, 16), (0.8, 1.6), 8)
+    innen = fl(rau([(136, -210), (142, -160), (134, -110), (141, -60), (136, -20), (180, -20), (180, -210)], 2.4, 14), CI_GRUEN)
+    innen += kratzer((-90, -196, 220, 26), 20, CI_GRUEN_L, 3, (10, 34), (0.8, 2), 4) + kratzer((-160, -84, 290, 30), 14, LINIE, 6, (6, 16), (0.8, 1.6), 8)
     aussen = 'M-190 -20V-84Q-150 -92 -122 -86Q-134 -80 -140 -75Q-98 -88 -52 -78Q-76 -74 -88 -68Q-40 -76 14 -62Q-28 -62 -50 -55Q-22 -54 -2 -44Q-40 -48 -72 -20Z'
     mitte = 'M-190 -20V-74Q-158 -80 -138 -76Q-148 -70 -152 -66Q-116 -76 -84 -70Q-104 -64 -114 -59Q-78 -66 -42 -60Q-76 -56 -92 -46L-110 -20Z'
     kern = 'M-190 -20V-64Q-170 -68 -158 -66Q-164 -61 -168 -57Q-142 -64 -122 -58Q-142 -52 -152 -40V-20Z'
     innen += zug(aussen, 1.5) + fl(aussen, FLAMME) + fl(mitte, FLAMME2) + fl(kern, FLAMME3)
     innen += fl(rau([(120, -52), (134, -60), (142, -48), (156, -54), (170, -60), (170, -20), (112, -20)], 1.4, 7), ROST) + schn([((-98, -148), (-99, -32), 2.6, 0)], LINIE)
-    o += stueck(d, TEER, None, 1.3, 5, 1.1, innen)
+    o += stueck(d, LACKGRUEN, None, 1.3, 5, 1.1, innen)
     # Fahrerfenster mit Riss
     o += platt(rau([(-155, -92), (-145, -118), (-132, -131), (-106, -133), (-105, -92)], 0.7, 16), p['fenster'] if p['stern'] else '#2B3B40', 1.1)
     o += schn([((-142, -100), (-124, -126), 3, 0), ((-133, -98), (-117, -122), 1.6, 0)], LEINEN_L) + schn([((-108, -128), (-118, -112), 1.4), ((-118, -112), (-110, -100), 1.2), ((-118, -112), (-128, -114), 1)], LINIE)
@@ -93,11 +93,11 @@ def foodtruck(p):
         a, b, a2, b2 = -85 + i * 25.3, -85 + (i + 1) * 25.3, -97 + i * 28, -97 + (i + 1) * 28
         t = z.uniform(-3, 5)
         q = rau([(a, -169), (b, -169), (b2, -141 + z.uniform(-2, 1)), ((b2 + a2) / 2 + 4, -133 + t), ((b2 + a2) / 2 - 3, -138 + t), (a2 + 4, -132 + t), (a2, -140)], 0.6, 16)
-        streifen += stueck(q, LEINEN if i % 2 else BLUTROT, None, 1, 2.4, 0.9)
+        streifen += stueck(q, LEINEN if i % 2 else CI_GOLD, None, 1, 2.4, 0.9)
         faeden += [((a + 6, -166), (a2 + 8, -146), 2)]
     o += streifen + schn(faeden, LEINEN_L, 0.7)
     o += balken((-90, -84), (118, -85), 11, 11, BRETT, BRETT_L, 1.1, 4, 10)
-    o += gesetzt(51, -58, logo(38, LEINEN_L), -3)
+    o += gesetzt(51, -58, logo(38, CI_GOLD), -3)
     # Lampen am Dachrand
     kette = [(-94, -192), (-40, -180), (14, -191), (80, -179), (158, -192)]
     o += zug(rund(kette), 0.9) + ''.join(gluehen(x, y, 9, FLAMME2, 0.2) + platt(rad_d(x, y, 3.6, 4.4, 9), FLAMME3, 0.7) for x, y in ((-68, -181), (-40, -175), (-12, -181), (48, -179), (80, -174), (118, -178)))
@@ -122,7 +122,7 @@ def wimpelkette(p, b=420):
 
     def seil(t):
         return (-b / 2 + b * t, -181 + 58 * 4 * t * (1 - t))
-    farben = ((BLUTROT, BLUTROT_L), (LEINEN, None), (TEER, TEER_L), (VIOLETT, VIOLETT_L), (MESSING, MESSING_L), (OLIV, OLIV_L))
+    farben = ((CI_GOLD, CI_GOLD_L), (CI_GRUEN, CI_GRUEN_L), (CI_LILA, CI_LILA_L), (LEINEN, None), (CI_ROT, CI_ROT_L), (CI_GRUEN, CI_GRUEN_L))
     m = 13
     for i in range(m):
         t1, t2 = 0.035 + i * 0.93 / m, 0.035 + (i + 0.84) * 0.93 / m
@@ -211,11 +211,11 @@ def rollstuhlpodest(p):
     o += stange([(112, -78), (112, -98)], 3.4) + stange([(150, -78), (150, -98)], 3.4) + balken((100, -101), (162, -101), 9, 9, seed=5, maser=4)
     o += stange([(-168, -108), (168, -108)], 3.6) + stange([(-170, -138), (170, -138)], 6, GUSS, STAHL_L)
     # Banner
-    o += gesetzt(-82, -116, regenbogenflagge(92, 44, 2.5))
+    o += stueck(rau([(-130, -137), (-82, -132), (-34, -137), (-35, -97), (-82, -92), (-128, -97)], 0.8, 14), CI_GRUEN, CI_GRUEN_L, 1.1, 2.6) + gesetzt(-82, -115, logo(40, CI_GOLD), -1)
     # Sonnendach aus geflickter Plane
     dach = [(-190, -226), (-120, -246), (0, -270), (120, -246), (190, -226), (172, -212), (152, -224), (128, -210), (102, -224), (76, -209), (50, -224), (26, -208), (0, -223), (-26, -210), (-50, -224), (-76, -208), (-102, -224), (-128, -211), (-152, -224), (-172, -211)]
     bahn = ''.join(fl(rau([(0, -272), (a, -224), (a + 52, -224)], 0.6, 20), LEINEN) for a in (-154, -50, 50, 154))
-    o += stueck(rau(dach, 1, 14), BLUTROT, None, 1.2, 0, 1.1, bahn + schn([((0, -270), (a, -218), 2, 0.02) for a in (-154, -102, -50, 2, 50, 102, 154)], LINIE) + schn([((-8, -262), (a, -230), 1.8, 0.02) for a in (-140, -118, -84, -64)], LEINEN_L))
+    o += stueck(rau(dach, 1, 14), CI_GOLD, None, 1.2, 0, 1.1, bahn + schn([((0, -270), (a, -218), 2, 0.02) for a in (-154, -102, -50, 2, 50, 102, 154)], LINIE) + schn([((-8, -262), (a, -230), 1.8, 0.02) for a in (-140, -118, -84, -64)], LEINEN_L))
     o += rollizeichen(0, -34, 42) + grasbueschel((-150, -60, 70, 150), 13)
     # Zugang ohne steile Rampe: Hublift bis auf Podesthöhe
     return o + f'<g transform="translate(238 0)">{hublift()}</g>'
@@ -229,7 +229,7 @@ def rollstuhl(p):
     o += stange([(20, -52), (31, -108), (46, -109)], 4.6, GUSS, STAHL_L) + stange([(33, -109), (47, -110)], 5.6, PECH, PECH_L)
     lehne = rau([(13, -62), (22, -92), (26, -107), (38, -104), (35, -84), (27, -58)], 0.6, 12)
     o += stueck(lehne, PECH, None, 1.1, 2.4, 0.8, schn([((18, -68), (27, -100), 2.4, 0)], VIOLETT_L)) + ''.join(niete(x, y, 1.6, STAHL_L) for x, y in ((21, -65), (24.5, -75), (28, -86), (31, -97)))
-    o += stueck(rau([(-42, -66), (24, -64), (24, -53), (-42, -55)], 0.6, 16), VIOLETT, VIOLETT_L, 1.1, 2.4)
+    o += stueck(rau([(-42, -66), (24, -64), (24, -53), (-42, -55)], 0.6, 16), CI_LILA, CI_LILA_L, 1.1, 2.4)
     o += stange([(-10, -64), (-9, -82), (16, -83)], 4, GUSS, STAHL_L, 1, True)
     # Greifrad: Reifen, Speichen, Speichenschutz
     cx, cy = 8, -33

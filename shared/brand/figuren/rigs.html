@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bewegliche Band-Figuren · Jeff Dich Festival</title>
+    <title>Bewegliche Figuren · Jeff Dich Festival</title>
     <style>
       :root {
         --gruen: #002808;
@@ -113,17 +113,27 @@
   </head>
   <body>
     <div class="seite">
-      <h1>Bewegliche Band-Figuren</h1>
+      <h1>Bewegliche Figuren</h1>
       <div id="buehne" role="img" aria-label="Figur in der gewählten Pose"></div>
       <div id="regler"></div>
     </div>
     <script type="module">
-      import { GELENKE, gehen, nicken, poseFuer, setzePose } from './rigs/steuerung.js';
+      import {
+        GELENKE,
+        IM_ROLLSTUHL,
+        gehen,
+        grundpose,
+        nicken,
+        poseFuer,
+        rollen,
+        setzePose,
+      } from './rigs/steuerung.js';
       import {
         GELENKE_FRONTAL,
         gehenFrontal,
         nickenFrontal,
         poseFuerFrontal,
+        rollenFrontal,
         setzePoseFrontal,
       } from './rigs/steuerung-frontal.js';
 
@@ -143,6 +153,7 @@
         },
         handform: 'hand_form',
         gehen: gehenFrontal,
+        rollen: rollenFrontal,
         nicken: nickenFrontal,
         poseFuer: poseFuerFrontal,
         setzePose: setzePoseFrontal,
@@ -164,6 +175,7 @@
           },
           handform: 'hand',
           gehen,
+          rollen,
           nicken,
           poseFuer,
           setzePose,
@@ -176,6 +188,7 @@
         lachen: 'Lachen',
         singen: 'Singen',
         schreien: 'Schreien',
+        ernst: 'Ernst',
         zwinkern: 'Zwinkern',
       };
       const wahl = {
@@ -187,6 +200,16 @@
         grund: '#ffffff',
       };
       const ansicht = () => ANSICHTEN[wahl.ansicht];
+      const sitzt = () => IM_ROLLSTUHL.has(wahl.figur);
+      // Im Rollstuhl entfallen die Posen, die nur aus Beinarbeit bestehen
+      const posen = () =>
+        sitzt()
+          ? Object.fromEntries(
+              Object.entries(ansicht().posen)
+                .filter(([p]) => !['breit', 'schritt', 'sprung', 'sitzen', 'huefte'].includes(p))
+                .map(([p, text]) => [p, p === 'stehen' ? 'Ruhe' : text]),
+            )
+          : ansicht().posen;
       const gruppen = () => [
         ['ansicht', 'Ansicht', { front: 'Vorn', profil: 'Seite', ruecken: 'Hinten' }],
         [
@@ -197,10 +220,16 @@
             gitarrist: 'Gitarrist',
             bassistin: 'Bassistin',
             schlagzeuger: 'Schlagzeuger',
+            elfe: 'Rollstuhlfahrerin mit Rock-Shirt',
+            rollstuhlfahrerin: 'Türkise Rollstuhlfahrerin',
           },
         ],
-        ['pose', 'Pose', ansicht().posen],
-        ['bewegung', 'Bewegung', { aus: 'Aus', gehen: 'Gehen', nicken: 'Kopfnicken' }],
+        ['pose', 'Pose', posen()],
+        [
+          'bewegung',
+          'Bewegung',
+          { aus: 'Aus', gehen: sitzt() ? 'Fahren' : 'Gehen', nicken: 'Kopfnicken' },
+        ],
         [
           'mimik',
           'Gesicht',
@@ -260,10 +289,11 @@
         const text = await lade(wahl.figur + ansicht().endung);
         if (nummer !== laden) return;
         if (!behalten) {
-          if (!(wahl.pose in ansicht().posen)) wahl.pose = 'stehen';
+          if (!(wahl.pose in posen())) wahl.pose = 'stehen';
           pose = ansicht().poseFuer(wahl.figur, wahl.pose);
         }
         svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+        pose = { ...grundpose(svg), ...pose };
         buehne.replaceChildren(svg);
         baueRegler();
         aktualisiere();
@@ -274,8 +304,8 @@
         else pose[gruppe] = wert;
         // Vorn und hinten teilen sich die Gelenke: Beim Umdrehen bleibt die Pose stehen
         if (gruppe === 'ansicht') return wechsle(hole === ansicht().poseFuer);
-        if (gruppe === 'figur') return wechsle(wahl.pose === 'eigene');
-        if (gruppe === 'pose') pose = hole(wahl.figur, wert);
+        if (gruppe === 'figur') return wechsle(wahl.pose === 'eigene' && !sitzt());
+        if (gruppe === 'pose') pose = { ...grundpose(svg), ...hole(wahl.figur, wert) };
         // Ein Instrument braucht die Faust, eine offene Hand hält nichts
         if (gruppe === 'instrument') pose[handform] = wert === 'stick' ? 'faust' : 'offen';
         if (gruppe === 'instrument' && wert === 'mikro' && handform === 'hand') pose.hand = 'faust';
@@ -299,6 +329,7 @@
         }
         const gelenke = el('fieldset', {}, el('legend', { textContent: 'Gelenke' }));
         for (const [name, [titel, min, max]] of Object.entries(ansicht().gelenke)) {
+          if (!svg.querySelector(`[data-teil="${name}"]`)) continue;
           const i = el('input', { type: 'range', name, min, max, step: 1, value: 0 });
           i.addEventListener('input', () => {
             pose[name] = Number(i.value);
@@ -359,9 +390,12 @@
       });
 
       function takt(zeit) {
-        const { gehen: laufe, nicken: nicke, handform } = ansicht();
+        const { gehen: laufe, rollen: rolle, nicken: nicke, handform } = ansicht();
         const { auge, mimik, [handform]: hand } = pose;
-        if (svg && wahl.bewegung === 'gehen')
+        if (svg && wahl.bewegung === 'gehen' && sitzt()) {
+          const fahrt = rolle((zeit / 1500) % 1, wahl.figur === 'rollstuhlfahrerin');
+          zeichne({ ...pose, ...fahrt, auge, mimik });
+        } else if (svg && wahl.bewegung === 'gehen')
           zeichne({ ...laufe((zeit / 1100) % 1), auge, mimik, [handform]: hand });
         if (svg && wahl.bewegung === 'nicken') zeichne(nicke((zeit / 600) % 1, pose));
         requestAnimationFrame(takt);

@@ -32,6 +32,9 @@ STROH, STROH_L = '#A67E36', '#E9CD84'
 STROH2, STROH3, TEER2, ESSE, ESSE2, BLAU, BLAU2, BLAU_L, TUCH, TUCH2, TUCH_L, KRUSTE_L, OLIV2, ROST, QUALM = (
     '#BF9344', '#6B4C22', '#123335', '#4A3A58', '#241B30', '#33506A', '#20354A', '#7C9DB4', '#9DA9A8', '#64716F', '#D9DECF', '#7A6A92', '#27301B', '#6B3520', '#4A4F52',
 )
+# CI-Farben für Stoffe, Lack und Aufkleber (Rot bleibt über stimmung.FEST unverändert)
+LACKGRUEN = '#0F4A20'
+CI_GRUEN, CI_GRUEN_L, CI_GOLD, CI_GOLD_L, CI_LILA, CI_LILA_L, CI_ROT, CI_ROT_L = '#002808', '#4E8A55', '#E9B628', '#FBE6A2', '#8300E9', '#C48BFA', '#E42441', '#FF8C8C'
 FLAMME, FLAMME2, FLAMME3 = '#D8431A', '#F28A1D', '#F6CF73'
 FARBEN = {w for w in list(globals().values()) if isinstance(w, str) and w.startswith('#') and len(w) == 7 and w != LINIE}
 

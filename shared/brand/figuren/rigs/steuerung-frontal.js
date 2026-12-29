@@ -10,6 +10,8 @@
  * Kopf und Oberkörper: positiv = Neigung zur linken Seite der Figur.
  * kurz_<teil>: Verkürzung für Glieder, die auf den Betrachter zu oder von ihm weg zeigen (1 = volle Länge).
  */
+import { IM_ROLLSTUHL, grundpose, ohneBeine } from './steuerung.js';
+
 export const GELENKE_FRONTAL = {
   kopf: ['Kopf neigen', -18, 18],
   oberkoerper: ['Oberkörper', -10, 10],
@@ -116,19 +118,27 @@ const JE_FIGUR = {
   gitarrist: mikro(12, 0.5, -125, 0),
   bassistin: mikro(12, 0.7, -155, 0),
   schlagzeuger: mikro(12, 0.5, -138, 10),
+  rollstuhlfahrerin: mikro(12, 0.7, -155, 0),
+  // Kurzer rechter Arm: Das Mikrofon steht schräg vor dem Kinn
+  elfe: mikro(34, 0.9, -172, 0),
 };
 
+// Im Rollstuhl liegen die Hände in Ruhe auf den Beinen; jede andere Pose beginnt mit ausgestreckten Armen
+const ARME_FREI = beide({ kurz_unterarm: 1, hand: 0 });
+
 /** Gespeicherte Pose, passend zur Figur. */
-export const poseFuerFrontal = (figur, name) => ({
-  ...POSEN_FRONTAL[name],
-  ...JE_FIGUR[figur]?.[name],
-});
+export const poseFuerFrontal = (figur, name) => {
+  const pose = { ...POSEN_FRONTAL[name], ...JE_FIGUR[figur]?.[name] };
+  if (!IM_ROLLSTUHL.has(figur)) return pose;
+  return name === 'stehen' ? {} : { ...ARME_FREI, ...ohneBeine(pose) };
+};
 
 const summe = (pose, seite) =>
   ['oberarm', 'unterarm', 'hand'].reduce((s, t) => s + (pose[`${t}_${seite}`] ?? 0), 0);
 
 /** Pose auf ein geladenes Front- oder Rückenbild anwenden; nicht genannte Gelenke gehen in die Ruhelage. */
-export function setzePoseFrontal(svg, pose = {}) {
+export function setzePoseFrontal(svg, winkelwerte = {}) {
+  const pose = { ...grundpose(svg), ...winkelwerte };
   const hinten = svg.dataset.ansicht === 'hinten';
   for (const g of svg.querySelectorAll('[data-teil]')) {
     const { teil, px, py } = g.dataset;
@@ -206,6 +216,22 @@ export function gehenFrontal(t) {
   }
   pose.y = 5 * Math.cos(2 * p) - 5;
   return pose;
+}
+
+/** Rollstuhl fahren, von vorn oder hinten gesehen, t von 0 bis 1 (endlos wiederholbar). */
+export function rollenFrontal(t, schieben = false) {
+  const p = t * 2 * Math.PI;
+  const pose = { kopf: 1.2 * Math.sin(p) };
+  if (!schieben) return pose;
+  const s = (1 - Math.cos(p)) / 2;
+  for (const seite of ['links', 'rechts']) {
+    pose[`oberarm_${seite}`] = 34 - 6 * s;
+    pose[`kurz_oberarm_${seite}`] = 0.86 + 0.1 * s;
+    pose[`unterarm_${seite}`] = -38 + 14 * s;
+    pose[`kurz_unterarm_${seite}`] = 0.78 + 0.14 * s;
+    pose[`hand_${seite}`] = 4;
+  }
+  return { ...pose, hand_form: 'faust', instrument: 'ohne' };
 }
 
 /** Kopfnicken und Federn in den Knien über einer beliebigen Pose, t von 0 bis 1. */

@@ -1,5 +1,5 @@
 /**
- * Überzeichnete Gangarten für die Rigs im Profil (Blickrichtung links).
+ * Gangarten für die Rigs im Profil (Blickrichtung links).
  *
  *   import { beinmasse, schreiten, anhalten } from './gangarten.js';
  *   const masse = beinmasse(svg);
@@ -46,23 +46,74 @@ function arme(p, lehne, { mitte, schwung, beuge, knick, hand, nach, sacken, fern
  * hub    Höhe des Fußes beim Durchschwingen             ferse  Fußspitze hoch beim Aufsetzen, in Grad
  * tief   Hüfte dauerhaft tiefer                         federn Auf und Ab der Hüfte
  * fall   wann im Schritt die Hüfte am tiefsten ist      zug    Körper stockt beim Auftreten und zieht nach
+ * knie   statt tief, federn und fall: Beugung des Standbeins in Grad, die Hüfte liegt so hoch wie damit möglich
  * doppelt  zweimal federn je Schritt statt einmal
+ * lot    1 = die Schritte liegen unter dem Körper wie im Stand, 0 = die Füße gehen ihm voraus
  * oben   Haltung von Kopf und Oberkörper, k = Nicken je Schritt     arme  siehe arme()
  */
 export const GANGARTEN = {
-  // Rockstar auf dem Weg zur Bühne: Brust raus, Beine werfen, Arme schlenkern weit
+  // Alltag: aufrecht, das Standbein fast gestreckt, der Kopf ruhig. Die vier unterscheiden sich in Schritt und Armen.
+
+  // Sängerin: federnder Schritt, die Arme schwingen am weitesten
   stolz: {
-    weite: 600,
-    stand: 0.56,
-    hub: 120,
-    ferse: 30,
-    tief: 44,
-    federn: 20,
-    fall: 0.1,
-    zug: 0.35,
-    oben: (k) => ({ oberkoerper: 7 - 4 * k, kopf: 4 - 13 * k, braue: -4 }),
-    arme: { mitte: -4, schwung: 36, beuge: 8, knick: 13, hand: 24, nach: 0.11, sacken: 4 },
+    weite: 400,
+    stand: 0.58,
+    hub: 52,
+    ferse: 20,
+    knie: 12,
+    zug: 0.15,
+    lot: 1,
+    oben: (k) => ({ oberkoerper: -2 - k, kopf: 2 - 3 * k, braue: -4 }),
+    arme: { mitte: 0, schwung: 24, beuge: 8, knick: 8, hand: 9, nach: 0.1, sacken: 2 },
   },
+  // Schlagzeuger: fester, kurzer Schritt, schwere Arme
+  fest: {
+    weite: 350,
+    stand: 0.61,
+    hub: 58,
+    ferse: 14,
+    knie: 12,
+    zug: 0.25,
+    lot: 1,
+    oben: (k) => ({ oberkoerper: -4 - 2 * k, kopf: 5 - 3 * k, braue: -6 }),
+    arme: { mitte: 0, schwung: 17, beuge: 9, knick: 6, hand: 8, nach: 0.12, sacken: 3 },
+  },
+  // Gitarrist: lange, flache Schritte, die Arme schlenkern spät hinterher
+  latschen: {
+    weite: 420,
+    stand: 0.57,
+    hub: 34,
+    ferse: 24,
+    knie: 12,
+    zug: 0.25,
+    lot: 1,
+    oben: (k) => ({ oberkoerper: -3 - k, kopf: 1 - 4 * k, braue: 6 }),
+    arme: { mitte: -2, schwung: 19, beuge: 7, knick: 8, hand: 12, nach: 0.14, sacken: 3 },
+  },
+  // Bassistin: kleiner, weicher Schritt, beide Arme pendeln leicht versetzt
+  locker: {
+    weite: 350,
+    stand: 0.6,
+    hub: 42,
+    ferse: 16,
+    knie: 12,
+    zug: 0.2,
+    lot: 1,
+    oben: (k) => ({ oberkoerper: -2 - 2 * k, kopf: 3 - 5 * k, braue: -3 }),
+    arme: {
+      mitte: 0,
+      schwung: 17,
+      beuge: 8,
+      knick: 8,
+      hand: 10,
+      nach: 0.12,
+      sacken: 3,
+      fern: 0.44,
+    },
+  },
+
+  // Nur für einzelne Szenen, stark überzeichnet:
+
   // Monster im Anmarsch: Knie bis zur Hüfte, der Körper sackt ein, die Arme baumeln schwer davor
   stampfen: {
     weite: 470,
@@ -76,31 +127,19 @@ export const GANGARTEN = {
     oben: (k) => ({ oberkoerper: -8 - 6 * k, kopf: 11 - 16 * k, braue: -8, kiefer: 3 + 9 * k }),
     arme: { mitte: 0, schwung: 23, beuge: 7, knick: 9, hand: 22, nach: 0.13, sacken: 8 },
   },
-  // Lässig nach hinten gelehnt, die Stiefel gehen voraus, die Arme schleifen hinterher
-  latschen: {
-    weite: 720,
-    stand: 0.54,
-    hub: 90,
-    ferse: 44,
-    tief: 84,
-    federn: 16,
-    fall: 0.2,
-    zug: 0.5,
-    oben: (k) => ({ oberkoerper: 13 - 3 * k, kopf: -8 - 9 * k, braue: 8 }),
-    arme: { mitte: -6, schwung: 25, beuge: 8, knick: 11, hand: 28, nach: 0.14, sacken: 5 },
-  },
   // Tief in den Knien, zweimal Federn und Nicken je Schritt, beide Arme pendeln fast gemeinsam
   grooven: {
     weite: 400,
     stand: 0.6,
     hub: 70,
     ferse: 22,
-    tief: 66,
+    tief: 50,
     federn: 17,
     fall: 0.06,
     doppelt: true,
+    lot: 1,
     zug: 0.45,
-    oben: (k) => ({ oberkoerper: 8 - 6 * k, kopf: 9 - 27 * k, braue: -6 }),
+    oben: (k) => ({ oberkoerper: -1 - 5 * k, kopf: 7 - 18 * k, braue: -6 }),
     arme: {
       mitte: -2,
       schwung: 25,
@@ -114,12 +153,12 @@ export const GANGARTEN = {
   },
 };
 
-/** Jede Figur hat ihren eigenen Gang und ist schon daran zu erkennen. */
+/** Der Alltagsgang jeder Figur. `stampfen` und `grooven` wählt eine Szene ausdrücklich. */
 export const GANG_JE_FIGUR = {
   saengerin: 'stolz',
-  schlagzeuger: 'stampfen',
+  schlagzeuger: 'fest',
   gitarrist: 'latschen',
-  bassistin: 'grooven',
+  bassistin: 'locker',
 };
 
 /** Gelenke der Beine aus einem geladenen Rig im Profil. */
@@ -140,36 +179,61 @@ export function beinmasse(svg) {
 const ABSATZ = 34;
 const BALLEN = -72;
 
+const glieder = ({ huefte, knie, knoechel }) => {
+  const a = [knie[0] - huefte[0], knie[1] - huefte[1]];
+  const b = [knoechel[0] - knie[0], knoechel[1] - knie[1]];
+  return { a, b, la: Math.hypot(...a), lb: Math.hypot(...b) };
+};
+
+/** Lage des Knöchels zur Hüfte in Ruhehöhe. */
+function knoechelziel({ huefte, knoechel, sohle }, { vor, hoch = 0, neig = 0 }) {
+  const px = neig > 0 ? ABSATZ : BALLEN;
+  const h = sohle - knoechel[1];
+  const [c, s] = [Math.cos(neig * RAD), Math.sin(neig * RAD)];
+  return { x: -vor + px + (-px * c + h * s), y: sohle - hoch + (-px * s - h * c) - huefte[1] };
+}
+
+/** So tief liegt die Hüfte, wenn das tragende Bein im Knie um `knie` Grad gebeugt ist. */
+function aufrecht(masse, fuesse, knie) {
+  const { la, lb } = glieder(masse);
+  const lang2 = la * la + lb * lb + 2 * la * lb * Math.cos(knie * RAD);
+  const [m, n] = fuesse.map((f) => {
+    const { x, y } = knoechelziel(masse, f);
+    return y - Math.sqrt(Math.max(0, lang2 - x * x));
+  });
+  // Weiches Maximum, damit der Wechsel von Bein zu Bein nicht ruckt
+  return (m + n + Math.sqrt((m - n) ** 2 + 36)) / 2;
+}
+
 /**
  * Winkel eines Beins, damit der Fuß am Ziel steht. vor: Knöchel vor der Hüfte, hoch: Sohle über dem Boden,
  * neig: Fußspitze hoch (positiv, rollt über den Absatz) oder Ferse hoch (negativ, rollt über den Ballen).
  */
-function bein({ huefte, knie, knoechel, sohle }, { vor, hoch = 0, neig = 0 }, tief) {
-  const a = [knie[0] - huefte[0], knie[1] - huefte[1]];
-  const b = [knoechel[0] - knie[0], knoechel[1] - knie[1]];
-  const [la, lb] = [Math.hypot(...a), Math.hypot(...b)];
-  const px = neig > 0 ? ABSATZ : BALLEN;
-  const h = sohle - knoechel[1];
-  const [c, s] = [Math.cos(neig * RAD), Math.sin(neig * RAD)];
-  const x = -vor + px + (-px * c + h * s);
-  const y = sohle - hoch + (-px * s - h * c) - huefte[1] - tief;
+function bein(masse, ziel, tief) {
+  const { a, b, la, lb } = glieder(masse);
+  const { x, y: unterHuefte } = knoechelziel(masse, ziel);
+  const y = unterHuefte - tief;
   const weit = Math.hypot(x, y);
   const d = klemme(weit, Math.abs(la - lb) + 1, (la + lb) * 0.9995);
   const phi = (v) => Math.atan2(-v[0], v[1]);
-  const ziel = phi([x, y]);
-  const oben = ziel + Math.acos(klemme((la * la + d * d - lb * lb) / (2 * la * d), -1, 1));
-  const unten = ziel - Math.acos(klemme((lb * lb + d * d - la * la) / (2 * lb * d), -1, 1));
+  const mitte = phi([x, y]);
+  const oben = mitte + Math.acos(klemme((la * la + d * d - lb * lb) / (2 * la * d), -1, 1));
+  const unten = mitte - Math.acos(klemme((lb * lb + d * d - la * la) / (2 * lb * d), -1, 1));
   const oberschenkel = (oben - phi(a)) / RAD;
   const unterschenkel = (phi(b) - unten) / RAD + oberschenkel;
   return {
     oberschenkel,
     unterschenkel,
-    fuss: klemme(neig - oberschenkel + unterschenkel, -45, 45),
+    fuss: klemme((ziel.neig ?? 0) - oberschenkel + unterschenkel, -45, 45),
     fehlt: weit - d,
   };
 }
 
-function haltung(masse, nah, fern, tief, oben) {
+function haltung(masse, art, nahRoh, fernRoh, lage, oben) {
+  // Im Stand liegen die Knöchel der Rigs hinter der Hüfte. Ohne diesen Versatz wirkt der Körper zurückgekippt
+  const versetzt = (masse.knoechel[0] - masse.huefte[0]) * (GANGARTEN[art].lot ?? 0);
+  const [nah, fern] = [nahRoh, fernRoh].map((f) => ({ ...f, vor: f.vor - versetzt }));
+  const tief = lage(masse, [nah, fern]);
   const pose = { ...oben, y: tief };
   const seiten = { nah: bein(masse, nah, tief), fern: bein(masse, fern, tief) };
   for (const [seite, w] of Object.entries(seiten))
@@ -205,8 +269,13 @@ function fuss(art, q, weite) {
   };
 }
 
-const hueftlage = ({ tief, federn, fall, doppelt }, p) =>
-  tief + federn * Math.cos((doppelt ? 4 : 2) * PI2 * (p - fall));
+/** Höhe der Hüfte an der Stelle p des Gangs, als Funktion der Fußstellung. */
+const hueftlage =
+  ({ knie, tief, federn, fall, doppelt }, p) =>
+  (masse, fuesse) =>
+    knie === undefined
+      ? tief + federn * Math.cos((doppelt ? 4 : 2) * PI2 * (p - fall))
+      : aufrecht(masse, fuesse, knie);
 
 function oberteil(art, p) {
   const { oben, arme: schwung, doppelt } = GANGARTEN[art];
@@ -220,6 +289,7 @@ export function schreiten(masse, art, phase, weite = GANGARTEN[art].weite) {
   const p = ((phase % 1) + 1) % 1;
   return haltung(
     masse,
+    art,
     fuss(art, p, weite),
     fuss(art, (p + 0.5) % 1, weite),
     hueftlage(GANGARTEN[art], p),
@@ -256,6 +326,7 @@ export function anhalten(masse, art, phase, u, danach = {}, weite = GANGARTEN[ar
     delete oben.hand;
     delete oben.instrument;
   }
-  const tief = mische(hueftlage(GANGARTEN[art], p), 12 + Math.max(0, danach.y ?? 0), v);
-  return haltung(masse, nah, fern, tief, oben);
+  const gehend = hueftlage(GANGARTEN[art], p);
+  const lage = (...f) => mische(gehend(...f), 4 + Math.max(0, danach.y ?? 0), v);
+  return haltung(masse, art, nah, fern, lage, oben);
 }

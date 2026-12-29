@@ -52,12 +52,58 @@ def abtasten(s,n=6):
 def bogen(cx,cy,r,a0,a1,n=9):
     """Kreisbogen in Grad (0 rechts, 90 unten) als Punktliste"""
     return [(cx+r*math.cos(math.radians(a0+(a1-a0)*i/(n-1))),cy+r*math.sin(math.radians(a0+(a1-a0)*i/(n-1)))) for i in range(n)]
+def sichel(p,b,ab=1.1,n=8):
+    """Schattenflaeche entlang einer Konturlinie p, in der Mitte b breit und an den Enden spitz.
+    Das Vorzeichen von b waehlt die Seite: positiv liegt in Laufrichtung rechts"""
+    q=abtasten(p,n); L=[0]
+    for u,v in zip(q,q[1:]): L.append(L[-1]+math.dist(u,v))
+    g=1 if b>0 else -1; A=[]; I=[]
+    for i,(x,y) in enumerate(q):
+        u,v=q[max(i-1,0)],q[min(i+1,len(q)-1)]; l=math.dist(u,v)+1e-9; nx,ny=-(v[1]-u[1])/l*g,(v[0]-u[0])/l*g
+        w=ab+abs(b)*max(0,math.sin(math.pi*L[i]/L[-1]))**.7; A.append((x+nx*ab,y+ny*ab)); I.append((x+nx*w,y+ny*w))
+    return 'M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in A+I[::-1])+'Z'
+def straehnen(leit,je=2,saat=1,rand=(.12,.3)):
+    """feine Straehnen zwischen Leitlinien: je Paar 'je' Zwischenlinien, Anfang und Ende leicht versetzt"""
+    import random
+    z=random.Random(saat); o=[]; P=[abtasten(l,12) for l in leit]
+    def dazu(p): a,b=round(z.random()*rand[0]*len(p)),round(z.random()*rand[1]*len(p)); q=p[a:len(p)-b]; k=max(1,(len(q)-1)//4); o.append([(x,y,False) for x,y in q[::k]])
+    for i,p in enumerate(P):
+        dazu(p)
+        if i+1<len(P):
+            for j in range(1,je+1): t=j/(je+1); dazu([(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t) for a,b in zip(p,P[i+1])])
+    return o
+def locken(umriss,abstand,saat=1,r=3.4,m=4):
+    """kurzes krauses Haar: kleine offene Bogen, unregelmaessig verteilt, mit Abstand m zum Rand"""
+    import random
+    z=random.Random(saat); p=pts(umriss); u=abtasten(p+[p[0]],5); o=[]; xs=[q[0] for q in u]; ys=[q[1] for q in u]; reihe=0; y=min(ys)
+    def innen(x,y):
+        d=False
+        for (a,b),(c,e) in zip(u,u[1:]):
+            if (b>y)!=(e>y) and x<(c-a)*(y-b)/(e-b)+a: d=not d
+        return d and min(math.dist((x,y),q) for q in u)>m
+    while y<max(ys):
+        x=min(xs)+(abstand/2 if reihe%2 else 0)
+        while x<max(xs):
+            cx,cy=x+z.uniform(-.22,.22)*abstand,y+z.uniform(-.2,.2)*abstand; w=z.uniform(0,360); s=r*z.uniform(.7,1.1); weite=z.uniform(170,265)
+            if innen(cx,cy): o.append([(cx+s*math.cos(math.radians(w+weite*i/4)),cy+s*math.sin(math.radians(w+weite*i/4)),False) for i in range(5)])
+            x+=abstand
+        y+=abstand*.86; reihe+=1
+    return o
+def dunkler(farbe,k):
+    """zweiter Ton einer Farbe: k<1 dunkler, k>1 heller"""
+    c=[int(farbe[i:i+2],16) for i in(1,3,5)]; return '#'+''.join(f'{round(v*k if k<=1 else 255-(255-v)*(2-k)):02X}' for v in c)
 class Teil:
     def __init__(s,pal): s.o=[]; s.pal=pal
     def f(s,farbe,p,d=None): s.o.append(f'<path data-farbe="{farbe}" fill="{s.pal[farbe]}" d="{d or kurve(p,True)}"/>'); return s
     def fl(s,farbe,p,w=WK): s.o.append(f'<path data-farbe="{farbe}" fill="{s.pal[farbe]}" stroke="{s.pal["linie"]}" stroke-width="{w:g}" d="{kurve(p,True)}"/>'); return s
     def l(s,p,w=WI,zu=False): s.o.append(f'<path fill="none" stroke="{s.pal["linie"]}" stroke-width="{w:g}" d="{kurve(p,zu)}"/>'); return s
     def ls(s,liste,w=WI): s.o.append(f'<path fill="none" stroke="{s.pal["linie"]}" stroke-width="{w:g}" d="{"".join(kurve(p) for p in liste)}"/>'); return s
+    def sch(s,farbe,*l):
+        """Schatten entlang von Konturlinien: Paare (Linie, Breite), siehe sichel()"""
+        s.o.append(f'<path data-farbe="{farbe}" fill="{s.pal[farbe]}" d="{"".join(sichel(p,b) for p,b in l)}"/>'); return s
+    def s(s,farbe,l,w=WI):
+        """farbige Linien, zum Beispiel Lichtkanten und Schnuersenkel"""
+        s.o.append(f'<path data-farbe="{farbe}" fill="none" stroke="{s.pal[farbe]}" stroke-width="{w:g}" d="{"".join(kurve(p) for p in l)}"/>'); return s
     def k(s,farbe,x,y,r,w=WI,ry=None):
         st=f' stroke="{s.pal["linie"]}" stroke-width="{w:g}"' if w else ''
         s.o.append(f'<ellipse data-farbe="{farbe}" fill="{s.pal[farbe]}"{st} cx="{x:.1f}" cy="{y:.1f}" rx="{r:g}" ry="{ry or r:g}"/>'); return s

@@ -1,7 +1,7 @@
 # Band-Figuren: eine Fassung je Figur
 
 Sängerin, Gitarrist, Bassistin und Schlagzeuger in vereinfachtem Comicstil: Jede Figur hat einen Kopf und je
-Material genau eine Farbe, ohne Schatten und Verläufe. Vorlage ist das gemeinsame Bandbild. Zum Durchsehen:
+Material genau eine Farbe, ohne Schatten und Verläufe (Teamfiguren: ein flächiger Schattenton je Material, keine Verläufe). Vorlage ist das gemeinsame Bandbild. Zum Durchsehen:
 [`uebersicht.html`](https://daimpad.github.io/jeff-dich/brand/figuren/uebersicht.html) (nach dem Deploy).
 
 Eigene Posen: Im [Figuren-Baukasten](https://daimpad.github.io/jeff-dich/brand/figuren/baukasten/baukasten.html) lassen sich
@@ -70,6 +70,13 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 - Das Profilgesicht folgt einer neuen Vorlage, weil es im Bandbild kein Profil gibt.
 - Der hintere Arm und das hintere Bein sind Kopien der vorderen; die hintere Hand ist eigens gezeichnet (Handfläche statt
   Handrücken).
+
+**Teamfiguren im Rollstuhl:** `elfe` (weißes Haar, Rock-Shirt) und `rollstuhlfahrerin` (türkis, weißes Top), Dateien wie oben.
+
+- Die Ruhehaltung steht im SVG (`data-grund`), Posen bewegen nur Kopf, Oberkörper und Arme.
+- `rollen(t, schieben)` und `rollenFrontal(t, schieben)` lassen den Rollstuhl fahren, mit `schieben` treiben die Hände die
+  Greifreifen an. Von der Seite drehen sich `rad_nah`, `rad_fern`, `lenkrad_nah` und `lenkrad_fern` auch einzeln.
+- `elfe` hat rechts einen kurzen Arm mit kleiner Hand, links endet der Arm unter dem Ellbogen, wie in der Vorlage.
 
 Gitarre, Bass und Schlagzeug fehlen in dieser Fassung noch, ebenso passende Griffe.
 

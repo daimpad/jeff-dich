@@ -52,6 +52,8 @@ Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<z
 
 Regeln für alle Bilder: keine Waffen, keine gezackten Blitze (Nähe zum SS-Zeichen) und nichts, was an Halloween erinnert
 (Fledermäuse, Totenköpfe, leuchtende Augen). Als Zeichen dienen Jeff-Dich-Logo, Regenbogenflagge und Anarchiezeichen.
+Flagge und Anarchiezeichen sparsam setzen, nicht in jedem Bild. Schilder und Logo stehen in den CI-Farben (`CI_GRUEN`, `CI_GOLD`), Lila
+(`CI_LILA`) nur als Bühnenlicht.
 
 Gezeichnet in `tools/umgebungen/raeume.py` (Szenen), `moebel.py` (Einrichtung), `motive.py` (Plektren, Geweih,
 Kerzen, Hopfenranken, Tourbus, dazu die Zeichen `logo`, `regenbogenflagge`, `anarchie`), `raumlicht.py` (Schattenflächen, Lichtschnitte) und `freihand.py` (runde Ecken, Rohre,
@@ -107,6 +109,8 @@ farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `ris
   `ohne_licht(fn, …)` schaltet das für von Hand schraffierte Motive ab.
 - **Neue Gegenstände:** mit `rock.py` zeichnen. `stueck()` legt das Material zum Licht versetzt auf eine schwarze Form; Materialfarben
   stehen dort paarweise (Grundton, Lichtschnitt). Keine gezackten Blitze, keine Kreuze im Kreis, keine Zackenräder (Nähe zu NS-Symbolen).
+- **CI-Farben:** `CI_GRUEN`, `CI_GOLD`, `CI_LILA`, `CI_ROT` in `rock.py` für Stoffe, Lack, Aufkleber und Schilder verwenden, wo es passt.
+- **Zeichen sparsam:** Regenbogenflagge und Anarchiezeichen nicht in jedem Bild; das Logo steht in Gold auf Dunkelgrün.
 - **Eigene Schnitte:** `schnitte()` und `schraffur()` in `zeichnen.py`; `halme()`, `gestirn()`, `milane()` (aus `metal.py`) und
   `himmel(p, mond=(x, y, r))` in `szenen.py`.
 - `kompakt.py` verkleinert die Pfade beim Schreiben, ohne das Bild zu ändern.
