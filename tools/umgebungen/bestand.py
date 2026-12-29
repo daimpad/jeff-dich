@@ -16,7 +16,7 @@ BEREICHE = {'figuren': 'Figuren', 'szenen': 'Szenen', 'gegenstaende': 'Gegenstä
 
 # Offene Punkte, die sich nicht an den Dateien ablesen lassen: Kennung -> Liste
 OFFEN = {
-    'muff': ['Keine Ansicht von der Seite und von hinten', 'Bewegt sich bisher nur im Film'],
+    'muff': ['Bewegt sich bisher nur im Film'],
     'nachtwiese': ['Bewegt sich bisher nur im Film'],
 }
 AELTER = 'Ältere Fassung, ohne den Schattenton der beweglichen Figuren'
@@ -110,16 +110,20 @@ def figuren():
 
 
 def muff():
-    ausdruecke = []
-    for p in sorted((MARKE / 'figuren/muff').glob('*.svg'), key=lambda p: (p.stem.startswith('mund'), not p.stem.endswith('_vorn'), p.stem)):
+    """Zuerst der gelangweilte Muff aus allen Blickwinkeln, dann die übrigen Ausdrücke und die Mundformen. Zeichnung: tools/figuren/muff.py."""
+    lagen = {'vorn': 'vorn', 'halb_links': 'halb links', 'halb_rechts': 'halb rechts', 'seite_links': 'Seite links', 'seite_rechts': 'Seite rechts', 'hinten': 'von hinten', 'oben': 'von oben', 'unten': 'von unten'}
+    bilder = []
+    for p in (MARKE / 'figuren/muff').glob('*.svg'):
         name = p.stem
         if name.startswith('mund_'):
-            titel = 'Mund geschlossen' if name == 'mund_zu' else f'Mund bei „{name[5:]}“'
+            rang, titel = (2, name), 'Mund geschlossen' if name == 'mund_zu' else f'Mund bei „{name[5:]}“'
         else:
-            wort, _, lage = name.replace('und_ich', 'undich').partition('_')
-            titel = f'{"„Und ich?“" if wort == "undich" else wort}, {lage.replace("_", " ")}'
-        ausdruecke.append({'titel': titel, 'fassungen': {'tag': None, 'nacht': f'figuren/muff/{p.name}'}})
-    return eintrag('muff', 'Der Muff', 'muff', 'bild', ausdruecke, bewegt=False)
+            lage = next(l for l in lagen if name.endswith(l))
+            wort = name[:-len(lage) - 1].replace('und_ich', '„Und ich?“')
+            rang, titel = (wort not in ('gelangweilt', ''), wort, list(lagen).index(lage)), ', '.join(filter(None, (wort, lagen[lage])))
+            rang = rang if rang[0] else (0, '', rang[2])
+        bilder.append((rang, {'titel': titel, 'fassungen': {'tag': f'figuren/muff/tag/{p.name}' if da(f'figuren/muff/tag/{p.name}') else None, 'nacht': f'figuren/muff/{p.name}'}}))
+    return eintrag('muff', 'Der Muff', 'muff', 'bild', [v for _, v in sorted(bilder, key=lambda b: b[0])], bewegt=False)
 
 
 def nachtwiese():
