@@ -446,7 +446,7 @@ MOEBEL = dict(
     barhocker=(lambda p: barhocker(), (-55, -155, 110, 170)), geweih=(lambda p: geweih(), (-190, -235, 380, 250)),
     plektrum=(lambda p: plektrum(), (-65, -122, 130, 135)), kerze=(lambda p: kerze(46, p['stern'] or lebt()), (-45, -105, 90, 115)),
     geweihleuchter=(lambda p: geweihleuchter(p['stern'] or lebt()), (-175, -10, 350, 175)), feuer=(lambda p: feuer(), (-75, -128, 150, 143), (-75, -140, 150, 155)),
-    vulkanofen=(lambda p: vulkanofen(), (-195, -690, 390, 710)), stammtisch=(lambda p: stammtisch(), (-185, -170, 370, 185)),
+    vulkanofen=(lambda p: vulkanofen(), (-195, -706, 390, 726)), stammtisch=(lambda p: stammtisch(), (-185, -170, 370, 185)),
     distel=(lambda p: distel(), (-65, -180, 130, 195)), baumbank=(lambda p: baumbank(), (-175, -105, 350, 120)),
     holzstapel=(lambda p: holzstapel(), (-135, -150, 270, 165)), wurst=(lambda p: wurst(), (-38, -24, 76, 44)), brot=(lambda p: brot(), (-68, -66, 136, 82)),
     haltestellenschild=(lambda p: haltestellenschild(), (-65, -415, 130, 430)), bus=(lambda p: bus(bool(p['stern'])), (-120, -225, 240, 242)),

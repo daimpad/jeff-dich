@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-310 -320 620 360" stroke-linejoin="round" stroke-linecap="round"><title>ausbruch</title><style>.rauch,.fontaene,.funke{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-310 -330 620 402" stroke-linejoin="round" stroke-linecap="round"><title>ausbruch</title><style>.rauch,.fontaene,.funke{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
 .rauch{--d:6s;transform-box:fill-box;transform-origin:35% 100%;animation-name:rauch;animation-duration:var(--d);animation-timing-function:ease-in-out}
 @keyframes rauch{0%,100%{transform:none}30%{transform:translate(5px,-3px) scale(1.035,1.05)}65%{transform:translate(-3px,1px) scale(.985,1.02)}}
 .fontaene{--d:1.5s;transform-box:fill-box;transform-origin:50% 100%;animation-name:fontaene;animation-duration:var(--d);animation-timing-function:ease-in-out}

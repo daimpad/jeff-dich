@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-82 -125 164 137" stroke-linejoin="round" stroke-linecap="round"><title>lavabrocken</title><style>.glimmen,.steigen{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-82 -134 164 146" stroke-linejoin="round" stroke-linecap="round"><title>lavabrocken</title><style>.glimmen,.steigen{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
 .glimmen{--d:3s;animation-name:glimmen;animation-duration:var(--d);animation-timing-function:ease-in-out}
 @keyframes glimmen{0%,100%{opacity:1}20%{opacity:.78}35%{opacity:.95}60%{opacity:.62}80%{opacity:.9}}
 .steigen{--d:12s;--h:120px;--x:16px;transform-box:fill-box;transform-origin:50% 50%;animation-name:steigen;animation-duration:var(--d)}

@@ -80,3 +80,9 @@ for (const id of listArtifacts()) {
 
 writeFileSync(resolve(DIST, 'manifest.json'), JSON.stringify(manifest, null, 2));
 cpSync(resolve(ROOT, 'shared/brand'), resolve(DIST, 'brand'), { recursive: true });
+// Schriften für die Bestandsseite, die nicht durch Vite läuft
+for (const schrift of ['alata', 'blaka'])
+  cpSync(
+    resolve(ROOT, `node_modules/@fontsource/${schrift}/files/${schrift}-latin-400-normal.woff2`),
+    resolve(DIST, `brand/schriften/${schrift}-latin-400-normal.woff2`),
+  );

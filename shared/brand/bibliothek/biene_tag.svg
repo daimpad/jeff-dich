@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-85 -62 155 84" stroke-linejoin="round" stroke-linecap="round"><title>Biene</title><style>.flattern,.schwirren{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-88 -62 162 102" stroke-linejoin="round" stroke-linecap="round"><title>Biene</title><style>.flattern,.schwirren{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
 .flattern{--d:.25s;transform-box:fill-box;transform-origin:50% 100%;animation-name:flattern;animation-duration:var(--d)}
 @keyframes flattern{0%,100%{transform:none}50%{transform:scaleY(.45) skewX(8deg)}}
 .schwirren{--d:6s;--x:18px;--h:12px;transform-box:fill-box;transform-origin:50% 50%;animation-name:schwirren;animation-duration:var(--d);animation-timing-function:ease-in-out}
