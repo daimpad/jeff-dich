@@ -12,16 +12,56 @@ from zeichnen import *  # noqa: F403
 MARKE = Path(__file__).resolve().parents[2] / 'shared' / 'brand'
 
 
-def himmel(p, grenzen=(0, 210, 380, 520), sterne=True):
+def gestirn(p, x, y, r=92):
+    """Mond, am Tag eine fahle Sonne hinter Dunst, mit Höfen und Kratern."""
+    z = wuerfel(11)
+    o = ''.join(kreis(x, y, r * f, p['mond'], 0).replace('/>', f' fill-opacity="{q}"/>') for f, q in ((3.3, 0.05), (2.3, 0.07), (1.6, 0.1)))
+    o += pfad(klecks(x, y, r, z, 16, 0.014), p['mond'], 0)
+    krater = []
+    for _ in range(24):
+        w, q = z.uniform(0, 6.28), r * math.sqrt(z.uniform(0.02, 0.62))
+        a = (x + math.cos(w) * q, y + math.sin(w) * q)
+        krater.append((a, (a[0] + z.uniform(-4, 6), a[1] + z.uniform(8, 20)), z.uniform(2, 5), 0.25))
+    return gruppe('gestirn', o, schnitte(krater, p['mond2'], z))
+
+
+def fledermaeuse(orte):
+    d = ''
+    for x, y, g in orte:
+        d += (f'M{n(x)} {n(y)}Q{n(x - 16 * g)} {n(y - 16 * g)} {n(x - 44 * g)} {n(y - 10 * g)}Q{n(x - 26 * g)} {n(y - 3 * g)} {n(x - 8 * g)} {n(y + 10 * g)}'
+              f'L{n(x + 4 * g)} {n(y + 8 * g)}Q{n(x + 20 * g)} {n(y - 6 * g)} {n(x + 42 * g)} {n(y - 18 * g)}Q{n(x + 16 * g)} {n(y - 20 * g)} {n(x)} {n(y)}Z')
+    return gruppe('fledermaeuse', pfad(d, LINIE, 0))
+
+
+def himmel(p, grenzen=(0, 210, 380, 520), sterne=True, mond=None):
+    """Himmel in Schichten mit Windschnitten; mond = (x, y[, r]) setzt Mond oder Sonne."""
     o = rechteck(-20, -20, 1960, 1120, p['himmel'][0], 0)
     for i in range(1, 4):
         y = grenzen[i]
-        o += flaeche([(-20, y), (300, y - 22), (700, y + 14), (1150, y - 18), (1560, y + 12), (1940, y - 10)], 1080, p['himmel'][i], 0)
+        o += flaeche([(-20, y), (180, y - 40), (420, y - 6), (700, y + 24), (960, y - 26), (1240, y - 34), (1500, y + 18), (1760, y - 14), (1940, y - 36)], 1080, p['himmel'][i], 0)
+    z = wuerfel(9)
     if p['stern'] and sterne:
-        z = wuerfel(9)
-        for _ in range(70):
-            o += kreis(z.uniform(10, 1910), z.uniform(10, 400), z.choice([1.4, 2, 2.8]), p['stern'], 0)
-    return gruppe('himmel', o)
+        for _ in range(60):
+            o += kreis(z.uniform(10, 1910), z.uniform(10, 330), z.choice([1.2, 1.7, 2.3]), p['stern'], 0)
+    wind = []
+    for _ in range(170):
+        x, y, l = z.uniform(-60, 1950), z.uniform(8, grenzen[3]), z.uniform(60, 260)
+        wind.append(((x, y + math.sin(x / 210) * 24), (x + l, y + math.sin((x + l) / 210) * 24 + z.uniform(-7, 7)), z.uniform(0.8, 2.6), z.uniform(-0.04, 0.04)))
+    o += schnitte(wind, p['strich'], z, 0.5)
+    return gruppe('himmel', o, gestirn(p, *mond) if mond else '')
+
+
+def halme(p, kante, unten, anz, seed, farbe, neigung=0.8, deck=0.8, x0=-20, x1=1940, breite=2.4, frei=None):
+    """Grasschnitte, die der Geländelinie folgen. frei(x, y) = True lässt die Stelle leer."""
+    z, g, o = wuerfel(seed), zwischen(kante), []
+    for _ in range(anz):
+        x = z.uniform(x0, x1)
+        y = g(x) + 10 + (unten - g(x) - 14) * z.random()
+        if y > unten or (frei and frei(x, y)):
+            continue
+        l = z.uniform(24, 84)
+        o.append(((x, y), (x + l, y + (g(x + l) - g(x)) * neigung + z.uniform(-3, 4)), z.uniform(0.9, breite), -0.05))
+    return schnitte(o, farbe, z, deck)
 
 
 def wolken(p):
@@ -101,6 +141,12 @@ def maar(p, cx, cy, b, h):
     wellen = ''
     for x, y, w in ((60, -30, 90), (120, 0, 120), (-10, 26, 80), (160, -50, 60), (40, 52, 60), (-60, 60, 34)):
         wellen += pfad(f'M{cx + x} {cy + y}q{w / 4} -7 {w / 2} 0t{w / 2} 0', 'none', 1, linie=p['wasser2'])
+    zz, spiegel = wuerfel(17), []
+    for _ in range(90):
+        x, y, l = cx + zz.uniform(-b / 2, b / 2), cy + zz.uniform(-h / 2, h / 2), zz.uniform(20, 90)
+        spiegel.append(((x, y), (x + l, y + zz.uniform(-2, 2)), zz.uniform(0.7, 1.7), 0))
+    glanz = [((cx + 60 - w, cy - h * 0.42 + i * 5.4), (cx + 60 + w, cy - h * 0.42 + i * 5.4), zz.uniform(1.4, 3), 0) for i in range(28) for w in (zz.uniform(12, 34) + i * 0.5,)]
+    wellen += schnitte(spiegel, p['wasser2'], zz, 0.6) + schnitte(glanz, p['mond'], zz)
     o += maske(see, wellen) + pfad(see)
     # Schilf und Steine am Ufer
     for x, y in ((cx + 236, cy + 6), (cx + 206, cy + 26), (cx - 70, cy + 72), (cx - 104, cy + 60), (cx + 92, cy + 66)):
@@ -112,6 +158,23 @@ def maar(p, cx, cy, b, h):
     for x, y, g in ((cx - 40, cy + 88, 9), (cx - 22, cy + 95, 6), (cx + 150, cy + 58, 8), (cx + 262, cy - 28, 7)):
         o += poly([(x - g, y + g * 0.4), (x - g * 0.6, y - g * 0.6), (x + g * 0.4, y - g * 0.7), (x + g, y + g * 0.3), (x, y + g * 0.6)], p['basaltkopf'], 0.7)
     return o
+
+
+def gekappt(pts, y_max):
+    """Lauf oberhalb der Baumwipfel beenden, damit keine Glut über Wald und Dächern liegt."""
+    aus = []
+    for a, b in zip(pts, pts[1:]):
+        if a[1] >= y_max:
+            break
+        aus.append(a)
+        if b[1] > y_max:
+            t = (y_max - a[1]) / (b[1] - a[1])
+            aus.append((a[0] + (b[0] - a[0]) * t, y_max))
+            break
+    else:
+        # frei auslaufender Strom: vor der dünnen Spitze aufhören
+        aus.append(tuple(u + (v - u) * 0.4 for u, v in zip(pts[-2], pts[-1])))
+    return aus
 
 
 def vulkaneifel(p, ebenen=False):
@@ -142,6 +205,7 @@ def vulkaneifel(p, ebenen=False):
     g = zwischen(kante)
     guertel = gruppe('waldguertel', wald(p, (-10, 560, lambda x: g(x) + 6), 11, 25, (58, 92), 0.3), wald(p, (680, 1200, lambda x: g(x) + 8), 12, 25, (58, 92), 0.3))
     boden = flaeche(kante, 1080, p['wiese2'])
+    boden += halme(p, kante, 900, 240, 31, mische(p['wiese2'], p['mond'], 0.32))
     boden += pfad(rund([(-20, 760), (140, 716), (330, 726), (420, 770), (250, 812), (-20, 830)]) + 'Z', p['acker'], 0.8)
     for i in range(6):
         boden += pfad(rund([(-20, 772 + i * 10), (150, 730 + i * 13), (300 + i * 8, 740 + i * 11)]), 'none', 0.6, linie=p['acker2'])
@@ -166,7 +230,7 @@ def vulkaneifel(p, ebenen=False):
     )
     kap = gruppe('kapelle', setze(laubbaum, 1470, 790, 0.95, 0.95, p=p, seed=21), setze(kapelle, 1560, 806, 0.86, 0.95, p=p), setze(laubbaum, 1680, 812, 0.8, 0.95, p=p, seed=15))
     vorn = [(-20, 890), (250, 868), (600, 906), (1000, 934), (1400, 912), (1700, 874), (1940, 858)]
-    wiese = flaeche(vorn, 1080, p['wiese'])
+    wiese = flaeche(vorn, 1080, p['wiese']) + halme(p, vorn, 1078, 260, 32, mische(p['wiese'], p['mond'], 0.32), 0.8, 0.85, breite=3.2)
     weg = rund([(912, 928), (890, 954), (926, 994), (820, 1090)]) + 'L1160 1090' + rund([(1160, 1090), (1064, 1008), (956, 962), (950, 931)]).replace('M', 'L', 1) + 'Z'
     wiese += pfad(weg, p['weg'], 0.9)
     z = wuerfel(2)
@@ -183,10 +247,10 @@ def vulkaneifel(p, ebenen=False):
         gruppe('basaltorgel', setze(basaltsaeulen, 1742, 1064, 0.96, p=p), setze(felsbrocken, 1548, 1058, 0.8, p=p), setze(felsbrocken, 1604, 1076, 0.5, p=p, spiegeln=True)),
         gruppe('ginster', setze(ginster, 116, 1010, 1.1, p=p), setze(ginster, 300, 1052, 0.85, p=p, seed=7), setze(ginster, 1424, 1060, 0.7, p=p, seed=12)),
     )
-    hinten = [himmel(p), '' if nacht else wolken(p), fern, gruppe('steineberger-ley', ley)]
+    hinten = [himmel(p, mond=(1262, 214, 86)), fledermaeuse(((1120, 150, 1), (1060, 196, 0.7), (1176, 100, 0.6), (1420, 260, 0.6))), '' if nacht else wolken(p), fern, gruppe('steineberger-ley', ley)]
     if not ebenen:
         return mit_vorlagen(*hinten, gruppe('vulkan', aus, v, hz), guertel, gruppe('wiesen', boden), see, wolke, dorf, kap, vg)
-    glut = setze(lambda: glutfluss([a[1:] for a in linien]), vx, vy, vs) + glutfluss([lauf[1:]], 2)
+    glut = setze(lambda: glutfluss([gekappt(a[1:], -118) for a in linien]), vx, vy, vs) + glutfluss([lauf[1:]], 1.6)
     return {
         '1-hintergrund': mit_vorlagen(*hinten),
         '2-ausbruch': stil() + aus,
@@ -334,7 +398,7 @@ def buehne(p, band=False, ebenen=False):
     feld = flaeche([(-20, 964), (400, 958), (960, 962), (1500, 958), (1940, 966)], 1080, p['wiese'], 0.9)
     gitter = gruppe('absperrung', ''.join(setze(absperrung, 120 + i * 168, 1050, 1.08, spiegeln=i % 3 == 1) for i in range(11)))
 
-    hinten = [himmel(p), '' if p['stern'] else wolken(p), hin, wd, gruppe('acker', acker), zelte]
+    hinten = [himmel(p, mond=(1530, 190, 84)), fledermaeuse(((330, 170, 1), (400, 130, 0.7), (270, 230, 0.6), (1700, 330, 0.6))), '' if p['stern'] else wolken(p), hin, wd, gruppe('acker', acker), zelte]
     vorne = [gruppe('feld', feld), gitter]
 
     # Bühne etwas kleiner setzen, damit der Ausbruch ganz ins Bild passt

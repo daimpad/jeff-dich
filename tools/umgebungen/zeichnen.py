@@ -3,7 +3,7 @@
 import math
 import random
 
-from tusche import federn, tusche
+from tusche import federn, keile, tusche
 
 LINIE = '#131211'
 GRUND = 3.4
@@ -11,6 +11,7 @@ _lw = [GRUND]
 _skala = [1.0]
 _unruhe = [1.0]
 _nr = [0]
+_licht = [True]
 
 
 def lw(f=1.0):
@@ -42,9 +43,38 @@ def pfad(d, fuell='none', k=1.0, linie=LINIE, extra=''):
         # Rohre, Seile und Muster behalten eine gleichmäßige Stärke
         return f'<path fill="{fuell}" stroke="{linie}" stroke-width="{lw(k)}"{extra} d="{d}"/>'
     o = f'<path fill="{fuell}"{extra} d="{d}"/>' if fuell != 'none' or not k else ''
+    if k >= 0.8 and fuell.startswith('#') and _licht[-1] and not extra:
+        o += modellierung(d, fuell)
     if k:
         o += f'<path fill="{linie}"{extra} d="{tusche(d, lw(k) * 1.12, _lw[-1] / GRUND, 0.45 + 0.55 * min(1.3, _unruhe[-1]))}"/>'
     return o
+
+
+def mische(a, b, t):
+    """Zwei Hexfarben mischen."""
+    return '#' + ''.join(f'{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}' for i in (1, 3, 5))
+
+
+def modellierung(d, fuell):
+    """Schwarze Schattenkeile rechts unten, feine Lichtschnitte links oben."""
+    e = _lw[-1] / GRUND
+    hell = federn(d, lw(0.5), e, 0.55, (0.62, 0.78))
+    dunkel = federn(d, lw(0.75), e, 0.8)
+    return (f'<path fill="{mische(fuell, "#D8CC9E", 0.38)}" d="{hell}"/>' if hell else '') + (f'<path fill="{LINIE}" d="{dunkel}"/>' if dunkel else '')
+
+
+def ohne_licht(fn, *a, **kw):
+    """Ohne automatische Modellierung zeichnen (für von Hand schraffierte Motive)."""
+    _licht.append(False)
+    o = fn(*a, **kw)
+    _licht.pop()
+    return o
+
+
+def schnitte(striche, farbe, z, deck=1.0):
+    """Lichtschnitte als eine Fläche; striche: (Anfang, Ende, Breite, Biegung)."""
+    o = f' fill-opacity="{deck}"' if deck < 1 else ''
+    return f'<path fill="{farbe}"{o} d="{keile(striche, z)}"/>'
 
 
 def schraffur(d, k=0.8, dichte=1.0):
@@ -106,7 +136,7 @@ def vergroessert(kl, b, dx, dy):
     return rund(out, True)
 
 
-def ballung(kreise, fuell, z, k=1.0, schatten=None, falten=0.35):
+def ballung(kreise, fuell, z, k=1.0, schatten=None, falten=0.35, licht='#D8CC9E'):
     """Wolke oder Laub aus vielen Ballen mit einer gemeinsamen Außenkontur und einzelnen Innenbögen."""
     punkte = [(x, y, klecks_punkte(x, y, r, z, 9, 0.07)) for x, y, r in kreise]
     alle = ''.join(rund(q, True) for _, _, q in punkte)
@@ -115,11 +145,26 @@ def ballung(kreise, fuell, z, k=1.0, schatten=None, falten=0.35):
     aussen = ''.join(vergroessert(kl, b * z.uniform(0.75, 1.35), b * 0.22, b * 0.3) for kl in punkte)
     o = f'<path fill="{LINIE}" d="{aussen}"/><path fill="{fuell}" d="{alle}"/>'
     innen = ''
+    e = _lw[-1] / GRUND
+    if _licht[-1]:
+        hell, dunkel = [], []
+        for x, y, r in kreise:
+            if r < 8 * e:
+                continue
+            for _ in range(max(2, int(r / (5 * e)))):
+                for liste, w0 in ((hell, 3.93), (dunkel, 0.79)):
+                    w = w0 + z.uniform(-0.75, 0.75)
+                    a = (x + math.cos(w) * r * 0.97, y + math.sin(w) * r * 0.97)
+                    l = r * z.uniform(0.25, 0.6)
+                    v = w + math.pi + z.uniform(0.35, 0.8)
+                    liste.append((a, (a[0] + math.cos(v) * l, a[1] + math.sin(v) * l), z.uniform(1.0, 2.2) * e, 0.12))
     if schatten:
         mx = sum(q[0] for q in kreise) / len(kreise)
         my = sum(q[1] for q in kreise) / len(kreise)
         unten = [(x + r * 0.3, y + r * 0.35, r) for x, y, r in kreise if (x - mx) * 0.8 + (y - my) > r * 0.15]
         innen = f'<path fill="{schatten}" d="' + ''.join(klecks(x, y, r, z, 8) for x, y, r in unten) + '"/>'
+    if _licht[-1] and hell:
+        innen += schnitte(hell, mische(fuell, licht, 0.3 if licht == '#D8CC9E' else 0.75), z) + schnitte(dunkel, LINIE, z)
     for x, y, r in kreise:
         if z.random() < falten:
             w = z.uniform(3.3, 4.9)

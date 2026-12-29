@@ -44,10 +44,12 @@ def teil(klasse, inhalt, v=0.0, **werte):
     return f'<g class="{klasse}" style="{s}">{inhalt}</g>'
 
 
-def glutfluss(linien, k=1.7, farbe='#FFD774'):
+def glutfluss(linien, k=1.15, farbe='#FFD774'):
     """Helle Glutstücke, die in den Lavaströmen nach unten wandern (Muster 60 Einheiten lang)."""
     o = ''
     for i, pts in enumerate(linien):
-        d = pfad(rund(pts), 'none', k, linie=farbe, extra=' stroke-dasharray="15 45"')
+        if len(pts) < 2:
+            continue
+        d = pfad(rund(pts), 'none', k, linie=farbe, extra=' stroke-dasharray="13 19 4 24"')
         o += teil('fluss', d, i * 0.37)
     return o

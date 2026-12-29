@@ -1,7 +1,7 @@
 # Umgebungen: Vulkaneifel und Bühne
 
-Hintergründe und Einzelobjekte im Stil der Band-Figuren: wenige Farben je Material, ein Schattenton,
-geschlossene Konturen in `#131211`. Alles gibt es bei Tag (`_tag`) und bei Nacht (`_nacht`).
+Hintergründe und Einzelobjekte im Stil eines Metal-Plattencovers: dunkle Grün- und Petroltöne, schwarze Schattenkeile,
+feine Lichtschnitte, Glut als einziger leuchtender Akzent. Konturen in `#0D0E0E`. Alles gibt es bei Tag (`_tag`) und bei Nacht (`_nacht`).
 
 | Datei                        | Inhalt                                                                  |
 | ---------------------------- | ----------------------------------------------------------------------- |
@@ -72,6 +72,16 @@ Gezeichnet in `tools/umgebungen/landschaften.py`, Pflanzen und Licht in `natur.p
 `pfad()` zieht jede Kontur über `tools/umgebungen/tusche.py` wie mit dem Pinselstift: Die Linie schwillt an und ab, setzt an
 Ecken neu an und läuft an freien Enden spitz aus. Neue Szenen bekommen das ohne eigenes Zutun. Linien ab `k > 1.7` und
 farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `risse()` und `pinsel()` in `vulkane.py`.
+
+## Farbstimmung und Schraffur
+
+- **Palette:** `TAG` (Gewitterabend) und `NACHT` (Mondnacht) in `objekte.py` sind die einzige Quelle für Farben.
+- **Feste Farben** im Code rechnet `stimmung.py` beim Schreiben in diese Stimmung um. Lava, Gold und Weiß bleiben Akzent.
+- **Licht und Schatten:** `pfad()` setzt an größere gefüllte Formen rechts unten schwarze Keile und links oben Lichtschnitte.
+  `ohne_licht(fn, …)` schaltet das für von Hand schraffierte Motive ab.
+- **Eigene Schnitte:** `schnitte()` und `schraffur()` in `zeichnen.py`; `halme()`, `gestirn()`, `fledermaeuse()` und
+  `himmel(p, mond=(x, y, r))` in `szenen.py`.
+- `kompakt.py` verkleinert die Pfade beim Schreiben, ohne das Bild zu ändern.
 
 ## Zeichenstil für neue Szenen
 

@@ -240,10 +240,12 @@ def federn(d, breite, e, dichte=1.0, licht=(-0.62, -0.78)):
         if len(pts) < 4:
             continue
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-        klein = min(max(xs) - min(xs), max(ys) - min(ys))
+        flaeche = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+        # Schmale Bänder (Lava, Wege) nicht wie einen Reißverschluss schraffieren
+        umfang = sum(math.dist(a, b) for a, b in zip(pts, pts[1:] + pts[:1]))
+        klein = min(max(xs) - min(xs), max(ys) - min(ys), 2.4 * abs(flaeche) / umfang)
         if klein < 22 * e:
             continue
-        flaeche = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
         r = 1 if flaeche > 0 else -1
         lang = min(klein * 0.26, 34 * e)
         rest = z.uniform(3, 9) * e
@@ -268,3 +270,17 @@ def federn(d, breite, e, dichte=1.0, licht=(-0.62, -0.78)):
                 rest += z.uniform(4.5, 9.5) * e / dichte
             rest -= l
     return ''.join(o)
+
+
+def keile(striche, z):
+    """Lichtschnitte wie mit dem Hohleisen: in der Mitte breit, an beiden Enden spitz. striche: (Anfang, Ende, Breite, Biegung)."""
+    d = ''
+    for a, b, w, bieg in striche:
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        l = math.hypot(dx, dy) or 1
+        nx, ny = -dy / l, dx / l
+        t = z.uniform(0.3, 0.6)
+        mx, my = a[0] + dx * t + nx * bieg * l, a[1] + dy * t + ny * bieg * l
+        d += (f'M{_n(a[0])} {_n(a[1])}Q{_n(mx + nx * w)} {_n(my + ny * w)} {_n(b[0])} {_n(b[1])}'
+              f'Q{_n(mx - nx * w)} {_n(my - ny * w)} {_n(a[0])} {_n(a[1])}z')
+    return d

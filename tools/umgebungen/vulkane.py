@@ -445,9 +445,9 @@ def ausbruch(p):
             q = 1 if x > 0 else -1
             d += rund([(x, y + s), (x + q * s * 0.42, y + s * 0.3), (x + q * s * 0.2, y - s * 0.45), (x + q * s * 0.75, y - s * 0.9)])
         return pfad(d, 'none', 0.7)
-    o = teil('rauch', ballung(pilz(236, 62, -196, 13, 46), ROT, z, 1, None, 0.1) + wirbel(236, 62, -196, 9))
-    o += teil('rauch', ballung(pilz(166, 52, -164, 11, 40), '#F0542A', z, 0.9, None, 0.1) + wirbel(166, 52, -164, 7), 2)
-    o += teil('rauch', ballung(pilz(104, 44, -128, 9, 34), GLUT, z, 0.9, None, 0.1), 4)
+    o = teil('rauch', ballung(pilz(236, 62, -196, 13, 46), p['rauch'], z, 1, None, 0.1, LAVA) + wirbel(236, 62, -196, 9))
+    o += teil('rauch', ballung(pilz(166, 52, -164, 11, 40), p['rauch2'], z, 0.9, None, 0.1, GLUT) + wirbel(166, 52, -164, 7), 2)
+    o += teil('rauch', ballung(pilz(104, 44, -128, 9, 34), LAVA, z, 0.9, None, 0.1, GOLD), 4)
     d, linien = flamme(z, 52, 172, 48, 7, 0.8)
     strahl = pfad(d, GOLD) + pfad(linien, 'none', 0.8, linie=LAVA)
     d, linien = flamme(z, 34, 104, 34, 4)

@@ -9,21 +9,27 @@ from vulkane import (  # noqa: F401
     GLUT, GOLD, HERZEN, LAVA, ROSA, ROT, ausbruch, basaltkuppe, caldera, herzen, schlackenkegel, vulkan, vulkan_klein, vulkan_mittel, zwillingsvulkan,
 )
 
+# Metal-Plattencover: dunkle Grün- und Petroltöne, Knochengelb als Licht, nur Glut leuchtet.
+# TAG ist ein Gewitterabend, NACHT eine Mondnacht.
 TAG = dict(
-    himmel=['#8FCBD6', '#A9D8DA', '#C8E5DA', '#F3E3B4'], wolke='#FBF6E9', wolke2='#DDE9E2', fern='#7FA9A0', fern2='#6C9A86',
-    wald='#2F6B45', wald2='#24563A', laub='#5C9A3C', laub2='#467F33', wiese='#8DBB4A', wiese2='#74A640',
-    acker='#D9B24A', acker2='#C49A3B', raps='#F2CF3A', stamm='#7A4E2B', fels='#5A5578', fels2='#443F62',
-    basalt='#6A6F7A', basalt2='#4F535E', basaltkopf='#8A8F99', putz='#FBF6E9', putz2='#E0D6BE',
-    schiefer='#4A5563', schiefer2='#39424E', fenster='#7FB4C4', wasser='#3F8EA6', wasser2='#5FAABB',
-    weg='#E3CFA0', ginster='#F6C927', tuer='#8A4B2A', fels3='#746F95', fels4='#7A5F7E', kohle='#24213A', schlacke='#8A4A42', schlacke2='#6A3432', schlacke3='#A5614F', laden='#4E7F5B', dampf='#FBF6E9', stern=None, lampe='#FBF6E9',
+    himmel=['#3C4A48', '#566560', '#7C8471', '#B09A63'], wolke='#4B5654', wolke2='#37403F', fern='#4A5D55', fern2='#3F5548',
+    wald='#26443A', wald2='#18302A', laub='#3F5A35', laub2='#2A4028', wiese='#5A6B3C', wiese2='#485A36',
+    acker='#8A7440', acker2='#6B5830', raps='#A58A34', stamm='#4F3522', fels='#4A4560', fels2='#2F2B42',
+    basalt='#565B65', basalt2='#3A3E47', basaltkopf='#7A7F87', putz='#CFC8B0', putz2='#A39C86',
+    schiefer='#39434B', schiefer2='#2A333A', fenster='#5D7F80', wasser='#2A5560', wasser2='#6F9C98',
+    weg='#A8976C', ginster='#CFA136', tuer='#5E3520', fels3='#655F80', fels4='#6B5068', kohle='#17152A',
+    schlacke='#6B3A38', schlacke2='#4B2628', schlacke3='#8A5348', laden='#3E5C4A', dampf='#C5C6B4', stern=None,
+    lampe='#D8CC9E', mond='#DBC78C', mond2='#B79F62', strich='#8E9478', rauch='#40343A', rauch2='#7E2A20',
 )
 NACHT = dict(
-    himmel=['#002808', '#06341A', '#0F4430', '#2A5C50'], wolke='#2A5C50', wolke2='#1F4F48', fern='#1F4F48', fern2='#1A443C',
-    wald='#123B2A', wald2='#0C2D20', laub='#235A35', laub2='#1A472A', wiese='#2F6B3C', wiese2='#265932',
-    acker='#6E6532', acker2='#5C5429', raps='#97852F', stamm='#4A3020', fels='#443F62', fels2='#302C4A',
-    basalt='#4B4F60', basalt2='#363947', basaltkopf='#666B7C', putz='#C9CBB8', putz2='#9DA396',
-    schiefer='#2D3543', schiefer2='#222934', fenster='#F4C544', wasser='#154C5A', wasser2='#23616C',
-    weg='#7D7550', ginster='#D9AE28', tuer='#5E3520', fels3='#59547A', fels4='#5E4A66', kohle='#17152A', schlacke='#62373A', schlacke2='#47272C', schlacke3='#7A484A', laden='#2C5240', dampf='#A9C4B8', stern='#FBF6E9', lampe='#F4C544',
+    himmel=['#0B1113', '#13211F', '#20372F', '#35523F'], wolke='#1F2C2A', wolke2='#16211F', fern='#1A2B27', fern2='#142B24',
+    wald='#17362D', wald2='#0B1A16', laub='#20402D', laub2='#10211A', wiese='#22381F', wiese2='#192C1D',
+    acker='#3A3420', acker2='#57492A', raps='#5A4A1E', stamm='#2E2016', fels='#2F2A45', fels2='#1A1829',
+    basalt='#2D323A', basalt2='#1A1D23', basaltkopf='#4A505A', putz='#8E9385', putz2='#686D61',
+    schiefer='#1E262B', schiefer2='#151B20', fenster='#F28A1D', wasser='#0F2429', wasser2='#4B7F7C',
+    weg='#6E6A50', ginster='#B98A22', tuer='#3B2216', fels3='#453F63', fels4='#46334C', kohle='#0C0B14',
+    schlacke='#43232A', schlacke2='#2C161C', schlacke3='#5E343A', laden='#223A30', dampf='#8FA79C', stern='#D8CC9E',
+    lampe='#F28A1D', mond='#D8CC9E', mond2='#B5A777', strich='#3B5A4C', rauch='#2C2429', rauch2='#6E2219',
 )
 HOLZ, HOLZ2 = '#A8682F', '#85501F'
 METALL, METALL2, DUNKEL, SCHWARZ = '#C9CED2', '#9AA1A8', '#3A3F47', '#24272D'
