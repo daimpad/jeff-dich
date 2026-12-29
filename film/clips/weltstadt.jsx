@@ -4,6 +4,7 @@ import { useSekunde } from '../src/format.js';
 import { FARBE } from '../src/schrift.js';
 import { BILDER } from '../src/weltstadt/bilder.jsx';
 import { MitLage } from '../src/weltstadt/lage.jsx';
+import { Schnitt } from '../src/weltstadt/schnitt.jsx';
 import { DAUER, SAETZE, TAFELN } from '../src/weltstadt/zeiten.js';
 
 // „Weltstadt“, erste bewegte Fassung im Querformat. Der Ton liegt nicht im Repo (npm run film -- weltstadt quer --ton=…).
@@ -22,7 +23,9 @@ function Einstellung({ nummer }) {
   const tafel = TAFELN[nummer];
   return (
     <MitLage t={t} dauer={DAUER[nummer - 1]} saetze={SAETZE.filter(([b]) => b === nummer)}>
-      <Bild />
+      <Schnitt nummer={nummer}>
+        <Bild />
+      </Schnitt>
       {tafel && t < 2.4 && (
         <div style={{ position: 'absolute', left: 70, top: 60, fontFamily: 'Alata', fontSize: 58 }}>
           <span style={{ background: FARBE.gruen, color: FARBE.gold, padding: '0.1em 0.45em' }}>
