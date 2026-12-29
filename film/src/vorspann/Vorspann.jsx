@@ -934,8 +934,7 @@ function Buehne() {
         <Kamera
           quer={[
             { sek: 0, x: 960, y: 700, hoehe: 620 },
-            { sek: AUFSCHLAG * SCHLAG, x: 960, y: 600, hoehe: 960 },
-            { sek: 2, x: 960, y: 590, hoehe: 980 },
+            { sek: AUFSCHLAG * SCHLAG, x: 960, y: 540, hoehe: 1080 },
           ]}
           hoch={[
             { sek: 0, x: 960, y: 640, hoehe: 800 },
