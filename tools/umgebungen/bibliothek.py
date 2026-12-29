@@ -9,6 +9,7 @@ Figuren und anderes, das nicht aus diesen Werkzeugen kommt, steht als JSON in sh
 import json
 import re
 
+import baustelle as bau
 import elemente as e
 import metal as m
 from bewegung import AUSSEN, BEWEGUNGEN, benutzt, css, teil
@@ -73,6 +74,10 @@ ELEMENTE = {
     'erntekiste': ('Kiste mit Instrumenten', 'instrumente', e.kiste, (-140, -250, 260, 262)),
     'fahne': ('Regenbogenflagge am Mast', 'zeichen', lambda p: e.fahne(p, 0, 0, 250, 130), (-14, -262, 162, 272)),
     'glutherz': ('Glutherz im Fels', 'vulkane', e.glutherz, (-220, -218, 454, 436)),
+    'badewanne': ('Badewanne', 'einrichtung', bau.badewanne, (-130, -162, 260, 172)),
+    'treckerreifen': ('Treckerreifen', 'technik', bau.treckerreifen, (-84, -160, 168, 170)),
+    'banane': ('Banane', 'essen', bau.banane, (-100, -80, 210, 90)),
+    'bassdrum': ('Bassdrum mit Logo', 'instrumente', bau.bassdrum, (-110, -180, 220, 190)),
     'fels': ('Fels', 'vulkane', lambda p: m.fels(p), (-105, -118, 210, 126)),
     'kapelle': ('Kapelle am Maar', 'bauten', m.kapelle, (-55, -315, 235, 330)),
     'kirche': ('Dorfkirche', 'bauten', m.dorfkirche, (-50, -312, 225, 322)),
