@@ -206,7 +206,7 @@ def dorfgemeinschaftshaus(p):
         dh = ''.join(rege('licht', strahl(960, 214, w, 1300, 70, f, 0.1), (w + 58) / 10, d=12, name='strahl') for w, f in ((-58, ROT), (-36, CI_GOLD), (-13, CI_LILA), (13, CI_GOLD), (36, CI_LILA), (58, ROT))) + dh
     o += gruppe('spiegelplektrum', dh)
     # Vorn: Tafel und Stuhlstapel am Rand, Mitte bleibt frei
-    t = setze(stuhl, 120, 960, 1.15) + setze(stuhl, 262, 960, 1.15, farbe=BLUT) + setze(stuhl, 404, 960, 1.15, farbe=DUNKEL)
+    t = setze(stuhl, 120, 960, 1.15) + setze(stuhl, 262, 960, 1.15, farbe=BLUT, dunkel=BLUT2) + setze(stuhl, 404, 960, 1.15, farbe=DUNKEL, dunkel=SCHWARZ)
     t += setze(tafel, 262, 1058, 1.3, b=430) + setze(vulkankuchen, 262, 946, 1.35) + setze(kaffeekanne, 92, 950, 1.15) + setze(kuchen, 440, 948, 1.0, farbe=CREME)
     t += ''.join(setze(tasse, x, y, 1.15, farbe=f) for x, y, f in ((154, 958, CREME), (366, 960, BLUT), (22, 956, CREME)))
     t = standschatten(262, 1058, 480, 26, 3) + t

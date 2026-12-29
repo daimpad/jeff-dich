@@ -112,7 +112,7 @@ farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `ris
   versetzt auf seinen Schattenton, Materialfarben stehen dort paarweise (Grundton, Lichtschnitt). Keine gezackten Blitze, keine Kreuze im Kreis, keine Zackenräder (Nähe zu NS-Symbolen).
 - **Bausteine in `fein.py`:** groß zeichnen (rund 500 Einheiten), dann verkleinern. `einzeln()` für die Bibliothek (schlanke Kontur),
   `inszene()` für Räume (Kontur passt zur Umgebung). `stoff()` schattiert mit einem dunkleren Ton des Materials, `schnitte()` setzt wenige
-  große Striche und dünnt kurze aus. Motive: `speisen.py` (Essen und Trinken), `einrichtung.py`, `festplatz.py` (Festivalplatz, Boxen).
+  große Striche und dünnt kurze aus. Motive: `speisen.py` (Essen und Trinken), `einrichtung.py`, `festplatz.py` (Festivalplatz, Monitorbox).
   Ihre Farben gelten unverändert für den Tag. Keine Farbwerte aus anderen Modulen verwenden, sonst ändern sich dort die Szenen.
 - **CI-Farben:** `CI_GRUEN`, `CI_GOLD`, `CI_LILA`, `CI_ROT` in `rock.py` für Stoffe, Lack, Aufkleber und Schilder verwenden, wo es passt.
 - **Logo:** steht in Gold auf Dunkelgrün.

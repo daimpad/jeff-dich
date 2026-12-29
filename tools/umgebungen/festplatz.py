@@ -1,10 +1,9 @@
-"""Festivalplatz und Boxen, rau und mit wenigen großen Texturen (siehe fein.py). Vier Einheiten = eine Einheit der Szene."""
+"""Festivalplatz und Monitorbox, rau und mit wenigen großen Texturen (siehe fein.py). Vier Einheiten = eine Einheit der Szene."""
 
 import math
 import re
 from pathlib import Path
 
-import metal as m
 import speisen
 from bewegung import rege
 from einrichtung import EISEN, EISEN2, EISEN_L, GOLD, GOLD2, GOLD_L, HOLZ, HOLZ2, HOLZ3, HOLZ_L, STAHL, STAHL2, STAHL_L, brett, niete, rohr
@@ -210,22 +209,6 @@ def membran(x, y, r):
         return o + fl(weich(ellipse(x, y, r * 0.3, r * 0.3, m=9)), STAHL)
     kappe = weich(ellipse(x, y, r * 0.3, r * 0.3, m=12, a=r * 0.015))
     return o + stoff(kappe, STAHL, STAHL2, None, r * 0.08, 0.8, innen=fl(weich(ellipse(x - r * 0.09, y - r * 0.1, r * 0.09, r * 0.07, m=7)), STAHL_L), dicht=0, roh=0)
-
-
-def bass():
-    """Bassbox mit Stahlecken, Lüftungsschlitz und Logo. 430 breit, 340 hoch."""
-    d = eckig([(-212, -340), (212, -342), (214, 0), (-214, 0)])
-    i = schnitte([((-150, -326), (30, -328), 5, 0), ((-200, -240), (-201, -110), 5, 0)], KISTE_L)
-    o = stoff(d, KISTE, KISTE2, None, 14, 1.15, innen=i, dicht=0.5)
-    o += stoff(eckig([(-178, -308), (178, -309), (178, -34), (-178, -33)]), '#20272A', '#151A1C', None, 10, 0.8, dicht=0) + membran(-12, -172, 124)
-    o += ''.join(zug(f'M{x} -300L{x + 2} -262', 0.8, KISTE_L) for x in (120, 138, 156))
-    for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-        x, y = a * 212, -170 + b * 170
-        q = [(x + a * 4, y + b * 4), (x - a * 66, y + b * 4), (x - a * 46, y - b * 22), (x - a * 22, y - b * 46), (x + a * 4, y - b * 66)]
-        o += stoff(eckig(q if a * b > 0 else q[::-1]), STAHL, STAHL2, None, 7, 0.85, dicht=0) + niete(x - a * 20, y - b * 20, 8)
-    schild = eckig([(72, -122), (184, -134), (190, -44), (78, -32)])
-    o += stoff(schild, CI_GRUEN, '#001A06', None, 7, 0.85, dicht=0) + f'<g transform="rotate(-5 131 -83)">{m.monogramm(CI_GOLD, 131, -84, 92)}</g>'
-    return o + ''.join(fl(eckig([(x, -4), (x + 58, -4), (x + 54, 14), (x + 4, 14)]), LINIE) for x in (-170, 112))
 
 
 def monitor():

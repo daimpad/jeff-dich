@@ -98,35 +98,6 @@ def sessel(stoff_='rot', nr=None):
     return o
 
 
-def _sitz(x, y, f):
-    d = weich([(x - 118, y - 250), (x, y - 258), (x + 118, y - 250), (x + 146, y - 196), (x + 140, y - 180), (x, y - 172), (x - 140, y - 180), (x - 146, y - 196)], 1.5, int(y) or 1)
-    return stoff(d, f[0], f[1], None, 12, tief=f[2], innen=schnitte([((x - 104, y - 236), (x - 30, y - 241), 4.5, 0.01)], f[3]), dicht=0.4)
-
-
-def _lehne(x, y, f):
-    d = weich([(x - 122, y - 470), (x - 60, y - 482), (x + 60, y - 482), (x + 122, y - 470), (x + 128, y - 400), (x + 124, y - 326), (x + 50, y - 316), (x - 50, y - 316), (x - 124, y - 326), (x - 128, y - 400)], 1.5, int(y) + 7)
-    loch = weich([(x - 40, y - 454), (x + 40, y - 454), (x + 46, y - 440), (x + 38, y - 428), (x - 38, y - 428), (x - 46, y - 440)], 1)
-    return stoff(d, f[0], f[1], None, 15, tief=f[2], innen=schnitte([((x - 108, y - 440), (x - 100, y - 350), 5.5, -0.02), ((x - 84, y - 456), (x - 58, y - 460), 4)], f[3]), dicht=0.6) + fl(loch, LINIE)
-
-
-def stapelstuhl(f='petrol', sitz=None):
-    """Stapelstuhl aus Stahlrohr mit Schalenlehne und Griffloch. 300 breit, 480 hoch."""
-    o = ''.join(rohr([(x * 96, -210), (x * 104, -110), (x * 128, 0)], 24) + rohr([(x * 102, -200), (x * 100, -330), (x * 92, -440)], 24) for x in (-1, 1))
-    return o + _lehne(0, 0, STOFFE[f]) + _sitz(0, 0, STOFFE[sitz or f])
-
-
-def stapel(anz=5):
-    """Gestapelte Stühle, wie sie in jedem Gemeinschaftssaal am Rand stehen."""
-    o = ''.join(rohr([(x * 96, -210), (x * 104, -110), (x * 128, 0)], 24) for x in (-1, 1))
-    for i in range(anz):
-        f = STOFFE[('petrol', 'wein', 'schwarz')[i % 3]]
-        y, x = -i * 68, (i % 2) * 12 - 4 + (i * 7 % 5)
-        if i == anz - 1:
-            o += ''.join(rohr([(x + q * 102, y - 200), (x + q * 100, y - 330), (x + q * 92, y - 440)], 24) for q in (-1, 1)) + _lehne(x, y, f)
-        o += _sitz(x, y, f)
-    return o
-
-
 def hocker(f='wein'):
     """Barhocker mit Lederpolster, gedrechselten Beinen und Fußring. 300 breit, 580 hoch."""
     o = ''

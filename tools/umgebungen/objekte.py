@@ -5,9 +5,9 @@ import math
 import festplatz
 from bewegung import lebt, nur_bewegt, rege
 from fein import einzeln, inszene
-from motive import regenbogenflagge
+from motive import logo, regenbogenflagge
 from rock import (
-    BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, GUSS, GUSS_L, LEINEN, MESSING, MESSING_L, NADEL_L, OLIV_L, PECH, PECH_L,
+    BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, CI_GOLD, CI_GRUEN, GUSS, GUSS_L, LEINEN, MESSING, MESSING_L, NADEL_L, OLIV_L, PECH, PECH_L, PECH_T,
     SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, balken, bogen, bruchstein, ein, fensterlicht, fl, gluehen, grasbueschel, kratzer, niete, platt,
     rad_d, rau, rollizeichen, schieferdach, schn, stange, stueck, viereck, zug,
 )
@@ -372,14 +372,14 @@ def traverse(x1, x2, y, h=30, feld=32):
     return o + stange([(x1, y + 1), (x2, y + 1)], 6, GUSS, STAHL_L) + stange([(x1, y + h - 1), (x2, y + h - 1)], 6, GUSS, GUSS_L) + ''.join(niete(a, b, 2) for a, b in zz[::2])
 
 
-def _membran(x, y, r, staub=None):
-    """Lautsprecher: Sicke, Trichter, Staubkappe."""
-    korb = platt(rad_d(x, y, r), PECH, 1.0) + fl(rad_d(x, y, r * 0.82), LINIE)
+def _membran(x, y, r, staub=None, tief=LINIE):
+    """Lautsprecher: Sicke, Trichter, Staubkappe. tief = Schattenton in Sicke und Trichter."""
+    korb = platt(rad_d(x, y, r), PECH, 1.0) + fl(rad_d(x, y, r * 0.82), tief)
     o = fl(rad_d(x - r * 0.04, y - r * 0.05, r * 0.74), GUSS)
     m = int(max(10, r * 0.9))
     if r > 9:
         o += schn([((x + math.cos(a) * r * 0.36, y + math.sin(a) * r * 0.36), (x + math.cos(a) * r * 0.72, y + math.sin(a) * r * 0.72), r * 0.05, 0) for a in (i * 2 * math.pi / m for i in range(m))], LINIE)
-    o += fl(bogen(x, y, r * 0.62, 190, 285, r * 0.09) + bogen(x, y, r * 0.93, 185, 300, r * 0.06) + bogen(x, y, r * 0.48, 200, 270, r * 0.06), GUSS_L) + fl(bogen(x, y, r * 0.66, -10, 95, r * 0.22), LINIE)
+    o += fl(bogen(x, y, r * 0.62, 190, 285, r * 0.09) + bogen(x, y, r * 0.93, 185, 300, r * 0.06) + bogen(x, y, r * 0.48, 200, 270, r * 0.06), GUSS_L) + fl(bogen(x, y, r * 0.66, -10, 95, r * 0.22), tief)
     o += platt(rad_d(x, y, r * 0.3), staub or STAHL, 0.7) + fl(bogen(x, y, r * 0.17, 185, 290, r * 0.1), LEINEN)
     return korb + rege('puls', o, um=(x, y), s=1.07, name='membran')
 
@@ -402,9 +402,25 @@ def linearray(anz=7):
     return o
 
 
-def bassbox(setzer=inszene):
-    """Bassbox mit Stahlecken und Logo, 106 breit, 85 hoch."""
-    return setzer(festplatz.bass, 0.25)
+@technik
+def bassbox():
+    """Bassbox mit Tourschäden: Stahlecken, gerissene Bespannung, Klebeband, Aufkleber."""
+    o = stueck(viereck(-53, -85, 106, 85, 0.9, 18), PECH, None, 1.2, 4, 0.9, kratzer((-50, -84, 100, 6), 14, PECH_L, 4, (6, 18), (0.7, 1.5), 3))
+    # Innenraum in ruhigem Dunkelgrau statt schwarz, oben links liegt der Schatten des Rahmens
+    innen = rau([(-45, -77), (45, -77), (45, -8), (-45, -8)], 1.2, 12)
+    o += fl(innen, PECH_T) + maske(innen, fl(rau([(-46, -78), (46, -78), (46, -72), (-38, -71), (-39, -7), (-46, -7)], 0.8, 16), PECH)) + zug(innen, 0.8)
+    o += _membran(-1, -42, 32, tief=PECH)
+    # Bespannung hängt in Fetzen an den Rändern
+    netz = rau([(-46, -78), (46, -78), (46, -62), (34, -58), (37, -70), (22, -66), (8, -74), (-10, -72), (-22, -66), (-33, -56), (-31, -40), (-38, -30), (-32, -18), (-22, -14), (-26, -7), (-46, -7)], 0.9, 9)
+    o += maske(netz, fl(netz, '#24292A') + fl(''.join(f'M{x} {y}h1.7v1.7h-1.7Z' for y in range(-77, -6, 4) for x in range(-45 + y % 8 // 4 * 2, 46, 4)), PECH_L)) + zug(netz, 0.6)
+    for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        x, y = a * 53, -42.5 + b * 42.5
+        o += platt(rau([(x + a, y + b), (x - a * 17, y + b), (x - a * 12, y - b * 5), (x - a * 5, y - b * 12), (x + a, y - b * 17)], 0.5), STAHL, 0.9) + niete(x - a * 5, y - b * 5, 1.5, LEINEN)
+    o += platt(rau([(17, -33), (47, -37), (48, -11), (19, -8)], 0.6), CI_GRUEN, 0.8) + gesetzt(33, -22, logo(23, CI_GOLD), -6)
+    o += platt(rau([(-46, -20), (-16, -9), (-18, -3), (-48, -13)], 0.7, 8), STAHL_L, 0.6) + kratzer((-42, -16, 22, 8), 5, LINIE, 20, (5, 10), (0.5, 0.9), 2)
+    for x in (-42, 28):
+        o += fl(viereck(x, -1.5, 15, 5, 0.4), LINIE)
+    return o
 
 
 def monitorbox(setzer=inszene):
@@ -445,7 +461,7 @@ OBJEKTE = dict(
     haus=(lambda p: haus(p, rauch=lebt()), (-80, -150, 180, 160), (-80, -198, 180, 208)), kirche=(kirche, (-60, -325, 240, 335)), kapelle=(kapelle, (-105, -240, 240, 250)),
     aussichtsturm=(aussichtsturm, (-85, -390, 170, 400)), zelt=(zelt, (-100, -85, 215, 100)),
     scheinwerfer=(lambda p: scheinwerfer(), (-42, -25, 84, 95), (-48, -25, 96, 104)), linearray=(lambda p: rege('pendeln', linearray(), um=(0, -40), d=6, grad=0.7, name='kette'), (-60, -45, 120, 270)),
-    bassbox=(lambda p: bassbox(einzeln), (-65, -95, 130, 108)), monitorbox=(lambda p: monitorbox(einzeln), (-60, -45, 160, 58)),
+    bassbox=(lambda p: bassbox(), (-65, -95, 130, 108)), monitorbox=(lambda p: monitorbox(einzeln), (-60, -45, 160, 58)),
     hublift=(lambda p: hublift(), (-75, -140, 150, 150)),
     absperrung=(absperrung, (-90, -90, 180, 105)),
 )

@@ -14,7 +14,7 @@ from zeichnen import GRUND, LINIE, SCHATTEN, _lw, _unruhe, lw, n, neue_id, pt, r
 
 # Material: (Grundton, Lichtschnitt)
 GUSS, GUSS_L = '#363D40', '#95A19F'
-PECH, PECH_L = '#1D2122', '#66716F'
+PECH, PECH_L, PECH_T = '#1D2122', '#66716F', '#2B3335'  # PECH_T: Innenraum von Boxen
 STAHL, STAHL_L = '#7A8583', '#CDD2C2'
 BRETT, BRETT_L = '#65432A', '#BF8B57'
 BOHLE, BOHLE_L = '#3F2A1D', '#8C6240'
