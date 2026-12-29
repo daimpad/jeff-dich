@@ -14,7 +14,7 @@ import { Umgebung } from '../Umgebung.jsx';
 import { Terminbild } from '../Terminbild.jsx';
 import { Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Gegenblick, Hinterbuehne, Seitblick } from './kulissen.jsx';
-import { FEIN } from './nah.js';
+import { FEIN, OHNE_HAENDE } from './nah.js';
 import * as R from './requisiten.jsx';
 import { VertragAmBoden, VertragVonDerBuehne } from './papier.jsx';
 import { PflanzeHinten, PflanzeVorn } from './pflanze.jsx';
@@ -44,8 +44,18 @@ export const Dunkel = ({ deckung = 0.62 }) => (
   <div style={{ position: 'absolute', inset: 0, background: '#05090c', opacity: deckung }} />
 );
 
-/** Figur; blick: vorn, hinten, links oder rechts (von der Seite) */
-export const F = ({ n, x, y, basis = 330, pose, blick = 'vorn', licht = SAAL, ...mehr }) => {
+/** Figur; blick: vorn, hinten, links oder rechts (von der Seite). ohneHaende: Die Hände kommen mit dem Requisit. */
+export const F = ({
+  n,
+  x,
+  y,
+  basis = 330,
+  pose,
+  blick = 'vorn',
+  licht = SAAL,
+  ohneHaende,
+  ...mehr
+}) => {
   const nah = useContext(Grossaufnahme);
   const seite = blick === 'links' || blick === 'rechts';
   const haltung =
@@ -61,7 +71,7 @@ export const F = ({ n, x, y, basis = 330, pose, blick = 'vorn', licht = SAAL, ..
       pose={haltung}
       licht={licht}
       fein={nah}
-      kleide={nah && blick === 'vorn' ? FEIN[n] : undefined}
+      kleide={(ohneHaende ? OHNE_HAENDE : FEIN)[nah && blick === 'vorn' ? n : 'weit']}
       {...mehr}
     />
   );
@@ -261,6 +271,12 @@ const LIEST = {
 /** Bassistin mit dem Vertrag in beiden Händen; das Blatt hängt bis auf den Boden und läuft dort weiter. */
 const Lesende = ({ x, y, basis }) => {
   const m = basis / 520;
+  const griff = (seite, hinten) => ({
+    hand: seite === 1 ? 'hand_rechts' : 'hand_links',
+    inhalt: (
+      <R.Griff x={8 * seite * m} y={(seite === 1 ? -5 : -8) * m} {...{ seite, hinten }} mass={m} />
+    ),
+  });
   return (
     <F
       n="bassistin"
@@ -269,19 +285,18 @@ const Lesende = ({ x, y, basis }) => {
       y={y}
       basis={basis}
       pose={LIEST}
+      ohneHaende
       haelt={[
+        griff(1, true),
+        griff(-1, true),
         {
           hand: 'hand_rechts',
-          inhalt: <R.Haengebahn x={57 * m} y={-6 * m} breite={118} laenge={320} mass={m} offen />,
+          inhalt: (
+            <R.Haengebahn x={57 * m} y={-6 * m} breite={118} laenge={320} mass={m} offen ecke={5} />
+          ),
         },
-        {
-          hand: 'hand_rechts',
-          inhalt: <R.Daumen x={-2 * m} y={6 * m} mass={m * 0.9} farbe="#6DBB44" />,
-        },
-        {
-          hand: 'hand_links',
-          inhalt: <R.Daumen x={2 * m} y={6 * m} seite={-1} mass={m * 0.9} farbe="#6DBB44" />,
-        },
+        griff(1),
+        griff(-1),
       ]}
     />
   );
@@ -399,7 +414,7 @@ const VertragReihum = () => (
   </Blick>
 );
 const VertragKleingedrucktes = () => (
-  <Blick x={996} y={630} hoehe={62}>
+  <Blick x={990} y={609} hoehe={132}>
     <VertragSzene />
   </Blick>
 );
