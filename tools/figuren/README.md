@@ -68,6 +68,8 @@ und hinten. Beide Skripte oben bauen sie mit.
 - `rapfigur`: lange Shorts (`kurzhose` mit `lang`: der Saum fällt über das Knie, `taschen` für Cargotaschen), Socken im Schuh (`socke`), Bart in der Seitenansicht (`bart`).
 - `weicher_hals()` in `team.py`: In der Seitenansicht läuft das Kinn ohne harte Kieferlinie in den Hals. Für alle neuen Figuren ohne Bart verwenden.
 - `tollenfigur`: farbige Felder am Schuh (`schuhfeld`), blaue Strähnen (`straehne`).
+- `breiter()` in `form.py` streckt Umrisse waagerecht, etwa für kräftigere Arme und Beine (`wuschelfigur`).
+- `lasche=False` lässt in der Seitenansicht die Stiefellasche weg, wenn das Hosenbein darüber fällt (`rotfigur`).
 - `ueberkopf`: Teile, die vor dem Kopf liegen (Kapuze der `wuschelfigur`). `gedreht()` in `form.py` dreht und verschiebt ganze Gliedmaßen, `armreif()` in `team.py` legt ein Nietenband um den Arm.
 - Kopfgröße an der Vorlage messen: `GROSS` in `koepfe.py` und `groesser()` in `form.py` vergrößern Köpfe, ohne die Striche zu verdicken.
 - `rollstuhl.py` zeichnet Rollstuhl, sitzende Beine und Turnschuhe für alle Ansichten. `breite` passt den Stuhl an die Figur an.
