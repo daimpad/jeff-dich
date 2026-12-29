@@ -26,9 +26,25 @@ jobs:
           cat dist/manifest.json >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
+  # Film-Bereich: baut alle Clips und rendert ein Bild der Probe
+  film:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: film
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: film/package-lock.json
+      - run: npm ci
+      - run: npm run film -- probe hoch --bild=30
+
   # Dependabot-Updates nach grüner CI automatisch mergen
   automerge:
-    needs: check
+    needs: [check, film]
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
