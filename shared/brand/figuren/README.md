@@ -82,7 +82,7 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
   Gezeichnet gibt es dazu das Gesicht `aerger`.
 - `pfauenfigur`: sein Freund, Porzellanblüte am Revers. `rad` von 0 bis 1 schlägt das Pfauenrad auf ([`rigs/rad.js`](rigs/rad.js)); es ragt
   über die `viewBox` hinaus. In jedem Spiegel steckt sein eigenes Gesicht, von hinten sieht man nur die Fassungen.
-- `spiegelfigur`: die Schöne im hellen Anzug. `instrument: 'spiegel'` gibt ihr den Handspiegel, Pose `spiegel` hebt ihn vor das Gesicht.
+- `spiegelfigur`: die Schöne, übertrieben schön: Fliederhaut, pinkes Haar, riesige Augen mit Wimpern, Kussmund und sehr viel Schmuck. `instrument: 'spiegel'` gibt ihr den Handspiegel, Pose `spiegel` hebt ihn vor das Gesicht.
 
 **Gesicht (alle Figuren):** [`rigs/mimik.js`](rigs/mimik.js) bewegt Augen, Lider, Brauen und Mund am gezeichneten Kopf, vorn und
 im Profil. Ohne `gesicht` bleibt der Originalkopf unverändert.
