@@ -49,6 +49,7 @@ def chuck_fuss(t,m,vorn,feld=None):
         t.fl('kappe',m('73,988! 77,973 92,963 112,962 128,970 138,985! 120,990 96,992'),2.2).sch('kappe_s',(m('76,984 80,973 93,965 112,964'),2.4))
         t.fl('sohle',m('68,984! 78,990 96,993 118,991 139.5,982! 140,997 128,1002 108,1004 84,1002 70,997!'),2.2).l(m('70,990 82,996 104,998 124,996 139,989'),1.3)
         return t.ls([m(f'{x},{y} {x+.3},{y+3.6}') for x,y in((78,997),(87,998.6),(97,999.4),(107,999.4),(117,998.4),(127,996.6))],1)
+    if feld and len(feld)>2: t.f(feld[2],m('72,934! 102,934! 104,986! 74,986!')).ls([m('72,936 72,960 74,984'),m('102,936 103,960 104,984')],1.4)
     return t.fl('sohle',m('59,984! 72,987 98,987.5 114,986 126,982 137,975! 137.5,990 126,995 113,997 98,1003.5 76,1003.5 64,1001 58.5,996!'),2.2).l(m('59,991 76,994 98,994.5 114,992 137,983'),1.3).f('kappe',m('80,962! 94,962! 94,980! 80,980!')).l(m('80,962! 94,962! 94,980! 80,980!'),1.5,True)
 def chuck_schaft(t,m,vorn):
     if not vorn: return t.ls([m('62,948 86,952 110,948')],1.3)
@@ -168,7 +169,10 @@ def baue(fig,sicht,teile):
     OS=glied(hu,kn,' '.join(d['schenkel'][0].split()[1:]),d['schenkel'][1],kn,kz); US=glied(kn,kz,*d['schiene']); wk=rand(kn[:2],kz,kn[2])[2]
     m=stiefel(d,None); chuck=d.get('schuhart')=='chuck'; st=(CHUCK_VORN if vorn else CHUCK_HINTEN) if chuck else STIEFEL_VORN if vorn else STIEFEL_HINTEN; sf='schuh1' if chuck else 'schwarz'; bs=d.get('beinschatten',{}); kc=m('86,936')[0][:2]; kr=25*d['stiefel'][1]
     SC=m(st['schaft']); i_=next(i for i,q in enumerate(SC) if q[1]>kc[1]+5); SC=SC[:i_]+bogen(*kc,kr,180,0,11)+SC[i_+2:]; fu=m(st['fuss']); FU=bogen(*kc,kr,180,360,11)[1:-1]+fu[::-1]
-    schatten=lambda t,n:t.sch('hose_s',*bs[n]) if n in bs else t
+    def schatten(t,n):
+        if n in bs: t.sch('hose_s',*bs[n])
+        for q in d.get('beinstreifen',{}).get(n,[]): t.f('weiss',q)
+        return t
     kh=d.get('kurzhose'); bund='shorts' if kh else 'schwarz'
     def bein(s,vorn_=False):
         r=N(); x=''
@@ -180,14 +184,16 @@ def baue(fig,sicht,teile):
         schuh=sch+g('fuss_'+s,kc,fuss)+fl+g('fuss_'+s,kc,str(N().ls([q for q in li if min(p[1] for p in q)>kc[1]-1])))+str(N().ls([q for q in li if min(p[1] for p in q)<=kc[1]-1]))+(str(chuck_schaft(N(),m,vorn)) if chuck else '')
         q0,q1=pts(d['schiene'][0]),pts(d['schiene'][1]); saum=[(q0[-1][0]+1.5,q0[-1][1]-8),(q1[-1][0]-1.5,q1[-1][1]-8)]
         schuh_=schub('unterschenkel_'+s,kn,kc,schuh); so='socke' in d # eine Socke steckt im Schuh, eine Hose faellt darueber
-        us=g('unterschenkel_'+s,kn,('' if so else schuh_)+kurz('unterschenkel_'+s,kn,kc,str(umschlag(schatten(N().fl('schwarz',US),'schiene'),d) if 'umschlag' in d else N().fl('schwarz',US).l([(*saum[0],True),(*saum[1],True)],1.5))+R(unten)+(naht('oberschenkel_'+s,str(N().ls(v['schienenlinien'][:1])))+str(N().ls(v['schienenlinien'][1:])) if v.get('schienenlinien') else ''))+(schuh_ if so else ''))
+        us=g('unterschenkel_'+s,kn,('' if so else schuh_)+kurz('unterschenkel_'+s,kn,kc,str(umschlag(schatten(N().fl('schwarz',US),'schiene'),d) if 'umschlag' in d else (schatten(N().fl('schwarz',US),'schiene') if 'beinstreifen' in d else N().fl('schwarz',US)).l([(*saum[0],True),(*saum[1],True)],1.5))+R(unten)+(naht('oberschenkel_'+s,str(N().ls(v['schienenlinien'][:1])))+str(N().ls(v['schienenlinien'][1:])) if v.get('schienenlinien') else ''))+(schuh_ if so else ''))
         ueber=kurz('oberschenkel_'+s,hu,kn,str(kurze_hose(N(),hu,kn,kh))) if kh and kh.get('lang') else '' # der Saum faellt ueber das Knie
         knie=schub('oberschenkel_'+s,hu,kn,R([q for q in oben if abs(q[2]-kn[1])<=25]))
         if vorn_: return davor('oberschenkel_'+s,g('oberschenkel_'+s,hu,schub('oberschenkel_'+s,hu,kn,us)+knie+ueber))
-        return g('oberschenkel_'+s,hu,kurz('oberschenkel_'+s,hu,kn,str(schatten(N().fl('schwarz',OS),'schenkel'))+(str(kurze_hose(N(),hu,kn,kh)) if kh else ''))+schub('oberschenkel_'+s,hu,kn,us)+kurz('oberschenkel_'+s,hu,kn,naht('oberschenkel_'+s,flick('schwarz',innen(halb(dicht(OS),kn,wk,-weit(kn[2]))))+R([q for q in oben if abs(q[2]-kn[1])>25]))+(str(N().ls(v['schenkellinien'])) if v.get('schenkellinien') else ''))+knie+ueber+('' if vorn else davor('oberschenkel_'+s,kurz('oberschenkel_'+s,hu,kn,str(N().fl('schwarz',OS))))))
+        return g('oberschenkel_'+s,hu,kurz('oberschenkel_'+s,hu,kn,str(schatten(N().fl('schwarz',OS),'schenkel'))+(str(kurze_hose(N(),hu,kn,kh)) if kh else ''))+schub('oberschenkel_'+s,hu,kn,us)+kurz('oberschenkel_'+s,hu,kn,naht('oberschenkel_'+s,flick('schwarz',innen(halb(dicht(OS),kn,wk,-weit(kn[2]))))+''.join(str(N().f('weiss',q)) for q in d.get('beinstreifen',{}).get('knie',[]))+R([q for q in oben if abs(q[2]-kn[1])>25]))+(str(N().ls(v['schenkellinien'])) if v.get('schenkellinien') else ''))+knie+ueber+('' if vorn else davor('oberschenkel_'+s,kurz('oberschenkel_'+s,hu,kn,str(N().fl('schwarz',OS))))))
     P=sym(d['becken']+' '+' '.join(f'{x:.1f},{y:.1f}' for x,y in bogen(*hu,0,108,8))+f' 0,{d["schritt"]}!')
     beine=str(N().fl(bund,P))+beide(bein)+f'<g data-naht="huefte">{flick(bund,innen(dicht(P)))}</g>'
-    t=N().ls(v['hosenlinien'])
+    t=N()
+    for q in d.get('beinstreifen',{}).get('huefte',[]): t.f('weiss',q).f('weiss',spiegel(q))
+    t.ls(v['hosenlinien'])
     for q in v.get('gesaess',[]): t.fl(bund,q,2).fl(bund,spiegel(q),2)
     for q in v.get('gesaesslinien',[]): t.l(q,1.5).l(spiegel(q),1.5)
     if v.get('guertel'):

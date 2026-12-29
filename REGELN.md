@@ -59,6 +59,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Proportionen und Kleidung der Teamfiguren nach der Vorlage: Köpfe nicht verkleinern, Kleidung nicht glätten.
 - Die Armform der Figur `elfe` ist gewollt.
 - Figuren im Rollstuhl gehören dazu, werden aber sparsam eingesetzt, damit kein falscher Eindruck vom Gelände entsteht.
+- Die türkise Frau (`tuerkisfigur`) steht und geht, sie sitzt nicht im Rollstuhl.
 - `rapfigur` trägt vorerst ein Shirt ohne Schrift. Die Fassung mit Schrift bleibt als Variante erhalten.
 - Schultern und Arme locker, Hals und Kopf gehen weich ineinander über, keine starke Kieferlinie.
 - Figuren stehen immer im Licht ihrer Szene. Form, Gesicht und Farben bleiben dabei unverändert.
@@ -108,7 +109,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   - „Ah, der joode Muff“ (Sängerin, ironisch, weiches D)
   - „Watt soll dat werden, wenn et fertisch is?“ (Muff, abschätzig verwundert)
 - Bezug ist die Mundart um Steiningen, nicht allgemein Rheinisch oder Kölsch. Formen Wort für Wort belegen, keine Lautregel übertragen.
-- Der Muff spricht mit der eingesprochenen Originalstimme, ohne Verfremdung. Rollstuhlfahrerin und Sängerin behalten ihre gewählten Stimmen.
+- Der Muff spricht mit der eingesprochenen Originalstimme, ohne Verfremdung. Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
 - Bestätigte Aufnahmen wiederverwenden. Neue Sätze zuerst mit kostenloser Leitspur planen.
 
 ## Noch nicht entschieden

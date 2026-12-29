@@ -19,7 +19,7 @@ def raender(p,n=11):
 def ellipse(x,y,a,b): return [(x+a*math.cos(i*math.pi/8),y+b*math.sin(i*math.pi/8),0) for i in range(16)]
 A=dict
 V={}
-V['rollstuhlfahrerin']=A(augen=A(rechts=A(weiss='440,742! 490,724 560,706 610,702 650,716 684,744! 650,778 600,796 545,797 495,778',pupille=(588,743,2.5,3),iris=(4.6,5.4),glanz=(-1.8,-1.7,1.1),blick=(5.5,2.2),wimpern=3.2,unterlinie=2),
+V['tuerkisfigur']=A(augen=A(rechts=A(weiss='440,742! 490,724 560,706 610,702 650,716 684,744! 650,778 600,796 545,797 495,778',pupille=(588,743,2.5,3),iris=(4.6,5.4),glanz=(-1.8,-1.7,1.1),blick=(5.5,2.2),wimpern=3.2,unterlinie=2),
   links=A(weiss='832,712! 858,676 900,658 945,664 968,694! 954,728 916,744 872,744 842,732',pupille=(892,699,2.3,2.8),iris=(4.2,5),glanz=(-1.6,-1.6,1),blick=(3.6,2),wimpern=3,unterlinie=2)),
  brauen=A(rechts=(408,708,635),links=(812,990,600)),mund='624,1066! 690,1062 760,1050 820,1040 868,1022',strich=2.6,kinn=1290)
 V['elfe']=A(augen=A(rechts=A(weiss='800,650! 850,605 900,580 950,575 988,605! 988,650 960,680 920,692 870,688 830,672',pupille=(941,632,6.6,7.9),iris=(10.8,11.8),irisrand=2,glanz=(-3.4,-4.4,2.1),blick=(8,3),wimpern=3,unterlinie=2),

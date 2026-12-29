@@ -4,8 +4,8 @@ from form import wuschel,welle, zotte,pts,straehnen,locken,WK,WI
 from teamgesicht import AN,AUS,FEST,LOS,leben
 def masz(x0,y0,s,t): return lambda p:[((x-x0)*s,(y-y0)*s+t,c) for x,y,c in pts(p)]
 def spiegel(p): return [(-x,y,c) for x,y,c in pts(p)]
-# ---------------------------------------------------------------- Rollstuhlfahrerin
-def rollstuhlfahrerin_vorn(N):
+# ---------------------------------------------------------------- Tuerkise Figur
+def tuerkisfigur_vorn(N):
     m=masz(555,1285,.125,292); o={}
     def basis():
         t=N()
@@ -53,8 +53,8 @@ def rollstuhlfahrerin_vorn(N):
         return t.ls([m('556,1018 572,1042 566,1070'),m('716,1176 768,1186 820,1172')],1.4)
     for n in('neutral','lachen','singen','ernst','zwinkern'):
         t=kiefer(basis()); auge(t,n=='zwinkern'); auge2(t); brauen(t,3.5 if n in('lachen','singen') else -1.5 if n=='ernst' else 0); nase(t); o[n]=str(mund(n,t))
-    return leben('rollstuhlfahrerin',o,m,N().pal)
-def rollstuhlfahrerin_hinten(t):
+    return leben('tuerkisfigur',o,m,N().pal)
+def tuerkisfigur_hinten(t):
     ohr='52,222! 61,214 70,210! 70,224 65,238 58,248 50,252!'
     for f in(pts,spiegel): t.fl('haut',f(ohr)).f('haut_s',f('54,231! 60,225 66,222! 62,237 56,246 52,249!')).l(f('54,230 61,223 67,217'),1.5)
     t.f('haut','-54,205! -50,232 -42,252 -33.5,266 -26,281 -21.6,296! 21.6,296! 26,281 33.5,266 42,252 50,232 54,205! 0,170').f('haut_s','-42,250! 0,262! 42,250! 34,266! 20,275 0,278 -20,275 -34,266!').ls(['-50,232 -42,252 -33.5,266 -26,281 -21.6,296','50,232 42,252 33.5,266 26,281 21.6,296'],WK).ls(['-9,276 -10,284 -8,293','9,276 10,284 8,293'],1.5)
@@ -62,7 +62,7 @@ def rollstuhlfahrerin_hinten(t):
     t.fl('haar',kappe)
     t.sch('haar_s',('-53,184 -56,206 -53,228 -46,246 -38,256',-8),('53,184 56,206 53,228 46,246 38,256',8))
     return t.ls(locken(kappe,9,5,2.9,4),1.2)
-VORN=dict(rollstuhlfahrerin=rollstuhlfahrerin_vorn); HINTEN=dict(rollstuhlfahrerin=rollstuhlfahrerin_hinten)
+VORN=dict(tuerkisfigur=tuerkisfigur_vorn); HINTEN=dict(tuerkisfigur=tuerkisfigur_hinten)
 # ---------------------------------------------------------------- Rollstuhlfahrerin aus dem gelben Teambild ('elfe')
 ELFE=1.23 # Kopf im Verhaeltnis zu Schultern und Oberkoerper wie in der Vorlage
 def elfe_vorn(N):

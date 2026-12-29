@@ -121,7 +121,7 @@ const JE_FIGUR = {
   gitarrist: mikro(12, 0.5, -125, 0),
   bassistin: mikro(12, 0.7, -155, 0),
   schlagzeuger: mikro(12, 0.5, -138, 10),
-  rollstuhlfahrerin: mikro(12, 0.7, -155, 0),
+  tuerkisfigur: mikro(12, 0.7, -155, 0),
   grossauge: mikro(12, 0.7, -155, 0),
   fotofigur: mikro(12, 0.7, -155, 0),
   brillenfigur: mikro(12, 0.7, -155, 0),
