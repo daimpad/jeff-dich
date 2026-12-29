@@ -75,6 +75,37 @@ const Zotteln = () => (
   />
 );
 
+/* Verwirrte Kuh: pralle Augen, die in zwei Richtungen schauen; das hintere steht über die Stirn hinaus */
+const Glubschaugen = () => (
+  <g>
+    {[
+      [-119, -153, 0.8, -4.5, -4],
+      [-99, -147, 1, 4.5, 4.5],
+    ].map(([x, y, k, px, py]) => (
+      <g key={x} transform={`translate(${x} ${y}) scale(${k})`}>
+        <path
+          d="M-14 1C-15 -10 -8 -17 1 -17C10 -16 15 -9 14 2C13 12 7 17 -1 17C-9 16 -14 10 -14 1Z"
+          fill="#efe6cf"
+          {...fein(2.4)}
+        />
+        <path d="M-12 7Q-3 14 12 6C9 13 5 16 -1 16C-7 15 -10 12 -12 7Z" fill="#cbbf9f" />
+        <path
+          d={`M${px - 4.6} ${py}C${px - 4.6} ${py - 6} ${px + 4.8} ${py - 6} ${px + 4.6} ${py + 0.4}C${px + 4.4} ${py + 6} ${px - 4.4} ${py + 5.6} ${px - 4.6} ${py}Z`}
+          fill={L}
+        />
+        <circle cx={px - 1.4} cy={py - 1.8} r={1.3} fill="#efe6cf" />
+        <path
+          d="M-13 13Q-4 23 11 15M-7 -8L-10 -5M6 -11L9 -8"
+          fill="none"
+          stroke={L}
+          strokeWidth={1.2}
+          strokeLinecap="round"
+        />
+      </g>
+    ))}
+  </g>
+);
+
 /**
  * Gerd: Kuh, Kinoteppich, Staubsaugerschlauch, zwei Abflussrohre. Maße der Kuh, Standpunkt zwischen den Beinen, Blick nach links.
  * ruessel: haengt, hoch oder ab. bau: 0 nur Kuh, 1 Teppich auf dem Rücken, 2 fertig. nach: Blickrichtung.
@@ -151,6 +182,7 @@ export const Gerd = ({ x, y, mass = 2, ruessel = 'haengt', bau = 2, nach = 'link
                 [-78, -184],
               ]}
             />
+            <Glubschaugen />
             {/* Stoßzähne: Abflussrohre mit Muffe */}
             {[
               ['M-112 -104C-118 -62 -160 -56 -176 -92', 9],
@@ -331,14 +363,16 @@ export const Kabel = ({ d }) => (
   </Flaeche>
 );
 
-/** Ein Fischstäbchen auf der Gabel, Griff nach unten; Nullpunkt im Griff */
-export const Fischstaebchen = (ort) => (
+/** Ein Fischstäbchen auf der Gabel, Griff nach unten; Nullpunkt im Griff. `gabel={false}`: nur das Stäbchen */
+export const Fischstaebchen = ({ gabel = true, ...ort }) => (
   <Teil {...ort}>
-    <path
-      d="M-4 40L-3 -50L-16 -66L-15 -96L-9 -96L-8 -72L-3 -72V-98H3V-72L8 -72L9 -96H15L16 -66L3 -50L4 40Z"
-      fill="#b8bfc0"
-      {...fein(3)}
-    />
+    {gabel && (
+      <path
+        d="M-4 40L-3 -50L-16 -66L-15 -96L-9 -96L-8 -72L-3 -72V-98H3V-72L8 -72L9 -96H15L16 -66L3 -50L4 40Z"
+        fill="#b8bfc0"
+        {...fein(3)}
+      />
+    )}
     <path
       d="M-56 -132Q-60 -96 -52 -88L50 -92Q60 -104 54 -136Q0 -146 -56 -132Z"
       fill="#c97f2c"
