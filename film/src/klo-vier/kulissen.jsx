@@ -670,7 +670,7 @@ export const Buehne = ({ band = true, children }) => (
 );
 
 /** Die Bühne klein auf der Wiese, freigestellt; x/y Mitte unten */
-export const BuehneFern = ({ x, y, mass }) => (
+export const BuehneFern = ({ x, y, mass, zeit = 'tag', band = true }) => (
   <Ort x={x - 960 * mass} y={y - 960 * mass} mass={mass}>
     <div
       style={{
@@ -681,7 +681,7 @@ export const BuehneFern = ({ x, y, mass }) => (
           'polygon(0px 455px, 330px 455px, 420px 400px, 620px 330px, 960px 290px, 1300px 330px, 1500px 400px, 1590px 455px, 1920px 455px, 1920px 965px, 0px 965px)',
       }}
     >
-      <Umgebung name="buehne_tag" bewegt band />
+      <Umgebung name={`buehne_${zeit}`} bewegt={band} band={band} />
     </div>
   </Ort>
 );
