@@ -23,11 +23,17 @@ def schreibe(name, inhalt, **kw):
     ziel.write_text(text)
 
 
+schreibe('ebenen/band', s.band_ebene(), titel='Band auf der Bühne')
 for v, p in VARIANTEN.items():
     zurueck()
     schreibe(f'vulkaneifel_{v}', s.vulkaneifel(p), titel=f'Vulkaneifel, {v}')
     zurueck()
     schreibe(f'buehne_{v}', s.buehne(p), titel=f'Festivalbühne, {v}')
+    # Getrennte Ebenen für Web und Film; die bewegten enthalten ihre Animation
+    for szene, fn in (('vulkaneifel', s.vulkaneifel), ('buehne', s.buehne)):
+        zurueck()
+        for ebene, inhalt in fn(p, ebenen=True).items():
+            schreibe(f'ebenen/{szene}_{v}/{ebene}', inhalt, titel=f'{szene} {v}: {ebene}')
     # Bühne ohne Umgebung in zwei Teilen: Die Band steht dazwischen
     for teil, fn in (('hinten', s.buehne_hinten), ('vorn', s.buehne_vorn)):
         zurueck()

@@ -3,13 +3,27 @@
 Hintergründe und Einzelobjekte im Stil der Band-Figuren: wenige Farben je Material, ein Schattenton,
 geschlossene Konturen in `#131211`. Alles gibt es bei Tag (`_tag`) und bei Nacht (`_nacht`).
 
-| Datei                      | Inhalt                                                                  |
-| -------------------------- | ----------------------------------------------------------------------- |
-| `vulkaneifel_<zeit>.svg`   | Vulkan, Herz-Maar mit Kapelle, Dorf, Aussichtsturm, Basalt, Ginster     |
-| `buehne_<zeit>.svg`        | Festivalbühne mit Vulkandach auf der Wiese, ohne Band                   |
-| `buehne-teile/hinten_…svg` | Rückwand, Vorhang, Boden, Licht – liegt hinter der Band                 |
-| `buehne-teile/vorn_…svg`   | Dach, Pfeiler, Boxen, Treppe, Hublift – liegt vor der Band              |
-| `objekte/<name>_….svg`     | 35 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
+| Datei                        | Inhalt                                                                  |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `vulkaneifel_<zeit>.svg`     | Vulkan, Herz-Maar mit Kapelle, Dorf, Aussichtsturm, Basalt, Ginster     |
+| `buehne_<zeit>.svg`          | Festivalbühne mit Vulkandach auf der Wiese, ohne Band                   |
+| `buehne-teile/hinten_…svg`   | Rückwand, Vorhang, Boden, Licht – liegt hinter der Band                 |
+| `buehne-teile/vorn_…svg`     | Dach, Pfeiler, Boxen, Treppe, Hublift – liegt vor der Band              |
+| `ebenen/<szene>_<zeit>/…svg` | Szenen in Ebenen, bewegte Teile mit Animation (siehe unten)             |
+| `objekte/<name>_….svg`       | 35 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
+
+## Bewegte Szenen
+
+`ebenen/vulkaneifel_<zeit>/` und `ebenen/buehne_<zeit>/` enthalten dieselben Bilder als deckungsgleiche Ebenen, nummeriert
+von hinten nach vorn. Lava, Rauch, Funken, Herzen, Dampf, Licht und Pegel tragen ihre Bewegung als CSS in der Datei; alles
+schließt nach 12 Sekunden nahtlos. Die Band liegt in `ebenen/band.svg` und gehört zwischen `4-licht` und `5-buehne-vorn`.
+
+- **Web:** `mountUmgebung(container, { szene, zeit, band })` aus `shared/scenes/umgebung.js`; fertige Artefakte
+  `umgebung-vulkaneifel` und `umgebung-buehne`. Außerhalb des sichtbaren Bereichs pausiert die Szene, bei reduzierter
+  Bewegung steht sie still.
+- **Film:** SVGs inline einsetzen und am Container `--lauf: paused; --t: 2.5s` setzen. Das ergibt genau das Bild bei
+  2,5 Sekunden (für Remotion: `--t` aus `frame / fps`).
+- Bewegungen ändern in `tools/umgebungen/bewegung.py`; Dauern müssen Teiler von 12 Sekunden sein.
 
 ## Vulkantypen
 
