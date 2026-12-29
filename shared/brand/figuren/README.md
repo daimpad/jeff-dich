@@ -78,7 +78,7 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
   Greifreifen an. Von der Seite drehen sich `rad_nah`, `rad_fern`, `lenkrad_nah` und `lenkrad_fern` auch einzeln.
 - `elfe` hat rechts einen kurzen Arm mit kleiner Hand, links endet der Arm unter dem Ellbogen, wie in der Vorlage.
 
-**Stehende Teamfiguren:** `fotofigur` (blau, lila Haar, Strickmütze, Kamera). Posen und Gangarten wie bei der Band.
+**Stehende Teamfiguren:** `fotofigur` (blau, lila Haar, Strickmütze, Kamera) und `brillenfigur` (gelb, Brille, gemustertes Hemd, Tasche mit Ace-Flagge). Posen und Gangarten wie bei der Band.
 
 Gitarre, Bass und Schlagzeug fehlen in dieser Fassung noch, ebenso passende Griffe.
 

@@ -54,5 +54,12 @@
     "thema": "figuren",
     "datei": "figuren/rigs/fotofigur_front.svg",
     "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "brillenfigur",
+    "titel": "Figur mit Brille",
+    "thema": "figuren",
+    "datei": "figuren/rigs/brillenfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
   }
 ]

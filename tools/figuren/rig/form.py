@@ -99,6 +99,20 @@ def locken(umriss,abstand,saat=1,r=3.4,m=4):
             x+=abstand
         y+=abstand*.86; reihe+=1
     return o
+def groesser(d,s,c,teile=('kiefer','haar','ohr','gesicht')):
+    """vergroessert den Kopf einer Seitenansicht um den Faktor s, c bleibt dabei stehen; Strichstaerken bleiben gleich"""
+    P=lambda x,y:(c[0]+(x-c[0])*s,c[1]+(y-c[1])*s)
+    def w(v):
+        if isinstance(v,str): return [(*P(x,y),e) for x,y,e in pts(v)] if ',' in v else v
+        if isinstance(v,list) and v and isinstance(v[0],tuple) and len(v[0])==3 and isinstance(v[0][2],bool): return [(*P(x,y),e) for x,y,e in v]
+        return type(v)(w(q) for q in v) if isinstance(v,(list,tuple)) else v
+    for n in('haar','haarlinien','muetze','gesicht','gesichtlinie','kiefer','kieferlinie','kieferlinien','lippen','oben','unten','nase','braue','weiss','lid','unten_lid','zu','ohr','ohrlinien'):
+        if n in d: d[n]=w(d[n])
+    for n in('zotten','zotten_hinten'): d[n]=[(w(p),b*s) for p,b in d.get(n,[])]
+    d['creole']=[P(*q) for q in d.get('creole',[])]; d['creole_s']=s
+    x,y,a,b=d['iris']; d['iris']=(*P(x,y),a*s,b*s); d['kieferpunkt']=P(*d['kieferpunkt'])
+    for n in teile:
+        if n in d['schatten']: d['schatten'][n]=[(f,*[(w(p),b*s) for p,b in l]) for f,*l in d['schatten'][n]]
 def dunkler(farbe,k):
     """zweiter Ton einer Farbe: k<1 dunkler, k>1 heller"""
     c=[int(farbe[i:i+2],16) for i in(1,3,5)]; return '#'+''.join(f'{round(v*k if k<=1 else 255-(255-v)*(2-k)):02X}' for v in c)
