@@ -2,6 +2,7 @@
 Ansatz fuer geschlossene Umrisse: Zwei Glieder teilen sich am Gelenk einen Kreis. Beide sind ringsum geschlossen gezeichnet,
 danach deckt ein Flicken (Flaeche ohne Linie) die Linien zu, die innen liegen. Das haelt bei jedem Winkel."""
 import json,math,pathlib,re,sys
+import statur
 from form import Teil,pts,kurve,abtasten,bogen,innen,sichel,WK,WI
 from figuren import PAL,ALLG
 from rig import rand,achse,kette
@@ -279,7 +280,7 @@ def baue(fig,sicht,teile):
     else: inh=ok(arm_unten+str(a))+beine+ok(str(b)+arm_oben+str(c)+halsband+gurt(d,vorn,pal)+kopf)
     if stuhl: return grundpose.svg(fig,f' data-ansicht="{sicht}"','-330 -140 660 1180',d['grund'],g('figur',(0,d['taille']),inh),sicht)
     if 'grund' in d: return grundpose.svg(fig,f' data-ansicht="{sicht}"','-330 -140 660 1180',d['grund'],g('figur',(0,d['taille']),inh),sicht,0)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-330 -140 660 1180" data-figur="{fig}" data-ansicht="{sicht}" stroke-linejoin="round" stroke-linecap="round">{g("figur",(0,d["taille"]),inh)}</svg>'
+    return statur.frontal(fig,f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-330 -140 660 1180" data-figur="{fig}" data-ansicht="{sicht}" stroke-linejoin="round" stroke-linecap="round">{g("figur",(0,d["taille"]),inh)}</svg>')
 if __name__=='__main__':
     ziel=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else '.'); teile=pathlib.Path(sys.argv[2]) if len(sys.argv)>2 else HIER.parents[2]/'shared/brand/figuren/teile'
     for f in K:
