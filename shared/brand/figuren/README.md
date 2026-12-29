@@ -75,6 +75,16 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 
 **Stehende Teamfiguren:** `tuerkisfigur` (türkis, kurzes Haar, weißes Top, Trainingshose mit Streifen), `fotofigur` (blau, lila Haar, Strickmütze, Kamera), `brillenfigur` (gelb, Brille, gemustertes Hemd, Tasche mit Ace-Flagge), `wuschelfigur` (Fell in Regenbogenfarben, Kapuzenpulli „NUR NEIN!“, breiter Körper), `rapfigur` (umgedrehte Kappe, Schnurrbart, Shirt ohne Schrift, Cargohose; der Aufdruck „RAP GEGEN RECHTS“ bleibt als Variante erhalten), `tollenfigur` (blau, Haartolle, olivfarbene Weste, Armbänder, Hosenkette), `rotfigur` (rot, Kappe, Shirt „FCK AFD“, Stiefel), `bartfigur` (Bart, Kappe, offene Lederjacke, Shirt „YES HOMO“), `blondfigur` (grün, blonde Tolle, Sonnenbrille, olivfarbene Weste), `lederfigur` (grün, kurzes schwarzes Haar, Lederjacke, helles Shirt), `festivalfigur` (lila, Lockenkopf, Shirt mit der Wortmarke, Fell an den Unterarmen), `baerenfigur` (lila, runde Ohren, ausgefranste Jeansweste, Perlenkette, Medaillon), `dreadfigur` (Hakennase, großes Auge, dunkler Mantel, gemustertes Hemd) und `pinkfigur` (gelb, pinke Zöpfe, Jeansweste, Ukulele; in Ruhe liegen die Hände am Instrument). Posen und Gangarten wie bei der Band. Schriftzüge auf Shirts liegen in einer Gruppe `data-druck` und lassen sich über `display` ein- und ausblenden.
 
+**Historische Figuren:** `mausefallenkraemer` (Neroth, um 1890: Hut, Rucksack, Drahtwaren, Schellen an den Armen), `auswanderer`,
+`auswanderin` und `auswanderkind` (Allscheid, 1852), dazu [`gepaeck/`](gepaeck) mit Reisetruhe und Bündel. Posen, Gang und Gesicht wie bei allen.
+
+- Eigene Farben in Szenen aus ihrer Zeit, beim Festival wie eine alte Fotografie: `alsFotografie()` und `SCHEIN` aus
+  [`rigs/fotografie.js`](rigs/fotografie.js), im Film `<Figur fotografie />`.
+- Was belegt und was angenommen ist, steht am Anfang von `tools/figuren/rig/historisch.py`.
+
+**Röcke und lange Kittel:** [`rigs/rock.js`](rigs/rock.js) legt alles in einer Gruppe `data-rock` mit jeder Pose neu, sodass der Stoff
+den Beinen folgt, auch im Sitzen.
+
 **Sickelzahn und seine Truppe** (Clip „Musikwettbewerb“):
 
 - `sickelzahn`: Veranstalter, glasierte Porzellanfigur mit gemalten Blüten, hinten hohl und zerbrochen. Als einzige Figur mit

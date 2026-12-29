@@ -1,0 +1,42 @@
+[
+  {
+    "id": "mausefallenkraemer",
+    "titel": "Mausefallenkrämer aus Neroth, um 1890",
+    "thema": "figuren",
+    "datei": "figuren/rigs/mausefallenkraemer_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "auswanderer",
+    "titel": "Auswanderer aus Allscheid, 1852",
+    "thema": "figuren",
+    "datei": "figuren/rigs/auswanderer_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "auswanderin",
+    "titel": "Auswanderin aus Allscheid, 1852",
+    "thema": "figuren",
+    "datei": "figuren/rigs/auswanderin_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "auswanderkind",
+    "titel": "Auswandererkind aus Allscheid, 1852",
+    "thema": "figuren",
+    "datei": "figuren/rigs/auswanderkind_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "reisetruhe",
+    "titel": "Reisetruhe der Auswandererfamilie",
+    "thema": "einrichtung",
+    "datei": "figuren/gepaeck/reisetruhe.svg"
+  },
+  {
+    "id": "tuchbuendel",
+    "titel": "Bündel der Auswandererfamilie",
+    "thema": "einrichtung",
+    "datei": "figuren/gepaeck/tuchbuendel.svg"
+  }
+]

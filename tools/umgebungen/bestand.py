@@ -103,7 +103,7 @@ def figur(id, titel, gruppe=None):
 
 
 def figuren():
-    liste = json.loads((MARKE / 'bibliothek/eintraege/figuren.json').read_text())
+    liste = [x for datei in sorted((MARKE / 'bibliothek/eintraege').glob('*.json')) for x in json.loads(datei.read_text())]
     titel = {x['id']: x['titel'] for x in liste}
     gruppe = {x['id']: x['gruppe'] for x in liste if 'gruppe' in x}
     ids = {re.sub(r'_(front|ruecken)$', '', p.stem) for p in (MARKE / 'figuren/rigs').glob('*.svg')}

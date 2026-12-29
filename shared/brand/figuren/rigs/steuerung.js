@@ -10,6 +10,7 @@
  */
 import { setzeRad } from './rad.js';
 import { setzeSpiel } from './instrument.js';
+import { setzeRock } from './rock.js';
 import { setzeGesicht, verformungFuer } from './mimik.js';
 
 export const GELENKE = {
@@ -368,6 +369,7 @@ export function setzePose(svg, winkelwerte = {}) {
   if (['mikro', 'spiegel'].includes(instrument))
     zeige(`[data-teil="${mikrohand}"] [data-instrument="${instrument}"]`, true);
   if (instrument === 'stick') zeige('[data-instrument="stick"]', true);
+  setzeRock(svg);
 }
 
 /** Gangzyklus, t von 0 bis 1 (endlos wiederholbar). */

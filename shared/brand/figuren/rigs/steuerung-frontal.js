@@ -14,6 +14,7 @@
 import { setzeRad } from './rad.js';
 import { setzeSpiel } from './instrument.js';
 import { setzeGesicht } from './mimik.js';
+import { setzeRock } from './rock.js';
 import { DORF, IM_ROLLSTUHL, armeBewegen, grundpose, ohneBeine } from './steuerung.js';
 
 export const GELENKE_FRONTAL = {
@@ -211,6 +212,10 @@ const JE_FIGUR = {
   festivalfigur: mikro(12, 0.7, -155, 0),
   baerenfigur: mikro(12, 0.7, -155, 0),
   dreadfigur: mikro(12, 0.7, -155, 0),
+  mausefallenkraemer: mikro(12, 0.7, -155, 0),
+  auswanderer: mikro(12, 0.7, -155, 0),
+  auswanderin: mikro(12, 0.7, -155, 0),
+  auswanderkind: mikro(12, 0.7, -155, 0),
   sickelzahn: mikro(12, 0.7, -155, 0),
   pfauenfigur: mikro(12, 0.7, -155, 0),
   spiegelfigur: {
@@ -317,6 +322,7 @@ export function setzePoseFrontal(svg, winkelwerte = {}) {
     'neutral';
   setzeGesicht(svg, lebendig ? pose.gesicht : null);
   for (const k of koepfe) zeige(k, k.dataset.mimik === mimik);
+  setzeRock(svg);
 }
 
 /** Gang auf den Betrachter zu oder von ihm weg, t von 0 bis 1 (endlos wiederholbar). */

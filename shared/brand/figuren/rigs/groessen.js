@@ -62,6 +62,11 @@ export const GROESSE = {
   // die Kleinen
   brillenfigur: 0.83,
   pinkfigur: 0.74,
+  // historische Figuren
+  mausefallenkraemer: 0.97,
+  auswanderer: 0.96,
+  auswanderin: 0.9,
+  auswanderkind: 0.62,
 };
 
 export const GROESSTE = Math.max(...Object.values(GROESSE));
