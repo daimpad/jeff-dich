@@ -113,9 +113,12 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   - „Ah, der joode Muff“ (Sängerin, ironisch, weiches D)
   - „Watt soll dat werden, wenn et fertisch is?“ (Muff, abschätzig verwundert)
 - Bezug ist die Mundart um Steiningen, nicht allgemein Rheinisch oder Kölsch. Formen Wort für Wort belegen, keine Lautregel übertragen.
-- Der Muff spricht mit der eingesprochenen Originalstimme, ohne Verfremdung. Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
+- Der Muff spricht mit einer Computerstimme, roboterhaft und nicht menschlich. Ausgangspunkt ist eSpeak NG, Stimme `de+m3`.
+- Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
 - Bestätigte Aufnahmen wiederverwenden. Neue Sätze zuerst mit kostenloser Leitspur planen.
 
 ## Noch nicht entschieden
 
-Zurzeit nichts. Offene Punkte hier sammeln; bis zur Entscheidung nicht als Regel behandeln und nichts Neues darauf aufbauen.
+Offene Punkte hier sammeln; bis zur Entscheidung nicht als Regel behandeln und nichts Neues darauf aufbauen.
+
+- Spricht der Muff „Und ich?“ im Abspann ebenfalls mit der Computerstimme, oder bleibt dort die eingesprochene Aufnahme?
