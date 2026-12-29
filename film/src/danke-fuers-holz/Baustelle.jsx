@@ -526,7 +526,6 @@ export function Baustelle() {
               fill="none"
               stroke="#f4e6b8"
               strokeWidth={18 * (1 - alter / 0.4)}
-              opacity={0.8}
             />
           </Flaeche>
         )}

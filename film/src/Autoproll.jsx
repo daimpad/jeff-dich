@@ -93,8 +93,7 @@ export function Autoproll({
     >
       <svg style={{ position: 'absolute', overflow: 'visible' }} width={1} height={1}>
         <path
-          fill="#080D12"
-          fillOpacity={0.45}
+          fillOpacity={0.46}
           d={`M${-breite} 0L${-breite * 0.8} ${-14 * mass}L${breite * 0.8} ${-14 * mass}L${breite} 0L${breite * 0.85} ${20 * mass}L${-breite * 0.85} ${20 * mass}Z`}
         />
       </svg>
