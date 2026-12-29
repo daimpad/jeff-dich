@@ -34,6 +34,19 @@ von selbst als `<name>-hoch` (1080 × 1920) und `<name>-quer` (1920 × 1080), je
 | `useSekunde()`             | Zeit im Clip; jede Bewegung wird daraus gerechnet                                                                                                                                                         |
 | `useFormat()`              | `hoch` oder `quer`, falls ein Format etwas anderes zeigen soll                                                                                                                                            |
 
+## Vorspann und Abspann
+
+Beide sind Bausteine für jeden Clip und laufen in Hoch- und Querformat, `npm run film -- vorspann` und
+`npm run film -- abspann` rendern sie einzeln.
+
+- `<Vorspann />` (`src/vorspann/`), Länge `VORSPANN_DAUER` (9,5 s): Collage in gerissenem Papier, 180 Schläge je Minute.
+  Alle Schnitte liegen auf Schlägen, ihre Zeiten stehen in `SZENE`.
+- `<Abspann besetzung={[{ rolle, name }]} />` (`src/abspann/`), Länge `abspannDauer(besetzung)`: Namen in Blaka auf
+  Dunkelgrün, der Muff kommentiert jeden (`KOMMENTARE`), am Ende bläst ihn eine Bö ins Rohr und das Logo bleibt stehen.
+  Die Namen stehen in `clips/abspann.jsx`.
+
+In einem Clip jeweils in eine `<Sequence>` setzen. Die vorläufigen Tonspuren liegen nicht im Repository.
+
 `Figur` und `Geher` stehen immer im Licht der Szene: `licht="vulkaneifel_nacht"` (Name der Umgebung) setzt Schatten,
 Lichtrand und Bodenschatten passend zu deren Lichtquelle.
 

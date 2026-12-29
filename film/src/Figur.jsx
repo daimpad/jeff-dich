@@ -36,9 +36,20 @@ const STAND = [
  * Bewegliche Bandfigur. x ist die Körpermitte, y die Standlinie, hoehe die Größe in Einheiten der Szene.
  * ansicht: seite, vorn, hinten. nach: Blickrichtung in der Seitenansicht, links oder rechts.
  * pose: Winkel oder eine Funktion (svg) => Winkel, wie in shared/brand/figuren/rigs/steuerung.js (Seite) und steuerung-frontal.js.
+ * frei: ohne Bodenschatten, etwa für ausgeschnittene Figuren in einer Collage.
  * licht: Name der Umgebung, etwa "vulkaneifel_nacht". Setzt die Figur ins Licht dieser Szene.
  */
-export function Figur({ name, ansicht = 'seite', nach = 'links', x, y, hoehe = 560, pose, licht }) {
+export function Figur({
+  name,
+  ansicht = 'seite',
+  nach = 'links',
+  x,
+  y,
+  hoehe = 560,
+  pose,
+  licht,
+  frei,
+}) {
   const { endung, mitte, setze } = ANSICHTEN[ansicht];
   const id = `figur${useId().replace(/\W/g, '')}`;
   const huelle = useRef(null);
@@ -98,7 +109,7 @@ export function Figur({ name, ansicht = 'seite', nach = 'links', x, y, hoehe = 5
     >
       <svg
         ref={schatten}
-        style={{ position: 'absolute', overflow: 'visible' }}
+        style={{ position: 'absolute', overflow: 'visible', display: frei && 'none' }}
         width={1}
         height={1}
       >
