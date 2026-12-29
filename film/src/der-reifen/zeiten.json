@@ -1,5 +1,5 @@
 {
-  "dauer": 187.3,
+  "dauer": 187.267,
   "bilder": [
     {
       "name": "Feldrand",
@@ -34,136 +34,136 @@
     {
       "name": "VonOben",
       "ab": 32.133,
-      "dauer": 4.6
+      "dauer": 3.6
     },
     {
       "name": "Gestrandet",
-      "ab": 36.733,
-      "dauer": 11.033
+      "ab": 35.733,
+      "dauer": 13.1
     },
     {
       "name": "Keiner",
-      "ab": 47.767,
-      "dauer": 4.9
+      "ab": 48.833,
+      "dauer": 5.167
     },
     {
       "name": "Waesche",
-      "ab": 52.667,
+      "ab": 54.0,
       "dauer": 2.8
     },
     {
       "name": "Huhnraub",
-      "ab": 55.467,
+      "ab": 56.8,
       "dauer": 2.5
     },
     {
       "name": "Zaun",
-      "ab": 57.967,
+      "ab": 59.3,
       "dauer": 4.033
     },
     {
       "name": "EineSpur",
-      "ab": 62.0,
+      "ab": 63.333,
       "dauer": 6.4
     },
     {
       "name": "ImReifen",
-      "ab": 68.4,
+      "ab": 69.733,
       "dauer": 13.933
     },
     {
       "name": "Gefunden",
-      "ab": 82.333,
+      "ab": 83.667,
       "dauer": 8.667
     },
     {
       "name": "Schuld",
-      "ab": 91.0,
-      "dauer": 5.6
+      "ab": 92.333,
+      "dauer": 8.467
     },
     {
       "name": "Schild",
-      "ab": 96.6,
-      "dauer": 4.2
+      "ab": 100.8,
+      "dauer": 3.6
     },
     {
       "name": "Einparken",
-      "ab": 100.8,
-      "dauer": 6.0
+      "ab": 104.4,
+      "dauer": 3.4
     },
     {
       "name": "Parkplatz",
-      "ab": 106.8,
-      "dauer": 10.4
+      "ab": 107.8,
+      "dauer": 9.8
     },
     {
       "name": "Einladung",
-      "ab": 117.2,
+      "ab": 117.6,
       "dauer": 3.167
     },
     {
       "name": "AufDemHuegel",
-      "ab": 120.367,
+      "ab": 120.767,
       "dauer": 7.0
     },
     {
       "name": "Kante",
-      "ab": 127.367,
+      "ab": 127.767,
       "dauer": 4.833
     },
     {
       "name": "Donnert",
-      "ab": 132.2,
+      "ab": 132.6,
       "dauer": 4.0
     },
     {
       "name": "TuerAuf",
-      "ab": 136.2,
+      "ab": 136.6,
       "dauer": 6.0
     },
     {
       "name": "ImKofferraum",
-      "ab": 142.2,
+      "ab": 142.6,
       "dauer": 6.033
     },
     {
       "name": "Rueckgabe",
-      "ab": 148.233,
+      "ab": 148.633,
       "dauer": 4.733
     },
     {
       "name": "Verweigert",
-      "ab": 152.967,
-      "dauer": 5.6
+      "ab": 153.367,
+      "dauer": 5.167
     },
     {
       "name": "NichtAmReifen",
-      "ab": 158.567,
+      "ab": 158.533,
       "dauer": 7.567
     },
     {
       "name": "ImSchlepp",
-      "ab": 166.133,
+      "ab": 166.1,
       "dauer": 4.133
     },
     {
       "name": "Geplatzt",
-      "ab": 170.267,
+      "ab": 170.233,
       "dauer": 6.733
     },
     {
       "name": "Schluss",
-      "ab": 177.0,
+      "ab": 176.967,
       "dauer": 2.2
     },
     {
       "name": "Flug",
-      "ab": 179.2,
+      "ab": 179.167,
       "dauer": 3.6
     },
     {
       "name": "Termin",
-      "ab": 182.8,
+      "ab": 182.767,
       "dauer": 4.5
     }
   ],
@@ -206,30 +206,37 @@
     {
       "bild": "Gestrandet",
       "wer": "bauer",
-      "text": "Da bin ich auch jedes Mal vorbeigekommen.",
+      "text": "Da bin ich auch jedes Mal vorbeigekommen. Jetzt steht sie hier.",
       "von": 3.6,
-      "bis": 6.38
+      "bis": 8.43
     },
     {
       "bild": "Gestrandet",
       "wer": "oma",
       "text": "Und wer soll euch hier finden?",
-      "von": 6.98,
-      "bis": 9.08
+      "von": 9.03,
+      "bis": 11.12
     },
     {
       "bild": "Gestrandet",
       "wer": "bauer",
       "text": "Keiner.",
-      "von": 9.78,
-      "bis": 10.25
+      "von": 11.82,
+      "bis": 12.29
     },
     {
       "bild": "Keiner",
       "wer": "klein",
       "text": "Keiner! Hast du gehört? Kei…",
       "von": 0.6,
-      "bis": 3.02
+      "bis": 3.03
+    },
+    {
+      "bild": "Keiner",
+      "wer": "breit",
+      "text": "Bin wieder da.",
+      "von": 3.53,
+      "bis": 4.86
     },
     {
       "bild": "Waesche",
@@ -299,28 +306,28 @@
       "wer": "klein",
       "text": "Die laufen uns nach! Häng sie ab!",
       "von": 5.08,
-      "bis": 7.3
+      "bis": 7.29
     },
     {
       "bild": "ImReifen",
       "wer": "breit",
       "text": "Die wollen nur ihre Wäsche.",
-      "von": 7.8,
-      "bis": 9.72
+      "von": 7.79,
+      "bis": 9.73
     },
     {
       "bild": "ImReifen",
       "wer": "klein",
       "text": "Dann gib sie ihnen!",
-      "von": 10.12,
-      "bis": 11.04
+      "von": 10.13,
+      "bis": 11.05
     },
     {
       "bild": "ImReifen",
       "wer": "breit",
       "text": "Die steht mir.",
-      "von": 11.64,
-      "bis": 12.84
+      "von": 11.65,
+      "bis": 12.85
     },
     {
       "bild": "Gefunden",
@@ -351,25 +358,32 @@
       "bis": 4.4
     },
     {
+      "bild": "Schuld",
+      "wer": "klein",
+      "text": "Dann muss die Bühne weg. Rauf auf den Hügel!",
+      "von": 5.0,
+      "bis": 7.67
+    },
+    {
       "bild": "Parkplatz",
       "wer": "ufomutter",
-      "text": "Zwei Erwachsene, ein Kind. Wo können wir parken?",
+      "text": "Zwei Erwachsene, ein Kind. Eine Nacht.",
       "von": 0.9,
-      "bis": 4.28
+      "bis": 3.69
     },
     {
       "bild": "Parkplatz",
       "wer": "bauer",
       "text": "Wie habt ihr uns denn gefunden?",
-      "von": 4.88,
-      "bis": 7.07
+      "von": 4.29,
+      "bis": 6.48
     },
     {
       "bild": "Parkplatz",
       "wer": "ufomutter",
       "text": "Ist doch ausgeschildert.",
-      "von": 7.67,
-      "bis": 9.01
+      "von": 7.08,
+      "bis": 8.41
     },
     {
       "bild": "Einladung",
@@ -390,7 +404,7 @@
       "wer": "breit",
       "text": "Die Leute sind schon da.",
       "von": 3.93,
-      "bis": 6.0
+      "bis": 6.01
     },
     {
       "bild": "Kante",
@@ -415,10 +429,17 @@
     },
     {
       "bild": "Verweigert",
+      "wer": "klein",
+      "text": "Hast du ihn noch?",
+      "von": 1.6,
+      "bis": 2.48
+    },
+    {
+      "bild": "Verweigert",
       "wer": "breit",
       "text": "Hab ihn.",
-      "von": 3.4,
-      "bis": 4.39
+      "von": 2.98,
+      "bis": 3.96
     },
     {
       "bild": "NichtAmReifen",

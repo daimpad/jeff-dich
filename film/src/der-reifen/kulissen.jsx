@@ -1,6 +1,7 @@
 import { random } from 'remotion';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { BuehneFern, Wiesenblick } from '../klo-vier/kulissen.jsx';
+import { Umgebung } from '../Umgebung.jsx';
 import { Rau } from '../weltstadt/requisiten.jsx';
 import { L, duenn, strich, ton } from '../weltstadt/strich.js';
 import { Striche, dunkler, heller, keil } from './requisiten.jsx';
@@ -160,6 +161,113 @@ export const Kornfeld = ({ zeit = 'tag', buehne = true, band = true, stehend, ch
       {children}
       {stehend && <Kornrand zeit={zeit} />}
     </Wiesenblick>
+  );
+};
+
+/** Bühne groß im Kornkreis: dieselbe Bühne wie überall, nur steht sie auf plattgewalztem Korn statt auf der Wiese */
+export const BuehneImKorn = ({ ohne = '', children }) => (
+  <>
+    <Kornfeld buehne={false} />
+    <Umgebung
+      name="buehne_tag"
+      bewegt
+      band
+      ohne={`himmel gestirn milane wolken huegel-fern wald acker feld ${ohne}`}
+    >
+      {children}
+    </Umgebung>
+  </>
+);
+
+/** Die Bühne zugeklappt auf ihrem Anhänger, von der Seite, Deichsel links; Mitte unten 0/0 */
+export const Buehnenwagen = ({ zeit = 'nacht', ...ort }) => {
+  const f = (farbe) => (zeit === 'tag' ? farbe : ton(farbe, '#0b1a1c', 0.4));
+  const rad = (a) => (
+    <g key={a} transform={`translate(${a} -40)`}>
+      <path
+        d="M-41 2Q-42 -40 0 -41Q41 -40 41 1Q40 40 -1 40Q-40 40 -41 2Z"
+        fill={f('#1e2426')}
+        {...strich}
+      />
+      <path
+        d="M-22 1Q-22 -22 1 -22Q22 -21 22 1Q21 22 0 22Q-22 21 -22 1Z"
+        fill={f('#8d9698')}
+        {...duenn}
+      />
+      <path d="M-20 7Q-8 20 20 6Q17 21 0 21Q-17 20 -20 7Z" fill={f('#59646a')} />
+      <circle r={6} fill={L} />
+      <path
+        d="M-33 -14L-26 -10M-20 -31L-16 -24M4 -36L4 -28M26 -25L20 -19M35 -4L28 -3"
+        stroke={f('#5c6663')}
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+    </g>
+  );
+  return (
+    <Ort {...ort}>
+      <Flaeche>
+        {/* Deichsel mit Kette */}
+        <path d="M-300 -66L-392 -52M-300 -84L-392 -56" {...strich} strokeWidth={17} />
+        <path d="M-300 -66L-392 -52M-300 -84L-392 -56" stroke={f('#8d9698')} strokeWidth={8} />
+        <path d="M-376 -46Q-344 -22 -306 -58" fill="none" stroke={L} strokeWidth={5} />
+        {/* Ladefläche: Bretter, Schattenkante, Rückstrahler */}
+        <path d="M-312 -106L308 -108L311 -66L-309 -62Z" fill={f('#8a6540')} {...strich} />
+        <path d="M-310 -78L310 -81L311 -66L-309 -62Z" fill={f('#5a3f25')} />
+        {[-232, -150, -64, 22, 104, 190, 262].map((a) => (
+          <path key={a} d={`M${a} -104L${a + 2} -66`} stroke={f('#4a331d')} strokeWidth={4} />
+        ))}
+        <path d="M284 -98L302 -98L302 -80L284 -79Z" fill={f('#E42441')} {...duenn} />
+        {/* Plane über den Bögen, rechts im Schatten */}
+        <path
+          d="M-318 -108Q-322 -250 -304 -316Q-160 -352 0 -350Q170 -352 302 -318Q322 -240 316 -110Q0 -98 -318 -108Z"
+          fill={f('#1f4a33')}
+          {...strich}
+        />
+        <path
+          d="M214 -336Q262 -330 302 -318Q322 -240 316 -110L226 -105Q236 -220 214 -336ZM-318 -140Q0 -128 317 -142L316 -110Q0 -98 -318 -108Z"
+          fill={f('#143423')}
+        />
+        <path
+          d="M-300 -312Q-160 -346 0 -344Q120 -345 206 -334L208 -318Q0 -334 -302 -296Z"
+          fill={f('#336b4b')}
+        />
+        <path
+          d="M-206 -336Q-214 -220 -204 -106M-2 -350Q4 -330 0 -322M212 -336Q234 -220 224 -106"
+          fill="none"
+          {...duenn}
+          strokeWidth={4}
+        />
+        <Striche
+          farbe={f('#0d2417')}
+          liste={[
+            [[-280, -270], [-262, -180], 5, 0.1],
+            [[-186, -300], [-172, -262], 5, -0.1],
+            [[178, -296], [190, -240], 5, 0.1],
+            [[266, -280], [282, -190], 5, 0.1],
+            [[-150, -146], [-60, -142], 5, 0],
+          ]}
+        />
+        {/* Spannseile und Ösen */}
+        {[-270, -150, -30, 90, 180, 276].map((a) => (
+          <g key={a}>
+            <path d={`M${a} -124L${a + 12} -92`} {...strich} strokeWidth={8} />
+            <path d={`M${a} -124L${a + 12} -92`} stroke={f('#d9c08a')} strokeWidth={3.4} />
+            <circle cx={a} cy={-126} r={6} fill={f('#c9d0cb')} {...duenn} />
+          </g>
+        ))}
+        <text
+          transform="translate(4 -192) rotate(-1)"
+          textAnchor="middle"
+          fontFamily="Blaka"
+          fontSize={98}
+          fill={f('#f3ead2')}
+        >
+          Jeff Dich
+        </text>
+        {[-176, 128, 222].map(rad)}
+      </Flaeche>
+    </Ort>
   );
 };
 
@@ -830,6 +938,21 @@ export const KleinerKreis = ({ x = 1500, y = 250, r = 150, zeit = 'tag' }) => {
 /** Kuppe über dem Konzert: Kante links oben, der Hang fällt nach rechts zur Bühne hin ab */
 export const Huegel = ({ children }) => (
   <Wiesenblick>
+    {/* Das Kornfeld im Tal, die Bühne steht im Kreis */}
+    <Flaeche>
+      <path d="M560 742Q1000 700 1400 706T1940 728V1100H560Z" fill={KORN.tag.tief} {...strich} />
+      <Halme von={600} bis={1940} y={764} hoehe={44} dichte={9} farbe={KORN.tag} name="tal" />
+      <path d="M620 850Q900 766 1400 764T1940 800V1100H620Z" fill={KORN.tag.platt} {...strich} />
+      {[0, 1, 2, 3].map((i) => (
+        <path
+          key={i}
+          d={`M${860 - i * 60} ${850 + i * 46}Q1400 ${900 + i * 56} 1940 ${846 + i * 50}`}
+          fill="none"
+          stroke={i % 2 ? KORN.tag.tief : KORN.tag.grund}
+          strokeWidth={5 + i}
+        />
+      ))}
+    </Flaeche>
     <BuehneFern x={1400} y={800} mass={0.52} />
     <Flaeche>
       <Rau kasten={[-40, 300, 2000, 820]}>
