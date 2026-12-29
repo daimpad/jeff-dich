@@ -128,10 +128,28 @@ def muff(id='muff', name_='Der Muff'):
     return eintrag(id, name_, 'muff', 'bild', [v for _, v in sorted(bilder, key=lambda b: b[0])], bewegt=False)
 
 
+AUTOPROLL_FARBEN = {
+    'kompaktwagen': {'rot': 'Rot', 'gold': 'Gold', 'weiss': 'Weiß'}, 'limousine': {'weinrot': 'Weinrot', 'creme': 'Creme', 'dunkelblau': 'Dunkelblau'},
+    'mofafahrer': {'rot': 'Rot', 'petrol': 'Petrol'}, 'rollerriese': {'lila': 'Shirt lila', 'petrol': 'Shirt petrol'}, 'rollerwinzling': {'rot': 'Jacke rot', 'petrol': 'Jacke petrol'},
+}
+
+
 def autoprolls():
-    """Fahrzeuge mit ihren Leuten. Zeichnung: tools/figuren/rig/autoprolls.py, Bewegung: figuren/autoprolls/steuerung.js."""
-    titel = json.loads((MARKE / 'bibliothek/eintraege/autoprolls.json').read_text())
-    return [eintrag(x['id'], x['titel'], 'autoprolls', 'bild', [{'titel': 'Seite', 'fassungen': einzeln(x['datei'])}], bewegt=False, offen=['Bewegt sich bisher nur im Film', 'Nur von der Seite gezeichnet']) for x in titel]
+    """Fahrzeuge mit ihren Leuten. Zeichnung: tools/figuren/rig/autoprolls.py, Bewegung und Varianten: figuren/autoprolls/steuerung.js."""
+    liste = []
+    for x in json.loads((MARKE / 'bibliothek/eintraege/autoprolls.json').read_text()):
+        id = x['id']
+        auto = id in ('kompaktwagen', 'limousine')
+        alle = [('Seite', ''), ('vorn', '_front'), ('hinten', '_ruecken')]
+        gesicht = alle[:2]
+        reihe = [('', alle, {}), ('nach rechts', alle[:1], {'spiegeln': True}), ('Licht an', alle, {'lichter': True})]
+        reihe += [('nur Fahrer', alle, {'besetzung': 'fahrer'})] if auto else []
+        reihe += [('ohne Leute', alle, {'besetzung': 'leer'})]
+        reihe += [(t, gesicht, {'stimmung': s}) for s, t in (('lacht', 'lacht'), ('staunt', 'staunt'), ('doest', 'döst'))]
+        reihe += [(t, alle, {'farbe': f}) for f, t in AUTOPROLL_FARBEN[id].items()]
+        varianten = [{'titel': ', '.join(filter(None, (a, t))), 'fahrzeug': f'figuren/autoprolls/{id}{e}.svg', 'wahl': w} for t, ansichten, w in reihe for a, e in ansichten]
+        liste.append(eintrag(id, x['titel'], 'autoprolls', 'fahrzeug', varianten, bewegt=True, ansichten=3))
+    return liste
 
 
 def nachtwiese():
@@ -185,12 +203,15 @@ def pruefe(liste):
     assert not doppelt, f'Kennung doppelt: {doppelt}'
     for e in liste:
         for v in e['varianten']:
-            dateien = [v.get('rig'), *v.get('fassungen', {}).values(), *[d for l in v.get('lagen', {}).values() for d in l or []]]
+            dateien = [v.get('rig'), v.get('fahrzeug'), *v.get('fassungen', {}).values(), *[d for l in v.get('lagen', {}).values() for d in l or []]]
             fehlt = [d for d in dateien if d and not da(d)]
             assert not fehlt, f'{e["id"]}: {fehlt}'
 
 
 def schreibe_bestand():
+    steuerung = (MARKE / 'figuren/autoprolls/steuerung.js').read_text()
+    fehlt = [f for farben in AUTOPROLL_FARBEN.values() for f in farben if f'{f}: {{' not in steuerung]
+    assert not fehlt, f'Farbe fehlt in steuerung.js: {fehlt}'
     katalog = json.loads((MARKE / 'bibliothek/katalog.json').read_text())
     themen = {k: v for k, v in katalog['themen'].items() if k != 'figuren'}
     gruppen = {
