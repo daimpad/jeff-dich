@@ -34,7 +34,7 @@ def logo(b=100, farbe=KNOCHEN):
 
 def regenbogenflagge(b=120, h=76, welle=5):
     """Regenbogenflagge aus Stoff mit leicht ausgefranstem Rand, Mitte bei 0/0."""
-    if lebt():
+    if lebt('tuch'):
         from elemente import tuch
         return f'<g transform="translate({-b / 2:g} {-h / 2:g})" data-teil="tuch">{tuch(b, h, welle, 18)}<path d="M0 0V{h}" fill="none" stroke="#0D0E0E" stroke-width="3"/></g>'
 
@@ -73,8 +73,8 @@ def funken(x, y, b, h, anz=16, seed=1):
         w = z.uniform(-0.7, 0.7) + (px - x) / b * 0.6
         dx, dy = math.sin(w) * l, -math.cos(w) * l
         q = l * 0.24
-        o += pfad(spitz([(px, py), (px + dx * 0.4 - dy / l * q, py + dy * 0.4 + dx / l * q), (px + dx, py + dy), (px + dx * 0.4 + dy / l * q, py + dy * 0.4 - dx / l * q)]),
-                  (LAVA, GLUT, GOLD)[z.randrange(3)], 0.5)
+        o += rege('steigen', pfad(spitz([(px, py), (px + dx * 0.4 - dy / l * q, py + dy * 0.4 + dx / l * q), (px + dx, py + dy), (px + dx * 0.4 + dy / l * q, py + dy * 0.4 - dx / l * q)]),
+                                  (LAVA, GLUT, GOLD)[z.randrange(3)], 0.5), i * 0.67, d=6, h=46, x=8, name='funken')
     return o
 
 

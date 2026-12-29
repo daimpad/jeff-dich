@@ -350,7 +350,7 @@ def aussichtsturm(p):
 def scheinwerfer(farbe=GOLD, w=0):
     """PAR-Scheinwerfer: verbeulter Topf, Bügel mit Schelle, Torblenden."""
     klemme = platt(viereck(-8, -18, 16, 12, 0.6), STAHL, 0.8) + niete(0, -12, 2)
-    o = nur_bewegt(rege('glimmen', gluehen(0, 48, 24, farbe, 0.2), name='schein'))
+    o = nur_bewegt(rege('glimmen', gluehen(0, 48, 24, farbe, 0.2), name='lichthof'), 'lichthof')
     o += stange([(-19, 14), (-20, -4), (-10, -9), (10, -9), (20, -4), (19, 14)], 3.4)
     for s in (-1, 1):
         o += stueck(rau([(s * 18, 40), (s * 34, 52), (s * 31, 63), (s * 14, 47)], 0.6), PECH, PECH_L, 1, 2.5)

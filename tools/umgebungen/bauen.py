@@ -72,16 +72,7 @@ def landschaften(v):
         zurueck()
         bild = fn(VARIANTEN[v])
         schreibe(f'landschaften/{name}_{v}', bild, fertig=True, titel=f'{titel}, {v}')
-        # Dieselbe Szene in Ebenen, abwechselnd ruhend und bewegt
-        ordner = ZIEL / f'ebenen/{name}_{v}'
-        for alt in ordner.glob('*.svg'):
-            alt.unlink()
-        liste = []
-        for i, (bewegt, inhalt) in enumerate(schichten(bild), 1):
-            ebene = f'{i}-{"bewegt" if bewegt else "ruhend"}'
-            schreibe(f'ebenen/{name}_{v}/{ebene}', stil() * bewegt + inhalt, fertig=True, titel=f'{titel}, {v}: Ebene {i}')
-            liste.append({'datei': f'{ebene}.svg', 'bewegt': bewegt})
-        ebenenliste(f'{name}_{v}', liste)
+        ebenen(name, v, titel, {'': bild}, fertig=True)
 
 
 def raeume(v):
@@ -92,6 +83,24 @@ def raeume(v):
         # Dieselbe Szene in zwei Teilen: Die Figuren stehen dazwischen
         schreibe(f'raeume/teile/{name}_hinten_{v}', hinten, titel=f'{titel}, Hintergrund, {v}')
         schreibe(f'raeume/teile/{name}_vorn_{v}', vorn, titel=f'{titel}, Vordergrund, {v}')
+        zurueck()
+        with lebendig(ohne=r.RUHIG):
+            hinten, vorn = fn(VARIANTEN[v])
+        ebenen(name, v, titel, {'': hinten, 'vorn-': vorn})
+
+
+def ebenen(name, v, titel, bilder, fertig=False):
+    """Szene in Ebenen schreiben, abwechselnd ruhend und bewegt. Bei Räumen stehen die Figuren vor den Ebenen mit `vorn`."""
+    ordner = ZIEL / f'ebenen/{name}_{v}'
+    for alt in ordner.glob('*.svg'):
+        alt.unlink()
+    liste = []
+    for teil, bild in bilder.items():
+        for i, (bewegt, inhalt) in enumerate(schichten(bild), 1):
+            ebene = f'{teil}{i}-{"bewegt" if bewegt else "ruhend"}'
+            schreibe(f'ebenen/{name}_{v}/{ebene}', stil() * bewegt + inhalt, fertig=fertig, titel=f'{titel}, {v}: Ebene {teil}{i}')
+            liste.append({'datei': f'{ebene}.svg', 'bewegt': bewegt} | ({'vorn': True} if teil else {}))
+    ebenenliste(f'{name}_{v}', liste)
 
 
 def objekte(v):

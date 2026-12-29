@@ -1,0 +1,7 @@
+{
+  "title": "Kinosaal (bewegter Hintergrund)",
+  "description": "Auf der Leinwand läuft ein Vulkanfilm, dazu Lavalampen und Popcornwagen. Abend über das Attribut zeit=\"tag\".",
+  "libs": [
+    "tailwind"
+  ]
+}

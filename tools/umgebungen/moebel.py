@@ -81,7 +81,7 @@ def lichterkette(pts, an=True, farben=(GOLD,), schritt=44, r=6.5):
             f = farben[j % len(farben)]
             j += 1
             if an:
-                birnen += f'<circle cx="{x:.1f}" cy="{y + r * 1.5:.1f}" r="{r * 2.5:.1f}" fill="{f}" fill-opacity=".25"/>'
+                birnen += rege('glimmen', f'<circle cx="{x:.1f}" cy="{y + r * 1.5:.1f}" r="{r * 2.5:.1f}" fill="{f}" fill-opacity=".25"/>', j * 0.83, d=4, name='lampen')
             birnen += pfad(rund([(x - r * 0.35, y), (x - r, y + r * 1.5), (x, y + r * 2.7), (x + r, y + r * 1.5), (x + r * 0.35, y)]) + 'Z', f if an else CREME, 0.7)
     return o + birnen
 
@@ -103,8 +103,9 @@ def wimpelkette(pts, farben=FAHNEN, schritt=58, g=46):
             mx = (x1 + x2) / 2 + (3 if j % 2 else -3)
             my = (y1 + y2) / 2
             v = (j * 7) % 5 - 2
-            w += pfad(spitz([(x1, y1), (x2, y2), (x2 - 6, y2 + g * 0.42), (x2 - 12, y2 + g * 0.36), (mx + 5, my + g * 0.74), (mx + 2, my + g * 0.66),
+            tuch = pfad(spitz([(x1, y1), (x2, y2), (x2 - 6, y2 + g * 0.42), (x2 - 12, y2 + g * 0.36), (mx + 5, my + g * 0.74), (mx + 2, my + g * 0.66),
                              (mx - 2, my + g + v * 3), (mx - 8, my + g * 0.6), (x1 + 11, y1 + g * 0.55 + v), (x1 + 6, y1 + g * 0.3)]), f, 0.8)
+            w += rege('wiegen', tuch, 12 - j * 0.4, um=(mx, my), grad=4, name='wimpel')
     return w + o
 
 
@@ -126,7 +127,7 @@ def rauch(p, seed=3, hoch=170, b=46):
     z = wuerfel(seed)
     o = ''
     for i, t in enumerate((1.0, 0.68, 0.38, 0.12)):
-        o += pfad(wolke_d(ballen(math.sin(i * 1.7 + seed) * b * 0.5 * t, -hoch * t, b * (0.35 + 0.65 * t), b * (0.28 + 0.4 * t), 8, z)), p['dampf'], 0.8)
+        o += rege('rauch', pfad(wolke_d(ballen(math.sin(i * 1.7 + seed) * b * 0.5 * t, -hoch * t, b * (0.35 + 0.65 * t), b * (0.28 + 0.4 * t), 8, z)), p['dampf'], 0.8), i * 1.4, name='rauch')
     return o
 
 
@@ -176,7 +177,7 @@ def popcornwagen():
     glas = eck_d([(-88, -298), (88, -300), (92, -126), (-92, -128)], 6)
     i = pfad(glas, '#FFE3A0', 0) + setze(berg, 0, -150, 1, b=190, h=92, fels='#4A4F52', fels2='#2E3236', seed=5)
     for j, (x, y) in enumerate(((-6, -262), (-34, -276), (28, -272), (-58, -248), (54, -250), (-10, -290), (72, -222), (-76, -214), (14, -244))):
-        i += rege('schweben', popcorn(x, y, 0.8), j * 0.37, d=(1, 1.5, 2)[j % 3], h=-(18 + j * 7 % 22), name='popcorn')
+        i += rege('schweben', popcorn(x, y, 0.8), j * 0.37, d=(1.5, 2, 3)[j % 3], h=-(18 + j * 7 % 22), name='popcorn')
     for _ in range(3):
         i += ''.join(popcorn(x + z.uniform(-6, 6), -134 - z.uniform(0, 22), 0.95) for x in range(-86, 90, 21))
     o += maske(glas, i) + pfad(glas)
@@ -239,8 +240,8 @@ def kaffeekanne(farbe=TUERKIS):
     return o + pfad(rund([(-19, 0), (-26, -22), (-20, -50), (-13, -66), (13, -66), (21, -50), (26, -22), (19, 0)]) + 'Z', farbe) + pfad('M-14 -66C-12 -78 12 -78 14 -66Z', farbe) + kreis(0, -79, 4.5, GOLD, 0.8)
 
 
-def tasse(farbe=CREME):
-    return kreis(13, -11, 7, 'none', 1.1) + pfad('M-13 -22C-13 -4 -9 0 0 0C9 0 13 -4 13 -22Z', farbe) + kreis(0, -22, 13, '#5B3719', 0.8, ry=4) + dampffahne(0, -28, 38)
+def tasse(farbe=CREME, heiss=True):
+    return kreis(13, -11, 7, 'none', 1.1) + pfad('M-13 -22C-13 -4 -9 0 0 0C9 0 13 -4 13 -22Z', farbe) + kreis(0, -22, 13, '#5B3719', 0.8, ry=4) + (dampffahne(0, -28, 38) if heiss else '')
 
 
 def pinnwand():
@@ -292,7 +293,7 @@ def flasche(farbe=TUERKIS, form=0):
 def bierkrug():
     o = pfad('M17 -46C38 -48 38 -12 16 -14', 'none', 3) + pfad('M17 -46C38 -48 38 -12 16 -14', 'none', 1.2, linie=CREME)
     o += eck([(-19, -52), (19, -52), (17, 0), (-17, 0)], GOLD, 1, 5) + strich([(-7, -40), (-6, -10)], 0.7) + strich([(6, -40), (5, -10)], 0.7)
-    o += nur_bewegt(''.join(rege('steigen', kreis(x, -26, r, CREME, 0.35), i * 0.7, d=(2, 3)[i % 2], h=34, x=1.5, name='bläschen') for i, (x, r) in enumerate(((-11, 1.8), (-1, 2.3), (10, 1.7), (3, 1.4)))))
+    o += nur_bewegt(''.join(rege('steigen', kreis(x, -26, r, CREME, 0.35), i * 0.7, d=(2, 3)[i % 2], h=34, x=1.5, name='bläschen') for i, (x, r) in enumerate(((-11, 1.8), (-1, 2.3), (10, 1.7), (3, 1.4)))), 'bläschen')
     return o + pfad(wolke_d([(-21, -50), (-20, -60), (-8, -66), (6, -65), (19, -60), (22, -50), (8, -44), (-8, -45)]), CREME, 0.9)
 
 

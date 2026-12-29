@@ -24,13 +24,13 @@ Form, Gesicht und Farben der Figuren bleiben unverändert.
 
 ## Bewegte Szenen
 
-`ebenen/<szene>_<zeit>/` enthält Vulkaneifel, Bühne und die vier Landschaften als deckungsgleiche Ebenen; `ebenen.json` nennt sie
+`ebenen/<szene>_<zeit>/` enthält Vulkaneifel, Bühne, die vier Landschaften und die sechs Gemeinschaftsräume als deckungsgleiche Ebenen; `ebenen.json` nennt sie
 von hinten nach vorn. Bewegte Ebenen tragen ihre Bewegung als CSS in der Datei, alles schließt nach 12 Sekunden nahtlos.
-Die Landschaften teilt `tools/umgebungen/ebenen.py` von selbst in ruhende und bewegte Ebenen. Damit es wenige bleiben, in der Szene
+Landschaften und Räume teilt `tools/umgebungen/ebenen.py` von selbst in ruhende und bewegte Ebenen. Damit es wenige bleiben, in der Szene
 erst das Ruhende und dann das Bewegliche zeichnen. Die Band liegt in `ebenen/band.svg`, vor `5-buehne-vorn`.
 
 - **Web:** `mountUmgebung(container, { szene, zeit, band })` aus `shared/scenes/umgebung.js`; fertige Artefakte
-  `umgebung-<szene>` mit `vulkaneifel`, `buehne`, `maar`, `steinbruch`, `streuobstwiese`, `buchenwald`. Außerhalb des sichtbaren Bereichs pausiert die Szene, bei reduzierter
+  `umgebung-<szene>` mit `vulkaneifel`, `buehne`, `maar`, `steinbruch`, `streuobstwiese`, `buchenwald` und den sechs Räumen. Außerhalb des sichtbaren Bereichs pausiert die Szene, bei reduzierter
   Bewegung steht sie still.
 - **Film:** `<Umgebung name="maar_nacht" bewegt />`. Ohne Remotion: SVGs inline einsetzen und am Container `--lauf: paused; --t: 2.5s` setzen. Das ergibt genau das Bild bei
   2,5 Sekunden.
@@ -48,7 +48,10 @@ Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<z
   sich durch eigene Bilder oder Videos ersetzen. Die drei Sitzreihen sind einzelne Gruppen.
 - **Band auf der Bühne:** `band_buehne.svg` so einsetzen, dass alle Füße auf dem Bühnenboden stehen (Koordinaten 1920 × 1080):
   Kino Höhe 420, links 537, oben 291; Dorfgemeinschaftshaus Höhe 320, links 638, oben 339.
-- **Beweglich gedacht:** `spiegelplektrum`, `lichterkette`, `schwenkgrill`, `bus`, `projektorstrahl`, `ofen`.
+- **In Bewegung:** Feuer, Kerzen, Lichterketten und Bühnenlicht glimmen, Rauch und Dampf steigen, Schwenkgrill und Spiegelplektrum
+  pendeln. Was als Hintergrund zu unruhig wäre, ruht (`RUHIG` in `raeume.py`). Die Ebenen vor den Figuren heißen `vorn-…`.
+- **Figuren im bewegten Raum:** Im Web in `scene.figuren` einsetzen (Rückgabe von `mountUmgebung`), im Film als Inhalt:
+  `<Umgebung name="kino_nacht" bewegt>…</Umgebung>`. Beides liegt hinter Sitzreihen, Tafel und Bank.
 - **Einrichtung einzeln:** 33 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `geweih`, `bus`, `brot`.
 
 Regeln für alle Bilder: keine Waffen, keine gezackten Blitze (Nähe zum SS-Zeichen) und nichts, was an Halloween erinnert

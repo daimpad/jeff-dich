@@ -1,0 +1,7 @@
+{
+  "title": "Grillhütte (bewegter Hintergrund)",
+  "description": "Der Schwenkgrill pendelt über dem Feuer, Funken steigen auf, die Lichterkette glimmt. Abend über das Attribut zeit=\"tag\".",
+  "libs": [
+    "tailwind"
+  ]
+}
