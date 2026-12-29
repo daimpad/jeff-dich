@@ -5,13 +5,16 @@ Verbindliche Gestaltungsregeln: [`REGELN.md`](REGELN.md).
 Gestaltung nach der CI auf [jeff-dich.de/design](https://jeff-dich.de/design/); die Tokens stehen in
 [`shared/theme.css`](shared/theme.css).
 
-**Galerie:** https://daimpad.github.io/jeff-dich/ (nach dem ersten Deploy)
+**Übersicht:** https://daimpad.github.io/jeff-dich/ zeigt alle Figuren, Szenen und Gegenstände und führt zu den beweglichen Figuren,
+zur Bibliothek und zu den [Artefakten für die Webseite](https://daimpad.github.io/jeff-dich/artefakte.html). Der Build liest dafür
+alles aus `shared/brand` neu ein (`scripts/bestand.mjs`): Neues erscheint nach dem Mergen von selbst, einzutragen ist nur der Titel in
+`shared/brand/bibliothek/eintraege/`.
 
 ## Arbeiten
 
 ```bash
 npm install
-npm run dev                          # Galerie mit Live-Reload
+npm run dev                          # Übersicht mit Live-Reload
 npm run new -- mein-artefakt "Titel" # neues Artefakt aus der Vorlage
 npm run build                        # alles nach dist/
 npm run check                        # Lint, Formatierung, Build
@@ -29,7 +32,7 @@ Clips für soziale Medien entstehen mit Remotion in [`film/`](film/README.md), m
 | Weg              | Wie                                                                                                                                                                                      | Geeignet für                                     |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | **Shortcode**    | Plugin [`jd-artifacts.zip`](https://github.com/daimpad/jeff-dich/releases/latest/download/jd-artifacts.zip) (Release) installieren, dann im Text- oder Code-Modul `[jd_artifact id="…"]` | Standard; auch große Artefakte (Three.js)        |
-| **HTML-Snippet** | In der Galerie „HTML-Snippet kopieren“, in ein Divi-**Code-Modul** einfügen                                                                                                              | ohne Plugin, kleine Artefakte (< 150 KB)         |
+| **HTML-Snippet** | Unter „Für die Webseite“ „HTML-Snippet kopieren“, in ein Divi-**Code-Modul** einfügen                                                                                                    | ohne Plugin, kleine Artefakte (< 150 KB)         |
 | **iframe**       | `[jd_artifact id="…" mode="iframe"]`                                                                                                                                                     | vollständige Isolation; keine Scroll-Animationen |
 | **Standalone**   | `dist/standalone/<id>.html`                                                                                                                                                              | ganze Seite, z. B. leere Seitenvorlage           |
 

@@ -39,8 +39,10 @@
         grid-column: 1 / -1;
         margin: 0;
         color: var(--gold);
-        font-size: 28px;
-        font-weight: 400;
+        font:
+          400 48px/1.1 Blaka,
+          Alata,
+          sans-serif;
       }
       .spalte {
         position: sticky;
@@ -49,7 +51,7 @@
       }
       #buehne {
         position: relative;
-        height: calc(100dvh - 170px);
+        height: calc(100dvh - 220px);
         min-height: 420px;
         border-radius: 8px;
         background: #fff;
@@ -145,12 +147,25 @@
         font: inherit;
         cursor: pointer;
       }
+      select {
+        width: 100%;
+        padding: 7px 12px;
+        border: 1px solid rgb(255 255 255 / 0.5);
+        border-radius: 999px;
+        background: var(--gruen);
+        color: #fff;
+        font: inherit;
+      }
+      #regler a {
+        padding: 5px 4px;
+        color: var(--gold);
+      }
       button[aria-pressed='true'] {
         border-color: var(--gold);
         background: var(--gold);
         color: var(--gruen);
       }
-      :is(button, input):focus-visible {
+      :is(button, input, select, a):focus-visible {
         outline: 3px solid var(--gold);
         outline-offset: 2px;
       }
@@ -209,6 +224,7 @@
       <div id="regler"></div>
     </div>
     <script type="module">
+      import { navigation } from '../navigation.js';
       import {
         GELENKE,
         HANDFORMEN,
@@ -237,6 +253,15 @@
       import { mountGriffe } from './rigs/griffe.js';
       import { spielen } from './rigs/instrument.js';
       import { gesichtBei, kopfBeimSprechen, lautspur } from './rigs/mimik.js';
+
+      navigation('figuren');
+
+      // Figuren und Titel aus dem Bestand: Neue Rigs stehen hier von selbst
+      const { gruppen: BEREICHE, eintraege } = await fetch('../bibliothek/bestand.json').then((r) =>
+        r.json(),
+      );
+      const FIGUREN = eintraege.filter((e) => e.art === 'figur');
+      const istFigur = (id) => FIGUREN.some((e) => e.id === id);
 
       const lade = (datei) => fetch(`rigs/${datei}.svg`).then((r) => r.text());
       const FRONTAL = {
@@ -331,7 +356,7 @@
       const wahl = {
         ansicht: 'front',
         // rigs.html?figur=elfe öffnet gleich diese Figur
-        figur: new URLSearchParams(location.search).get('figur') ?? 'saengerin',
+        figur: [new URLSearchParams(location.search).get('figur')].find(istFigur) ?? FIGUREN[0].id,
         erscheinung: 'farbe',
         pose: 'stehen',
         bewegung: 'aus',
@@ -379,71 +404,6 @@
       };
       const gruppen = () => [
         ['ansicht', 'Ansicht', { front: 'Vorn', profil: 'Seite', ruecken: 'Hinten' }],
-        [
-          'figur',
-          'Figur',
-          {
-            saengerin: 'Sängerin',
-            gitarrist: 'Gitarrist',
-            bassistin: 'Bassistin',
-            schlagzeuger: 'Schlagzeuger',
-            elfe: 'Rollstuhlfahrerin mit Rock-Shirt',
-            grossauge: 'Figur mit roten Dreads',
-            fotofigur: 'Figur mit Kamera',
-            brillenfigur: 'Figur mit Brille',
-            pinkfigur: 'Figur mit Ukulele',
-            wuschelfigur: 'Regenbogenfigur',
-            rapfigur: 'Figur mit Kappe',
-            tollenfigur: 'Figur mit Haartolle',
-            rotfigur: 'Rote Figur mit Kappe',
-            bartfigur: 'Figur mit Bart und Lederjacke',
-            blondfigur: 'Grüne Figur mit Sonnenbrille',
-            lederfigur: 'Grüne Figur in Lederjacke',
-            festivalfigur: 'Lila Figur im Festival-Shirt',
-            baerenfigur: 'Lila Figur mit Bärenohren',
-            dreadfigur: 'Figur mit Dreadlocks',
-            tuerkisfigur: 'Türkise Frau mit weißem Top',
-            mausefallenkraemer: 'Mausefallenkrämer aus Neroth, um 1890',
-            auswanderer: 'Auswanderer aus Allscheid, 1852',
-            auswanderin: 'Auswanderin aus Allscheid, 1852',
-            auswanderkind: 'Auswandererkind aus Allscheid, 1852',
-            sickelzahn: 'Sickelzahn, Porzellanfigur',
-            pfauenfigur: 'Pfauenmensch',
-            spiegelfigur: 'Schöne mit Handspiegel',
-            buergermeister: 'Oberbürgermeister',
-            sparkassenleitung: 'Sparkassenleitung',
-            baecker: 'Bäcker',
-            handwerkerin: 'Handwerkerin',
-            lehrer: 'Lehrer',
-            altenpfleger: 'Altenpfleger',
-            oma: 'Alte Oma',
-            wirtin: 'Wirtin',
-            baeuerin: 'Bäuerin',
-            bauer: 'Bauer',
-            foersterin: 'Försterin',
-            steinbrucharbeiter: 'Steinbrucharbeiter',
-            'polizist-1': 'Polizist mit Bart',
-            'polizist-2': 'Polizist mit Sommersprossen',
-            polizistin: 'Polizistin',
-            feuerwehrfrau: 'Feuerwehrfrau',
-            feuerwehrmann: 'Feuerwehrmann',
-            sanitaeter: 'Sanitäter',
-            sanitaeterin: 'Sanitäterin',
-            'buerger-1': 'Bürger mit Streifenpulli',
-            'buerger-2': 'Bürgerin mit langem Haar',
-            'buerger-3': 'Bürgerin mit Kopftuch',
-            'buerger-4': 'Bürger mit Schirmmütze',
-            'buerger-5': 'Bürger mit Kapuzenpulli',
-            'buerger-6': 'Bürgerin mit Strickjacke',
-            'kind-1': 'Kind mit Latzhose',
-            'kind-2': 'Kind mit welligem Haar',
-            'crew-1': 'Crew: gelbe Mütze',
-            'crew-2': 'Crew: Kopfhörer',
-            'crew-3': 'Crew: Steppjacke',
-            'crew-4': 'Crew: Trikot',
-            'crew-5': 'Crew: Kapuze',
-          },
-        ],
         [
           'erscheinung',
           'Erscheinung',
@@ -601,6 +561,10 @@
       }
       async function wechsle(behalten = false, genau = false) {
         const nummer = ++laden;
+        // Die Adresse nennt immer die gezeigte Figur und lässt sich so weitergeben
+        const adresse = new URL(location.href);
+        adresse.searchParams.set('figur', wahl.figur);
+        history.replaceState(null, '', adresse);
         const datei = await lade(wahl.figur + ansicht().endung);
         const text = foto() ? alsFotografie(datei) : datei;
         if (nummer !== laden) return;
@@ -616,7 +580,7 @@
         // Das Schlagzeug und das offene Pfauenrad brauchen mehr Platz als die Figur allein
         // Figuren sind verschieden groß: Kleinere bekommen mehr Raum um sich, die Standlinie (y = 1006) bleibt
         const [vx, vy, vb, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
-        const mass = GROESSTE / GROESSE[wahl.figur];
+        const mass = GROESSTE / (GROESSE[wahl.figur] ?? 1);
         eng = [vx - (vb * (mass - 1)) / 2, 1006 - (1006 - vy) * mass, vb * mass, vh * mass].join(
           ' ',
         );
@@ -665,9 +629,51 @@
         aktualisiere();
       }
 
+      /** Auswahl nach Gruppen, dazu blättern und der Weg in die Bibliothek. */
+      function figurwahl() {
+        const nummer = FIGUREN.findIndex((e) => e.id === wahl.figur);
+        const blaettern = (schritt, text) =>
+          el('button', {
+            type: 'button',
+            textContent: text,
+            onclick: () =>
+              waehle('figur', FIGUREN.at((nummer + schritt) % FIGUREN.length).id).then(() =>
+                [...regler.querySelectorAll('button')].find((b) => b.textContent === text).focus(),
+              ),
+          });
+        const auswahl = el(
+          'select',
+          {
+            onchange: () =>
+              waehle('figur', auswahl.value).then(() => regler.querySelector('select').focus()),
+          },
+          ...[...new Set(FIGUREN.map((e) => e.gruppe))].map((g) =>
+            el(
+              'optgroup',
+              { label: BEREICHE[g].titel.replace(', beweglich', '') },
+              ...FIGUREN.filter((e) => e.gruppe === g).map((e) =>
+                el('option', { value: e.id, textContent: e.titel }),
+              ),
+            ),
+          ),
+        );
+        auswahl.value = wahl.figur;
+        auswahl.setAttribute('aria-label', 'Figur');
+        return el(
+          'fieldset',
+          {},
+          el('legend', { textContent: `Figur ${nummer + 1} von ${FIGUREN.length}` }),
+          auswahl,
+          blaettern(-1, 'Vorige'),
+          blaettern(1, 'Nächste'),
+          el('a', { href: '../../#figuren', textContent: 'Alle als Bilder' }),
+          el('a', { href: `../bibliothek/#${wahl.figur}`, textContent: 'In der Bibliothek' }),
+        );
+      }
+
       function baueRegler() {
         const { gruppe, wert } = document.activeElement?.dataset ?? {};
-        regler.replaceChildren();
+        regler.replaceChildren(figurwahl());
         for (const [name, titel, werte] of gruppen()) {
           if (!Object.keys(werte).length) continue;
           const feld = el('fieldset', {}, el('legend', { textContent: titel }));
@@ -893,7 +899,7 @@
       } catch {
         melde('Der Link zur Pose ist unvollständig.');
       }
-      if (stand0?.pose && /^[a-z]+$/.test(stand0.wahl?.figur) && stand0.wahl.ansicht in ANSICHTEN)
+      if (stand0?.pose && istFigur(stand0.wahl?.figur) && stand0.wahl.ansicht in ANSICHTEN)
         stelle(stand0);
       else wechsle();
       for (const name of ['punkte', 'kontur'])

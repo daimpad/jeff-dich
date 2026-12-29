@@ -144,21 +144,24 @@
     "titel": "Sickelzahn, Porzellanfigur",
     "thema": "figuren",
     "datei": "figuren/rigs/sickelzahn_front.svg",
-    "steuerung": "figuren/rigs.html"
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "sickelzahn"
   },
   {
     "id": "pfauenfigur",
     "titel": "Pfauenmensch mit Spiegelrad",
     "thema": "figuren",
     "datei": "figuren/rigs/pfauenfigur_front.svg",
-    "steuerung": "figuren/rigs.html"
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "sickelzahn"
   },
   {
     "id": "spiegelfigur",
     "titel": "Schöne mit Handspiegel",
     "thema": "figuren",
     "datei": "figuren/rigs/spiegelfigur_front.svg",
-    "steuerung": "figuren/rigs.html"
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "sickelzahn"
   },
   {
     "id": "buergermeister",

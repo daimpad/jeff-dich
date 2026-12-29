@@ -1,3 +1,4 @@
 @import 'tailwindcss' source('./');
 @source '../index.html';
+@source '../artefakte.html';
 @import '../shared/theme.css';

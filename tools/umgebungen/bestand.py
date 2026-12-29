@@ -1,18 +1,20 @@
 """Bestand: alles, was in shared/brand liegt, mit Fassungen und offenen Punkten je Eintrag.
 
 Schreibt shared/brand/bibliothek/bestand.json für die Bestandsseite (bibliothek/index.html). bauen.py ruft das am Ende auf, nach neuen
-Figuren oder Motiven reicht `python3 tools/umgebungen/bestand.py`. Was vorhanden ist, kommt aus den Dateien; von Hand gepflegt
-sind nur Titel und OFFEN.
+Figuren oder Motiven reicht `python3 tools/umgebungen/bestand.py`. `npm run build` schreibt ihn für die Webseite immer frisch nach
+dist (scripts/bestand.mjs), so erscheint Neues auch, wenn der Lauf vergessen wurde. Was vorhanden ist, kommt aus den Dateien; von Hand
+gepflegt sind nur Titel und OFFEN. Was noch nirgends eingetragen ist, steht unter „Neu, noch nicht eingeordnet“.
 """
 
 import json
 import re
+import sys
 from pathlib import Path
 
 MARKE = Path(__file__).resolve().parents[2] / 'shared/brand'
 ZIEL = MARKE / 'bibliothek/bestand.json'
 
-BEREICHE = {'figuren': 'Figuren', 'szenen': 'Szenen', 'gegenstaende': 'Gegenstände', 'marke': 'Marke'}
+BEREICHE = {'neu': 'Neu', 'figuren': 'Figuren', 'szenen': 'Szenen', 'gegenstaende': 'Gegenstände', 'marke': 'Marke'}
 
 # Offene Punkte, die sich nicht an den Dateien ablesen lassen: Kennung -> Liste
 OFFEN = {
@@ -141,6 +143,7 @@ def autoprolls():
     liste = []
     for x in json.loads((MARKE / 'bibliothek/eintraege/autoprolls.json').read_text()):
         id = x['id']
+        farben = AUTOPROLL_FARBEN.get(id, {})
         auto = id in ('kompaktwagen', 'limousine')
         alle = [('Seite', ''), ('vorn', '_front'), ('hinten', '_ruecken')]
         gesicht = alle[:2]
@@ -148,7 +151,7 @@ def autoprolls():
         reihe += [('nur Fahrer', alle, {'besetzung': 'fahrer'})] if auto else []
         reihe += [('ohne Leute', alle, {'besetzung': 'leer'})]
         reihe += [(t, gesicht, {'stimmung': s}) for s, t in (('lacht', 'lacht'), ('staunt', 'staunt'), ('doest', 'döst'))]
-        reihe += [(t, alle, {'farbe': f}) for f, t in AUTOPROLL_FARBEN[id].items()]
+        reihe += [(t, alle, {'farbe': f}) for f, t in farben.items()]
         varianten = [{'titel': ', '.join(filter(None, (a, t))), 'fahrzeug': f'figuren/autoprolls/{id}{e}.svg', 'wahl': w} for t, ansichten, w in reihe for a, e in ansichten]
         liste.append(eintrag(id, x['titel'], 'autoprolls', 'fahrzeug', varianten, bewegt=True, ansichten=3))
     return liste
@@ -198,45 +201,86 @@ def marke():
     ]
 
 
+def szenen():
+    """Benannte Szenen zuerst, danach neue Dateien aus den beiden Ordnern."""
+    ort = {n: '' for n in ('vulkaneifel', 'buehne')}
+    for ordner in ('landschaften/', 'raeume/'):
+        ort |= {p.stem[:-4]: ordner for p in sorted((MARKE / 'umgebungen' / ordner).glob('*_tag.svg'))}
+    reihe = [*[n for n in SZENEN if n in ort], *[n for n in ort if n not in SZENEN]]
+    return [szene(n, SZENEN.get(n, lesbar(n.replace('-', '_'))), ort[n]) for n in reihe]
+
+
+# Bausteine anderer Bilder, sie zählen nicht als eigene Einträge
+BAUSTEINE = {'teile', 'ebenen', 'objekte', 'buehne-teile', 'nachtwiese', 'animiert'}
+
+
+def dateien(e):
+    for v in e['varianten']:
+        yield from filter(None, [v.get('rig'), v.get('fahrzeug'), *v.get('fassungen', {}).values(), *[d for l in v.get('lagen', {}).values() for d in l or []]])
+
+
+def uneingeordnet(liste):
+    """Zeichnungen, die in keinem Eintrag vorkommen: je Ordner ein Eintrag, lose Dateien der Bibliothek einzeln."""
+    bekannt = {d for e in liste for d in dateien(e)}
+    kennungen = {e['id'] for e in liste}
+    bilder = {}
+    for p in sorted(MARKE.rglob('*.svg')):
+        pfad = p.relative_to(MARKE)
+        if str(pfad) in bekannt or BAUSTEINE & set(pfad.parts[:-1]):
+            continue
+        name, _, zeit = p.stem.rpartition('_')
+        name, zeit = (name, zeit) if zeit in ('tag', 'nacht') else (p.stem, 'einzeln')
+        if pfad.parent.name == 'bibliothek' and name in kennungen:
+            continue  # ältere Fassung eines Eintrags
+        kennung = name if pfad.parent.name == 'bibliothek' else '-'.join(pfad.parts[:-1])
+        bilder.setdefault(kennung, {}).setdefault(name, {})[zeit] = str(pfad)
+    neu = []
+    for kennung, namen in bilder.items():
+        varianten = [{'titel': lesbar(n), 'fassungen': f if 'einzeln' in f else {'tag': None, 'nacht': None, **f}} for n, f in namen.items()]
+        titel = varianten[0]['titel'] if kennung in namen else lesbar(kennung.split('-')[-1])
+        neu.append(eintrag(f'neu-{kennung}' if kennung in kennungen else kennung, titel, 'neu', 'bild', varianten, bewegt=False, offen=['Noch nicht eingeordnet']))
+    return neu
+
+
 def pruefe(liste):
     """Jede genannte Datei muss es geben und jede Kennung nur einmal."""
     kennungen = [e['id'] for e in liste]
     doppelt = {i for i in kennungen if kennungen.count(i) > 1}
     assert not doppelt, f'Kennung doppelt: {doppelt}'
     for e in liste:
-        for v in e['varianten']:
-            dateien = [v.get('rig'), v.get('fahrzeug'), *v.get('fassungen', {}).values(), *[d for l in v.get('lagen', {}).values() for d in l or []]]
-            fehlt = [d for d in dateien if d and not da(d)]
-            assert not fehlt, f'{e["id"]}: {fehlt}'
+        fehlt = [d for d in dateien(e) if not da(d)]
+        assert not fehlt, f'{e["id"]}: {fehlt}'
 
 
-def schreibe_bestand():
+def schreibe_bestand(ziel=ZIEL):
     steuerung = (MARKE / 'figuren/autoprolls/steuerung.js').read_text()
     fehlt = [f for farben in AUTOPROLL_FARBEN.values() for f in farben if f'{f}: {{' not in steuerung]
     assert not fehlt, f'Farbe fehlt in steuerung.js: {fehlt}'
     katalog = json.loads((MARKE / 'bibliothek/katalog.json').read_text())
     themen = {k: v for k, v in katalog['themen'].items() if k != 'figuren'}
     gruppen = {
-        'band': ('Band, beweglich', 'figuren'), 'team': ('Team, beweglich', 'figuren'), 'dorf': ('Dorfbewohner, beweglich', 'figuren'), 'muff': ('Die Muffs', 'figuren'), 'autoprolls': ('Autoprolls, Mofa, Stehroller', 'figuren'), 'motive': ('Band, fertige Motive', 'figuren'),
+        'neu': ('Neu, noch nicht eingeordnet', 'neu'),
+        'band': ('Band, beweglich', 'figuren'), 'team': ('Team, beweglich', 'figuren'), 'dorf': ('Dorfbewohner, beweglich', 'figuren'), 'historisch': ('Historische Figuren, beweglich', 'figuren'), 'sickelzahn': ('Sickelzahn und seine Truppe, beweglich', 'figuren'), 'muff': ('Die Muffs', 'figuren'), 'autoprolls': ('Autoprolls, Mofa, Stehroller', 'figuren'), 'motive': ('Band, fertige Motive', 'figuren'),
         'landschaften': ('Landschaften', 'szenen'), 'raeume': ('Bühne und Räume', 'szenen'),
         **{k: (v, 'gegenstaende') for k, v in themen.items()},
         'logos': ('Logos', 'marke'), 'vorlagen': ('Vorlagen', 'marke'),
     }
     liste = [
         *figuren(), muff(), muff('breider-muff', 'De breide Muff'), *autoprolls(), *motive(),
-        *[szene(n, t, '' if n in ('vulkaneifel', 'buehne') else 'landschaften/' if da(f'umgebungen/landschaften/{n}_tag.svg') else 'raeume/') for n, t in SZENEN.items()], nachtwiese(),
+        *szenen(), nachtwiese(),
         *[gegenstand(e) for e in katalog['elemente'] if e['thema'] != 'figuren'], *bandinstrumente(),
         *marke(),
     ]
+    liste += uneingeordnet(liste)
     pruefe(liste)
     reihe = list(gruppen)
     liste.sort(key=lambda e: reihe.index(e['gruppe']))
     benutzt = {e['gruppe'] for e in liste}
-    kopf = {'bereiche': BEREICHE, 'gruppen': {k: {'titel': t, 'bereich': b} for k, (t, b) in gruppen.items() if k in benutzt}}
+    kopf = {'bereiche': {k: t for k, t in BEREICHE.items() if any(gruppen[g][1] == k for g in benutzt)}, 'gruppen': {k: {'titel': t, 'bereich': b} for k, (t, b) in gruppen.items() if k in benutzt}}
     zeilen = ',\n'.join('    ' + json.dumps(e, ensure_ascii=False) for e in liste)
-    ZIEL.write_text(json.dumps(kopf, ensure_ascii=False, indent=2)[:-2] + f',\n  "eintraege": [\n{zeilen}\n  ]\n}}\n')
+    ziel.write_text(json.dumps(kopf, ensure_ascii=False, indent=2)[:-2] + f',\n  "eintraege": [\n{zeilen}\n  ]\n}}\n')
     return liste
 
 
 if __name__ == '__main__':
-    print(len(schreibe_bestand()), 'Einträge')
+    print(len(schreibe_bestand(Path(sys.argv[1]) if len(sys.argv) > 1 else ZIEL)), 'Einträge')

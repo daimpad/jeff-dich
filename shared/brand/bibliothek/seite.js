@@ -1,4 +1,5 @@
 /** Bestandsseite: Liste, Filter und Einzelansicht. Daten aus bestand.json, Bilder und Downloads aus ausgabe.js. */
+import { navigation } from '../navigation.js';
 import { baueElement } from './element.js';
 import { BEWEGUNGEN } from './bewegungen.js';
 import {
@@ -11,6 +12,8 @@ import {
   szeneBewegt,
   szenenEbenen,
 } from './ausgabe.js';
+
+navigation('bestand');
 
 const { bereiche, gruppen, eintraege } = await fetch('bestand.json').then((r) => r.json());
 
@@ -56,9 +59,15 @@ const STAND = {
   zurueck: ['Zurückgestellt', (e) => e.zurueckgestellt],
 };
 
+function ortAusAdresse() {
+  const ort = new URLSearchParams(location.search).get('ort') ?? '';
+  return ort in gruppen || ort.replace('alle-', '') in bereiche ? ort : '';
+}
+
 const stand = {
   zeit: 'nacht',
-  ort: '',
+  // ?ort=tiere zeigt nur diese Gruppe, ?ort=alle-figuren den ganzen Bereich
+  ort: ortAusAdresse(),
   stand: '',
   suche: '',
   png: 'mittel',
@@ -321,6 +330,10 @@ function zeigeListe() {
 
 function setze(neu) {
   Object.assign(stand, neu);
+  const adresse = new URL(location.href);
+  if (stand.ort) adresse.searchParams.set('ort', stand.ort);
+  else adresse.searchParams.delete('ort');
+  history.replaceState(null, '', adresse);
   zeigeLeiste();
   zeigeListe();
 }

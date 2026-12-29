@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "new": "node scripts/new-artifact.mjs",
-    "build": "vite build && node scripts/build-embeds.mjs",
+    "build": "vite build && node scripts/build-embeds.mjs && node scripts/bestand.mjs",
     "build:plugin": "node scripts/zip-plugin.mjs",
     "svg": "svgo --config svgo.config.js",
     "rig": "node scripts/rig-figure.mjs",

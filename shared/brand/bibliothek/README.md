@@ -58,7 +58,7 @@ Figuren und andere fremde Quellen: eine JSON-Datei in `eintraege/` mit `id`, `ti
 
 Figuren, Szenen, Gegenstände und Marke mit Stand und Download als SVG und PNG, je Tag und Nacht. `…/bibliothek/#kuh` öffnet einen Eintrag.
 
-- `bestand.json` schreibt `tools/umgebungen/bestand.py`, am Ende von `bauen.py` oder einzeln. Nach neuen Figuren oder Motiven laufen lassen.
+- `bestand.json` schreibt `tools/umgebungen/bestand.py`, am Ende von `bauen.py`, einzeln und bei jedem `npm run build` für die Webseite. Was nirgends eingetragen ist, steht dort unter „Neu, noch nicht eingeordnet“.
 - Ansichten, Gesicht, Instrument, Bewegung, Tag und Nacht liest das Skript an den Dateien ab. Alles Übrige steht dort in `OFFEN`
   und `ZURUECKGESTELLT`: Punkte streichen, sobald sie erledigt sind.
 - Figuren haben eine Zeichnung für Tag und Nacht. Der Unterschied ist das Szenenlicht (`../figuren/szenenlicht.js`), es gibt sie auch ohne.
