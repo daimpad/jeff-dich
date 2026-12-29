@@ -57,6 +57,7 @@ ELEMENTE = {
     'biene': ('Biene', 'tiere', lambda p: wild.biene(p, 0, 0, 1.4), (-88, -62, 162, 102)),
     'dorfhund': ('Dorfhund mit Halstuch', 'tiere', dorftier('dorfhund'), (-290, -603, 570, 620)),
     'dorfkatze': ('Dorfkatze', 'tiere', dorftier('dorfkatze'), (-175, -353, 370, 370)),
+    'dorfkatze-sitzt': ('Dorfkatze, sitzend auf einer Kante', 'tiere', dorftier('dorfkatze-sitzt'), (-225, -313, 370, 470)),
     'dorfschrat': ('Dorfschrat, alte Dorfpumpe', 'tiere', dorftier('dorfschrat'), (-250, -740, 480, 760)),
     'leuchtpilz-rot': ('Leuchtpilz, rot', 'pflanzen', _pilz('#7A2A2E', '#E07A54', 2, 220), (-182, -368, 364, 382)),
     'leuchtpilz-violett': ('Leuchtpilz, violett', 'pflanzen', _pilz('#4A3470', '#A98AD8', 5, 190), (-157, -319, 314, 332)),

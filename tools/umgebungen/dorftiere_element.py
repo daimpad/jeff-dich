@@ -13,10 +13,11 @@ import dorftiere  # noqa: E402
 
 STAND = 1003
 # Tier: Mitte und je Teil (Bewegung, Winkel, Dauer, Versatz)
-MITTE = {'dorfhund': 310, 'dorfkatze': 215, 'dorfschrat': 0}
+MITTE = {'dorfhund': 310, 'dorfkatze': 215, 'dorfkatze-sitzt': 215, 'dorfschrat': 0}
 BEWEGT = {
     'dorfhund': {'schwanz': ('pendeln', 9, 1, 0), 'kopf': ('wittern', 4, 12, 0), 'ohr_vorn': ('ohr', None, 4, 1.4), 'braue': ('schweben', None, 6, 0)},
     'dorfkatze': {'schwanz': ('pendeln', 5, 4, 0), 'kopf': ('wittern', -4, 12, 3), 'ohren': ('ohr_leise', None, 6, 2)},
+    'dorfkatze-sitzt': {'schwanz': ('pendeln', 4, 4, 0), 'pfote': ('pendeln', 3, 2, 0), 'kopf': ('wittern', -4, 12, 3), 'ohren': ('ohr_leise', None, 6, 2)},
     'dorfschrat': {'arm_schwengel': ('pendeln', 2.5, 6, 0), 'zweige': ('pendeln', 4, 6, 1), 'brauen': ('schweben', None, 6, 0), 'hut': ('schaukeln', 1, 6, 0), 'pilz': ('schaukeln', 5, 3, 0.5), 'tropfen': ('tropfen', None, 3, 0)},
 }
 ZU = ('auge_zu', 'augen_zu')

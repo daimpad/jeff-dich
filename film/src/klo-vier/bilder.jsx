@@ -20,7 +20,6 @@ import { Laut, Sabberspur, Teil } from '../musikwettbewerb/requisiten.jsx';
 import {
   Buehne,
   BuehneFern,
-  Cockpit,
   Grasrand,
   KX,
   KY,
@@ -30,7 +29,9 @@ import {
   Unterwelt,
   Wiesenblick,
 } from './kulissen.jsx';
+import { Cockpit } from './cockpit.jsx';
 import * as R from './requisiten.jsx';
+import { Rutsche } from './rutsche.jsx';
 
 const TAG = 'steiningen_tag';
 const NACHT = 'steiningen_nacht';
@@ -175,13 +176,13 @@ const BomDia = () => (
   </Blick>
 );
 const OmaMustert = () => (
-  <Blick x={985} y={625} hoehe={500}>
+  <Blick x={985} y={606} hoehe={530}>
     <Wiesenblick>
       <P
         n="oma"
         x={800}
         y={885}
-        basis={600}
+        basis={520}
         pose={tut({ ...HAELT_BRETT, ...TRINKT }, { braue: 0.7, winkel: 0.4, auf: 0.25 }, 0.9, 5)}
         haelt={[BRETT(0.85), TASSE(1.05)]}
       />
@@ -386,16 +387,18 @@ const Ruettelt = () => (
 );
 const KatzeFliegt = () => (
   <Cockpit schraeg={9}>
-    <Element name="dorfkatze" zeit="tag" x={960} y={1010} mass={1.35} />
     <Flaeche>
+      {/* Schatten auf der Ablage, nach hinten verkürzt */}
       <path
-        d="M770 1100V1010Q770 960 830 958H868V1004H826V1100ZM1150 1100V1010Q1150 960 1090 958H1052V1004H1094V1100Z"
-        fill="#3b464e"
-        stroke="#0b1113"
-        strokeWidth={6}
-        strokeLinejoin="round"
+        d="M905 700Q930 660 1060 652Q1230 650 1290 684Q1270 712 1130 712Q960 716 905 700Z"
+        fill="#1c4539"
       />
     </Flaeche>
+    <Element name="lavalampe" x={300} y={700} mass={0.8} />
+    <R.Ente x={1480} y={690} mass={0.95} />
+    <Element name="dorfkatze-sitzt" zeit="tag" x={1090} y={708} mass={1.32} />
+    <R.Kopfhoerer x={962} y={312} mass={1.36} dreh={-3} />
+    <R.Kippt x={790} y={662} mass={1.5} />
   </Cockpit>
 );
 const Klopfen = () => (
@@ -552,8 +555,57 @@ const Riegel = () => (
     <Kloplatz rot={[1, 2, 3, 4, 5, 6]} />
   </Blick>
 );
-const RUTSCHE = `M${KX(6)} 738V772C${KX(6)} 930 1380 800 1160 885S560 920 420 1110`;
-const BRUEHE = `M${KX(6) - 40} 872C1580 920 1360 822 1160 904S560 940 446 1090`;
+const ROHR = [
+  [KX(6), 752],
+  [KX(6) - 24, 812],
+  [KX(6) - 130, 868],
+  [1390, 868],
+  [1230, 852],
+  [1040, 888],
+  [850, 940],
+  [660, 950],
+  [490, 1010],
+  [390, 1140],
+];
+/** Nah am aufgeschnittenen Rohr; zeit: für die Bewegungsprobe */
+export const RutscheNah = ({ zeit = 0.35 }) => (
+  <>
+    <Flaeche>
+      <rect width={1920} height={1080} fill="#33251b" />
+      <path
+        d="M-20 -20H1230Q1010 60 820 40T420 150T-20 210ZM1940 700Q1760 760 1650 880T1290 1000T1160 1100H1940Z"
+        fill="#4a3323"
+        stroke="#0b1113"
+        strokeWidth={6}
+      />
+      <path
+        d="M60 90l70 -16M400 60l54 22M640 -4l60 14M1270 1040l70 -20M1790 850l56 10M1880 960l-40 14"
+        stroke="#1d140e"
+        strokeWidth={8}
+        strokeLinecap="round"
+      />
+    </Flaeche>
+    <R.Stiefel x={250} y={196} mass={1.5} dreh={-24} />
+    <R.Krone x={1700} y={1010} mass={1.7} dreh={12} />
+    <R.Haufen x={1450} y={1060} mass={1.5} dreh={-5} />
+    <Rutsche
+      punkte={[
+        [2160, 60],
+        [1880, 250],
+        [1560, 372],
+        [1230, 420],
+        [900, 520],
+        [560, 690],
+        [230, 800],
+        [-220, 1010],
+      ]}
+      radius={262}
+      zeit={zeit}
+      breit={3.05}
+      klein={5.75}
+    />
+  </>
+);
 const Totale = () => (
   <>
     <Kloplatz
@@ -601,63 +653,24 @@ const Totale = () => (
         stroke="#0b1113"
         strokeWidth={4}
       />
-      <Leitung
-        farbe="#a83a46"
-        breite={120}
-        d={RUTSCHE}
-        muffen={[
-          [KX(6), 752],
-          [1160, 885, 68],
-        ]}
-      />
-      {/* Aufgeschnittenes Rohr: innen dunkel */}
+    </Flaeche>
+    <Rutsche punkte={ROHR} radius={62} zeit={0.35} breit={7.2} klein={16.6} />
+    <Flaeche>
       <path
-        d={`M${KX(6) - 4} 812C${KX(6) - 30} 930 1380 804 1160 885S560 920 446 1064`}
+        d={`M${KX(6) - 92} 738Q${KX(6)} 732 ${KX(6) + 92} 738L${KX(6) + 90} 764Q${KX(6)} 770 ${KX(6) - 90} 764Z`}
+        fill="#a83a46"
+        stroke="#0b1113"
+        strokeWidth={5}
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M${KX(6) - 78} 744Q${KX(6) - 20} 739 ${KX(6) + 40} 741`}
         fill="none"
-        stroke="#120d0c"
-        strokeWidth={84}
+        stroke="#dc8a90"
+        strokeWidth={5}
         strokeLinecap="round"
       />
     </Flaeche>
-    {/* Braune Brühe mit einem Streifen Urin, darin und darüber, was mitgerissen wird */}
-    <Flaeche>
-      <g fill="none" strokeLinecap="round">
-        <path d={BRUEHE} stroke="#7a4a1f" strokeWidth={46} />
-        <path d={BRUEHE} stroke="#cfa928" strokeWidth={9} transform="translate(-4 -9)" />
-        <path
-          d={BRUEHE}
-          stroke="#b57a3a"
-          strokeWidth={6}
-          strokeDasharray="70 46 24 60"
-          transform="translate(2 9)"
-        />
-      </g>
-      {[
-        [1545, 854, 12],
-        [1225, 854, 9],
-        [1090, 878, 13],
-        [985, 878, 8],
-        [860, 900, 12],
-        [640, 944, 9],
-        [560, 978, 13],
-      ].map(([x, y, r]) => (
-        <path
-          key={x}
-          d={`M${x + r * 2} ${y - r}Q${x + r * 0.4} ${y - r * 1.2} ${x - r} ${y}Q${x - r} ${y + r} ${x} ${y + r}Q${x + r} ${y + r * 0.8} ${x + r * 2} ${y - r}Z`}
-          fill={r % 2 ? '#cfa928' : '#7a4a1f'}
-          stroke="#0b1113"
-          strokeWidth={3}
-        />
-      ))}
-    </Flaeche>
-    <R.Haufen x={1180} y={888} mass={0.44} dreh={-22} />
-    <R.Haufen x={1022} y={912} mass={0.36} dreh={28} />
-    <R.Ente x={905} y={944} mass={0.44} dreh={-16} />
-    <R.Haufen x={800} y={934} mass={0.42} dreh={-34} />
-    <R.Haufen x={590} y={1022} mass={0.4} dreh={18} />
-    <R.Haufen x={1455} y={862} mass={0.34} dreh={16} />
-    <Klein bild="ertappt_halb_links" x={705} y={990} mass={0.27} dreh={-20} />
-    <Breit bild="gaehnt_halb_links" x={1330} y={888} mass={0.25} dreh={-10} />
     {/* Am Rand liegen geblieben */}
     <R.Haufen x={96} y={1046} mass={0.95} fliege />
     <R.Stiefel x={212} y={1050} mass={0.7} />
@@ -726,7 +739,7 @@ const Auslauf = ({ children, spritzer = true }) => (
 const AbspannAnfang = () => (
   <Auslauf>
     <Muff bild="beleidigt_halb_rechts" x={455} y={925} mass={1.35} quetsch={0.86} />
-    <R.Haufen x={446} y={640} mass={2} dreh={-5} />
+    <R.Kronhaufen x={428} y={670} dreh={-3} />
     <div style={{ position: 'absolute', left: 930, top: 330, transform: 'rotate(-2deg)' }}>
       <Comicschrift
         text="Klemmbrett"
@@ -747,7 +760,7 @@ const ZEIGT = { oberarm_fern: 76, unterarm_fern: 4, hand_form_fern: 'zeigen' };
 const VonRechts = () => (
   <Auslauf spritzer={false}>
     <Muff bild="ertappt_halb_rechts" x={455} y={925} mass={1.35} />
-    <R.Haufen x={446} y={600} mass={2} dreh={7} />
+    <R.Kronhaufen x={426} y={638} dreh={3} />
     <Putzer
       blick="links"
       traegt={<R.ZahnbuersteSeite />}
@@ -815,7 +828,7 @@ export const SZENEN = [
         'Nah',
         Umstecken,
         'Der kleine Muff steckt hastig um, der breite hält ein Rohr und sabbert hinein.',
-        [[KM, 'Morgen sind die alle weg.']],
+        [[KM, 'Morgen sind die alle weg. Außer die, die noch da sind.']],
       ],
     ],
   },
@@ -909,17 +922,21 @@ export const SZENEN = [
         Ruettelt,
         'Oben schnappt der Riegel zu. Die Pilotin rüttelt, Oma lässt die Tasse sinken.',
         [
-          ['Oma', 'Wie lange fliegt das von allein?'],
+          ['Oma', 'Immer mit der Ruhe. Wie lange fliegt das von allein?'],
           ['Pilotin', 'Bis eben.'],
         ],
       ],
-      ['Schnitt', KatzeFliegt, 'Das Flugzeug neigt sich. Am Steuer sitzt die Katze.'],
+      [
+        'Schnitt',
+        KatzeFliegt,
+        'Das Flugzeug neigt sich. Auf dem Armaturenbrett sitzt die Katze und schiebt den Kaffee über die Kante.',
+      ],
       [
         'Halbtotale',
         Klopfen,
         'Oma klopft zweimal ans Klo. Plopp, der breite Muff fliegt heraus, die Pilotin springt hinein.',
         [
-          ['Oma', 'Drei ist wieder frei.'],
+          ['Oma', 'Kleine Sünden bestraft der liebe Gott sofort. Drei ist wieder frei.'],
           [BM, 'War schön warm.'],
         ],
       ],
@@ -928,7 +945,12 @@ export const SZENEN = [
   {
     titel: '6. Mehr statt weniger',
     bilder: [
-      ['Bodenhöhe', Schuhe, 'Die Muffs zwischen lauter Schuhen.', [[KM, 'Die sollten doch weg!']]],
+      [
+        'Bodenhöhe',
+        Schuhe,
+        'Die Muffs zwischen lauter Schuhen.',
+        [[KM, 'Die sollten doch weg! Das ist doch kein Zustand.']],
+      ],
       [
         'Zoom hinaus',
         WieseVoll,
@@ -952,16 +974,25 @@ export const SZENEN = [
         Frage,
         'Nur die Sechs ist frei. Oma sieht nicht auf.',
         [
-          [KM, 'Und die Sechs?'],
+          [KM, 'Und die Sechs? Man wird ja wohl noch fragen dürfen.'],
           ['Oma', 'Jeff dich.'],
         ],
       ],
       ['Halbnah', Hinein, 'Die Muffs verschwinden in der Sechs.'],
       ['Sehr nah', Riegel, 'Der Riegel springt auf Rot. Stille.'],
       [
+        'Nah, im Rohr',
+        RutscheNah,
+        'Die Muffs schießen durchs Rohr, mitten in Brühe, Urin, Häufchen und allem, was sonst noch hineingefallen ist.',
+        [
+          [KM, 'Sag jetzt nix!'],
+          [BM, 'Is wieder schön warm.'],
+        ],
+      ],
+      [
         'Totale mit Schnitt',
         Totale,
-        'Die volle Wiese, die Bühne, der Termin. Darunter rutschen die Muffs mit Brühe, Häufchen und Unrat durchs Rohr.',
+        'Die volle Wiese, die Bühne, der Termin. Darunter rauschen die Muffs auf den Abspann zu.',
       ],
     ],
   },
