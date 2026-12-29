@@ -6,6 +6,7 @@ Bergkoordinaten beschrieben: u = -1 … 1 von links nach rechts, t = 0 … 1 vom
 
 import math
 
+from bewegung import teil
 from zeichnen import ballung, herz_d, maske, pfad, poly, pt, rund, strom, wuerfel
 
 LAVA, GLUT, GOLD = '#E33E12', '#F7871D', '#FFB92E'
@@ -126,6 +127,7 @@ def bewuchs(b, p, hoch=0.72, farbe='wiese2'):
     return o
 
 
+LINIEN = []  # Mittellinien aller Ströme seit dem letzten Leeren, für die Bewegung
 HAUPTLAUF = []  # Mittellinie und Breiten des letzten Stroms bis zum Fuß, zum Weiterführen in der Szene
 
 
@@ -144,6 +146,7 @@ def lauf(b, u0, u1, t0, t1, w0, w1, welle=0.09, zunge=True):
         n = math.hypot(c[0] - a[0], c[1] - a[1]) or 1
         pts.append((c[0] + (c[0] - a[0]) / n * w1 * 0.32, c[1] + (c[1] - a[1]) / n * w1 * 0.32))
         w.append(1.5)
+    LINIEN.append(pts[:-1])
     if not zunge:
         HAUPTLAUF[:] = [pts, w]
     return pfad(strom(pts, w), LAVA, 0.8), pfad(strom(pts[:-2], [v * (0.42 if i % 3 else 0.3) for i, v in enumerate(w[:-3])] + [1]), GLUT, 0)
@@ -286,15 +289,17 @@ def ausbruch(p):
         return out
     bahn = [(0, -52, 50), (4, -100, 74), (22, -156, 108), (66, -200, 122), (150, -222, 104), (244, -236, 78), (320, -240, 44)]
     links = [(8, -150, 90), (-50, -196, 84), (-112, -212, 56), (-150, -206, 30)]
-    o = ballung(saeule(links, 1, 2) + saeule(bahn, 1, 2), ROT, z)
-    o += ballung(saeule([(x * 0.86, y * 0.94 + 8, r) for x, y, r in bahn[1:6]], 0.68, 2) + saeule([(x * 0.7, y * 0.94 + 8, r) for x, y, r in links[:3]], 0.64, 2), '#F0542A', z)
-    o += ballung(saeule([(x * 0.7, y * 0.86 + 6, r) for x, y, r in bahn[:5]], 0.5, 2), GLUT, z)
+    o = teil('rauch', ballung(saeule(links, 1, 2) + saeule(bahn, 1, 2), ROT, z))
+    o += teil('rauch', ballung(saeule([(x * 0.86, y * 0.94 + 8, r) for x, y, r in bahn[1:6]], 0.68, 2) + saeule([(x * 0.7, y * 0.94 + 8, r) for x, y, r in links[:3]], 0.64, 2), '#F0542A', z), 2)
+    o += teil('rauch', ballung(saeule([(x * 0.7, y * 0.86 + 6, r) for x, y, r in bahn[:5]], 0.5, 2), GLUT, z), 4)
     # Fontäne
     f = [(-46, 26), (-40, -20), (-50, -60), (-34, -92), (-38, -118), (-18, -106), (-10, -148), (6, -114), (22, -134), (28, -98), (46, -84), (38, -48), (48, -14), (50, 26)]
-    o += pfad(rund(f) + 'Z', GOLD)
-    o += ''.join(pfad(rund(a), 'none', 0.7, linie=LAVA) for a in ([(-24, 14), (-22, -30), (-28, -70)], [(-4, 14), (0, -44), (-6, -104)], [(20, 14), (18, -30), (26, -78)]))
-    for x, y, g in ((-84, -52, 9), (-104, -96, 7), (-72, -112, 6), (88, -40, 9), (112, -76, 7), (-66, -18, 6), (74, -8, 6)):
-        o += poly([(x - g, y + 2), (x - g * 0.3, y - g), (x + g, y - g * 0.4), (x + g * 0.6, y + g * 0.8), (x - g * 0.5, y + g)], LAVA, 0.7)
+    strahl = pfad(rund(f) + 'Z', GOLD)
+    strahl += ''.join(pfad(rund(a), 'none', 0.7, linie=LAVA) for a in ([(-24, 14), (-22, -30), (-28, -70)], [(-4, 14), (0, -44), (-6, -104)], [(20, 14), (18, -30), (26, -78)]))
+    o += teil('fontaene', strahl)
+    for i, (x, y, g) in enumerate(((-84, -52, 9), (-104, -96, 7), (-72, -112, 6), (88, -40, 9), (112, -76, 7), (-66, -18, 6), (74, -8, 6))):
+        stein = poly([(x - g, y + 2), (x - g * 0.3, y - g), (x + g, y - g * 0.4), (x + g * 0.6, y + g * 0.8), (x - g * 0.5, y + g)], LAVA, 0.7)
+        o += teil('funke', stein, i * 0.43, x=-x * 0.8, w=x * 0.5)
     return o
 
 
@@ -305,4 +310,4 @@ HERZEN = [(-196, -70, 56, -18, ROT), (-262, -160, 36, 14, GLUT), (-136, -10, 30,
 
 
 def herzen(p=None, auswahl=HERZEN):
-    return ''.join(pfad(herz_d(x, y, g, w), f) for x, y, g, w, f in auswahl)
+    return ''.join(teil('herz', pfad(herz_d(x, y, g, w), f), (i * 7 % 15) * 0.4, x=-x, y=-y - 10, w=x * 0.12) for i, (x, y, g, w, f) in enumerate(auswahl))
