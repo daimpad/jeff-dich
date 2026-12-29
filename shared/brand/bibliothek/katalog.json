@@ -106,6 +106,7 @@
     {"box": null, "teile": [], "id": "bassistin", "titel": "Bassistin", "thema": "figuren", "datei": "figuren/rigs/bassistin_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "elfe", "titel": "Elfe im Rollstuhl", "thema": "figuren", "datei": "figuren/rigs/elfe_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "brillenfigur", "titel": "Figur mit Brille", "thema": "figuren", "datei": "figuren/rigs/brillenfigur_front.svg", "steuerung": "figuren/rigs.html"},
+    {"box": null, "teile": [], "id": "tollenfigur", "titel": "Figur mit Haartolle", "thema": "figuren", "datei": "figuren/rigs/tollenfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "fotofigur", "titel": "Figur mit Kamera", "thema": "figuren", "datei": "figuren/rigs/fotofigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "rapfigur", "titel": "Figur mit Kappe", "thema": "figuren", "datei": "figuren/rigs/rapfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "pinkfigur", "titel": "Figur mit Ukulele", "thema": "figuren", "datei": "figuren/rigs/pinkfigur_front.svg", "steuerung": "figuren/rigs.html"},
