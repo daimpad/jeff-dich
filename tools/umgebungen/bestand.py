@@ -78,7 +78,7 @@ def szene(name, titel, ordner):
     return eintrag(name, titel, gruppe, 'szene', varianten, bewegt=bewegt, ebenen=lagen if bewegt else None, artefakt=webseite)
 
 
-def figur(id, titel):
+def figur(id, titel, gruppe=None):
     """Bewegliche Figur: Ansichten, Gesicht und Instrument stehen in den Rig-Dateien."""
     varianten, gesicht, offen = [], False, []
     instrument = BAND.get(id, (None, None))[1]
@@ -99,14 +99,16 @@ def figur(id, titel):
         offen.append('Augen und Mund bewegen sich noch nicht')
     if id in BAND and not any(v.get('spielt') for v in varianten):
         offen.append('Instrument fehlt')
-    return eintrag(id, titel, 'band' if id in BAND else 'team', 'figur', varianten, bewegt=True, ansichten=len(texte), gesicht=gesicht, instrument=instrument if any(v.get('spielt') for v in varianten) else None, offen=offen)
+    return eintrag(id, titel, gruppe or ('band' if id in BAND else 'team'), 'figur', varianten, bewegt=True, ansichten=len(texte), gesicht=gesicht, instrument=instrument if any(v.get('spielt') for v in varianten) else None, offen=offen)
 
 
 def figuren():
-    titel = {x['id']: x['titel'] for x in json.loads((MARKE / 'bibliothek/eintraege/figuren.json').read_text())}
+    liste = json.loads((MARKE / 'bibliothek/eintraege/figuren.json').read_text())
+    titel = {x['id']: x['titel'] for x in liste}
+    gruppe = {x['id']: x['gruppe'] for x in liste if 'gruppe' in x}
     ids = {re.sub(r'_(front|ruecken)$', '', p.stem) for p in (MARKE / 'figuren/rigs').glob('*.svg')}
     reihe = [*BAND, *[i for i in titel if i in ids and i not in BAND], *sorted(ids - set(titel) - set(BAND))]
-    return [figur(i, titel.get(i, i.capitalize())) for i in reihe]
+    return [figur(i, titel.get(i, i.capitalize()), gruppe.get(i)) for i in reihe]
 
 
 def muff(id='muff', name_='Der Muff'):
@@ -194,7 +196,7 @@ def schreibe_bestand():
     katalog = json.loads((MARKE / 'bibliothek/katalog.json').read_text())
     themen = {k: v for k, v in katalog['themen'].items() if k != 'figuren'}
     gruppen = {
-        'band': ('Band, beweglich', 'figuren'), 'team': ('Team, beweglich', 'figuren'), 'muff': ('Die Muffs', 'figuren'), 'autoprolls': ('Autoprolls, Mofa, Stehroller', 'figuren'), 'motive': ('Band, fertige Motive', 'figuren'),
+        'band': ('Band, beweglich', 'figuren'), 'team': ('Team, beweglich', 'figuren'), 'dorf': ('Dorfbewohner, beweglich', 'figuren'), 'muff': ('Die Muffs', 'figuren'), 'autoprolls': ('Autoprolls, Mofa, Stehroller', 'figuren'), 'motive': ('Band, fertige Motive', 'figuren'),
         'landschaften': ('Landschaften', 'szenen'), 'raeume': ('Bühne und Räume', 'szenen'),
         **{k: (v, 'gegenstaende') for k, v in themen.items()},
         'logos': ('Logos', 'marke'), 'vorlagen': ('Vorlagen', 'marke'),

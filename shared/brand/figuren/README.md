@@ -84,6 +84,15 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
   über die `viewBox` hinaus. In jedem Spiegel steckt sein eigenes Gesicht, von hinten sieht man nur die Fassungen.
 - `spiegelfigur`: die Schöne, übertrieben schön: Fliederhaut, pinkes Haar, riesige Augen mit Wimpern, Kussmund und sehr viel Schmuck. `instrument: 'spiegel'` gibt ihr den Handspiegel, Pose `spiegel` hebt ihn vor das Gesicht.
 
+**Dorfbewohner** (`DORF` in [`rigs/steuerung.js`](rigs/steuerung.js)), zum Beleben von Szenen:
+
+- Berufe: `buergermeister`, `sparkassenleitung`, `baecker`, `handwerkerin`, `lehrer`, `altenpfleger`, `oma`, `wirtin`, `baeuerin`, `bauer`,
+  `foersterin`, `steinbrucharbeiter`, `polizist-1`, `polizist-2`, `polizistin`, `feuerwehrfrau`, `feuerwehrmann`, `sanitaeter`, `sanitaeterin`.
+- Ohne besondere Rolle, zum Auffüllen: `buerger-1` bis `buerger-6`, dazu `kind-1` und `kind-2`.
+- Eigene Gruppe: `crew-1` bis `crew-5`, Jugendliche von 10 bis 16 in sehr weiter Kleidung.
+- Rock und Schürze haben im Profil zwei Zeichnungen (`data-haltung`), beim Sitzen liegen sie auf den Oberschenkeln.
+- Hund, Katze und Dorfschrat sind Elemente der Bibliothek: `dorfhund`, `dorfkatze`, `dorfschrat`.
+
 **Gesicht (alle Figuren):** [`rigs/mimik.js`](rigs/mimik.js) bewegt Augen, Lider, Brauen und Mund am gezeichneten Kopf, vorn und
 im Profil. Ohne `gesicht` bleibt der Originalkopf unverändert.
 

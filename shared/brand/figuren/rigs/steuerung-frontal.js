@@ -14,7 +14,7 @@
 import { setzeRad } from './rad.js';
 import { setzeSpiel } from './instrument.js';
 import { setzeGesicht } from './mimik.js';
-import { IM_ROLLSTUHL, armeBewegen, grundpose, ohneBeine } from './steuerung.js';
+import { DORF, IM_ROLLSTUHL, armeBewegen, grundpose, ohneBeine } from './steuerung.js';
 
 export const GELENKE_FRONTAL = {
   kopf: ['Kopf neigen', -18, 18],
@@ -187,6 +187,12 @@ const mikro = (oberarm, kurz, unterarm, hand) => ({
 });
 const EINHAENDIG = ['mikro', 'spiegel'];
 const JE_FIGUR = {
+  ...Object.fromEntries(
+    DORF.map((figur) => [
+      figur,
+      figur.startsWith('crew') ? mikro(12, 0.7, -155, 0) : mikro(10, 0.86, -150, 4),
+    ]),
+  ),
   saengerin: mikro(12, 0.6, -148, 6),
   gitarrist: mikro(12, 0.5, -125, 0),
   bassistin: mikro(12, 0.7, -155, 0),
