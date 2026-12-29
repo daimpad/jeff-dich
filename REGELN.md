@@ -98,12 +98,16 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 ## 6. Clips und Storys
 
 - Immer Hoch- und Querformat, von Anfang an.
+- Vor dem Rendern eines Clips liegt Damian zweierlei vor: ein Storyboard für jede Szene und alle Dialoge in Textform.
+  Gerendert wird erst, wenn Damian das Storyboard endgültig freigegeben hat.
 - Witzig, zugänglich, nicht zu ernst, mit positiver Botschaft. Keine Plattitüden; Haltung zeigen, statt Begriffe zu benennen.
 - Haltung: gegen Rassismus, inklusiv, demokratisch. Die Eifel ist weltoffene Heimat, die ganze Dorfgemeinschaft kommt vor.
   Extrem rechte Parteien gehören nicht dazu.
 - Die Landgegend wird nicht verspottet und nicht mit den üblichen Klischees erzählt. Auf den Arm nehmen ist erlaubt.
 - Jede Geschichte baut Spannung auf, auch mit Antagonisten wie den Muffs, der Narzissten-Crew (Sickelzahn und seine Truppe) oder den Autoprolls.
   Dazu gehören bescheuerte Dialoge, die Teil der Handlung sind.
+- Spielen die beiden Muffs mit, kommen sie am Ende immer noch einmal vor: Es passiert das Gegenteil von dem, was sie wollten, sie ärgern
+  sich und verpuffen oder stehen auf andere Weise blöd da.
 - Natürliches Deutsch, keine Übersetzungen aus dem Englischen; Ausnahme ist das Denglisch der Kids. Eifel und Rheinland dürfen klingen.
 - Sprechweise nach Figur, gilt für alle Clips:
   - Kids: Jugendsprache, so denglisch wie möglich, auch mal falsch eingesetzt.
@@ -115,10 +119,10 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Rampen, Hublift und Rollstuhlpodest sind zurückgestellt und erscheinen in keinem Bild, bis neu entschieden wird.
   Die Rollstuhlplätze im Kino und das Rollstuhlzeichen an der Bushaltestelle bleiben.
 - In Clips keine Shirts mit politischen Parolen.
-- Kamera: Einstellungen wechseln oft. Nahaufnahme, hinaus in die Totale, wieder nah, Schuss und Gegenschuss, Blick von der Seite
-  oder von hinten, Zoom hinein und hinaus, Schnitte aufs Licht. Nicht durchgehend Halbtotale. Das gilt für alle Clips.
+- Kamera: Perspektive und Einstellungsgröße wechseln regelmäßig und sinnvoll, damit es aufregend bleibt: Totale, Halbtotale, Nahaufnahme,
+  Schuss und Gegenschuss, Blick von der Seite oder von hinten, Zoom hinein und hinaus, Schnitte aufs Licht. Nicht durchgehend Halbtotale.
   Figuren nicht ständig in ganzer Größe zeigen: Auch nur ein Ausschnitt eines Gesichts, eine Hand oder ein Gegenstand füllt das Bild.
-  Jede Einstellung zeigt etwas Bestimmtes, nicht immer alles; Größe und Position wechseln von Schnitt zu Schnitt.
+  Jede Einstellung zeigt etwas Bestimmtes, nicht immer alles; Größe und Position wechseln von Schnitt zu Schnitt. Das gilt für alle Clips.
 - Wer miteinander spricht, ist einander zugewandt und spielt nicht zum Publikum.
 - Vorspann: höchstens 10 Sekunden, schnelle, dichte Collage nach dem Aufbau des Simpsons-Intros.
   Nur hier dürfen Figuren auch auf reinen Farbflächen erscheinen, ohne Szenenlicht und Standfläche, und die Band darf springen.

@@ -1,0 +1,149 @@
+import { Fragment } from 'react';
+import { Sequence, useVideoConfig } from 'remotion';
+import { useFormat } from '../format.js';
+import { Kamera } from '../Kamera.jsx';
+import { Umgebung } from '../Umgebung.jsx';
+import { Termin } from '../Termin.jsx';
+import { Untertitel } from '../Untertitel.jsx';
+import { NACH_NAME } from './bilder.jsx';
+import { Lauf } from './lauf.jsx';
+import { SCHNITT, wegpunkte } from './schnitt.js';
+import ZEITEN from './zeiten.json';
+
+/* Die Geschichte am Stück. Zeiten und Sätze kommen aus der Leitspur (zeiten.json), Schnitte aus schnitt.js. */
+
+const punkt = (sek, [x, y, hoehe]) => ({ sek, x, y, hoehe });
+const Schlagzeug = () => <Umgebung name="buehne_tag" bewegt band />;
+/** Schnelle, immer kürzere Schnitte, bevor es still wird: [Dauer, Bild, Kamera, Beginn im Bild] */
+const HETZE = [
+  [
+    1.1,
+    NACH_NAME.Donnert,
+    {
+      quer: [
+        [420, 760, 640],
+        [760, 760, 640],
+      ],
+      hoch: [
+        [260, 700, 800],
+        [560, 700, 800],
+      ],
+    },
+    0.4,
+  ],
+  [0.8, Schlagzeug, { quer: [[1030, 610, 300]], hoch: [[1030, 610, 380]] }, 0],
+  [
+    0.7,
+    NACH_NAME.Donnert,
+    {
+      quer: [
+        [700, 780, 520],
+        [900, 780, 520],
+      ],
+      hoch: [
+        [640, 740, 720],
+        [860, 740, 720],
+      ],
+    },
+    1.6,
+  ],
+  [
+    0.5,
+    NACH_NAME.Donnert,
+    {
+      quer: [
+        [1500, 600, 560],
+        [1500, 600, 480],
+      ],
+      hoch: [
+        [1500, 600, 760],
+        [1500, 600, 660],
+      ],
+    },
+    0,
+  ],
+  [0.4, NACH_NAME.Donnert, { quer: [[960, 800, 420]], hoch: [[960, 780, 560]] }, 2.6],
+  [0.25, Schlagzeug, { quer: [[1030, 590, 230]], hoch: [[1030, 590, 300]] }, 1],
+  [0.25, NACH_NAME.Donnert, { quer: [[1080, 620, 860]], hoch: [[1180, 600, 1000]] }, 3],
+];
+
+const Einstellung = ({ Bild, kamera, dauer, saetze }) => (
+  <Lauf.Provider value={{ dauer, saetze }}>
+    <Kamera {...kamera}>
+      <Bild />
+    </Kamera>
+  </Lauf.Provider>
+);
+/** Beide Fahrten; ohne eigene Zeiten laufen sie über die ganze Dauer. */
+const fahrten = (k, dauer) =>
+  Object.fromEntries(Object.entries(k).map(([f, w]) => [f, w.map((p, i) => punkt(i * dauer, p))]));
+
+export const DAUER = ZEITEN.dauer;
+export function Film() {
+  const { fps } = useVideoConfig();
+  const hoch = useFormat() === 'hoch';
+  const f = (s) => Math.round(s * fps);
+  let ab = 0;
+  return (
+    <>
+      {ZEITEN.bilder.map(({ name, ab: beginn, dauer }) => {
+        const saetze = ZEITEN.saetze.filter((s) => s.bild === name);
+        if (name === 'Donnert') {
+          ab = beginn;
+          return (
+            <Fragment key={name}>
+              {HETZE.map(([d, Bild, k, imBild], i) => {
+                const start = ab;
+                ab += d;
+                return (
+                  <Sequence key={i} from={f(start)} durationInFrames={f(ab) - f(start)}>
+                    <Kameraruck kamera={fahrten(k, d)} imBild={f(imBild)}>
+                      <Lauf.Provider value={{ dauer, saetze }}>
+                        <Bild />
+                      </Lauf.Provider>
+                    </Kameraruck>
+                  </Sequence>
+                );
+              })}
+            </Fragment>
+          );
+        }
+        const daten = { dauer, saetze };
+        const kamera = {
+          quer: wegpunkte(SCHNITT[name], dauer, 1),
+          hoch: wegpunkte(SCHNITT[name], dauer, 2),
+        };
+        return (
+          <Sequence key={name} from={f(beginn)} durationInFrames={f(beginn + dauer) - f(beginn)}>
+            <Einstellung Bild={NACH_NAME[name]} kamera={kamera} {...daten} />
+            {name === 'Schluss' && (
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  transformOrigin: '0 0',
+                  transform: hoch ? 'translateY(860px)' : 'translate(-40px, 420px) scale(0.86)',
+                }}
+              >
+                <Termin zeilen={['27. bis 29.', 'August 2027']} ab={2.6} />
+              </div>
+            )}
+            <Untertitel
+              oben={false}
+              hochAb={hoch ? 230 : 0}
+              zeilen={saetze.map((s) => ({ ...s, bis: s.bis + 0.3 }))}
+            />
+          </Sequence>
+        );
+      })}
+    </>
+  );
+}
+/** Bild, das mitten in seiner Bewegung beginnt */
+const Kameraruck = ({ kamera, imBild, children }) => (
+  <Kamera {...kamera}>
+    <Sequence from={-imBild} layout="none">
+      {children}
+    </Sequence>
+  </Kamera>
+);
