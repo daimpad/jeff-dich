@@ -66,7 +66,9 @@ const STAND = [
  * seil: { hand, nach: [x, y], durchhang } spannt ein Seil aus der geschlossenen Hand (etwa hand_fern) zu einem Punkt der Szene;
  * nur für nach="links" und die Ansichten vorn und hinten.
  * haelt: { hand, inhalt } oder eine Liste davon legt ein Requisit (um den Nullpunkt gezeichnet) in die Hand, etwa hand_rechts;
- * vorn und hinten.
+ * vorn und hinten. Mit fuss: [px, py] und nach: [x, y] wird es so gezogen, dass sein Punkt fuss am Ort nach der Szene bleibt,
+ * etwa eine Papierbahn, die unten auf dem Boden weiterläuft.
+ * nurHand: { hand, radius } zeigt nur diese Hand; als zweite Figur über einem Requisit umschließt sie es.
  * traegt: SVG-Inhalt in den Einheiten der Figur, der am Kopf sitzt und jede Kopfbewegung mitmacht, etwa eine Brille.
  */
 export function Figur({
@@ -82,6 +84,7 @@ export function Figur({
   fotografie,
   seil,
   haelt,
+  nurHand,
   traegt,
 }) {
   const { endung, mitte, setze } = ANSICHTEN[ansicht];
@@ -127,10 +130,18 @@ export function Figur({
         [seil.nach[0] - x, seil.nach[1] - y],
         seil.durchhang ?? 0,
       );
-    griffe.forEach(({ hand }, i) => {
+    griffe.forEach(({ hand, fuss, nach: ziel }, i) => {
       const [hx, hy] = handort(bild, hand);
-      requisit.current.children[i].style.transform = `translate(${hx}px, ${hy}px)`;
+      const [schraeg, laenge] = fuss
+        ? [(ziel[0] - x - hx - fuss[0]) / fuss[1], (ziel[1] - y - hy) / fuss[1]]
+        : [0, 1];
+      requisit.current.children[i].style.transform =
+        `matrix(1, 0, ${schraeg}, ${laenge}, ${hx}, ${hy})`;
     });
+    if (nurHand) {
+      const [hx, hy] = handort(bild, nurHand.hand);
+      huelle.current.style.clipPath = `circle(${nurHand.radius}px at ${hx}px ${hy}px)`;
+    }
     if (traegt) {
       const m = bild.querySelector('[data-teil="kopf"]').getCTM();
       const [links, oben] = [parseFloat(bild.style.left), parseFloat(bild.style.top)];
@@ -204,7 +215,10 @@ export function Figur({
       )}
       <div ref={requisit}>
         {griffe.map(({ hand, inhalt: ding }, i) => (
-          <div key={hand + i} style={{ position: 'absolute', left: 0, top: 0 }}>
+          <div
+            key={hand + i}
+            style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0' }}
+          >
             {ding}
           </div>
         ))}

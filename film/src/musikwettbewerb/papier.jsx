@@ -20,7 +20,8 @@ const zug = (punkte) =>
   punkte.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
 const zwischen = ([ax, ay], [bx, by], u) => [ax + (bx - ax) * u, ay + (by - ay) * u];
 /** Eine Schriftzeile quer über die Bahn; jede vierte Länge wiederholt sich */
-const zeile = (a, b, i) => zug([zwischen(a, b, 0.11), zwischen(a, b, 0.89 - ((i * 7) % 4) * 0.08)]);
+const zeile = (a, b, i) =>
+  zug([zwischen(a, b, 0.11), zwischen(a, b, 0.89 - ((((i * 7) % 4) + 4) % 4) * 0.08)]);
 
 /** Welle ab Stelle von, lang und hoch */
 const welle = (s, von, lang, hoch) =>
@@ -88,13 +89,24 @@ export const VertragAmBoden = ({ x, y, breite = 116, lang = 960 }) => {
   );
 };
 
-/** Bühne: Die Bahn liegt kurz auf dem Bühnenboden, fällt über die Kante und läuft im Saal auf die Kamera zu. */
-export const VertragVonDerBuehne = ({ x, y, breite = 61, kante = 655, saal = 719, ende = 900 }) => {
+/** Bühne: Die Bahn liegt kurz auf dem Bühnenboden, fällt über die Kante und läuft im Saal auf die Kamera zu.
+    lauf: so viele Zeilen ist sie schon weitergelaufen */
+export const VertragVonDerBuehne = ({
+  x,
+  y,
+  breite = 61,
+  kante = 655,
+  saal = 719,
+  ende = 900,
+  lauf = 0,
+}) => {
+  const [ganz, teil] = [Math.floor(lauf), lauf % 1];
   const r = x + breite;
-  const boden = Array.from({ length: 31 }, (_, i) => {
+  const zahl = Math.round((ende - saal) / 6);
+  const boden = Array.from({ length: zahl + 1 }, (_, i) => {
     const u = i / 30;
-    const yy = saal + (ende - saal) * u;
-    const h = welle(u, 0.22, 0.34, 10) + welle(u, 0.66, 0.34, 12);
+    const yy = saal + 181 * u;
+    const h = welle(u, 0.22, 0.34, 10) + welle(u, 0.66, 0.34, 12) + welle(u, 1.2, 0.5, 14);
     return { h, a: [x - 1 - u * 46, yy - h], b: [r + 1 - u * 2, yy - h] };
   });
   const seite = (s) => [
@@ -112,7 +124,7 @@ export const VertragVonDerBuehne = ({ x, y, breite = 61, kante = 655, saal = 719
       {Array.from({ length: 6 }, (_, i) => (
         <path
           key={i}
-          d={zeile([x, kante + 9 + i * 9.5], [r, kante + 9 + i * 9.5], i)}
+          d={zeile([x, kante + 5 + (i + teil) * 9.5], [r, kante + 5 + (i + teil) * 9.5], i - ganz)}
           {...linie(2, SCHRIFT)}
         />
       ))}
@@ -122,7 +134,10 @@ export const VertragVonDerBuehne = ({ x, y, breite = 61, kante = 655, saal = 719
         return (
           <g key={i}>
             <path d={`${zug([p.a, p.b, q.b, q.a])}Z`} fill={ton} stroke={ton} strokeWidth={0.6} />
-            <path d={zeile(q.a, q.b, i)} {...linie(1.6 + i * 0.03, SCHRIFT)} />
+            <path
+              d={zeile(zwischen(p.a, q.a, teil), zwischen(p.b, q.b, teil), i - ganz)}
+              {...linie(1.6 + i * 0.03, SCHRIFT)}
+            />
           </g>
         );
       })}

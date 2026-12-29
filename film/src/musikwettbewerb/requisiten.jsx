@@ -923,8 +923,8 @@ export const Noten = ({ farbe = '#E9B628', ...ort }) => (
   </Teil>
 );
 
-/** Blatt, das aus den Händen bis auf den Boden hängt; Nullpunkt oben in der Mitte */
-export const Haengebahn = ({ breite = 96, laenge = 330, offen, ...ort }) => {
+/** Blatt, das aus den Händen bis auf den Boden hängt; Nullpunkt oben in der Mitte. lauf: so viele Zeilen ist es schon durch die Hände gelaufen */
+export const Haengebahn = ({ breite = 96, laenge = 330, offen, lauf = 0, ...ort }) => {
   const b = breite / 2;
   // offen: Das Blatt läuft unten weiter, dort bleibt es gerade und ohne Kante
   const unten = offen ? `L${-b} ${laenge}` : `Q0 ${laenge + 16} ${-b + 4} ${laenge - 4}`;
@@ -940,15 +940,19 @@ export const Haengebahn = ({ breite = 96, laenge = 330, offen, ...ort }) => {
         {...strich}
         strokeWidth={3}
       />
-      {Array.from({ length: Math.floor((laenge - 30) / 15) }, (_, i) => (
-        <path
-          key={i}
-          d={`M${-b + 13} ${22 + i * 15}L${b - 13 - ((i * 7) % 4) * 9} ${20 + i * 15}`}
-          stroke="#8d8570"
-          strokeWidth={3.2}
-          strokeLinecap="round"
-        />
-      ))}
+      {Array.from({ length: Math.floor((laenge - 30) / 15) }, (_, i) => {
+        const y = (i + (lauf % 1)) * 15;
+        const nummer = i - Math.floor(lauf);
+        return (
+          <path
+            key={nummer}
+            d={`M${-b + 13} ${22 + y}L${b - 13 - ((((nummer * 7) % 4) + 4) % 4) * 9} ${20 + y}`}
+            stroke="#8d8570"
+            strokeWidth={3.2}
+            strokeLinecap="round"
+          />
+        );
+      })}
     </Teil>
   );
 };
@@ -1335,26 +1339,31 @@ export const Suppenkelle = (ort) => (
   </Teil>
 );
 
-/** Feuerzeug mit ruhiger Flamme, gehalten am Gehäuse */
-export const Feuerzeug = ({ farbe = '#8300E9', ...ort }) => (
+/** Feuerzeug, gehalten am Gehäuse. an: Größe der Flamme von 0 bis 1, neigung: Flamme in Grad */
+export const Feuerzeug = ({ farbe = '#8300E9', an = 1, neigung = 0, ...ort }) => (
   <Teil {...ort}>
-    {[-64, -32, 0, 32, 64].map((w) => (
-      <path
-        key={w}
-        transform={`translate(0 -52) rotate(${w})`}
-        d="M0 -44L0 -58"
-        stroke="#E9B628"
-        strokeWidth={4}
-        strokeLinecap="round"
-      />
-    ))}
-    <path
-      d="M0 -84Q18 -58 12 -42Q8 -30 0 -30Q-8 -30 -12 -42Q-16 -56 0 -84Z"
-      fill="#ef8b2c"
-      {...strich}
-      strokeWidth={3}
-    />
-    <path d="M0 -62Q8 -48 5 -40Q3 -34 0 -34Q-3 -34 -5 -40Q-7 -48 0 -62Z" fill="#FFE9A8" />
+    {an > 0.7 &&
+      [-64, -32, 0, 32, 64].map((w) => (
+        <path
+          key={w}
+          transform={`translate(0 -52) rotate(${w})`}
+          d="M0 -44L0 -58"
+          stroke="#E9B628"
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+      ))}
+    {an > 0 && (
+      <g transform={`translate(0 -30) rotate(${neigung}) scale(${an}) translate(0 30)`}>
+        <path
+          d="M0 -84Q18 -58 12 -42Q8 -30 0 -30Q-8 -30 -12 -42Q-16 -56 0 -84Z"
+          fill="#ef8b2c"
+          {...strich}
+          strokeWidth={3}
+        />
+        <path d="M0 -62Q8 -48 5 -40Q3 -34 0 -34Q-3 -34 -5 -40Q-7 -48 0 -62Z" fill="#FFE9A8" />
+      </g>
+    )}
     <path d="M-10 -30L10 -30L10 -18L-10 -18Z" fill="#8b979f" {...strich} strokeWidth={3} />
     <path d="M-13 -18L13 -18L13 22L-13 22Z" fill={farbe} {...strich} strokeWidth={3} />
   </Teil>
