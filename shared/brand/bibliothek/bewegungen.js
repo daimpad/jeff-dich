@@ -65,6 +65,16 @@ export const BEWEGUNGEN = {
     "aussen": false,
     "css": ".ohr{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}\n.ohr{--d:4s;animation-name:ohr;animation-duration:var(--d)}\n@keyframes ohr{0%,70%,100%{transform:none}76%{transform:rotate(-14deg)}82%{transform:rotate(5deg)}88%{transform:rotate(-8deg)}}\n@media (prefers-reduced-motion:reduce){.ohr{animation:none}}\n"
   },
+  "ohr_leise": {
+    "titel": "Ohren drehen sich kurz",
+    "aussen": false,
+    "css": ".ohr_leise{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}\n.ohr_leise{--d:6s;animation-name:ohr_leise;animation-duration:var(--d)}\n@keyframes ohr_leise{0%,78%,100%{transform:none}83%{transform:rotate(-3deg)}88%{transform:rotate(2deg)}}\n@media (prefers-reduced-motion:reduce){.ohr_leise{animation:none}}\n"
+  },
+  "tropfen": {
+    "titel": "Tropfen sammelt sich und fällt",
+    "aussen": false,
+    "css": ".tropfen{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}\n.tropfen{--d:3s;transform-box:fill-box;transform-origin:50% 0%;animation-name:tropfen;animation-duration:var(--d)}\n@keyframes tropfen{0%{transform:scale(.2);opacity:0}15%{opacity:1}60%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.6)}92%{opacity:1}100%{transform:translateY(330px);opacity:0}}\n@media (prefers-reduced-motion:reduce){.tropfen{animation:none}}\n"
+  },
   "glocke": {
     "titel": "schwingt im Takt",
     "aussen": false,

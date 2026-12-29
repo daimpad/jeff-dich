@@ -10,6 +10,7 @@
  */
 import { setzeRad } from './rad.js';
 import { setzeSpiel } from './instrument.js';
+import { setzeRock } from './rock.js';
 import { setzeGesicht, verformungFuer } from './mimik.js';
 
 export const GELENKE = {
@@ -172,7 +173,43 @@ const HAND_FREI = {
   winken: { oberarm_fern: 94, unterarm_fern: 30 },
   peace: { oberarm_fern: 62, unterarm_fern: 58 },
 };
+/** Dorfbewohner, Kinder und Crew (tools/figuren/rig/dorf.py): gleiche Gelenke, gleiche Reichweite. */
+export const DORF = [
+  'buergermeister',
+  'sparkassenleitung',
+  'baecker',
+  'handwerkerin',
+  'lehrer',
+  'altenpfleger',
+  'oma',
+  'wirtin',
+  'baeuerin',
+  'bauer',
+  'foersterin',
+  'steinbrucharbeiter',
+  'polizist-1',
+  'polizist-2',
+  'polizistin',
+  'feuerwehrfrau',
+  'feuerwehrmann',
+  'sanitaeter',
+  'sanitaeterin',
+  'buerger-1',
+  'buerger-2',
+  'buerger-3',
+  'buerger-4',
+  'buerger-5',
+  'buerger-6',
+  'kind-1',
+  'kind-2',
+  'crew-1',
+  'crew-2',
+  'crew-3',
+  'crew-4',
+  'crew-5',
+];
 const JE_FIGUR = {
+  ...Object.fromEntries(DORF.map((figur) => [figur, HAND_FREI])),
   festivalfigur: HAND_FREI,
   rotfigur: HAND_FREI,
   // Kurze Arme an einem breiten Körper: Die Hand braucht mehr Abstand
@@ -322,12 +359,17 @@ export function setzePose(svg, winkelwerte = {}) {
   }
   zeige('[data-variante="auge_offen"]', pose.auge !== 'zu');
   zeige('[data-variante="auge_zu"]', pose.auge === 'zu');
+  // Rock und Schürze liegen im Sitzen auf den Oberschenkeln
+  const sitzt = (pose.oberschenkel_nah ?? 0) > 50;
+  zeige('[data-haltung="steht"]', !sitzt);
+  zeige('[data-haltung="sitzt"]', sitzt);
   zeige('[data-instrument]', false);
   // Mikrofon und Handspiegel nur in einer Hand, möglichst der vorderen, Sticks in beiden
   const mikrohand = svg.querySelector('[data-teil="hand_nah"]') ? 'hand_nah' : 'hand_fern';
   if (['mikro', 'spiegel'].includes(instrument))
     zeige(`[data-teil="${mikrohand}"] [data-instrument="${instrument}"]`, true);
   if (instrument === 'stick') zeige('[data-instrument="stick"]', true);
+  setzeRock(svg);
 }
 
 /** Gangzyklus, t von 0 bis 1 (endlos wiederholbar). */

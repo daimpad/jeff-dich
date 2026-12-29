@@ -792,3 +792,4 @@ f['streifen']=bahn((145.4,756),(151,800),(155.6,840),(156,890))
 
 import teamgesicht,sickelzahn,truppe
 sickelzahn.anmelden(K,F,PAL); truppe.anmelden(K,F,PAL); teamgesicht.anmelden(F)
+import dorf

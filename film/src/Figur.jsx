@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import { cancelRender, continueRender, delayRender, staticFile } from 'remotion';
 import { setzePose } from '../../shared/brand/figuren/rigs/steuerung.js';
 import { setzePoseFrontal } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
+import { SCHEIN, alsFotografie } from '../../shared/brand/figuren/rigs/fotografie.js';
 import { hoeheVon } from '../../shared/brand/figuren/rigs/groessen.js';
 import { beleuchte, lichtFuer, schattenlage } from '../../shared/brand/figuren/szenenlicht.js';
 
@@ -61,8 +62,10 @@ const STAND = [
  * pose: Winkel oder eine Funktion (svg) => Winkel, wie in shared/brand/figuren/rigs/steuerung.js (Seite) und steuerung-frontal.js.
  * frei: ohne Bodenschatten, etwa für ausgeschnittene Figuren in einer Collage.
  * licht: Name der Umgebung, etwa "vulkaneifel_nacht". Setzt die Figur ins Licht dieser Szene.
+ * fotografie: historische Figuren wie eine alte Fotografie mit goldenem Schein, so erscheinen sie beim Festival.
  * seil: { hand, nach: [x, y], durchhang } spannt ein Seil aus der geschlossenen Hand (etwa hand_fern) zu einem Punkt der Szene;
  * nur für nach="links" und die Ansichten vorn und hinten.
+ * haelt: { hand, inhalt } legt ein Requisit (um den Nullpunkt gezeichnet) in die Hand, etwa hand_rechts; vorn und hinten.
  */
 export function Figur({
   name,
@@ -74,13 +77,16 @@ export function Figur({
   pose,
   licht,
   frei,
+  fotografie,
   seil,
+  haelt,
 }) {
   const { endung, mitte, setze } = ANSICHTEN[ansicht];
   const id = `figur${useId().replace(/\W/g, '')}`;
   const huelle = useRef(null);
   const schatten = useRef(null);
   const leine = useRef(null);
+  const requisit = useRef(null);
   const [svg, setSvg] = useState(null);
   const [warten] = useState(() => delayRender(`Figur ${name}${endung}`));
 
@@ -94,7 +100,10 @@ export function Figur({
       .catch(cancelRender);
   }, [name, endung]);
 
-  const inhalt = useMemo(() => ({ __html: svg ?? '' }), [svg]);
+  const inhalt = useMemo(
+    () => ({ __html: fotografie ? alsFotografie(svg ?? '') : (svg ?? '') }),
+    [svg, fotografie],
+  );
   const mass = hoehe / EINHEITEN;
   const gespiegelt = ansicht === 'seite' && nach === 'rechts';
 
@@ -113,6 +122,10 @@ export function Figur({
         [seil.nach[0] - x, seil.nach[1] - y],
         seil.durchhang ?? 0,
       );
+    if (haelt) {
+      const [hx, hy] = handort(bild, haelt.hand);
+      requisit.current.style.transform = `translate(${hx}px, ${hy}px)`;
+    }
     if (licht) {
       const { richtung, farbe } = lichtFuer(licht, x, y - hoehe * 0.65);
       const [rx, ry] = [gespiegelt ? -richtung[0] : richtung[0], richtung[1]];
@@ -166,7 +179,16 @@ export function Figur({
           ))}
         </svg>
       )}
-      <div ref={huelle} dangerouslySetInnerHTML={inhalt} />
+      <div
+        ref={huelle}
+        style={{ filter: fotografie ? SCHEIN : undefined }}
+        dangerouslySetInnerHTML={inhalt}
+      />
+      {haelt && (
+        <div ref={requisit} style={{ position: 'absolute', left: 0, top: 0 }}>
+          {haelt.inhalt}
+        </div>
+      )}
     </div>
   );
 }
