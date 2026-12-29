@@ -62,6 +62,8 @@ und hinten. Beide Skripte oben bauen sie mit.
 - `rollstuhlfahrerin`: türkise Figur mit weißem Top.
 - `grossauge`: Figur im Rollstuhl mit roten Dreads (`zotte()`), Mütze und Jacke. `armfarbe` färbt lange Ärmel.
 - `fotofigur`: stehende Figur mit Kamera, Tasche und Leinenschuhen (`schuhart='chuck'`). `unterarmfarbe` ergibt hochgeschobene Ärmel, `umschlag` den Hosensaum, `extra` zeichnet Gegenstände auf den Oberkörper.
+- `brillenfigur`: stehende Figur, Brille in der Seitenansicht über `brille`.
+- Kopfgröße an der Vorlage messen: `GROSS` in `koepfe.py` und `groesser()` in `form.py` vergrößern Köpfe, ohne die Striche zu verdicken.
 - `rollstuhl.py` zeichnet Rollstuhl, sitzende Beine und Turnschuhe für alle Ansichten. `breite` passt den Stuhl an die Figur an.
 - `grundpose.py` schreibt die Ruhehaltung ins SVG (`data-grund`). Die Steuerung geht davon aus und lässt die Beine sitzen;
   `rollen()` und `rollenFrontal()` lassen den Rollstuhl fahren.

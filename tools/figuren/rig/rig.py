@@ -62,6 +62,7 @@ def zeichne(fig):
         t.l(B('118.5,850 120,872 116,890')+[(kc[0]-r2,kc[1])],WK).l(B('177,850 175.5,870 174,888')+[(kc[0]+r2,kc[1])],WK)
     unteres(t,'schwarz',kn,kr,kz,*d['schiene']); fl_(t,'schiene').ls(d['hosenlinien']['schiene'])
     if 'umschlag' in d: t.fl('umschlag',d['umschlag'][0],2.4).ls(d['umschlag'][1],1.3)
+    for q in d.get('beinnieten',[]): t.k('metall',*q,2.2,1.2)
     if 'streifen' in d: t.f('weiss',d['streifen'][0]).f('weiss',d['streifen'][1])
     for r in d['risse'].get('schiene',[]): t.fl('haut',r,2)
     T['unterschenkel']=t
@@ -119,8 +120,9 @@ def zeichne(fig):
     P=lambda s:' '.join(f'{x:.1f},{y:.1f}' for x,y in abtasten(s,5)); ob=abtasten(d['oben'],5); ku='M'+' '.join(f'{x:.1f} {y:.1f}' for x,y in ob)
     T['mund']=f'<g data-mund="" data-farbe="{pal["mund"]}" data-oben="{P(d["oben"])}" data-unten="{P(d["unten"])}" data-zaehne="{d.get("zaehne",0)}"><path fill="none" stroke="{pal["linie"]}" stroke-width="{WI:g}" d="{ku}"/><path data-farbe="weiss" fill="{pal["weiss"]}" d=""/></g>'+(str(N().fl('weiss',d['fang'],1.5)) if d.get('fang') else '')
     t=N(); x,y,r,ry=d['iris']; t.f('weiss',d['weiss']).k('iris',x,y,r,0,ry).k('linie',x-.4,y,r*.5,0,ry*.55).l(d['unten_lid'],1.5).l(d['lid'],3); T['auge']=t
-    T['auge_zu']=N().l(d['zu'],3).l(' '.join(d['lid'].split()[:3]),1.5)
+    T['auge_zu']=N().l(d['zu'],3).l(pts(d['lid'])[:3],1.5)
     T['braue']=N().f('linie',d['braue'])
+    if 'brille' in d: t=N(); [t.l(q,3.4,zu) for q,zu in d['brille']]; T['brille']=t
     t=N(); getattr(rumpf,fig)(t); T['oberkoerper']=t
     return T
 def kette(s,pal):
@@ -141,7 +143,7 @@ def baue(fig):
     arm=lambda s:g('oberarm_'+s,d['schulter'],g('unterarm_'+s,el,str(T['unterarm_'+s]) if 'unterarm_'+s in T else hand(s)+str(T['unterarm'])+(g('hand_'+s,ho,v('offen',T['deckel'][0])+v('faust',T['deckel'][1],False)) if T['deckel'] else ''))+str(T['oberarm']))
     bein=lambda s:g('oberschenkel_'+s,hu,g('unterschenkel_'+s,kn,g('fuss_'+s,kc,T['fuss'] if s=='nah' else f'<g transform="rotate({-SCHRITT} {kc[0]} {kc[1]})">{T["fuss"]}</g>')+str(T['unterschenkel']))+str(T['oberschenkel' if s=='nah' else 'oberschenkel_fern']))
     taille=(hu[0],hu[1]-60); br=pts(d['braue']); bx=max(p[0] for p in br); by=sum(p[1] for p in br)/len(br)
-    kopf=g('kopf',d['nacken'],g('kiefer',d['kieferpunkt'],T['kiefer'])+str(T['kopf'])+T['creole']+T['mund']+v('auge_offen',T['auge'])+v('auge_zu',T['auge_zu'],False)+g('braue',(bx,round(by,1)),T['braue']))
+    kopf=g('kopf',d['nacken'],g('kiefer',d['kieferpunkt'],T['kiefer'])+str(T['kopf'])+T['creole']+T['mund']+v('auge_offen',T['auge'])+v('auge_zu',T['auge_zu'],False)+str(T.get('brille',''))+g('braue',(bx,round(by,1)),T['braue']))
     ver=lambda q,i,n:f'<g data-ebene="{n}" transform="translate({q[0]} {q[1]})">{i}</g>'
     korp=(ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+str(T.get('guertel',''))+g('oberkoerper',taille,str(T['oberkoerper'])+kopf+arm('nah')))
     if 'grund' in d:
