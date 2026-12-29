@@ -18,6 +18,7 @@ from bewegung import AUSSEN, BEWEGUNGEN, benutzt, css, teil
 from dorftiere_element import element as dorftier
 from landschaften import knorrbaum
 from tiere import kuh
+from traktor import traktor
 
 THEMEN = {
     'tiere': 'Tiere und Wesen', 'pflanzen': 'Pflanzen und Pilze', 'instrumente': 'Musik', 'buehne': 'Bühne und Licht', 'zeichen': 'Zeichen',
@@ -100,6 +101,7 @@ ELEMENTE = {
     'hufeisen': ('Hufeisen', 'zeichen', st.hufeisen, (-36, -62, 72, 70)),
     'holzpolter': ('Brennholz am Dorfrand', 'bauten', lambda p: st.holzpolter(p, 300, 74, 3), (-12, -92, 326, 102)),
     'linde': ('Linde', 'pflanzen', lambda p: st.linde(p, 300, 6), (-140, -306, 280, 316)),
+    'traktor': ('Traktor', 'technik', traktor, (-172, -256, 372, 266)),
     'aufsitzmaeher': ('Aufsitzmäher', 'technik', st.aufsitzmaeher, (-72, -106, 146, 114)),
     'handmaeher': ('Schiebemäher', 'technik', st.handmaeher, (-76, -78, 116, 84)),
     'maehroboter': ('Mähroboter mit Heckflügel', 'technik', st.maehroboter, (-96, -116, 170, 122)),
@@ -120,7 +122,7 @@ OBJEKT_TITEL = {
     'vulkane': {'vulkan': 'Vulkan, groß', 'vulkan_mittel': 'Vulkan, mittel', 'vulkan_klein': 'Vulkan, klein', 'schlackenkegel': 'Schlackenkegel', 'zwillingsvulkan': 'Zwillingsvulkan', 'caldera': 'Caldera', 'basaltkuppe': 'Basaltkuppe',
                 'ausbruch': 'Ausbruch', 'vulkan_ausbruch': 'Vulkan mit Ausbruch', 'basaltsaeulen': 'Basaltsäulen', 'felsbrocken': 'Felsbrocken', 'lavabrocken': 'Lavabrocken'},
     'bauten': {'haus': 'Haus', 'aussichtsturm': 'Aussichtsturm'},
-    'technik': {'traktor': 'Traktor', 'bus': 'Tourbus', 'foodtruck': 'Foodtruck'},
+    'technik': {'bus': 'Tourbus', 'foodtruck': 'Foodtruck'},
     'einrichtung': {'kinosessel': 'Kinosessel', 'lavalampe': 'Lavalampe', 'stuhl': 'Stuhl', 'stuhlstapel': 'Stuhlstapel', 'pinnwand': 'Pinnwand', 'badewanne': 'Badewanne', 'barhocker': 'Barhocker', 'geweih': 'Geweih', 'kerze': 'Kerze', 'geweihleuchter': 'Geweihleuchter',
                     'feuer': 'Feuer', 'vulkanofen': 'Vulkanofen', 'stammtisch': 'Stammtisch', 'baumbank': 'Baumbank', 'holzstapel': 'Holzstapel', 'haltestellenschild': 'Haltestellenschild'},
     'essen': {'popcornwagen': 'Popcornwagen', 'kuchentafel': 'Kuchentafel', 'vulkankuchen': 'Vulkankuchen', 'kuchen': 'Kuchen', 'kaffeekanne': 'Kaffeekanne', 'tasse': 'Tasse', 'bierkrug': 'Bierkrug', 'zapfanlage': 'Zapfanlage', 'brezel': 'Brezel', 'wurst': 'Wurst', 'brot': 'Brot', 'banane': 'Banane'},

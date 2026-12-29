@@ -29,18 +29,62 @@ const TAG = 'steiningen_tag';
 const NACHT = 'steiningen_nacht';
 const lebendig = (teile) =>
   Object.fromEntries(Object.entries(teile).map(([name, Bauteil]) => [name, lebt(Bauteil)]));
-const { BuehneHinten, FeldOben, Huegel, Kornfeld, Kornrand, TreckerOben } = lebendig(K);
+const { BuehneHinten, FeldOben, Huegel, KleinerKreis, Kornfeld, Kornrand, TreckerOben } =
+  lebendig(K);
 const { Fahrtwind, Laut, Staub } = lebendig(M);
 const Ort = lebt(FesterOrt);
 
 /** Im Storyboard der Bildausschnitt, im Film führt film.jsx die Kamera */
 const Blick = ({ children, ...ort }) =>
   useLauf().film ? children : <Ausschnitt {...ort}>{children}</Ausschnitt>;
+/** Ton, zu dem die Tagfarben der Figuren in der Szene gemischt werden, wie bei den Kulissen: deckend, nicht als Schleier */
+const LICHTTON = {
+  [NACHT]: { id: 'reifen-nacht', farbe: [11, 26, 28], anteil: 0.44 },
+  [TAG]: { id: 'reifen-abend', farbe: [38, 26, 44], anteil: 0.17 },
+};
+const Lichtton = ({ id, farbe, anteil, children }) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      width: 1920,
+      height: 1080,
+      filter: `url(#${id})`,
+    }}
+  >
+    <svg width={0} height={0} style={{ position: 'absolute' }}>
+      <filter
+        id={id}
+        filterUnits="userSpaceOnUse"
+        x={-400}
+        y={-400}
+        width={2720}
+        height={1880}
+        colorInterpolationFilters="sRGB"
+      >
+        <feColorMatrix
+          values={farbe
+            .map((f, i) =>
+              [0, 1, 2, 3]
+                .map((k) => (k === i ? 1 - anteil : 0))
+                .concat((f / 255) * anteil)
+                .join(' '),
+            )
+            .concat('0 0 0 1 0')
+            .join(' ')}
+        />
+      </filter>
+    </svg>
+    {children}
+  </div>
+);
 const F = lebt(function Belebt({ n, pose, ...mehr }) {
   const lauf = useLauf();
   const haltung =
     lauf.film && pose === 'rennen' ? gehen((lauf.t * 1.5 + n.length * 0.13) % 1) : pose;
-  return <Mensch n={n} pose={belebe(haltung, n, lauf)} {...mehr} />;
+  const figur = <Mensch n={n} pose={belebe(haltung, n, lauf)} {...mehr} />;
+  return LICHTTON[mehr.licht] ? <Lichtton {...LICHTTON[mehr.licht]}>{figur}</Lichtton> : figur;
 });
 /** Wippt im Film im Takt der Musik */
 const Tanz = ({ pose, ...mehr }) => {
@@ -811,17 +855,7 @@ const Schluss = () => {
     <FeldOben
       zweiter={
         <>
-          <circle cx={1500} cy={250} r={150} fill="none" stroke={L} strokeWidth={62} />
-          <circle cx={1500} cy={250} r={150} fill="none" stroke="#cfa24a" strokeWidth={52} />
-          <circle
-            cx={1500}
-            cy={250}
-            r={150}
-            fill="none"
-            stroke="#7f5a22"
-            strokeWidth={7}
-            strokeDasharray="30 12"
-          />
+          <KleinerKreis />
           <TreckerOben
             rad
             x={von(1500, (t) => 1500 + 150 * Math.sin(t * 0.8))}
@@ -943,7 +977,7 @@ export const SZENEN = [
         'Der Reifen kommt mit dem halben Gartenzaun. Die Sonderkommission misst.',
         [
           ['Crew', 'Der Reifen hat voll den Run.'],
-          ['Nachbar', 'Er kommt gerade wieder.'],
+          ['Nachbarin', 'Er kommt gerade wieder.'],
           [SIE, 'Bitte. Wir arbeiten.'],
         ],
       ],
