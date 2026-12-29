@@ -1,6 +1,6 @@
 import { Element } from '../Element.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
-import { Termin } from '../Termin.jsx';
+import { Terminbild } from '../Terminbild.jsx';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
 import {
@@ -678,16 +678,7 @@ const Bam = () => (
     ))}
   </Nacht>
 );
-const Schluss = () => (
-  <Nacht>
-    {VOLK.map((a, i) => (
-      <R.Augenpaar key={`${a.x}-${a.y}`} {...a} froh={i % 3 > 0} blick={[0, -0.6]} />
-    ))}
-    <Ort x={330} mass={1.15}>
-      <Termin zeilen={['27. bis 29.', 'August 2027']} ab={-6} />
-    </Ort>
-  </Nacht>
-);
+const Schluss = () => <Terminbild ab={-6} />;
 
 /* ---------- Die Muffs hinter der Steckdose ---------- */
 
@@ -1048,7 +1039,7 @@ export const SZENEN = [
       ],
       ['Nah', Verpufft, 'Es pustet die Muffs auseinander. Übrig bleiben zwei Staubwolken.'],
       ['Ganz groß', BamDa, 'Protokoll.', [['Oma', 'Bam ist da.']]],
-      ['Totale', Schluss, 'Der Termin.'],
+      ['Totale', Schluss, 'Schlussbild aller Clips: Logo, Datum und Ort des Festivals.'],
     ],
   },
 ];
