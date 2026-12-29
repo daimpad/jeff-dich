@@ -9,12 +9,20 @@ geschlossene Konturen in `#131211`. Alles gibt es bei Tag (`_tag`) und bei Nacht
 | `buehne_<zeit>.svg`        | Festivalbühne mit Vulkandach auf der Wiese, ohne Band                   |
 | `buehne-teile/hinten_…svg` | Rückwand, Vorhang, Boden, Licht – liegt hinter der Band                 |
 | `buehne-teile/vorn_…svg`   | Dach, Pfeiler, Boxen, Treppe, Hublift – liegt vor der Band              |
-| `objekte/<name>_….svg`     | 22 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
+| `objekte/<name>_….svg`     | 35 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
 
 ## Vulkantypen
 
 `vulkan` (Schichtvulkan), `schlackenkegel` (aufgebrochener Krater), `zwillingsvulkan`, `caldera` (Kessel mit See und
 kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt getrennt, Nullpunkt am Krater.
+
+## Objekte für Festival, Teilhabe und Eifel
+
+- **Festival:** `biergarnitur`, `foodtruck`, `wimpelkette`, `wegweiser` (Bildzeichen statt Text), `kuppelzelt`
+- **Teilhabe:** `rampe` (sechs Prozent Steigung), `rollstuhlpodest` mit Hublift, `rollstuhl`, `ruhezelt`
+- **Eifel:** `traktor`, `strohballen`, `kuh` mit Kopfhörern, `lavabrocken`
+
+Gezeichnet in `tools/umgebungen/objekte_festival.py`.
 
 ## Zeichenstil für neue Szenen
 
