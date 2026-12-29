@@ -4,6 +4,7 @@ import { gehenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-front
 import { Element } from '../Element.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { huschen, kriechen } from '../muffgang.js';
+import { Terminbild } from '../Terminbild.jsx';
 import { Rohr } from '../abspann/Rohr.jsx';
 import { Comicschrift } from '../abspann/Comicschrift.jsx';
 import { FARBE } from '../schrift.js';
@@ -22,14 +23,14 @@ import {
   Unterwelt,
   Wiesenblick,
 } from './kulissen.jsx';
+import { BM, Breit, KM, Klein } from './muffs.jsx';
+import { Globus, Ruck, Tausch } from './rohrtausch.jsx';
 import { Cockpit } from './cockpit.jsx';
 import * as R from './requisiten.jsx';
 import { Rutsche } from './rutsche.jsx';
 import { Fahrt, fall, huepf, lebt, tuer, tuerZu, useHoch, useSpiel } from './spiel.jsx';
 
 export const TAG = 'steiningen_tag';
-export const KM = 'Der böse Muff';
-export const BM = 'De breide Muff';
 /** Wer in den Sätzen welche Figur ist */
 const ROLLE = { oma: 'Oma', zahnputzer: 'Mann', braut: 'Braut', pilotin: 'Pilotin' };
 
@@ -46,29 +47,6 @@ export const P = ({ basis = 345, pose, ...props }) => {
     />
   );
 };
-const LAUTE = {
-  [KM]: ['mund_i', 'mund_u', 'mund_n', 'laut_a'],
-  [BM]: ['mund_a', 'mund_o', 'mund_e'],
-};
-/** Muff mit Atem; spricht er, wechselt der Mund je Silbe zwischen offen und zu, und der Körper geht mit */
-const Wolle = ({ wer, bild, tag = true, quetsch = 1, ...ort }) => {
-  const { t, mund } = useSpiel();
-  const m = mund(wer);
-  let name = bild;
-  if (m > 0) {
-    const [, blick] = bild.match(/^[a-z_]+?_(vorn|halb_\w+|seite_\w+)$/);
-    const auf = m > 0.42;
-    if (blick === 'vorn')
-      name = auf ? LAUTE[wer][Math.floor(t / 0.19) % LAUTE[wer].length] : 'mund_zu';
-    else name = `${auf ? 'meckert' : 'gelangweilt'}_${blick}`;
-  }
-  const atem = 0.018 * Math.sin(t * (wer === KM ? 3.4 : 1.7));
-  return (
-    <Muff bild={`${tag ? 'tag/' : ''}${name}`} quetsch={quetsch * (1 + atem + 0.05 * m)} {...ort} />
-  );
-};
-export const Klein = (ort) => <Wolle wer={KM} mass={0.34} {...ort} />;
-export const Breit = (ort) => <Wolle wer={BM} figur="breider-muff" mass={0.42} {...ort} />;
 export const seite = (werte, gesicht = {}) => ({ ...werte, gesicht });
 /** Lautschrift, die aufspringt und wieder verschwindet */
 const Knall = ({ ab, bis = ab + 1.1, mass = 1, ...laut }) => {
@@ -156,6 +134,154 @@ const NachtTotale = () => {
     </Fahrt>
   );
 };
+/** Die beiden vor den Klos: Schwärmen und Sabotage */
+const Schwaermen = () => (
+  <Fahrt
+    quer={[
+      [0, 700, 800, 560],
+      [10, 700, 810, 500],
+    ]}
+    hoch={[
+      [0, 760, 760, 640],
+      [10, 700, 780, 640],
+    ]}
+  >
+    <Kloplatz zeit="nacht" rot={[5]}>
+      <Breit tag={false} bild="gelangweilt_halb_rechts" x={410} y={985} mass={0.6} />
+      <Klein tag={false} bild="selbstzufrieden_halb_links" x={860} y={975} mass={0.6} />
+      <Grasrand zeit="nacht" y={1078} />
+    </Kloplatz>
+  </Fahrt>
+);
+/** Figur in der Schüssel, Maße der Kabine: Was unter der Brille liegt, ist nicht zu sehen */
+const InSchuessel = ({ figur, bild, b, h, fuss, mass, tief, dreh = 0 }) => (
+  <g>
+    <clipPath id={`schuessel-${figur}`}>
+      <path d="M-90 -400H90V-148H33A33 8.5 0 0 1 -33 -148H-90Z" />
+    </clipPath>
+    <g clipPath={`url(#schuessel-${figur})`}>
+      <image
+        href={staticFile(`figuren/${figur}/tag/${bild}.svg`)}
+        x={(-b / 2) * mass}
+        y={-148 + tief - fuss * mass}
+        width={b * mass}
+        height={h * mass}
+        transform={`rotate(${dreh} 0 -148)`}
+      />
+    </g>
+  </g>
+);
+/** Durch die Drei in die Höhle: Der kleine springt, der breite bleibt in der Schüssel stecken */
+const InsKlo = () => {
+  const { t } = useSpiel();
+  const sprung = klemme((t - 1) / 0.5);
+  const klemmt = t > 2.1;
+  const druck = Math.abs(Math.sin(t * 6));
+  return (
+    <Fahrt
+      quer={[
+        [0, KX(3) - 40, 700, 560],
+        [1.9, KX(3), 640, 420],
+        [2.1, KX(3), 600, 270, true],
+        [4.6, KX(3), 600, 250],
+      ]}
+      hoch={[
+        [0, KX(3), 680, 700],
+        [2.1, KX(3), 590, 400, true],
+        [4.6, KX(3), 590, 370],
+      ]}
+    >
+      <Kloplatz
+        zeit="nacht"
+        rot={[5]}
+        offen={{
+          3: [
+            'leer',
+            tuer(t, 0, 0.35),
+            klemmt ? (
+              <InSchuessel
+                figur="breider-muff"
+                bild={t < 3.7 ? 'ratlos_vorn' : 'ertappt_vorn'}
+                b={900}
+                h={440}
+                fuss={400}
+                mass={0.185}
+                tief={mische(20 + 4 * druck, 90, stufe(t, 3.7, 3.95))}
+              />
+            ) : (
+              sprung >= 1 && (
+                <InSchuessel
+                  figur="muff"
+                  bild="hinten"
+                  b={520}
+                  h={330}
+                  fuss={300}
+                  mass={0.2}
+                  tief={mische(10, 80, stufe(t, 1.5, 1.95))}
+                  dreh={-8}
+                />
+              )
+            ),
+          ],
+        }}
+      >
+        {sprung < 1 && (
+          <Klein
+            tag={false}
+            bild="meckert_halb_links"
+            x={mische(KX(3) + 170, KX(3), sprung)}
+            y={mische(862, 640, sprung) - 70 * Math.sin(sprung * Math.PI)}
+            mass={mische(0.42, 0.22, sprung)}
+          />
+        )}
+        {!klemmt && (
+          <Breit
+            tag={false}
+            bild="gelangweilt_halb_rechts"
+            x={KX(3) - 235 + 10 * t}
+            y={905}
+            mass={0.46}
+          />
+        )}
+        <Knall ab={3.8} bis={4.6} text="Plopp" x={KX(3) - 66} y={458} dreh={-8} groesse={38} />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
+/** Unten: Der kleine ist da, der breite kommt nicht aus dem Rohr */
+const Ankunft = () => {
+  const { t, satz } = useSpiel();
+  const x = KX(3) * 0.8 + 190;
+  const frei = satz(1) + 1.1;
+  const f = fall(t - frei, 1, 0.3);
+  return (
+    <Fahrt
+      quer={[
+        [0, x - 40, 800, 460],
+        [5, x - 40, 810, 420],
+      ]}
+      hoch={[
+        [0, x - 60, 740, 620],
+        [5, x - 60, 760, 560],
+      ]}
+    >
+      <Unterwelt zeit="nacht" offenesRohr={3}>
+        <Breit
+          tag={false}
+          bild={t < frei ? 'ratlos_vorn' : 'ertappt_vorn'}
+          x={x + (t < frei ? 3 * Math.sin(t * 15) : 0)}
+          y={920 - 72 * f.hoch}
+          mass={0.42}
+          quetsch={t < frei ? 1.45 : f.quetsch}
+        />
+        <Flaeche>
+          <Leitung farbe="#8a5aa8" breite={84} d={`M${x} 640V702`} muffen={[[x, 700]]} />
+        </Flaeche>
+        <Klein tag={false} bild="meckert_halb_rechts" x={x - 215} y={925} mass={0.44} />
+      </Unterwelt>
+    </Fahrt>
+  );
+};
 const RohreTotale = () => {
   const { satz } = useSpiel();
   return (
@@ -165,21 +291,17 @@ const RohreTotale = () => {
         [0.9, 960, 540, 1080],
         [satz(1) - 0.2, 960, 560, 1040],
         [satz(1) - 0.15, 860, 800, 470, true],
-        [satz(2) - 0.15, 1230, 790, 470, true],
-        [9, 1230, 790, 440],
       ]}
       hoch={[
         [0, 1100, 300, 600],
         [0.9, 1240, 610, 940],
         [satz(1) - 0.2, 1250, 640, 860],
         [satz(1) - 0.15, 800, 740, 640, true],
-        [satz(2) - 0.15, 1230, 740, 660, true],
-        [9, 1230, 740, 620],
       ]}
     >
-      <Unterwelt zeit="nacht">
+      <Unterwelt zeit="nacht" offenesRohr={3}>
         <Breit tag={false} bild="ratlos_halb_links" x={1260} y={915} mass={0.5} />
-        <Klein tag={false} bild="gelangweilt_halb_links" x={760} y={905} mass={0.42} />
+        <Klein tag={false} bild="gelangweilt_halb_rechts" x={760} y={905} mass={0.42} />
       </Unterwelt>
     </Fahrt>
   );
@@ -556,18 +678,8 @@ const Katze = () => {
           1: [
             'leer',
             1,
-            // Von der Katze ist in der Eins zuletzt nur der Schwanz zu sehen
-            rein < 1 && (
-              <g transform={`translate(${mische(30, -92, rein)} 2)`}>
-                <path
-                  d={`M10 -12Q46 -20 44 -62Q${42 + 8 * Math.sin(t * 9)} -92 ${62 + 10 * Math.sin(t * 9)} -96Q74 -90 64 -76Q66 -30 40 0Q22 10 6 2Z`}
-                  fill="#4b4640"
-                  stroke="#0b1113"
-                  strokeWidth={4}
-                  strokeLinejoin="round"
-                />
-              </g>
-            ),
+            // Kopfüber: Zuletzt schauen nur noch Hinterteil, Pfoten und Schwanz heraus
+            rein < 1 && <R.Katzenpo tief={mische(-34, 90, rein)} t={t} />,
           ],
           3: 'leer',
         }}
@@ -1863,20 +1975,66 @@ export const SZENEN = [
         'Festivalwiese, sechs Klohäuschen, dahinter Steiningen. Zwei Schatten huschen und kriechen durchs Gras.',
       ],
       [
+        'Nah',
+        Schwaermen,
+        'Die Muffs vor den Klos. Der kleine schwärmt, dann fällt ihm die Sabotage wieder ein.',
+        [
+          [KM, 'Das sind sehr schöne Dixi-Klos. Da würde ich gerne mal wieder reinkacken.'],
+          [KM, 'Aber morgen will hier jeder rein. Jeder! Das gehört sabotiert.'],
+          [BM, 'Vor oder nach dem Kacken?'],
+        ],
+      ],
+      [
+        'Halbnah',
+        InsKlo,
+        'Der kleine springt ins Klo, der breite bleibt in der Schüssel stecken. Plopp.',
+        [[KM, 'Rein da!']],
+      ],
+      [
+        'Unter der Erde',
+        Ankunft,
+        'Der kleine ist schon unten, der breite hängt noch im Rohr.',
+        [
+          [KM, 'Bauch einziehen!'],
+          [BM, 'Is eingezogen.'],
+        ],
+      ],
+      [
         'Fahrt nach unten',
         RohreTotale,
         'Unter der Wiese: sechs Rohre, ordentlich nebeneinander. Darunter Kothäufchen und Dinge, die keiner vermisst: eine Krone, ein Gebiss, eine Lavalampe.',
         [
-          [BM, 'Un wohin damit?'],
-          [KM, 'Weg.'],
-          [BM, 'Weg is weit.'],
+          [KM, 'Wir vertauschen die Rohre. Wer morgen spült, kommt ganz woanders raus.'],
+          [KM, 'Un ohne Leute kein Festival.'],
         ],
+      ],
+      [
+        'Unter der Erde',
+        Tausch,
+        'Der kleine Muff steckt ein Rohr nach dem anderen um. Farbe und Nummer zeigen, was wohin kommt.',
+        [
+          [KM, 'Die Drei kommt an die Vier.'],
+          [KM, 'Die Vier kommt an die Sechs.'],
+          [KM, 'Un die Sechs an die Drei.'],
+          [BM, 'Un die Fünf?'],
+          [KM, 'Die bleibt. Die is immer besetzt.'],
+        ],
+      ],
+      [
+        'Weltkugel',
+        Globus,
+        'Die Rohre laufen quer durch die Erde und enden an anderen Türen.',
+        [[BM, 'Weg is weit.']],
       ],
       [
         'Nah',
         Umstecken,
-        'Der kleine Muff steckt hastig um, der breite hält ein Rohr und sabbert hinein.',
-        [[KM, 'Morgen sind die alle weg. Außer die, die noch da sind.']],
+        'Alle Rohre liegen über Kreuz, der breite sabbert noch in eines hinein.',
+        [
+          [BM, 'Un wo kommen die raus?'],
+          [KM, 'Weg.'],
+          [KM, 'Morgen sind die alle weg. Außer die, die noch da sind.'],
+        ],
       ],
     ],
   },
@@ -1904,6 +2062,7 @@ export const SZENEN = [
   {
     titel: '3. Vier ist Lissabon',
     bilder: [
+      ['Halbnah', Ruck, 'Eben noch ein Klo. Ein Ruck, und hinter derselben Tür liegt Lissabon.'],
       [
         'Nah',
         BomDia,
@@ -2037,10 +2196,11 @@ export const SZENEN = [
           [BM, 'Is wieder schön warm.'],
         ],
       ],
+      ['Schlussbild', Terminbild, 'Bühne, Band und Publikum, davor Logo, Datum und Ort.'],
       [
         'Totale mit Schnitt',
         Totale,
-        'Die volle Wiese, die Bühne, der Termin. Darunter rauschen die Muffs auf den Abspann zu.',
+        'Die volle Wiese, die Bühne. Darunter rauschen die Muffs auf den Abspann zu.',
       ],
     ],
   },
@@ -2083,11 +2243,17 @@ export const SZENEN = [
 /** Namen der Einstellungen im Zeitplan (zeiten.json) */
 export const TEILE = {
   NachtTotale,
+  Schwaermen,
+  InsKlo,
+  Ankunft,
   RohreTotale,
+  Tausch,
   Umstecken,
+  Globus,
   HineinVier,
   Plopp,
   Triumph,
+  Ruck,
   BomDia,
   OmaMustert,
   OmaTisch,
@@ -2108,6 +2274,7 @@ export const TEILE = {
   Hinein,
   Riegel,
   RutscheNah,
+  Terminbild,
   Totale,
   AbspannAnfang,
   Zank,

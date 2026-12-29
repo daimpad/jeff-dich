@@ -201,8 +201,39 @@ const Leer = () => (
     />
     <path d="M47 -144Q46 -92 25 -62L32 -34H14L10 -62Q28 -92 30 -140Z" fill="#c9c2a8" />
     <path d="M-25 -62Q0 -55 25 -62" fill="none" {...duenn} />
+    {/* Glanz, Haarriss, Schrauben am Fuß */}
+    <path
+      d="M-38 -130Q-36 -98 -22 -72"
+      fill="none"
+      stroke="#ffffff"
+      strokeWidth={5}
+      strokeLinecap="round"
+    />
+    <path d="M12 -128l-4 12l6 8l-3 11" fill="none" stroke="#8d8468" strokeWidth={1.6} />
+    <path
+      d="M-30 -122l3 8M-14 -86l7 2M4 -80l6 -1"
+      stroke="#b3aa8a"
+      strokeWidth={2}
+      strokeLinecap="round"
+    />
+    <path d="M-24 -42h8M12 -42h8" stroke="#8e979b" strokeWidth={5} strokeLinecap="round" />
+    <path d="M-34 -158v-10h12v10ZM22 -158v-10h12v10Z" fill="#8e979b" {...duenn} strokeWidth={2} />
     <ellipse cx={0} cy={-148} rx={52} ry={16} fill="#fbf7e9" {...duenn} />
     <ellipse cx={0} cy={-147} rx={33} ry={8.5} fill="#10181a" {...duenn} />
+    <path
+      d="M-44 -150Q-36 -160 -8 -161"
+      fill="none"
+      stroke="#ffffff"
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-26 -143Q0 -137 26 -143"
+      fill="none"
+      stroke="#5d8f96"
+      strokeWidth={2.5}
+      strokeLinecap="round"
+    />
     {/* Klopapier: Rolle quer auf dem Halter, das letzte Blatt hängt herunter */}
     <path d="M42 -290H80V-278H42Z" fill="#8e979b" {...duenn} />
     <path
@@ -435,7 +466,7 @@ export const Wiesenblick = ({ zeit = 'tag', children }) => (
 
 /* ---------- Unter der Erde ---------- */
 
-const ROHRFARBE = ['#b5652f', '#3f8a80', '#8a5aa8', '#c79a2c', '#7d8a86', '#a83a46'];
+export const ROHRFARBE = ['#b5652f', '#3f8a80', '#8a5aa8', '#c79a2c', '#7d8a86', '#a83a46'];
 
 /** Deckender Ton statt halbdurchsichtiger Fläche: farbe zu anteil mit ziel gemischt */
 const ton = (farbe, ziel, anteil) =>
@@ -606,13 +637,16 @@ const Unrat = ({ y, vorn }) =>
     </>
   );
 
-/** Schnitt durch die Wiese: oben die Kabinen, unten eine Höhle voller Rohre. vertauscht: die Leitungen kreuzen sich schon */
+/**
+ * Schnitt durch die Wiese: oben die Kabinen, unten eine Höhle voller Rohre. vertauscht: die Leitungen kreuzen sich schon,
+ * offenesRohr: diese Leitung endet über dem Boden */
 export const Unterwelt = ({
   zeit = 'nacht',
   kante = 330,
   vertauscht,
   rot = [5],
   offen = {},
+  offenesRohr,
   kinder,
   children,
 }) => (
@@ -634,17 +668,17 @@ export const Unterwelt = ({
         fill="#140f0d"
         {...strich}
       />
-      {(vertauscht ? [3, 5, 0, 1, 2, 4] : [0, 1, 2, 3, 4, 5]).map((ziel, i) => {
+      {(vertauscht ? [1, 0, 3, 5, 4, 2] : [0, 1, 2, 3, 4, 5]).map((ziel, i) => {
         const [a, b] = [KX(i + 1), KX(ziel + 1) * 0.8 + 190];
         return (
           <Leitung
             key={i}
             farbe={ROHRFARBE[i]}
-            d={`M${a} ${kante - 4}V${kante + 160}C${a} ${kante + 330} ${b} ${kante + 200} ${b} ${kante + 400}V${kante + 600}`}
+            d={`M${a} ${kante - 4}V${kante + 160}C${a} ${kante + 330} ${b} ${kante + 200} ${b} ${kante + 360}V${kante + (offenesRohr === i + 1 ? 374 : 600)}`}
             muffen={[
               [a, kante + 60],
               [a, kante + 160],
-              [b, kante + 400],
+              [b, kante + (offenesRohr === i + 1 ? 372 : 400)],
             ]}
           />
         );
