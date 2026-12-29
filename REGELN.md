@@ -59,6 +59,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   plausibel und sinnvoll eingesetzt.
 - Richtige Hände mit Fingern. Linien schließen sich und sind gleichförmig.
 - Proportionen und Kleidung der Teamfiguren nach der Vorlage: Köpfe nicht verkleinern, Kleidung nicht glätten.
+- Die Figuren sind verschieden groß. Am kleinsten ist `pinkfigur`, ebenfalls klein ist `brillenfigur`. Am größten sind `gitarrist`,
+  `dreadfigur`, `schlagzeuger`, `baerenfigur` und `festivalfigur`. Werte für alle: [`groessen.js`](shared/brand/figuren/rigs/groessen.js).
 - Die Armform der Figur `elfe` ist gewollt.
 - Figuren im Rollstuhl gehören dazu, werden aber sparsam eingesetzt, damit kein falscher Eindruck vom Gelände entsteht.
 - Die türkise Frau (`tuerkisfigur`) steht und geht, sie sitzt nicht im Rollstuhl.
