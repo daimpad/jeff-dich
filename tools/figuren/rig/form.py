@@ -131,6 +131,11 @@ def unterhalb(p,e):
         a,b=o[i],o[(i+1)%m]; r.append(a[:2])
         if len(a)>2 and len(b)>2: r+=[(a[0]+(b[0]-a[0])*j/24,e(a[0]+(b[0]-a[0])*j/24)) for j in range(1,24)]
     return r
+def gedreht(v,w,c,dx=0,dy=0):
+    """dreht alle Punkte in v (Text oder verschachtelte Listen) um w Grad um c und verschiebt sie; Zahlen und Farbnamen bleiben"""
+    a,b=math.cos(math.radians(w)),math.sin(math.radians(w))
+    if isinstance(v,str): return ' '.join(f'{c[0]+(x-c[0])*a-(y-c[1])*b+dx:.1f},{c[1]+(x-c[0])*b+(y-c[1])*a+dy:.1f}'+('!' if e else '') for x,y,e in pts(v)) if ',' in v else v
+    return type(v)(gedreht(q,w,c,dx,dy) for q in v) if isinstance(v,(list,tuple)) else v
 def groesser(d,s,c,teile=('kiefer','haar','ohr','gesicht')):
     """vergroessert den Kopf einer Seitenansicht um den Faktor s, c bleibt dabei stehen; Strichstaerken bleiben gleich"""
     P=lambda x,y:(c[0]+(x-c[0])*s,c[1]+(y-c[1])*s)
@@ -141,6 +146,8 @@ def groesser(d,s,c,teile=('kiefer','haar','ohr','gesicht')):
     for n in('haar','haarlinien','muetze','gesicht','gesichtlinie','kiefer','kieferlinie','kieferlinien','lippen','oben','unten','nase','braue','weiss','lid','unten_lid','zu','ohr','ohrlinien'):
         if n in d: d[n]=w(d[n])
     for n in('zotten','zotten_hinten'): d[n]=[(w(p),b*s) for p,b in d.get(n,[])]
+    for n in('bart','kappenrippen'):
+        if n in d: d[n]=w(d[n])
     d['creole']=[P(*q) for q in d.get('creole',[])]; d['creole_s']=s
     x,y,a,b=d['iris']; d['iris']=(*P(x,y),a*s,b*s); d['kieferpunkt']=P(*d['kieferpunkt'])
     for n in teile:
