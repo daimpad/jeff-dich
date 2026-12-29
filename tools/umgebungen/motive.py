@@ -11,6 +11,7 @@ from fein import inszene
 from freihand import eck, eck_d, kasten, schrift, stab, strich
 from metal import monogramm
 from rock import CI_GOLD, CI_GRUEN
+from vorlagen import vorlage
 from zeichnen import LINIE, kreis, maske, mischton, pfad, rund, schraffur, setze, strom, wuerfel
 
 SCHWARZ, RUSS, EISEN, EISEN2 = '#131211', '#24272D', '#4A4F52', '#2E3236'
@@ -182,26 +183,19 @@ def distel():
 
 
 def bus(an=False):
-    """Alter Linienbus als Tourbus: Rammbügel, Rinderschädel am Kühler, gesprungene Scheibe, Boxen auf dem Dach."""
-    raeder = ''.join(kasten(x, -28, 32, 30, SCHWARZ, 1, 5) for x in (-74, 42))
-    o = ''.join(stab([(s * 80, -148), (s * 100, -138)], 5, SCHWARZ, 0.5) + kasten(s * 100 - 8, -142, 16, 36, SCHWARZ, 1, 4, 2) for s in (-1, 1))
-    # Dachlast
-    o += kasten(-58, -206, 44, 32, RUSS, 1, 3) + kreis(-36, -190, 11, EISEN, 0.8) + kreis(-36, -190, 4, SCHWARZ, 0) + kasten(-10, -200, 62, 26, '#3A2A1E', 1, 3) + strich([(6, -200), (6, -174)], 0.8) + strich([(36, -200), (36, -174)], 0.8)
-    k = [(-80, -166), (-68, -178), (68, -178), (80, -166), (86, -22), (-86, -22)]
-    kd = eck_d(k, 6)
-    o += pfad(kd, BLUT, 0) + maske(kd, pfad('M48 -190Q62 -90 52 0H110V-190Z', BLUT2, 0) + pfad(spitz([(-90, -40), (-70, -52), (-58, -38), (-40, -46), (-30, -20), (-90, -10)]), '#5A3220', 0.6) + schraffur(kd, 0.8)) + pfad(kd, 'none', 1.2)
-    o += kasten(-50, -174, 100, 22, SCHWARZ, 0.9, 3, 2) + schrift('Dorfmitte', 0, -157, 18, GOLD if an else KNOCHEN)
-    for s in (-1, 1):
-        q = eck_d([(s * 4, -144), (s * 66, -141), (s * 71, -86), (s * 4, -86)], 4)
-        o += pfad(q, '#E08A24' if an else '#2B3E42', 0) + maske(q, pfad(spitz([(s * 14, -80), (s * 36, -150), (s * 48, -150), (s * 26, -80)]), '#F0B04A' if an else '#4F6A6C', 0)) + pfad(q)
-        o += strich([(s * 12, -84), (s * 46, -112)], 1.3)
-    o += riss(44, -140, 40, 105, 4, 0.7)
-    # Kühler, Lampen, Bügel
-    o += kasten(-34, -78, 68, 46, SCHWARZ, 1, 4) + ''.join(strich([(x, -74), (x, -36)], 0.9, linie=EISEN) for x in range(-27, 33, 9))
-    for x in (-60, 60):
-        hell = an or x < 0
-        o += kreis(x, -54, 14, EISEN) + kreis(x, -54, 9.5, GOLD if hell else '#8E8868', 0.8)
-    o += riss(54, -60, 14, 50, 9, 0.6) + setze(plektrum, 0, -33, 0.46)
-    o += stab([(-82, -26), (82, -26)], 9, EISEN, 1)
-    # Der Motor läuft: Aufbau zittert, die Räder stehen
-    return raeder + rege('schweben', o, d=0.5, h=1.4, name='aufbau')
+    """Alter Linienbus als Tourbus: Rammbügel, Plektrum am Kühler, gesprungene Scheibe, Boxen auf dem Dach, geflickter Lack.
+
+    Karosserie aus der Vorlage „linienbus-vorn“, hier in Rot; an = nachts mit Licht.
+    """
+    farben = dict(zip(('#3E7A46', '#32613A', '#26482E', '#619060'), ('#5E2226', '#491A1F', '#341316', '#7C3A38') if an else ('#8E2A2C', '#6E2024', '#4B1518', '#B4544A')))
+    if an:
+        farben |= {'#E9B628': '#EDAA2C', '#5B2A75': '#5A3217', '#27363C': '#C9812A', '#17262B': '#8C5420', '#5F787E': '#E9B65C', '#D8CFA8': '#FFF0B0', '#9A9272': '#E0B64E'}
+    # Dachlast: Verstärker und Box unter Gurten
+    dach = kasten(-60, -219, 48, 40, RUSS, 0.9, 3) + kreis(-42, -205, 9.5, EISEN, 0.8) + kreis(-42, -205, 3.8, SCHWARZ, 0) + kreis(-21, -211, 3.2, EISEN2, 0.6) + kreis(-21, -201, 3.2, EISEN2, 0.6)
+    dach += kasten(-7, -213, 60, 34, '#5A3E29', 0.9, 3) + strich([(8, -213), (7, -180)], 1.8, linie=EISEN) + strich([(36, -213), (37, -180)], 1.8, linie=EISEN)
+    o = dach + f'<g transform="translate(0 -1) scale(0.36 0.33)">{vorlage("linienbus-vorn", "nacht" if an else "tag", farben, "Dorfmitte", bewegt=lambda k, bild, **kw: bild)}</g>'
+    # Geflickter Lack, gesprungene Scheibe, Plektrum am Kühler, Rammbügel
+    o += eck([(-71, -36), (-55, -35), (-54, -26), (-72, -27)], '#5A3A2A', 0.6, 3) + riss(40, -122, 26, 105, 4, 0.55)
+    o += stab([(-83, -17), (83, -17)], 6.5, EISEN, 0.8) + ''.join(stab([(x, -17), (x, -34)], 5, EISEN, 0.7) for x in (-34, 34)) + setze(plektrum, 0, -28, 0.36)
+    # Der Motor läuft: Der Bus zittert
+    return rege('schweben', o, d=0.5, h=1.4, name='aufbau')

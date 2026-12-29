@@ -51,6 +51,10 @@ Teile an, `versatz` bringt mehrere gleiche Elemente aus dem Gleichschritt. Auch 
    Braucht die bewegte Fassung mehr Platz, steht ihr Ausschnitt als dritter Wert im Verzeichnis.
 4. `python3 tools/umgebungen/bauen.py`, danach die Übersicht ansehen.
 
+Liegt ein Gegenstand schon als SVG vor, etwa aus dem Requisitenbau einer Geschichte: in Tagfarben unter `tools/umgebungen/vorlagen/`
+ablegen und in `VORLAGEN` (`vorlagen.py`) eintragen. Die Nachtfassung und die bewegliche Fassung entstehen daraus, bewegliche Gruppen
+tragen dafür `data-bewegung` und `data-name`.
+
 Figuren und andere fremde Quellen: eine JSON-Datei in `eintraege/` mit `id`, `titel`, `thema`, `datei` (relativ zu `shared/brand`,
 `{zeit}` wird durch `tag` oder `nacht` ersetzt) und bei Rigs `steuerung` mit dem Verweis auf ihre Posen.
 

@@ -11,6 +11,7 @@ import re
 
 import baustelle as bau
 import elemente as e
+import gewaechse as gw
 import metal as m
 import steiningen as st
 import wildtiere as wild
@@ -21,8 +22,10 @@ from felsbild import felsbild
 from gartenstuhl import gartenstuhl
 from regenwurm import lavatropfen, regenwurm
 from landschaften import knorrbaum
+from maeher_ansichten import maeher_hinten, maeher_vorn
 from tiere import kuh
 from traktor import traktor
+from vorlagen import VORLAGEN
 
 THEMEN = {
     'tiere': 'Tiere und Wesen', 'pflanzen': 'Pflanzen und Pilze', 'instrumente': 'Musik', 'buehne': 'Bühne und Licht', 'zeichen': 'Zeichen',
@@ -68,8 +71,8 @@ ELEMENTE = {
     'leuchtpilz-violett': ('Leuchtpilz, violett', 'pflanzen', _pilz('#4A3470', '#A98AD8', 5, 190), (-157, -319, 314, 332)),
     'leuchtpilz-petrol': ('Leuchtpilz, petrol', 'pflanzen', _pilz('#2E6B66', '#7FD0BE', 7, 140), (-116, -236, 232, 248)),
     'farn': ('Farn', 'pflanzen', lambda p: e.farnbusch(p, 1, 150), (-198, -136, 356, 143)),
-    'wacholder': ('Wacholder', 'pflanzen', lambda p: e.wacholder(p, 120), (-40, -140, 80, 150)),
-    'schilf': ('Schilf mit Rohrkolben', 'pflanzen', lambda p: m.schilf(p, -80, 80, 0, 240, 26), (-102, -246, 204, 252)),
+    'wacholder': ('Wacholder', 'pflanzen', lambda p: gw.wacholder(p, 120), (-40, -140, 80, 150)),
+    'schilf': ('Schilf mit Rohrkolben', 'pflanzen', lambda p: gw.schilf(p, -80, 80, 0, 240, 26), (-102, -246, 204, 252)),
     'knorrbaum': ('Instrumentenbaum', 'pflanzen', lambda p: knorrbaum(p, 0, 0, 480, 14, ((e.v_haengend, -238, 246, 0.62), (e.trommel, -150, 214, 0.7), (e.becken, -150, 302, 0.72), (e.mikro, 146, 304, 0.6), (e.trompete, 146, 212, 0.72), (e.bass, 236, 238, 0.62))), (-470, -655, 866, 690)),
     'gitarre-v': ('V-Gitarre am Seil', 'instrumente', haengend(e.v_haengend), (-102, -6, 200, 388)),
     'bass-stern': ('Sternbass am Seil', 'instrumente', haengend(e.bass), (-90, -10, 180, 330)),
@@ -89,7 +92,7 @@ ELEMENTE = {
     'glutherz': ('Glutherz im Fels', 'vulkane', e.glutherz, (-220, -218, 454, 436)),
     'treckerreifen': ('Treckerreifen', 'technik', bau.treckerreifen, (-84, -160, 168, 170)),
     'bassdrum': ('Bassdrum mit Logo', 'instrumente', bau.bassdrum, (-110, -180, 220, 190)),
-    'fels': ('Fels', 'vulkane', lambda p: m.fels(p), (-105, -118, 210, 126)),
+    'fels': ('Fels', 'vulkane', lambda p: gw.fels(p), (-105, -118, 210, 126)),
     'felsbild': ('Felsen mit uralter Malerei', 'vulkane', lambda p: einzeln(felsbild, 1), (-410, -500, 820, 540)),
     'gartenstuhl': ('Gartenstuhl', 'einrichtung', lambda p: einzeln(gartenstuhl, 1), (-165, -420, 330, 445)),
     'gartenstuhl-loch': ('Gartenstuhl mit Lavaloch', 'einrichtung', lambda p: einzeln(gartenstuhl, 1, loch=True), (-165, -420, 330, 450)),
@@ -109,9 +112,11 @@ ELEMENTE = {
     'wappen': ('Wappen von Steiningen', 'zeichen', lambda p: st.wappen(p, 244), (-132, -150, 264, 300)),
     'hufeisen': ('Hufeisen', 'zeichen', st.hufeisen, (-36, -62, 72, 70)),
     'holzpolter': ('Brennholz am Dorfrand', 'bauten', lambda p: st.holzpolter(p, 300, 74, 3), (-12, -92, 326, 102)),
-    'linde': ('Linde', 'pflanzen', lambda p: st.linde(p, 300, 6), (-140, -306, 280, 316)),
+    'linde': ('Linde', 'pflanzen', lambda p: gw.linde(p, 300, 6), (-140, -306, 280, 316)),
     'traktor': ('Traktor', 'technik', traktor, (-172, -256, 372, 266)),
     'aufsitzmaeher': ('Aufsitzmäher', 'technik', st.aufsitzmaeher, (-72, -106, 146, 114)),
+    'aufsitzmaeher-vorn': ('Aufsitzmäher von vorn', 'technik', maeher_vorn, (-52, -112, 104, 120)),
+    'aufsitzmaeher-hinten': ('Aufsitzmäher von hinten', 'technik', maeher_hinten, (-52, -112, 104, 120)),
     'handmaeher': ('Schiebemäher', 'technik', st.handmaeher, (-76, -78, 116, 84)),
     'maehroboter': ('Mähroboter mit Heckflügel', 'technik', st.maehroboter, (-96, -116, 170, 122)),
     'plueschwuerfel': ('Plüschwürfel an der Kordel', 'einrichtung', st.plueschwuerfel_paar, (-66, -6, 142, 128)),
@@ -140,7 +145,7 @@ OBJEKT_TITEL = {
                  'zaunlatte': 'Zaunlatte', 'zaunlatte2': 'Zaunlatte, zweite Form', 'zaunlatte3': 'Zaunlatte, dritte Form', 'zaunlatte4': 'Zaunlatte, vierte Form', 'brett': 'Brett', 'brett_lang': 'Langes Brett', 'balken': 'Kantholz', 'bohle': 'Bohle'},
     'teilhabe': {'hublift': 'Hublift', 'rampe': 'Rampe', 'rollstuhlpodest': 'Rollstuhlpodest', 'rollstuhl': 'Rollstuhl', 'ruhezelt': 'Ruhezelt'},
 }
-_TITEL = {name: (titel, thema) for thema, liste in OBJEKT_TITEL.items() for name, titel in liste.items()}
+_TITEL = {name: (titel, thema) for thema, liste in OBJEKT_TITEL.items() for name, titel in liste.items()} | VORLAGEN
 
 
 def zeichne(name, p):
