@@ -208,7 +208,9 @@ export function spielen(figur, t, { von } = {}) {
   // Ein Finger holt weich aus und zieht dann rasch durch
   const zug = (versatz) => {
     const q = (((schlaege + versatz) % 1) + 1) % 1;
-    return q < 0.75 ? -0.7 * weich(q / 0.75) : -0.7 + 1.5 * weich((q - 0.75) / 0.12) - 0.8 * weich((q - 0.88) / 0.12);
+    return q < 0.75
+      ? -0.7 * weich(q / 0.75)
+      : -0.7 + 1.5 * weich((q - 0.75) / 0.12) - 0.8 * weich((q - 0.88) / 0.12);
   };
   return {
     kopf: art.kopf * (federn - 0.4),

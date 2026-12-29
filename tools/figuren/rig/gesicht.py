@@ -67,7 +67,7 @@ S['gitarrist']=dict(zone=(46,108,112,216),grund=False,augfarbe='iris',
  augen=dict(nah=dict(oben=P('78.2,137.6 81,135.9 84.5,135.2 88.5,135.6 92.6,137.8'),unten=P('78.2,137.6 79.8,140.6 83,142.5 87.6,142.2 92.6,137.8'),pupille=[82.6,138.5,2.3,3.4],glanz=[.5,-.7,.8],glanzhoch=1.5,glanzdreh=.5,blick=[-3,1.6],wimpern=3,unterlinie=1.6)),
  brauen=dict(nah=dict(mitte=[84,126],radius=[34,13],innen=-1,hub=4)),
  mund=dict(profil=True,mitte=[67,180],radius=[17,12],vor=4,ecke=[92,172],eckradius=[26,20]))
-# lidlinie, unterstrich: die gezeichneten Lidstriche. zu: Lidstrich des geschlossenen Auges. fest: die Falte darunter bleibt beim Lidschlag liegen
+# lidlinie, unterstrich: die gezeichneten Lidstriche. zu: Lidstrich des geschlossenen Auges. falte: die Falte darunter bleibt beim Lidschlag liegen
 S['bassistin']=dict(zone=(54,196,130,284),grund=False,
  augen=dict(nah=dict(oben=P('79,215.5 82,215.1 86,215 90,215.4 93,216'),unten=P('79,215.5 79.4,220 82,223.8 88,220.6 93,216'),pupille=[81.6,219.2,1.35,2.25],iris=[2.7,4.1],blick=[-2.2,1.4],
   zu=P('74.5,217 81,222.4 89,222 99.5,215'),lidlinie=P('74.5,216 80,213.8 90,215 99.5,211.5'),unterstrich=P('79,225.8 84.5,224.2 91,220 96,214.5'),wimpern=3,unterlinie=1.5)),
@@ -80,7 +80,7 @@ S['saengerin']=dict(zone=(28,98,114,194),grund=False,
  mund=dict(profil=True,mitte=[46,163],radius=[15,12],vor=4,ecke=[60,163],eckradius=[22,17]))
 S['schlagzeuger']=dict(zone=(56,118,122,222),grund=False,
  augen=dict(nah=dict(oben=P('86.5,141 89,140.4 93,140.2 96,140.4 99.5,141'),unten=P('86.5,141 87.5,144 91,146 96,144.4 99.5,141'),pupille=[91,142.8,2.4,2.6],blick=[-2,1],
-  zu=P('80,143.5 88,146.4 97,145.2 107,139.8'),lidlinie=P('80,142 88,139.6 97,140 107,138.5'),unterstrich=P('83.5,145.5 89.5,149.6 98,147 104.5,142.5'),fest=1,wimpern=3,unterlinie=1.5)),
+  zu=P('80,143.5 88,146.4 97,145.2 107,139.8'),lidlinie=P('80,142 88,139.6 97,140 107,138.5'),unterstrich=P('83.5,145.5 89.5,149.6 98,147 104.5,142.5'),falte=1,wimpern=3,unterlinie=1.5)),
  brauen=dict(nah=dict(mitte=[91,128],radius=[34,12],innen=-1,hub=4)),
  mund=dict(profil=True,mitte=[75,190],radius=[14,14],vor=3.4,ecke=[101,174],eckradius=[22,18]))
 def ohne_zahn(teile,box):
@@ -106,11 +106,12 @@ def lebendig(d,pal):
     L=pal['linie']; live=''; augen={}; lid=d.get('lidfarbe','haut')
     f=lambda farbe,form:f'<path data-form="{form}" data-farbe="{farbe}" fill="{pal[farbe]}" d=""/>'
     s=lambda form,w:f'<path data-form="{form}" fill="none" stroke="{L}" stroke-width="{w:g}" stroke-linecap="round" d=""/>' if w else ''
+    iris=lambda a:f(d.get('irisfarbe','iris'),'iris').replace(' d=""',f' stroke="{L}" stroke-width="{a["irisrand"]:.2g}" d=""') if 'irisrand' in a else f(d.get('irisfarbe','iris'),'iris')
     # schwarzer Grund deckt die gezeichnete Oeffnung ganz ab; im Profil unnoetig, dort ruhen die gezeichneten Augen
     grund=f'<path data-form="grund" fill="{L}" stroke="{L}" stroke-width="3.4" d=""/>' if d.get('grund',True) else ''
     for n,a in d['augen'].items():
-        live+=f'<g data-auge="{n}">{grund}{f(d.get("augfarbe","weiss"),"weiss")}{f("iris","iris") if "iris" in a else ""}{f("linie","pupille")}{f(d.get("glanzfarbe","iris"),"glanz") if "glanz" in a else ""}{f(lid,"lid")}{f(lid,"unterlid")}{s("unterlinie",a.get("unterlinie"))}{s("wimpern",a.get("wimpern"))}{f("linie","zacken") if "zacken" in a else ""}</g>'
-        augen[n]={k:v for k,v in a.items() if k not in('wimpern','unterlinie')}
+        live+=f'<g data-auge="{n}">{grund}{f(d.get("augfarbe","weiss"),"weiss")}{iris(a) if "iris" in a else ""}{f(d.get("pupillenfarbe","linie"),"pupille")}{f(d.get("glanzfarbe","iris"),"glanz") if "glanz" in a else ""}{f(lid,"lid")}{f(lid,"unterlid")}{s("unterlinie",a.get("unterlinie"))}{s("wimpern",a.get("wimpern"))}{f("linie","zacken") if "zacken" in a else ""}</g>'
+        augen[n]={k:v for k,v in a.items() if k not in('wimpern','unterlinie','irisrand')}
     return live,augen
 def kopf(fig,svg,pal):
     """svg: Inhalt eines neutralen Kopfes. Ergebnis: Gruppe mit verformbarer Zeichnung und lebendiger Ebene"""
@@ -128,4 +129,4 @@ def kopf(fig,svg,pal):
 def seite(fig,kopf_,mund,auge,braue,pal):
     """Kopf der Seitenansicht: gezeichnete Teile verformbar, die gezeichneten Augen ruhen, wenn die lebendigen erscheinen"""
     d=S[fig]; live,augen=lebendig(d,pal); fein=lambda t:re.sub(r'(<path[^>]*? d=")([^"]+)"',lambda m:m[1]+pfad.text([pfad.feiner(q,d['zone'],7) for q in pfad.lies(m[2])])+'"',t)
-    return f"<g data-gesicht='{masse(d,augen)}'><g data-verformbar=\"\">{fein(kopf_)}</g>{mund}<g data-ruhend=\"\">{auge}</g><g data-lebendig=\"\" display=\"none\">{live}</g><g data-verformbar=\"\">{fein(braue)}</g></g>"
+    return f"<g data-gesicht='{masse(d,augen)}'><g data-verformbar=\"\">{fein(kopf_)}</g>{mund}<g data-ruhend=\"\">{auge}</g><g data-lebendig=\"\" display=\"none\">{d["dazu"](pal)[0] if "dazu" in d else ""}{live}{d["dazu"](pal)[1] if "dazu" in d else ""}</g><g data-verformbar=\"\">{fein(braue)}</g></g>"
