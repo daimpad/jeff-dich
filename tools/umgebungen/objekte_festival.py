@@ -2,7 +2,8 @@
 
 import math
 
-from objekte import hublift
+from motive import logo, regenbogenflagge
+from objekte import gesetzt, hublift
 from rock import (
     BLAU, BLAU2, BLAU_L, BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, GUSS, GUSS_L, FLAMME, FLAMME2, FLAMME3, LEINEN, LEINEN_L, MESSING, MESSING_L,
     ESSE, ESSE2, KRUSTE_L, OLIV, OLIV2, OLIV_L, QUALM, ROST, PECH, PECH_L, SCHILD, SCHILD_L, STAHL, STAHL_L, STROH, STROH2, STROH3, STROH_L,
@@ -96,6 +97,7 @@ def foodtruck(p):
         faeden += [((a + 6, -166), (a2 + 8, -146), 2)]
     o += streifen + schn(faeden, LEINEN_L, 0.7)
     o += balken((-90, -84), (118, -85), 11, 11, BRETT, BRETT_L, 1.1, 4, 10)
+    o += gesetzt(51, -58, logo(38, LEINEN_L), -3)
     # Lampen am Dachrand
     kette = [(-94, -192), (-40, -180), (14, -191), (80, -179), (158, -192)]
     o += zug(rund(kette), 0.9) + ''.join(gluehen(x, y, 9, FLAMME2, 0.2) + platt(rad_d(x, y, 3.6, 4.4, 9), FLAMME3, 0.7) for x, y in ((-68, -181), (-40, -175), (-12, -181), (48, -179), (80, -174), (118, -178)))
@@ -209,7 +211,7 @@ def rollstuhlpodest(p):
     o += stange([(112, -78), (112, -98)], 3.4) + stange([(150, -78), (150, -98)], 3.4) + balken((100, -101), (162, -101), 9, 9, seed=5, maser=4)
     o += stange([(-168, -108), (168, -108)], 3.6) + stange([(-170, -138), (170, -138)], 6, GUSS, STAHL_L)
     # Banner
-    o += stueck(rau([(-126, -137), (-82, -132), (-38, -137), (-40, -101), (-52, -94), (-60, -101), (-82, -97), (-104, -92), (-110, -101), (-123, -99)], 0.8, 12), VIOLETT, VIOLETT_L, 1.1, 2.6)
+    o += gesetzt(-82, -116, regenbogenflagge(92, 44, 2.5))
     # Sonnendach aus geflickter Plane
     dach = [(-190, -226), (-120, -246), (0, -270), (120, -246), (190, -226), (172, -212), (152, -224), (128, -210), (102, -224), (76, -209), (50, -224), (26, -208), (0, -223), (-26, -210), (-50, -224), (-76, -208), (-102, -224), (-128, -211), (-152, -224), (-172, -211)]
     bahn = ''.join(fl(rau([(0, -272), (a, -224), (a + 52, -224)], 0.6, 20), LEINEN) for a in (-154, -50, 50, 154))

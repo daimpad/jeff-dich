@@ -2,9 +2,10 @@
 
 import math
 
+from motive import anarchie, logo, regenbogenflagge
 from rock import (
     BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, GUSS, GUSS_L, LEINEN, LEINEN_L, MESSING, MESSING_L, NADEL_L, OLIV_L, PECH, PECH_L,
-    SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, balken, bogen, bruchstein, ein, fensterlicht, fl, gluehen, grasbueschel, kratzer, niete, platt,
+    SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, TEER, balken, bogen, bruchstein, ein, fensterlicht, fl, gluehen, grasbueschel, kratzer, niete, platt,
     rad_d, rau, rollizeichen, schieferdach, schn, stange, stueck, viereck, zug,
 )
 from zeichnen import LINIE, maske, mische, n, pt, strom, technik, wuerfel
@@ -36,6 +37,11 @@ NACHT = dict(
 )
 HOLZ, HOLZ2 = '#A8682F', '#85501F'
 METALL, METALL2, DUNKEL, SCHWARZ = '#C9CED2', '#9AA1A8', '#3A3F47', '#24272D'
+
+
+def gesetzt(x, y, inhalt, w=0):
+    """Zeichen (Mitte bei 0/0) an einen Ort setzen."""
+    return f'<g transform="translate({n(x)} {n(y)}) rotate({w})">{inhalt}</g>'
 
 
 # --- Pflanzen und Gelände -------------------------------------------------
@@ -312,7 +318,7 @@ def kapelle(p):
 
 
 def aussichtsturm(p):
-    """Aussichtsturm auf der Steineberger Ley: verwitterte Stämme, Stahltreppe, Sturmfahne (freie Darstellung)."""
+    """Aussichtsturm auf der Steineberger Ley: verwitterte Stämme, Stahltreppe, Regenbogenflagge (freie Darstellung)."""
     o = balken((2, 2), (-1, -240), 14, 10, BOHLE, BOHLE_L, 1, 3, 5)
     for i in range(9):
         y = -8 - i * 25
@@ -332,10 +338,9 @@ def aussichtsturm(p):
     o += fl(rau([(-44, -298), (46, -298), (40, -286), (-38, -287)], 1, 10), LINIE)
     o += stueck(rau([(-68, -293), (-32, -309), (0, -334), (34, -308), (69, -294), (50, -291), (34, -295), (12, -290), (-8, -295), (-30, -290), (-48, -294)], 1, 14), SCHIEFER, None, 1.1, 0, 1,
                 fl(rau([(0, -340), (8, -310), (4, -286), (80, -286), (80, -340)], 1.4, 9), SCHWARZ) + schn([((-4, -329), (-56, -296), 2.4, 0.08), ((-2, -322), (-26, -298), 1.6), ((0, -318), (-6, -298), 1.4), ((6, -326), (52, -297), 1.2)], SCHIEFER_L))
-    # Fahnenmast mit zerfetzter Fahne
+    # Fahnenmast mit Regenbogenflagge
     o += schn([((0, -330), (0, -384), 3, 0)], LINIE)
-    fahne = rau([(1, -383), (18, -378), (34, -384), (58, -377), (48, -371), (60, -365), (44, -361), (52, -354), (34, -357), (18, -351), (1, -356)], 0.6, 14)
-    return o + stueck(fahne, BLUTROT, BLUTROT_L, 0.9, 2.5, 0.9) + grasbueschel((-60, -44, 6, 46, 60), 18)
+    return o + gesetzt(33, -366, regenbogenflagge(64, 34, 3)) + grasbueschel((-60, -44, 6, 46, 60), 18)
 
 
 # --- Bühne ----------------------------------------------------------------
@@ -402,7 +407,7 @@ def bassbox():
     for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         x, y = a * 53, -42.5 + b * 42.5
         o += platt(rau([(x + a, y + b), (x - a * 17, y + b), (x - a * 12, y - b * 5), (x - a * 5, y - b * 12), (x + a, y - b * 17)], 0.5), STAHL, 0.9) + niete(x - a * 5, y - b * 5, 1.5, LEINEN)
-    o += platt(rau([(22, -30), (46, -34), (47, -14), (24, -11)], 0.6), BLUTROT, 0.8)
+    o += platt(rau([(17, -33), (47, -37), (48, -11), (19, -8)], 0.6), TEER, 0.8) + gesetzt(33, -22, logo(23, LEINEN_L), -6)
     o += platt(rau([(-46, -20), (-16, -9), (-18, -3), (-48, -13)], 0.7, 8), STAHL_L, 0.6) + kratzer((-42, -16, 22, 8), 5, LINIE, 20, (5, 10), (0.5, 0.9), 2)
     for x in (-42, 28):
         o += fl(viereck(x, -1.5, 15, 5, 0.4), LINIE)
@@ -473,7 +478,7 @@ def zelt(p, farbe='#A39A58', dunkel='#5F5A36'):
     if p['stern']:
         o += fl(rau([(-24, 3), (-18, -14), (-15, -40), (-9, -14), (3, 3)], 0.6, 10), GLUT, 0.85)
     o += _plane(rau([(8, 3), (-6, -22), (-15, -54), (2, -34), (20, -6), (14, -2)], 0.7, 9), farbe, hell, s=2)
-    o += _flicken(-42, -13, 13, BLUTROT, -34) + _flicken(60, -26, 11, LEINEN, 12)
+    o += _flicken(52, -24, 21, PECH, 8) + gesetzt(52, -24, anarchie(14, LEINEN_L), 8)
     return o + grasbueschel((-66, 32, 84), 13)
 
 
