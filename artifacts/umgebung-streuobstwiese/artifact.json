@@ -1,0 +1,7 @@
+{
+  "title": "Streuobstwiese (bewegter Hintergrund)",
+  "description": "Instrumente schaukeln an den Ästen, Böcke nicken im Takt, Bienen schwirren, Glühwürmchen leuchten. Abend über das Attribut zeit=\"tag\".",
+  "libs": [
+    "tailwind"
+  ]
+}

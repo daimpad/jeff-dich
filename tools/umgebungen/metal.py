@@ -261,13 +261,13 @@ def waldsaum(p, f, x0, x1, gx, lagen, grund=None):
 def nebel(p, name, baenke):
     """Nebel aus gestaffelten Schnitten; je Bank (x, y, Breite, Höhe, Deckkraft, Anzahl)."""
     o = ''
-    for cx, cy, b, h, q, k in baenke:
+    for i, (cx, cy, b, h, q, k) in enumerate(baenke):
         d = ''
         for _ in range(k):
             v = U(-1, 1)
             bb, x, y = b * math.sqrt(1 - v * v) * U(0.25, 0.75), cx + U(-0.5, 0.5) * b * (1 - abs(v) * 0.6), cy + v * h
             d += keil((x - bb / 2, y), (x + bb / 2, y + U(-4, 4)), U(1.4, 5.5) * h / 26, U(-0.015, 0.015))
-        o += P(d, p['nebel'], q)
+        o += teil('treiben', P(d, p['nebel'], q), i * 5 + 1, x=34 if i % 2 else -34, name='nebel')
     return f'<g id="{name}">{o}</g>'
 
 

@@ -1,5 +1,5 @@
 /**
- * Bewegte Umgebungen: Vulkaneifel und Festivalbühne, bei Tag oder Nacht.
+ * Bewegte Umgebungen: Vulkaneifel, Festivalbühne und die vier Landschaften, bei Tag oder Nacht.
  *
  *   const scene = await mountUmgebung(container, { szene: 'buehne', zeit: 'nacht', band: true });
  *   scene.play(); scene.pause(); scene.destroy();
@@ -13,27 +13,31 @@
 import { brandUrl, loadSvg } from '../brand.js';
 import { onVisibilityChange } from '../motion.js';
 
-// Ebenen von hinten nach vorn; focus: Bildmitte bei schmalen und breiten Ausschnitten
+// focus: Bildmitte bei schmalen und breiten Ausschnitten. Die Ebenen nennt ebenen.json der Szene.
 const SZENEN = {
   vulkaneifel: {
     label: 'Comic-Landschaft der Vulkaneifel mit rauchendem Vulkan, aus dem Herzen steigen',
     focus: [0.35, 0.3],
-    ebenen: ['1-hintergrund', '2-ausbruch', '3-landschaft', '4-lava-herzen'],
-    bewegt: ['2-ausbruch', '4-lava-herzen'],
   },
   buehne: {
     label: 'Festivalbühne mit Vulkandach, aus dem Herzen steigen',
     focus: [0.5, 0.4],
-    ebenen: [
-      '1-hintergrund',
-      '2-ausbruch',
-      '3-buehne-hinten',
-      '4-licht',
-      'band',
-      '5-buehne-vorn',
-      '6-lava-pegel-herzen',
-    ],
-    bewegt: ['2-ausbruch', '4-licht', 'band', '6-lava-pegel-herzen'],
+  },
+  steinbruch: {
+    label: 'Basaltsteinbruch als Amphitheater mit Säulenbühne, Uhu und Spiegelkugel am Grubenkran',
+    focus: [0.5, 0.6],
+  },
+  maar: {
+    label: 'Maar mit Kapelle, in dem ein Ungeheuer schwimmt; auf dem Steg Verstärker und Gitarre',
+    focus: [0.55, 0.6],
+  },
+  streuobstwiese: {
+    label: 'Streuobstwiese, an deren Bäumen Instrumente wachsen, davor Böcke mit Irokesen',
+    focus: [0.35, 0.6],
+  },
+  buchenwald: {
+    label: 'Buchenwald mit Lichterkette, Rothirsch und leuchtenden Pilzen',
+    focus: [0.45, 0.6],
   },
 };
 
@@ -49,8 +53,11 @@ export async function mountUmgebung(
   container,
   { szene = 'vulkaneifel', zeit = 'tag', band = false } = {},
 ) {
-  const { label, focus, ebenen, bewegt } = SZENEN[szene];
+  const { label, focus } = SZENEN[szene];
   const ordner = `umgebungen/ebenen/${szene}_${zeit === 'nacht' ? 'nacht' : 'tag'}`;
+  const antwort = await fetch(brandUrl(`${ordner}/ebenen.json`));
+  if (!antwort.ok) throw new Error(`Ebenen von ${szene} nicht gefunden`);
+  const ebenen = (await antwort.json()).filter((ebene) => !ebene.band || band);
   const root = document.createElement('div');
   root.className = 'ug';
   root.setAttribute('role', 'img');
@@ -60,10 +67,9 @@ export async function mountUmgebung(
   const stage = root.querySelector('.ug-stage');
 
   const laden = [];
-  for (const ebene of ebenen) {
-    if (ebene === 'band' && !band) continue;
-    const pfad = ebene === 'band' ? 'umgebungen/ebenen/band.svg' : `${ordner}/${ebene}.svg`;
-    const el = document.createElement(bewegt.includes(ebene) ? 'div' : 'img');
+  for (const { datei, bewegt } of ebenen) {
+    const pfad = `${ordner}/${datei}`;
+    const el = document.createElement(bewegt ? 'div' : 'img');
     el.className = 'ug-layer';
     if (el instanceof HTMLImageElement) {
       el.alt = '';

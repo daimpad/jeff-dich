@@ -41,16 +41,19 @@ def steg(p):
 def wasser(p, gx, ufer, unten=1090, anz=330):
     """See mit Schnittwellen und Lichtbahn unter dem Gestirn."""
     o = P(L(kante(ufer, 3, 40) + [(1940, unten), (-20, unten)]), p['see']) + P(tusche(L(ufer, False), 3, 1), K)
-    y0, s, sp = ufer[0][1], '', ''
+    y0, s, sp = ufer[0][1], [], []
     for _ in range(anz):
         y = y0 + 6 + (U(0, 1) ** 1.25) * (unten - y0 - 30)
         t = (y - y0) / 450
         x, l = U(-60, 1900), U(30, 130) * (0.6 + t * 1.3)
-        s += keil((x, y), (x + l, y + U(-3, 3)), U(0.7, 1.5) * (0.8 + t * 1.6), U(-0.02, 0.02))
+        s.append(keil((x, y), (x + l, y + U(-3, 3)), U(0.7, 1.5) * (0.8 + t * 1.6), U(-0.02, 0.02)))
     for i in range(int((unten - y0) / 6.4)):
         b, x = (30 + i * 1.5) * U(0.5, 1.4), gx + U(-16, 16) - i * 0.6
-        sp += keil((x - b, y0 + i * 6.4), (x + b, y0 + i * 6.4 + U(-2, 2)), U(1.6, 4.2))
-    return gruppe('see', o, f'<g id="wellen">{P(s, p["seel"], 0.6)}</g><g id="lichtbahn">{P(sp, p["gestirn"])}</g>')
+        sp.append(keil((x - b, y0 + i * 6.4), (x + b, y0 + i * 6.4 + U(-2, 2)), U(1.6, 4.2)))
+    # Wellen und Lichtbahn in gegeneinander versetzten Gruppen, damit das Wasser lebt
+    wellen = ''.join(teil('treiben', P(''.join(s[i::2]), p['seel'], 0.6), i * 3, d=6, x=(16, -12)[i], name='wellen') for i in range(2))
+    glanz = ''.join(teil('treiben', P(''.join(sp[i::3]), p['gestirn']), i * 1.3, d=4, x=(9, -7, 5)[i], name='lichtbahn') for i in range(3))
+    return gruppe('see', o, gruppe('wellen', wellen), gruppe('lichtbahn', glanz))
 
 
 def maar(p):
@@ -78,14 +81,15 @@ def maar(p):
     o += wasser(p, gx, [(-20, 612), (400, 616), (760, 606), (1200, 602), (1600, 606), (1940, 600)])
     o += nebel(p, 'nebel-hinten', ((1500, 588, 1000, 26, 0.5, 60), (620, 610, 760, 20, 0.45, 44)))
     tier = bei(880, 784, ungeheuer(p), 1.08, name='ungeheuer')
-    s, d = '', ''
+    s, d = [], []
     for _ in range(120):
         t, x, l = U(0, 1), 770 + U(0, 730), U(30, 110)
-        s += keil((x - l, 796 + t * 74), (x + l, 796 + t * 74 + U(-3, 3)), U(1.6, 4.6) * (1 - t * 0.5))
+        s.append(keil((x - l, 796 + t * 74), (x + l, 796 + t * 74 + U(-3, 3)), U(1.6, 4.6) * (1 - t * 0.5)))
     for _ in range(50):
         x, y = 800 + U(0, 640), 800 + U(0, 60)
-        d += keil((x - 70, y), (x + 70, y + U(-3, 3)), U(3, 7))
-    o += gruppe('maarwesen', tier, P(d, K), P(s, p['nebel'], 0.6))
+        d.append(keil((x - 70, y), (x + 70, y + U(-3, 3)), U(3, 7)))
+    kiel = ''.join(teil('treiben', P(''.join(q[i::2]), f, t), v + i * 3, d=6, x=(14, -10)[i], name='wellen') for q, f, t, v in ((d, K, 1, 0), (s, p['nebel'], 0.6, 1)) for i in range(2))
+    o += gruppe('maarwesen', tier, kiel)
     o += nebel(p, 'nebel-vorn', ((1560, 742, 620, 18, 0.35, 34),)) + steg(p)
     vg = P(L(kante([(-20, 1090), (-20, 986), (130, 962), (300, 994), (470, 1030), (640, 1090)], 6, 24)) + L(kante([(1180, 1090), (1350, 1040), (1540, 1010), (1720, 940), (1940, 900), (1940, 1090)], 6, 24)), p['vorn'])
     vg += bei(330, 1040, fels(p)) + bei(1480, 1050, fels(p, 220, 120)) + bei(1250, 1076, fels(p, 120, 56))
@@ -203,8 +207,13 @@ def steinbruch(p):
 
 # --- Streuobstwiese -------------------------------------------------------
 
-def knorrbaum(p, x, y, h, seed, frucht, laub=1.0, spiegeln=False, gross=True):
+def knorrbaum(*a, **kw):
     """Alter Obstbaum: gedrehter, hohler Stamm, kahle Zweige mit Laubresten; Früchte sind Instrumente."""
+    return ''.join(_knorrbaum(*a, **kw))
+
+
+def _knorrbaum(p, x, y, h, seed, frucht, laub=1.0, spiegeln=False, gross=True):
+    """Baum und bewegliche Teile (Instrumente, Steinkauz) getrennt."""
     z = wuerfeln(seed)
     enden = []
     hinten = kahl(-10, -h * 0.4, h * 0.62, -2.15, 1, h * 0.1, enden) + kahl(14, -h * 0.42, h * 0.62, -1.0, 1, h * 0.1, enden) + kahl(0, -h * 0.44, h * 0.56, -1.57, 1, h * 0.09, enden)
@@ -230,8 +239,7 @@ def knorrbaum(p, x, y, h, seed, frucht, laub=1.0, spiegeln=False, gross=True):
     o += P(s, K) + P(l, p['rindel'], 0.85) + P(federn(aeste, 2.2 * h / 480, 0.8, 0.9, (-0.6, 0.8)), p['rindel'], 0.8)
     # Astloch, in dem ein Steinkauz wohnt
     o += form(rau(rund([(4, -h * 0.29), (h * 0.045, -h * 0.25), (h * 0.03, -h * 0.19), (-h * 0.012, -h * 0.2), (-h * 0.02, -h * 0.26)], True), 1, 9), K, 5)
-    if gross:
-        o += bei(h * 0.016, -h * 0.205, steinkauz(p), h / 640)
+    kauz = bei(h * 0.016, -h * 0.205, steinkauz(p), h / 640) if gross else ''
     # Laubreste: dunkle, zerfetzte Büschel an den Zweigenden
     bl, hb, bk = '', '', ''
     z.shuffle(enden)
@@ -253,7 +261,7 @@ def knorrbaum(p, x, y, h, seed, frucht, laub=1.0, spiegeln=False, gross=True):
     for fn, fx, fy, fs in frucht:
         lang = 26 if fy > 290 else 84
         fr += bei(fx * h / 480, -fy * h / 480, teil('pendeln', stiel(p, lang) + fn(p), abs(fx) % 40 / 10, um=(2, -lang), grad=2.6, name='frucht'), fs * h / 480, U(-9, 9), klasse='frucht')
-    return bei(x, y, o, 1, 0, spiegeln) + (f'<g transform="translate({x} {y})">{fr}</g>')
+    return bei(x, y, o, 1, 0, spiegeln), bei(x, y, kauz, 1, 0, spiegeln) + f'<g transform="translate({x} {y})">{fr}</g>'
 
 
 def zaun(p, x0, x1, f, seed=1):
@@ -292,22 +300,25 @@ def streuobstwiese(p):
     ws = gelaende(h3, 1100, p['wiese'], p['wiesel'], 420, w=1.15) + form(rau(weg, 2.5, 22), p['weg'], 4)
     ws += P(''.join(keil((x, y), (x + U(14, 60), y + U(-3, 3)), U(1, 2.6)) for x, y in [(linie([(b_, a_) for a_, b_ in wg])(yy) + U(-0.36, 0.2) * linie([(b_, c_) for (_, b_), c_ in zip(wg, br)])(yy), yy) for yy in [U(720, 1080) for _ in range(70)]]), K, 0.55)
     o += gruppe('wiese', ws)
-    o += gruppe('baeume-hinten', knorrbaum(p, 770, 772, 220, 5, ((trommel, -140, 212, 0.9), (trompete, 234, 238, 0.9)), 0.5, gross=False), knorrbaum(p, 1222, 756, 200, 9, ((v_haengend, -234, 238, 0.7), (becken, 140, 212, 1.0)), 0.5, True, gross=False))
+    paar = (_knorrbaum(p, 770, 772, 220, 5, ((trommel, -140, 212, 0.9), (trompete, 234, 238, 0.9)), 0.5, gross=False), _knorrbaum(p, 1222, 756, 200, 9, ((v_haengend, -234, 238, 0.7), (becken, 140, 212, 1.0)), 0.5, True, gross=False))
+    # Erst die Bäume, dann alles Bewegliche: So kommt die Szene mit wenigen Ebenen aus
+    o += gruppe('baeume-hinten', *(b for b, _ in paar), *(f for _, f in paar))
     o += gruppe('zaun', zaun(p, -30, 250, lambda x: f3(x) + 70, 3), zaun(p, 1330, 1960, lambda x: f3(x) + 64, 4))
     wuerfeln(6)
     o += nebel(p, 'nebel', ((420, 700, 900, 18, 0.3, 36), (1560, 716, 900, 18, 0.3, 36)))
-    o += gruppe('baum-links', knorrbaum(p, 372, 956, 640, 14, ((v_haengend, -238, 246, 0.62), (trommel, -150, 214, 0.7), (becken, -150, 302, 0.72), (mikro, 146, 304, 0.6), (trompete, 146, 212, 0.72), (bass, 236, 238, 0.62), (mikro, 304, 312, 0.7))))
-    o += gruppe('baum-rechts', knorrbaum(p, 1590, 968, 660, 27, ((becken, -304, 312, 0.76), (trompete, -190, 232, 0.72), (mikro, -148, 304, 0.6), (trommel, 150, 210, 0.74), (v_haengend, 226, 236, 0.6))))
+    paar = (_knorrbaum(p, 372, 956, 640, 14, ((v_haengend, -238, 246, 0.62), (trommel, -150, 214, 0.7), (becken, -150, 302, 0.72), (mikro, 146, 304, 0.6), (trompete, 146, 212, 0.72), (bass, 236, 238, 0.62), (mikro, 304, 312, 0.7))), _knorrbaum(p, 1590, 968, 660, 27, ((becken, -304, 312, 0.76), (trompete, -190, 232, 0.72), (mikro, -148, 304, 0.6), (trommel, 150, 210, 0.74), (v_haengend, 226, 236, 0.6))))
+    o += gruppe('baeume-vorn', *(b for b, _ in paar), *(f for _, f in paar))
     o += gruppe('flagge', fahne(p, 982, 756, 176, 92))
     o += gruppe('leiter', bei(506, 984, leiter(p), 1.08, -17)) + gruppe('schafe', bei(894, 772, bock(p, 6), 0.42), bei(1130, 900, bock(p, 2), 0.92), bei(1366, 1000, bock(p, 4), 1.1, spiegeln=True))
     wuerfeln(17)
     o += gruppe('ernte', bei(716, 1022, kiste(p) + bei(0, -38, anarchie(46, p['holzl'])), 1.05))
     o += gruppe('bienenkaesten', bei(1812, 1010, bienenkasten(p), 1.05), bei(1690, 1046, bienenkasten(p), 0.95), *(biene(p, *a) for a in ((1716, 846, 1.1), (1786, 806, 0.9), (1878, 830, 1.0), (1620, 912, 0.8), (1250, 640, 0.7), (760, 850, 0.8))))
     vg = gras(p, 150, (-10, 800), (1030, 1085), (18, 54)) + gras(p, 150, (1060, 1930), (1030, 1085), (18, 54)) + P(''.join(keil((x, 1090), (x + U(-18, 18), 1090 - U(30, 84)), U(3, 6), U(-0.1, 0.1)) for x in [z for z in (U(-10, 1930) for _ in range(230)) if not 800 < z < 1050]), p['vorn'])
-    bf = P(''.join(keil((x, y), (x + U(8, 16), y + U(-6, 8)), 3.2, 0.12) for x, y in [(U(60, 1880), U(560, 1010)) for _ in range(34)]), p['horn'], 0.8)
+    bf = [P(keil((x, y), (x + U(8, 16), y + U(-6, 8)), 3.2, 0.12), p['horn'], 0.8) for x, y in [(U(60, 1880), U(560, 1010)) for _ in range(34)]]
+    bf = ''.join(teil('fallen', b, i * 4.7 % 12, h=210, x=50 + i * 13 % 40, name='bluetenblatt') for i, b in enumerate(bf))
     gw = ''
     if p['zeit'] == 'nacht':
-        gw = gruppe('gluehwuermchen', *(f'<circle cx="{n(x)}" cy="{n(y)}" r="12" fill="{p["auge"]}" fill-opacity=".16"/><circle cx="{n(x)}" cy="{n(y)}" r="3" fill="{p["auge"]}"/>' for x, y in [(U(60, 1870), U(720, 1030)) for _ in range(26)]))
+        gw = gruppe('gluehwuermchen', *(teil('schwirren', teil('glimmen', f'<circle cx="{n(x)}" cy="{n(y)}" r="12" fill="{p["auge"]}" fill-opacity=".16"/><circle cx="{n(x)}" cy="{n(y)}" r="3" fill="{p["auge"]}"/>', i * 0.7 % 3), i * 3.1 % 12, d=12, x=14 + i * 7 % 20, h=10 + i * 5 % 16, name='gluehwuermchen') for i, (x, y) in enumerate([(U(60, 1870), U(720, 1030)) for _ in range(26)])))
     return o + gruppe('bluetenblaetter', bf) + gw + gruppe('vordergrund', vg)
 
 
@@ -447,7 +458,7 @@ def buchenwald(p):
     o += pilze('pilze-vorn', ((436, 996, 256, 2), (566, 1028, 146, 1), (352, 1036, 124, 0), (1440, 1002, 220, 1), (1330, 1034, 120, 0), (1540, 1046, 146, 2), (648, 1056, 74, 0), (1256, 1060, 66, 2)))
     wuerfeln(77)
     vg = bei(748, 1056, fels(p, 130, 62)) + bei(1186, 1030, fels(p, 110, 52)) + ''.join(bei(x, y, farnbusch(p, i + 1, h)) for i, (x, y, h) in enumerate(((80, 1072, 230), (260, 1090, 150), (1856, 1076, 230), (1664, 1092, 150), (500, 1092, 100), (1410, 1094, 104))))
-    sp = ''.join(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(g * 3.4)}" fill="{f}" fill-opacity=".14"/><circle cx="{n(x)}" cy="{n(y)}" r="{n(g)}" fill="{f}"/>' for x, y, g, f in [(U(300, 1640), U(440, 700), U(1.8, 3.8), gift[z.choice((0, 0, 1, 2))][1]) for _ in range(40)])
+    sp = ''.join(teil('steigen', f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(g * 3.4)}" fill="{f}" fill-opacity=".14"/><circle cx="{n(x)}" cy="{n(y)}" r="{n(g)}" fill="{f}"/>', i * 4.3 % 12, h=180, x=12 + i * 5 % 14, name='leuchtspore') for i, (x, y, g, f) in enumerate([(U(300, 1640), U(440, 700), U(1.8, 3.8), gift[z.choice((0, 0, 1, 2))][1]) for _ in range(40)]))
     return o + nebel(p, 'nebel-vorn', ((500, 900, 800, 18, 0.16, 26), (1440, 910, 800, 18, 0.16, 26))) + gruppe('leuchtsporen', sp) + gruppe('farne', vg)
 
 
