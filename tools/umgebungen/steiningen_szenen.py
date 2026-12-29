@@ -4,9 +4,10 @@ import math
 
 from bewegung import teil
 from metal import K, L, P, U, bei, form, gelaende, gras, himmel, kante, keil, linie, milane, n, nebel, rau, rund, schein, strom, vulkan_fern, waldsaum, wuerfeln
-from steiningen import (PUTZ, SANDSTEIN, _t, allscheid, buergerhaus, dorf, fachwerkhaus, friedhof, haltestelle, holzpolter, linde, maeherladen, ortsschild, pferd, ruhig, scheune,
+from steiningen import (PUTZ, SANDSTEIN, _t, allscheid, buergerhaus, dorf, fachwerkhaus, friedhof, haltestelle, holzpolter, linde, maeherladen, ortsschild, ruhig, scheune,
                         wappen)
 from krumm import feld as verzug, krumm
+from wildtiere import pferd
 from zeichnen import gruppe
 
 
