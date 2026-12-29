@@ -1,4 +1,4 @@
-import { AbsoluteFill, Img, staticFile } from 'remotion';
+import { AbsoluteFill } from 'remotion';
 import { poseFuerFrontal } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../src/Element.jsx';
 import { Figur } from '../src/Figur.jsx';
@@ -107,23 +107,21 @@ function Termin() {
     <div
       style={{
         position: 'absolute',
-        ...(hoch ? { left: 0, right: 0, top: 775 } : { left: 70, top: 90 }),
+        ...(hoch ? { left: 0, right: 0, top: 500 } : { left: 70, top: 90 }),
         display: 'flex',
         flexDirection: 'column',
         alignItems: hoch ? 'center' : 'flex-start',
-        gap: 18,
         scale: `${u}`,
         transformOrigin: hoch ? '50% 50%' : '0 0',
         fontFamily: 'Alata',
       }}
     >
-      {!hoch && <Img src={staticFile('logos/wortmarke-weiss.svg')} style={{ width: 400 }} />}
       <span
         style={{
           background: FARBE.gruen,
           color: FARBE.gold,
           padding: '0.15em 0.5em',
-          fontSize: hoch ? 68 : 50,
+          fontSize: hoch ? 68 : 60,
           whiteSpace: 'nowrap',
         }}
       >
