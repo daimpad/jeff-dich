@@ -7,11 +7,13 @@ from pathlib import Path
 import objekte as o
 import raeume as r
 import szenen as s
+from bewegung import stil
 from kompakt import kompakt
 from landschaften import LANDSCHAFTEN
 from moebel import MOEBEL
 from objekte_festival import OBJEKTE_FESTIVAL
 from stimmung import faerben
+from tiere import kuh, traktor
 from zeichnen import gruppe, setze, svg, zurueck
 
 ZIEL = Path(sys.argv[1]) if len(sys.argv) > 1 else s.MARKE / 'umgebungen'
@@ -52,6 +54,10 @@ for v, p in VARIANTEN.items():
     for name, (fn, box) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL, **MOEBEL}.items():
         zurueck()
         schreibe(f'objekte/{name}_{v}', setze(fn, 0, 0, 1, p=p, name=name), box=box, titel=name)
+    # Mit Bewegung, auch als <img> verwendbar
+    for name, inhalt, box in (('kuh', lambda: kuh(p), (-175, -240, 345, 250)), ('traktor', lambda: traktor(p, fahrt=True), (-172, -256, 372, 266))):
+        zurueck()
+        schreibe(f'objekte/bewegt/{name}_{v}', stil() + inhalt(), box=box, titel=name)
     for name, (fn, titel) in r.RAEUME.items():
         zurueck()
         hinten, vorn = fn(p)

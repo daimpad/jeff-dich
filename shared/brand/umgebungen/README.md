@@ -23,6 +23,8 @@ schließt nach 12 Sekunden nahtlos. Die Band liegt in `ebenen/band.svg` und geh�
   Bewegung steht sie still.
 - **Film:** SVGs inline einsetzen und am Container `--lauf: paused; --t: 2.5s` setzen. Das ergibt genau das Bild bei
   2,5 Sekunden (für Remotion: `--t` aus `frame / fps`).
+- **Einzeln:** `objekte/bewegt/kuh_<zeit>.svg` (nickt im Takt, Schwanz, Ohr, Glocke) und `traktor_<zeit>.svg` (Räder, Motor, Flamme,
+  Dreck; fährt nach links, die Strecke gibt die Szene vor). Auch als `<img>` verwendbar, Steuerung wie bei den Szenen.
 - Bewegungen ändern in `tools/umgebungen/bewegung.py`; Dauern müssen Teiler von 12 Sekunden sein.
 
 ## Gemeinschaftsräume
