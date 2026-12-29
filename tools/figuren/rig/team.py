@@ -98,7 +98,7 @@ f.update(nacken=(140,318),schulter=(152,366),ellbogen=(158,450,22),hand=(142,508
   kiefer=[('haut_s',('54,290 61,308 73,316 92,317 112,309 130,297 143,280',-7),('57,292 62,295 68,294',3))],gesicht=[('haut_s',('98,250 106,260 118,264',4))],
   haar=[('haar_s',('214,200 216,232 219,270 225,308',8),('140,260 150,272 154,300 154,317',-9))],ohr=[('haut_s',('162,199 142,211 131,225 132,242',-5),('166,238 186,215 200,192 211,168',3))]),
  grund=dict(SITZ,oberarm_nah=8,unterarm_nah=34,oberarm_fern=46,unterarm_fern=74))
-ohne_band(f); F['elfe']=f
+ohne_band(f); groesser(f,1.23,(140,318)); F['elfe']=f
 
 # ---------------------------------------------------------------- Figur mit roten Dreads und grossen Augen, schwarze Jacke, im Rollstuhl
 PAL['grossauge']=dict(STUHL,haut='#6F60BC',haar='#B5342E',iris='#A81E22',lippen='#B02A2C',weiss='#FFFFFF',muetze='#2B2B32',muetze_h='#5A5C68',top='#2B2C31',top_h='#666974',aermel='#45464D',shirt='#1C1D21',hose='#2A2B40',schuh1='#2B2C31',schuh2='#2B2C31',schuh3='#2B2C31',kappe='#4A4C55',sohle='#F1EDE2',metall='#C9CDD3')

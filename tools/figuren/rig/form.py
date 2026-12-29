@@ -109,6 +109,7 @@ def groesser(d,s,c,teile=('kiefer','haar','ohr','gesicht')):
     for n in('haar','haarlinien','muetze','gesicht','gesichtlinie','kiefer','kieferlinie','kieferlinien','lippen','oben','unten','nase','braue','weiss','lid','unten_lid','zu','ohr','ohrlinien'):
         if n in d: d[n]=w(d[n])
     for n in('zotten','zotten_hinten'): d[n]=[(w(p),b*s) for p,b in d.get(n,[])]
+    d['creole']=[P(*q) for q in d.get('creole',[])]; d['creole_s']=s
     x,y,a,b=d['iris']; d['iris']=(*P(x,y),a*s,b*s); d['kieferpunkt']=P(*d['kieferpunkt'])
     for n in teile:
         if n in d['schatten']: d['schatten'][n]=[(f,*[(w(p),b*s) for p,b in l]) for f,*l in d['schatten'][n]]

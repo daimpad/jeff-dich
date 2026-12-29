@@ -110,7 +110,7 @@ def zeichne(fig):
     for f_,q in d.get('muetze',[]): t.fl('muetze',q) if f_ in('muetze','band') else t.s(f_,[q],2)
     if 'kappenrippen' in d: t.ls(d['kappenrippen'],1.4)
     for x,y,r in d.get('ohrschmuck',[]): t.k('metall',x,y,r)
-    T['creole']=''.join(f'<ellipse data-farbe="{q}" fill="none" stroke="{pal[q]}" stroke-width="{w}" cx="{x}" cy="{y}" rx="12" ry="16"/>' for x,y in d.get('creole',[]) for q,w in(('linie',7.6),('gold',4)))
+    T['creole']=''.join(f'<ellipse data-farbe="{q}" fill="none" stroke="{pal[q]}" stroke-width="{w}" cx="{x}" cy="{y}" rx="{12*d.get("creole_s",1):g}" ry="{16*d.get("creole_s",1):g}"/>' for x,y in d.get('creole',[]) for q,w in(('linie',7.6),('gold',4)))
     T['kopf']=t
     t=N(); fl_(t.f('haut',d['kiefer']),'kiefer'); 
     if 'lippen' in d: t.f('lippen',d['lippen'][1])
