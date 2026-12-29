@@ -27,7 +27,7 @@ export const GROESSE = {
   fotofigur: 0.9,
   rapfigur: 0.89,
   // Dorfbewohner
-  buergermeister: 0.97,
+  buergermeister: 0.9,
   sparkassenleitung: 0.92,
   baecker: 0.92,
   handwerkerin: 0.93,

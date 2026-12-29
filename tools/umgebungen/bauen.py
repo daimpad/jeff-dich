@@ -12,13 +12,14 @@ import objekte as o
 import raeume as r
 import szenen as s
 from bewegung import benutzt, lebendig, mit_stil, stil
+from deckend import deckend, gemeinsam
 from ebenen import schichten
 from holz import HOLZTEILE
 from kompakt import kompakt
 from landschaften import LANDSCHAFTEN
 from moebel import MOEBEL
 from objekte_festival import OBJEKTE_FESTIVAL
-from stimmung import faerben
+from stimmung import faerben, fertig as vollendet
 from tiere import kuh, traktor
 from zeichnen import gruppe, setze, svg, zurueck
 
@@ -32,11 +33,11 @@ def schreibe(name, inhalt, ordner=ZIEL, fertig=False, **kw):
     ziel = ordner / f'{name}.svg'
     ziel.parent.mkdir(parents=True, exist_ok=True)
     praefix = re.sub(r'\W+', '-', name)
-    text = svg(inhalt, **kw)
+    if not fertig:
+        inhalt = faerben(inhalt, 'nacht' if 'nacht' in name else 'tag')
+    text = svg(deckend(inhalt), **kw)
     text = re.sub(r'(id="|url\(#)clip-', rf'\1{praefix}-clip-', text)
     text = re.sub(r'(id="|href="#)baum-', rf'\1{praefix}-baum-', text)
-    if not fertig:
-        text = faerben(text, 'nacht' if 'nacht' in name else 'tag')
     text = kompakt(text)
     ziel.write_text(mit_stil(text))
     return text
@@ -57,39 +58,45 @@ def szenen(v):
     for szene, fn in (('vulkaneifel', s.vulkaneifel), ('buehne', s.buehne)):
         zurueck()
         liste = []
-        for ebene, inhalt in fn(p, ebenen=True).items():
-            text = schreibe(f'ebenen/{szene}_{v}/{ebene}', inhalt, titel=f'{szene} {v}: {ebene}')
+        lagen = fn(p, ebenen=True)
+        for ebene, inhalt in zip(lagen, gemeinsam(lagen.values(), v)):
+            text = schreibe(f'ebenen/{szene}_{v}/{ebene}', inhalt, fertig=True, titel=f'{szene} {v}: {ebene}')
             liste.append({'datei': f'{ebene}.svg', 'bewegt': stil() in text})
             if ebene == '3-licht':
                 liste.append({'datei': '../band.svg', 'bewegt': True, 'band': True})
         ebenenliste(f'{szene}_{v}', liste)
     # Bühne ohne Umgebung in zwei Teilen: Die Band steht dazwischen
-    for teil, fn in (('hinten', s.buehne_hinten), ('vorn', s.buehne_vorn)):
-        zurueck()
-        schreibe(f'buehne-teile/{teil}_{v}', gruppe(teil, fn(p)), box=(0, -260, 1920, 1340), titel=f'Bühne {teil}, {v}')
+    zurueck()
+    for teil, inhalt in zip(('hinten', 'vorn'), gemeinsam([s.buehne_hinten(p), s.buehne_vorn(p)], v)):
+        schreibe(f'buehne-teile/{teil}_{v}', gruppe(teil, inhalt), fertig=True, box=(0, -260, 1920, 1340), titel=f'Bühne {teil}, {v}')
 
 
 def landschaften(v):
     for name, (fn, titel) in LANDSCHAFTEN.items():
         zurueck()
-        bild = fn(VARIANTEN[v])
+        bild = deckend(fn(VARIANTEN[v]))
         schreibe(f'landschaften/{name}_{v}', bild, fertig=True, titel=f'{titel}, {v}')
         ebenen(name, v, titel, {'': bild}, fertig=True)
+
+
+def raum(fn, name, v):
+    """Hintergrund und Vordergrund eines Raums, Farben abgestimmt und deckend."""
+    teile = fn(VARIANTEN[v])
+    return gemeinsam(map(vollendet, teile) if name in r.FERTIG else teile, v)
 
 
 def raeume(v):
     for name, (fn, titel) in r.RAEUME.items():
         zurueck()
-        hinten, vorn = fn(VARIANTEN[v])
-        fertig = name in r.FERTIG
-        schreibe(f'raeume/{name}_{v}', gruppe('hinten', hinten) + gruppe('vorn', vorn), fertig=fertig, titel=f'{titel}, {v}')
+        hinten, vorn = raum(fn, name, v)
+        schreibe(f'raeume/{name}_{v}', gruppe('hinten', hinten) + gruppe('vorn', vorn), fertig=True, titel=f'{titel}, {v}')
         # Dieselbe Szene in zwei Teilen: Die Figuren stehen dazwischen
-        schreibe(f'raeume/teile/{name}_hinten_{v}', hinten, fertig=fertig, titel=f'{titel}, Hintergrund, {v}')
-        schreibe(f'raeume/teile/{name}_vorn_{v}', vorn, fertig=fertig, titel=f'{titel}, Vordergrund, {v}')
+        schreibe(f'raeume/teile/{name}_hinten_{v}', hinten, fertig=True, titel=f'{titel}, Hintergrund, {v}')
+        schreibe(f'raeume/teile/{name}_vorn_{v}', vorn, fertig=True, titel=f'{titel}, Vordergrund, {v}')
         zurueck()
         with lebendig(ohne=r.RUHIG):
-            hinten, vorn = fn(VARIANTEN[v])
-        ebenen(name, v, titel, {'': hinten, 'vorn-': vorn}, fertig=fertig)
+            hinten, vorn = raum(fn, name, v)
+        ebenen(name, v, titel, {'': hinten, 'vorn-': vorn}, fertig=True)
 
 
 def ebenen(name, v, titel, bilder, fertig=False):
@@ -101,7 +108,7 @@ def ebenen(name, v, titel, bilder, fertig=False):
     for teil, bild in bilder.items():
         for i, (bewegt, inhalt) in enumerate(schichten(bild), 1):
             ebene = f'{teil}{i}-{"bewegt" if bewegt else "ruhend"}'
-            schreibe(f'ebenen/{name}_{v}/{ebene}', stil() * bewegt + inhalt, fertig=fertig, titel=f'{titel}, {v}: Ebene {teil}{i}')
+            schreibe(f'ebenen/{name}_{v}/{ebene}', stil() * bewegt + inhalt, fertig=True, titel=f'{titel}, {v}: Ebene {teil}{i}')
             liste.append({'datei': f'{ebene}.svg', 'bewegt': bewegt} | ({'vorn': True} if teil else {}))
     ebenenliste(f'{name}_{v}', liste)
 

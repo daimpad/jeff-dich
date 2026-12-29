@@ -111,8 +111,6 @@ def kino(p):
     boden += kerben((60, 760, 1860, 1080), p['schlacke3'], 160, 0, (30, 120), (0.8, 2.4), 8, None, 0.5)
     boden += schatten([(-20, 800), (330, 792), (960, 770), (1590, 792), (1940, 800)], [(1940, 744), (-20, 744)], (0, 1), 60, 12)
     o += gruppe('boden', boden, gang) + gruppe('podest', podest, maske('M424 602H1496L1590 706H330Z', spiegelung(960, 612, 1000, 86, CREME, 60, 4, 0.35)))
-    if nacht:
-        o += gruppe('leinwandlicht', rege('glimmen', '<path fill="#FFB92E" fill-opacity=".1" d="M500 602H1420L1640 1080H280Z"/>', d=6, name='strahl'))
     # Vorn: Sitzreihen, jede Reihe einzeln
     v = ''
     for r, (y, s, m) in enumerate(((872, 0.66, 6), (972, 0.86, 5), (1096, 1.12, 4))):
@@ -128,8 +126,6 @@ def kino(p):
             platz = eck([(1140, 1018), (1410, 1014), (1450, 1068), (1166, 1072)], BLAU, 1, 8) + rollstuhlzeichen(1292, 1043, 0.92, grund=None)
             reihe = gruppe('rollstuhlplaetze', platz) + reihe
         v += gruppe(f'sitzreihe-{r + 1}', reihe)
-    if nacht:
-        v = gruppe('projektorstrahl', rege('glimmen', '<path fill="#FFF3C9" fill-opacity=".13" d="M940 -20H980L1422 196V606L960 590L498 606V196Z"/>', d=6, name='strahl')) + v
     v += gruppe('popcornwagen', setze(popcornwagen, 150, 1064, 1.12))
     return o, v
 
@@ -138,7 +134,6 @@ def kino(p):
 
 def dorfgemeinschaftshaus(p):
     """Saal mit Bühne, Durchreiche und Kuchentafel; das Dachtragwerk schlägt aus."""
-    nacht = bool(p['stern'])
     wand, seite, decke = p['laden'], p['wald'], p['schiefer2']
     o = kasten(-20, -20, 1960, 1120, wand, 0)
     giebel = [(330, 330), (960, 60), (1590, 330)]
@@ -210,8 +205,6 @@ def dorfgemeinschaftshaus(p):
     o += gruppe('tragwerk', tr)
     o += gruppe('wimpel', wimpelkette([(372, 372), (660, 262), (960, 176), (1260, 262), (1548, 372)]))
     dh = setze(spiegelplektrum, 960, 84, 1.05)
-    if nacht:
-        dh = ''.join(rege('licht', strahl(960, 214, w, 1300, 70, f, 0.1), (w + 58) / 10, d=12, name='strahl') for w, f in ((-58, ROT), (-36, CI_GOLD), (-13, CI_LILA), (13, CI_GOLD), (36, CI_LILA), (58, ROT))) + dh
     o += gruppe('spiegelplektrum', dh)
     # Vorn: Tafel und Stuhlstapel am Rand, Mitte bleibt frei
     t = setze(stuhl, 120, 960, 1.15) + setze(stuhl, 262, 960, 1.15, farbe=BLUT, dunkel=BLUT2) + setze(stuhl, 404, 960, 1.15, farbe=DUNKEL, dunkel=SCHWARZ)
@@ -352,7 +345,7 @@ def grillhuette(p):
     h += ''.join(eck([(x - 15, 400), (x + 15, 400), (x + 17, 796), (x - 17, 796)], HOLZ2, 1, 4, 7) for x in (640, 860, 1060, 1280))
     # Dachunterseite
     h = eck([(520, 470), (960, 380), (1400, 470), (1300, 520), (620, 520)], SCHWARZ, 1, 3) + h
-    h += kerben((620, 672, 1296, 770), GLUT, 150, 90, (12, 50), (0.8, 2.4), 5, None, 0.5, (960, 740, 330)) + schatten([(560, 520), (960, 530), (1360, 520)], [(1360, 480), (560, 480)], (0, 1), 80, 51)
+    h += kerben((620, 672, 1296, 770), GLUT, 150, 90, (12, 50), (0.8, 2.4), 5, None, 0.5, (960, 740, 330))
     o += gruppe('huette-hinten', h)
     # Feuerstelle mit Schwenkgrill
     def schwenk(inhalt):
@@ -492,7 +485,7 @@ def bushaltestelle(p):
     borte = 'M888 408H1292' + ''.join(f'q-22 {40 if i % 2 else 32} -40.4 {4 if i in (0, 9) else 0}' for i in range(10)) + 'Z'
     b += pfad(borte, SAMT) + setze(mikrofon, 1092, 780, 1.15) + setze(bassbox, 948, 800, 0.62) + setze(bassbox, 1236, 800, 0.62)
     if nacht:
-        b += rege('licht', strahl(1010, 474, -14, 300, 52, GOLD, 0.16), name='strahl') + rege('licht', strahl(1174, 474, 14, 300, 52, CI_LILA, 0.3), 3, name='strahl')
+        b += gruppe('lichtkegel', rege('licht', strahl(1010, 474, -14, 300, 52, GOLD, 0.16), name='strahl') + rege('licht', strahl(1174, 474, 14, 300, 52, CI_LILA, 0.3), 3, name='strahl'))
     b += setze(scheinwerfer, 1010, 446, 0.8, farbe=GOLD, w=-14) + setze(scheinwerfer, 1174, 446, 0.8, farbe='#A45BFF', w=14)
     # Bank links
     bk = ''.join(stab([(x, 744), (x - 3, 826)], 8, METALL2, 1) for x in (708, 832)) + ''.join(eck([(690, y), (850, y - 2), (852, y + 22), (688, y + 24)], f, 1, 7) for y, f in ((620, HOLZ), (656, HOLZ2)))

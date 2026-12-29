@@ -196,7 +196,6 @@ def steinbruch(p):
     o += gruppe('fackeln', fk) + bei(512, 268, uhu(p), 1.05, name='uhu')
     # Backline auf dem Säulenrund, davor bleibt Platz für die Band
     o += gruppe('backline', *(bei(x, y, P('M-7 2L98 5L122 -10L20 -16Z', K, 0.6) + boxenturm(p, 96, 92) + bei(48, -47, anarchie(21, p['horn']) if x < 800 or x > 1100 else logo(24, p['horn']), spiegeln=g), 0.84, spiegeln=g) for x, y, g in ((840, 762, False), (1082, 762, True), (736, 776, False), (1186, 776, True))))
-    o += nebel(p, 'nebel', ((330, 852, 640, 14, 0.2, 22), (1560, 846, 560, 14, 0.2, 22)))
     vg = P(L(kante([(-20, 1090), (-20, 902), (120, 914), (270, 968), (420, 1012), (600, 1052), (690, 1090)], 6, 24)) + L(kante([(1230, 1090), (1340, 1046), (1500, 1012), (1650, 962), (1800, 908), (1940, 892), (1940, 1090)], 6, 24)), p['vorn'])
     vg += fahne(p, 1698, 556, 118, 112) + bei(1712, 1004, grubenkran(p), 1.5, spiegeln=True, name='grubenkran')
     for x, y, b, h in ((330, 990, 210, 116), (440, 1034, 120, 60), (1540, 1030, 150, 74), (1690, 1010, 220, 110), (90, 1000, 260, 130)):
@@ -308,7 +307,6 @@ def streuobstwiese(p):
     o += gruppe('baeume-hinten', *(b for b, _ in paar), *(f for _, f in paar))
     o += gruppe('zaun', zaun(p, -30, 250, lambda x: f3(x) + 70, 3), zaun(p, 1330, 1960, lambda x: f3(x) + 64, 4))
     wuerfeln(6)
-    o += nebel(p, 'nebel', ((420, 700, 900, 18, 0.3, 36), (1560, 716, 900, 18, 0.3, 36)))
     paar = (_knorrbaum(p, 372, 956, 640, 14, ((v_haengend, -238, 246, 0.62), (trommel, -150, 214, 0.7), (becken, -150, 302, 0.72), (mikro, 146, 304, 0.6), (trompete, 146, 212, 0.72), (bass, 236, 238, 0.62), (mikro, 304, 312, 0.7))), _knorrbaum(p, 1590, 968, 660, 27, ((becken, -304, 312, 0.76), (trompete, -190, 232, 0.72), (mikro, -148, 304, 0.6), (trommel, 150, 210, 0.74), (v_haengend, 226, 236, 0.6))))
     o += gruppe('baeume-vorn', *(b for b, _ in paar), *(f for _, f in paar))
     o += gruppe('flagge', fahne(p, 982, 756, 176, 92))
@@ -390,7 +388,6 @@ def buchenwald(p):
         fern += f'<g id="staemme-{i}">' + P(d, f, op) + P(hl, p['waldl'], (0.35, 0.5, 0.7)[i]) + '</g>'
     st = ''.join(L([(a, -10), (a + b, -10), (c + d, 780), (c, 780)]) for a, b, c, d in ((830, 40, 560, 110), (930, 30, 830, 90), (1020, 46, 1050, 130), (1130, 30, 1330, 90)))
     o += gruppe('staemme-fern', fern) + gruppe('lichtstrahlen', P(st, p['gestirn'], 0.07))
-    o += nebel(p, 'nebel-hinten', ((960, 700, 1500, 40, 0.3, 70), (960, 640, 1000, 24, 0.18, 30)))
     kt = [(-20, 734), (300, 754), (640, 738), (980, 744), (1300, 732), (1620, 758), (1940, 730)]
     gr = gelaende(kt, 1100, p['boden'], p['bodenl'], 330, w=1.1)
     wg, br = [(990, 743), (1020, 778), (920, 832), (1000, 914), (920, 1002), (960, 1110)], [16, 44, 88, 148, 236, 340]
@@ -461,7 +458,7 @@ def buchenwald(p):
     wuerfeln(77)
     vg = bei(748, 1056, fels(p, 130, 62)) + bei(1186, 1030, fels(p, 110, 52)) + ''.join(bei(x, y, farnbusch(p, i + 1, h)) for i, (x, y, h) in enumerate(((80, 1072, 230), (260, 1090, 150), (1856, 1076, 230), (1664, 1092, 150), (500, 1092, 100), (1410, 1094, 104))))
     sp = ''.join(teil('steigen', f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(g)}" fill="{f}"/>', i * 4.3 % 12, h=180, x=12 + i * 5 % 14, name='leuchtspore') for i, (x, y, g, f) in enumerate([(U(300, 1640), U(440, 700), U(1.8, 3.8), gift[z.choice((0, 0, 1, 2))][1]) for _ in range(40)]))
-    return o + nebel(p, 'nebel-vorn', ((500, 900, 800, 18, 0.16, 26), (1440, 910, 800, 18, 0.16, 26))) + gruppe('leuchtsporen', sp) + gruppe('farne', vg)
+    return o + gruppe('leuchtsporen', sp) + gruppe('farne', vg)
 
 
 _MALER = dict(

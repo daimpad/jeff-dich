@@ -3,7 +3,7 @@
 import math
 
 from bewegung import teil
-from metal import K, L, P, U, bei, form, gelaende, gras, himmel, kante, keil, linie, milane, n, nebel, rau, rund, strom, vulkan_fern, waldsaum, wuerfeln
+from metal import K, L, P, U, bei, form, gelaende, gras, himmel, kante, keil, linie, milane, n, rau, rund, strom, vulkan_fern, waldsaum, wuerfeln
 from steiningen import (PUTZ, SANDSTEIN, _t, allscheid, buergerhaus, dorf, fachwerkhaus, friedhof, haltestelle, holzpolter, linde, maeherladen, ortsschild, ruhig, scheune,
                         wappen)
 from krumm import feld as verzug, krumm
@@ -98,7 +98,6 @@ def allscheid_aussen(p):
     for x, y, b, h in ((640, 862, 110, 22), (672, 896, 130, 26), (716, 938, 150, 30), (772, 988, 176, 36), (842, 1050, 200, 42)):
         pl += form(rau(rund([(x - b / 2, y), (x - b * 0.2, y - h * 0.6), (x + b * 0.34, y - h * 0.5), (x + b / 2, y + h * 0.1), (x + b * 0.2, y + h * 0.6), (x - b * 0.3, y + h * 0.5)], True), 1.4, 16), p['steinl'] if p['zeit'] == 'tag' else p['stein'], 3)
     o += gruppe('feld', feld) + gruppe('wiese', ws, pl)
-    o += nebel(p, 'nebel', ((1300, 610, 900, 14, 0.25, 26),))
     o += gruppe('kapelle', bei(450, 838, allscheid(p), 2.05))
     # Linde mit Hinweistafel und Bank
     bk = ''.join(form(L([(x - 5, 0), (x + 5, 0), (x + 9, -82), (x, -82)]), p['stein'], 2.6) for x in (-78, 80)) + ''.join(form(L([(x - 7, 0), (x + 7, 0), (x + 7, -34), (x - 7, -34)]), p['stein'], 3) for x in (-84, 84)) + ''.join(form(L([(-112, y), (112, y - 2), (112, y - 13), (-112, y - 11)]), p['holz'], 3) + P(keil((-104, y - 7), (104, y - 8), 1.8), p['holzl']) for y in (-32, -56, -74))

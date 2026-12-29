@@ -14,9 +14,5 @@
   {
     "datei": "4-bewegt.svg",
     "bewegt": true
-  },
-  {
-    "datei": "5-ruhend.svg",
-    "bewegt": false
   }
 ]
