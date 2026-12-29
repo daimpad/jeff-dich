@@ -1,4 +1,4 @@
-"""Motive für den Stil „Metal-Plattencover“: Schädel, Kerzen, Funken, Dornen, Tourbus. Keine Gesichter an Dingen."""
+"""Motive für den Stil „Metal-Plattencover“: Plektren, Geweih, Kerzen, Funken, Hopfen, Tourbus. Keine Waffen, nichts nach Halloween."""
 
 import math
 
@@ -78,75 +78,58 @@ def _geweihstange(s):
     return o + pfad(d, HORN, 0) + maske(d, pfad(strom([(a, b + 6) for a, b in haupt], [9, 8, 7, 5, 1]), HORN2, 0)) + pfad(d)
 
 
-def hirschschaedel(an=True, hoerer=True):
-    """Hirschschädel mit Kerzen im Geweih und Kopfhörern. Nullpunkt = Kiefer unten."""
+def geweih(hoerer=True):
+    """Geweih auf einem Holzschild, daran hängen Kopfhörer. Nullpunkt = Schildspitze unten."""
     o = _geweihstange(-1) + _geweihstange(1)
-    for x, y in ((-84, -134), (84, -134), (-122, -160), (122, -160)):
-        o += f'<g transform="translate({x} {y - 3})">{kerze(24, an, 11)}</g>'
-    d = ('M-15 0L-19 -26Q-24 -44 -27 -54L-41 -62Q-46 -76 -36 -88Q-24 -104 0 -105Q24 -104 36 -88Q46 -76 41 -62L27 -54Q24 -44 19 -26L15 0L6 -6L0 2L-6 -6Z')
-    i = pfad('M12 -108Q24 -80 14 -54Q20 -30 8 4H50V-108Z', KNOCHEN2, 0) + pfad('M0 -103L-3 -90L3 -80L-1 -68', 'none', 0.7)
-    i += pfad('M-9 -46L-6 -22M9 -46L6 -22', 'none', 0.7)
-    o += pfad(d, KNOCHEN, 0) + maske(d, i) + pfad(d, 'none', 1.1)
-    o += ''.join(pfad(f'M{s * 13} -72Q{s * 20} -84 {s * 33} -78Q{s * 34} -64 {s * 24} -59Q{s * 14} -60 {s * 13} -72Z', SCHWARZ) for s in (-1, 1))
-    o += pfad('M-2 -34L-10 -15Q-6 -9 -2 -14ZM2 -34L10 -15Q6 -9 2 -14Z', SCHWARZ, 0.6)
+    d = 'M0 0C-24 -14 -44 -40 -44 -78L-38 -104C-24 -98 -12 -100 0 -110C12 -100 24 -98 38 -104L44 -78C44 -40 24 -14 0 0Z'
+    o += pfad(d, '#7A4E2B', 0) + maske(d, pfad('M14 -112C10 -70 12 -30 0 4H60V-112Z', '#5B3719', 0)) + pfad(d, 'none', 1.2)
+    o += strich([(-26, -84), (-14, -34)], 0.6) + strich([(24, -86), (13, -36)], 0.6)
     if hoerer:
-        b = 'M-43 -68C-50 -126 50 -126 43 -68'
+        b = 'M-49 -62C-54 -128 54 -128 49 -62'
         o += pfad(b, 'none', 3.6) + pfad(b, 'none', 1.8, linie=BLUT)
-        o += ''.join(kasten(x, -86, 18, 38, BLUT, 1, 7, 2) + pfad(blitz_d(x + 9, -67, 20), GOLD, 0) for x in (-54, 36))
+        o += ''.join(kasten(x, -78, 20, 42, BLUT, 1, 7, 2) + pfad(blitz_d(x + 10, -57, 22), GOLD, 0) for x in (-61, 41))
     return o
 
 
-def rinderschaedel():
-    """Rinderschädel für Giebel und Kühler. 150 breit, 110 hoch, Nullpunkt = Schnauze."""
-    o = ''
-    for s in (-1, 1):
-        q = [(s * 24, -76), (s * 50, -84), (s * 72, -98), (s * 74, -126)]
-        d = strom(q, [19, 17, 12, 1.5])
-        o += pfad(d, HORN, 0) + maske(d, pfad(strom([(a, b + 7) for a, b in q], [10, 9, 6, 1]), HORN2, 0)) + pfad(d)
-    d = 'M-12 0L-18 -22Q-17 -40 -25 -50L-35 -58Q-36 -76 -24 -86Q0 -94 24 -86Q36 -76 35 -58L25 -50Q17 -40 18 -22L12 0L4 -5L-4 -5Z'
-    o += pfad(d, KNOCHEN, 0) + maske(d, pfad('M10 -96Q20 -66 10 -46Q16 -20 6 4H44V-96Z', KNOCHEN2, 0) + pfad('M2 -90L-3 -76L3 -66', 'none', 0.7)) + pfad(d)
-    o += ''.join(pfad(f'M{s * 11} -62Q{s * 17} -72 {s * 28} -67Q{s * 28} -55 {s * 19} -52Q{s * 11} -54 {s * 11} -62Z', SCHWARZ, 0.8) for s in (-1, 1))
-    return o + pfad('M-2 -28L-9 -11Q-5 -7 -2 -11ZM2 -28L9 -11Q5 -7 2 -11Z', SCHWARZ, 0.6)
+def plektrum_d(x, y, g):
+    """Umriss eines Plektrums, Höhe g, Mitte bei x/y, Spitze unten."""
+    q = [(0, -0.47), (0.3, -0.44), (0.46, -0.32), (0.45, -0.12), (0.3, 0.16), (0.13, 0.4), (0, 0.5)]
+    return rund([(x + a * g, y + b * g) for a, b in q + [(-a, b) for a, b in q[-2:0:-1]]], True)
 
 
-def schaedel_d(x, y, g):
-    """Umriss eines Menschenschädels von vorn, Höhe g, Mitte bei x/y."""
-    q = [(0, -0.5), (0.24, -0.46), (0.4, -0.29), (0.43, -0.06), (0.37, 0.1), (0.35, 0.2), (0.23, 0.26), (0.22, 0.44), (0.1, 0.5), (0, 0.49)]
-    r = q + [(-a, b) for a, b in q[-2:0:-1]]
-    return rund([(x + a * g, y + b * g) for a, b in r], True)
+def plektrum(farbe=EISEN, g=110):
+    """Plektrum mit Blitz als Wappen. Nullpunkt = Spitze unten."""
+    d = plektrum_d(0, -g / 2, g)
+    o = pfad(d, farbe, 0) + maske(d, pfad(f'M{g * 0.14} {-g}Q{g * 0.3} {-g * 0.5} 0 0H{g}V{-g}Z', EISEN2 if farbe == EISEN else BLUT2, 0) + schraffur(d, 0.7))
+    return o + pfad(d, 'none', 1.2) + pfad(blitz_d(0, -g * 0.56, g * 0.56), GOLD, 0.7)
 
 
-def spiegelschaedel(g=128):
-    """Discokugel als Schädel, hängt an einer Kette (Nullpunkt = Aufhängung)."""
-    my = 58 + g / 2
-    d = schaedel_d(0, my, g)
-    z, i = wuerfel(3), ''
+def spiegelplektrum(g=132):
+    """Discokugel in Plektrumform, hängt an einer Kette (Nullpunkt = Aufhängung)."""
+    my = 58 + g * 0.47
+    d = plektrum_d(0, my, g)
+    z, i, m = wuerfel(3), '', 9
     farben = ('#7C878C', '#A9B2B4', '#55606A', '#3B434C', '#D8CDAE', '#8E979B', '#5B4A78')
-    m = 9
     for r in range(m):
         for s in range(m):
-            w, w2 = (math.sin((t / m - 0.5) * math.pi) * g * 0.46 for t in (s, s + 1))
+            w, w2 = (math.sin((t / m - 0.5) * math.pi) * g * 0.48 for t in (s, s + 1))
             y = 58 + r * g / m
             i += eck([(w, y + 1), (w2, y + 1), (w2, y + g / m + 1), (w, y + g / m + 1)], z.choice(farben[:4] if s > 5 else farben), 0.45, 1, 2)
-    i += ''.join(pfad(rund([(s * g * a, my + g * b) for a, b in ((0.07, 0.0), (0.12, -0.1), (0.25, -0.13), (0.33, -0.03), (0.28, 0.09), (0.14, 0.1))], True), SCHWARZ) for s in (-1, 1))
-    i += pfad(spitz([(0, my + g * 0.08), (g * 0.075, my + g * 0.22), (g * 0.02, my + g * 0.2), (-g * 0.02, my + g * 0.2), (-g * 0.075, my + g * 0.22)]), SCHWARZ)
-    i += ''.join(strich([(g * a, my + g * 0.33), (g * a * 1.05, my + g * 0.5)], 1.1) for a in (-0.15, -0.09, -0.03, 0.03, 0.09, 0.15)) + strich([(-g * 0.24, my + g * 0.34), (g * 0.24, my + g * 0.34)], 1)
+    i += pfad(blitz_d(0, my - g * 0.06, g * 0.5), GOLD, 1)
     kette = ''.join(kreis(0, 6 + j * 11, 4 if j % 2 else 6, 'none', 0.9, ry=7) for j in range(5))
     return kette + maske(d, i) + pfad(d, 'none', 1.2)
 
 
-def dornranke(pts, seed=1, dicke=9, farbe=DORN):
-    """Kahler, dorniger Trieb, der sich um Balken windet."""
+def ranke(pts, seed=1, dicke=7, farbe=DORN):
+    """Hopfenranke, die sich um Balken windet."""
     z = wuerfel(seed)
-    o = ''
+    o = pfad(strom(pts, [dicke * (1 - 0.8 * i / (len(pts) - 1)) for i in range(len(pts))]), farbe)
     for i, ((a, b), (c, d)) in enumerate(zip(pts, pts[1:])):
-        l = math.dist((a, b), (c, d)) or 1
-        for t in (0.3, 0.7):
-            x, y, s = a + (c - a) * t, b + (d - b) * t, 1 if (i + (t > 0.5)) % 2 else -1
-            nx, ny, h = -(d - b) / l * s, (c - a) / l * s, z.uniform(11, 19)
-            tx, ty = (c - a) / l * 4.5, (d - b) / l * 4.5
-            o += pfad(spitz([(x - tx, y - ty), (x + nx * h + tx, y + ny * h + ty), (x + tx, y + ty)]), farbe, 0.7)
-    return o + pfad(strom(pts, [dicke * (1 - 0.8 * i / (len(pts) - 1)) for i in range(len(pts))]), farbe)
+        for t in (0.15, 0.5, 0.85):
+            x, y, w, g = a + (c - a) * t, b + (d - b) * t, z.uniform(0, 360), z.uniform(0.8, 1.25)
+            blatt = pfad(spitz([(0, 0), (-10, -5), (-9, -13), (-4, -13), (0, -23), (4, -13), (9, -13), (10, -5)]), z.choice(('#4F6B3C', '#3F5A35', '#5C7440')), 0.7)
+            o += f'<g transform="translate({x:.1f} {y:.1f}) rotate({w:.0f}) scale({g:.2f})">{blatt}</g>'
+    return o
 
 
 def distel():
@@ -183,6 +166,6 @@ def bus(an=False):
     for x in (-60, 60):
         hell = an or x < 0
         o += (''.join(f'<circle cx="{x}" cy="-54" r="{r}" fill="{GOLD}" fill-opacity=".2"/>' for r in (36, 22)) if an else '') + kreis(x, -54, 14, EISEN) + kreis(x, -54, 9.5, GOLD if hell else '#8E8868', 0.8)
-    o += riss(54, -60, 14, 50, 9, 0.6) + setze(rinderschaedel, 0, -34, 0.44)
-    o += stab([(-82, -26), (82, -26)], 9, EISEN, 1) + ''.join(pfad(spitz([(x - 6, -31), (x, -44), (x + 6, -31)]), KNOCHEN, 0.7) for x in (-70, -48, 48, 70))
+    o += riss(54, -60, 14, 50, 9, 0.6) + setze(plektrum, 0, -33, 0.46, farbe=BLUT)
+    o += stab([(-82, -26), (82, -26)], 9, EISEN, 1)
     return o

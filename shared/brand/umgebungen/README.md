@@ -35,11 +35,13 @@ Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<z
 
 - **Kino:** Bei Tag ist die Leinwand leer (Gruppe `leinwand`), bei Nacht läuft ein Vulkanfilm (Gruppe `film`). Beide lassen
   sich durch eigene Bilder oder Videos ersetzen. Die drei Sitzreihen sind einzelne Gruppen.
-- **Beweglich gedacht:** `spiegelschaedel`, `lichterkette`, `schwenkgrill`, `bus`, `projektorstrahl`, `ofen`.
-- **Einrichtung einzeln:** 31 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `hirschschaedel`, `bus`, `brot`.
+- **Beweglich gedacht:** `spiegelplektrum`, `lichterkette`, `schwenkgrill`, `bus`, `projektorstrahl`, `ofen`.
+- **Einrichtung einzeln:** 31 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `geweih`, `bus`, `brot`.
 
-Gezeichnet in `tools/umgebungen/raeume.py` (Szenen), `moebel.py` (Einrichtung), `motive.py` (Schädel, Kerzen,
-Dornen, Blitze, Tourbus), `raumlicht.py` (Schattenflächen, Lichtschnitte, Glutkruste) und `freihand.py` (runde Ecken, Rohre,
+Regeln für alle Bilder: keine Waffen, und nichts, was an Halloween erinnert (Fledermäuse, Totenköpfe, leuchtende Augen).
+
+Gezeichnet in `tools/umgebungen/raeume.py` (Szenen), `moebel.py` (Einrichtung), `motive.py` (Plektren, Geweih,
+Kerzen, Hopfenranken, Blitze, Tourbus), `raumlicht.py` (Schattenflächen, Lichtschnitte, Glutkruste) und `freihand.py` (runde Ecken, Rohre,
 Schrift als Pfade aus Alata).
 
 ## Vulkantypen
@@ -62,17 +64,20 @@ Gezeichnet in `tools/umgebungen/objekte_festival.py`; Kuh und Traktor in `tiere.
 
 ## Landschaften (`landschaften/<name>_<zeit>.svg`)
 
-- `steinbruch`: Basaltsteinbruch als Amphitheater, Säulenrund als Bühne, Glutherz in der Wand, Grubenkran mit Morgenstern, Uhu
+- `steinbruch`: Basaltsteinbruch als Amphitheater, Säulenrund als Bühne, Glutherz in der Wand, Grubenkran mit Spiegelkugel, Uhu
 - `maar`: Maar mit Kapelle, rauchendem Vulkan und Ungeheuer, Steg mit Verstärker und Gitarre
 - `streuobstwiese`: knorrige Obstbäume, an denen Instrumente wachsen, Böcke mit Irokesen, Bienenkästen als Verstärker
-- `buchenwald`: Buchen mit Augen in der Rinde, Leuchtpilze mit Schädelhut, Lichterkette und bewohnter Baum
+- `buchenwald`: Buchen mit Astnarben, Rothirsch, Leuchtpilze mit müden Gesichtern, Lichterkette und bewohnter Baum
 
 Stil „Metal-Plattencover“: schwarze Schattenflächen, Licht als keilförmige Schnitte, wenige dunkle Farben, Glut sparsam.
 „Tag“ ist ein Gewitterabend. Palette (`MTAG`, `MNACHT`) und Bausteine liegen in `tools/umgebungen/metal.py`, die Szenen in
 `landschaften.py`. Neue Formen dort mit `koerper()` (Fläche, Schatten, Schnitte), `keil()` und `strom()` zeichnen.
 
-Gut zu animierende Ebenen: `wind`, `fledermaeuse`, `glutherz`, `fackeln`, `rauchfahne` (Klasse), `maarwesen`, `lichtbahn`,
-`nebel…`, `lichterkette`, `bluetenblaetter`, `gluehwuermchen` (nur Nacht), `leuchtsporen`, `augen`. Instrumente am Baum tragen
+Regeln von Damian: keine Waffen in den Bildern. Etwas unheimlich ist gut, nichts darf an Halloween erinnern (keine Fledermäuse,
+Schädel, Grabkreuze, glühenden Augen im Dunkeln, kein Orange auf Schwarz als Grundstimmung).
+
+Gut zu animierende Ebenen: `wind`, `milane`, `glutherz`, `fackeln`, `rauchfahne` (Klasse), `maarwesen`, `lichtbahn`,
+`nebel…`, `lichterkette`, `bluetenblaetter`, `gluehwuermchen` (nur Nacht), `leuchtsporen`, `hirsch`. Instrumente am Baum tragen
 die Klasse `frucht`. Die Dateien sind 0,5 bis 1 MB groß; auf der Webseite als Standbild besser ein WebP einsetzen.
 
 ## Tuschestrich

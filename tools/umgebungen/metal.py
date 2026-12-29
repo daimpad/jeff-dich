@@ -20,11 +20,11 @@ MNACHT = dict(
     lack='#A5301B', petrol='#1F5A60', messing='#B08A3C',
 )
 MTAG = dict(
-    MNACHT, zeit='tag', himmel=['#241A20', '#4A2C2A', '#7D4630', '#B4713C'], strich='#8C5A42', gestirn='#E9A24A', gestirn2='#C97B32',
-    fern='#3B2C2E', fernl='#94674A', wald=['#3A3F33', '#28302A', '#1A211D'], waldl='#7D7A4C', hang='#2B321F', hangl='#8A8648', wiese='#363D22', wiesel='#9A9450',
+    MNACHT, zeit='tag', himmel=['#1C2630', '#3A3D48', '#74575A', '#BC9068'], strich='#8A7470', gestirn='#EBCF9A', gestirn2='#CFA972',
+    fern='#34343C', fernl='#8F7A70', wald=['#3A3F33', '#28302A', '#1A211D'], waldl='#7D7A4C', hang='#2B321F', hangl='#8A8648', wiese='#363D22', wiesel='#9A9450',
     see='#2C3A3D', seel='#A58E68', nebel='#CDB08C', tier='#46306B', tierl='#A583CF', holz='#35241A', holzl='#A8764A',
     rinde='#4A4B44', rindel='#B0A68A', stein='#34383B', steinl='#93907F', kopf='#575A55', kopf2='#484B47', moos='#4C5A2C', vorn='#12110F', vornl='#5E573C',
-    putz='#C2B594', dach='#2B2B30', weg='#8F7A55', metall='#7D8484', rauch='#2C2224', rauchl='#B4713C', boden='#33281C', bodenl='#8A6A3C', petrol='#2C6E72', messing='#C79A45',
+    putz='#C2B594', dach='#2B2B30', weg='#8F7A55', metall='#7D8484', rauch='#2A2A31', rauchl='#A87F68', boden='#33281C', bodenl='#8A6A3C', petrol='#2C6E72', messing='#C79A45',
 )
 _z = [random.Random(1)]
 
@@ -160,13 +160,35 @@ def himmel(p, gx, gy, gr=98, tief=420):
     return f'<g id="himmel">{o}<g id="wind">{wind}</g></g><g id="gestirn">{s}{P(kr, p["gestirn2"])}</g>'
 
 
-def fledermaeuse(lage):
-    d = ''
-    for x, y, g in lage:
-        def q(a, b):
-            return pt((x + a * g, y + b * g))
-        d += f'M{q(0, 6)}L{q(-3, -5)}L{q(-1, -2)}L{q(2, -5)}L{q(3, -2)}Q{q(14, -16)} {q(42, -16)}Q{q(35, -8)} {q(36, 0)}Q{q(27, -5)} {q(22, 5)}Q{q(14, -1)} {q(7, 9)}L{q(2, 12)}Q{q(-8, 0)} {q(-16, 6)}Q{q(-20, -4)} {q(-31, 1)}Q{q(-31, -7)} {q(-40, -13)}Q{q(-15, -15)} {q(-4, -1)}Z'
-    return f'<g id="fledermaeuse">{P(d, K)}</g>'
+def milane(lage):
+    """Rotmilane im Segelflug, kenntlich am gegabelten Schwanz. lage: (x, y, Größe)."""
+    d, rumpf = '', ''
+    for i, (x, y, g) in enumerate(lage):
+        a = math.radians((-14, 9, -6, 16, 4)[i % 5])
+
+        def q(u, v):
+            return pt((x + (u * math.cos(a) - v * math.sin(a)) * g, y + (u * math.sin(a) + v * math.cos(a)) * g))
+        for t in (-1, 1):
+            # langer, im Bug gewinkelter Flügel, gerade Hinterkante, gespreizte Handschwingen
+            d += f'M{q(0, -7)}Q{q(t * 14, -13)} {q(t * 26, -12)}Q{q(t * 42, -9)} {q(t * 60, -1)}L{q(t * 47, -4)}L{q(t * 61, 4)}L{q(t * 45, -1)}L{q(t * 57, 8)}L{q(t * 41, 1)}Q{q(t * 24, 1)} {q(0, 4)}Z'
+            d += f'M{q(0, 0)}L{q(t * 3, 14)}L{q(t * 9, 27)}L{q(0, 21)}Z'
+        rumpf += f'M{q(-4, 6)}Q{q(-5, -10)} {q(0, -15)}Q{q(5, -10)} {q(4, 6)}Z'
+    return f'<g id="milane">{P(d, K)}{P(rumpf, K)}</g>'
+
+
+def laubreste(p, enden, anz=60, g=9):
+    """Einzelne Blätter an Zweigenden, damit Bäume knorrig, aber nicht tot wirken."""
+    a, b = '', ''
+    for ex, ey in _z[0].sample(enden, min(anz, len(enden))):
+        for _ in range(3):
+            w, l = U(0, 6.28), U(0.7, 1.4) * g
+            x, y = ex + U(-g, g), ey + U(-g, g)
+            t = strom([(x, y), (x + math.cos(w) * l * 0.5, y + math.sin(w) * l * 0.5), (x + math.cos(w) * l, y + math.sin(w) * l)], [1, l * 0.5, 0.5])
+            if U(0, 1) < 0.6:
+                a += t
+            else:
+                b += t
+    return P(a, p['wald'][0]) + P(b, p['wiesel'])
 
 
 def gelaende(pts, unten, f, hell, dichte=200, xb=None, w=1.0, op=1):
@@ -281,7 +303,7 @@ def fels(p, b=190, h=104):
     q = [(-b / 2, 0), (-b * 0.41, -h * 0.58), (-b * 0.3, -h * 0.62), (-b * 0.12, -h * 1.02), (b * 0.1, -h * 0.9), (b * 0.2, -h * 0.98), (b * 0.42, -h * 0.4), (b / 2, 0)]
     d = L(kante(q, 3, 20))
     s = ''.join(keil((b * u, -h * (0.92 - abs(u) * 1.1)), (b * u - U(2, 22), -h * U(0.1, 0.45)), U(1.8, 4)) for u in [U(-0.05, 0.42) for _ in range(17)])
-    return P(d, p['vorn']) + P(tusche(d, 2.4, 1), p['vornl']) + P(s, p['vornl'])
+    return P(d, p['vorn']) + P(tusche(d[:-1], 2.4, 1), p['vornl']) + P(s, p['vornl'])
 
 
 def schilf(p, x0, x1, y, h, k):
@@ -345,26 +367,81 @@ def nieten(p, pts, g=1.0):
 def boxenturm(p, b=142, h=140, kopf=True):
     """Verstärker auf Box; Nullpunkt = linke untere Ecke."""
     def kasten(y, h_):
-        return form(L([(b, y - 3), (b + 26, y - 18), (b + 27, y - h_ - 13), (b + 1, y - h_)]), K, 2.6, p['holzl']) + form(L(kante([(0, y), (b, y - 3), (b + 1, y - h_), (-2, y - h_ + 2), (0, y)], 0.8, 40)), '#15181A', 3.4)
+        # Blick leicht von oben: Deckel und Seite fliehen parallel nach hinten, die Front steht senkrecht
+        t, v = b * 0.2, b * 0.13
+        deckel = form(L([(0, y - h_), (b, y - h_), (b + t, y - h_ - v), (t, y - h_ - v)]), '#2A2F31', 2.6)
+        seite = form(L([(b, y), (b + t, y - v), (b + t, y - h_ - v), (b, y - h_)]), '#0E1112', 2.6)
+        s = P(''.join(keil((b + t * q, y - v * q - 5), (b + t * q, y - v * q - h_ * 0.7), 1) for q in (0.35, 0.6, 0.85)), p['steinl'], 0.5)
+        return deckel + seite + s + form(L(kante([(0, y), (b, y), (b, y - h_), (0, y - h_), (0, y)], 0.7, 40)), '#15181A', 3.4) + f'<path d="M1 {n(y - h_)}H{b}L{n(b + t)} {n(y - h_ - v)}" fill="none" stroke="{p["holzl"]}" stroke-width="1.4"/>'
     o = kasten(0, h)
     r = b * 0.2
     for a, e in ((0.28, 0.73), (0.74, 0.73), (0.28, 0.27), (0.74, 0.27)):
         cx, cy = b * a, -h * e - 2
         o += f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r)}" fill="{K}" stroke="{p["holzl"]}" stroke-width="2.4"/>' + P(''.join(bogenkeil(cx, cy, r * q, -1.9, U(0.3, 1), 3) for q in (0.75, 0.5)), p['holzl']) + f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r * 0.27)}" fill="{p["holzl"]}"/>'
     if kopf:
-        y, hk = -h - 2, 56
-        o += kasten(y, hk) + form(L([(8, y - 8), (b - 8, y - 10), (b - 8, y - 26), (8, y - 24)]), p['messing'], 2)
-        o += ''.join(f'<circle cx="{18 + i * 17}" cy="{y - 17}" r="4.6" fill="{K}"/>' for i in range(6)) + f'<circle cx="{b - 18}" cy="{y - 18}" r="5" fill="{p["auge"]}"/>'
-        o += P(''.join(keil((14 + i * 9, y - hk + 10), (12 + i * 9, y - 32), 1.5) for i in range(int((b - 20) / 9))), p['holzl'])
+        y, hk = -h, 0.4 * b
+        o += kasten(y, hk) + form(L([(8, y - 7), (b - 8, y - 7), (b - 8, y - hk * 0.42), (8, y - hk * 0.42)]), p['messing'], 2)
+        o += ''.join(f'<circle cx="{n(b * (0.13 + i * 0.12))}" cy="{n(y - 3.5 - hk * 0.21)}" r="{n(hk * 0.075)}" fill="{K}"/>' for i in range(6)) + f'<circle cx="{n(b * 0.87)}" cy="{n(y - 3.5 - hk * 0.21)}" r="{n(hk * 0.085)}" fill="{p["auge"]}"/>'
+        o += P(''.join(keil((14 + i * 9, y - hk + 7), (12 + i * 9, y - hk * 0.42 - 5), 1.5) for i in range(int((b - 20) / 9))), p['holzl'])
     return o
+
+
+def griffbrett(p, y0, y1, b0, b1, buende=15, saiten=6, steg=0):
+    """Hals mit Ebenholz, Einfassung, Bünden in echter Teilung und Reißzahn-Einlagen; y0 = Sattel, steg = Ende der Saiten."""
+    def b(y):
+        return b0 + (b1 - b0) * (y - y0) / (y1 - y0)
+    o = form(L([(-b0 - 1.6, y0), (b0 + 1.6, y0), (b1 + 1.6, y1), (-b1 - 1.6, y1)]), p['horn'], 3) + P(L([(-b0, y0), (b0, y0), (b1, y1), (-b1, y1)]), '#1C1412')
+    ys = [y0 + (steg - y0) * (1 - 2 ** (-i / 12)) for i in range(buende + 1)]
+    ys = [y for y in ys if y < y1 - 1]
+    o += P(''.join(L([(-b(y), y - 0.5), (b(y), y - 0.5), (b(y), y + 0.6), (-b(y), y + 0.6)]) for y in ys[1:]), p['metall'])
+    zahn = ''
+    for i in (3, 5, 7, 9, 12, 15):
+        if i < len(ys):
+            m, h, w = (ys[i - 1] + ys[i]) / 2, (ys[i] - ys[i - 1]) * 0.34, b(ys[i]) * 0.62
+            zahn += L([(-w, m - h), (w, m - h * 0.4), (-w * 0.3, m + h)])
+    o += P(zahn, p['horn']) + form(L([(-b0 - 1.4, y0 - 2), (b0 + 1.4, y0 - 2), (b0 + 1.4, y0 + 1.4), (-b0 - 1.4, y0 + 1.4)]), p['horn'], 1.2)
+    sd = ''.join(f'M{n((t - 0.5) * 1.6 * b0)} {y0}L{n((t - 0.5) * 1.7 * b1)} {steg}' for t in (i / (saiten - 1) for i in range(saiten)))
+    return o, f'<path d="{sd}" fill="none" stroke="{p["horn"]}" stroke-width=".7" stroke-opacity=".9"/>'
+
+
+def tonabnehmer(p, y, b, h=11, pole=6):
+    o = form(L([(-b - 2, y - h / 2 - 1.4), (b + 2, y - h / 2 - 1.4), (b + 2, y + h / 2 + 1.4), (-b - 2, y + h / 2 + 1.4)]), p['metall'], 2) + P(L([(-b, y - h / 2), (b, y - h / 2), (b, y + h / 2), (-b, y + h / 2)]), '#15181A')
+    return o + ''.join(f'<circle cx="{n((i / (pole - 1) - 0.5) * 1.6 * b)}" cy="{n(y + d)}" r=".9" fill="{p["horn"]}"/>' for i in range(pole) for d in (-h * 0.24, h * 0.24))
+
+
+def drehknopf(p, x, y, r=3.6):
+    return f'<circle cx="{x}" cy="{y}" r="{r + 1.3}" fill="{K}"/><circle cx="{x}" cy="{y}" r="{r}" fill="{p["messing"]}"/><circle cx="{x}" cy="{y}" r="{n(r * 0.55)}" fill="{K}"/><path d="M{x} {y}L{n(x + r * 0.7)} {n(y - r * 0.7)}" stroke="{p["horn"]}" stroke-width="1"/>'
+
+
+def mechanik(p, x, y, s):
+    """Stimmmechanik: Wickelstift auf der Kopfplatte, Flügel ragt seitlich heraus (s = Seite)."""
+    return form(rund([(x + s * 5, y - 1.6), (x + s * 9, y - 3.6), (x + s * 13, y - 1.4), (x + s * 12.4, y + 2.4), (x + s * 8, y + 2.8), (x + s * 5, y + 1.4)], True), p['metall'], 1.8)
 
 
 def gitarre_v(p, farbe=None):
     """V-Gitarre, 300 hoch; Nullpunkt in der Mitte des Korpus, Hals nach oben."""
-    o = koerper('M-8 -60L8 -60L16 -30L58 44L30 52L2 6L-34 60L-60 46L-18 -30Z', farbe or p['lack'], p['holzl'], 5, dicht=1.4)
-    o += form(L([(-6, -192), (6, -192), (5, -18), (-5, -18)]), p['holzl'], 3) + form(L([(-12, -196), (-20, -236), (0, -222), (18, -240), (12, -196)]), K, 2.5, p['holzl'])
-    o += P(''.join(L([(-6, y), (6, y), (6, y + 2), (-6, y + 2)]) for y in range(-180, -50, 15)) + 'M-14 4H14V11H-14ZM-12 -14H12V-8H-12Z', K)
-    return o + f'<path d="M-3 -196L-2 18M0 -196V18M3 -196L3 18" fill="none" stroke="{p["horn"]}" stroke-width=".9"/>'
+    f = farbe or p['lack']
+    d = 'M-15 -64L-8 -72L8 -72L15 -64Q26 -28 71 42Q62 58 42 63Q26 36 3 18Q-22 38 -38 66Q-58 63 -71 47Q-28 -26 -15 -64Z'
+    o = koerper(d, f, None, 4.6, (0.6, -0.8), 7, 1, 1.2, 1.3)
+    # Fase und Zierlinie folgen der Außenkante, dazu Lichtschnitte im Lack
+    innen = 'M-10 -58Q-20 -22 -61 45Q-52 53 -41 56Q-24 28 3 9Q28 28 44 53Q54 50 61 41Q20 -24 10 -58'
+    o += f'<path d="{innen}" fill="none" stroke="{p["horn"]}" stroke-width="1.5" stroke-linejoin="round"/>'
+    o += P(''.join(keil((23 + i * 5.4, -12 + i * 8.4), (13 + i * 5.6, -3 + i * 8.2), 1.5) for i in range(7)), p['holzl']) + P(''.join(keil((-24 - i * 5, 2 + i * 7.6), (-15 - i * 4.6, 6 + i * 7.4), 1.7) for i in range(6)), K)
+    # Schlagbrett
+    o += form('M12 -46Q18 -16 47 34L37 36Q20 10 6 2L6 -46Z', '#14181A', 1.8, p['horn'])
+    # Kopfplatte: Pfeilspitze mit sechs Mechaniken
+    for i, y in enumerate((-206, -217, -228)):
+        o += mechanik(p, -8 - i * 3.4, y, -1) + mechanik(p, 8 + i * 3.4, y, 1)
+    o += form('M-7 -194L-13 -203L-25 -244L0 -226L25 -246L13 -203L7 -194Z', '#15181A', 3.4) + f'<path d="M-10 -204L-20 -236L0 -221L20 -238L10 -204" fill="none" stroke="{p["horn"]}" stroke-width="1.1"/>'
+    brett, saiten = griffbrett(p, -194, -48, 5, 7, 22, 6, -2)
+    o += brett + tonabnehmer(p, -39, 10) + tonabnehmer(p, -18, 10)
+    o += form(L([(-13, -5), (13, -5), (13, 1), (-13, 1)]), p['metall'], 1.8) + saiten + P(''.join(L([(x - 1, -4.4), (x + 1, -4.4), (x + 1, 0.4), (x - 1, 0.4)]) for x in (-5.9, -3.5, -1.2, 1.2, 3.5, 5.9)), K)
+    # Saiten laufen über den Sattel zu den Wickelstiften
+    st = [(s * (6 + i * 3.4), y) for s in (-1, 1) for i, y in enumerate((-206, -217, -228))]
+    o += '<path d="' + ''.join(f'M{n(x0)} -194L{n(x)} {y}' for x0, (x, y) in zip((-4, -2.4, -0.8, 4, 2.4, 0.8), st)) + f'" fill="none" stroke="{p["horn"]}" stroke-width=".7"/>'
+    o += ''.join(f'<circle cx="{n(x)}" cy="{y}" r="2" fill="{p["metall"]}"/><circle cx="{n(x)}" cy="{y}" r=".8" fill="{K}"/>' for x, y in st)
+    o += ''.join(drehknopf(p, x, y) for x, y in ((24, 10), (32, 23), (40, 36))) + drehknopf(p, 0, -78, 1.8)
+    return o + f'<circle cx="55" cy="46" r="3" fill="{K}"/><circle cx="55" cy="46" r="1.5" fill="{p["metall"]}"/>'
 
 
 def auge(p, x, y, g=1.0, spiegeln=False):

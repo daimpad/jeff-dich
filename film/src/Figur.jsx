@@ -4,7 +4,7 @@ import { setzePose } from '../../shared/brand/figuren/rigs/steuerung.js';
 import { setzePoseFrontal } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
 
 // Maße der Rigs: Einheiten je Figurhöhe, Körpermitte und Standlinie in der viewBox
-const EINHEITEN = 1160;
+export const EINHEITEN = 1160;
 const SOHLE = 1006;
 const ANSICHTEN = {
   seite: { endung: '', mitte: 118, setze: setzePose },
@@ -12,14 +12,34 @@ const ANSICHTEN = {
   hinten: { endung: '_ruecken', mitte: 0, setze: setzePoseFrontal },
 };
 
+// Flache, an den Enden spitze Form statt weicher Ellipse
+const spindel = (x, rx, ry) =>
+  `M${x - rx} 0L${x - rx * 0.5} ${-ry}L${x + rx * 0.45} ${-ry * 0.9}L${x + rx} ${ry * 0.1}L${x + rx * 0.5} ${ry}L${x - rx * 0.55} ${ry * 0.8}Z`;
+
+/** Schlagschatten am Boden: einer für den Körper, je einer unter jedem Stiefel, kleiner bei gehobenem Fuß. */
+function zeichneSchatten(svg, { boden = STAND, y = 0 }, mass) {
+  const luft = Math.max(0, -y);
+  const [koerper, ...fuesse] = svg.children;
+  koerper.setAttribute('d', spindel(10 * mass, (230 - luft) * mass, 24 * mass));
+  boden.forEach(({ vor, hoch }, i) => {
+    const nah = Math.max(0, 1 - (hoch + luft) / 170);
+    fuesse[i].setAttribute('d', nah ? spindel(-vor * mass, 105 * nah * mass, 13 * nah * mass) : '');
+  });
+}
+const STAND = [
+  { vor: 45, hoch: 0 },
+  { vor: -25, hoch: 0 },
+];
+
 /**
  * Bewegliche Bandfigur. x ist die Körpermitte, y die Standlinie, hoehe die Größe in Einheiten der Szene.
  * ansicht: seite, vorn, hinten. nach: Blickrichtung in der Seitenansicht, links oder rechts.
- * pose: Winkel wie in shared/brand/figuren/rigs/steuerung.js (Seite) und steuerung-frontal.js.
+ * pose: Winkel oder eine Funktion (svg) => Winkel, wie in shared/brand/figuren/rigs/steuerung.js (Seite) und steuerung-frontal.js.
  */
 export function Figur({ name, ansicht = 'seite', nach = 'links', x, y, hoehe = 560, pose }) {
   const { endung, mitte, setze } = ANSICHTEN[ansicht];
   const huelle = useRef(null);
+  const schatten = useRef(null);
   const [svg, setSvg] = useState(null);
   const [warten] = useState(() => delayRender(`Figur ${name}${endung}`));
 
@@ -41,20 +61,32 @@ export function Figur({ name, ansicht = 'seite', nach = 'links', x, y, hoehe = 5
     const bild = huelle.current.querySelector('svg');
     const [vx, vy, vb, vh] = bild.getAttribute('viewBox').split(' ').map(Number);
     bild.style.cssText = `position:absolute;overflow:visible;left:${(vx - mitte) * mass}px;top:${(vy - SOHLE) * mass}px;width:${vb * mass}px;height:${vh * mass}px`;
-    setze(bild, pose);
+    const haltung = typeof pose === 'function' ? pose(bild) : (pose ?? {});
+    setze(bild, haltung);
+    zeichneSchatten(schatten.current, haltung, mass);
     continueRender(warten);
   });
 
   return (
     <div
-      ref={huelle}
       style={{
         position: 'absolute',
         left: x,
         top: y,
         transform: ansicht === 'seite' && nach === 'rechts' ? 'scaleX(-1)' : undefined,
       }}
-      dangerouslySetInnerHTML={inhalt}
-    />
+    >
+      <svg
+        ref={schatten}
+        style={{ position: 'absolute', overflow: 'visible' }}
+        width={1}
+        height={1}
+      >
+        {['koerper', 'fuss', 'fuss2'].map((teil) => (
+          <path key={teil} fill="#0b0b0d" fillOpacity={teil === 'koerper' ? 0.45 : 0.85} />
+        ))}
+      </svg>
+      <div ref={huelle} dangerouslySetInnerHTML={inhalt} />
+    </div>
   );
 }
