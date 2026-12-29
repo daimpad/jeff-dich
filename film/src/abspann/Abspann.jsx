@@ -74,11 +74,12 @@ function gesicht(t, anzahl) {
   const [ab, name, blick, mund] = folge[i];
   const vorher = folge[i - 1]?.[2] ?? [0, 0];
   const weg = stufe(u, ab, ab + 0.12);
-  const mault = Math.abs(Math.sin((u - ab) * 13) * Math.sin((u - ab) * 5.3 + 0.8));
+  const mault = Math.abs(Math.sin((u - ab) * 8.5) * Math.sin((u - ab) * 3.1 + 0.8));
   return {
     ausdruck: halb(name),
     blick: [mische(vorher[0], blick[0], weg), mische(vorher[1], blick[1], weg)],
-    mund: mund ? 0.3 + 0.8 * mault : 1,
+    // Kleine Bewegungen: Er brummelt in sich hinein, er schreit nicht
+    mund: mund ? 0.35 + 0.4 * mault : 1,
     // Bei jedem Wechsel ein kurzer Ruck durch den ganzen Körper
     ruck: Math.exp(-(u - ab) * 9) * Math.sin((u - ab) * 26) * (name === 'ertappt' ? 0.14 : 0.05),
   };

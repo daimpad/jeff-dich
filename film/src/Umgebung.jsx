@@ -8,15 +8,16 @@ const LAGE = { position: 'absolute', left: 0, top: 0, width: '100%', height: '10
  * Szene aus shared/brand/umgebungen, etwa name="vulkaneifel_tag" oder "landschaften/maar_nacht".
  * Mit bewegt laufen Wasser, Nebel, Tiere, Lava und Licht: <Umgebung name="maar_nacht" bewegt />.
  * band stellt die spielende Band auf die Bühne (nur name="buehne_…" mit bewegt).
+ * ohne: ids von Gruppen, die nicht gezeigt werden (nur mit bewegt), etwa ohne="hublift".
  */
-export const Umgebung = ({ name, bewegt = false, band = false }) =>
+export const Umgebung = ({ name, bewegt = false, band = false, ohne = '' }) =>
   bewegt ? (
-    <Ebenen name={name.replace('landschaften/', '')} band={band} />
+    <Ebenen name={name.replace('landschaften/', '')} band={band} ohne={ohne} />
   ) : (
     <Img src={staticFile(`umgebungen/${name}.svg`)} style={LAGE} />
   );
 
-function Ebenen({ name, band }) {
+function Ebenen({ name, band, ohne }) {
   const [ebenen, setEbenen] = useState(null);
   const [warten] = useState(() => delayRender(`Ebenen ${name}`));
   const sekunde = useSekunde();
@@ -28,6 +29,18 @@ function Ebenen({ name, band }) {
       if (!antwort.ok) throw new Error(`Ebene fehlt: ${name}/${datei}`);
       return antwort;
     };
+    const weglassen = (markup) =>
+      ohne
+        .split(' ')
+        .filter(Boolean)
+        .reduce((m, id) => m.replace(`id="${id}"`, `id="${id}" display="none"`), markup);
+    const alsBild = async (datei) => {
+      const markup = await (await lade(datei)).text();
+      const weniger = weglassen(markup);
+      return weniger === markup
+        ? staticFile(`${ordner}/${datei}`)
+        : URL.createObjectURL(new Blob([weniger], { type: 'image/svg+xml' }));
+    };
     lade('ebenen.json')
       .then((antwort) => antwort.json())
       .then((liste) =>
@@ -36,14 +49,14 @@ function Ebenen({ name, band }) {
             .filter((ebene) => !ebene.band || band)
             .map(async (ebene) => ({
               ...ebene,
-              svg: ebene.bewegt && (await (await lade(ebene.datei)).text()),
-              url: staticFile(`${ordner}/${ebene.datei}`),
+              svg: ebene.bewegt && weglassen(await (await lade(ebene.datei)).text()),
+              url: ohne ? await alsBild(ebene.datei) : staticFile(`${ordner}/${ebene.datei}`),
             })),
         ),
       )
       .then(setEbenen)
       .catch(cancelRender);
-  }, [name, band]);
+  }, [name, band, ohne]);
 
   useEffect(() => {
     if (ebenen) continueRender(warten);

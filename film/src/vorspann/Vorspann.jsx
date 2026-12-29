@@ -948,7 +948,7 @@ function Buehne() {
             { sek: AUFSCHLAG * SCHLAG, x: 960, y: 540, hoehe: 1080 },
           ]}
         >
-          <Umgebung name="buehne_nacht" bewegt band={s < ABSPRUNG} />
+          <Umgebung name="buehne_nacht" bewegt band={s < ABSPRUNG} ohne="hublift" />
         </Kamera>
         {/* Herzen fliegen beim Aufschlag aus der Mitte */}
         <svg width={b} height={h} style={{ position: 'absolute' }}>
