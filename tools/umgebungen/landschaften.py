@@ -278,16 +278,16 @@ def fackel(p, x, y, h=74):
 
 
 def riss(x, y, a, l, b):
-    """Zackiger Riss mit kurzen Seitenästen, läuft spitz aus."""
-    li, re, o, k = [], [], '', max(4, int(l / 17))
+    """Riss im Stein: unregelmäßiger Verlauf mit Seitenästen, läuft spitz aus. Bewusst kein Zickzack wie bei einem Blitz."""
+    li, re, o, k, q = [], [], '', max(4, int(l / 13)), 0
     for i in range(k + 1):
         t = i / k
-        q, w = (0 if i in (0, k) else U(6, 11) * (-1) ** i), b * (1 - t) ** 0.8 / 2
+        q, w = 0 if i == 0 else q + U(-5, 5) - q * 0.15, b * (1 - t) ** 0.8 / 2 * U(0.75, 1.2)
         cx, cy = x + math.cos(a) * l * t - math.sin(a) * q, y + math.sin(a) * l * t * 0.86 + math.cos(a) * q
         li.append((cx - math.sin(a) * w, cy + math.cos(a) * w))
         re.append((cx + math.sin(a) * w, cy - math.cos(a) * w))
-        if 1 < i < k and U(0, 1) < 0.5:
-            v = a + (-1) ** i * U(0.6, 1.0)
+        if 1 < i < k and U(0, 1) < 0.42:
+            v = a + (1 if U(0, 1) < 0.5 else -1) * U(0.4, 0.9)
             o += keil((cx, cy), (cx + math.cos(v) * l * 0.24, cy + math.sin(v) * l * 0.24), w * 1.3)
     return L(li + re[::-1]) + o
 
@@ -374,11 +374,11 @@ def v_haengend(p, farbe=None):
 
 
 def trommel(p):
-    """Trommel mit gesprungenem Herz auf dem Kessel."""
+    """Trommel mit dem Jeff-Dich-Monogramm auf dem Kessel."""
     d = 'M-50 34L-46 100Q0 122 46 100L50 34Z'
     o = f'<path d="M-46 30Q-30 -2 0 0Q30 -2 46 30" fill="none" stroke="{K}" stroke-width="4"/>' + koerper(d, p['lack'], None, 5) + form('M-52 34Q0 56 52 34Q50 14 0 14Q-50 14 -52 34Z', p['horn'], 4)
     o += P(''.join(keil((-30 + i * 9, 26 + U(-3, 3)), (-16 + i * 9, 32 + U(-3, 3)), 1.3) for i in range(6)), K)
-    o += form(herz_d(0, 73, 42), p['horn'], 3) + P('M-3 55L4 66L-3 73L4 81L0 92L-4 81L-10 73L-3 66Z', p['lack'])
+    o += monogramm(p['horn'], 1, 76, 58)
     return o + P(''.join(L([(x, 36), (x + 4, 36), (x + 3, 104), (x, 104)]) for x in (-40, 34)), p['metall'])
 
 
@@ -515,9 +515,6 @@ def zaun(p, x0, x1, f, seed=1):
             p0, p1 = (a + math.sin(math.radians(w)) * hh, b - hh), (c + math.sin(math.radians(w2)) * hh, e - hh)
             m = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + U(4, 12))
             d += f'M{pt(p0)}Q{pt(m)} {pt(p1)}'
-            for t in (0.2, 0.4, 0.6, 0.8):
-                q = [(1 - t) ** 2 * p0[k] + 2 * t * (1 - t) * m[k] + t * t * p1[k] for k in (0, 1)]
-                d += f'M{n(q[0] - 5)} {n(q[1] - 6)}L{n(q[0] + 5)} {n(q[1] + 6)}M{n(q[0] + 5)} {n(q[1] - 6)}L{n(q[0] - 4)} {n(q[1] + 6)}'
         o += f'<path d="{d}" fill="none" stroke="{K}" stroke-width="4"/><path d="{d}" fill="none" stroke="{p["metall"]}" stroke-width="1.5"/>'
     return o
 
