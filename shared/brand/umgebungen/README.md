@@ -10,7 +10,7 @@ geschlossene Konturen in `#131211`. Alles gibt es bei Tag (`_tag`) und bei Nacht
 | `buehne-teile/hinten_…svg`   | Rückwand, Vorhang, Boden, Licht – liegt hinter der Band                 |
 | `buehne-teile/vorn_…svg`     | Dach, Pfeiler, Boxen, Treppe, Hublift – liegt vor der Band              |
 | `ebenen/<szene>_<zeit>/…svg` | Szenen in Ebenen, bewegte Teile mit Animation (siehe unten)             |
-| `objekte/<name>_….svg`       | 35 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
+| `objekte/<name>_….svg`       | 64 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
 
 ## Bewegte Szenen
 
@@ -25,6 +25,20 @@ schließt nach 12 Sekunden nahtlos. Die Band liegt in `ebenen/band.svg` und geh�
   2,5 Sekunden (für Remotion: `--t` aus `frame / fps`).
 - Bewegungen ändern in `tools/umgebungen/bewegung.py`; Dauern müssen Teiler von 12 Sekunden sein.
 
+## Gemeinschaftsräume
+
+`raeume/<name>_<zeit>.svg`: `kino`, `dorfgemeinschaftshaus`, `kneipe`, `grillhuette`, `backhaus`, `bushaltestelle`.
+Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<zeit>.svg` liegt hinter den Figuren,
+`<name>_vorn_<zeit>.svg` davor.
+
+- **Kino:** Bei Tag ist die Leinwand leer (Gruppe `leinwand`), bei Nacht läuft ein Vulkanfilm (Gruppe `film`). Beide lassen
+  sich durch eigene Bilder oder Videos ersetzen. Die drei Sitzreihen sind einzelne Gruppen.
+- **Beweglich gedacht:** `discoherz`, `lichterkette`, `schwenkgrill`, `bus`, `projektorstrahl`, `ofen`.
+- **Einrichtung einzeln:** 29 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `hirsch`, `bus`, `brot`.
+
+Gezeichnet in `tools/umgebungen/raeume.py` (Szenen), `moebel.py` (Einrichtung) und `freihand.py` (runde Ecken, Rohre,
+Schrift als Pfade aus Alata).
+
 ## Vulkantypen
 
 `vulkan` (Schichtvulkan), `schlackenkegel` (aufgebrochener Krater), `zwillingsvulkan`, `caldera` (Kessel mit See und
@@ -37,6 +51,17 @@ kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt 
 - **Eifel:** `traktor`, `strohballen`, `kuh` mit Kopfhörern, `lavabrocken`
 
 Gezeichnet in `tools/umgebungen/objekte_festival.py`.
+
+## Landschaften (`landschaften/<name>_<zeit>.svg`)
+
+- `steinbruch`: Basaltsteinbruch als Amphitheater, Säulenrund als Bühne, Grubenkran mit Spiegelkugel, Uhu
+- `maar`: Maar im Morgennebel mit Kapelle, freundlichem Wesen, Steg und Boot
+- `streuobstwiese`: Apfelbäume, an denen Instrumente wachsen, Schafe, Bienenkästen als Verstärker
+- `buchenwald`: Buchen mit leuchtenden Pilzen, Lichterketten und bewohntem Baum
+
+Gut zu animierende Ebenen: `glutherz`, `lichterkette`, `maarwesen`, `mofetten`, `nebel-hinten`/`-mitte`/`-vorn`,
+`bluetenblaetter`, `gluehwuermchen` (nur Nacht), `pilze-vorn`, `leuchtsporen`. Einzelne Instrumente tragen die Klasse `frucht`.
+Gezeichnet in `tools/umgebungen/landschaften.py`, Pflanzen und Licht in `natur.py`.
 
 ## Zeichenstil für neue Szenen
 
