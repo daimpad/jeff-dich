@@ -3,14 +3,14 @@
 Hintergründe und Einzelobjekte im Stil eines Metal-Plattencovers: dunkle Grün- und Petroltöne, Schatten im dunkleren Materialton,
 feine Lichtschnitte, Glut als einziger leuchtender Akzent. Konturen in `#0D0E0E`. Alles gibt es bei Tag (`_tag`) und bei Nacht (`_nacht`).
 
-| Datei                        | Inhalt                                                                  |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| `vulkaneifel_<zeit>.svg`     | Vulkan, Herz-Maar mit Kapelle, Dorf, Aussichtsturm, Basalt, Ginster     |
-| `buehne_<zeit>.svg`          | Festivalbühne mit Bogendach und bedruckten Sidewings, ohne Band         |
-| `buehne-teile/hinten_…svg`   | Rückwand, Seitenaushang, Boden, Licht – liegt hinter der Band           |
-| `buehne-teile/vorn_…svg`     | Dach, Masten, Sidewings, Boxen, Treppe – liegt vor der Band             |
-| `ebenen/<szene>_<zeit>/…svg` | Szenen in Ebenen, bewegte Teile mit Animation (siehe unten)             |
-| `objekte/<name>_….svg`       | 67 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
+| Datei                        | Inhalt                                                               |
+| ---------------------------- | -------------------------------------------------------------------- |
+| `vulkaneifel_<zeit>.svg`     | Vulkan, Herz-Maar mit Kapelle, Dorf, Aussichtsturm, Basalt, Ginster  |
+| `buehne_<zeit>.svg`          | Festivalbühne mit Bogendach und bedruckten Sidewings, ohne Band      |
+| `buehne-teile/hinten_…svg`   | Rückwand, Seitenaushang, Boden, Licht – liegt hinter der Band        |
+| `buehne-teile/vorn_…svg`     | Dach, Masten, Sidewings, Boxen, Treppe – liegt vor der Band          |
+| `ebenen/<szene>_<zeit>/…svg` | Szenen in Ebenen, bewegte Teile mit Animation (siehe unten)          |
+| `objekte/<name>_….svg`       | Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
 
 ## Figuren im Szenenlicht
 
@@ -40,7 +40,8 @@ erst das Ruhende und dann das Bewegliche zeichnen. Die Band liegt in `ebenen/ban
 
 ## Gemeinschaftsräume
 
-`raeume/<name>_<zeit>.svg`: `kino`, `dorfgemeinschaftshaus`, `kneipe`, `grillhuette`, `backhaus`, `bushaltestelle`.
+`raeume/<name>_<zeit>.svg`: `kino`, `dorfgemeinschaftshaus`, `kneipe`, `grillhuette`, `backhaus`, `bushaltestelle`,
+`allscheidinnen` (Kapelle bei Allscheid).
 Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<zeit>.svg` liegt hinter den Figuren,
 `<name>_vorn_<zeit>.svg` davor.
 
@@ -52,7 +53,7 @@ Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<z
   pendeln. Was als Hintergrund zu unruhig wäre, ruht (`RUHIG` in `raeume.py`). Die Ebenen vor den Figuren heißen `vorn-…`.
 - **Figuren im bewegten Raum:** Im Web in `scene.figuren` einsetzen (Rückgabe von `mountUmgebung`), im Film als Inhalt:
   `<Umgebung name="kino_nacht" bewegt>…</Umgebung>`. Beides liegt hinter Sitzreihen, Tafel und Bank.
-- **Einrichtung einzeln:** 33 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `geweih`, `bus`, `brot`.
+- **Einrichtung einzeln:** Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `geweih`, `bus`, `brot`.
 
 Verbindliche Regeln: [`REGELN.md`](../../../REGELN.md). Umsetzung in den Räumen: keine Fledermäuse, Totenköpfe oder leuchtenden Augen. Schilder und Logo stehen in den CI-Farben (`CI_GRUEN`, `CI_GOLD`), Lila
 (`CI_LILA`) nur als Bühnenlicht.

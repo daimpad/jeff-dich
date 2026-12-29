@@ -64,6 +64,11 @@ Neue Entscheidungen dort eintragen und die alte Regel ersetzen, Regeln nirgends 
 - Figuren und Umgebungen kommen direkt aus `shared/brand`, nichts kopieren. Neue Posen gehören in die
   `steuerung*.js` der Rigs, dann hat sie auch die Webseite.
 
+## Ablage
+
+- Gültig ist, was auf `main` liegt. Vorschauen und ältere Stände in der Projektablage nicht als Quelle benutzen.
+- Das Repo ist öffentlich. Nicht hierher gehören: Einzelklänge der Klangbibliothek, Sprachaufnahmen und private Angaben.
+
 ## Mergen
 
 Eigene Pull Requests nach grüner CI ohne Konflikte direkt mergen (Squash), ohne auf Rückfrage zu warten.
@@ -71,4 +76,6 @@ Dependabot-PRs merged der Job `automerge` in `.github/workflows/ci.yml`.
 
 ## Prüfen
 
-`npm run check` (Lint, Prettier, Build). Snippets > 150 KB per Shortcode statt Code-Modul einbinden.
+`npm run check` (Lint, Prettier, Build). Nach Änderungen an Zeichenskripten oder erzeugten Dateien committen und `python3 tools/drift.py`
+ausführen: Es baut alles neu und meldet, was nicht zu seinem Skript passt. Erzeugte Dateien nie von Hand ändern.
+Snippets > 150 KB per Shortcode statt Code-Modul einbinden.
