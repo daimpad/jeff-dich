@@ -1,5 +1,5 @@
 {
-  "dauer": 177.667,
+  "dauer": 177.767,
   "bilder": [
     {
       "name": "Schraube",
@@ -59,91 +59,91 @@
     {
       "name": "ImReifen",
       "ab": 62.633,
-      "dauer": 13.467
+      "dauer": 13.5
     },
     {
       "name": "Dorfstrasse",
-      "ab": 76.1,
-      "dauer": 8.033
+      "ab": 76.133,
+      "dauer": 8.067
     },
     {
       "name": "AmZiel",
-      "ab": 84.133,
+      "ab": 84.2,
       "dauer": 5.5
     },
     {
       "name": "Einparken",
-      "ab": 89.633,
+      "ab": 89.7,
       "dauer": 6.0
     },
     {
       "name": "Parkplatz",
-      "ab": 95.633,
+      "ab": 95.7,
       "dauer": 11.0
     },
     {
       "name": "Einladung",
-      "ab": 106.633,
+      "ab": 106.7,
       "dauer": 3.2
     },
     {
       "name": "AufDemHuegel",
-      "ab": 109.833,
+      "ab": 109.9,
       "dauer": 7.0
     },
     {
       "name": "Kante",
-      "ab": 116.833,
+      "ab": 116.9,
       "dauer": 4.833
     },
     {
       "name": "Donnert",
-      "ab": 121.667,
+      "ab": 121.733,
       "dauer": 4.0
     },
     {
       "name": "TuerAuf",
-      "ab": 125.667,
+      "ab": 125.733,
       "dauer": 6.0
     },
     {
       "name": "ImKofferraum",
-      "ab": 131.667,
+      "ab": 131.733,
       "dauer": 6.033
     },
     {
       "name": "Rueckgabe",
-      "ab": 137.7,
+      "ab": 137.767,
       "dauer": 4.733
     },
     {
       "name": "Verweigert",
-      "ab": 142.433,
+      "ab": 142.5,
       "dauer": 5.6
     },
     {
       "name": "NichtAmReifen",
-      "ab": 148.033,
-      "dauer": 6.867
+      "ab": 148.1,
+      "dauer": 6.9
     },
     {
       "name": "ImSchlepp",
-      "ab": 154.9,
+      "ab": 155.0,
       "dauer": 7.033
     },
     {
       "name": "Geplatzt",
-      "ab": 161.933,
+      "ab": 162.033,
       "dauer": 6.733
     },
     {
       "name": "Schluss",
-      "ab": 168.667,
+      "ab": 168.767,
       "dauer": 4.5
     },
     {
       "name": "Termin",
-      "ab": 173.167,
+      "ab": 173.267,
       "dauer": 4.5
     }
   ],
@@ -263,16 +263,16 @@
     {
       "bild": "ImReifen",
       "wer": "breit",
-      "text": "Ich sehe das Problem nicht.",
+      "text": "Ich sehe das Problem net.",
       "von": 8.62,
-      "bis": 10.73
+      "bis": 10.76
     },
     {
       "bild": "ImReifen",
       "wer": "klein",
       "text": "Weil du gerade unten bist!",
-      "von": 11.13,
-      "bis": 12.66
+      "von": 11.16,
+      "bis": 12.69
     },
     {
       "bild": "Dorfstrasse",
@@ -342,7 +342,7 @@
       "wer": "breit",
       "text": "Die Leute sind schon da.",
       "von": 3.93,
-      "bis": 6.01
+      "bis": 6.0
     },
     {
       "bild": "Kante",
@@ -363,14 +363,14 @@
       "wer": "ufokind",
       "text": "Jeff dich.",
       "von": 2.2,
-      "bis": 2.73
+      "bis": 2.72
     },
     {
       "bild": "Verweigert",
       "wer": "breit",
       "text": "Hab ihn.",
       "von": 3.4,
-      "bis": 4.39
+      "bis": 4.38
     },
     {
       "bild": "NichtAmReifen",
@@ -382,9 +382,9 @@
     {
       "bild": "NichtAmReifen",
       "wer": "bauer",
-      "text": "Dann lag’s nicht am Reifen.",
+      "text": "Dann lag’s net am Reifen.",
       "von": 3.94,
-      "bis": 5.67
+      "bis": 5.69
     },
     {
       "bild": "ImSchlepp",
