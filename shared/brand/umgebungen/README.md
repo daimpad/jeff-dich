@@ -73,7 +73,7 @@ kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt 
 ## Objekte für Festival, Teilhabe und Eifel
 
 - **Festival:** `biergarnitur`, `foodtruck`, `wimpelkette`, `wegweiser` (Bildzeichen statt Text), `kuppelzelt`
-- **Teilhabe:** `rampe` (sechs Prozent Steigung), `rollstuhlpodest` mit Hublift, `rollstuhl`, `ruhezelt`
+- **Teilhabe** (Rampe, Podest und Hublift zurückgestellt, siehe `REGELN.md`): `rampe` (sechs Prozent Steigung), `rollstuhlpodest` mit Hublift, `rollstuhl`, `ruhezelt`
 - **Eifel:** `traktor`, `strohballen`, `kuh` mit Kopfhörern, `lavabrocken`
 
 Gezeichnet in `tools/umgebungen/objekte_festival.py` mit den Bausteinen aus `rock.py` (`stueck`, `stange`, `balken`, `schn`); Kuh und Traktor in `tiere.py`, als Maßstab für den raueren Rock-Stil
