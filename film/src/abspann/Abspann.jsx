@@ -11,7 +11,7 @@ export const AUFTAKT = 0.8;
 export const TAKT = 2.4;
 const FINALE = 8.6;
 /** Zeiten im Finale, gezählt ab dem letzten Namen. */
-export const ENDE = { satz: 0.35, satzBis: 1.72, wind: 2.1, ab: 2.45, zu: 3.95, auf: 4.25 };
+export const ENDE = { satz: 0.35, satzBis: 1.06, wind: 2.1, ab: 2.45, zu: 3.95, auf: 4.25 };
 
 export const abspannDauer = (besetzung) => AUFTAKT + besetzung.length * TAKT + FINALE;
 
@@ -95,11 +95,11 @@ const PLATZ = {
     logo: 360,
   },
   hoch: {
-    muff: { x: 385, y: 1400, mass: 1.36 },
-    text: { left: 250, right: 40, top: 580 },
+    muff: { x: 385, y: 1610, mass: 1.36 },
+    text: { left: 250, right: 40, top: 430 },
     name: 190,
     rolle: 54,
-    satz: { left: 620, top: 930 },
+    satz: { left: 620, top: 1140 },
     logo: 440,
   },
 };

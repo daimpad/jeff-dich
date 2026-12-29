@@ -1,9 +1,11 @@
 import { AbsoluteFill, Img, Sequence, random, staticFile, useVideoConfig } from 'remotion';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
-import { gehen, rollen } from '../../../shared/brand/figuren/rigs/steuerung.js';
+import { gehen, poseFuer, rollen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { poseFuerFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../Element.jsx';
 import { Figur, EINHEITEN } from '../Figur.jsx';
+import { Muff } from '../Muff.jsx';
+import { MuffLebendig } from '../abspann/MuffLebendig.jsx';
 import { Kamera } from '../Kamera.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { useFormat, useSekunde } from '../format.js';
@@ -63,13 +65,30 @@ const Bild = ({ name, box: [x, y, b, h] }) => (
   />
 );
 
+/** Fliegende Figur, gedreht wird sie um ihre Körpermitte. */
+const Springer = ({ name, licht }) => {
+  const hoehe = hoeheVon(name, 900);
+  return (
+    <Figur
+      frei
+      name={name}
+      ansicht="vorn"
+      licht={licht}
+      x={0}
+      y={hoehe * 0.45}
+      hoehe={hoehe}
+      pose={{ ...poseFuerFrontal(name, 'sprung'), y: 0 }}
+    />
+  );
+};
+
 /** Szenenbild mit Fahrt; bis in Schlägen. Hoch- und Querformat dürfen eigene Ausschnitte haben. */
-function Fahrt({ name, von, bis, laenge, hoch, bewegt }) {
+function Fahrt({ name, von, bis, laenge, hoch, bewegt, ohne }) {
   const punkte = ([x, y, hoehe], sek) => ({ sek, x, y, hoehe, gleichmaessig: true });
   const quer = [punkte(von, 0), punkte(bis, laenge * SCHLAG)];
   return (
     <Kamera quer={quer} hoch={hoch ? [punkte(hoch[0], 0), punkte(hoch[1], laenge * SCHLAG)] : quer}>
-      <Umgebung name={name} bewegt={bewegt} />
+      <Umgebung name={name} bewegt={bewegt} ohne={ohne} />
     </Kamera>
   );
 }
@@ -101,7 +120,8 @@ function Kabel({ y, laut = 1 }) {
 
 const AUSWURF = [
   { name: 'gitarre-v', mitte: 185, ab: 0.4, ziel: [-0.15, 0.2], mass: 3.4 },
-  { name: 'bierkrug', mitte: -35, ab: 0.9, ziel: [1.15, 0.35], mass: 6, still: [-35, -80, 85, 95] },
+  { name: 'bierkrug', mitte: -35, ab: 0.9, ziel: [1.15, 0.62], mass: 6, still: [-35, -80, 85, 95] },
+  { figur: 'rapfigur', ab: 1, ziel: [1.12, 0.12], mass: 1.1 },
   { name: 'trompete', mitte: 120, ab: 1.4, ziel: [1.1, -0.1], mass: 4 },
   { name: 'brezel', mitte: -30, ab: 1.7, ziel: [-0.2, 0.75], mass: 5, still: [-60, -75, 120, 90] },
   { name: 'mikro', mitte: 110, ab: 2.2, ziel: [0.95, 1.15], mass: 4.4 },
@@ -141,22 +161,26 @@ function Vulkan() {
           </Ding>
         );
       })}
-      {AUSWURF.map(({ name, mitte, ab, ziel, mass, still }, i) => {
+      {AUSWURF.map(({ name, figur, mitte, ab, ziel, mass, still }, i) => {
         const u = klemme((s - ab) / 1.7);
         if (u <= 0 || u >= 1) return null;
         const [zx, zy] = p(ziel);
         const g = u ** 1.8;
         return (
           <Ding
-            key={name}
+            key={name ?? figur}
             x={mische(krater[0], zx, g)}
             y={mische(krater[1], zy, g) - h * 0.22 * Math.sin(Math.PI * u)}
-            mass={mische(0.1, mass, g)}
+            mass={mische(mass * 0.03, mass, g)}
             dreh={(i % 2 ? 1 : -1) * (40 + 420 * u)}
           >
-            <div style={{ position: 'absolute', top: still ? -mitte : -mitte }}>
-              {still ? <Bild name={name} box={still} /> : <Element name={name} x={0} y={0} />}
-            </div>
+            {figur ? (
+              <Springer name={figur} licht="vulkaneifel_nacht" />
+            ) : (
+              <div style={{ position: 'absolute', top: -mitte }}>
+                {still ? <Bild name={name} box={still} /> : <Element name={name} x={0} y={0} />}
+              </div>
+            )}
           </Ding>
         );
       })}
@@ -206,7 +230,8 @@ function Vulkan() {
               name={name}
               nach="rechts"
               x={b * (hoch ? 0.02 + 0.32 * i : 0.08 + 0.25 * i) + (s - 2.5) * 150}
-              y={h * (hoch ? 0.45 : 0.75)}
+              // Kleinere rücken höher, damit in jedem Fall Kopf und Schultern im Streifen stehen
+              y={h * (hoch ? 0.45 : 0.75) - (hoch ? 700 : 780) * 0.5 * (1.12 - hoeheVon(name, 1))}
               hoehe={hoeheVon(name, hoch ? 700 : 780)}
               pose={gehen(s * 0.5 + i * 0.25)}
             />
@@ -231,6 +256,51 @@ function Vulkan() {
 }
 
 /* ---------- 2. Mit dem Traktor durchs Dorf ---------- */
+
+/** Haube, Kotflügel und Räder des Traktors, in dessen Einheiten: Das liegt vor der Person am Steuer. */
+const VORDERTEIL =
+  'path("M-180 -124L0 -121L24 -113L40 -121L66 -125L98 -122L116 -109L145 -80L210 -80L210 20L-180 20Z")';
+
+/** Eine Badewanne mit Gast fliegt über das Dorf. Die Person ist unter dem Rand der Wanne abgedeckt. */
+function Wanne() {
+  const { b, h, hoch } = useBild();
+  const s = useSchlag();
+  const u = (s - 0.9) / 3;
+  if (u < 0 || u > 1) return null;
+  return (
+    <Ausschnitt>
+      <Ding
+        x={b * mische(-0.35, 1.35, u)}
+        y={h * (hoch ? 0.38 : 0.6) - h * 0.1 * Math.sin(Math.PI * u)}
+        mass={hoch ? 2.1 : 1.7}
+        dreh={-9 + 16 * u + 4 * Math.sin(s * Math.PI * 2)}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            left: -200,
+            top: -400,
+            width: 400,
+            height: 310,
+            overflow: 'hidden',
+          }}
+        >
+          <Figur
+            frei
+            name="baerenfigur"
+            ansicht="vorn"
+            licht="raeume/backhaus_nacht"
+            x={190}
+            y={440}
+            hoehe={270}
+            pose={{ ...poseFuerFrontal('baerenfigur', 'jubel'), kopf: 7 * Math.sin(s * Math.PI) }}
+          />
+        </div>
+        <Bild name="badewanne" box={[-130, -162, 260, 172]} />
+      </Ding>
+    </Ausschnitt>
+  );
+}
 
 function Dorf() {
   const { b, h, hoch } = useBild();
@@ -277,21 +347,32 @@ function Dorf() {
           borderTop: '7px solid #0b0b0d',
         }}
       />
+      <Wanne />
       <Ausschnitt>
-        <Ding x={x + 90 * mass} y={boden - 105 * mass - rumpeln} dreh={-3}>
+        {/* Die Sängerin sitzt zwischen Überrollbügel und Kotflügel: Traktor, Figur, dann die vordere Hälfte noch einmal */}
+        <Ding x={x} y={boden - rumpeln} mass={mass} dreh={2.5 * Math.sin(s * Math.PI * 2)}>
+          <Element name="traktor" x={0} y={0} />
           <Figur
             frei
             name="saengerin"
-            ansicht="vorn"
             licht="raeume/backhaus_nacht"
-            x={0}
-            y={190}
-            hoehe={680}
-            pose={{ ...poseFuerFrontal('saengerin', 'jubel'), kopf: 8 * Math.sin(s * Math.PI) }}
+            x={84}
+            y={-58}
+            hoehe={235}
+            pose={{
+              ...poseFuer('saengerin', 'sitzen'),
+              oberarm_nah: 48,
+              unterarm_nah: 22,
+              oberarm_fern: 150 + 14 * Math.sin(s * Math.PI * 2),
+              unterarm_fern: 18,
+              hand_form: 'offen',
+              kiefer: 10,
+              kopf: 6 * Math.sin(s * Math.PI),
+            }}
           />
-        </Ding>
-        <Ding x={x} y={boden - rumpeln} mass={mass} dreh={2.5 * Math.sin(s * Math.PI * 2)}>
-          <Element name="traktor" x={0} y={0} />
+          <div style={{ position: 'absolute', clipPath: VORDERTEIL }}>
+            <Element name="traktor" x={0} y={0} />
+          </div>
         </Ding>
         {[0, 1].map((i) => (
           <Ding
@@ -316,6 +397,21 @@ function Dorf() {
           <Bild name="strohballen" box={[-110, -128, 235, 145]} />
         </div>
       </Ding>
+      {/* Riesige Beine laufen quer durchs Bild, der Rest der Person passt nicht hinein */}
+      {s > 2.7 && (
+        <Ausschnitt breit={8}>
+          <Figur
+            frei
+            name="festivalfigur"
+            nach="rechts"
+            licht="raeume/backhaus_nacht"
+            x={b * mische(-0.45, 1.6, (s - 2.7) / 1.9)}
+            y={h * 0.985}
+            hoehe={hoch ? 4000 : 2500}
+            pose={gehen((s - 2.7) * 0.55)}
+          />
+        </Ausschnitt>
+      )}
     </AbsoluteFill>
   );
 }
@@ -492,12 +588,23 @@ function Raumbild({ name, blick, punkte, ab, figur, pose, stand, breite = 1720 }
 
 /* ---------- 4. Wald und Maar ---------- */
 
+/** Wasserlinie von rechts nach links als Teil eines Pfads. */
+const wellen = (b, y, s) =>
+  Array.from({ length: 41 }, (_, i) => {
+    const x = b * (1 - i / 40);
+    return `L${x.toFixed(1)} ${(y + 7 * Math.sin(x / 38 + s * 4)).toFixed(1)}`;
+  }).join('');
+
 function Wald() {
   const { b, h, hoch, p } = useBild();
   const s = useSchlag();
   const welle = feder((s - 1.5) * SCHLAG, 10, 17);
   const auf = feder((s - 2) * SCHLAG, 7, 14);
   const oben = 1.15 - 0.62 * welle;
+  // Das ganze Tier passt in die Bildbreite, die Wasserlinie liegt vor den Felsen
+  const wasser = h * (hoch ? 0.76 : 0.84);
+  const tierMass = hoch ? 1.12 : 1.9;
+  const tierX = (hoch ? 262 : 470) + 12 * s;
   return (
     <AbsoluteFill>
       <Fahrt
@@ -549,46 +656,86 @@ function Wald() {
       )}
       {/* Das Ungeheuer taucht über den Bildrand des Maars hinaus auf */}
       {s >= 1.5 && (
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            width: b,
-            height: h * (hoch ? 0.86 : 0.95),
-            overflow: 'hidden',
-          }}
-        >
-          <Ausschnitt>
-            <Ding
-              x={b * (hoch ? 0.3 : 0.36) + 25 * s}
-              y={h * (hoch ? 0.86 : 0.95) + 950 * (1 - auf)}
-              mass={hoch ? 2.1 : 2}
-              dreh={3 * Math.sin(s * Math.PI)}
-            >
-              <Element name="ungeheuer" x={0} y={0} />
-            </Ding>
-          </Ausschnitt>
-        </div>
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              clipPath: `path("M0 0L${b} 0${wellen(b, wasser, s)}Z")`,
+            }}
+          >
+            <Ausschnitt>
+              <Ding
+                x={tierX}
+                y={wasser + Math.max(-4, 12 + 950 * (1 - auf))}
+                mass={tierMass}
+                dreh={1.5 * Math.sin(s * Math.PI)}
+              >
+                <Element name="ungeheuer" x={0} y={0} />
+              </Ding>
+            </Ausschnitt>
+          </div>
+          {/* Schaum, wo Hals und Buckel aus dem Wasser kommen */}
+          <svg width={b} height={h} style={{ position: 'absolute', opacity: klemme(auf * 2 - 1) }}>
+            {[
+              [-45, 105],
+              [237, 125],
+              [460, 85],
+            ].map(([mitte, breit], i) => (
+              <g
+                key={i}
+                transform={`translate(${tierX + mitte * tierMass} ${wasser + 4}) scale(${tierMass * (1 + 0.05 * Math.sin(s * 6 + i))})`}
+                fill="none"
+                stroke="#d9e4d6"
+                strokeLinecap="round"
+              >
+                <path
+                  d={`M${-breit} 0q${breit * 0.4} 13 ${breit} 11q${breit * 0.6} 1 ${breit} -11`}
+                  strokeWidth={5}
+                />
+                <path
+                  d={`M${-breit * 1.15} 12q${breit * 0.7} 16 ${breit * 1.2} 13M${breit * 0.4} 25q${breit * 0.4} -3 ${breit * 0.75} -12`}
+                  strokeWidth={3}
+                />
+              </g>
+            ))}
+          </svg>
+        </>
       )}
-      {/* Uhu quert ganz vorn */}
+      {/* Der Milan quert oben, das Gesicht des Ungeheuers bleibt frei */}
       <Ding
         x={mische(b * 1.2, b * 0.1, klemme((s - 2.4) / 1.9))}
-        y={h * 0.3 + 60 * Math.sin(s * 4)}
+        y={h * 0.13 + 40 * Math.sin(s * 4)}
         mass={3.4}
         dreh={-14}
       >
         <Element name="milan" x={0} y={0} />
       </Ding>
-      {/* Aus dem Mond wird die Spiegelkugel */}
-      <Ding
-        x={b * (hoch ? 0.5 : 0.52)}
-        y={-560 + 560 * feder((s - 2.9) * SCHLAG, 8, 15)}
-        mass={hoch ? 4 : 3.4}
-        dreh={6 * Math.sin(s * 2.4)}
-      >
-        {s >= 2.9 && <Element name="spiegelkugel" x={0} y={0} />}
-      </Ding>
+      {/* Aus dem Mond wird die Spiegelkugel, jemand reitet darauf */}
+      {s >= 2.7 && (
+        <Ding
+          x={b * (hoch ? 0.6 : 0.8)}
+          y={-900 + 900 * feder((s - 2.7) * SCHLAG, 8, 15)}
+          mass={hoch ? 3.6 : 2.6}
+          dreh={7 * Math.sin(s * 2.4)}
+        >
+          <Element name="spiegelkugel" x={0} y={0} />
+          <Figur
+            frei
+            name="pinkfigur"
+            ansicht="vorn"
+            licht="landschaften/buchenwald_nacht"
+            x={0}
+            y={106}
+            hoehe={105}
+            pose={{
+              ...poseFuerFrontal('pinkfigur', 'sitzen'),
+              ...arme(poseFuerFrontal('pinkfigur', 'jubel')),
+              mimik: 'lachen',
+            }}
+          />
+        </Ding>
+      )}
     </AbsoluteFill>
   );
 }
@@ -656,11 +803,47 @@ const LAUT = [
   { name: 'saengerin', pose: 'singen', farbe: FARBE.lila },
   { name: 'grossauge', pose: 'jubel', farbe: FARBE.gold },
   { name: 'schlagzeuger', pose: 'sticks', farbe: FARBE.rot },
-  { name: 'tollenfigur', pose: 'faust', farbe: FARBE.gruen },
+  { name: 'muff', farbe: FARBE.gruen },
   { name: 'gitarrist', pose: 'faust', farbe: FARBE.gold },
   { name: 'pinkfigur', pose: 'faust', farbe: FARBE.lila },
   { name: 'bassistin', pose: 'faust', farbe: FARBE.rot },
   { name: 'brillenfigur', pose: 'jubel', farbe: FARBE.gruen },
+];
+
+/** Abweichende Lage des Kopfs in der Höhe. */
+const KOPF = { pinkfigur: 0.63, brillenfigur: 0.63, saengerin: 0.7, bassistin: 0.6 };
+
+/**
+ * Dinge, die zwischen den Gesichtern durchfliegen: ab in Schlägen, von und bis als [x in Anteilen, Abstand zur
+ * freien Bahn]. Die Bahn liegt im Querformat über den Köpfen, im Hochformat zwischen den Feldern.
+ */
+const FLUG = [
+  {
+    name: 'brezel',
+    box: [-60, -75, 120, 90],
+    ab: 0.3,
+    von: [-0.2, 0.04],
+    bis: [1.2, 0],
+    mass: 2.8,
+  },
+  {
+    name: 'kaffeekanne',
+    box: [-68, -126, 133, 141],
+    ab: 1.1,
+    von: [1.2, 0.02],
+    bis: [-0.2, 0.03],
+    mass: 2,
+  },
+  { name: 'wurst', box: [-38, -24, 76, 44], ab: 1.8, von: [-0.2, 0.05], bis: [1.2, 0], mass: 5 },
+  { name: 'treckerreifen', ab: 2.3, von: [1.25, 0.05], bis: [-0.25, 0], mass: 1.8, mitte: -75 },
+  {
+    name: 'banane',
+    box: [-100, -95, 215, 105],
+    ab: 2.9,
+    von: [-0.2, 0.05],
+    bis: [1.2, 0],
+    mass: 2,
+  },
 ];
 
 function Gesichter() {
@@ -716,33 +899,68 @@ function Gesichter() {
         const sitzt = name === 'grossauge';
         const hoehe = (hoch ? 2000 : 2150) + 200 * alter;
         // Kopfmitte: stehend bei rund 90 % der Körperhöhe, im Rollstuhl tiefer
-        const kopf = sitzt ? 0.56 : 0.73;
+        const kopf = sitzt ? 0.56 : (KOPF[name] ?? 0.73);
         return (
           <Papier
             key={name}
             saat={`g${i}`}
             grund={farbe}
             punkte={haelfte[seite].map(p)}
-            lage={`scale(${schlag}) rotate(${(i % 3) - 1}deg)`}
+            lage={`translate(${x - b / 2}px, ${y - h / 2}px) scale(${schlag}) rotate(${(i % 3) - 1}deg) translate(${b / 2 - x}px, ${h / 2 - y}px)`}
           >
             <Raster farbe={farbe} winkel={30 * i} kraft={0.3} />
-            <Ding x={x} y={y + hoehe * kopf} dreh={0}>
-              <Figur
-                frei
-                name={name}
-                ansicht="vorn"
-                x={0}
-                y={0}
-                hoehe={hoehe}
-                pose={{
-                  ...poseFuerFrontal(name, pose),
-                  kopf: (i % 2 ? -1 : 1) * 7 * Math.sin(s * Math.PI * 2),
-                }}
+            {name === 'muff' ? (
+              // Der Muff macht nicht mit
+              <Muff
+                bild="meckert_vorn"
+                x={x}
+                y={y + 270}
+                mass={hoch ? 1.75 : 1.65}
+                quetsch={1 + 0.03 * Math.sin(s * 9)}
+                dreh={1.5 * Math.sin(s * 5)}
               />
-            </Ding>
+            ) : (
+              <Ding x={x} y={y + hoehe * kopf} dreh={0}>
+                <Figur
+                  frei
+                  name={name}
+                  ansicht="vorn"
+                  x={0}
+                  y={0}
+                  hoehe={hoehe}
+                  pose={{
+                    ...poseFuerFrontal(name, pose),
+                    kopf: (i % 2 ? -1 : 1) * 7 * Math.sin(s * Math.PI * 2),
+                  }}
+                />
+              </Ding>
+            )}
           </Papier>
         );
       })}
+      <Ausschnitt>
+        {FLUG.map(({ name, box, ab, von, bis, mass, mitte }, i) => {
+          const u = (s - ab) / 1.3;
+          if (u < 0 || u > 1) return null;
+          const bahn = hoch ? 0.52 : 0.14;
+          const [[x1, y1], [x2, y2]] = [von, bis].map(([x, y]) => p([x, bahn + y]));
+          return (
+            <Ding
+              key={name}
+              x={mische(x1, x2, u)}
+              y={mische(y1, y2, u) - h * 0.03 * Math.sin(Math.PI * u)}
+              mass={mass}
+              dreh={(i % 2 ? -1 : 1) * 400 * u}
+            >
+              {box ? (
+                <Bild name={name} box={[-box[2] / 2, -box[3] / 2, box[2], box[3]]} />
+              ) : (
+                <Element name={name} x={0} y={-mitte} />
+              )}
+            </Ding>
+          );
+        })}
+      </Ausschnitt>
     </AbsoluteFill>
   );
 }
@@ -765,6 +983,13 @@ const SOGDINGE = [
   ['gitarre-v', 1.1, [0.1, 1.2]],
   ['bock', 1.3, [0.85, 1.2]],
 ];
+/** Auch Leute geraten in den Sog, der Muff ungern. */
+const SOGLEUTE = [
+  ['fotofigur', 0.2, [1.15, 0.25]],
+  ['muff', 0.55, [0.1, 1.15]],
+  ['dreadfigur', 0.8, [-0.15, 0.3]],
+  ['lederfigur', 1.1, [0.9, 1.25]],
+];
 
 function Sog() {
   const { b, h, p } = useBild();
@@ -775,6 +1000,8 @@ function Sog() {
     <AbsoluteFill>
       <Fahrt
         name="landschaften/steinbruch_nacht"
+        bewegt
+        ohne="glutherz"
         laenge={4}
         von={[960, 420, 840]}
         bis={[960, 330, 330]}
@@ -842,7 +1069,28 @@ function Sog() {
           </Ding>
         );
       })}
-      <Ding x={mx} y={my} mass={mische(0.7, 1.5, klemme(s / 2.5)) * puls}>
+      {SOGLEUTE.map(([name, ab, von], i) => {
+        const u = klemme((s - ab) / 1.4);
+        if (s < ab || u >= 1) return null;
+        const [x, y] = p(von);
+        const g = u ** 1.6;
+        return (
+          <Ding
+            key={name}
+            x={mische(x, mx, g)}
+            y={mische(y, my, g)}
+            mass={mische(1, 0.03, g)}
+            dreh={(i % 2 ? -1 : 1) * 420 * g}
+          >
+            {name === 'muff' ? (
+              <Muff bild="beleidigt_vorn" y={130} mass={1.1} />
+            ) : (
+              <Springer name={name} licht="landschaften/steinbruch_nacht" />
+            )}
+          </Ding>
+        );
+      })}
+      <Ding x={mx} y={my} mass={mische(1.1, 2, klemme(s / 2.5)) * puls}>
         <Element name="glutherz" x={0} y={0} />
       </Ding>
     </AbsoluteFill>
@@ -885,6 +1133,9 @@ const AUFSCHLAG = 1.5;
 /** Ab hier ist die Band nicht mehr auf der Bühne, sondern in der Luft. */
 const ABSPRUNG = 1;
 
+/** Schlag, in dem der Muff ins Schlussbild fällt. */
+const MUFF_AB = 2.4;
+
 function Buehne() {
   const { b, h, hoch } = useBild();
   const s = useSchlag();
@@ -892,6 +1143,8 @@ function Buehne() {
   const titel = feder((s - AUFSCHLAG) * SCHLAG, 19, 21);
   const rums = Math.exp(-Math.max(0, s - AUFSCHLAG) * 3.2) * (s > AUFSCHLAG ? 1 : 0);
   const hoehe = hoch ? 600 : 560;
+  const muffFall = klemme(((s - MUFF_AB) * SCHLAG) / 0.22) ** 2;
+  const muffAlter = (s - MUFF_AB) * SCHLAG - 0.22;
   const sitzer = (vorn) =>
     BANK.filter(({ name }) => (name === 'elfe') === vorn).map(
       ({ name, ab, steht, quer, hoch: platzHoch }) => {
@@ -985,6 +1238,21 @@ function Buehne() {
         </Ding>
         {sitzer(false)}
         {sitzer(true)}
+        {/* Der Muff fällt zuletzt vor die Bank und bleibt schlecht gelaunt liegen */}
+        {s >= MUFF_AB && (
+          <Ausschnitt breit={3}>
+            <Muff
+              bild={s < MUFF_AB + 1.6 ? 'meckert_vorn' : 'beleidigt_vorn'}
+              x={b / 2}
+              y={h * (hoch ? 0.93 : 0.985) - h * 0.8 * (1 - muffFall)}
+              mass={hoch ? 0.8 : 0.62}
+              quetsch={
+                1 - 0.35 * (muffFall < 1 ? 0 : Math.exp(-muffAlter * 7) * Math.cos(muffAlter * 24))
+              }
+              dreh={-25 * (1 - muffFall)}
+            />
+          </Ausschnitt>
+        )}
       </AbsoluteFill>
       {s >= AUFSCHLAG && (
         <div
