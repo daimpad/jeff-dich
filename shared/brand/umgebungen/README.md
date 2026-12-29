@@ -35,10 +35,11 @@ Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<z
 
 - **Kino:** Bei Tag ist die Leinwand leer (Gruppe `leinwand`), bei Nacht läuft ein Vulkanfilm (Gruppe `film`). Beide lassen
   sich durch eigene Bilder oder Videos ersetzen. Die drei Sitzreihen sind einzelne Gruppen.
-- **Beweglich gedacht:** `discoherz`, `lichterkette`, `schwenkgrill`, `bus`, `projektorstrahl`, `ofen`.
-- **Einrichtung einzeln:** 29 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `hirsch`, `bus`, `brot`.
+- **Beweglich gedacht:** `spiegelschaedel`, `lichterkette`, `schwenkgrill`, `bus`, `projektorstrahl`, `ofen`.
+- **Einrichtung einzeln:** 31 Objekte unter `objekte/`, etwa `kinosessel`, `popcornwagen`, `zapfanlage`, `hirschschaedel`, `bus`, `brot`.
 
-Gezeichnet in `tools/umgebungen/raeume.py` (Szenen), `moebel.py` (Einrichtung) und `freihand.py` (runde Ecken, Rohre,
+Gezeichnet in `tools/umgebungen/raeume.py` (Szenen), `moebel.py` (Einrichtung), `motive.py` (Schädel, Kerzen,
+Dornen, Blitze, Tourbus), `raumlicht.py` (Schattenflächen, Lichtschnitte, Glutkruste) und `freihand.py` (runde Ecken, Rohre,
 Schrift als Pfade aus Alata).
 
 ## Vulkantypen
