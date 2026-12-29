@@ -2,9 +2,12 @@
 
 import math
 
-from zeichnen import (
-    ballung, hand, herz_d, kreis, maske, n, pfad, poly, rechteck, rund, strom, technik, wuerfel,
+from rock import (
+    BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, EISEN, EISEN_L, KNOCHEN, KNOCHEN_L, MESSING, MESSING_L, OLIV_L, RUSS, RUSS_L,
+    SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, balken, blitz, bogen, bruchstein, ein, fensterlicht, fl, gluehen, grasbueschel, kratzer, niete, platt,
+    rad_d, rau, rollizeichen, schieferdach, schn, stange, stueck, viereck, zug,
 )
+from zeichnen import LINIE, maske, mische, n, pt, strom, technik, wuerfel
 from vulkane import (  # noqa: F401
     GLUT, GOLD, HERZEN, LAVA, ROSA, ROT, ausbruch, basaltkuppe, caldera, herzen, schlackenkegel, vulkan, vulkan_ausbruch, vulkan_klein, vulkan_mittel, zwillingsvulkan,
 )
@@ -12,14 +15,14 @@ from vulkane import (  # noqa: F401
 # Metal-Plattencover: dunkle Grün- und Petroltöne, Knochengelb als Licht, nur Glut leuchtet.
 # TAG ist ein glühender Abend, NACHT eine Mondnacht.
 TAG = dict(
-    himmel=['#241A20', '#4A2C2A', '#7D4630', '#B4713C'], wolke='#3A2828', wolke2='#2A1D20', fern='#3B2C2E', fern2='#33302A',
+    himmel=['#1A2B2E', '#3B4140', '#7F5A42', '#C2925A'], wolke='#2C3A3B', wolke2='#1F2A2C', fern='#3B2C2E', fern2='#33302A',
     wald='#2C3A2E', wald2='#1A211D', laub='#44492A', laub2='#2A301E', wiese='#4A4E2A', wiese2='#363D22',
     acker='#6B5230', acker2='#8A6A3C', raps='#94702A', stamm='#3A271B', fels='#40364E', fels2='#272033',
     basalt='#43444A', basalt2='#2B2B30', basaltkopf='#6A6A68', putz='#C2B594', putz2='#94866A',
     schiefer='#33333A', schiefer2='#232328', fenster='#F28A1D', wasser='#2C3A3D', wasser2='#A58E68',
     weg='#8F7A55', ginster='#C98F2C', tuer='#4C2A1A', fels3='#5C4C62', fels4='#6A4650', kohle='#130F1C',
     schlacke='#5E3230', schlacke2='#3E2022', schlacke3='#7E4A3C', laden='#3E4A38', dampf='#CDB08C', stern=None,
-    lampe='#F28A1D', mond='#E9A24A', mond2='#C97B32', strich='#8C5A42', rauch='#2C2224', rauch2='#6E2219',
+    lampe='#F28A1D', mond='#EBC787', mond2='#CDA05C', strich='#8A7560', rauch='#2C2224', rauch2='#6E2219',
 )
 NACHT = dict(
     himmel=['#0B1113', '#13211F', '#20372F', '#35523F'], wolke='#1F2C2A', wolke2='#16211F', fern='#1A2B27', fern2='#142B24',
@@ -38,377 +41,430 @@ METALL, METALL2, DUNKEL, SCHWARZ = '#C9CED2', '#9AA1A8', '#3A3F47', '#24272D'
 # --- Pflanzen und Gelände -------------------------------------------------
 
 def fichte(p, h=120, seed=1):
-    """Fichte mit hängenden, ungleichen Ästen; die Spitze neigt sich leicht."""
-    z = wuerfel(seed)
-    b, stufen = h * z.uniform(0.25, 0.31), 6
-    nx = h * z.uniform(-0.025, 0.025)
-    seiten = {-1: [], 1: []}
-    for s in seiten:
-        for i in range(1, stufen + 1):
-            f = i / stufen
-            y = -h + h * 0.88 * f ** 0.92 + z.uniform(-0.015, 0.015) * h
-            w = b * (0.2 + 0.8 * f) * z.uniform(0.84, 1.1)
-            seiten[s].append((s * w + nx * (1 - f), y, s * w * z.uniform(0.42, 0.56) + nx * (1 - f), y - h * 0.045))
-    d = f'M{n(nx)} {n(-h)}'
-    x0, y0 = nx, -h
-    for i, (x, y, xi, yi) in enumerate(seiten[1]):
-        d += f'Q{n(x0 + (x - x0) * 0.3)} {n(y - h * 0.045)} {n(x)} {n(y)}'
-        if i < stufen - 1:
-            d += f'Q{n((x + xi) / 2)} {n(y + h * 0.004)} {n(xi)} {n(yi)}'
-            x0, y0 = xi, yi
-    lx, ly = seiten[-1][-1][:2]
-    rx, ry = seiten[1][-1][:2]
-    d += f'Q{n(rx * 0.6)} {n(ry + h * 0.035)} {n(rx * 0.3)} {n(ry - h * 0.004)}Q0 {n(ry + h * 0.045)} {n(lx * 0.35)} {n(ly)}Q{n(lx * 0.7)} {n(ly + h * 0.03)} {n(lx)} {n(ly)}'
-    for i in range(stufen - 1, -1, -1):
-        x, y = seiten[-1][i][:2]
-        xi, yi = seiten[-1][i - 1][2:] if i else (nx, -h)
-        d += f'Q{n(xi + (x - xi) * 0.3)} {n(y - h * 0.045)} {n(xi)} {n(yi)}'
-        if i:
-            xa, ya = seiten[-1][i - 1][:2]
-            d += f'Q{n((xa + xi) / 2)} {n(ya + h * 0.004)} {n(xa)} {n(ya)}'
-    d += 'Z'
-    o = poly([(-h * 0.035, 0), (-h * 0.022, -h * 0.16), (h * 0.022, -h * 0.16), (h * 0.04, 0)], p['stamm'])
-    schatten = rund([(nx + h * 0.01, -h * 1.02), (h * 0.05, -h * 0.72), (h * 0.02, -h * 0.55), (h * 0.075, -h * 0.4), (h * 0.04, -h * 0.25), (h * 0.09, 0), (h * 0.5, 0), (h * 0.5, -h)], True)
-    zweige = ''.join(pfad(f'M{n(s * h * f * 0.12)} {n(-h + h * f)}q{n(s * h * 0.03)} {n(h * 0.028)} {n(s * h * 0.07)} {n(h * 0.03)}', 'none', 0.55)
-                     for s, f in ((-1, 0.36), (1, 0.47), (-1, 0.6), (1, 0.7), (-1, 0.78)))
-    return o + pfad(d, p['wald'], 0) + maske(d, pfad(schatten, p['wald2'], 0) + (zweige if h > 80 else '')) + pfad(d)
+    """Zerzauste Wetterfichte: schwarze Schattenseite, Lichtschnitte entlang der Äste, abgebrochene Zweige."""
+    z = wuerfel(seed * 101 + round(h))
+    st, nei = 8 if h < 100 else 11, z.uniform(-0.05, 0.05) * h
+    li, re, hell, dunkel = [], [], [], []
+    for i in range(1, st + 1):
+        t = i / st
+        y, mx = -h + h * 0.95 * t, nei * (1 - t)
+        for s, seite in ((-1, li), (1, re)):
+            w = h * 0.27 * t ** 0.85 * z.uniform(0.62, 1.12) + h * 0.015
+            tip = (mx + s * w, y + h * z.uniform(0.0, 0.045))
+            seite += [tip, (mx + s * w * z.uniform(0.55, 0.7), y - h * 0.004), (mx + s * w * z.uniform(0.25, 0.42), y - h * z.uniform(0.0, 0.025))]
+            for q in (0.0, 0.035):
+                a = (mx + s * w * 0.1, y - h * (0.055 + q))
+                if s < 0 and t > 0.1:
+                    hell.append((a, (mx - w * z.uniform(0.6, 0.92), y - h * q * 0.6 - 1), h * 0.011, -0.1))
+                elif z.random() < 0.4 and t > 0.25 and not q:
+                    hell.append((a, (mx + w * z.uniform(0.35, 0.7), y - 2), h * 0.006, 0.1))
+        dunkel.append((mx + z.uniform(-0.02, 0.05) * h, y))
+    d = 'M' + 'L'.join(pt(q) for q in [(nei, -h * 1.03)] + re + [(0, -h * 0.03)] + li[::-1]) + 'Z'
+    schatten = 'M' + 'L'.join(pt(q) for q in [(nei, -h * 1.1)] + [(x + (h * 0.03 if i % 2 else -h * 0.015), y) for i, (x, y) in enumerate(dunkel)] + [(h, 0), (h, -h * 1.1)]) + 'Z'
+    stamm = fl(rau([(-h * 0.035, 2), (-h * 0.022, -h * 0.16), (h * 0.022, -h * 0.16), (h * 0.045, 2)]), LINIE) + schn([((-h * 0.012, 0), (-h * 0.008, -h * 0.05), h * 0.012)], p['stamm'])
+    return stamm + fl(d, p['wald']) + maske(d, fl(schatten, p['wald2'])) + zug(d, 0.8) + schn(hell, mische(p['wald'], p['ginster'], 0.32))
+
+
+def _laub(x, y, r, z, m=17):
+    """Büschel aus spitzen Blättern."""
+    v = z.uniform(0, 1)
+    return [(x + math.cos((i + v) * 2 * math.pi / m) * r * (z.uniform(0.98, 1.16) if i % 2 else z.uniform(0.78, 0.9)),
+             y + math.sin((i + v) * 2 * math.pi / m) * r * (z.uniform(0.98, 1.16) if i % 2 else z.uniform(0.78, 0.9))) for i in range(m)]
 
 
 def laubbaum(p, h=130, seed=1):
-    """Laubbaum mit gewachsenem Stamm, Astgabel und lockerer Krone."""
-    z = wuerfel(seed)
-    q = h * z.uniform(-0.04, 0.04)
-    stamm = rund([(-h * 0.085, 2), (-h * 0.045, -h * 0.07), (-h * 0.035 + q * 0.5, -h * 0.24), (-h * 0.13 + q, -h * 0.46)])
-    stamm += f'L{n(-h * 0.08 + q)} {n(-h * 0.5)}L{n(q)} {n(-h * 0.34)}L{n(h * 0.1 + q)} {n(-h * 0.5)}L{n(h * 0.14 + q)} {n(-h * 0.45)}'
-    stamm += rund([(h * 0.14 + q, -h * 0.45), (h * 0.04 + q * 0.5, -h * 0.25), (h * 0.045, -h * 0.07), (h * 0.09, 2)]).replace('M', 'L', 1) + 'Z'
-    b, hh = h * z.uniform(0.25, 0.34), h * z.uniform(0.24, 0.3)
-    kr = [(q, -h * 0.66, h * 0.2)]
-    m = z.randint(7, 9)
+    """Knorrige Hutebuche: gedrehter Stamm, sichtbare Äste, gezacktes Laub mit schwarzer Unterseite."""
+    z = wuerfel(seed * 57 + 3)
+    q = h * z.uniform(-0.05, 0.05)
+    ast = [((q * 0.6, -h * 0.3), (-h * 0.13 + q, -h * 0.44), (-h * 0.25 + q, -h * 0.55), 0.06), ((q * 0.6, -h * 0.32), (h * 0.12 + q, -h * 0.42), (h * 0.27 + q, -h * 0.5), 0.055), ((q * 0.6, -h * 0.3), (q, -h * 0.5), (h * 0.03 + q, -h * 0.72), 0.06)]
+    o = fl(''.join(strom([a, b, c], [h * w, h * w * 0.7, h * 0.012]) for a, b, c, w in ast), LINIE)
+    stamm = strom([(h * 0.01, 3), (-h * 0.012, -h * 0.1), (h * 0.012 + q * 0.4, -h * 0.22), (q * 0.7, -h * 0.4)], [h * 0.2, h * 0.095, h * 0.085, h * 0.1])
+    o += stueck(stamm, p['stamm'], None, 0.9, h * 0.02, 0.8, schn([((-h * 0.03 + i * h * 0.016, -h * 0.02 - i * 2), (-h * 0.02 + i * h * 0.012 + q * 0.4, -h * z.uniform(0.18, 0.32)), h * 0.008, 0.06) for i in range(4)], BRETT_L))
+    b, hh = h * z.uniform(0.25, 0.31), h * z.uniform(0.2, 0.25)
+    m = 8 if h < 100 else 10
+    kr = [(q, -h * 0.68, h * 0.2)]
     for i in range(m):
-        w = 2 * math.pi * i / m + z.uniform(-0.2, 0.2)
-        kr.append((q + math.cos(w) * b * z.uniform(0.6, 0.85), -h * 0.66 + math.sin(w) * hh * z.uniform(0.6, 0.85), h * z.uniform(0.105, 0.15)))
-    return pfad(stamm, p['stamm']) + ballung(kr, p['laub'], z, 1, p['laub2'], 0.45 if h > 70 else 0.15)
+        w = 2 * math.pi * i / m + z.uniform(-0.22, 0.22)
+        f = 0.82 if math.sin(w) > 0.5 else 1.0
+        kr.append((q + math.cos(w) * b * z.uniform(0.78, 1.04), -h * 0.68 + math.sin(w) * hh * z.uniform(0.75, 1.0) * f, h * z.uniform(0.1, 0.155)))
+    kr.sort(key=lambda c: -c[1])
+    e = ein()
+    rand = ''.join('M' + 'L'.join(pt(c) for c in _laub(x + e * 0.8, y + e, r + 3.2 * e, wuerfel(i), 17)) + 'Z' for i, (x, y, r) in enumerate(kr))
+    flaeche, hell, dunkel = '', [], []
+    for i, (x, y, r) in enumerate(kr):
+        flaeche += 'M' + 'L'.join(pt(c) for c in _laub(x, y, r, wuerfel(i), 17)) + 'Z'
+        k = max(4, int(r / (2.6 * e)))
+        for _ in range(k):
+            w, g = z.uniform(3.2, 5.2), z.uniform(0.35, 0.95)
+            a = (x + math.cos(w) * r * g, y + math.sin(w) * r * g)
+            l = r * z.uniform(0.22, 0.42)
+            hell.append((a, (a[0] + l * 0.75, a[1] + l * z.uniform(-0.5, 0.5)), max(1.2 * e, r * 0.06), 0.16))
+        for _ in range(int(k * 1.3)):
+            w, g = z.uniform(-0.3, 2.3), z.uniform(0.45, 1)
+            a = (x + math.cos(w) * r * g, y + math.sin(w) * r * g)
+            l = r * z.uniform(0.35, 0.6)
+            dunkel.append((a, (a[0] - l * z.uniform(0.3, 0.9), a[1] - l * z.uniform(0.1, 0.6)), max(1.6 * e, r * 0.1), 0.14))
+    return o + fl(rand, LINIE) + fl(flaeche, p['laub']) + schn(dunkel, LINIE) + schn(hell, mische(p['laub'], p['ginster'], 0.42))
 
 
 def ginster(p, seed=3):
-    """Eifelgold: blühender Ginsterbusch mit überhängenden Ruten, etwa 220 breit."""
+    """Eifelgold: wilder Ginster, schwarze Ruten wie Drahtborsten, Blüten als kleine Flammen. Etwa 220 breit."""
     z = wuerfel(seed)
-    o = ballung([(x, y, r) for x, y, r in ((-58, -26, 26), (-28, -44, 32), (8, -50, 34), (42, -40, 30), (66, -22, 22), (0, -22, 26))], p['laub2'], z, 1, None, 0)
     ruten = []
-    for i in range(17):
-        w = math.radians(-172 + i * 10.3 + z.uniform(-5, 5))
-        r = z.uniform(78, 128)
-        e = (math.cos(w) * r, math.sin(w) * r + abs(math.cos(w)) * 16)
-        ruten.append([(i * 1.6 - 13, 0), (e[0] * 0.34, e[1] * 0.6 - 8), (e[0] * 0.72, e[1] * 0.97 - 6), e])
+    for i in range(23):
+        w = math.radians(-174 + i * 7.6 + z.uniform(-5, 5))
+        r = z.uniform(84, 130) * (0.82 + 0.18 * abs(math.sin(w)))
+        e = (math.cos(w) * r, math.sin(w) * r + abs(math.cos(w)) * 14)
+        ruten.append([(i * 1.4 - 15, 2), (e[0] * 0.34, e[1] * 0.6 - 8), (e[0] * 0.72, e[1] * 0.97 - 6), e])
     z.shuffle(ruten)
+    busch = 'M' + 'L'.join(pt((math.cos(a) * r * 1.15, math.sin(a) * r * 0.74 + 2)) for i, a in enumerate(-math.pi + i * math.pi / 24 for i in range(25)) for r in ((82 if i % 2 else 58) * z.uniform(0.85, 1.1),)) + 'Z'
+    o = fl(busch, LINIE) + fl(''.join(strom(a, [5, 4.2, 3, 0.6]) for a in ruten), LINIE)
+    o += schn([(a[0], a[2], 1.7, -0.08 if a[3][0] < 0 else 0.08) for a in ruten], p['laub']) + schn([((a[1][0] - 2, a[1][1] - 2), a[3], 1.0, -0.05 if a[3][0] < 0 else 0.05) for a in ruten[::2]], OLIV_L)
+    rand, voll, licht = '', '', ''
     for a in ruten:
-        o += pfad(rund(a), 'none', 2.2) + pfad(rund(a), 'none', 1.0, linie=p['laub'])
-    for a in ruten:
-        for f in (0.38, 0.52, 0.64, 0.76, 0.88, 1.0):
-            s = f * 3
-            j = min(2, int(s))
-            x = a[j][0] + (a[j + 1][0] - a[j][0]) * (s - j) + z.uniform(-6, 6)
-            y = a[j][1] + (a[j + 1][1] - a[j][1]) * (s - j) + z.uniform(-5, 5)
-            # Schmetterlingsblüte: zwei Blütenblätter und ein Kiel
-            g, w = z.uniform(5, 7.6), z.uniform(-40, 40)
-            o += f'<g transform="translate({n(x)} {n(y)}) rotate({n(w)})">' + pfad(
-                f'M0 {n(g * 0.9)}C{n(-g * 1.5)} {n(g * 0.3)} {n(-g * 1.1)} {n(-g * 1.1)} 0 {n(-g * 0.45)}C{n(g * 1.1)} {n(-g * 1.1)} {n(g * 1.5)} {n(g * 0.3)} 0 {n(g * 0.9)}Z', p['ginster'], 0.55) + '</g>'
-    return o
+        for j in range(9):
+            s = (0.36 + j * 0.08 + z.uniform(-0.03, 0.03)) * 3
+            i = min(2, int(s))
+            x, y = (a[i][c] + (a[i + 1][c] - a[i][c]) * (s - i) + z.uniform(-5, 5) for c in (0, 1))
+            g, w = z.uniform(6, 10) * (1.1 - 0.05 * j), math.atan2(y + 20, x) + z.uniform(-0.9, 0.9)
+            for q, ziel in ((1.45, 'r'), (1, 'v'), (0.5, 'l')):
+                b = [(-0.55, 0), (-0.1, 0.42), (0.95, 0.1), (0.25, -0.05), (0.7, -0.45), (-0.1, -0.4)]
+                t = 'M' + 'L'.join(pt((x + (math.cos(w) * u - math.sin(w) * v) * g * q, y + (math.sin(w) * u + math.cos(w) * v) * g * q)) for u, v in b) + 'Z'
+                if ziel == 'r':
+                    rand += t
+                elif ziel == 'v':
+                    voll += t
+                elif x < 30:
+                    licht += t
+    return o + fl(rand, LINIE) + fl(voll, p['ginster']) + fl(licht, STROH_L) + grasbueschel((-60, -24, 20, 58), 22)
 
 
 def basaltsaeulen(p, hoehen=(150, 215, 270, 330, 300, 240, 180, 120), glut=True, schutt=True, seed=6):
-    """Gewachsene Säulen: ungleich breit, leicht geneigt, mit Bruchkanten; aus den Fugen glüht es."""
+    """Basaltorgel: sechseckige Säulen, je eine Seite tiefschwarz, gebrochene Köpfe; tief in den Fugen glüht es."""
     z = wuerfel(seed)
     breiten = [46 * z.uniform(0.82, 1.2) for _ in hoehen]
-    x, o = -sum(breiten) / 2, ''
+    links, o = -sum(breiten) / 2, ''
+    x, glutfugen = links, ''
     for i, (h, b) in enumerate(zip(hoehen, breiten)):
-        nei, f = z.uniform(-5, 5) if schutt else 0, z.uniform(0.3, 0.48)
-        yl, yr, ym = -h + z.uniform(-5, 5), -h + z.uniform(-5, 5), -h + z.uniform(7, 12)
-        links = [(x, 0), (x + nei, yl), (x + nei + b * f, ym), (x + b * f, 0)]
-        rechts = [(x + b * f, 0), (x + nei + b * f, ym), (x + nei + b, yr), (x + b, 0)]
-        o += poly(links, p['basalt'], 0) + poly(rechts, p['basalt2'], 0)
-        for j in range(1, int(h // 62) + 1):
-            y = -h + j * 62 + z.uniform(-16, 16)
-            if y < -16:
-                v, s = nei * -y / h, z.uniform(4, 9)
-                o += poly([(x + v, y), (x + v + b * f, y + s)], 'none', 0.6, zu=False)
-                if z.random() < 0.7:
-                    o += poly([(x + v + b * f, y + s), (x + v + b, y + z.uniform(-2, 3))], 'none', 0.6, zu=False)
-        for _ in range(int(h // 90)):
-            xx, yy = x + b * z.uniform(0.15, 0.8), -z.uniform(20, h - 30)
-            o += pfad(f'M{n(xx)} {n(yy)}l{n(z.uniform(-3, 3))} {n(z.uniform(9, 20))}', 'none', 0.5)
-        o += poly([(x + nei + b * f, ym), (x + b * f, 0)], 'none', 0.7, zu=False)
-        o += poly([(x, 0), (x + nei, yl), (x + nei + b, yr), (x + b, 0)], 'none', 1)
-        kopf = [(x + nei, yl), (x + nei + b * 0.26, -h - z.uniform(9, 14)), (x + nei + b * 0.74, -h - z.uniform(8, 13)), (x + nei + b, yr), (x + nei + b * f, ym)]
-        o += poly(kopf, GOLD if glut and i % 3 == 0 else (GLUT if glut and i % 3 == 1 else p['basaltkopf']))
-        if glut and i in (1, 4, 6):
-            o += pfad(strom([(x + b + nei * 0.7, -h * 0.72), (x + b - 4, -h * 0.55), (x + b + 3, -h * 0.36), (x + b - 2, -h * 0.2), (x + b, -h * 0.06)], [2, 8, 6, 9, 2]), GLUT, 0.6)
+        nei, f = z.uniform(-5, 5) if schutt else 0, z.uniform(0.56, 0.7)
+        yl, yr, ym = -h + z.uniform(-7, 4), -h + z.uniform(-4, 9), -h + z.uniform(9, 16)
+        umriss = [(x, 0), (x + nei, yl), (x + nei + b * 0.3, -h - z.uniform(9, 15)), (x + nei + b * 0.74, -h - z.uniform(7, 13)), (x + nei + b, yr), (x + b, 0)]
+        d = rau(umriss, 1.6, 30)
+        schatten = rau([(x + b * f, 4), (x + nei * 0.5 + b * (f - 0.06), -h * 0.5), (x + nei + b * f, ym), (x + nei + b * 1.1, yr - 3), (x + b * 1.1, 4)], 2.6, 16)
+        kopf = rau([(x + nei + 1, yl), (x + nei + b * 0.3, -h - 12), (x + nei + b * 0.74, -h - 10), (x + nei + b - 1, yr), (x + nei + b * f, ym)], 0.8, 12)
+        innen = fl(schatten, p['basalt2']) + fl(kopf, p['basaltkopf']) + schn([((x + nei + 3, yl + 1), (x + nei + b * f, ym + 1), 2.6, 0.02), ((x + nei + b * f, ym), (x + nei + b, yr + 1), 2.2, 0.02)], LINIE)
+        dunkel, hell = [], []
+        for j in range(1, int(h // 54) + 1):
+            y = -h + j * 54 + z.uniform(-14, 14)
+            if y < -14:
+                v, s = nei * -y / h, z.uniform(3, 9)
+                dunkel += [((x + v - 2, y), (x + v + b * f, y + s), z.uniform(2, 4), 0.05), ((x + v + b * f, y + s), (x + v + b, y - 1), 2, 0.05)]
+                hell.append(((x + v + 3, y + 5), (x + v + b * f * z.uniform(0.5, 0.95), y + s + 4), 1.3, 0.03))
+        for _ in range(int(h // 34)):
+            t, u = z.uniform(0.04, 0.9), z.uniform(0.06, f - 0.1)
+            l = z.uniform(14, 44)
+            hell.append(((x + b * u + nei * t, -h * t), (x + b * u + nei * t + z.uniform(-1.5, 1.5), min(-3, -h * t + l)), z.uniform(0.8, 2.0) * (1.25 - u), 0.02))
+        for _ in range(int(h // 40)):
+            t = z.uniform(0.04, 0.85)
+            dunkel.append(((x + b * f + nei * t, -h * t), (x + b * (f - z.uniform(0.12, 0.26)) + nei * t, -h * t + z.uniform(4, 12)), 1.9, 0.05))
+        innen += schn(dunkel, LINIE) + schn(hell, mische(p['basaltkopf'], KNOCHEN, 0.28))
+        i_ = d
+        o += fl(d, p['basalt']) + maske(i_, innen) + zug(d, 1.15)
+        if glut and i < len(hoehen) - 1 and i in (0, 2, 4, 5):
+            t = min(h, hoehen[i + 1])
+            lauf = [(x + b + nei * 0.5 + z.uniform(-1, 1), -t * 0.82), (x + b - 2.5, -t * 0.62), (x + b + 2, -t * 0.42), (x + b - 1.5, -t * 0.22), (x + b, -t * 0.04)]
+            glutfugen += fl(strom(lauf, [0.6, 7, 5, 8.5, 2]), LAVA) + fl(strom(lauf, [0.2, 2.8, 1.6, 3.6, 0.6]), GOLD)
         x += b
+    o += glutfugen
     if schutt:
         w = sum(breiten) / 2
-        for xx, g in ((-w + 8, 15), (-w + 40, 11), (-w * 0.35, 13), (w * 0.1, 10), (w * 0.52, 16), (w - 22, 12), (w + 10, 15)):
-            o += poly([(xx - g, 3), (xx - g * 1.1, -g * 0.7), (xx - g * 0.3, -g * 1.25), (xx + g * 0.8, -g), (xx + g * 1.15, -g * 0.2), (xx + g * 0.8, 4)], p['basalt'], 0.9)
-            o += poly([(xx - g * 0.3, -g * 1.25), (xx, -g * 0.5), (xx + g * 1.15, -g * 0.2)], 'none', 0.55, zu=False)
+        for xx, g in ((-w + 6, 17), (-w + 44, 11), (-w * 0.35, 14), (w * 0.1, 11), (w * 0.52, 18), (w - 24, 12), (w + 8, 15)):
+            o += stueck(rau([(xx - g, 4), (xx - g * 1.15, -g * 0.6), (xx - g * 0.4, -g * 1.3), (xx + g * 0.6, -g * 1.05), (xx + g * 1.2, -g * 0.2), (xx + g * 0.8, 5)], 0.8), p['basaltkopf'], BRUCH_L, 0.9, 5)
+            o += schn([((xx - g * 0.3, -g * 1.2), (xx + g * 0.1, -g * 0.1), 1.5), ((xx + g * 0.05, -g * 0.4), (xx + g, -g * 0.3), 1.3)], LINIE)
+        o += grasbueschel((-w - 6, -w + 62, w * 0.3, w - 6), 18)
     return o
 
 
 def felsbrocken(p):
-    """Bemooster Basaltblock."""
-    d = hand([(-64, 2), (-73, -16), (-68, -33), (-49, -47), (-40, -61), (-14, -70), (8, -65), (25, -68), (44, -53), (53, -36), (67, -24), (70, -9), (60, 3), (20, 0), (-24, 4)])
-    o = pfad(d, p['basalt'], 0)
-    innen = poly([(25, -70), (18, -42), (30, -24), (22, 6), (80, 8), (80, -70)], p['basalt2'], 0)
-    innen += pfad(rund([(-80, -30), (-58, -34), (-46, -26), (-34, -44), (-16, -48), (-4, -38), (10, -54), (22, -50), (32, -80), (-60, -90)], True), p['laub'], 0.7)
-    innen += poly([(18, -42), (30, -24), (22, 6)], 'none', 0.7, zu=False) + poly([(30, -24), (52, -30)], 'none', 0.6, zu=False)
-    innen += poly([(-30, -36), (-24, -20), (-34, -6)], 'none', 0.6, zu=False) + poly([(-24, -20), (-8, -14)], 'none', 0.5, zu=False)
-    o += maske(d, innen) + pfad(d)
-    for x, s in ((-66, -1), (-58, 1), (56, -1), (64, 1)):
-        o += pfad(f'M{x} 4q{s * 2} -9 {s * 7} -15M{x} 4q0 -8 {-s * 3} -12', 'none', 0.7)
-    return o
+    """Gespaltener Basaltblock mit Moos in den Kerben."""
+    d = rau([(-66, 3), (-75, -14), (-66, -34), (-52, -44), (-44, -62), (-18, -72), (2, -64), (12, -71), (30, -66), (46, -50), (54, -33), (69, -22), (72, -6), (60, 4)], 1.4, 18)
+    flanke = rau([(14, -80), (4, -52), (18, -38), (8, -20), (22, 8), (90, 8), (90, -80)], 1.5, 12)
+    keil = rau([(-46, -66), (-34, -46), (-42, -28), (-28, -10), (-36, 8), (-28, 8), (-18, -10), (-30, -28), (-24, -46), (-34, -68)], 1, 12)
+    moos = rau([(-80, -30), (-64, -28), (-58, -20), (-52, -32), (-42, -30), (-36, -44), (-26, -40), (-20, -54), (-8, -50), (-2, -60), (12, -56), (20, -90), (-80, -90)], 1.4, 8)
+    innen = fl(flanke, p['basalt2']) + fl(moos, p['laub']) + kratzer((-72, -72, 84, 40), 34, OLIV_L, 62, (5, 12), (0.7, 1.5), 4) + fl(keil, LINIE)
+    innen += kratzer((-64, -28, 66, 26), 12, p['basaltkopf'], 64, (10, 24), (0.8, 1.8), 5) + kratzer((24, -56, 40, 48), 9, p['basaltkopf'], 70, (8, 20), (0.6, 1.3), 6)
+    innen += schn([((14, -66), (4, -50), 2.4), ((4, -50), (18, -38), 2), ((18, -38), (8, -20), 2.6), ((8, -20), (22, 6), 2), ((18, -38), (52, -30), 1.6), ((8, -20), (-14, -14), 1.6)], LINIE)
+    return stueck(d, p['basalt'], None, 1.1, 6, 1.1, innen) + grasbueschel((-68, -52, 40, 66), 24)
 
 
 # --- Bauten ---------------------------------------------------------------
 
-def fenster(x, y, b, h, p, bogen=False, laden=False):
-    if bogen:
-        d = f'M{x} {y + h}L{x + 0.6} {y + b * 0.55}Q{x + b * 0.2} {y + b * 0.1} {x + b / 2} {y}Q{x + b * 0.85} {y + b * 0.12} {x + b} {y + b * 0.55}L{x + b} {y + h}Z'
-        return pfad(d, p['fenster'], 0.8) + poly([(x + b / 2, y + 1), (x + b / 2, y + h)], 'none', 0.45, zu=False) + poly([(x - 2, y + h), (x + b + 2, y + h)], 'none', 1, zu=False)
-    o = ''
-    if laden:
-        o += rechteck(x - b * 0.42, y, b * 0.36, h, p['laden'], 0.7) + rechteck(x + b * 1.06, y, b * 0.36, h, p['laden'], 0.7)
-    o += rechteck(x, y, b, h, p['fenster'], 0.8) + poly([(x + b / 2, y), (x + b / 2, y + h)], 'none', 0.55, zu=False)
-    return o + poly([(x, y + h * 0.42), (x + b, y + h * 0.42)], 'none', 0.55, zu=False) + rechteck(x - 2, y + h, b + 4, 3, p['putz2'], 0.6)
-
-
-def dach(ecken, p, farbe='schiefer', reihen=4, seed=1):
-    """Schieferdach: vier Ecken (First links, First rechts, Traufe rechts, Traufe links), leicht durchhängend."""
-    z = wuerfel(seed)
-    (ax, ay), (bx, by), (cx, cy), (dx, dy) = ecken
-    form = f'M{n(ax)} {n(ay)}Q{n((ax + bx) / 2)} {n((ay + by) / 2 + 3.5)} {n(bx)} {n(by)}L{n(cx)} {n(cy)}Q{n((cx + dx) / 2)} {n((cy + dy) / 2 + 3)} {n(dx)} {n(dy)}Z'
-    innen = ''
-    for i in range(1, reihen):
-        f = i / reihen
-        x1, y1, x2, y2 = ax + (dx - ax) * f, ay + (dy - ay) * f, bx + (cx - bx) * f, by + (cy - by) * f
-        x = x1 + z.uniform(2, 16)
-        while x < x2 - 8:
-            l = z.uniform(7, 15)
-            y = y1 + (y2 - y1) * (x - x1) / (x2 - x1) + 2
-            innen += pfad(f'M{n(x)} {n(y)}q{n(l / 2)} 3.4 {n(l)} 0', 'none', 0.45)
-            x += l + z.uniform(3, 20)
-    return pfad(form, p[farbe], 0) + maske(form, innen) + pfad(form)
-
-
-def sockel(x1, x2, p, h=8, seed=2):
-    """Bruchsteinsockel aus unregelmäßigen Steinen."""
-    z, o, x = wuerfel(seed), '', x1
-    while x < x2 - 3:
-        b = min(z.uniform(9, 18), x2 - x)
-        o += poly([(x, 0), (x, -h + z.uniform(-1, 1)), (x + b, -h + z.uniform(-1, 1)), (x + b, 0)], p['basaltkopf'], 0.55)
-        x += b
-    return o
+def _tuer(x, b, h, p):
+    """Spitzbogige Brettertür in Steinlaibung, Fuß bei y = 0."""
+    d = f'M{n(x - b / 2)} 1L{n(x - b / 2)} {n(-h * 0.62)}Q{n(x - b * 0.36)} {n(-h * 0.9)} {n(x)} {n(-h)}Q{n(x + b * 0.38)} {n(-h * 0.88)} {n(x + b / 2)} {n(-h * 0.6)}L{n(x + b / 2)} 1Z'
+    g = b + 9
+    r = f'M{n(x - g / 2)} 1L{n(x - g / 2)} {n(-h * 0.62)}Q{n(x - g * 0.38)} {n(-h * 0.98)} {n(x)} {n(-h - 6)}Q{n(x + g * 0.4)} {n(-h * 0.96)} {n(x + g / 2)} {n(-h * 0.6)}L{n(x + g / 2)} 1Z'
+    o = stueck(r, BRUCH, BRUCH_L, 0.8, 2) + stueck(d, p['tuer'], None, 0.8, 2.5, 0.6, schn([((x - b * 0.3 + i * b * 0.2, -h * 0.06), (x - b * 0.3 + i * b * 0.2, -h * 0.84), 1.2, 0.01) for i in range(4)], LINIE))
+    o += schn([((x - b * 0.42, -h * 0.24), (x + b * 0.2, -h * 0.26), 1.8), ((x - b * 0.42, -h * 0.6), (x + b * 0.2, -h * 0.58), 1.8)], STAHL)
+    return o + niete(x + b * 0.28, -h * 0.4, 1.4, MESSING) + stueck(viereck(x - g / 2 - 3, -2.5, g + 6, 5.5, 0.5), BRUCH, BRUCH_L, 0.6, 1.5)
 
 
 def haus(p, b=120, tuer=True, rauch=False):
-    """Eifelhaus: Putz, Bruchsteinsockel, Schieferdach, Fensterläden, Bank vor der Tür."""
-    h, o = 62, ''
+    """Eifeler Fachwerkhaus: windschiefer Giebel, durchhängendes Schieferdach, Bruchsteinsockel."""
+    s = b / 120
+    o = ''
     if rauch:
-        z = wuerfel(7)
-        o += ballung([(b * 0.26, -h - 90, 7), (b * 0.31, -h - 102, 10), (b * 0.42, -h - 114, 13), (b * 0.56, -h - 122, 10)], p['dampf'], z, 0.8, None, 0.2)
-    o += poly([(b * 0.2, -h - 40), (b * 0.2, -h - 80), (b * 0.31, -h - 81), (b * 0.31, -h - 40)], p['basalt']) + rechteck(b * 0.185, -h - 85, b * 0.14, 6, p['basaltkopf'], 0.8)
-    o += rechteck(0, -h, b * 0.62, h, p['putz']) + poly([(-b / 2, 0), (-b / 2, -h), (-b / 4, -h - 52), (0, -h), (0, 0)], p['putz'])
-    o += sockel(-b / 2, b * 0.62, p)
-    o += dach([(-b / 4, -h - 60), (b * 0.45, -h - 58), (b * 0.69, -h + 5), (4, -h + 4)], p)
-    o += poly([(-b / 4, -h - 61), (-b / 2 - 9, -h + 4), (-b / 2 + 1, -h + 8), (-b / 4, -h - 44), (-5, -h + 8), (5, -h + 4)], p['schiefer2'])
-    o += fenster(-b / 4 - 8, -h - 20, 16, 18, p) + fenster(b * 0.1, -46, 17, 23, p, laden=True) + fenster(b * 0.38, -46, 17, 23, p, laden=True)
+        for x, y, r in ((36, -146, 6), (42, -158, 9), (53, -170, 12), (69, -178, 9)):
+            o += stueck(rad_d(x, y, r, a=0.07, m=11), p['dampf'], None, 0.7, 2.5, 0.8)
+    # Schornstein
+    o += stueck(rau([(26, -96), (25, -138), (40, -139), (41, -90)]), BRUCH, BRUCH_L, 0.9, 3) + kratzer((27, -132, 11, 34), 6, LINIE, 2, (5, 10), (1, 1.5), 3) + stueck(viereck(22, -143, 22, 6), BRUCH, BRUCH_L, 0.8, 1.5)
+    # Längswand im Schatten
+    o += stueck(rau([(-2, 0), (-2, -66), (75, -63), (74, 0)], 0.9), p['putz2'], None, 1, 2, 0.8, kratzer((4, -52, 66, 40), 16, LINIE, 84, (4, 10), (0.6, 1.2), 5) + kratzer((4, -52, 66, 40), 10, p['putz'], 84, (4, 9), (0.6, 1.2), 6))
+    for x1, y1, x2, y2, w in ((2, -36, 74, -35, 3.6), (18, -62, 17, -6, 3.6), (45, -60, 45, -6, 3.6), (71, -60, 71, -4, 4.4), (46, -36, 70, -8, 3.2)):
+        o += fl(rau([(x1 - w / 2, y1 - w / 2), (x2 + w / 2 - (w if x1 == x2 else 0), y2 - w / 2), (x2 + w / 2, y2 + w / 2), (x1 + w / 2 - (0 if x1 == x2 else w), y1 + w / 2)], 0.5), LINIE)
+    # Giebel im Licht
+    o += stueck(rau([(-62, 0), (-61, -62), (-31, -122), (2, -64), (1, 0)], 0.9), p['putz'], None, 1.1, 3, 0.8, kratzer((-58, -100, 56, 92), 18, p['putz2'], 80, (5, 14), (0.7, 1.5), 7) + kratzer((-58, -100, 56, 92), 9, LINIE, 80, (3, 8), (0.5, 1), 8))
+    stroeme = [((-59, -61), (0, -63), 5), ((-59, -31), (0, -32), 4), ((-59, -60), (-58, -6), 4.6), ((-1, -60), (-1, -6), 4.6), ((-31, -118), (-31, -62), 4), ((-55, -36), (-46, -58), 3.4), ((-6, -36), (-15, -58), 3.4), ((-49, -78), (-33, -64), 3), ((-13, -80), (-29, -64), 3)]
+    for a, c, w in stroeme:
+        o += balken(a, c, w, w * 0.9, BOHLE, BOHLE_L, 0.35, 1, 2)
+    o += bruchstein(-63, 76, 11, 2)
+    o += schieferdach([(-32, -127), (54, -123), (86, -55), (2, -57)], 5, 3)
+    o += fl(rau([(-33, -134), (-73, -57), (-61, -52), (-31, -112), (-1, -54), (10, -58)], 1.2, 14), LINIE) + schn([((-34, -129), (-69, -60), 1.9), ((-29, -126), (3, -62), 1)], SCHIEFER_L)
+    o += fensterlicht(-39, -91, 16, 18, p['fenster']) + fensterlicht(23, -32 - 22, 16, 17, p['fenster']) + fensterlicht(51, -32 - 21, 15, 16, p['fenster'])
     if tuer:
-        o += poly([(-b / 4 - 12, 0), (-b / 4 - 12, -36), (-b / 4 + 12, -36), (-b / 4 + 12, 0)], p['basaltkopf'], 0.8)
-        o += rechteck(-b / 4 - 8, -32, 16, 32, p['tuer'], 0.8) + kreis(-b / 4 + 5, -15, 1.4, GOLD, 0) + rechteck(-b / 4 - 15, -3, 30, 5, p['basalt'], 0.7)
+        o += _tuer(-30, 19, 38, p)
     else:
-        o += fenster(-b / 4 - 8, -44, 16, 22, p, laden=True)
-    for x in (b * 0.1, b * 0.38):
-        o += ''.join(kreis(x + 2 + i * 6.5, -24 + (i % 2), 3, (ROT, ROSA, GOLD)[i % 3], 0.4) for i in range(3))
-    # Kletterpflanze an der Hausecke
-    return o + ballung([(b * 0.58, -10, 8), (b * 0.6, -22, 7), (b * 0.57, -33, 6), (b * 0.6, -42, 4.5)], p['laub'], wuerfel(3), 0.7, None, 0.3)
+        o += fensterlicht(-52, -28, 14, 16, p['fenster']) + fensterlicht(-24, -28, 14, 16, p['fenster'])
+    # Efeu frisst sich die Hausecke hoch
+    z = wuerfel(3)
+    efeu = [((78 + z.uniform(-10, 4), -i * 3.1), (78 + z.uniform(-12, 6), -i * 3.1 - z.uniform(5, 9)), z.uniform(2.4, 4), 0.2) for i in range(18)]
+    o += schn([(a, c, w + 1.8, q) for a, c, w, q in efeu], LINIE) + schn(efeu, p['laub'])
+    o += grasbueschel((-60, 14, 60), 13)
+    return o if s == 1 else f'<g transform="scale({s:g})">{o}</g>'
 
 
-def eckquader(x, y1, y2, p, s=1):
-    o, y, i = '', y1, 0
-    while y > y2 + 6:
-        o += rechteck(x if s > 0 else x - (9 if i % 2 else 13), y - 11, 9 if i % 2 else 13, 9, p['basaltkopf'], 0.5)
-        y, i = y - 17, i + 1
-    return o
+def _wetterhahn(x, y):
+    o = schn([((x, y + 34), (x, y - 2), 2.2, 0)], LINIE) + fl(viereck(x - 9, y + 11, 18, 2.6, 0.4), LINIE)
+    return o + platt(f'M{x - 11} {y - 2}L{x - 15} {y - 15}L{x - 6} {y - 8}Q{x} {y - 6} {x + 3} {y - 14}L{x + 4} {y - 19}L{x + 8} {y - 15}L{x + 13} {y - 13}L{x + 8} {y - 11}Q{x + 8} {y - 1} {x} {y + 1}Z', MESSING, 0.7)
 
 
 def kirche(p):
-    """Dorfkirche mit leicht gedrehtem Schieferhelm, Eckquadern und Wetterhahn."""
-    o = rechteck(24, -70, 130, 70, p['putz']) + sockel(30, 154, p, 8, 4) + eckquader(154, -8, -70, p, -1)
-    o += dach([(38, -124), (145, -121), (164, -68), (22, -70)], p, seed=5)
-    for i in range(3):
-        o += fenster(46 + i * 33, -56, 15, 38, p, True)
-    o += rechteck(-30, -148, 60, 148, p['putz']) + sockel(-30, 30, p, 9, 6) + eckquader(-30, -9, -146, p) + eckquader(30, -18, -146, p, -1)
-    helm = rund([(-39, -145), (-27, -158), (-19, -180), (-9, -228), (2, -270)]) + rund([(2, -270), (12, -226), (20, -180), (27, -158), (39, -145)]).replace('M', 'L', 1) + 'Z'
-    o += pfad(helm, p['schiefer'], 0) + maske(helm, pfad(rund([(2, -270), (4, -226), (9, -180), (12, -144), (60, -144), (60, -270)]) + 'Z', p['schiefer2'], 0)
-         + ''.join(pfad(f'M{x} {y}q5 3 10 0', 'none', 0.45) for x, y in ((-22, -160), (-8, -166), (-14, -182), (-4, -196), (-6, -214), (14, -164), (10, -186), (-2, -152)))
-         + pfad(rund([(2, -270), (4, -226), (9, -180), (12, -144)]), 'none', 0.7)) + pfad(helm)
-    o += pfad('M2 -270V-300M-7 -289H11', 'none', 1) + pfad('M-6 -305q3 -7 8 -4q3 -6 9 -4q-2 9 -9 10q-5 1 -8 -2Z', GOLD, 0.7)
-    o += kreis(0, -120, 14, '#FBF6E9', 0.9) + ''.join(pfad(f'M{n(math.cos(a) * 9.5)} {n(-120 + math.sin(a) * 9.5)}l{n(math.cos(a) * 2)} {n(math.sin(a) * 2)}', 'none', 0.5) for a in (i * math.pi / 4 for i in range(8)))
-    o += pfad('M0 -129L0 -120L6 -116', 'none', 0.8) + fenster(-7, -94, 14, 28, p, True)
-    o += pfad('M-17 0L-16 -30Q-13 -47 0 -48Q14 -46 16 -30L17 0Z', p['basaltkopf'], 0.8) + pfad('M-12 0L-11.5 -29Q-9 -41 0 -42Q9 -41 11.5 -29L12 0Z', p['tuer'], 0.8)
-    return o + pfad('M0 -41V0M-7 -20H-3M3 -20H7', 'none', 0.5) + rechteck(-21, -4, 42, 6, p['basalt'], 0.8)
+    """Dorfkirche: gedrehter Schieferhelm, Bruchsteinkanten, schmale Spitzbogenfenster."""
+    o = stueck(rau([(22, 0), (22, -72), (154, -70), (153, 0)]), p['putz2'], None, 1, 2, 0.8, kratzer((34, -62, 114, 50), 26, LINIE, 86, (4, 12), (0.6, 1.2), 3) + kratzer((34, -62, 114, 50), 22, p['putz'], 86, (4, 14), (0.6, 1.4), 4)) + bruchstein(28, 155, 13, 4)
+    for x in (64, 97, 130):
+        o += stueck(rau([(x - 4, 0), (x - 3, -50), (x + 4, -54), (x + 5, 0)], 0.7), BRUCH, BRUCH_L, 0.8, 2)
+    o += schieferdach([(36, -128), (146, -124), (167, -64), (18, -66)], 6, 5)
+    for x in (43, 74, 107, 137):
+        o += fensterlicht(x, -56, 12, 38, p['fenster'], True)
+    turm = rau([(-32, 0), (-30, -148), (30, -149), (32, 0)], 0.9)
+    o += stueck(turm, p['putz'], None, 1.1, 0, 1.2, fl(rau([(10, 4), (14, -40), (8, -80), (13, -120), (10, -152), (40, -152), (40, 4)], 2, 14), p['putz2']) + kratzer((-26, -142, 34, 130), 24, p['putz2'], 86, (6, 18), (0.7, 1.6), 5) + kratzer((8, -142, 20, 130), 24, LINIE, 86, (5, 14), (0.7, 1.4), 6))
+    z = wuerfel(4)
+    y = -13
+    while y > -140:
+        for s in (-1, 1):
+            q = z.uniform(9, 15)
+            o += stueck(rau([(s * 32, y), (s * 32, y - 10), (s * (32 - q), y - 10.5), (s * (32 - q + 1), y - 0.5)], 0.6), BRUCH, None, 0.7, 1.4, 0.4)
+        y -= z.uniform(15, 20)
+    o += bruchstein(-33, 33, 13, 6)
+    helm = 'M-41 -144L-28 -158L-18 -184L-9 -226L2 -274L11 -226L20 -184L29 -158L41 -145L26 -140L12 -144L0 -139L-14 -144L-27 -140Z'
+    z = wuerfel(9)
+    reihen = []
+    for i in range(11):
+        yy = -154 - i * 9.5
+        w = 27 * (1 - i / 12.5)
+        reihen += [((-w + j * w * 0.5, yy + z.uniform(-1, 1)), (-w + (j + 0.8) * w * 0.5, yy + z.uniform(-1, 2)), 2, 0.12) for j in range(4)]
+    o += stueck(helm, SCHIEFER, None, 1.1, 0, 1, fl(rau([(2, -280), (5, -226), (8, -184), (12, -138), (60, -138), (60, -280)], 1.4, 14), SCHWARZ) + schn(reihen, LINIE) + schn([((0, -262), (-14, -186), 2.2), ((-13, -192), (-35, -148), 2.4), ((2, -240), (-2, -160), 1.2)] + [((a[0] + 1, a[1] - 3), (c[0], c[1] - 3), 1) for a, c, _, _ in reihen[::3]], SCHIEFER_L))
+    o += _wetterhahn(2, -300)
+    # Turmuhr, Schallfenster, Portal
+    o += platt(rad_d(0, -122, 15), BOHLE, 1) + fl(rad_d(0, -122, 12), KNOCHEN) + schn([((math.cos(a) * 11.5, -122 + math.sin(a) * 11.5), (math.cos(a) * 8, -122 + math.sin(a) * 8), 1.6, 0) for a in (i * math.pi / 6 for i in range(12))], LINIE) + schn([((0, -121), (-2, -132), 2.2, 0), ((-1, -122), (7, -117), 2.4, 0)], LINIE)
+    o += fensterlicht(-7, -96, 14, 32, p['fenster'], True) + _tuer(0, 24, 45, p)
+    return o + grasbueschel((-34, 50, 88, 150), 14)
 
 
 def kapelle(p):
-    """Weiße Kapelle am Maar mit Dachreiter, Bruchsteinmauer und Efeu."""
-    o = rechteck(-20, -58, 130, 58, p['putz']) + sockel(-14, 110, p, 7, 9) + eckquader(110, -7, -58, p, -1)
-    o += dach([(-24, -120), (90, -117), (119, -55), (-48, -58)], p, seed=8)
-    o += poly([(-78, 0), (-78, -58), (-46, -116), (-14, -58), (-14, 0)], p['putz']) + sockel(-78, -14, p, 7, 3)
-    o += poly([(-46, -129), (-89, -56), (-79, -51), (-46, -109), (-13, -51), (-3, -56)], p['schiefer2'])
-    o += rechteck(-58, -151, 24, 27, p['putz'])
-    haube = rund([(-67, -149), (-57, -158), (-51, -176), (-45, -206)]) + rund([(-45, -206), (-40, -176), (-34, -158), (-25, -149)]).replace('M', 'L', 1) + 'Z'
-    o += pfad(haube, p['schiefer']) + pfad('M-45 -206V-226M-52 -218H-38', 'none', 1)
-    o += pfad('M-52 -128L-51.5 -139Q-46 -147 -40.5 -139L-40 -128Z', p['schiefer2'], 0.6) + pfad('M-49 -130q0 -7 3 -7t3 7Z', GOLD, 0.5)
-    o += pfad('M-61 0L-60 -24Q-57 -41 -46 -42Q-35 -41 -32 -24L-31 0Z', p['basaltkopf'], 0.8) + pfad('M-57 0L-56 -24Q-54 -36 -46 -37Q-38 -36 -36 -24L-35 0Z', p['tuer'], 0.8)
-    o += pfad(f'{herz_d(-46, -66, 17)}', p['fenster'], 0.8)
-    o += ''.join(fenster(8 + i * 33, -48, 14, 31, p, True) for i in range(3))
-    return o + ballung([(100, -8, 9), (106, -22, 8), (102, -35, 7), (107, -46, 5)], p['laub'], wuerfel(5), 0.7, None, 0.3)
+    """Wegkapelle am Maar: geduckt, vom Wetter schief gedrückt, mit Dachreiter und Glocke."""
+    o = stueck(rau([(-20, 0), (-20, -60), (112, -57), (110, 0)]), p['putz2'], None, 1, 2, 0.8, kratzer((-8, -50, 112, 40), 24, LINIE, 86, (4, 12), (0.6, 1.2), 3) + kratzer((-8, -50, 112, 40), 20, p['putz'], 86, (4, 13), (0.6, 1.4), 4)) + bruchstein(-14, 112, 12, 9)
+    for x in (-1, 33, 66, 100):
+        o += stueck(rau([(x - 4, 0), (x - 3, -38), (x + 4, -42), (x + 6, 0)], 0.7), BRUCH, BRUCH_L, 0.8, 2)
+    o += schieferdach([(-28, -122), (90, -118), (122, -50), (-46, -54)], 6, 8)
+    # Dachreiter mit Glocke
+    o += stueck(rau([(-60, -120), (-59, -152), (-34, -153), (-33, -118)]), p['putz'], None, 1, 3, 0.8) + platt('M-53 -126L-53 -141L-46 -149L-39 -141L-39 -126Z', LINIE, 0.5)
+    o += platt('M-51 -130Q-50 -141 -46 -141Q-42 -141 -41 -130L-39 -128H-53Z', MESSING, 0.7) + schn([((-49, -131), (-47, -140), 1.6)], MESSING_L)
+    haube = 'M-68 -150L-58 -158L-51 -178L-46 -210L-40 -178L-33 -158L-24 -149L-36 -146L-46 -149L-57 -146Z'
+    o += stueck(haube, SCHIEFER, None, 1, 0, 0.9, fl(rau([(-46, -214), (-43, -178), (-40, -146), (-10, -146), (-10, -214)], 1, 12), SCHWARZ) + schn([((-47, -204), (-54, -172), 1.8), ((-54, -172), (-63, -152), 1.8)] + [((-56 + i, -158 - i * 7), (-45, -157 - i * 7), 1.7, 0.1) for i in range(5)], SCHIEFER_L))
+    o += schn([((-46, -207), (-46, -230), 2.4, 0), ((-53, -221), (-39, -221), 2.4, 0)], LINIE)
+    # Giebel
+    o += stueck(rau([(-80, 0), (-78, -58), (-46, -118), (-13, -58), (-12, 0)], 0.9), p['putz'], None, 1.1, 0, 1.1, fl(rau([(-30, 4), (-26, -30), (-32, -60), (-28, -100), (0, -100), (0, 4)], 2, 12), p['putz2']) + kratzer((-74, -80, 44, 70), 16, p['putz2'], 84, (6, 16), (0.7, 1.6), 5) + kratzer((-32, -84, 18, 74), 18, LINIE, 84, (5, 14), (0.7, 1.4), 6))
+    o += bruchstein(-81, -11, 12, 3)
+    o += fl(rau([(-46, -133), (-92, -54), (-79, -49), (-46, -108), (-13, -49), (0, -54)], 1.2, 14), LINIE) + schn([((-47, -128), (-87, -57), 2), ((-42, -124), (-7, -60), 1)], SCHIEFER_L)
+    o += platt(rad_d(-46, -72, 11), BRUCH, 1) + gluehen(-46, -72, 18, p['fenster'], 0.14) + fl(rad_d(-46, -72, 7.5), p['fenster']) + schn([((-46, -81), (-46, -63), 1.8, 0), ((-55, -72), (-37, -72), 1.8, 0)], LINIE)
+    o += _tuer(-46, 25, 44, p)
+    for x in (10, 43, 77):
+        o += fensterlicht(x, -48, 13, 32, p['fenster'], True)
+    return o + grasbueschel((-80, 18, 54, 108), 14)
 
 
 def aussichtsturm(p):
-    """Aussichtsturm auf der Steineberger Ley: drei Baumstämme, Stahltreppe, Plattform (freie Darstellung)."""
-    def baum(x1, x2, b1, b2, farbe):
-        f = rund([(x1 - b1, 1), (x1 + (x2 - x1) * 0.35 - b1 * 0.8, -84), (x1 + (x2 - x1) * 0.7 - b2 * 1.05, -168), (x2 - b2, -240)])
-        f += rund([(x2 + b2, -240), (x1 + (x2 - x1) * 0.7 + b2 * 0.95, -168), (x1 + (x2 - x1) * 0.35 + b1 * 0.85, -84), (x1 + b1, 1)]).replace('M', 'L', 1) + 'Z'
-        maser = ''.join(pfad(f'M{n(x1 + (x2 - x1) * -y / 240 + v)} {y}q{n(1.5 * (-1) ** i)} -11 0 -20', 'none', 0.45) for i, (y, v) in enumerate(((-16, -2), (-52, 2), (-96, -1), (-140, 1.5), (-186, -1))))
-        return pfad(f, farbe) + maser
-    o = baum(2, -1, 7, 6, HOLZ2)
+    """Aussichtsturm auf der Steineberger Ley: verwitterte Stämme, Stahltreppe, Sturmfahne (freie Darstellung)."""
+    o = balken((2, 2), (-1, -240), 14, 10, BOHLE, BOHLE_L, 1, 3, 5)
     for i in range(9):
         y = -8 - i * 25
-        a, b = (-17, 17) if i % 2 == 0 else (17, -17)
-        o += poly([(a, y), (b, y - 21)], 'none', 2.6, zu=False) + poly([(a, y), (b, y - 21)], 'none', 1.2, zu=False, linie=METALL)
-        o += poly([(a, y - 11), (b, y - 32)], 'none', 0.6, zu=False) + rechteck(b - 7, y - 25, 14, 4, METALL, 0.6)
-    for y, w in ((-70, 45), (-150, 40)):
-        o += poly([(-w, y + 4), (w, y + 66)], 'none', 0.8, zu=False) + poly([(w, y + 4), (-w, y + 66)], 'none', 0.8, zu=False)
-    o += baum(-50, -35, 7, 5.5, HOLZ) + baum(50, 35, 7, 5.5, HOLZ)
-    for y, w in ((-70, 45), (-150, 40)):
-        o += rechteck(-w - 6, y, 2 * w + 12, 6, METALL, 0.7) + kreis(-w, y + 3, 1.6, DUNKEL, 0) + kreis(w, y + 3, 1.6, DUNKEL, 0)
-    o += poly([(-64, -240), (64, -241), (55, -227), (-54, -228)], HOLZ2) + ''.join(poly([(-50 + i * 17, -240), (-47 + i * 16, -228)], 'none', 0.5, zu=False) for i in range(7))
-    for i in range(10):
-        o += poly([(-61 + i * 13.5, -240), (-61 + i * 13.5, -267)], 'none', 0.7, zu=False)
-    o += rechteck(-65, -271, 130, 5, HOLZ, 0.7)
-    for x in (-44, 44):
-        o += poly([(x - 3, -240), (x - 2.5, -300), (x + 2.5, -300), (x + 3, -240)], HOLZ, 0.9)
-    d = 'M-62 -295Q-28 -302 -2 -331Q28 -304 63 -296Q0 -288 -62 -295Z'
-    o += pfad(d, p['schiefer']) + pfad('M-34 -299q6 3 12 0M-10 -304q6 3 12 0M16 -299q6 3 12 0M-4 -316q5 2 9 0', 'none', 0.45)
-    o += poly([(-1, -331), (0, -343)], 'none', 1, zu=False)
-    # Überspitzt: ein Herz als Leuchtfeuer
-    return o + pfad(herz_d(0, -356, 36, 5), ROT)
+        a, b = (-18, 18) if i % 2 == 0 else (18, -18)
+        o += stange([(a, y), (b, y - 21)], 4.4, EISEN, EISEN_L) + schn([((a, y - 12), (b, y - 33), 1.6, 0)], LINIE)
+        o += schn([((a + (b - a) * t, y - 21 * t), (a + (b - a) * t, y - 21 * t - 12), 1.2, 0) for t in (0.2, 0.5, 0.8)], LINIE) + platt(viereck(b - 7, y - 25, 14, 4, 0.4), STAHL, 0.6)
+    for y, w in ((-66, 46), (-146, 41)):
+        o += balken((-w, y), (w * 0.94, y + 62), 4.6, 4, BOHLE, BOHLE_L, 0.7, 2, 2) + balken((w, y), (-w * 0.94, y + 62), 4.6, 4, BOHLE, BOHLE_L, 0.7, 4, 2)
+    o += balken((-52, 2), (-35, -240), 14, 10, seed=5, maser=8) + balken((52, 2), (35, -240), 14, 10, BOHLE, BRETT_L, seed=6, maser=8)
+    for y, w in ((-70, 47), (-150, 42)):
+        o += balken((-w - 9, y + 3), (w + 9, y + 2), 8, 7, seed=y, maser=5) + niete(-w, y + 3, 1.8) + niete(w, y + 3, 1.8)
+    # Plattform, Geländer, Dach
+    o += stueck(rau([(-67, -242), (67, -243), (57, -226), (-56, -227)], 1.2, 12), BRETT, None, 1.1, 3, 1, schn([((-56 + i * 13, -240), (-52 + i * 12, -229), 1.6, 0) for i in range(10)], LINIE))
+    o += schn([((x, -241), (x + (x % 5 - 2) * 0.5, -266), 2.6, 0.02) for x in range(-60, 62, 11)], LINIE) + balken((-68, -268), (67, -267), 6.4, 6, seed=9, maser=5)
+    for x in (-46, 46):
+        o += balken((x, -240), (x * 0.98, -302), 6.4, 6, seed=x, maser=2)
+    o += fl(rau([(-44, -298), (46, -298), (40, -286), (-38, -287)], 1, 10), LINIE)
+    o += stueck(rau([(-68, -293), (-32, -309), (0, -334), (34, -308), (69, -294), (50, -291), (34, -295), (12, -290), (-8, -295), (-30, -290), (-48, -294)], 1, 14), SCHIEFER, None, 1.1, 0, 1,
+                fl(rau([(0, -340), (8, -310), (4, -286), (80, -286), (80, -340)], 1.4, 9), SCHWARZ) + schn([((-4, -329), (-56, -296), 2.4, 0.08), ((-2, -322), (-26, -298), 1.6), ((0, -318), (-6, -298), 1.4), ((6, -326), (52, -297), 1.2)], SCHIEFER_L))
+    # Fahnenmast: zerfetzte Fahne mit Blitz
+    o += schn([((0, -330), (0, -384), 3, 0)], LINIE)
+    fahne = rau([(1, -383), (18, -378), (34, -384), (58, -377), (48, -371), (60, -365), (44, -361), (52, -354), (34, -357), (18, -351), (1, -356)], 0.6, 14)
+    return o + stueck(fahne, BLUTROT, BLUTROT_L, 0.9, 2.5, 0.9, fl(blitz(20, -367, 22, 8), KNOCHEN)) + grasbueschel((-60, -44, 6, 46, 60), 18)
 
 
 # --- Bühne ----------------------------------------------------------------
 
 @technik
 def scheinwerfer(farbe=GOLD, w=0):
-    """Scheinwerfer mit Bügel, Kühlrippen und Torblenden."""
-    o = pfad('M-17 10Q-19 -9 -5 -9H5Q19 -9 17 10', 'none', 2.2) + pfad('M-17 10Q-19 -9 -5 -9H5Q19 -9 17 10', 'none', 0.9, linie=METALL)
-    o = rechteck(-6, -16, 12, 10, METALL, 0.8) + f'<g transform="rotate({w})">{o}'
-    o += poly([(-19, 41), (-31, 53), (-28, 60), (-15, 46)], DUNKEL, 0.8) + poly([(19, 41), (31, 53), (28, 60), (15, 46)], DUNKEL, 0.8)
-    o += pfad('M-13 6Q-16 24 -20 42Q0 48 20 42Q16 24 13 6Z', SCHWARZ) + rechteck(-15, 0, 30, 13, DUNKEL, 0.9, 4)
-    o += pfad('M-8 3V10M-2 3V10M4 3V10M10 3V10', 'none', 0.5) + kreis(0, 42, 19, farbe, 0.9, ry=6)
-    return o + pfad('M-10 41Q-2 38 6 39', 'none', 0.8, linie='#FBF6E9') + '</g>'
+    """PAR-Scheinwerfer: verbeulter Topf, Bügel mit Schelle, Torblenden."""
+    o = platt(viereck(-8, -18, 16, 12, 0.6), STAHL, 0.8) + niete(0, -12, 2)
+    o += stange([(-19, 14), (-20, -4), (-10, -9), (10, -9), (20, -4), (19, 14)], 3.4)
+    for s in (-1, 1):
+        o += stueck(rau([(s * 18, 40), (s * 34, 52), (s * 31, 63), (s * 14, 47)], 0.6), RUSS, RUSS_L, 1, 2.5)
+    topf = rau([(-12, 0), (-16, 5), (-15, 16), (-18, 24), (-21, 43), (-10, 47), (10, 47), (21, 43), (18, 24), (15, 16), (16, 5), (12, 0)], 0.5, 14)
+    o += stueck(topf, EISEN, None, 1.1, 0, 1, fl(rau([(5, -4), (4, 14), (8, 30), (7, 50), (30, 50), (30, -4)], 1, 8), RUSS) + schn([((-11, 4), (-10, 14), 2), ((-12, 22), (-16, 41), 3), ((-7, 24), (-8, 42), 1.6), ((-1, 26), (0, 40), 1)], EISEN_L) + schn([((-17, 15), (17, 16), 2.4, 0.02), ((-18, 22), (18, 23), 2.4, 0.02)] + [((x, 3), (x, 13), 1.8, 0) for x in (-6, 0, 6, 11)], LINIE))
+    o += platt(rad_d(0, 44, 20, 6.4), farbe, 1.1) + schn([((-15, 44), (-2, 40.5), 2.4, -0.1), ((-10, 47), (2, 47), 1.2, 0.05)], '#FBF6E9')
+    return f'<g transform="rotate({w})">{o + niete(-18.5, 13, 3) + niete(18.5, 13, 3)}</g>'
 
 
 @technik
 def traverse(x1, x2, y, h=30, feld=32):
-    o = rechteck(x1, y, x2 - x1, h, 'none', 0)
     m = round((x2 - x1) / feld)
     f = (x2 - x1) / m
     zz = [(x1 + i * f, y + (h - 4 if i % 2 else 4)) for i in range(m + 1)]
-    o += poly(zz, 'none', 2.6, zu=False) + poly(zz, 'none', 1.1, zu=False, linie=METALL2)
-    return o + rechteck(x1, y - 3, x2 - x1, 8, METALL, 0.8, 3) + rechteck(x1, y + h - 5, x2 - x1, 8, METALL, 0.8, 3)
+    o = stange(zz, 3.6, EISEN, EISEN_L)
+    return o + stange([(x1, y + 1), (x2, y + 1)], 6, EISEN, STAHL_L) + stange([(x1, y + h - 1), (x2, y + h - 1)], 6, EISEN, EISEN_L) + ''.join(niete(a, b, 2) for a, b in zz[::2])
 
 
-def gitter(x, y, b, h, schritt=7):
-    """Angedeutetes Lochblech."""
-    d = ''.join(f'M{n(x + (i * schritt) % b)} {n(y + (i * 5.3) % h)}h1.6' for i in range(int(b * h / 60)))
-    return pfad(d, 'none', 0.5, linie=METALL2)
+def _membran(x, y, r, staub=None):
+    """Lautsprecher: Sicke, Trichter, Staubkappe."""
+    o = platt(rad_d(x, y, r), RUSS, 1.0) + fl(rad_d(x, y, r * 0.82), LINIE) + fl(rad_d(x - r * 0.04, y - r * 0.05, r * 0.74), EISEN)
+    m = int(max(10, r * 0.9))
+    o += schn([((x + math.cos(a) * r * 0.36, y + math.sin(a) * r * 0.36), (x + math.cos(a) * r * 0.72, y + math.sin(a) * r * 0.72), r * 0.05, 0) for a in (i * 2 * math.pi / m for i in range(m))], LINIE)
+    o += fl(bogen(x, y, r * 0.62, 190, 285, r * 0.09) + bogen(x, y, r * 0.93, 185, 300, r * 0.06) + bogen(x, y, r * 0.48, 200, 270, r * 0.06), EISEN_L) + fl(bogen(x, y, r * 0.66, -10, 95, r * 0.22), LINIE)
+    return o + platt(rad_d(x, y, r * 0.3), staub or STAHL, 0.7) + fl(bogen(x, y, r * 0.17, 185, 290, r * 0.1), KNOCHEN)
 
 
 @technik
 def linearray(anz=7):
-    """Geflogene Lautsprecherzeile an Kette und Rahmen; Nullpunkt = Aufhängung oben."""
+    """Geflogene Lautsprecherzeile an Ketten; Nullpunkt = Aufhängung oben."""
     o = ''
-    for x in (-14, 14):
-        o += ''.join(kreis(x, -33 + i * 7.5, 2.4, METALL, 0.6, ry=4) for i in range(5))
-    o += rechteck(-40, -4, 80, 10, METALL)
+    for x in (-15, 15):
+        o += ''.join(f'<ellipse cx="{x}" cy="{n(-36 + i * 7.2)}" rx="{2.6 if i % 2 else 1}" ry="4.4" fill="none" stroke="{LINIE}" stroke-width="4.2"/><ellipse cx="{x}" cy="{n(-36 + i * 7.2)}" rx="{2.6 if i % 2 else 1}" ry="4.4" fill="none" stroke="{STAHL}" stroke-width="1.7"/>' for i in range(5))
+    o += stueck(viereck(-42, -5, 84, 11, 0.6), EISEN, EISEN_L, 1, 2.5) + niete(-34, 0) + niete(34, 0)
     y = 6
     for i in range(anz):
-        s = 0.25 * i * i * 0.3
-        o += poly([(-46 + s, y), (46 - s, y), (43 - s, y + 28), (-43 + s, y + 28)], DUNKEL)
-        o += rechteck(-36 + s, y + 5, 72 - 2 * s, 18, SCHWARZ, 0.6, 4)
-        o += kreis(-21, y + 14, 6.5, '#4B515B', 0.6) + kreis(21, y + 14, 6.5, '#4B515B', 0.6) + kreis(-21, y + 14, 2, METALL2, 0) + kreis(21, y + 14, 2, METALL2, 0)
-        o += pfad(f'M-6 {y + 9}h12M-6 {y + 14}h12M-6 {y + 19}h12', 'none', 0.6, linie=METALL2)
-        o += kreis(-41 + s, y + 7, 1.4, METALL, 0) + kreis(41 - s, y + 7, 1.4, METALL, 0)
+        s = 0.075 * i * i
+        o += stueck(rau([(-47 + s, y), (47 - s, y), (43 - s, y + 28), (-43 + s, y + 28)], 0.6, 20), RUSS, None, 1.1, 2.5, 0.7)
+        o += fl(viereck(-37 + s, y + 5, 74 - 2 * s, 19, 0.6), LINIE) + _membran(-22, y + 14, 8) + _membran(22, y + 14, 8)
+        o += schn([((-9, y + 7 + j * 4), (9, y + 7 + j * 4), 2, 0) for j in range(4)], EISEN) + schn([((-44 + s, y + 2.5), (18, y + 2.5), 1.6, 0), ((-43 + s, y + 4), (-41 + s, y + 25), 1.6, 0)], RUSS_L)
+        o += niete(-41 + s, y + 14, 1.6) + niete(41 - s, y + 14, 1.6)
         y += 29.5
     return o
 
 
 @technik
 def bassbox():
-    """Bassbox mit Griffmulden, Lochblech und Aufkleber."""
-    o = rechteck(-52, -84, 104, 84, DUNKEL, 1, 5) + rechteck(-44, -77, 88, 70, SCHWARZ, 0.6, 4) + gitter(-41, -74, 82, 64)
-    o += kreis(-2, -41, 31, SCHWARZ) + kreis(-2, -41, 24, '#4B515B', 0.7) + kreis(-2, -41, 16, 'none', 0.45) + kreis(-2, -41, 9, METALL2, 0.7)
-    o += pfad('M-20 -52Q-14 -62 -3 -61', 'none', 0.8, linie=METALL2) + pfad(herz_d(34, -17, 13, 12), ROT, 0.6)
-    for x in (-48, 48):
-        o += rechteck(x - 3, -52, 6, 20, SCHWARZ, 0.6, 2)
-    return o + rechteck(-46, -2, 16, 5, SCHWARZ, 0.6) + rechteck(30, -2, 16, 5, SCHWARZ, 0.6)
+    """Bassbox mit Tourschäden: Stahlecken, gerissene Bespannung, Klebeband, Aufkleber."""
+    o = stueck(viereck(-53, -85, 106, 85, 0.9, 18), RUSS, None, 1.2, 4, 0.9, kratzer((-50, -84, 100, 6), 14, RUSS_L, 4, (6, 18), (0.7, 1.5), 3))
+    o += fl(rau([(-45, -77), (45, -77), (45, -8), (-45, -8)], 1.2, 12), LINIE)
+    o += _membran(-1, -42, 32)
+    # Bespannung hängt in Fetzen an den Rändern
+    netz = rau([(-46, -78), (46, -78), (46, -62), (34, -58), (37, -70), (22, -66), (8, -74), (-10, -72), (-22, -66), (-33, -56), (-31, -40), (-38, -30), (-32, -18), (-22, -14), (-26, -7), (-46, -7)], 0.9, 9)
+    o += maske(netz, fl(netz, '#24292A') + fl(''.join(f'M{x} {y}h1.7v1.7h-1.7Z' for y in range(-77, -6, 4) for x in range(-45 + y % 8 // 4 * 2, 46, 4)), RUSS_L)) + zug(netz, 0.6)
+    for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        x, y = a * 53, -42.5 + b * 42.5
+        o += platt(rau([(x + a, y + b), (x - a * 17, y + b), (x - a * 12, y - b * 5), (x - a * 5, y - b * 12), (x + a, y - b * 17)], 0.5), STAHL, 0.9) + niete(x - a * 5, y - b * 5, 1.5, KNOCHEN)
+    o += platt(rau([(22, -30), (46, -34), (47, -14), (24, -11)], 0.6), BLUTROT, 0.8) + fl(blitz(35, -22, 17, 6), KNOCHEN)
+    o += platt(rau([(-46, -20), (-16, -9), (-18, -3), (-48, -13)], 0.7, 8), STAHL_L, 0.6) + kratzer((-42, -16, 22, 8), 5, LINIE, 20, (5, 10), (0.5, 0.9), 2)
+    for x in (-42, 28):
+        o += fl(viereck(x, -1.5, 15, 5, 0.4), LINIE)
+    return o
 
 
 @technik
 def monitorbox():
-    """Bühnenmonitor mit Kabel."""
-    o = pfad('M44 -4C58 -8 56 4 70 1S84 -5 90 0', 'none', 1.3)
-    o += poly([(-46, 0), (-39, -30), (36, -31), (46, 0)], DUNKEL) + poly([(-38, -5), (-32, -25), (30, -26), (37, -5)], SCHWARZ, 0.7) + gitter(-29, -23, 56, 16)
-    return o + kreis(-12, -15, 8.5, '#4B515B', 0.6, ry=7) + kreis(-12, -15, 3, METALL2, 0.4, ry=2.6) + kreis(16, -15, 5, METALL2, 0.6) + rechteck(-6, -34, 12, 5, SCHWARZ, 0.6, 2)
+    """Bühnenmonitor: Keil mit Stahlgitter, Klebeband und Kabel."""
+    o = stange([(42, -5), (58, -9), (58, 3), (72, 1), (84, -4), (92, 0)], 2.4, RUSS, RUSS_L, 1, True)
+    o += stueck(rau([(-48, 1), (-40, -31), (37, -32), (48, 1)], 0.7, 16), RUSS, None, 1.1, 2, 0.8, schn([((-39, -29), (34, -30), 2.2, 0), ((-40, -28), (-46, -3), 2, 0)], RUSS_L))
+    gitter_ = rau([(-39, -5), (-33, -26), (30, -27), (38, -5)], 0.5, 14)
+    o += maske(gitter_, fl(gitter_, LINIE) + _membran(-13, -15, 12) + _membran(18, -15, 7) + fl(''.join(f'M{x} -30L{x + 1.2} -30L{x + 7} 0L{x + 5.8} 0Z' for x in range(-44, 44, 5)), LINIE)) + zug(gitter_, 0.8)
+    o += platt(rau([(28, -34), (41, -31), (45, -14), (37, -13), (33, -25), (27, -27)], 0.5), STAHL_L, 0.6)
+    return o + platt(viereck(-9, -36, 18, 6, 0.5), STAHL, 0.8) + niete(-42, -5, 1.4) + niete(42, -5, 1.4)
 
 
 @technik
 def hublift():
     """Hublift neben der Bühne: barrierefreier Zugang ohne steile Rampe. 120 breit."""
-    o = rechteck(-60, -10, 120, 10, DUNKEL)
-    for a, b in (((-46, -10), (46, -44)), ((46, -10), (-46, -44))):
-        o += poly([a, b], 'none', 3, zu=False) + poly([a, b], 'none', 1.4, zu=False, linie=METALL)
-    o += kreis(0, -27, 5, METALL, 0.7) + rechteck(-60, -56, 120, 12, GOLD)
-    for x in (-54, 54):
-        o += poly([(x, -56), (x, -128)], 'none', 3, zu=False) + poly([(x, -56), (x, -128)], 'none', 1.4, zu=False, linie=METALL)
-    for y in (-128, -94):
-        o += poly([(-54, y), (54, y)], 'none', 3, zu=False) + poly([(-54, y), (54, y)], 'none', 1.4, zu=False, linie=METALL)
-    # Schild mit Rollstuhlzeichen
-    o += rechteck(-23, -122, 46, 50, '#2C5FA8', 0.8, 5)
-    w = '#FBF6E9'
-    o += kreis(-3, -114, 4, w, 0) + pfad('M-3 -107V-94H8L13 -81', 'none', 1.5, linie=w) + pfad('M-3 -101H6', 'none', 1.2, linie=w)
-    return o + pfad('M-7 -98A11 11 0 1 0 8 -86', 'none', 1.2, linie=w)
+    o = stueck(viereck(-61, -11, 122, 12, 0.7), RUSS, RUSS_L, 1.1, 2.5) + kratzer((-54, -8, 108, 6), 12, RUSS_L, 3, (8, 20), (0.7, 1.3), 2)
+    o += stange([(-46, -12), (46, -44)], 6.4) + stange([(46, -12), (-46, -44)], 6.4) + niete(0, -28, 4.4, MESSING) + ''.join(niete(x, y, 2.6) for x in (-46, 46) for y in (-12, -44))
+    platte = viereck(-62, -58, 124, 14, 0.8, 16)
+    o += stueck(platte, RUSS, None, 1.2, 2, 0.6, fl(''.join(f'M{x} -60L{x + 11} -60L{x + 1} -42L{x - 10} -42Z' for x in range(-60, 70, 22)), MESSING) + kratzer((-58, -56, 116, 9), 12, LINIE, 8, (4, 10), (0.8, 1.6), 5))
+    for x in (-55, 55):
+        o += stange([(x, -58), (x, -128)], 5)
+    o += stange([(-55, -94), (55, -94)], 4.2) + stange([(-56, -128), (56, -128)], 6) + niete(-55, -128, 2.4) + niete(55, -128, 2.4)
+    return o + rollizeichen(0, -97, 50)
 
 
 @technik
 def absperrung(b=150):
-    """Absperrgitter; ein paar Stäbe sind verbogen, unten wächst Gras."""
-    d = hand([(-b / 2 + 4, -74), (b / 2 - 4, -73), (b / 2, -68), (b / 2, -8), (b / 2 - 5, -4), (-b / 2 + 5, -4), (-b / 2, -8), (-b / 2, -68)])
-    o = pfad(d, 'none', 2.6) + pfad(d, 'none', 1.2, linie=METALL)
-    for i in range(1, 9):
-        x = -b / 2 + i * b / 9
-        v = (0, 1, -1, 0, 5, 0, -1, 1)[i - 1]
-        s = f'M{n(x)} -72Q{n(x + v * 2)} -40 {n(x)} -6'
-        o += pfad(s, 'none', 1.7) + pfad(s, 'none', 0.7, linie=METALL)
-    o += rechteck(-b / 2 + 12, -4, 34, 7, METALL2, 0.8, 3) + rechteck(b / 2 - 46, -4, 34, 7, METALL2, 0.8, 3)
-    return o + pfad(f'M{n(-b * 0.1)} 3q-2 -9 -7 -13M{n(-b * 0.1)} 3q1 -10 4 -16M{n(b * 0.12)} 3q-1 -8 -5 -11M{n(b * 0.12)} 3q2 -8 7 -12', 'none', 0.7)
+    """Absperrgitter nach drei Tagen Festival: Stäbe verbogen, Rost, ein Bandana."""
+    o = ''
+    for i in range(1, 10):
+        x, v = -b / 2 + i * b / 10, (0, 1, -1.5, 6, -4, 0, -1, 1.5, 0)[i - 1]
+        o += stange([(x, -72), (x + v * 0.6, -54), (x + v, -38), (x + v * 0.4, -20), (x, -8)], 2.2, EISEN, STAHL_L, 0.8, True)
+    r = [(-b / 2 + 2, -7), (-b / 2, -68), (-b / 2 + 6, -75), (b / 2 - 6, -74), (b / 2, -68), (b / 2 - 1, -7)]
+    o += stange(r, 4.6, EISEN, STAHL_L) + stange([(-b / 2, -8), (b / 2, -8)], 4.4, EISEN, EISEN_L)
+    for x in (-b / 2 + 27, b / 2 - 27):
+        o += stueck(rau([(x - 19, 3), (x - 15, -5), (x + 16, -5), (x + 20, 3)], 0.5), RUSS, RUSS_L, 1, 1.6)
+    q = b * 0.31
+    o += stueck(rau([(q - 7, -78), (q + 7, -78), (q + 6, -68), (q + 16, -50), (q + 7, -53), (q + 4, -42), (q - 1, -56), (q - 9, -46), (q - 7, -62), (q - 5, -68)], 0.5, 12), BLUTROT, BLUTROT_L, 0.9, 2)
+    return o + ''.join(niete(q + a, c, 0.6, KNOCHEN) for a, c in ((1, -62), (6, -56), (-3, -56))) + grasbueschel((-b * 0.12, b * 0.14), 17)
 
 
-def zelt(p, farbe='#E9B628', dunkel='#B98C15'):
-    """Zelt mit durchhängender Plane, Abspannleinen und Stiefeln davor."""
-    o = pfad('M-14 -66L-88 -2M56 -48L104 -1M-14 -66L-16 -76', 'none', 0.7) + pfad('M-91 3l6 -10M101 4l6 -10', 'none', 1.4)
-    o += pfad('M34 0Q14 -28 -14 -67Q22 -52 57 -50Q66 -20 86 0Q60 3 34 0Z', dunkel) + pfad('M57 -50Q52 -24 58 0M14 -56Q30 -26 48 0', 'none', 0.5)
-    o += pfad('M-66 0Q-34 -28 -14 -67Q8 -30 35 1Q-16 4 -66 0Z', farbe) + pfad('M-44 -8Q-30 -24 -22 -42', 'none', 0.55)
-    o += pfad('M-28 1Q-18 -22 -14 -47Q-6 -20 7 1Z', p['fenster'] if p['stern'] else SCHWARZ, 0.9) + pfad('M7 1Q-6 -20 -14 -47Q4 -30 18 -4Z', farbe, 0.8)
-    return o
+def _plane(d, f, hell, innen='', s=4):
+    return stueck(d, f, hell, 1.1, s, 1.1, innen)
+
+
+def _flicken(x, y, g, f, w=0):
+    """Aufgenähter Flicken mit groben Stichen."""
+    q = g / 2
+    o = platt(viereck(-q, -q, g, g, 0.8, 9), f, 0.7)
+    st = [((-q + g * t, s * (q - 2.4)), (-q + g * t, s * (q + 2.6)), 1.3, 0) for t in (0.15, 0.5, 0.85) for s in (-1, 1)] + [((s * (q - 2.4), -q + g * t), (s * (q + 2.6), -q + g * t), 1.3, 0) for t in (0.3, 0.7) for s in (-1, 1)]
+    return f'<g transform="translate({n(x)} {n(y)}) rotate({w})">{o}{schn(st, KNOCHEN)}</g>'
+
+
+def zelt(p, farbe='#6E6A3C', dunkel='#3B3B25'):
+    """Altes Baumwollzelt: durchhängende Plane, Flicken, Abspannleinen mit Heringen, Stiefel davor."""
+    hell = mische(farbe, KNOCHEN_L, 0.45)
+    o = schn([((-14, -68), (-92, 1), 2.2, 0.01), ((57, -51), (106, 1), 2.2, 0.01), ((-14, -64), (-15, -80), 3.4, 0), ((57, -48), (57, -58), 3, 0)], LINIE) + schn([((-96, 5), (-88, -8), 3.4, 0), ((111, 5), (102, -8), 3.4, 0)], LINIE)
+    o += _plane(rau([(33, 2), (16, -30), (-15, -68), (6, -58), (30, -55), (58, -52), (64, -34), (74, -18), (90, 1)], 1, 14), dunkel, None, kratzer((14, -46, 60, 40), 12, farbe, 66, (12, 30), (0.8, 2), 4) + schn([((57, -51), (62, 0), 2, 0.06), ((26, -54), (50, 0), 1.6, 0.05)], LINIE))
+    o += _plane(rau([(-70, 2), (-44, -24), (-15, -69), (8, -34), (36, 2)], 1, 14), farbe, hell, kratzer((-54, -26, 34, 24), 8, hell, 128, (10, 24), (0.8, 1.8), 5) + kratzer((-8, -30, 30, 26), 8, LINIE, 58, (8, 22), (0.8, 1.6), 6))
+    o += fl(rau([(-30, 3), (-22, -20), (-15, -52), (-6, -22), (8, 3)], 0.8, 10), LINIE)
+    if p['stern']:
+        o += fl(rau([(-24, 3), (-18, -14), (-15, -40), (-9, -14), (3, 3)], 0.6, 10), GLUT, 0.85)
+    o += _plane(rau([(8, 3), (-6, -22), (-15, -54), (2, -34), (20, -6), (14, -2)], 0.7, 9), farbe, hell, s=2)
+    o += _flicken(-42, -13, 13, BLUTROT, -34) + _flicken(60, -26, 11, KNOCHEN, 12)
+    return o + grasbueschel((-66, 32, 84), 13)
 
 
 OBJEKTE = dict(

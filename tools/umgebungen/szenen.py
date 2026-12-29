@@ -25,12 +25,19 @@ def gestirn(p, x, y, r=92):
     return gruppe('gestirn', o, schnitte(krater, p['mond2'], z))
 
 
+def milane(orte):
+    """Rotmilane im Segelflug, der Greifvogel der Eifel: lange gewinkelte Schwingen, gegabelter Schwanz. orte: (x, y, Größe, Schräglage)."""
+    o = ''
+    for x, y, g, w in orte:
+        d = ('M-58 -9C-46 -17 -34 -17 -23 -11C-15 -8 -8 -8 -3 -9C-2 -13 2 -13 3 -9C8 -8 15 -8 23 -11C34 -17 46 -17 58 -9'
+             'L49 -9L52 -4L43 -5L44 1L35 -2C26 -1 14 3 6 5L5 14L12 27L0 20L-12 27L-5 14L-6 5C-14 3 -26 -1 -35 -2L-44 1L-43 -5L-52 -4L-49 -9Z')
+        o += f'<g transform="translate({n(x)} {n(y)}) rotate({w}) scale({g})">{pfad(d, LINIE, 0)}</g>'
+    return gruppe('milane', o)
+
+
 def fledermaeuse(orte):
-    d = ''
-    for x, y, g in orte:
-        d += (f'M{n(x)} {n(y)}Q{n(x - 16 * g)} {n(y - 16 * g)} {n(x - 44 * g)} {n(y - 10 * g)}Q{n(x - 26 * g)} {n(y - 3 * g)} {n(x - 8 * g)} {n(y + 10 * g)}'
-              f'L{n(x + 4 * g)} {n(y + 8 * g)}Q{n(x + 20 * g)} {n(y - 6 * g)} {n(x + 42 * g)} {n(y - 18 * g)}Q{n(x + 16 * g)} {n(y - 20 * g)} {n(x)} {n(y)}Z')
-    return gruppe('fledermaeuse', pfad(d, LINIE, 0))
+    """Alter Name, noch in raeume.py verwendet: zeichnet Rotmilane."""
+    return milane([(x, y, g, -14 if i % 2 else 10) for i, (x, y, g) in enumerate(orte)])
 
 
 def himmel(p, grenzen=(0, 210, 380, 520), sterne=True, mond=None):
@@ -247,7 +254,7 @@ def vulkaneifel(p, ebenen=False):
         gruppe('basaltorgel', setze(basaltsaeulen, 1742, 1064, 0.96, p=p), setze(felsbrocken, 1548, 1058, 0.8, p=p), setze(felsbrocken, 1604, 1076, 0.5, p=p, spiegeln=True)),
         gruppe('ginster', setze(ginster, 116, 1010, 1.1, p=p), setze(ginster, 300, 1052, 0.85, p=p, seed=7), setze(ginster, 1424, 1060, 0.7, p=p, seed=12)),
     )
-    hinten = [himmel(p, mond=(1262, 214, 86)), fledermaeuse(((1120, 150, 1), (1060, 196, 0.7), (1176, 100, 0.6), (1420, 260, 0.6))), '' if nacht else wolken(p), fern, gruppe('steineberger-ley', ley)]
+    hinten = [himmel(p, mond=(1262, 214, 86)), milane(((1060, 170, 0.9, -14), (1424, 118, 0.6, 12))), '' if nacht else wolken(p), fern, gruppe('steineberger-ley', ley)]
     if not ebenen:
         return mit_vorlagen(*hinten, gruppe('vulkan', aus, v, hz), guertel, gruppe('wiesen', boden), see, wolke, dorf, kap, vg)
     glut = setze(lambda: glutfluss([gekappt(a[1:], -118) for a in linien]), vx, vy, vs) + glutfluss([lauf[1:]], 1.6)
@@ -398,7 +405,7 @@ def buehne(p, band=False, ebenen=False):
     feld = flaeche([(-20, 964), (400, 958), (960, 962), (1500, 958), (1940, 966)], 1080, p['wiese'], 0.9)
     gitter = gruppe('absperrung', ''.join(setze(absperrung, 120 + i * 168, 1050, 1.08, spiegeln=i % 3 == 1) for i in range(11)))
 
-    hinten = [himmel(p, mond=(1530, 190, 84)), fledermaeuse(((330, 170, 1), (400, 130, 0.7), (270, 230, 0.6), (1700, 330, 0.6))), '' if p['stern'] else wolken(p), hin, wd, gruppe('acker', acker), zelte]
+    hinten = [himmel(p, mond=(1530, 190, 84)), milane(((330, 176, 0.9, 12), (1716, 316, 0.6, -10))), '' if p['stern'] else wolken(p), hin, wd, gruppe('acker', acker), zelte]
     vorne = [gruppe('feld', feld), gitter]
 
     # Bühne etwas kleiner setzen, damit der Ausbruch ganz ins Bild passt

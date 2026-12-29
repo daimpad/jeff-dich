@@ -87,7 +87,7 @@ farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `ris
 - **Feste Farben** im Code rechnet `stimmung.py` beim Schreiben in diese Stimmung um. Lava, Gold und Weiß bleiben Akzent.
 - **Licht und Schatten:** `pfad()` setzt an größere gefüllte Formen rechts unten schwarze Keile und links oben Lichtschnitte.
   `ohne_licht(fn, …)` schaltet das für von Hand schraffierte Motive ab.
-- **Eigene Schnitte:** `schnitte()` und `schraffur()` in `zeichnen.py`; `halme()`, `gestirn()`, `fledermaeuse()` und
+- **Eigene Schnitte:** `schnitte()` und `schraffur()` in `zeichnen.py`; `halme()`, `gestirn()`, `milane()` und
   `himmel(p, mond=(x, y, r))` in `szenen.py`.
 - `kompakt.py` verkleinert die Pfade beim Schreiben, ohne das Bild zu ändern.
 
