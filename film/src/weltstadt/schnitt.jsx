@@ -1,3 +1,5 @@
+import { Sequence } from 'remotion';
+import { useFormat } from '../format.js';
 import { useLage } from './lage.jsx';
 
 /*
@@ -53,8 +55,9 @@ export const SCHNITTE = [
   [
     [0, ...T],
     [0.95, 390, 850, 2.5],
-    [3.05, 980, 830, 2.2],
-    [4.9, 470, 880, 3.6],
+    [2.8, 470, 880, 3.6],
+    [4.95, 980, 830, 2.2],
+    [6.85, 390, 850, 2.6],
   ],
   [
     [0, 1340, 640, 2.3],
@@ -68,8 +71,8 @@ export const SCHNITTE = [
   ],
   [
     [0, ...T],
-    [2, 400, 800, 2.6],
-    [3.2, 780, 700, 2.6],
+    [1.9, 640, 800, 2.6],
+    [3.7, ...T],
   ],
   [
     [0, 790, 530, 2.4],
@@ -105,11 +108,13 @@ export const SCHNITTE = [
   ],
   [
     [0, 1130, 660, 3],
-    [2.2, 640, 470, 2.2],
-    [4, 1560, 560, 2.3],
-    [5.65, 1130, 560, 3.6],
-    [7, 1590, 540, 3.4],
-    [8.25, ...T],
+    [1.7, 640, 470, 2.2],
+    [3.1, 1180, 600, 2.4],
+    [5.1, ...T],
+    [6.9, 1560, 560, 2.3],
+    [8.5, 1130, 560, 3.6],
+    [9.9, 1590, 540, 3.4],
+    [11.1, ...T],
   ],
   [
     [0, 540, 640, 2.2],
@@ -142,7 +147,7 @@ export const SCHNITTE = [
   ],
   [
     [0, 1030, 560, 3],
-    [1.55, ...T],
+    [2.1, ...T],
   ],
   [
     [0, 1240, 950, 2.6],
@@ -194,14 +199,99 @@ export const SCHNITTE = [
   ],
 ];
 
+/*
+ * Hochformat: Vom Bild ist immer nur ein schmaler Streifen zu sehen, 607 Bildpunkte breit. Nahe Schnitte behalten ihre
+ * Mitte. Für jede Totale steht hier die Fahrt [von x, bis x]; Schlüssel: Einstellung-Schnitt, Schnitte ab 0 gezählt.
+ */
+const FAHRT = {
+  '1-1': [500, 800],
+  '2-2': [900, 940],
+  '3-2': [960, 1150],
+  '4-1': [560, 1000],
+  '5-0': [880, 900],
+  '6-1': [1000, 1000],
+  '7-3': [960, 960],
+  '8-4': [800, 1150],
+  '9-0': [560, 900],
+  '10-2': [640, 1050],
+  '11-1': [480, 560],
+  '12-0': [900, 1200],
+  '12-2': [900, 500],
+  '13-2': [1000, 1000],
+  '14-1': [880, 960],
+  '15-2': [620, 700],
+  '17-0': [760, 900],
+  '18-0': [920, 940],
+  '18-4': [920, 920],
+  '19-3': [1000, 1300],
+  '19-7': [1250, 1400],
+  '20-2': [1180, 1250],
+  '21-0': [960, 960],
+  '22-0': [700, 700],
+  '22-3': [1250, 1250],
+  '24-0': [1000, 1550],
+  '24-4': [1000, 1000],
+  '25-0': [960, 960],
+  '26-1': [960, 960],
+  '27-2': [620, 1050],
+  '28-2': [500, 420],
+  '30-1': [700, 1250],
+  '31-3': [1000, 1500],
+  '32-0': [700, 1250],
+  '33-1': [600, 1150],
+  '34-5': [1200, 1330],
+  '35-2': [800, 800],
+};
+/** Der Kreis von oben liegt im Hochformat quer zur Kamera, so passt der ganze Ring ins Bild. */
+const GEDREHT = 16;
+/** Das Terminbild hat eine eigene Fassung im Hochformat. */
+const TERMIN = '29-2';
+
+/** Ausschnitt im Hochformat (1080 × 1920); u läuft im Schnitt von 0 bis 1. */
+function hochkant(nummer, k, [, x, y, z], u) {
+  const gedreht = nummer === GEDREHT;
+  const klein = gedreht ? 1 : 1920 / 1080;
+  const s = z === 1 ? klein : Math.max(klein, z * 0.8) * (1 + 0.05 * u);
+  const [von, bis] = FAHRT[`${nummer}-${k}`] ?? [x, x];
+  const [breit, hoch] = gedreht ? [960 / s, 540 / s] : [540 / s, 960 / s];
+  const halte = (mitte, rand, kante) => Math.min(kante - rand, Math.max(rand, mitte));
+  const mx = halte(von + (bis - von) * u, breit, 1920);
+  const my = halte(y, hoch, 1080);
+  return `translate(540px, 960px) scale(${s}) rotate(${gedreht ? 90 : 0}deg) translate(${-mx}px, ${-my}px)`;
+}
+
 export function Schnitt({ nummer, children }) {
   const { t, dauer } = useLage();
+  const hoch = useFormat() === 'hoch';
   const liste = SCHNITTE[nummer - 1];
-  const i = liste.findLastIndex(([ab]) => t >= ab);
-  const [ab, x, y, z] = liste[Math.max(0, i)];
+  const i = Math.max(
+    0,
+    liste.findLastIndex(([ab]) => t >= ab),
+  );
+  const [ab, x, y, z] = liste[i];
+  if (hoch && `${nummer}-${i}` === TERMIN) return children;
+  const lang = (liste[i + 1]?.[0] ?? dauer) - ab;
+  if (hoch) {
+    const transform = hochkant(nummer, i, liste[i], Math.min(1, (t - ab) / lang));
+    return (
+      // Die Szene rechnet weiter im Querformat, nur der Ausschnitt ist hochkant
+      <Sequence layout="none" width={1920} height={1080}>
+        <div
+          style={{
+            position: 'absolute',
+            width: 1920,
+            height: 1080,
+            transformOrigin: '0 0',
+            transform,
+          }}
+        >
+          {children}
+        </div>
+      </Sequence>
+    );
+  }
   // ruhig näher heran, damit auch ein stiller Ausschnitt lebt
-  const s =
-    z === 1 ? 1 : z * (1 + (0.05 * (t - ab)) / Math.max(1, (liste[i + 1]?.[0] ?? dauer) - ab));
+  const s = z === 1 ? 1 : z * (1 + (0.05 * (t - ab)) / Math.max(1, lang));
   const grenze = (mitte, kante) => Math.min(0, Math.max(kante - kante * s, kante / 2 - mitte * s));
   return (
     <div
