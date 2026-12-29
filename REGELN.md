@@ -106,6 +106,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Die Landgegend wird nicht verspottet und nicht mit den üblichen Klischees erzählt. Auf den Arm nehmen ist erlaubt.
 - Jede Geschichte baut Spannung auf, auch mit Antagonisten wie den Muffs, der Narzissten-Crew (Sickelzahn und seine Truppe) oder den Autoprolls.
   Dazu gehören bescheuerte Dialoge, die Teil der Handlung sind.
+- Spielen die beiden Muffs mit, kommen sie am Ende immer noch einmal vor: Es passiert das Gegenteil von dem, was sie wollten, sie ärgern
+  sich und verpuffen oder stehen auf andere Weise blöd da.
 - Natürliches Deutsch, keine Übersetzungen aus dem Englischen; Ausnahme ist das Denglisch der Kids. Eifel und Rheinland dürfen klingen.
 - Sprechweise nach Figur, gilt für alle Clips:
   - Kids: Jugendsprache, so denglisch wie möglich, auch mal falsch eingesetzt.
