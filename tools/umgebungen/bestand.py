@@ -25,7 +25,7 @@ ZURUECKGESTELLT = {'hublift', 'rampe', 'rollstuhlpodest'}  # REGELN.md, Abschnit
 BAND = {'saengerin': ('Sängerin', 'Mikrofon'), 'gitarrist': ('Gitarrist', 'Gitarre'), 'bassistin': ('Bassistin', 'Bass'), 'schlagzeuger': ('Schlagzeuger', 'Schlagzeug')}
 ANSICHTEN = {'_front': 'vorn', '': 'Seite', '_ruecken': 'hinten'}
 SZENEN = {
-    'vulkaneifel': 'Vulkaneifel', 'maar': 'Maar', 'steinbruch': 'Steinbruch', 'streuobstwiese': 'Streuobstwiese', 'buchenwald': 'Buchenwald',
+    'vulkaneifel': 'Vulkaneifel', 'maar': 'Maar', 'steinbruch': 'Steinbruch', 'streuobstwiese': 'Streuobstwiese', 'buchenwald': 'Buchenwald', 'steiningen': 'Steiningen', 'allscheid': 'Kapelle bei Allscheid', 'allscheidinnen': 'Kapelle bei Allscheid, innen',
     'buehne': 'Bühne', 'kino': 'Kino', 'dorfgemeinschaftshaus': 'Dorfgemeinschaftshaus', 'kneipe': 'Kneipe', 'grillhuette': 'Grillhütte', 'backhaus': 'Backhaus', 'bushaltestelle': 'Bushaltestelle',
 }
 WORTE = {'ruecken': 'von hinten', 'front': 'vorn', 'huefte': 'Hüfte', 'haende': 'Hände an der', 'faeuste': 'Fäuste', 'buehne': 'Bühne', 'mikro': 'Mikrofon', 'schlagzeug': 'Schlagzeug', 'gitarre': 'Gitarre', 'bass': 'Bass', 'faust': 'Faust', 'sticks': 'Sticks', 'jubel': 'Jubel', 'seite': 'Seite', 'sprung': 'Sprung', 'solo': 'Solo'}
