@@ -114,9 +114,9 @@ export function Figur({
         height={1}
       >
         {['koerper', 'fuss', 'fuss2'].map((teil) => (
-          <path key={teil} fill="#0b0b0d" fillOpacity={teil === 'koerper' ? 0.45 : 0.85} />
+          <path key={teil} fill="#080D12" fillOpacity={teil === 'koerper' ? 0.28 : 0.45} />
         ))}
-        {licht && <use style={{ filter: 'brightness(0)' }} opacity={0.7} />}
+        {licht && <use style={{ filter: 'brightness(0)' }} opacity={0.4} />}
       </svg>
       <div ref={huelle} dangerouslySetInnerHTML={inhalt} />
     </div>

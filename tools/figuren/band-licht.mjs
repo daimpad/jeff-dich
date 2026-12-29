@@ -125,7 +125,7 @@ const { stdout } = spawnSync(
     '--headless',
     '--no-sandbox',
     '--disable-gpu',
-    '--virtual-time-budget=60000',
+    '--virtual-time-budget=600000',
     '--dump-dom',
     `file://${seite}`,
   ],
@@ -133,7 +133,7 @@ const { stdout } = spawnSync(
 );
 rmSync(ordner, { recursive: true });
 const treffer = stdout.match(/LICHT(\{.*\})ENDE/s);
-if (!treffer) throw new Error(`Keine Pfade erhalten: ${stdout.slice(-600)}`);
+if (!treffer) throw new Error(`Keine Pfade erhalten: ${stdout.slice(0, 600)}`);
 writeFileSync(
   new URL('tools/umgebungen/band-licht.json', WURZEL),
   `${JSON.stringify({ toene: { schatten: SCHATTEN, rand: RAND_DECKUNG }, ...JSON.parse(treffer[1]) }, null, 2)}\n`,

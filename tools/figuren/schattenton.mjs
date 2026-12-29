@@ -7,9 +7,9 @@
  *    Linie am Umriss und zwischen zwei Farben. Augen, Brauen, Nase und Mund sind ausgenommen (GESICHT).
  * 2. Ein gleichmäßiger Schatten liegt auf der abgewandten Seite von Körper, Händen und Schlagzeug sowie unter dem Kinn.
  *
- * Liest und schreibt die SVGs in shared/brand/figuren (Motive, Teile, Bandbilder, Schlagzeug), danach die PNGs. Mehrfach
+ * Liest und schreibt die SVGs in shared/brand/figuren (Motive, Teile, Bandbilder, Schlagzeug). Mehrfach
  * anwendbar: Vorhandene Schattentöne (id "schatten" und "ton-…") werden zuerst entfernt, die Zeichnung selbst bleibt unberührt.
- * Danach rig/bau_frontal.py (Köpfe), band-licht.mjs und tools/umgebungen/bauen.py ausführen.
+ * Danach rig/bau_frontal.py (Köpfe), band-licht.mjs und tools/umgebungen/bauen.py ausführen, PNGs mit bilder.py.
  */
 /* global document, Image, ImageData */
 import { execFile } from 'node:child_process';

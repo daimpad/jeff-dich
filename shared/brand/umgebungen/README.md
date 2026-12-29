@@ -14,7 +14,7 @@ feine Lichtschnitte, Glut als einziger leuchtender Akzent. Konturen in `#0D0E0E`
 
 ## Figuren im Szenenlicht
 
-Figuren stehen immer im Licht ihrer Szene: schwarze Schattenflächen, ein Lichtrand zur Lichtquelle hin, Schatten am Boden.
+Figuren stehen immer im Licht ihrer Szene: abgestufte Schattenflächen statt Schwarz, ein schmaler Lichtrand zur Lichtquelle hin, Schatten am Boden.
 Form, Gesicht und Farben der Figuren bleiben unverändert.
 
 - **Lichtquellen:** `SZENENLICHT` in `shared/brand/figuren/szenenlicht.js`, Ort und Farbe je Szene. Neue Szene: dort eintragen.

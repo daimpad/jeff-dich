@@ -13,6 +13,8 @@ nicht im Repo.
 3. **Posen:** `koerper.py` entfernt den alten Kopf, `motive.py` enthält je Pose die Farbregeln, `setbau.py` setzt den
    verbindlichen Kopf auf.
 4. **Instrumente:** `instrumente.py` zeichnet Gitarre, Bass und Mikrofon je einmal, `kit.py` Schlagzeug und Sticks.
+   Saiten: `saiten.py` führt sie in allen fertigen Motiven vom Steg bis zu den Wirbeln. Die Zahl steht dort in `ZAHL`, für die
+   beweglichen Figuren als `saiten` in `rig/instrument.py`. Saiten und Wirbel sind immer gleich viele.
 5. **Ausgabe:** `paket.py` schreibt SVG, PNG, helle Kontur, Animation und Einzelteile und prüft, dass nur Farben der
    Palette vorkommen. `blaetter.py` erzeugt Bandbilder, Übersicht, Farbpalette und Inventar.
 
@@ -88,6 +90,10 @@ und hinten. Beide Skripte oben bauen sie mit.
 - `rollstuhl.py` zeichnet Rollstuhl, sitzende Beine und Turnschuhe für alle Ansichten. `breite` passt den Stuhl an die Figur an.
 - `grundpose.py` schreibt die Ruhehaltung ins SVG (`data-grund`). Die Steuerung geht davon aus und lässt die Beine sitzen;
   `rollen()` und `rollenFrontal()` lassen den Rollstuhl fahren.
+
+**Schatten der fertigen Motive:** `schattenton.mjs` ersetzt schwarze Flecken durch den dunkleren Ton der Farbe daneben und legt einen
+gleichmäßigen Schatten auf die abgewandte Seite (Umrisse mit `umriss.mjs`). Danach `rig/bau_frontal.py`, `rig/rig.py`, `band-licht.mjs`,
+`tools/umgebungen/bauen.py` und `bilder.py` (PNGs und Übersicht) ausführen.
 
 **Feinheitsgrad der Teamfiguren:** Anders als die Band haben sie je Material einen zweiten, flächigen Ton für Schatten
 (`toene()` in `team.py`, Farbnamen auf `_s`, Lichtkanten auf `_h`). `Teil.sch()` legt ihn als Sichel an eine Konturlinie,

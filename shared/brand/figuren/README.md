@@ -1,8 +1,8 @@
 # Band-Figuren: eine Fassung je Figur
 
 Sängerin, Gitarrist, Bassistin und Schlagzeuger in vereinfachtem Comicstil: Jede Figur hat einen Kopf und je
-Material eine Farbe, ohne Verläufe. Bewegliche Figuren (`rigs/`) haben dazu je Material einen flächigen Schattenton, Band und Team
-gleich; die fertigen Motive sind älter und noch ohne Schattenton. Vorlage ist das gemeinsame Bandbild. Zum Durchsehen:
+Material eine Farbe und einen flächigen Schattenton, ohne Verläufe. Das gilt für die beweglichen Figuren (`rigs/`) von Band und Team
+ebenso wie für die fertigen Motive. Vorlage ist das gemeinsame Bandbild. Zum Durchsehen:
 [`uebersicht.html`](https://daimpad.github.io/jeff-dich/brand/figuren/uebersicht.html) (nach dem Deploy).
 
 Eigene Posen: Im [Figuren-Baukasten](https://daimpad.github.io/jeff-dich/brand/figuren/baukasten/baukasten.html) lassen sich
