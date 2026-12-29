@@ -7,7 +7,7 @@ Bergkoordinaten beschrieben: u = -1 … 1 von links nach rechts, t = 0 … 1 vom
 import math
 
 from bewegung import teil
-from zeichnen import ballung, herz_d, maske, pfad, poly, pt, rund, strom, wuerfel
+from zeichnen import ballung, herz_d, klecks, maske, pfad, poly, pt, rund, strom, wuerfel
 
 LAVA, GLUT, GOLD = '#E33E12', '#F7871D', '#FFB92E'
 ROT, ROSA = '#E42441', '#F2607A'
@@ -165,7 +165,7 @@ def zeichne(b, p, grate, laeufe=(), scharten=(), gruen=0.74, krone=True, haupt=N
         glut = [(x, y + k * 0.1) for x, y in hinten[1:-1]]
         o += pfad(rund(glut) + rund([(x, y + 3) for x, y in rand[-2:0:-1]]).replace('M', 'L', 1) + 'Z', GOLD, 0.7)
     o += pfad(form, p['fels'], 0)
-    innen = relief(b, p, grate) + geroell(b, steine)
+    innen = relief(b, p, grate) + geroell(b, steine) + risse(b, 10 + int(b.h / 9), 0.6)
     if gruen:
         innen += bewuchs(b, p, gruen, farbe)
     rn, kn = '', ''
@@ -190,15 +190,143 @@ def zeichne(b, p, grate, laeufe=(), scharten=(), gruen=0.74, krone=True, haupt=N
 
 # --- Vulkantypen ------------------------------------------------------------
 
+def risse(b, anz, k=0.7, t0=0.12, t1=0.97, lang=0.13):
+    """Kurze, spitz auslaufende Tuschestriche entlang der Falllinien."""
+    d = ''
+    for _ in range(anz):
+        u = b.z.uniform(-0.93, 0.93)
+        t = t0 + (t1 - t0) * b.z.random() ** 0.8
+        l = lang * b.z.uniform(0.35, 1.2)
+        q = b.z.uniform(-0.02, 0.02)
+        d += rund([b.p(u, t), b.p(u + q, t + l * 0.5), b.p(u + q * 0.4 + b.z.uniform(-0.012, 0.012), min(0.995, t + l))])
+    return pfad(d, 'none', k)
+
+
+def pinsel(b, u, t0, t1, breite, farbe, zacken=4):
+    """Farbfläche wie mit trockenem Pinsel hangabwärts gezogen, Enden ausgefranst."""
+    z = b.z
+    oben, unten = [], []
+    for i in range(zacken * 2 + 1):
+        uu = u + breite * (i / zacken - 1)
+        rand = 1 - abs(i / zacken - 1)
+        oben.append(b.p(uu, t0 + (0.1 if i % 2 else 0) * (t1 - t0) + z.uniform(0, 0.16) * (t1 - t0) + 0.2 * (1 - rand) * (t1 - t0)))
+        unten.append(b.p(uu + z.uniform(-0.01, 0.01), t1 - (0.3 if i % 2 else 0) * (t1 - t0) - z.uniform(0, 0.18) * (t1 - t0) - 0.25 * (1 - rand) * (t1 - t0)))
+    return pfad('M' + 'L'.join(pt(q) for q in oben) + 'L' + 'L'.join(pt(q) for q in unten[::-1]) + 'Z', farbe, 0)
+
+
+def ader(b, u, t0, t1, w, kopf=0.0, du=0.0, welle=0.035, astende=False):
+    """Lavaader: am Krater breit (kopf), dann schmal, unten spitz. Rückgabe: Punkte und Breiten."""
+    s = max(6, int(16 * (t1 - t0)) + 4)
+    r, rb = rauschen(b.z, s, max(2, s // 3), welle), rauschen(b.z, s, max(3, s // 2), 0.24)
+    pts, ws = [], []
+    for i in range(s):
+        f = i / (s - 1)
+        t = t0 + (t1 - t0) * f
+        pts.append(b.p(u + du * f ** 0.8 + r[i] * min(1, f * 4), t))
+        auf = min(1, f * 3.5) if t0 > 0.3 and not kopf and not astende else 1
+        ws.append(max(0.8, auf * (kopf * math.exp(-(t - t0) / 0.05) + w * (1 - f ** 2.6)) * (1 + rb[i])))
+    return pts, ws
+
+
+def adern(b, plan):
+    """Verästelte Lava: erst alle Konturen, dann alle Füllungen, so verschmelzen die Äste."""
+    alle = []
+    for a in plan:
+        a = dict(a)
+        aeste = a.pop('aeste', ())
+        haupt = ader(b, **a)
+        alle.append(haupt)
+        LINIEN.append(haupt[0])
+        for f, du, t1, w in aeste:
+            i = int(f * (len(haupt[0]) - 1))
+            t = a['t0'] + (a['t1'] - a['t0']) * i / (len(haupt[0]) - 1)
+            x, y = haupt[0][i]
+            l, r = b.p(-1, t)[0], b.p(1, t)[0]
+            alle.append(ader(b, (x - l) / (r - l) * 2 - 1, t, t1, w, du=du, welle=0.02, astende=True))
+            LINIEN.append(alle[-1][0])
+    formen = [strom(*x) for x in alle]
+    o = ''.join(pfad(d, 'none', 1.5) for d in formen) + ''.join(pfad(d, LAVA, 0) for d in formen)
+    glut = ''
+    for pts, ws in alle:
+        i = 0
+        while i < len(pts) - 3:
+            m = min(len(pts) - 1, i + b.z.randint(3, 6))
+            if max(ws[i:m]) > 4:
+                glut += pfad(strom([(x - w * 0.1, y) for (x, y), w in zip(pts[i:m], ws[i:m])],
+                                   [0.6] + [w * b.z.uniform(0.25, 0.45) for w in ws[i + 1:m - 1]] + [0.6]), GLUT, 0)
+            i = m
+    return o + glut
+
+
+def markenvulkan(p, seed, h, breit, krater, strang, fein, haupt=None):
+    """Symmetrischer Kegel nach dem Vulkan der Marke (szenen/vulkan.svg): sanfte Flanken, verästelte Lavaadern."""
+    b = Berg(seed, h, (breit - krater) / 2, (breit - krater) / 2, krater, steil=0.42, rau=3 + h / 130, potenz=2.05)
+    z = b.z
+    m = 11
+    r = rauschen(z, m, 5, krater * 0.03)
+    rand = [b.li[0]] + [(b.p(-1 + 2 * i / (m - 1), 0)[0], -h + math.sin(math.pi * i / (m - 1)) * krater * 0.09 + r[i]) for i in range(1, m - 1)] + [b.re[0]]
+    form = b.umriss(rand)
+    hinten = [(b.li[0][0] + krater * i / 8, -h - math.sin(math.pi * i / 8) * krater * 0.11 - abs(r[i])) for i in range(9)]
+    o = pfad(rund(hinten) + rund(rand[::-1]).replace('M', 'L', 1) + 'Z', GOLD)
+    innen = ''
+    # Farbflächen: unten wärmer, rechts und oben dunkler
+    for _ in range(fein // 5):
+        u = z.uniform(-0.9, 0.9)
+        t = z.uniform(0.35, 0.75)
+        innen += pinsel(b, u, t, t + z.uniform(0.2, 0.45), z.uniform(0.05, 0.13), p['fels4'] if t > 0.5 else p['fels3'], 3)
+    for _ in range(fein // 6):
+        u, t = z.uniform(-0.3, 0.95), z.uniform(0.02, 0.6)
+        innen += pinsel(b, u, t, t + z.uniform(0.2, 0.42), z.uniform(0.04, 0.11), p['fels2'], 3)
+    innen += pinsel(b, 0.86, 0.05, 1.05, 0.13, p['fels2'], 4)
+    # Verkohlter Saum unter der Krone
+    zahn, k = [], 22
+    for i in range(k + 1):
+        zahn.append(b.p(-1.02 + 2.04 * i / k, (z.uniform(0.2, 0.31) if i % 2 else z.uniform(0.07, 0.13))))
+    innen += pfad('M' + pt((zahn[0][0] - 20, -h - 30)) + 'L' + 'L'.join(pt(q) for q in zahn) + 'L' + pt((zahn[-1][0] + 20, -h - 30)) + 'Z', p['kohle'], 0)
+    innen += risse(b, fein, 0.75, lang=0.15) + risse(b, fein, 0.45, lang=0.09)
+    plan = [dict(s) for s in strang]
+    if haupt:
+        pts, ws = ader(b, haupt['u'], 0, 1.04, haupt['w'], kopf=haupt['kopf'], du=haupt['du'], welle=0.05)
+        ws = [max(w, haupt['w'] * (0.62 + 0.5 * i / len(ws))) for i, w in enumerate(ws)]
+        innen += adern(b, plan)
+        LINIEN.append(pts)
+        HAUPTLAUF[:] = [pts, ws]
+        d = strom(pts, ws)
+        innen += pfad(d, LAVA, 0.8) + pfad(strom([(x - w * 0.08, y) for (x, y), w in zip(pts, ws)], [w * z.uniform(0.26, 0.44) for w in ws]), GLUT, 0)
+        # Krone über dem Ansatz schließen
+    else:
+        innen += adern(b, plan)
+    saum = [b.p(-1.04 + 2.08 * i / 16, (0.035 if i % 2 else 0.012) * 430 / h + z.uniform(0, 0.012)) for i in range(17)]
+    innen += pfad('M' + pt((saum[0][0] - 9, -h - 30)) + rund(saum).replace('M', 'L', 1) + 'L' + pt((saum[-1][0] + 9, -h - 30)) + 'Z', LAVA, 0)
+    return o + pfad(form, p['fels'], 0) + maske(form, innen) + pfad(form, 'none', 1.15)
+
+
+def _straenge(w, kopf, dicht=True):
+    s = [
+        dict(u=-0.86, t0=0, t1=0.5, w=w * 0.6, kopf=kopf, du=0.0), dict(u=0.86, t0=0, t1=0.62, w=w * 0.6, kopf=kopf, du=-0.02, aeste=((0.5, 0.1, 0.8, w * 0.4),)),
+        dict(u=-0.56, t0=0, t1=0.86, w=w * 0.9, kopf=kopf, du=-0.03, aeste=((0.34, -0.13, 0.62, w * 0.55), (0.6, 0.12, 0.93, w * 0.5))),
+        dict(u=0.56, t0=0, t1=0.92, w=w, kopf=kopf, du=0.04, aeste=((0.3, 0.13, 0.7, w * 0.6), (0.55, -0.11, 0.84, w * 0.5))),
+        dict(u=0.02, t0=0, t1=0.42, w=w * 0.62, kopf=kopf, du=0.05, aeste=((0.5, -0.1, 0.5, w * 0.4),)),
+    ]
+    if dicht:
+        s += [dict(u=-0.32, t0=0, t1=0.36, w=w * 0.5, kopf=kopf * 0.8), dict(u=0.3, t0=0, t1=0.98, w=w * 1.15, kopf=kopf, du=0.0, aeste=((0.42, -0.1, 0.7, w * 0.5), (0.62, 0.1, 1.0, w * 0.6))),
+              dict(u=-0.8, t0=0.62, t1=0.95, w=w * 0.5), dict(u=0.1, t0=0.6, t1=0.93, w=w * 0.5, du=0.03), dict(u=0.78, t0=0.7, t1=0.97, w=w * 0.45)]
+    return s
+
+
 def vulkan(p):
-    """Schichtvulkan: hoch, steil, von Rinnen zerfurcht. Etwa 1010 breit, 540 hoch."""
-    b = Berg(17, 540, 400, 470, 128, neigung=-9, steil=0.4, rau=9)
-    return zeichne(b, p, [-0.84, -0.6, -0.36, -0.1, 0.2, 0.44, 0.68, 0.86], [
-        dict(u0=0.42, u1=0.52, t0=0.0, t1=0.62, w0=26, w1=17), dict(u0=0.46, u1=0.3, t0=0.3, t1=0.55, w0=12, w1=11, welle=0.05),
-        dict(u0=-0.62, u1=-0.5, t0=0.0, t1=0.5, w0=22, w1=15),
-        dict(u0=-0.02, u1=0.16, t0=0.36, t1=0.76, w0=16, w1=16, welle=0.06),
-        dict(u0=-0.1, u1=-0.26, t0=0.0, t1=1.05, w0=34, w1=52, welle=0.1, zunge=False),
-    ], [(-0.12, 0.3, 16), (0.45, 0.25, 9)], gruen=0.82)
+    """Großer Marken-Vulkan mit Strom bis zum Fuß. Etwa 900 breit, 420 hoch."""
+    return markenvulkan(p, 17, 420, 900, 128, _straenge(17, 15), 90, dict(u=-0.2, w=30, kopf=14, du=-0.08))
+
+
+def vulkan_mittel(p):
+    """Mittlerer Bruder. Etwa 560 breit, 260 hoch."""
+    return markenvulkan(p, 29, 260, 560, 92, _straenge(12, 11), 48)
+
+
+def vulkan_klein(p):
+    """Kleiner Bruder für den Hintergrund. Etwa 330 breit, 150 hoch."""
+    return markenvulkan(p, 34, 150, 330, 62, _straenge(8, 7, False), 22)
 
 
 def schlackenkegel(p):
@@ -211,8 +339,8 @@ def schlackenkegel(p):
 
 def zwillingsvulkan(p):
     """Zwei verwachsene Kegel, der vordere noch tätig. Etwa 900 breit, 400 hoch."""
-    a = Berg(23, 400, 300, 300, 100, neigung=10, steil=0.45, rau=8)
-    b = Berg(31, 285, 220, 250, 104, neigung=-8, steil=0.5, rau=7)
+    a = Berg(23, 400, 300, 300, 100, neigung=3, steil=0.45, rau=6)
+    b = Berg(31, 285, 220, 250, 104, neigung=-3, steil=0.5, rau=5)
     o = f'<g transform="translate(-110 0)">{zeichne(a, p, [-0.8, -0.5, -0.2, 0.15, 0.5, 0.8], krone=False, gruen=0.7)}</g>'
     return o + f'<g transform="translate(170 0)">' + zeichne(b, p, [-0.75, -0.42, 0.3, 0.55, 0.82], [
         dict(u0=0.4, u1=0.5, t0=0.0, t1=0.6, w0=18, w1=14), dict(u0=-0.1, u1=-0.2, t0=0.0, t1=0.84, w0=26, w1=26)],
@@ -272,34 +400,62 @@ def basaltkuppe(p):
 
 # --- Ausbruch ---------------------------------------------------------------
 
+def flamme(z, breit, hoch, faecher, zungen, tief=0.72):
+    """Feuertrichter: unten schmal, nach oben aufgefächert, mit geschwungenen Flammenspitzen."""
+    def ort(a, f):
+        w = math.radians(a) * f ** 0.7
+        return (breit * (a / faecher) * (1 - f) + math.sin(w) * hoch * f, 24 - f * hoch * (0.72 + 0.28 * math.cos(w)))
+    d = 'M' + pt((-breit, 26)) + f'Q{pt(ort(-faecher * 0.55, 0.3))} {pt(ort(-faecher, tief * 0.8))}'
+    for i in range(zungen):
+        a0, a1 = (-faecher + 2 * faecher * (i + k) / zungen for k in (0, 1))
+        mi = (a0 + a1) / 2
+        spitze = ort(mi + z.uniform(-4, 4) + mi * 0.12, z.uniform(0.84, 1.12))
+        tal = ort(a1 + z.uniform(-3, 3) * (i < zungen - 1), tief * (0.8 if i == zungen - 1 else z.uniform(0.86, 1.1)))
+        d += f'Q{pt(ort(a0 - 2, tief * 1.22))} {pt(spitze)}Q{pt(ort(a1 - 1, tief * 1.2))} {pt(tal)}'
+    d += f'Q{pt(ort(faecher * 0.55, 0.3))} {pt((breit, 26))}Z'
+    linien = ''
+    for i in range(zungen * 2 - 1):
+        a = faecher * (-0.8 + 1.6 * (i + z.uniform(-0.25, 0.25)) / (zungen * 2 - 2))
+        f0, f1 = z.uniform(0.12, 0.3), z.uniform(0.55, 0.85)
+        linien += rund([ort(a, f0), ort(a * 1.03, (f0 + f1) / 2), ort(a * 0.97, f1)])
+    return d, linien
+
+
 def ausbruch(p):
-    """Rauchsäule, die mit dem Wind nach rechts zieht; innen glühend. Nullpunkt = Krater."""
+    """Glühender Pilz über dem Krater, Feuertrichter und Lavabrocken. Nullpunkt = Krater."""
     z = wuerfel(14)
 
-    def saeule(mitte, faktor, dichte):
-        out = []
-        for (x, y, r), (x2, y2, r2) in zip(mitte, mitte[1:]):
-            for i in range(dichte):
-                f = i / dichte
-                rr = (r + (r2 - r) * f) * faktor
-                cx, cy = x + (x2 - x) * f, y + (y2 - y) * f
-                for s in (-1, 1):
-                    out.append((cx + s * rr * z.uniform(0.35, 0.72), cy + z.uniform(-0.3, 0.3) * rr, rr * z.uniform(0.42, 0.62)))
-                out.append((cx, cy, rr * 0.7))
+    def pilz(rx, ry, cy, m, r):
+        """Ballen auf einem breiten Schirm, unten zum Stiel hin eingezogen."""
+        out = [(0, cy + ry * 0.5, r * 1.1), (0, cy, r * 1.3)]
+        for i in range(m):
+            w = math.pi * 2 * i / m + z.uniform(-0.12, 0.12)
+            x, y = math.cos(w) * rx, math.sin(w) * ry
+            if y > 0:
+                x *= 0.72
+            out.append((x, cy + y, r * z.uniform(0.75, 1.15)))
+            out.append((x * 0.55, cy + y * 0.5, r * 1.15))
         return out
-    bahn = [(0, -52, 50), (4, -100, 74), (22, -156, 108), (66, -200, 122), (150, -222, 104), (244, -236, 78), (320, -240, 44)]
-    links = [(8, -150, 90), (-50, -196, 84), (-112, -212, 56), (-150, -206, 30)]
-    o = teil('rauch', ballung(saeule(links, 1, 2) + saeule(bahn, 1, 2), ROT, z))
-    o += teil('rauch', ballung(saeule([(x * 0.86, y * 0.94 + 8, r) for x, y, r in bahn[1:6]], 0.68, 2) + saeule([(x * 0.7, y * 0.94 + 8, r) for x, y, r in links[:3]], 0.64, 2), '#F0542A', z), 2)
-    o += teil('rauch', ballung(saeule([(x * 0.7, y * 0.86 + 6, r) for x, y, r in bahn[:5]], 0.5, 2), GLUT, z), 4)
-    # Fontäne
-    f = [(-46, 26), (-40, -20), (-50, -60), (-34, -92), (-38, -118), (-18, -106), (-10, -148), (6, -114), (22, -134), (28, -98), (46, -84), (38, -48), (48, -14), (50, 26)]
-    strahl = pfad(rund(f) + 'Z', GOLD)
-    strahl += ''.join(pfad(rund(a), 'none', 0.7, linie=LAVA) for a in ([(-24, 14), (-22, -30), (-28, -70)], [(-4, 14), (0, -44), (-6, -104)], [(20, 14), (18, -30), (26, -78)]))
+
+    def wirbel(rx, ry, cy, m):
+        """Geschwungene Tuschelinien im Rauch."""
+        d = ''
+        for _ in range(m):
+            x, y, s = z.uniform(-rx, rx) * 0.8, cy + z.uniform(-ry, ry) * 0.75, z.uniform(16, 32)
+            q = 1 if x > 0 else -1
+            d += rund([(x, y + s), (x + q * s * 0.42, y + s * 0.3), (x + q * s * 0.2, y - s * 0.45), (x + q * s * 0.75, y - s * 0.9)])
+        return pfad(d, 'none', 0.7)
+    o = teil('rauch', ballung(pilz(236, 62, -196, 13, 46), ROT, z, 1, None, 0.1) + wirbel(236, 62, -196, 9))
+    o += teil('rauch', ballung(pilz(166, 52, -164, 11, 40), '#F0542A', z, 0.9, None, 0.1) + wirbel(166, 52, -164, 7), 2)
+    o += teil('rauch', ballung(pilz(104, 44, -128, 9, 34), GLUT, z, 0.9, None, 0.1), 4)
+    d, linien = flamme(z, 52, 172, 48, 7, 0.8)
+    strahl = pfad(d, GOLD) + pfad(linien, 'none', 0.8, linie=LAVA)
+    d, linien = flamme(z, 34, 104, 34, 4)
+    strahl += pfad(d, '#FFD774', 0)
     o += teil('fontaene', strahl)
-    for i, (x, y, g) in enumerate(((-84, -52, 9), (-104, -96, 7), (-72, -112, 6), (88, -40, 9), (112, -76, 7), (-66, -18, 6), (74, -8, 6))):
-        stein = poly([(x - g, y + 2), (x - g * 0.3, y - g), (x + g, y - g * 0.4), (x + g * 0.6, y + g * 0.8), (x - g * 0.5, y + g)], LAVA, 0.7)
-        o += teil('funke', stein, i * 0.43, x=-x * 0.8, w=x * 0.5)
+    for i, (x, y, g) in enumerate(((-104, -52, 9), (-134, -86, 7), (-88, -20, 6), (108, -46, 9), (138, -80, 7), (92, -12, 6), (-150, -40, 5), (152, -34, 6))):
+        stein = pfad(klecks(x, y, g, z, 6, 0.28), LAVA, 0.7)
+        o += teil('funke', stein, i * 0.37, x=-x * 0.8, w=x * 0.5)
     return o
 
 

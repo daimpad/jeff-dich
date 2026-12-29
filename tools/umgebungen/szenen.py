@@ -6,7 +6,7 @@ from pathlib import Path
 
 from objekte import *  # noqa: F403
 from bewegung import glutfluss, stil, teil
-from vulkane import HAUPTLAUF, LINIEN, Berg, zeichne
+from vulkane import HAUPTLAUF, LINIEN, Berg, zeichne, vulkan_klein, vulkan_mittel
 from zeichnen import *  # noqa: F403
 
 MARKE = Path(__file__).resolve().parents[2] / 'shared' / 'brand'
@@ -130,14 +130,14 @@ def vulkaneifel(p, ebenen=False):
         wald(p, (1130 if i > 1 else 1160, 1935, lambda x, i=i: f(x) + 34 * i), 5 + i, 25, (46 + i * 3, 66 + i * 4), 0.28) for i in range(1, 8)
     )
     fern += gruppe('basaltkuppe', setze(basaltkuppe, 70, 668, 0.62, 0.8, p=p))
-    fern += gruppe('schlackenkegel', setze(schlackenkegel, 1120, 660, 0.62, 0.8, p=p))
-    vx, vy, vs = 660, 700, 0.88
+    fern += gruppe('vulkan-mittel', setze(vulkan_mittel, 1090, 668, 0.86, 0.8, p=p)) + gruppe('vulkan-klein', setze(vulkan_klein, 292, 650, 0.86, 0.75, p=p))
+    vx, vy, vs = 690, 706, 0.86
     LINIEN.clear()
     v = setze(vulkan, vx, vy, vs, name='vulkankegel', p=p)
     linien = LINIEN[:-1]
     mitte, breite = HAUPTLAUF
-    aus = setze(ausbruch, vx + 2, vy - 468, 0.72, name='ausbruch', p=p)
-    hz = setze(herzen, vx, 250, 0.92, name='herzen')
+    aus = setze(ausbruch, vx, vy - 420 * vs, 0.82, name='ausbruch', p=p)
+    hz = setze(herzen, vx, vy - 440 * vs, 0.92, name='herzen')
     kante = [(-20, 640), (180, 668), (420, 690), (700, 706), (1000, 688), (1260, 660), (1600, 676), (1940, 650)]
     g = zwischen(kante)
     guertel = gruppe('waldguertel', wald(p, (-10, 560, lambda x: g(x) + 6), 11, 25, (58, 92), 0.3), wald(p, (680, 1200, lambda x: g(x) + 8), 12, 25, (58, 92), 0.3))
