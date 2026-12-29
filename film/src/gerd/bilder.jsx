@@ -406,7 +406,21 @@ const Geschirr = ({ x = 1010, y = 650, hoehe = 340 }) => (
     </Vulkanwiese>
   </Blick>
 );
-const Euter = ({ x = 930, y = 680, hoehe = 690 }) => (
+/* Der Bürgermeister in Panik: erst wehrt er mit beiden Händen ab, dann winkt er und will Ruhe */
+const PANIK = { braue: 1, zorn: -1, lid: -0.6, auf: 0.8, zaehne: 0.9, winkel: -1.8 };
+const ABWEHR = tut(
+  { oberarm_links: 62, unterarm_links: 74, oberarm_rechts: 62, unterarm_rechts: 74 },
+  PANIK,
+  0.9,
+  4,
+);
+const SCHWEIGEN = tut(
+  { ...GESTE.hand_am_mund, oberarm_links: 96, unterarm_links: 58, hand_form_rechts: 'zeigen' },
+  { ...PANIK, auf: 0.55, rund: 0.6 },
+  0.9,
+  -6,
+);
+const Euter = ({ x = 930, y = 680, hoehe = 690, schweigt }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
       <R.Gerd x={1010} y={950} mass={2.1} ruessel="hoch" />
@@ -418,14 +432,7 @@ const Euter = ({ x = 930, y = 680, hoehe = 690 }) => (
         basis={500}
         pose={seite({ ...ZEIGT, oberarm_fern: 26 }, { ...STAUNEN, auf: 0.5, zorn: 0.6 })}
       />
-      <P
-        n="buergermeister"
-        blick="rechts"
-        x={480}
-        y={1000}
-        basis={500}
-        pose={seite({ kopf: -3 }, TROCKEN)}
-      />
+      <P n="buergermeister" x={500} y={1000} basis={500} pose={schweigt ? SCHWEIGEN : ABWEHR} />
     </Vulkanwiese>
   </Blick>
 );
@@ -470,6 +477,61 @@ const Entschuldigung = ({ x = 1200, y = 610, hoehe = 430 }) => (
   </Blick>
 );
 
+/* Abgefahrene Riffs: schräge Kamera vor dem glühenden Berg, die Töne schlagen als Zacken aus dem Bass */
+const Riffs = () => (
+  <div style={{ position: 'absolute', inset: 0, transform: 'rotate(-7deg) scale(1.2)' }}>
+    <Blick x={715} y={690} hoehe={440}>
+      <Vulkanwiese zustand="glut">
+        <Flaeche>
+          <g transform="translate(140 262) scale(0.8)">
+            {[
+              [
+                'M640 640L520 560L548 548L410 470L440 462L268 392L470 440L446 456L590 518L566 534Z',
+                '#D8431A',
+              ],
+              [
+                'M776 560L880 470L862 456L1000 372L978 362L1150 268L1030 400L1050 408L910 498L930 510Z',
+                '#F6CF73',
+              ],
+              [
+                'M630 720L500 716L520 698L356 700L380 682L214 668L400 660L386 676L548 676L536 694Z',
+                '#F6CF73',
+              ],
+              [
+                'M790 660L930 640L916 622L1084 610L1064 592L1226 570L1100 632L1118 646L950 664L966 680Z',
+                '#D8431A',
+              ],
+            ].map(([d, farbe]) => (
+              <path
+                key={d}
+                d={d}
+                fill={farbe}
+                stroke="#07100c"
+                strokeWidth={5}
+                strokeLinejoin="round"
+              />
+            ))}
+          </g>
+        </Flaeche>
+        <P
+          n="bassistin"
+          x={705}
+          y={1010}
+          basis={640}
+          pose={{
+            spiel: { griff: 0.95, schlag: -1 },
+            kopf: -14,
+            gesicht: { braue: -0.2, zorn: 0.9, lid: 0.6, auf: 0.9, zaehne: 1, winkel: 0.6 },
+          }}
+        />
+        <Laut text="dugga" x={420} y={600} groesse={50} dreh={-14} />
+        <Laut text="djent" x={835} y={815} groesse={44} dreh={4} />
+        <Laut text="dugga" x={440} y={815} groesse={38} dreh={8} />
+      </Vulkanwiese>
+    </Blick>
+  </div>
+);
+
 /* ---------- 6. Ein Fisch, seit der Eiszeit ---------- */
 
 const BASSGRIFF = {
@@ -499,6 +561,7 @@ const Entreissen = ({ x = 1240, y = 690, hoehe = 620 }) => (
         basis={490}
         pose={seite({ oberarm_fern: 86, unterarm_fern: 20 }, { ...STAUNEN, auf: 0.5 })}
       />
+      <Laut text="hum ta ta" x={1215} y={625} groesse={36} dreh={-3} />
     </Vulkanwiese>
   </Blick>
 );
@@ -816,7 +879,8 @@ const Laecheln = () => (
 const Spruch = hinein(Hineingeplatzt, 820, 895, 290);
 const OmaGeschirr = nah(Geschirr, 1195, 632, 115);
 const EuterNah = nah(Euter, 1210, 820, 290);
-const DasIstGerd = nah(Euter, 590, 740, 470);
+const DasIstGerd = nah(Euter, 640, 740, 440);
+const Schweigen = () => <Euter x={545} y={738} hoehe={215} schweigt />;
 const Fahrer = hinein(Vorbeifahrt, 690, 820, 230);
 const OmaTrocken = hinein(Vorbeifahrt, 1545, 575, 95);
 const Griffbrett = nah(Entschuldigung, 1362, 752, 105);
@@ -986,8 +1050,8 @@ export const SZENEN = [
         [
           ['Bassistin', 'Warum denn der Bass?'],
           ['Oma', 'Tief wie ein Mammut. Er meint, das ist der Gerd.'],
-          ['Bassistin', 'Und was sag ich?'],
-          ['Oma', 'Egal. Hauptsache tief.'],
+          ['Bassistin', 'Und was soll ich spielen?'],
+          ['Oma', 'Egal, spiel irgendwas von Mastodon oder noch besser Meshuggah.'],
         ],
       ],
     ],
@@ -995,7 +1059,11 @@ export const SZENEN = [
   {
     titel: '4. Alte Zeiten',
     bilder: [
-      ['Detail', Ruessel, 'Ein Ton vom Bass. Der Rüssel hebt sich.'],
+      [
+        'Detail',
+        Ruessel,
+        'Ein Ton vom Bass. Der Rüssel hebt sich. Die Kuh glotzt verwirrt und weiß nicht, wie ihr geschieht.',
+      ],
       [
         'Totale',
         Begruessung,
@@ -1014,10 +1082,15 @@ export const SZENEN = [
       [
         'Ganz nah, Gegenschuss',
         MitWem,
-        'Sie weiß nicht, was sie da spielt.',
+        'Sie hört kurz auf zu spielen.',
         [['Bassistin', 'Mit wem?']],
       ],
-      ['Halbnah, beide', Verheiratet, 'Noch ein Ton.', [['Oma', 'Drei Kinder.']]],
+      [
+        'Halbnah, beide',
+        Verheiratet,
+        'Sie spielt kurz weiter, Oma übersetzt wieder. Und da kommen sie schon.',
+        [['Oma', 'Drei Kinder.']],
+      ],
       ['Nah', Hund, 'Kind eins: der Hund, mit Rüssel. Er maunzt auf.', [['Hund', 'Miau!']]],
       [
         'Schwenk, Halbtotale',
@@ -1074,7 +1147,7 @@ export const SZENEN = [
       [
         'Halbnah',
         DasIstGerd,
-        'Er will den Schwindel verraten.',
+        'Sickelzahn will den Schwindel verraten. Der Bürgermeister bekommt Panik und fuchtelt vor der Kuh herum.',
         [
           ['Sickelzahn', 'Das ist eine Kuh!'],
           ['Bürgermeister', 'Das ist der Gerd.'],
@@ -1084,10 +1157,13 @@ export const SZENEN = [
         'Detail',
         EuterNah,
         'Sein Finger zeigt es allen.',
-        [
-          ['Sickelzahn', 'Der Gerd hat ein Euter!'],
-          ['Bürgermeister', 'Reden ist Silber, Schweigen ist Gold.'],
-        ],
+        [['Sickelzahn', 'Der Gerd hat ein Euter!']],
+      ],
+      [
+        'Ganz nah',
+        Schweigen,
+        'Der Bürgermeister, völlig aufgelöst. Er will, dass Sickelzahn den Mund hält.',
+        [['Bürgermeister', 'Reden ist Silber, Schweigen ist Gold!']],
       ],
       [
         'Totale',
@@ -1098,9 +1174,9 @@ export const SZENEN = [
       [
         'Ganz nah',
         OmaTrocken,
-        'Oma sieht dem Auto nach.',
+        'Der Vulkan hält den Autobass für Gerds Stimme und grollt böse zurück. Oma sieht dem Auto nach.',
         [
-          ['Bassistin', 'Was hat der Bass gesagt?'],
+          ['Bassistin', 'Was hat der Vulkan gesagt?'],
           ['Oma', 'Das übersetze ich nicht.'],
         ],
       ],
@@ -1109,6 +1185,11 @@ export const SZENEN = [
         Entschuldigung,
         'Der Vulkan glüht. Die Bassistin spielt um ihr Leben.',
         [['Oma', 'Du entschuldigst dich. Weiter. Weiter.']],
+      ],
+      [
+        'Halbnah, schräge Kamera',
+        Riffs,
+        'Sie spielt abgefahrene Bassriffs, die Töne schlagen Zacken.',
       ],
       [
         'Detail',
@@ -1130,7 +1211,7 @@ export const SZENEN = [
       [
         'Halbtotale',
         Entreissen,
-        'Die Bassistin will ihn zurück.',
+        'Er spielt tröge, altmodische Töne, wie eine müde Tanzkapelle. Die Bassistin will ihren Bass zurück.',
         [
           ['Bassistin', 'Gib her! Wer den Bass hat, ist für den Vulkan der Gerd!'],
           ['Sickelzahn', 'Dann bin jetzt ich der Gerd!'],
