@@ -87,11 +87,6 @@ def standschatten(x, y, b, h=16, seed=1):
     return spiegelung(x, y - h * 0.4, b * 1.5, h, K, max(8, int(b / 9)), seed, 0.9)
 
 
-def kahler_baum(p, x, y, h, seed=1):
-    metal.wuerfeln(seed)
-    return metal.P(metal.kahl(x, y, h), K)
-
-
 def _zelle(m, saat):
     """Voronoi-Zelle um den Punkt m: das Einheitsfeld, an jeder Mittelsenkrechten beschnitten."""
     q = [(-0.1, -0.1), (1.1, -0.1), (1.1, 1.1), (-0.1, 1.1)]
@@ -129,4 +124,4 @@ def glutkruste(d, y1, y2, mitte, breite, p, seed=1, spalten=6, zeilen=9):
     return maske(d, f'<path fill="{LAVA}" d="{d}"/>' + o)
 
 
-__all__ = ['GLUT', 'K', 'glutkruste', 'kahler_baum', 'metal', 'rund', 'schatten', 'kerben', 'spiegelung', 'standschatten', 'stil', 'strom', 'vignette']
+__all__ = ['GLUT', 'K', 'glutkruste', 'metal', 'rund', 'schatten', 'kerben', 'spiegelung', 'standschatten', 'stil', 'strom', 'vignette']
