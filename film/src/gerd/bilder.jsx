@@ -2,6 +2,7 @@ import { Autoproll } from '../Autoproll.jsx';
 import { Element } from '../Element.jsx';
 import { Termin } from '../Termin.jsx';
 import { Umgebung } from '../Umgebung.jsx';
+import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
 import {
   BETRETEN,
@@ -15,7 +16,7 @@ import {
   tut,
 } from '../musikwettbewerb/bilder.jsx';
 import { Laut } from '../musikwettbewerb/requisiten.jsx';
-import { KRATER, Vulkanwiese } from './kulissen.jsx';
+import { KRATER, Schlund, Vulkanwiese } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 
 const LICHT = 'vulkaneifel_nacht';
@@ -54,8 +55,8 @@ const Probe = ({ zustand, laut, gesicht = FREUDE }) => (
   </Vulkanwiese>
 );
 const ProbeTotale = () => <Probe zustand="schlaf" />;
-const TieferTon = () => (
-  <Blick x={1590} y={690} hoehe={430}>
+const TieferTon = ({ x = 1590, y = 690, hoehe = 430 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="schlaf">
       <Element name="boxenturm" x={1790} y={870} mass={1.2} />
       <P
@@ -79,8 +80,8 @@ const Antwort = () => (
 
 /* ---------- 2. Drei Semester Vulkanisch ---------- */
 
-const OmaKommt = () => (
-  <Blick x={1110} y={680} hoehe={520}>
+const OmaKommt = ({ x = 1110, y = 680, hoehe = 520 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
       <P n="gitarrist" blick="links" x={1420} y={925} basis={490} pose={seite({}, STAUNEN)} />
       <P
@@ -95,10 +96,10 @@ const OmaKommt = () => (
     </Vulkanwiese>
   </Blick>
 );
-const Fels = () => (
-  <Blick x={1010} y={680} hoehe={720}>
+const Fels = ({ x = 1010, y = 680, hoehe = 720 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
-      <R.Felsbild x={1130} y={920} mass={1.02} />
+      <Element name="felsbild" x={1130} y={920} mass={1.02} />
       <P
         n="oma"
         blick="rechts"
@@ -110,11 +111,11 @@ const Fels = () => (
     </Vulkanwiese>
   </Blick>
 );
-const Stuhl = () => (
-  <Blick x={930} y={680} hoehe={680}>
+const Stuhl = ({ x = 930, y = 680, hoehe = 680 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="glut">
       <R.Lavatropfen x={745} y={500} mass={0.6} dreh={-32} />
-      <R.Gartenstuhl x={860} y={960} mass={0.95} dreh={-3} />
+      <Element name="gartenstuhl-loch" x={860} y={960} mass={0.95} />
       <P
         n="gitarrist"
         blick="links"
@@ -166,8 +167,8 @@ const Bau = () => (
     <S n="tierforscherin" blick="rechts" x={420} y={940} basis={450} pose={seite(ZEIGT, SPRICHT)} />
   </Saal>
 );
-const Anschluss = () => (
-  <Blick x={1220} y={690} hoehe={680}>
+const Anschluss = ({ x = 1220, y = 690, hoehe = 680 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
       <R.Gerd x={1010} y={950} mass={2.1} />
       <R.Kabel d="M1270 760C1330 800 1310 960 1400 968C1480 975 1500 900 1492 820" />
@@ -205,8 +206,8 @@ const Kinder = () => (
   </>
 );
 const Begruessung = () => <Wiedersehen />;
-const Verheiratet = () => (
-  <Blick x={1320} y={700} hoehe={400}>
+const Verheiratet = ({ x = 1320, y = 700, hoehe = 400 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
       <P n="oma" blick="rechts" x={1200} y={1060} basis={600} pose={seite({}, TROCKEN)} />
       <P
@@ -220,8 +221,8 @@ const Verheiratet = () => (
     </Vulkanwiese>
   </Blick>
 );
-const Familie = () => (
-  <Blick x={950} y={690} hoehe={780}>
+const Familie = ({ x = 950, y = 690, hoehe = 780 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
       <R.Kind art="hund" x={560} y={975} mass={0.55} />
       <R.Kind art="katze" x={880} y={990} mass={0.72} />
@@ -253,8 +254,8 @@ const Auftritt = () => (
     <Laut text="grrrm?" x={KRATER.x + 120} y={KRATER.y + 40} groesse={84} dreh={-5} />
   </Vulkanwiese>
 );
-const Geschirr = () => (
-  <Blick x={1010} y={670} hoehe={480}>
+const Geschirr = ({ x = 1010, y = 650, hoehe = 340 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
       <P
         n="sickelzahn"
@@ -268,8 +269,8 @@ const Geschirr = () => (
     </Vulkanwiese>
   </Blick>
 );
-const Euter = () => (
-  <Blick x={930} y={680} hoehe={690}>
+const Euter = ({ x = 930, y = 680, hoehe = 690 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
       <R.Gerd x={1010} y={950} mass={2.1} ruessel="hoch" />
       <P
@@ -307,8 +308,8 @@ const Vorbeifahrt = () => (
     <Laut text="bumm bumm" x={820} y={690} groesse={62} dreh={-6} />
   </Vulkanwiese>
 );
-const Entschuldigung = () => (
-  <Blick x={1130} y={680} hoehe={640}>
+const Entschuldigung = ({ x = 1200, y = 610, hoehe = 430 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="glut">
       <R.Lavatropfen x={800} y={520} mass={0.5} dreh={-32} />
       <P
@@ -341,8 +342,8 @@ const BASSGRIFF = {
   oberarm_rechts: 26,
   unterarm_rechts: -70,
 };
-const Entreissen = () => (
-  <Blick x={1240} y={690} hoehe={620}>
+const Entreissen = ({ x = 1240, y = 690, hoehe = 620 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="glut" maar>
       <P n="oma" blick="rechts" x={880} y={960} basis={490} pose={seite({}, STAUNEN)} />
       <P
@@ -364,8 +365,8 @@ const Entreissen = () => (
     </Vulkanwiese>
   </Blick>
 );
-const EinTon = () => (
-  <Blick x={1180} y={640} hoehe={360}>
+const EinTon = ({ x = 1180, y = 640, hoehe = 360 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="glut" maar>
       <P n="oma" blick="rechts" x={960} y={960} basis={520} pose={seite({}, TROCKEN)} />
       <P
@@ -408,8 +409,8 @@ const Forderung = () => (
     <R.Gerd x={420} y={930} mass={1.4} />
   </Maar>
 );
-const Staebchen = () => (
-  <Blick x={1290} y={600} hoehe={730}>
+const Staebchen = ({ x = 1290, y = 600, hoehe = 730 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Maar>
       <P
         n="wirtin"
@@ -433,15 +434,15 @@ const Staebchen = () => (
 
 /* ---------- 7. Alt geworden ---------- */
 
-const Abgefallen = () => (
-  <Blick x={1210} y={690} hoehe={760}>
+const Abgefallen = ({ x = 1210, y = 690, hoehe = 760 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Wiedersehen ruessel="ab" laut={false}>
       <R.Schlauchhaufen x={800} y={950} mass={1.5} />
     </Wiedersehen>
   </Blick>
 );
-const Blicke = () => (
-  <Blick x={1130} y={680} hoehe={480}>
+const Blicke = ({ x = 1130, y = 680, hoehe = 480 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="glut">
       {[
         ['buergermeister', 790, 960, 0],
@@ -462,13 +463,13 @@ const Blicke = () => (
     </Vulkanwiese>
   </Blick>
 );
-const Stille = () => (
-  <Blick x={600} y={300} hoehe={600}>
+const Stille = ({ x = 600, y = 300, hoehe = 600 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="glut" />
   </Blick>
 );
-const Uebersetzung = () => (
-  <Blick x={1180} y={600} hoehe={330}>
+const Uebersetzung = ({ x = 1180, y = 600, hoehe = 330 }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
       <P
         n="oma"
@@ -481,26 +482,183 @@ const Uebersetzung = () => (
   </Blick>
 );
 const Schluss = () => (
+  <Blick x={1560} y={705} hoehe={320}>
+    <Vulkanwiese>
+      <R.Kabel d="M1220 790C1300 830 1290 930 1400 936C1500 940 1600 900 1690 850" />
+      <R.Gerd x={1020} y={930} mass={1.75} ruessel="ab" />
+      <R.Schlauchhaufen x={690} y={975} mass={1.2} />
+      <P n="oma" blick="rechts" x={1420} y={930} pose={seite(REDET, TROCKEN)} />
+      <P n="bassistin" blick="links" x={1700} y={940} pose={{ ...BASS_SEITE, gesicht: SPRICHT }} />
+    </Vulkanwiese>
+  </Blick>
+);
+const Jubel = () => (
   <Vulkanwiese>
-    <R.Kabel d="M1220 790C1300 830 1290 930 1400 936C1500 940 1600 900 1690 850" />
-    <R.Gerd x={1020} y={930} mass={1.75} ruessel="ab" />
-    <R.Schlauchhaufen x={690} y={975} mass={1.2} />
-    <P n="oma" blick="rechts" x={1420} y={930} pose={seite(REDET, TROCKEN)} />
-    <P n="bassistin" blick="links" x={1700} y={940} pose={{ ...BASS_SEITE, gesicht: SPRICHT }} />
+    <Kinder />
+    <P n="lehrer" x={1230} y={850} pose={tut(GESTE.jubel, FREUDE, -0.4, 5)} />
+    <P n="wirtin" x={1390} y={845} pose={tut(GESTE.hoch('links'), FREUDE, 0.6, -5)} />
+    <P n="buergermeister" x={1560} y={850} pose={tut(GESTE.jubel, FREUDE, -0.6, -4)} />
+    <P n="gitarrist" x={1770} y={860} pose={tut(GESTE.hoch('rechts'), FREUDE, -0.8, 4)} />
+    <R.Gerd x={1010} y={930} mass={1.6} ruessel="ab" />
+    <P n="feuerwehrfrau" x={1330} y={955} pose={tut(GESTE.winken('links'), FREUDE, -0.8, -6)} />
+    <P n="saengerin" x={1480} y={985} pose={tut(GESTE.klatschen, FREUDE, 0.4, 6)} />
+    <P n="oma" x={1640} y={970} pose={tut(GESTE.huefte('links'), FREUDE, -0.5, 4)} />
+    <P n="handwerkerin" x={1800} y={985} pose={tut(GESTE.hoch('rechts'), FREUDE, -0.8, -5)} />
   </Vulkanwiese>
 );
-const Ende = () => (
-  <>
-    <Vulkanwiese>
-      <Kinder />
-      <R.Gerd x={1040} y={930} mass={1.75} ruessel="hoch" />
-      <P n="feuerwehrfrau" x={1420} y={920} pose={tut(GESTE.winken('links'), FREUDE, -0.8)} />
-      <P n="handwerkerin" x={1580} y={940} pose={tut(GESTE.hoch('rechts'), FREUDE, -0.8)} />
-      <P n="lehrer" x={1750} y={920} pose={tut(GESTE.gruss('links'), NEUGIER, -0.8)} />
+
+/* ---------- 8. Oben am Krater ---------- */
+
+/** Der Kraterrand aus der Nähe; was in `darin` steht, verschwindet hinter dem vorderen Rand */
+const Rand = ({ x = KRATER.x, y = 105, hoehe = 250, darin, children }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
+    <Vulkanwiese rauch={false}>
+      <Schlund />
+      {children}
+      {darin && (
+        <div
+          style={{
+            position: 'absolute',
+            width: 1920,
+            height: 1080,
+            clipPath:
+              'polygon(0 -300px, 1920px -300px, 1920px 98px, 632px 98px, 600px 107px, 560px 110px, 520px 107px, 488px 98px, 0 98px)',
+          }}
+        >
+          {darin}
+        </div>
+      )}
     </Vulkanwiese>
-    <Termin zeilen={['27. bis 29.', 'August 2027']} ab={0} />
+  </Blick>
+);
+const Oben = (ausschnitt) => (
+  <Rand {...ausschnitt}>
+    <Muff figur="breider-muff" bild="ratlos_halb_rechts" x={505} y={104} mass={0.17} />
+    <Muff bild="meckert_halb_links" x={628} y={106} mass={0.18} />
+  </Rand>
+);
+const Stampfen = () => (
+  <Rand>
+    <Muff
+      figur="breider-muff"
+      bild="meckert_vorn"
+      x={510}
+      y={112}
+      mass={0.17}
+      quetsch={0.72}
+      dreh={-9}
+    />
+    <Muff bild="meckert_vorn" x={632} y={62} mass={0.18} quetsch={1.2} dreh={14} />
+  </Rand>
+);
+const Fallen = () => (
+  <Rand
+    darin={
+      <>
+        <Muff figur="breider-muff" bild="ertappt_vorn" x={540} y={126} mass={0.15} dreh={24} />
+        <Muff bild="ertappt_vorn" x={596} y={40} mass={0.18} dreh={-150} />
+      </>
+    }
+  />
+);
+const Aus = () => (
+  <>
+    <Blick x={960} y={450} hoehe={1080}>
+      <Vulkanwiese rauch={false}>
+        <Zerstieben
+          x={KRATER.x - 30}
+          y={KRATER.y + 20}
+          mass={0.5}
+          alter={0.42}
+          richtung={[-260, -110]}
+          farben={FLUSEN_BREIT}
+        />
+        <Zerstieben
+          x={KRATER.x + 40}
+          y={KRATER.y + 20}
+          mass={0.36}
+          alter={0.42}
+          richtung={[460, -130]}
+        />
+      </Vulkanwiese>
+    </Blick>
+    {/* Der Termin steht auf der Wiese, damit Krater und Staub frei bleiben */}
+    <div style={{ position: 'absolute', left: 560, top: 580, width: 1300, height: 500 }}>
+      <Termin zeilen={['27. bis 29.', 'August 2027']} ab={0} />
+    </div>
   </>
 );
+
+/* ---------- Ausschnitte: Gesichter, Hände und Dinge aus den Szenen oben ---------- */
+
+/** Anderer Ausschnitt einer Szene; x, y = Bildmitte, hoehe = sichtbare Höhe in Einheiten der Szene */
+const nah = (Szene, x, y, hoehe) => {
+  const Bild = () => <Szene x={x} y={y} hoehe={hoehe} />;
+  return Bild;
+};
+/** Dasselbe für Szenen, die sonst in der Totale stehen */
+const hinein = (Szene, x, y, hoehe) => {
+  const Bild = () => (
+    <Blick x={x} y={y} hoehe={hoehe}>
+      <Szene />
+    </Blick>
+  );
+  return Bild;
+};
+
+const Finger = nah(TieferTon, 1600, 755, 170);
+const Lautsprecher = nah(TieferTon, 1890, 700, 210);
+const WerWarDas = hinein(Antwort, 1014, 602, 95);
+const BinTakt = hinein(Antwort, 1480, 520, 210);
+const Abendkurs = nah(OmaKommt, 960, 628, 115);
+const Mammutauge = nah(Fels, 1250, 700, 250);
+const Tropfen = nah(Stuhl, 735, 480, 230);
+const Loch = nah(Stuhl, 870, 850, 300);
+const Geweint = nah(Stuhl, 1180, 532, 125);
+const Regenwurm = () => (
+  <Blick x={1265} y={795} hoehe={210}>
+    <Vulkanwiese maar>
+      <R.Regenwurm x={1190} y={850} mass={1} />
+    </Vulkanwiese>
+  </Blick>
+);
+const Rat = hinein(Sitzung, 712, 682, 130);
+const Kuhgesicht = hinein(Bau, 790, 640, 260);
+const Stiefel = nah(Anschluss, 1400, 930, 210);
+const HauptsacheTief = nah(Anschluss, 1530, 640, 360);
+const Ruessel = hinein(Begruessung, 790, 680, 330);
+const OmaProfil = nah(Verheiratet, 1205, 655, 140);
+const MitWem = nah(Verheiratet, 1430, 695, 140);
+const Hund = nah(Familie, 480, 800, 350);
+const Laecheln = () => (
+  <Blick x={965} y={672} hoehe={95}>
+    <Vulkanwiese>
+      <P
+        n="sickelzahn"
+        x={960}
+        y={1040}
+        basis={560}
+        pose={{ kopf: 5, gesicht: { strahlen: 1, auf: 0.3, braue: 0.9, blick_x: 0.5 } }}
+      />
+    </Vulkanwiese>
+  </Blick>
+);
+const OmaGeschirr = nah(Geschirr, 1195, 632, 115);
+const EuterNah = nah(Euter, 1210, 820, 290);
+const DasIstGerd = nah(Euter, 590, 740, 470);
+const Fahrer = hinein(Vorbeifahrt, 690, 820, 230);
+const OmaTrocken = hinein(Vorbeifahrt, 1545, 575, 95);
+const Griffbrett = nah(Entschuldigung, 1362, 752, 105);
+const Zugriff = nah(Entreissen, 1200, 750, 230);
+const WelcheSchulden = nah(EinTon, 1246, 603, 105);
+const Ungeheuerauge = hinein(Forderung, 1530, 490, 240);
+const Rechnung = hinein(Forderung, 775, 755, 210);
+const Gabel = nah(Staebchen, 1100, 520, 210);
+const AmBoden = nah(Abgefallen, 800, 910, 230);
+const DreiGesichter = nah(Blicke, 1130, 645, 250);
+const OmaAugen = nah(Uebersetzung, 1190, 610, 72);
+const JubelNah = hinein(Jubel, 1480, 690, 300);
+const MuffWut = nah(Oben, 622, 78, 90);
 
 export const SZENEN = [
   {
@@ -509,17 +667,17 @@ export const SZENEN = [
       [
         'Totale',
         ProbeTotale,
-        'Die Band probt auf der Wiese. Hinter ihr schläft der Vulkan, seit der Eiszeit. Bäume wachsen auf ihm.',
+        'Die Band probt auf der Wiese. Hinter ihr schläft der Vulkan, seit der Eiszeit. An seinem Hang wachsen längst Bäume.',
       ],
-      ['Nah', TieferTon, 'Die Bassistin spielt ihren tiefsten Ton.'],
+      ['Detail', Finger, 'Finger auf der dicksten Saite.'],
+      ['Nah', Lautsprecher, 'Der Verstärker gibt alles.'],
+      ['Totale', Antwort, 'Von hinten antwortet ein noch tieferer Ton. Der Krater glimmt.'],
+      ['Ganz nah', WerWarDas, 'Nur ihr Gesicht.', [['Sängerin', 'Wer war das?']]],
       [
-        'Totale',
-        Antwort,
-        'Von hinten antwortet ein noch tieferer. Der Krater glimmt.',
-        [
-          ['Sängerin', 'Wer war das?'],
-          ['Schlagzeuger', 'Ich nicht. Ich bin Takt.'],
-        ],
+        'Nah',
+        BinTakt,
+        'Er sitzt hinter der Trommel fest.',
+        [['Schlagzeuger', 'Ich nicht. Ich bin Takt.']],
       ],
     ],
   },
@@ -533,28 +691,38 @@ export const SZENEN = [
         [
           ['Oma', 'Er fragt, wo der Gerd ist.'],
           ['Sängerin', 'Sie verstehen den?'],
-          ['Oma', 'Abendkurs. Drei Semester.'],
         ],
       ],
       [
+        'Ganz nah',
+        Abendkurs,
+        'Oma, ohne eine Miene zu verziehen.',
+        [['Oma', 'Abendkurs. Drei Semester.']],
+      ],
+      ['Detail', Mammutauge, 'Unter dem Moos: ein uraltes Auge.'],
+      [
         'Halbtotale',
         Fels,
-        'Oma wischt Moos von einem Felsen. Darunter ein uraltes Bild: der Vulkan und ein Mammut.',
+        'Zurück. Ein Felsbild, der Vulkan und ein Mammut.',
         [
           ['Oma', 'Das ist der Gerd. Sein bester Freund.'],
           ['Gitarrist', 'Und wo ist der jetzt?'],
           ['Oma', 'Ausgestorben.'],
         ],
       ],
+      ['Detail', Tropfen, 'Ein einzelner Lavatropfen läuft den Hang herunter.'],
       [
-        'Nah',
-        Stuhl,
-        'Ein einzelner Lavatropfen läuft herunter und brennt sich durch einen Gartenstuhl.',
-        [
-          ['Oma', 'Das sagt ihm keiner. Wenn er weint, läuft er über.'],
-          ['Gitarrist', 'Hat er schon mal geweint?'],
-          ['Oma', 'Einmal. Wegen einem Regenwurm. Daher das Maar.'],
-        ],
+        'Detail',
+        Loch,
+        'Er brennt sich durch einen Gartenstuhl.',
+        [['Oma', 'Das sagt ihm keiner. Wenn er weint, läuft er über.']],
+      ],
+      ['Ganz nah', Geweint, 'Er sieht auf das Loch.', [['Gitarrist', 'Hat er schon mal geweint?']]],
+      [
+        'Nah, am Boden',
+        Regenwurm,
+        'Ein Regenwurm am Ufer, dahinter viel Wasser.',
+        [['Oma', 'Einmal. Wegen einem Regenwurm. Daher das Maar.']],
       ],
     ],
   },
@@ -562,29 +730,36 @@ export const SZENEN = [
     titel: '3. Fertig bis acht',
     bilder: [
       [
-        'Halbtotale',
+        'Totale',
         Sitzung,
         'Krisensitzung im Bürgerhaus. Niemand ist aufgeregt, alle können etwas.',
+        [['Oma', 'Um acht will er den Gerd sehen.']],
+      ],
+      [
+        'Ganz nah',
+        Rat,
+        'Der Bürgermeister ordnet die Lage ein.',
         [
           ['Bürgermeister', 'Kommt Zeit, kommt Rat.'],
-          ['Oma', 'Um acht. Dann will er den Gerd sehen.'],
-          ['Tierforscherin', 'Dann brauchen wir bis acht ein Mammut.'],
+          ['Tierforscherin', 'Bis acht kommt ein Mammut.'],
         ],
       ],
-      ['Sehr nah', Plan, 'Der Bauplan: Kuh, Kinoteppich, Staubsaugerschlauch.'],
+      ['Detail', Plan, 'Der Bauplan: Kuh, Kinoteppich, Staubsaugerschlauch.'],
+      ['Nah', Kuhgesicht, 'Die Kuh nimmt die Rolle sehr ernst.'],
       [
-        'Schneller Schnitt',
+        'Halbtotale',
         Bau,
-        'Alle bauen. Die Kuh nimmt die Rolle sehr ernst.',
+        'Alle bauen.',
         [
           ['Tierforscherin', 'Mehr Eiszeit!'],
           ['Handwerkerin', 'Mehr Eiszeit hab ich nicht da.'],
         ],
       ],
+      ['Detail, am Boden', Stiefel, 'Omas Stiefel. Sie legt ein Kabel vom Bass zum Gerd.'],
       [
         'Halbnah',
-        Anschluss,
-        'Oma legt ein Kabel vom Bass zum Gerd. Ab jetzt ist der Bass seine Stimme.',
+        HauptsacheTief,
+        'Ab jetzt ist der Bass seine Stimme.',
         [
           ['Bassistin', 'Und was sag ich?'],
           ['Oma', 'Egal. Hauptsache tief.'],
@@ -595,26 +770,31 @@ export const SZENEN = [
   {
     titel: '4. Alte Zeiten',
     bilder: [
+      ['Detail', Ruessel, 'Ein Ton vom Bass. Der Rüssel hebt sich.'],
       [
         'Totale',
         Begruessung,
-        'Das Wiedersehen. Ein Ton vom Bass, der Rüssel hebt sich, der Vulkan grollt.',
+        'Das Wiedersehen. Der Vulkan grollt.',
         [['Oma', 'Er sagt: Gerd! Du hast dich gar nicht verändert.']],
       ],
       [
-        'Nah, Schuss und Gegenschuss',
-        Verheiratet,
-        'Die Bassistin spielt weiter, ohne zu wissen, was sie da sagt.',
-        [
-          ['Oma', 'Du bist jetzt verheiratet.'],
-          ['Bassistin', 'Mit wem?'],
-          ['Oma', 'Drei Kinder.'],
-        ],
+        'Nah',
+        OmaProfil,
+        'Die Bassistin spielt weiter, Oma hört hin.',
+        [['Oma', 'Du bist jetzt verheiratet.']],
       ],
       [
-        'Schwenk',
+        'Ganz nah, Gegenschuss',
+        MitWem,
+        'Sie weiß nicht, was sie da spielt.',
+        [['Bassistin', 'Mit wem?']],
+      ],
+      ['Halbnah, beide', Verheiratet, 'Noch ein Ton.', [['Oma', 'Drei Kinder.']]],
+      ['Nah', Hund, 'Kind eins: der Hund, mit Rüssel.'],
+      [
+        'Schwenk, Halbtotale',
         Familie,
-        'Die drei Kinder, in Teppichresten: Hund, Katze, Rasenmäher.',
+        'Dazu die Katze und der Rasenmäher.',
         [['Crew', 'Family Goals. Aber highkey ausgestorben.']],
       ],
     ],
@@ -623,46 +803,63 @@ export const SZENEN = [
     titel: '5. Warum fragt er nicht nach mir?',
     bilder: [
       [
-        'Totale',
-        Auftritt,
-        'Sickelzahn und seine Truppe drängen sich vor. Er wirft sich vor dem Vulkan in Pose, von hinten ist er hohl.',
+        'Detail',
+        Laecheln,
+        'Ein Lächeln, frisch poliert.',
         [['Sickelzahn', 'Ich bin da! Du darfst jetzt staunen.']],
       ],
-      [
-        'Nah, Gegenschuss',
-        Geschirr,
-        'Der Vulkan grollt eine Frage.',
-        [
-          ['Sickelzahn', 'Er fragt nach mir, richtig?'],
-          ['Oma', 'Er fragt, wem das Geschirr gehört.'],
-        ],
-      ],
+      ['Totale', Auftritt, 'Sickelzahn wirft sich vor dem Vulkan in Pose. Von hinten ist er hohl.'],
       [
         'Halbnah',
-        Euter,
+        Geschirr,
+        'Der Vulkan grollt eine Frage.',
+        [['Sickelzahn', 'Er fragt nach mir, richtig?']],
+      ],
+      ['Ganz nah', OmaGeschirr, 'Pause.', [['Oma', 'Er fragt, wem das Geschirr gehört.']]],
+      [
+        'Halbnah',
+        DasIstGerd,
         'Er will den Schwindel verraten.',
         [
           ['Sickelzahn', 'Das ist eine Kuh!'],
           ['Bürgermeister', 'Das ist der Gerd.'],
+        ],
+      ],
+      [
+        'Detail',
+        EuterNah,
+        'Sein Finger zeigt es allen.',
+        [
           ['Sickelzahn', 'Der Gerd hat ein Euter!'],
           ['Bürgermeister', 'Reden ist Silber, Schweigen ist Gold.'],
         ],
       ],
       [
-        'Seitlich',
+        'Totale',
         Vorbeifahrt,
         'Mitten in die Stille fahren die Autoprolls, mit wummerndem Autobass.',
+      ],
+      ['Nah', Fahrer, 'Im Vorbeifahren, Arm aus dem Fenster.', [['Fahrer', 'Digga, was geht?']]],
+      [
+        'Ganz nah',
+        OmaTrocken,
+        'Oma sieht dem Auto nach.',
         [
-          ['Fahrer', 'Digga, was geht?'],
           ['Bassistin', 'Was hat der Bass gesagt?'],
           ['Oma', 'Das übersetze ich nicht.'],
         ],
       ],
       [
-        'Halbnah',
+        'Halbtotale',
         Entschuldigung,
         'Der Vulkan glüht. Die Bassistin spielt um ihr Leben.',
-        [['Oma', 'Du entschuldigst dich. Weiter. Weiter. Reicht.']],
+        [['Oma', 'Du entschuldigst dich. Weiter. Weiter.']],
+      ],
+      [
+        'Detail',
+        Griffbrett,
+        'Die Finger werden immer schneller, dann halten sie an.',
+        [['Oma', 'Reicht.']],
       ],
     ],
   },
@@ -670,33 +867,37 @@ export const SZENEN = [
     titel: '6. Ein Fisch, seit der Eiszeit',
     bilder: [
       [
-        'Halbnah',
-        Entreissen,
-        'Der Vulkan versteht nur Bass. Also nimmt Sickelzahn ihr den Bass weg.',
+        'Detail',
+        Zugriff,
+        'Porzellanfinger packen den Bass.',
         [['Sickelzahn', 'Dann sage ich ihm eben selbst, wer hier wichtig ist!']],
       ],
+      ['Halbtotale', Entreissen, 'Der Vulkan versteht nur Bass. Jetzt hat ihn Sickelzahn.'],
       [
-        'Sehr nah, Stille',
+        'Halbnah, Stille',
         EinTon,
         'Ein Ton. Alle halten die Luft an.',
-        [
-          ['Oma', 'Jetzt hast du Gerds Schulden übernommen.'],
-          ['Sickelzahn', 'Welche Schulden?'],
-        ],
+        [['Oma', 'Jetzt hast du Gerds Schulden übernommen.']],
       ],
       [
-        'Totale',
-        Forderung,
-        'Hinter ihm taucht das Ungeheuer aus dem Maar auf.',
-        [
-          ['Ungeheuer', 'Ein Fisch.'],
-          ['Sparkassenleitung', 'Mit Zinsen seit der Eiszeit: alle Fische.'],
-        ],
+        'Ganz nah',
+        WelcheSchulden,
+        'Das Lächeln bleibt stehen, der Rest nicht.',
+        [['Sickelzahn', 'Welche Schulden?']],
       ],
+      ['Detail', Ungeheuerauge, 'Hinter ihm geht ein Auge auf.', [['Ungeheuer', 'Ein Fisch.']]],
+      ['Totale', Forderung, 'Das Ungeheuer aus dem Maar.'],
       [
-        'Halbnah',
+        'Nah',
+        Rechnung,
+        'Die Sparkassenleitung hat schon gerechnet.',
+        [['Sparkassenleitung', 'Mit Zinsen seit der Eiszeit: alle Fische.']],
+      ],
+      ['Detail', Gabel, 'Ein Fischstäbchen.'],
+      [
+        'Halbtotale',
         Staebchen,
-        'Die Wirtin bietet ein Fischstäbchen an. Das Ungeheuer überlegt lange.',
+        'Das Ungeheuer überlegt lange.',
         [
           ['Ungeheuer', 'Stimmt so.'],
           ['Sickelzahn', 'Und was wird aus mir?'],
@@ -708,20 +909,14 @@ export const SZENEN = [
   {
     titel: '7. Alt geworden',
     bilder: [
-      ['Halbnah', Abgefallen, 'Der Vulkan will Gerd noch einmal ansehen. Da fällt der Rüssel ab.'],
-      ['Nah', Blicke, 'Keiner atmet. Auch die Musik hört auf.'],
+      ['Detail, am Boden', AmBoden, 'Etwas fällt ins Gras. Es ist der Rüssel.'],
+      ['Halbtotale', Abgefallen, 'Der Gerd, ohne Rüssel. Der Vulkan sieht genau hin.'],
+      ['Nah', DreiGesichter, 'Keiner atmet. Auch die Musik hört auf.'],
       ['Von unten', Stille, 'Der Vulkan. Lange nichts. Dann ein leises Grollen.'],
+      ['Ganz nah', OmaAugen, 'Omas Augen.', [['Oma', 'Er sagt, der Gerd ist alt geworden.']]],
+      ['Nah', Uebersetzung, 'Sie lässt sich Zeit.', [['Oma', 'Ob er morgen wiederkommt.']]],
       [
-        'Sehr nah',
-        Uebersetzung,
-        'Oma lässt sich Zeit.',
-        [
-          ['Oma', 'Er sagt, der Gerd ist alt geworden.'],
-          ['Oma', 'Ob er morgen wiederkommt.'],
-        ],
-      ],
-      [
-        'Halbtotale',
+        'Halbnah',
         Schluss,
         'Alle atmen aus.',
         [
@@ -729,7 +924,39 @@ export const SZENEN = [
           ['Oma', 'Ich weiß. Hast du ihm eben erzählt.'],
         ],
       ],
-      ['Totale', Ende, 'Der nächste Abend. Der Gerd ist wieder da, die Familie auch. Der Termin.'],
+      ['Totale', Jubel, 'Dann freuen sich alle, laut und durcheinander.'],
+      ['Nah, mittendrin', JubelNah, 'Arme, Haare, offene Münder.'],
+    ],
+  },
+  {
+    titel: '8. Oben am Krater',
+    bilder: [
+      [
+        'Ganz nah, plötzlich',
+        MuffWut,
+        'Einer freut sich nicht.',
+        [['Der böse Muff', 'Die freuen sich. Ohne uns!']],
+      ],
+      [
+        'Halbtotale',
+        Oben,
+        'Die beiden Muffs, ganz oben am Kraterrand.',
+        [
+          ['De breide Muff', 'Freuen wir uns mit?'],
+          ['Der böse Muff', 'Stampfen!'],
+        ],
+      ],
+      [
+        'Halbtotale',
+        Stampfen,
+        'Sie stampfen vor Wut auf und ab, immer höher.',
+        [
+          ['De breide Muff', 'Du. Dat wackelt.'],
+          ['Der böse Muff', 'Das bin ich! Vor Wut!'],
+        ],
+      ],
+      ['Halbtotale', Fallen, 'Sie verlieren das Gleichgewicht und fallen in den Vulkan.'],
+      ['Totale', Aus, 'Paff. Zwei Staubwolken, dann ist es aus. Der Termin.'],
     ],
   },
 ];
