@@ -1,4 +1,5 @@
 import { AbsoluteFill, Img, Sequence, random, staticFile, useVideoConfig } from 'remotion';
+import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { gehen, rollen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { poseFuerFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../Element.jsx';
@@ -205,8 +206,8 @@ function Vulkan() {
               name={name}
               nach="rechts"
               x={b * (hoch ? 0.02 + 0.32 * i : 0.08 + 0.25 * i) + (s - 2.5) * 150}
-              y={h * (hoch ? 0.49 : 0.83)}
-              hoehe={hoch ? 800 : 900}
+              y={h * (hoch ? 0.45 : 0.75)}
+              hoehe={hoeheVon(name, hoch ? 700 : 780)}
               pose={gehen(s * 0.5 + i * 0.25)}
             />
           ))}
@@ -398,7 +399,7 @@ const RAEUME = [
   },
   {
     name: 'dorfgemeinschaftshaus',
-    stand: [690, 955, 580],
+    stand: [690, 955, 520],
     // Ausschnitt ohne die Seitenrampe der Bühne
     breite: 1250,
     ab: 3,
@@ -482,7 +483,7 @@ function Raumbild({ name, blick, punkte, ab, figur, pose, stand, breite = 1720 }
         licht={`raeume/${name}_nacht`}
         x={x}
         y={y}
-        hoehe={hoehe}
+        hoehe={hoeheVon(figur, hoehe)}
         pose={{ ...poseFuerFrontal(figur, pose), kopf: 4 * Math.sin(s * Math.PI) }}
       />
     </div>
@@ -873,12 +874,12 @@ function Herzfenster({ children }) {
 
 const BANK = [
   { name: 'elfe', ab: 1.9, quer: [-740, 0], hoch: [-345, 215] },
-  { name: 'gitarrist', ab: 1.0, quer: [-480, -20], hoch: [-375, -20] },
+  { name: 'gitarrist', ab: 1.0, quer: [-505, -20], hoch: [-375, -20] },
   { name: 'schlagzeuger', ab: 1.1, quer: [-240, -20], hoch: [-190, -20] },
   { name: 'saengerin', ab: 1.2, quer: [0, -20], hoch: [0, -20] },
   { name: 'bassistin', ab: 1.3, quer: [240, -20], hoch: [190, -20] },
-  { name: 'brillenfigur', ab: 1.8, quer: [480, -20], hoch: [370, -20] },
-  { name: 'tollenfigur', ab: 2.2, steht: true, quer: [740, 0], hoch: [345, 215] },
+  { name: 'brillenfigur', ab: 1.8, quer: [480, -20], hoch: [440, -20] },
+  { name: 'tollenfigur', ab: 2.2, steht: true, quer: [740, 0], hoch: [290, 215] },
 ];
 const AUFSCHLAG = 1.5;
 /** Ab hier ist die Band nicht mehr auf der Bühne, sondern in der Luft. */
@@ -913,7 +914,7 @@ function Buehne() {
             licht="buehne_nacht"
             x={x}
             y={bodenY + dy - (vorn ? 0 : h * 0.55 * (1 - u) + 40 * plumps)}
-            hoehe={hoehe}
+            hoehe={hoeheVon(name, hoehe)}
             pose={{
               ...(vorn || steht ? {} : poseFuerFrontal(name, 'sitzen')),
               ...arme(poseFuerFrontal(name, pose)),
