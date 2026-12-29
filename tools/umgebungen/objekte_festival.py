@@ -3,6 +3,7 @@
 import math
 
 from objekte import hublift
+from tiere import kuh, traktor
 from zeichnen import ballung, hand, herz_d, kreis, maske, n, pfad, poly, rechteck, rund, strom, technik, wuerfel
 
 LAVA, GLUT, GOLD, ROT, ROSA = '#E33E12', '#F7871D', '#FFB92E', '#E42441', '#F2607A'
@@ -203,33 +204,6 @@ def ruhezelt(p):
 
 # --- Eifel --------------------------------------------------------------------
 
-def traktor(p):
-    """Alter Traktor, fährt nach links; aus dem Auspuff kommen Herzen."""
-    z = wuerfel(9)
-    o = ballung([(-62, -166, 8), (-54, -180, 11), (-38, -190, 13)], p['dampf'], z, 0.8, None, 0.3) + pfad(herz_d(-76, -198, 20, -12), ROT, 0.9) + pfad(herz_d(-10, -206, 14, 14), ROSA, 0.8)
-    o += pfad('M-68 -112L-67 -154Q-66 -160 -58 -159L-57 -112Z', DUNKEL)
-    # Dach und Sitz
-    o += rohr('M18 -92L26 -168M92 -100L86 -168', 2.4, DUNKEL) + pfad('M8 -168Q54 -182 106 -167L104 -158Q54 -170 10 -159Z', '#4E7F5B')
-    o += pfad('M58 -88Q54 -98 66 -98H84Q88 -124 96 -123Q102 -120 96 -88Z', SCHWARZ) + rohr('M22 -88L38 -116', 2) + pfad('M26 -122L50 -110', 'none', 2.6)
-    # Haube
-    haube = 'M-134 -58Q-140 -92 -130 -108Q-126 -116 -110 -116Q-40 -116 18 -104Q26 -80 20 -52Q-60 -48 -134 -58Z'
-    o += pfad(haube, '#4E7F5B', 0) + maske(haube, pfad('M-150 -72Q-60 -62 30 -70V-40H-150Z', '#38604A', 0) + pfad('M-116 -118V-50M-96 -100H-34M-96 -91H-34M-96 -82H-34', 'none', 0.7)) + pfad(haube)
-    o += pfad('M-126 -104V-66', 'none', 0.6) + kreis(-128, -86, 8.5, GOLD) + pfad(herz_d(-8, -86, 20, 6), ROT, 0.8)
-    o += pfad('M-120 -54Q0 -46 88 -54L84 -36Q0 -32 -112 -40Z', DUNKEL)
-    # Kotflügel und Räder
-    def rad(x, r, m):
-        d = ''
-        for i in range(m * 2):
-            a, rr = math.pi * i / m, r if i % 2 else r * 0.92
-            a2 = a + math.pi / m * 0.8
-            d += f'{"L" if d else "M"}{n(x + math.cos(a) * rr)} {n(-r + math.sin(a) * rr)}L{n(x + math.cos(a2) * rr)} {n(-r + math.sin(a2) * rr)}'
-        s = pfad(d + 'Z', SCHWARZ) + kreis(x, -r, r * 0.62, ROT) + kreis(x, -r, r * 0.42, '#B71C33', 0.6) + kreis(x, -r, r * 0.16, METALL, 0.8)
-        return s + ''.join(kreis(x + math.cos(a) * r * 0.3, -r + math.sin(a) * r * 0.3, r * 0.04 + 1, DUNKEL, 0) for a in (i * math.pi / 3 for i in range(6)))
-    o += rad(66, 52, 15) + pfad('M8 -58Q12 -114 66 -117Q104 -116 122 -86L112 -80Q96 -104 66 -105Q24 -102 20 -54Z', '#4E7F5B')
-    o += rad(-94, 30, 12)
-    return o + pfad('M-60 -4q-6 -3 -12 2M118 -3q8 -4 14 2', 'none', 0.8)
-
-
 def strohballen(p):
     """Rundballen, von schräg vorn: Spirale, Netz und lose Halme."""
     z = wuerfel(6)
@@ -245,42 +219,6 @@ def strohballen(p):
     for x, y, a, b in ((-84, -20, -13, 4), (-74, -88, -10, -8), (-20, -106, 3, -11), (74, -103, 9, -9), (104, -30, 11, 5), (-60, 0, -12, 6), (50, 2, 10, 6), (84, -2, 14, 4)):
         o += pfad(f'M{x} {y}q{a * 0.4} {b * 0.9} {a} {b}', 'none', 1.5) + pfad(f'M{x} {y}q{a * 0.4} {b * 0.9} {a} {b}', 'none', 0.6, linie='#E9C15B')
     return o
-
-
-def kuh(p):
-    """Kuh mit Kopfhörern, blickt nach links und hört Musik."""
-    fell, fleck = p['putz'], '#7A3F2A'
-
-    def bein(x, s, farbe):
-        q = [(x - 11, -60), (x - 7, -34), (x - 6 + s, -22), (x - 6, -7), (x + 7, -7), (x + 6 + s, -22), (x + 7, -36), (x + 13, -60)]
-        return pfad(hand(q), farbe) + pfad(f'M{x - 7} -8L{x - 9} 1H{x + 9}L{x + 8} -8Z', DUNKEL, 0.9)
-    o = bein(-50, 1, p['putz2']) + bein(74, -2, p['putz2'])
-    schwanz = 'M90 -104Q112 -98 108 -70Q106 -56 111 -46'
-    o += pfad(schwanz, 'none', 2.8) + pfad(schwanz, 'none', 1.2, linie=fell) + pfad('M107 -50Q98 -36 106 -24Q110 -30 113 -22Q122 -34 115 -50Z', fleck)
-    o += pfad('M30 -46Q30 -26 44 -26Q60 -26 62 -46Z', ROSA) + pfad('M39 -28v7M50 -28v7', 'none', 1.5)
-    rumpf = rund([(-100, -134), (-78, -118), (-48, -112), (0, -109), (48, -114), (82, -112), (95, -96), (94, -68), (78, -48), (40, -42), (-6, -36), (-44, -40), (-74, -52), (-92, -74), (-108, -98)], True)
-    innen = pfad(rund([(-40, -120), (-8, -118), (10, -96), (0, -72), (-24, -66), (-46, -82), (-52, -104)], True), fleck, 0.8)
-    innen += pfad(rund([(46, -120), (100, -120), (104, -78), (80, -70), (66, -86), (48, -92)], True), fleck, 0.8) + pfad(rund([(12, -56), (32, -62), (44, -46), (26, -34), (8, -40)], True), fleck, 0.8)
-    innen += pfad('M-92 -108Q-84 -92 -88 -76M-66 -58Q-58 -66 -60 -80M74 -50Q66 -62 72 -76', 'none', 0.6)
-    o += bein(-66, 0, fell) + bein(60, 0, fell) + pfad(rumpf, fell, 0) + maske(rumpf, innen) + pfad(rumpf)
-    # Kopf
-    o += pfad('M-104 -146Q-104 -160 -94 -164Q-98 -152 -94 -143Z', '#EADBBC', 0.9)
-    kopf = rund([(-90, -140), (-106, -149), (-122, -142), (-134, -122), (-146, -104), (-148, -90), (-138, -82), (-122, -84), (-106, -94), (-92, -108), (-86, -124)], True)
-    ki = pfad(rund([(-128, -152), (-114, -128), (-104, -108), (-88, -98), (-76, -130), (-96, -156)], True), fleck, 0.8)
-    ki += pfad(rund([(-140, -114), (-128, -106), (-122, -92), (-122, -76), (-160, -76), (-160, -110)], True), '#E9A9A0', 0.8)
-    o += pfad(kopf, fell, 0) + maske(kopf, ki) + pfad(kopf)
-    o += kreis(-121, -124, 5.4, '#FBF6E9', 0.8) + kreis(-122.5, -123, 2.6, SCHWARZ, 0) + pfad('M-128 -130Q-121 -134 -114 -128', 'none', 0.9)
-    o += kreis(-140, -97, 2.4, SCHWARZ, 0) + pfad('M-143 -88Q-132 -84 -126 -90', 'none', 0.8)
-    # Kopfhörer
-    b = 'M-98 -124Q-92 -154 -110 -156Q-122 -156 -124 -147'
-    o += pfad(b, 'none', 3.6) + pfad(b, 'none', 2, linie=ROT) + kreis(-98, -121, 13.5, ROT) + kreis(-98, -121, 7.5, SCHWARZ, 0.7) + pfad(herz_d(-98, -120.5, 8), GOLD, 0)
-    # Glocke und Musik
-    o += pfad('M-105 -100Q-92 -78 -66 -90', 'none', 2.6) + pfad('M-105 -100Q-92 -78 -66 -90', 'none', 1.3, linie=HOLZ) + pfad('M-97 -86L-101 -70Q-91 -65 -82 -70L-86 -86Z', GOLD, 0.9) + kreis(-91, -66, 2.8, DUNKEL, 0.5)
-    o += pfad('M-160 -150V-172L-144 -176V-155', 'none', 1.2) + kreis(-164, -149, 5, SCHWARZ, 0, ry=4) + kreis(-148, -154, 5, SCHWARZ, 0, ry=4)
-    o += pfad(herz_d(-176, -120, 14, -12), ROSA, 0.8)
-    return o + pfad('M-92 4q-1 -8 -6 -13M-88 4q2 -8 7 -12M36 4q-1 -8 -5 -12M40 4q2 -8 6 -12', 'none', 0.8)
-
-
 
 
 def lavabrocken(p):
@@ -307,6 +245,6 @@ OBJEKTE_FESTIVAL = dict(
     kuppelzelt=(kuppelzelt, (-118, -105, 242, 120)),
     rampe=(rampe, (-350, -135, 700, 145)), rollstuhlpodest=(rollstuhlpodest, (-200, -280, 515, 290)),
     rollstuhl=(rollstuhl, (-80, -120, 135, 132)), ruhezelt=(ruhezelt, (-158, -255, 316, 268)),
-    traktor=(traktor, (-150, -225, 295, 235)), strohballen=(strohballen, (-105, -125, 225, 140)),
-    kuh=(kuh, (-195, -190, 325, 203)), lavabrocken=(lavabrocken, (-80, -120, 160, 130)),
+    traktor=(traktor, (-160, -240, 325, 250)), strohballen=(strohballen, (-105, -125, 225, 140)),
+    kuh=(kuh, (-155, -225, 310, 235)), lavabrocken=(lavabrocken, (-80, -120, 160, 130)),
 )
