@@ -1,7 +1,7 @@
 import { Element } from '../Element.jsx';
 import { Termin } from '../Termin.jsx';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
-import { Ente, Klemmbrett } from '../klo-vier/requisiten.jsx';
+import { Klemmbrett } from '../klo-vier/requisiten.jsx';
 import {
   Blick,
   F,
@@ -13,17 +13,10 @@ import {
   tut,
 } from '../musikwettbewerb/bilder.jsx';
 import { Noten } from '../musikwettbewerb/requisiten.jsx';
+import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Stadt } from '../weltstadt/kulissen.jsx';
-import {
-  Abfluss,
-  Glocke,
-  Glockenstube,
-  Kabelsalat,
-  Kirchplatz,
-  LeeresMaar,
-  Leuchtturm,
-  Saal,
-} from './kulissen.jsx';
+import { Abfluss, Duschhaube, Ente, Glocke, Leuchtturm } from './feinsachen.jsx';
+import { Glockenstube, Kabelsalat, Kirchplatz, LeeresMaar, Saal } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 
 const S = 'dorfgemeinschaftshaus_nacht';
@@ -62,12 +55,12 @@ const Tisch = (leiste) => (
     <R.Leiste x={960} y={672} hinten={10} {...leiste} />
   </>
 );
-const Spiegelbild = ({ pose, basis = 800, y = 380 }) => (
+const Spiegelbild = ({ pose, basis = 800, x = 0, y = 380 }) => (
   <F
     n="sickelzahn"
     licht={S}
     frei
-    x={0}
+    x={x}
     y={y}
     basis={basis}
     pose={pose ?? tut({}, STRAHLT, 0.3, -6)}
@@ -91,6 +84,30 @@ const AUGEN = {
 const Auge = ({ n, ...mehr }) => <R.Augenpaar {...AUGEN[n]} {...mehr} />;
 const Nacht = ({ children }) => (
   <div style={{ position: 'absolute', inset: 0, background: '#04070a' }}>{children}</div>
+);
+
+/** Eine Figur so groß, dass nur ein Ausschnitt ins Bild passt; x/y: Mitte des Kopfes */
+const Kopf = ({ n, x = 960, y = 470, gross = 1500, sitz = 0.73, ...mehr }) => (
+  <P n={n} x={x} y={y + sitz * hoeheVon(n, gross)} basis={gross} {...mehr} />
+);
+/** Nahaufnahme im Bürgerhaus */
+const Gross = ({ davor, x = 960, y = 470, hoehe = 440, mitte = x, ...figur }) => (
+  <Blick x={mitte} y={y} hoehe={hoehe}>
+    <Saal>
+      <Kopf x={x} y={y} {...figur} />
+      {davor}
+    </Saal>
+  </Blick>
+);
+/** Nur die Hand am Stecker */
+const Handgriff = ({ n, x, y, blick = 'rechts', mitte = 960, leiste }) => (
+  <Blick x={mitte} y={590} hoehe={420}>
+    <Saal>
+      <R.Tisch x={960} y={960} mass={1.2} />
+      <R.Leiste x={960} y={690} mass={1.5} hinten={10} {...leiste} />
+      <P n={n} blick={blick} x={x} y={y} basis={1250} pose={seite(greift(), MIES)} />
+    </Saal>
+  </Blick>
 );
 
 /* ---------- 1. Die Steckdose der Welt ---------- */
@@ -121,32 +138,34 @@ const Alles = () => (
     </Saal>
   </Blick>
 );
-const GenauAlles = () => (
-  <Blick x={940} y={500} hoehe={470}>
+
+/* ---------- 2. Der Spiegel ---------- */
+
+const WasHaengt = () => (
+  <Gross
+    n="gitarrist"
+    blick="rechts"
+    x={560}
+    mitte={640}
+    hoehe={480}
+    pose={seite({ kopf: 8 }, { ...NEUGIER, auf: 0.3, blick_y: 0.6 })}
+  />
+);
+const Brett = () => (
+  <Blick x={960} y={560} hoehe={420}>
     <Saal>
-      <P
-        n="oma"
-        x={1120}
-        y={900}
-        basis={760}
-        pose={tut(HAELT, REDET, -0.8, 4)}
-        haelt={[BRETT(1)]}
-      />
-      <P
-        n="gitarrist"
-        blick="rechts"
-        x={760}
-        y={960}
-        basis={700}
-        pose={seite({}, { ...NEUGIER, auf: 0.2 })}
-      />
-      <R.Tisch x={960} y={980} />
-      <R.Leiste x={960} y={722} hinten={10} />
+      <Klemmbrett x={960} y={560} mass={3.4} dreh={-5} />
     </Saal>
   </Blick>
 );
-
-/* ---------- 2. Der Spiegel ---------- */
+const OmasAugen = () => (
+  <Gross
+    n="oma"
+    hoehe={330}
+    pose={tut({}, { ...TROCKEN, lid: 0.35 }, -0.8, 3)}
+    davor={<Klemmbrett x={960} y={895} mass={4} dreh={-3} />}
+  />
+);
 
 const Links = () => (
   <Blick x={960} y={520} hoehe={900}>
@@ -184,18 +203,47 @@ const Lebenswichtig = () => (
 
 /* ---------- 3. Bim ---------- */
 
-const Zieht = () => (
-  <Blick x={820} y={580} hoehe={400}>
+const Lampen = () => (
+  <Blick x={1180} y={360} hoehe={440}>
     <Saal>
-      <Tisch hoch={{ 3: 64 }} />
+      <R.Spiegel x={1040} y={900} b={620} h={740} fuss={220}>
+        <Spiegelbild basis={2100} x={335} y={990} pose={tut({}, STRAHLT, 0.7, -5)} />
+      </R.Spiegel>
     </Saal>
   </Blick>
 );
+const Raus = () => (
+  <Gross
+    n="saengerin"
+    blick="rechts"
+    x={760}
+    mitte={810}
+    hoehe={380}
+    pose={seite({}, { ...MIES, auf: 0.4 })}
+  />
+);
+
 const Bim = () => (
   <Glockenstube>
     <Glocke x={900} y={290} dreh={26} kloeppel={-9} mass={1.15} />
     <R.Ruf text="Bim" x={1300} y={640} groesse={210} />
   </Glockenstube>
+);
+const Zieht = () => <Handgriff n="saengerin" x={465} y={1240} leiste={{ hoch: { 3: 40 } }} />;
+const Ohren = () => (
+  <Blick x={960} y={560} hoehe={560}>
+    <Kirchplatz>
+      <Kopf
+        n="buergermeister"
+        licht={DORF}
+        x={760}
+        y={520}
+        gross={1300}
+        pose={tut(GESTE.spaehen, { ...STAUNEN, blick_y: -0.9, auf: 0.15 }, 0.4, 5)}
+      />
+      <Element name="dorfhund" zeit="nacht" x={1180} y={970} mass={0.9} spiegeln />
+    </Kirchplatz>
+  </Blick>
 );
 const Lauschen = () => (
   <Blick x={1000} y={650} hoehe={860}>
@@ -222,36 +270,34 @@ const Lauschen = () => (
     </Kirchplatz>
   </Blick>
 );
-const BamFehlt = () => (
-  <Blick x={960} y={450} hoehe={420}>
-    <Saal>
-      <P
-        n="oma"
-        x={960}
-        y={960}
-        basis={860}
-        pose={tut(HAELT, { ...REDET, blick_y: 0.8 }, 0.5, 6)}
-        haelt={[BRETT(1.2)]}
-      />
-    </Saal>
-  </Blick>
-);
 
 /* ---------- 4. Das Maar läuft ab ---------- */
+
+const BamFehlt = () => (
+  <Gross n="oma" hoehe={360} pose={tut({}, { ...REDET, blick_y: 0.8 }, 0.5, 6)} />
+);
+const Gurgelt = () => (
+  <Blick x={775} y={915} hoehe={400}>
+    <LeeresMaar>
+      <Abfluss x={620} y={960} mass={0.9} />
+      <Ente x={940} y={1010} mass={2.4} />
+    </LeeresMaar>
+  </Blick>
+);
 
 const Leergelaufen = () => (
   <LeeresMaar>
     <Element name="ungeheuer" zeit="nacht" x={820} y={850} mass={1.15} />
-    <R.Duschhaube x={903} y={462} mass={0.8} dreh={-6} />
+    <Duschhaube x={903} y={462} mass={0.8} dreh={-6} />
     <Abfluss x={620} y={960} mass={0.9} />
     <Ente x={1330} y={985} mass={2} />
   </LeeresMaar>
 );
 const Frech = () => (
-  <Blick x={960} y={420} hoehe={540}>
+  <Blick x={1010} y={350} hoehe={330}>
     <LeeresMaar>
       <Element name="ungeheuer" zeit="nacht" x={820} y={850} mass={1.6} />
-      <R.Duschhaube x={935} y={306} mass={1.1} dreh={-6} />
+      <Duschhaube x={935} y={306} mass={1.1} dreh={-6} />
     </LeeresMaar>
   </Blick>
 );
@@ -259,33 +305,44 @@ const Frech = () => (
 /* ---------- 5. Wettziehen ---------- */
 
 const Wettziehen = () => (
-  <Saal>
-    <P
-      n="oma"
-      x={960}
-      y={890}
-      basis={690}
-      pose={tut(HAELT, { ...TROCKEN, lid: 0.35 })}
-      haelt={[BRETT(0.8)]}
-    />
-    <Tisch hoch={{ 0: 26, 11: 26 }} ohne={[3, 6]} />
-    <Schminkplatz x={1740} />
-    <P
-      n="saengerin"
-      blick="rechts"
-      x={480}
-      y={985}
-      pose={seite(greift({ unterarm_fern: 44 }), { ...MIES, auf: 0.3 })}
-    />
-    <P
-      n="sickelzahn"
-      blick="links"
-      x={1450}
-      y={985}
-      pose={seite(greift({ unterarm_fern: 44 }), STRAHLT)}
-    />
-    <P n="gitarrist" blick="rechts" x={240} y={960} pose={seite({}, STAUNEN)} />
-  </Saal>
+  <Blick x={960} y={560} hoehe={640}>
+    <Saal>
+      <P
+        n="oma"
+        x={960}
+        y={890}
+        basis={690}
+        pose={tut(HAELT, { ...TROCKEN, lid: 0.35 })}
+        haelt={[BRETT(0.8)]}
+      />
+      <Tisch hoch={{ 0: 26, 11: 26 }} ohne={[3, 6]} />
+      <Schminkplatz x={1740} />
+      <P
+        n="saengerin"
+        blick="rechts"
+        x={480}
+        y={985}
+        pose={seite(greift({ unterarm_fern: 44 }), { ...MIES, auf: 0.3 })}
+      />
+      <P
+        n="sickelzahn"
+        blick="links"
+        x={1450}
+        y={985}
+        pose={seite(greift({ unterarm_fern: 44 }), STRAHLT)}
+      />
+      <P n="gitarrist" blick="rechts" x={240} y={960} pose={seite({}, STAUNEN)} />
+    </Saal>
+  </Blick>
+);
+const ZiehtAuch = () => (
+  <Handgriff
+    n="sickelzahn"
+    blick="links"
+    x={1405}
+    y={1205}
+    leiste={{ hoch: { 8: 40 }, ohne: [3, 6] }}
+  />
 );
 /* Krake, Blume und Schnecke in Paris: nur ihre Augen leuchten noch */
 const PARISER_AUGEN = [
@@ -303,47 +360,63 @@ const ParisAus = () => (
     ))}
   </>
 );
-const WarIchDrauf = () => (
-  <Blick x={960} y={430} hoehe={430}>
-    <Saal>
-      <P
-        n="gitarrist"
-        blick="rechts"
-        x={730}
-        y={985}
-        basis={780}
-        pose={seite({}, { ...STAUNEN, auf: 0.3 })}
-      />
-      <P
-        n="sickelzahn"
-        blick="links"
-        x={1180}
-        y={985}
-        basis={780}
-        pose={seite({ kopf: -4, oberarm_fern: 40, unterarm_fern: 96 }, { ...STRAHLT, lid: 0.3 })}
-      />
-    </Saal>
-  </Blick>
-);
-const Dienstag = () => (
-  <Blick x={1390} y={650} hoehe={640}>
-    <Saal>
-      <R.Kalender weg="Dienstag" x={1418} y={500} mass={0.68} dreh={-1} />
-      <P
-        n="bassistin"
-        blick="rechts"
-        x={1090}
-        y={960}
-        basis={600}
-        pose={seite({ oberarm_fern: 40, unterarm_fern: 50 }, { ...STAUNEN, winkel: -0.6 })}
-      />
-      <Element name="kuchen" zeit="nacht" x={1207} y={686} mass={0.95} />
-      <P n="oma" blick="links" x={1690} y={960} basis={600} pose={seite({}, REDET)} />
-    </Saal>
-  </Blick>
-);
 
 /* ---------- 6. Der Schlagzeuger geht aus ---------- */
+
+const Wichtig = () => (
+  <Gross
+    n="gitarrist"
+    blick="rechts"
+    x={520}
+    mitte={560}
+    hoehe={320}
+    pose={seite({}, { ...STAUNEN, auf: 0.3 })}
+  />
+);
+const WarIchDrauf = () => (
+  <Gross
+    n="sickelzahn"
+    blick="links"
+    x={1420}
+    mitte={1350}
+    hoehe={480}
+    pose={seite({ kopf: -4, oberarm_fern: 40, unterarm_fern: 96 }, { ...STRAHLT, lid: 0.3 })}
+  />
+);
+const Dienstag = () => (
+  <Blick x={1418} y={470} hoehe={330}>
+    <Saal>
+      <R.Kalender weg="Dienstag" x={1418} y={500} mass={0.8} dreh={-1} />
+    </Saal>
+  </Blick>
+);
+const Geburtstag = () => (
+  <Gross
+    n="bassistin"
+    blick="rechts"
+    x={1000}
+    y={540}
+    mitte={1130}
+    hoehe={540}
+    pose={seite({ kopf: 8 }, { ...STAUNEN, winkel: -0.6, blick_y: 0.6 })}
+    davor={
+      <>
+        <R.Tisch x={1420} y={1010} b={560} />
+        <Element name="kuchen" zeit="nacht" x={1310} y={758} mass={1.7} />
+      </>
+    }
+  />
+);
+const JetztNicht = () => (
+  <Gross
+    n="oma"
+    blick="links"
+    x={1420}
+    mitte={1380}
+    hoehe={340}
+    pose={seite({}, { ...REDET, lid: 0.35 })}
+  />
+);
 
 const Aus = () => (
   <Blick x={960} y={600} hoehe={800}>
@@ -388,28 +461,67 @@ const Aus = () => (
 
 /* ---------- 7. Alles zurück, nur falsch ---------- */
 
-const TAUSCH = [7, 4, 10, 1, 8, 11, 0, 9, 2, 5, 3, 6];
-const Welcher = () => (
-  <Blick x={960} y={560} hoehe={600}>
+const Redet = () => (
+  <Gross
+    n="schlagzeuger"
+    hoehe={330}
+    pose={tut({}, { braue: 0.7, auf: 0.8, strahlen: 0.5 }, 0.3, 6)}
+  />
+);
+const Gezogen = () => (
+  <Blick x={1180} y={960} hoehe={230}>
     <Saal>
-      <P
-        n="gitarrist"
-        blick="rechts"
-        x={560}
-        y={985}
-        basis={680}
-        pose={seite(greift({ kopf: 8 }), { ...NEUGIER, blick_y: 0.6 })}
-      />
-      <P
-        n="saengerin"
-        blick="links"
-        x={1370}
-        y={985}
-        basis={680}
-        pose={seite(greift({ kopf: 8 }), { ...MIES, blick_y: 0.6 })}
-      />
+      <Flaeche>
+        <R.Kabel d="M800 900Q960 1010 1130 965T1215 985" farbe="#E42441" dicke={11} />
+      </Flaeche>
+      <R.Stecker x={1275} y={990} dreh={-84} mass={1.3} />
+    </Saal>
+  </Blick>
+);
+const Gleich = () => (
+  <Gross
+    n="bassistin"
+    blick="links"
+    x={1380}
+    mitte={1330}
+    hoehe={400}
+    pose={seite({}, { winkel: 0.8, lid: 0.45, auf: 0.15 })}
+  />
+);
+
+const TAUSCH = [7, 4, 10, 1, 8, 11, 0, 9, 2, 5, 3, 6];
+const Salat = () => (
+  <Blick x={960} y={570} hoehe={330}>
+    <Saal>
       <Tisch tausch={TAUSCH} />
     </Saal>
+  </Blick>
+);
+const Welcher = () => (
+  <Gross
+    n="gitarrist"
+    hoehe={560}
+    pose={tut({}, { ...NEUGIER, auf: 0.25, blick_y: 0.9 }, -0.4, -6)}
+    davor={<R.Leiste x={960} y={880} mass={1.4} hinten={10} tausch={TAUSCH} />}
+  />
+);
+const Hupen = () => (
+  <Blick x={900} y={250} hoehe={330}>
+    <Kirchplatz>
+      <R.Hupe x={930} y={250} mass={0.9} />
+    </Kirchplatz>
+  </Blick>
+);
+const Watt = () => (
+  <Blick x={960} y={900} hoehe={260}>
+    <LeeresMaar ebbe>
+      {[
+        ['crew-1', 760],
+        ['crew-3', 1030],
+      ].map(([n, x]) => (
+        <F key={n} n={n} blick="rechts" licht="maar_nacht" x={x} y={985} basis={760} pose={GEHT} />
+      ))}
+    </LeeresMaar>
   </Blick>
 );
 const TurmLaeutet = () => (
@@ -466,33 +578,12 @@ const Ebbe = () => (
     ))}
   </LeeresMaar>
 );
-const Navi = () => (
-  <Blick x={940} y={450} hoehe={540}>
-    <Saal>
-      <P
-        n="gitarrist"
-        blick="rechts"
-        x={660}
-        y={985}
-        basis={740}
-        pose={seite({}, { ...NEUGIER, auf: 0.25 })}
-      />
-      <P
-        n="schlagzeuger"
-        x={1080}
-        y={985}
-        basis={740}
-        pose={tut(GESTE.zeigen('links'), { braue: 0.6, auf: 0.35, breit: 0.3 })}
-      />
-    </Saal>
-  </Blick>
-);
 const SoGut = () => (
   <Blick x={960} y={520} hoehe={900}>
     <Saal>
       <R.Spiegel x={1060} y={800} b={620} h={640} fuss={220}>
         <Element name="ungeheuer" zeit="nacht" x={-120} y={20} mass={1.35} />
-        <R.Duschhaube x={-22} y={-436} mass={0.93} dreh={-6} />
+        <Duschhaube x={-22} y={-436} mass={0.93} dreh={-6} />
       </R.Spiegel>
       <P
         n="sickelzahn"
@@ -508,28 +599,30 @@ const SoGut = () => (
 
 /* ---------- 8. Der letzte Stecker ---------- */
 
+const Navi = () => (
+  <Gross
+    n="schlagzeuger"
+    gross={1200}
+    mitte={1100}
+    y={520}
+    hoehe={600}
+    pose={tut(GESTE.zeigen('links'), { braue: 0.6, auf: 0.35, breit: 0.3 })}
+  />
+);
+const Immerhin = () => (
+  <Gross
+    n="gitarrist"
+    x={620}
+    hoehe={340}
+    pose={tut({}, { ...TROCKEN, lid: 0.4, auf: 0.2 }, 0.9, -4)}
+  />
+);
+
 const Reicht = () => (
-  <Blick x={960} y={530} hoehe={640}>
-    <Saal>
-      <P
-        n="sickelzahn"
-        blick="links"
-        x={1450}
-        y={985}
-        basis={700}
-        pose={seite({ oberarm_fern: 74, unterarm_fern: 40 }, { ...STAUNEN, auf: 0.5 })}
-      />
-      <Tisch hoch={{ 0: 34 }} />
-      <P
-        n="saengerin"
-        blick="rechts"
-        x={500}
-        y={985}
-        basis={700}
-        pose={seite(greift(), { zorn: 0.9, braue: -0.4, auf: 0.4, zaehne: 1 })}
-      />
-    </Saal>
-  </Blick>
+  <Gross n="saengerin" hoehe={170} pose={tut({}, { zorn: 0.9, braue: -0.4, lid: 0.25 }, 0.7)} />
+);
+const Letzter = () => (
+  <Handgriff n="saengerin" x={1028} y={1230} mitte={1230} leiste={{ hoch: { 9: 40 } }} />
 );
 const Finster = () => (
   <Nacht>
@@ -603,39 +696,54 @@ export const SZENEN = [
     titel: '1. Genau alles',
     bilder: [
       [
+        'Detail',
+        Alles,
+        'Zwölf Plätze, alle belegt, nichts beschriftet. Ein dreizehnter Stecker sucht seinen Platz.',
+      ],
+      [
         'Totale',
         Saalbild,
-        'Bürgerhaus Steiningen, abends. Auf dem Tisch liegt die Steckdose der Welt. Die Oma leitet sie und führt Protokoll. Die Band braucht Strom für den Verstärker.',
+        'Bürgerhaus Steiningen, abends. Die Oma leitet die Steckdose der Welt. Die Band braucht Strom für den Verstärker.',
       ],
-      ['Nah', Alles, 'Zwölf Plätze, alle belegt, nichts beschriftet.'],
       [
-        'Schuss, Gegenschuss',
-        GenauAlles,
-        'Die Oma sieht nicht einmal auf.',
+        'Nah',
+        WasHaengt,
+        'Der Gitarrist beugt sich darüber.',
         [
           ['Gitarrist', 'Was hängt da alles dran?'],
           ['Oma', 'Alles.'],
-          ['Gitarrist', 'Und was genau?'],
-          ['Oma', 'Genau alles.'],
         ],
       ],
+      ['Detail', Brett, 'Das Protokoll der Oma.', [['Gitarrist', 'Und was genau?']]],
+      ['Groß', OmasAugen, 'Sie sieht kaum über das Brett.', [['Oma', 'Genau alles.']]],
     ],
   },
   {
     titel: '2. Der Spiegel',
     bilder: [
       [
-        'Von hinten',
+        'Groß, im Spiegel',
+        Lampen,
+        '400 Lampen und ein halbes Gesicht.',
+        [['Sickelzahn', 'Links bin ich fertig.']],
+      ],
+      [
+        'Halbnah, von hinten',
         Links,
-        'Einen Platz belegt Sickelzahns Spiegel mit 400 Lampen. Er will noch einen zweiten.',
-        [['Sickelzahn', 'Links bin ich fertig. Rechts bin ich noch gar nicht angekommen.']],
+        'Der Spiegel belegt einen Platz. Sickelzahn will noch einen zweiten.',
+        [['Sickelzahn', 'Rechts bin ich noch gar nicht angekommen.']],
+      ],
+      [
+        'Nah',
+        Raus,
+        'Die Sängerin will genau diesen Platz.',
+        [['Sängerin', 'Zieh den Spiegel raus.']],
       ],
       [
         'Halbnah',
         Lebenswichtig,
-        'Die Sängerin will genau diesen Platz.',
+        'Er bleibt davor stehen.',
         [
-          ['Sängerin', 'Zieh den Spiegel raus.'],
           ['Sickelzahn', 'Der ist lebenswichtig.'],
           ['Sängerin', 'Für wen?'],
           ['Sickelzahn', 'Für alle, die mich ansehen.'],
@@ -646,20 +754,22 @@ export const SZENEN = [
   {
     titel: '3. Bim',
     bilder: [
-      ['Nah', Zieht, 'Also ziehen sie auf Verdacht. Erster Stecker.'],
+      ['Detail', Zieht, 'Also ziehen sie auf Verdacht. Erster Stecker.'],
       ['Im Turm', Bim, 'St. Mauritius: Die Glocke bleibt mitten im Schlag stehen. Stille.'],
-      ['Totale', Lauschen, 'Das ganze Dorf hält inne und wartet auf das Bam.'],
-      ['Nah', BamFehlt, 'Protokoll.', [['Oma', 'Bam fehlt.']]],
+      ['Nah', Ohren, 'Bürgermeister und Hund warten auf das Bam.'],
+      ['Totale', Lauschen, 'Das ganze Dorf wartet auf das Bam.'],
+      ['Groß', BamFehlt, 'Protokoll.', [['Oma', 'Bam fehlt.']]],
     ],
   },
   {
     titel: '4. Das Maar',
     bilder: [
-      ['Totale', Leergelaufen, 'Zweiter Stecker. Das Maar läuft gurgelnd ab.'],
+      ['Detail', Gurgelt, 'Zweiter Stecker. Es gurgelt.'],
+      ['Totale', Leergelaufen, 'Das Maar ist leer, das Ungeheuer nicht angezogen.'],
       [
-        'Nah',
+        'Groß',
         Frech,
-        'Das Ungeheuer war gerade beim Baden.',
+        'Es war gerade beim Baden.',
         [['Ungeheuer', 'Kann man hier nicht mal anklopfen?']],
       ],
     ],
@@ -667,24 +777,28 @@ export const SZENEN = [
   {
     titel: '5. Wettziehen',
     bilder: [
-      ['Totale', Wettziehen, 'Sickelzahn zieht mit. Es wird ein Wettbewerb.'],
+      ['Detail', ZiehtAuch, 'Sickelzahn zieht mit.'],
+      ['Halbtotale', Wettziehen, 'Es wird ein Wettbewerb.'],
       ['Totale', ParisAus, 'Paris geht aus.'],
+      ['Groß', Wichtig, 'Kurzes Innehalten.', [['Gitarrist', 'War das wichtig?']]],
+      ['Nah', WarIchDrauf, 'Gegenschuss.', [['Sickelzahn', 'War ich drauf?']]],
       [
-        'Schuss, Gegenschuss',
-        WarIchDrauf,
-        'Kurzes Innehalten.',
-        [
-          ['Gitarrist', 'War das wichtig?'],
-          ['Sickelzahn', 'War ich drauf?'],
-        ],
-      ],
-      [
-        'Halbnah',
+        'Detail',
         Dienstag,
         'Nächster Stecker. Im Kalender fehlt ein Tag.',
+        [['Oma', 'Das war der Dienstag.']],
+      ],
+      [
+        'Nah',
+        Geburtstag,
+        'Der Kuchen war schon fertig.',
+        [['Bassistin', 'Ich hab Dienstag Geburtstag.']],
+      ],
+      [
+        'Groß',
+        JetztNicht,
+        'Gegenschuss.',
         [
-          ['Oma', 'Das war der Dienstag.'],
-          ['Bassistin', 'Ich hab Dienstag Geburtstag.'],
           ['Oma', 'Jetzt nicht mehr.'],
           ['Bassistin', 'Muss ja.'],
         ],
@@ -695,43 +809,33 @@ export const SZENEN = [
     titel: '6. Ruhe',
     bilder: [
       [
-        'Halbtotale',
-        Aus,
-        'Der Schlagzeuger geht aus, mitten im Satz.',
-        [
-          ['Schlagzeuger', 'Leute, ich glaub, das ist mei…'],
-          ['Gitarrist', 'Schnell, wieder rein!'],
-          ['Bassistin', 'Gleich.'],
-        ],
+        'Groß',
+        Redet,
+        'Der Schlagzeuger redet.',
+        [['Schlagzeuger', 'Leute, ich glaub, das ist mei…']],
       ],
+      ['Detail', Gezogen, 'Ein Stecker auf dem Boden.'],
+      ['Halbtotale', Aus, 'Der Schlagzeuger ist aus.', [['Gitarrist', 'Schnell, wieder rein!']]],
+      ['Groß', Gleich, 'Sie genießt es.', [['Bassistin', 'Gleich.']]],
     ],
   },
   {
     titel: '7. Alles zurück, nur falsch',
     bilder: [
-      [
-        'Halbnah',
-        Welcher,
-        'Sie stecken alles wieder ein.',
-        [['Gitarrist', 'Welcher war welcher?']],
-      ],
-      ['Totale', TurmLaeutet, 'In Paris läutet der Eiffelturm.'],
-      ['Totale', KircheHupt, 'In Steiningen hupt die Kirche wie der Pariser Feierabendverkehr.'],
+      ['Detail', Salat, 'Sie stecken alles wieder ein.'],
+      ['Nah', Welcher, 'Hinter den Kabeln.', [['Gitarrist', 'Welcher war welcher?']]],
+      ['Halbtotale', TurmLaeutet, 'In Paris läutet der Eiffelturm.'],
+      ['Detail', Hupen, 'Auf St. Mauritius sitzt jetzt etwas anderes.'],
+      ['Totale', KircheHupt, 'Die Kirche hupt wie der Pariser Feierabendverkehr.'],
+      ['Detail', Watt, 'Schuhe im Schlick. Im Maar ist Ebbe.'],
       [
         'Totale',
         Ebbe,
-        'Im Maar ist Ebbe, mit Leuchtturm und Wattwanderung.',
+        'Mit Leuchtturm und Wattwanderung.',
         [['Crew', 'Weird. Das Meer ist gerade away from keyboard.']],
       ],
-      [
-        'Halbnah',
-        Navi,
-        'Der Schlagzeuger ist wieder an.',
-        [
-          ['Schlagzeuger', 'Bitte wenden.'],
-          ['Gitarrist', 'Immerhin redet er wieder.'],
-        ],
-      ],
+      ['Halbnah', Navi, 'Der Schlagzeuger ist wieder an.', [['Schlagzeuger', 'Bitte wenden.']]],
+      ['Groß', Immerhin, 'Gegenschuss.', [['Gitarrist', 'Immerhin redet er wieder.']]],
       [
         'Im Spiegel',
         SoGut,
@@ -743,7 +847,8 @@ export const SZENEN = [
   {
     titel: '8. Der Rest',
     bilder: [
-      ['Halbnah', Reicht, 'Der Sängerin reicht es. Sie zieht Sickelzahns Stecker. Glaubt sie.'],
+      ['Ganz groß', Reicht, 'Der Sängerin reicht es.'],
+      ['Detail', Letzter, 'Sie zieht Sickelzahns Stecker. Glaubt sie.'],
       [
         'Finsternis',
         Finster,
