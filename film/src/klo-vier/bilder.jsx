@@ -130,7 +130,7 @@ const NachtTotale = () => {
       ]}
       hoch={[
         [0, 420, 540, 1080],
-        [4.6, 560, 780, 620],
+        [4.6, 590, 640, 900],
       ]}
     >
       <Kloplatz zeit="nacht" rot={[5]}>
@@ -405,10 +405,10 @@ const OmaMustert = () => {
         [6, 850, 560, 350],
       ]}
       hoch={[
-        [0, 960, 600, 800],
-        [los - 0.1, 900, 600, 760],
-        [los, 810, 560, 520, true],
-        [6, 810, 560, 490],
+        [0, 930, 560, 1060],
+        [los - 0.1, 910, 560, 1000],
+        [los, 790, 540, 640, true],
+        [6, 790, 540, 610],
       ]}
     >
       <Wiesenblick>
@@ -452,8 +452,8 @@ const OmaTisch = () => {
         [1.9, 860, 600, 900],
         [1.95, 1280, 640, 800, true],
         [3.3, 1290, 640, 760],
-        [3.35, 760, 640, 620, true],
-        [6.2, 760, 640, 580],
+        [3.35, 790, 600, 680, true],
+        [6.2, 790, 600, 640],
       ]}
     >
       <Kloplatz offen={{ 4: 'lissabon' }}>
@@ -932,8 +932,8 @@ const Klopfen = () => {
         [knall + 0.8, KX(3) - 150, 660, 800],
         [knall + 0.85, KX(3) + 60, 640, 740, true],
         [satz(0) - 0.05, KX(3) + 60, 640, 720],
-        [satz(0), KX(3) + 230, 600, 600, true],
-        [satz(1) - 0.25, KX(3) + 230, 600, 560],
+        [satz(0), KX(3) + 220, 550, 660, true],
+        [satz(1) - 0.25, KX(3) + 220, 550, 620],
         [satz(1) - 0.2, KX(3) - 250, 780, 600, true],
         [11, KX(3) - 250, 780, 570],
       ]}
@@ -983,7 +983,7 @@ const Klopfen = () => {
             dreh={flug < 1 ? -340 * flug : -20 * Math.exp(-(t - knall - 0.7) * 6)}
           />
         )}
-        <Knall ab={knall} bis={2.7} text="Plopp" x={KX(3) - 270} y={600} dreh={-10} groesse={46} />
+        <Knall ab={knall} bis={2.15} text="Plopp" x={KX(3) - 270} y={600} dreh={-10} groesse={46} />
         <Klein
           bild="ertappt_halb_links"
           x={KX(3) - 80 + (t > knall + 0.3 ? 26 : 0) * stufe(t, knall + 0.3, knall + 0.45)}
@@ -1123,7 +1123,7 @@ const Flucht = () => {
             <Sabberspur
               x1={Math.min(von - 40, mische(von, KX(n), Math.min(breit, 0.7)))}
               x2={Math.max(von + 40, mische(von, KX(n), Math.min(breit, 0.7)))}
-              y={905}
+              y={breit < 0.75 ? 905 : 2000}
             />
             <Breit
               bild={`ratlos_seite_${wohin}`}
@@ -1170,14 +1170,14 @@ const VorDerBuehne = () => {
       hoch={
         dabei
           ? [
-              [0, 1050, 540, 1080],
-              [1.6, 1040, 700, 760],
-              [2, 1150, 740, 680],
-              [4, 1160, 750, 640],
+              [0, 1095, 540, 1080],
+              [1.9, 1095, 560, 1040],
+              [1.95, 1220, 740, 700, true],
+              [4, 1230, 750, 640],
             ]
           : [
-              [0, 1050, 540, 1080],
-              [1.2, 1050, 580, 1000],
+              [0, 1095, 540, 1080],
+              [1.2, 1095, 560, 1040],
             ]
       }
     >
@@ -1242,8 +1242,8 @@ const Frage = () => {
       hoch={[
         [0, KX(6) - 230, 680, 800],
         [1.8, KX(6) - 250, 690, 780],
-        [1.85, KX(6) - 380, 800, 600, true],
-        [jeff - 0.75, KX(6) - 370, 800, 570],
+        [1.85, KX(6) - 420, 760, 700, true],
+        [jeff - 0.75, KX(6) - 410, 760, 660],
         [jeff - 0.7, KX(6) - 130, 600, 560, true],
         [7, KX(6) - 130, 590, 500],
       ]}
@@ -1303,7 +1303,11 @@ const Hinein = () => {
         )}
         {breit < 1 && (
           <>
-            <Sabberspur x1={KX(6) - 520} x2={mische(KX(6) - 400, KX(6) - 60, breit)} y={858} />
+            <Sabberspur
+              x1={KX(6) - 520}
+              x2={mische(KX(6) - 400, KX(6) - 60, breit)}
+              y={breit < 0.8 ? 858 : 2000}
+            />
             <Breit
               bild="ertappt_seite_rechts"
               x={mische(KX(6) - 400, KX(6), breit)}
@@ -1362,8 +1366,8 @@ export const RutscheNah = () => {
         [0, 1300, 420, 840],
         [1.4, 800, 540, 1080],
         [3, 800, 540, 1080],
-        [3.05, 1190, 470, 860, true],
-        [6, 1160, 480, 800],
+        [3.05, 1330, 420, 840, true],
+        [6, 1310, 430, 800],
       ]}
     >
       <Flaeche>
@@ -1569,8 +1573,9 @@ const Auslauf = ({ children, hinten, spritzer = true }) => {
 
 const AbspannAnfang = () => {
   const { t } = useSpiel();
-  const muff = fall(t - 1, 900, 0.36);
-  const haufen = fall(t - 2, 760, 0.38);
+  const AB = 1.3;
+  const muff = fall(t - AB, 900, 0.36);
+  const haufen = fall(t - AB - 0.85, 760, 0.38);
   return (
     <Fahrt
       quer={[
@@ -1579,30 +1584,30 @@ const AbspannAnfang = () => {
       ]}
       hoch={[
         [0, 1180, 540, 1000],
-        [0.7, 1180, 540, 1000],
-        [1, 460, 540, 1080],
-        [2.4, 460, 540, 1080],
+        [1, 1180, 540, 1000],
+        [1.3, 460, 540, 1080],
+        [2.5, 460, 540, 1080],
         [5, 460, 620, 900],
       ]}
     >
       <Auslauf
         hinten={
           <>
-            {t >= 1 && (
+            {t >= AB && (
               <Klein
                 tag={false}
-                bild={t < 2.3 ? 'ertappt_halb_rechts' : 'beleidigt_halb_rechts'}
+                bild={t < AB + 1.2 ? 'ertappt_halb_rechts' : 'beleidigt_halb_rechts'}
                 x={455}
                 y={925 - muff.hoch}
                 mass={1.35}
                 quetsch={
-                  t < 1.36
-                    ? mische(3.4, 1.2, (t - 1) / 0.36)
-                    : (t < 2.38 ? 1 : 0.86 + 0.1 * (haufen.quetsch - 1)) * muff.quetsch
+                  t < AB + 0.36
+                    ? mische(3.4, 1.2, (t - AB) / 0.36)
+                    : (t < AB + 1.23 ? 1 : 0.86 + 0.1 * (haufen.quetsch - 1)) * muff.quetsch
                 }
               />
             )}
-            {t >= 2 && <R.Kronhaufen x={428} y={670 - haufen.hoch} dreh={-3} />}
+            {t >= AB + 0.85 && <R.Kronhaufen x={428} y={670 - haufen.hoch} dreh={-3} />}
           </>
         }
       >
@@ -1686,7 +1691,7 @@ const Verpufft = () => {
       <Auslauf spritzer={false}>
         <Zerstieben x={455} y={925} mass={1.45} alter={t} richtung={[-260, -200]} />
         <R.Haufen x={452} y={934 - krone.hoch} mass={2} dreh={-3} />
-        <Knall ab={0.05} bis={1.5} text="Pff" x={600} y={600} dreh={-8} groesse={84} />
+        <Knall ab={0.05} bis={1.5} text="Pff" x={520} y={560} dreh={-8} groesse={84} />
         <Putzer
           blick="links"
           traegt={<R.ZahnbuersteSeite />}
@@ -1733,7 +1738,7 @@ const AbspannEnde = () => {
         ab={satz(0)}
         bis={99}
         text="Besetzt."
-        x={breite / 2 + (hoch ? 60 : 370)}
+        x={breite / 2 + (hoch ? -60 : 370)}
         y={hoehe / 2 + (hoch ? 560 : 390)}
         dreh={-6}
         groesse={hoch ? 84 : 62}
