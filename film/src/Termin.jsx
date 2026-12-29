@@ -5,11 +5,11 @@ import { FARBE } from './schrift.js';
 
 const PLATZ = {
   hoch: {
-    stil: { left: 0, right: 0, top: 236, textAlign: 'center' },
-    groesse: 190,
+    stil: { left: 0, right: 0, top: 216, textAlign: 'center' },
+    groesse: 152,
     mitte: '50% 50%',
   },
-  quer: { stil: { left: 90, top: 96, textAlign: 'center' }, groesse: 158, mitte: '30% 50%' },
+  quer: { stil: { left: 90, top: 96, textAlign: 'center' }, groesse: 138, mitte: '30% 50%' },
 };
 // Dunkler Rand rundum, damit sich die Schrift von jedem Hintergrund abhebt
 const RAND = Array.from({ length: 16 }, (_, i) => {
