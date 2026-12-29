@@ -217,6 +217,8 @@ function statte(svg, name, { farbe, besetzung, lichter }) {
       ['', 1],
       ['_s', 0.72],
       ['_h', 1.2],
+      ['_g', 1.75],
+      ['_d', 0.5],
     ])
       for (const el of svg.querySelectorAll(`[data-farbe="${k}${endung}"]`))
         for (const art of ['fill', 'stroke']) {
