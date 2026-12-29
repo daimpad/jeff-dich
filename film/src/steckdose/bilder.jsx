@@ -1,4 +1,5 @@
 import { Element } from '../Element.jsx';
+import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Termin } from '../Termin.jsx';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
@@ -16,7 +17,7 @@ import { Noten } from '../musikwettbewerb/requisiten.jsx';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Stadt } from '../weltstadt/kulissen.jsx';
 import { Abfluss, Duschhaube, Ente, Glocke, Leuchtturm } from './feinsachen.jsx';
-import { Glockenstube, Kabelsalat, Kirchplatz, LeeresMaar, Saal } from './kulissen.jsx';
+import { Dahinter, Glockenstube, Kabelsalat, Kirchplatz, LeeresMaar, Saal } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 
 const S = 'dorfgemeinschaftshaus_nacht';
@@ -688,6 +689,97 @@ const Schluss = () => (
   </Nacht>
 );
 
+/* ---------- Die Muffs hinter der Steckdose ---------- */
+
+const Klein = (ort) => <Muff x={1180} y={890} mass={0.95} {...ort} />;
+const Breit = (ort) => <Muff figur="breider-muff" x={700} y={900} mass={0.95} {...ort} />;
+const Gebrumm = () => (
+  <Dahinter>
+    <Breit bild="ratlos_halb_rechts" />
+    <Klein bild="meckert_halb_links" x={1270} />
+  </Dahinter>
+);
+const Hoerst = () => (
+  <Blick x={1250} y={700} hoehe={520}>
+    <Dahinter ohne={2}>
+      <Breit bild="stimmt_zu_halb_rechts" x={820} />
+      <Klein bild="selbstzufrieden_halb_links" x={1330} />
+    </Dahinter>
+  </Blick>
+);
+const Nudeltag = () => (
+  <Blick x={760} y={690} hoehe={500}>
+    <Dahinter ohne={5}>
+      <Klein bild="selbstzufrieden_seite_links" x={1360} />
+      <Breit bild="ratlos_vorn" x={730} />
+    </Dahinter>
+  </Blick>
+);
+const Verheddert = () => (
+  <Blick x={960} y={700} hoehe={700}>
+    <Dahinter wirr>
+      <Breit bild="ertappt_vorn" x={680} dreh={-7} />
+      <Klein bild="meckert_vorn" x={1290} y={860} dreh={12} />
+    </Dahinter>
+  </Blick>
+);
+/* Im Dunkeln erkennt man sie an den Augen: eng und schmal der kleine, weit und müde der breide */
+const KleinAuge = (ort) => <R.Augenpaar farbe="#a3303a" weit={44} lid={0.32} {...ort} />;
+const BreitAuge = (ort) => <R.Augenpaar farbe="#8f8a4e" weit={92} lid={0.5} {...ort} />;
+const Geschafft = () => (
+  <Nacht>
+    <BreitAuge x={620} y={600} mass={2.6} blick={[0.7, 0]} />
+    <KleinAuge x={1370} y={690} mass={2.3} blick={[-0.8, -0.2]} />
+  </Nacht>
+);
+const Kommen = () => (
+  <Nacht>
+    {VOLK.slice(0, 27).map((a, i) => (
+      <R.Augenpaar
+        key={`${a.x}-${a.y}`}
+        {...a}
+        x={a.x + ((i * 83) % 130) - 65}
+        y={a.y - 420 + ((i * 61) % 170)}
+        mass={a.mass * 1.25}
+        blick={[i % 2 ? 0.8 : 0.5, 0.2]}
+      />
+    ))}
+    <R.Laempchen x={1730} y={880} mass={1.6} />
+  </Nacht>
+);
+const Toben = () => (
+  <Nacht>
+    <KleinAuge x={1180} y={500} mass={4.4} lid={0.42} zorn={1} blick={[-0.7, 0]} />
+    <BreitAuge x={330} y={760} mass={2} blick={[0.9, -0.4]} />
+    <Noten x={620} y={250} mass={1.7} />
+  </Nacht>
+);
+const Ruhe = () => (
+  <Nacht>
+    <KleinAuge x={1060} y={600} mass={3} froh />
+    <BreitAuge x={520} y={560} mass={2.4} lid={0.8} />
+  </Nacht>
+);
+const Verpufft = () => (
+  <Nacht>
+    <R.Ruf text="Bam!" x={960} y={400} groesse={330} dreh={-3} />
+    <Zerstieben
+      x={560}
+      y={960}
+      mass={1.15}
+      alter={0.46}
+      richtung={[-420, -80]}
+      farben={FLUSEN_BREIT}
+    />
+    <Zerstieben x={1390} y={940} mass={0.85} alter={0.46} richtung={[460, -120]} />
+  </Nacht>
+);
+const BamDa = () => (
+  <Nacht>
+    <Auge n="oma" x={960} y={520} mass={4.6} lid={0.35} blick={[0, 0.9]} />
+  </Nacht>
+);
+
 /* ---------- Reihenfolge ---------- */
 
 /** Je Bild: Einstellung, Zeichnung, was geschieht, wer was sagt. Omas Sätze stehen noch auf Hochdeutsch. */
@@ -716,6 +808,16 @@ export const SZENEN = [
       ],
       ['Detail', Brett, 'Das Protokoll der Oma.', [['Gitarrist', 'Und was genau?']]],
       ['Groß', OmasAugen, 'Sie sieht kaum über das Brett.', [['Oma', 'Genau alles.']]],
+      [
+        'Halbtotale',
+        Gebrumm,
+        'Unter dem Tisch, hinter der Steckdose: Zwischen den Kabeln wohnen die Muffs. Sie wollen ihre Ruhe.',
+        [
+          ['Der böse Muff', 'Dieses Gebrumm.'],
+          ['De breide Muff', 'Welches?'],
+          ['Der böse Muff', 'Alles.'],
+        ],
+      ],
     ],
   },
   {
@@ -759,6 +861,16 @@ export const SZENEN = [
       ['Nah', Ohren, 'Bürgermeister und Hund warten auf das Bam.'],
       ['Totale', Lauschen, 'Das ganze Dorf wartet auf das Bam.'],
       ['Groß', BamFehlt, 'Protokoll.', [['Oma', 'Bam fehlt.']]],
+      [
+        'Nah',
+        Hoerst,
+        'Hinter der Steckdose hängen zwei Kabel weniger.',
+        [
+          ['Der böse Muff', 'Hörst du das?'],
+          ['De breide Muff', 'Nee.'],
+          ['Der böse Muff', 'Schön, ne?'],
+        ],
+      ],
     ],
   },
   {
@@ -803,6 +915,15 @@ export const SZENEN = [
           ['Bassistin', 'Muss ja.'],
         ],
       ],
+      [
+        'Nah',
+        Nudeltag,
+        'Hinter der Steckdose wird es leer.',
+        [
+          ['De breide Muff', 'War Dienstag nicht Nudeltag?'],
+          ['Der böse Muff', 'Weg damit.'],
+        ],
+      ],
     ],
   },
   {
@@ -834,6 +955,16 @@ export const SZENEN = [
         'Mit Leuchtturm und Wattwanderung.',
         [['Crew', 'Weird. Das Meer ist gerade away from keyboard.']],
       ],
+      [
+        'Halbnah',
+        Verheddert,
+        'Dahinter brummt es wieder, lauter als vorher. Die Muffs hängen fest.',
+        [
+          ['Der böse Muff', 'Wer hat das wieder angemacht?'],
+          ['De breide Muff', 'Ich bin gefesselt.'],
+          ['Der böse Muff', 'Das ist ein Kabel!'],
+        ],
+      ],
       ['Halbnah', Navi, 'Der Schlagzeuger ist wieder an.', [['Schlagzeuger', 'Bitte wenden.']]],
       ['Groß', Immerhin, 'Gegenschuss.', [['Gitarrist', 'Immerhin redet er wieder.']]],
       [
@@ -859,6 +990,16 @@ export const SZENEN = [
           ['Oma', 'Der Rest.'],
         ],
       ],
+      [
+        'Nah',
+        Geschafft,
+        'Hinter der Steckdose: zwei Paar Augen, hochzufrieden.',
+        [
+          ['Der böse Muff', 'Geschafft.'],
+          ['De breide Muff', 'Ich seh nix.'],
+          ['Der böse Muff', 'Eben.'],
+        ],
+      ],
     ],
   },
   {
@@ -868,6 +1009,16 @@ export const SZENEN = [
         'Totale',
         Konzert,
         'Ein Platz ist frei. Der Verstärker brummt, sein Lämpchen leuchtet. Die Band spielt.',
+      ],
+      ['Totale', Kommen, 'Das ganze Dorf kommt dazu. Sonst läuft ja nirgends mehr was.'],
+      [
+        'Groß',
+        Toben,
+        'Die Muffs toben. Im Dunkeln sieht es keiner.',
+        [
+          ['Der böse Muff', 'Die spielen einfach weiter!'],
+          ['De breide Muff', 'Mach doch die Augen zu.'],
+        ],
       ],
       [
         'Nah',
@@ -888,12 +1039,15 @@ export const SZENEN = [
           ['Oma', 'Kommt Montag wieder.'],
         ],
       ],
+      ['Nah', Ruhe, 'Lange Stille.', [['Der böse Muff', 'Na endlich. Ruhe.']]],
       [
         'Totale',
         Bam,
-        'Lange Stille. Dann, sehr laut, das Bam. Das ganze Dorf hat gewartet.',
+        'Da kommt, sehr laut, das Bam. Das ganze Dorf hat darauf gewartet.',
         [['Dorf', 'Ah.']],
       ],
+      ['Nah', Verpufft, 'Es pustet die Muffs auseinander. Übrig bleiben zwei Staubwolken.'],
+      ['Ganz groß', BamDa, 'Protokoll.', [['Oma', 'Bam ist da.']]],
       ['Totale', Schluss, 'Der Termin.'],
     ],
   },
