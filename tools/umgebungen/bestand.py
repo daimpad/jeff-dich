@@ -117,6 +117,8 @@ def muff(id='muff', name_='Der Muff'):
         name = p.stem
         if name.startswith('mund_'):
             rang, titel = (2, name), 'Mund geschlossen' if name == 'mund_zu' else f'Mund bei „{name[5:]}“'
+        elif name.startswith('laut_'):
+            rang, titel = (3, name), f'Laut „{name[5:].upper()}“'
         else:
             lage = next(l for l in lagen if name.endswith(l))
             wort = name[:-len(lage) - 1].replace('und_ich', '„Und ich?“').replace('stimmt_zu', 'stimmt zu').replace('gaehnt', 'gähnt')

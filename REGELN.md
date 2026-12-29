@@ -19,7 +19,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 | Lila       | `#8300E9` | Akzent   |
 | Rot        | `#E42441` | Signal   |
 
-- Schrift: Alata Regular für Überschriften und Fließtext, Blaka nur für die Hauptüberschrift und die Namen im Abspann.
+- Schrift: Alata Regular für Überschriften und Fließtext, Blaka nur für die Hauptüberschrift, die Namen im Abspann und
+  den Termin am Ende eines Clips.
 - Schreibweise: „Jeff Dich Festival“, ohne Bindestrich, nicht durchgehend in Versalien.
 - In Szenen die CI-Farben immer wieder einsetzen, wo es nötig ist und passt.
 
@@ -91,6 +92,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Vorspann: höchstens 10 Sekunden, schnelle, dichte Collage nach dem Aufbau des Simpsons-Intros.
   Nur hier dürfen Figuren auch auf reinen Farbflächen erscheinen, ohne Szenenlicht und Standfläche, und die Band darf springen.
   Personen, Teile von Personen und Dinge dürfen hineinfliegen. Der Muff kommt vor, schlecht gelaunt wie immer.
+- Der Termin am Ende eines Clips erscheint immer als lebendige Überschrift wie die Namen im Abspann: groß, leicht vibrierend, etwas
+  trashig, klar vom Hintergrund abgehoben, ohne Farbkasten.
 - Abspann: dunkelgrüner CI-Grund, Namen nacheinander, darüber klein die Funktion in der Fließtextschrift, leicht schwankend wie ein
   Comic-Strip. Links kommentiert der Muff argwöhnisch jeden Namen und wird am Ende weggeblasen. Ausblendung in ein Rohr, das Logo bleibt stehen.
 
@@ -114,10 +117,11 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Festgelegte Sätze, Wortlaut nicht verändern:
   - „Jeff dich.“
   - „Un ihr? Kommt rein!“
-  - „Ah, der joode Muff“ (Sängerin, ironisch, weiches D)
+  - „Ah, de biese Muff.“ (Sängerin, ironisch, weiches D, langes i; „biese“ heißt „böse“)
   - „Watt soll dat werden, wenn et fertisch is?“ (Muff, abschätzig verwundert)
 - Bezug ist die Mundart um Steiningen, nicht allgemein Rheinisch oder Kölsch. Formen Wort für Wort belegen, keine Lautregel übertragen.
-- Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich. Ausgangspunkt ist eSpeak NG, Stimme `de+m3`.
+- Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich: höher, bissig und ein bisschen knatschig.
+  Einstellungen: [`film/stimmen`](film/stimmen/README.md).
 - Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
 - Bestätigte Aufnahmen wiederverwenden. Neue Sätze zuerst mit kostenloser Leitspur planen.
 

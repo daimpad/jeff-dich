@@ -3,22 +3,23 @@
 // Beginn und Ende jedes Satzes, gemessen an der Aufnahme. Ändert sie sich, nur hier anpassen: Mund und Untertitel
 // richten sich danach. formen: Mundbild ab der genannten Sekunde, eines je Laut.
 export const SATZ = {
-  joode: {
+  biese: {
     von: 3.1,
     bis: 5.05,
     formen: [
       [3.1, 'sprechen_a'],
-      [3.6, 'sprechen_e'],
-      [3.74, 'neutral'],
-      [3.83, 'sprechen_e'],
-      [4.08, 'sprechen_e'],
-      [4.16, 'sprechen_o'],
-      [4.42, 'sprechen_e'],
-      [4.54, 'neutral'],
-      [4.64, 'sprechen_o'],
+      [3.5, 'sprechen_e'],
+      [3.7, 'neutral'],
+      [3.85, 'sprechen_e'],
+      [4.02, 'neutral'],
+      [4.16, 'sprechen_e'],
+      [4.38, 'neutral'],
+      [4.46, 'sprechen_e'],
+      [4.57, 'neutral'],
+      [4.77, 'sprechen_o'],
       [4.86, 'neutral'],
     ],
-    text: 'Ah, der joode Muff.',
+    text: 'Ah, de biese Muff.',
   },
   noch: { von: 5.7, bis: 6.68, silben: 5, text: 'Brauchst du die noch?' },
   watt: {
@@ -32,6 +33,16 @@ export const SATZ = {
   ihr: { von: 22.5, bis: 23.01, silben: 2, text: 'Un ihr?' },
   rein: { von: 23.4, bis: 24.07, silben: 2, text: 'Kommt rein!' },
 };
+
+// Leise Laute des Muffs, gemessen an der Mischung: ein „E“ im Licht, „O, O, O, O, A“ um die Latten
+export const LAUTE = [
+  { von: 2.72, bis: 2.97, laut: 'e' },
+  { von: 8.3, bis: 8.56, laut: 'o' },
+  { von: 8.8, bis: 9.06, laut: 'o' },
+  { von: 9.3, bis: 9.56, laut: 'o' },
+  { von: 9.7, bis: 9.97, laut: 'o' },
+  { von: 10.05, bis: 10.44, laut: 'a' },
+];
 
 // Beginn der Einstellungen
 export const SCHNITT = {
