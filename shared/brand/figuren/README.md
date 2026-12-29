@@ -59,7 +59,8 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 
 - Beide Ansichten haben dieselben Gelenke, eine Pose passt deshalb auf beide. „links“ und „rechts“ meinen die Seite der
   Figur.
-- Vorn sitzen die Originalköpfe aus `teile/<figur>/kopf_<mimik>.svg`, wählbar über `mimik`.
+- Vorn sitzen die Originalköpfe aus `teile/<figur>/kopf_<mimik>.svg`, wählbar über `mimik`. Die Sängerin hat für ruhiges Sprechen
+  zusätzlich `sprechen_a`, `sprechen_e`, `sprechen_o` und `schmunzeln` (gebaut mit `tools/figuren/rig/sprechen.py`).
 - `kurz_<teil>` verkürzt ein Glied, das auf den Betrachter zu zeigt (Sitzen, Singen, Gehen).
 - Ist der Arm erhoben, zeigt die Hand automatisch die andere Seite. `flaeche_links`/`flaeche_rechts` (`a` oder `b`)
   legt sie fest.
