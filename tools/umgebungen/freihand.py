@@ -5,6 +5,7 @@ Der Versatz hängt nur von den Koordinaten ab, das Ergebnis bleibt also reproduz
 
 import json
 import math
+import re
 from pathlib import Path
 
 from zeichnen import LINIE, lw, maske, n, pfad, pt
@@ -92,3 +93,53 @@ def schrift(text, x, y, g, fuell, w=0.0, weite=0.02):
         cx += GLYPHEN[c][0] + zug
     dreh = f' rotate({n(w)})' if w else ''
     return f'<g fill="{fuell}" transform="translate({n(x)} {n(y)}){dreh} scale({s:.4f} {-s:.4f})">{o}</g>'
+
+
+def malschrift(text, ecken, fuell, rand=0.12, wild=1.0, weite=0.03):
+    """Von Hand gemalte Schrift, in ein Viereck eingepasst (ecken: links unten, rechts unten, rechts oben, links oben).
+
+    Die Buchstaben tanzen leicht und folgen der Neigung des Schildes. Ein einziger Pfad ohne `transform`,
+    damit `krumm.py` Schild und Schrift gemeinsam biegt.
+    """
+    upm = GLYPHEN['_upm']
+    zug = weite * upm
+    lauf = sum(GLYPHEN[c][0] + zug for c in text) - zug
+    tief = 0.22 * upm if any(c in 'gjpqy' for c in text) else 0
+    hoch = 0.74 * upm
+    lu, ru, ro, lo = ecken
+    b, h = (math.dist(lu, ru) + math.dist(lo, ro)) / 2, (math.dist(lu, lo) + math.dist(ru, ro)) / 2
+    luft = rand * h
+    s = min((b - 2 * luft) / lauf, (h - 2 * luft) / (hoch + tief))
+
+    def lage(x, y):
+        u, v = 0.5 + (x - lauf / 2) * s / b, 0.5 + (y - (hoch - tief) / 2) * s / h
+        return [(1 - v) * ((1 - u) * lu[i] + u * ru[i]) + v * ((1 - u) * lo[i] + u * ro[i]) for i in (0, 1)]
+    d, cx = '', 0
+    for j, c in enumerate(text):
+        w, pfad_c = GLYPHEN[c][:2]
+        r = [_rauschen(j + 1, ord(c), k) * wild for k in range(4)]
+        dreh, gr, auf, eng = r[0] * 0.05, 1 + r[1] * 0.05, r[2] * 0.022 * upm, 1 + r[3] * 0.05
+        x = y = 0.0
+
+        def punkt(px, py):
+            wx, wy = (_rauschen(px, py, k + j) * 0.012 * wild * upm for k in (5, 9))
+            qx, qy = (px - w / 2) * eng * gr + wx, py * gr + wy
+            q = lage(cx + w / 2 + qx - qy * dreh, qy + qx * dreh + auf)
+            return f'{q[0]:.2f} {q[1]:.2f}'
+        for b_, rest in re.findall(r'([MLHVQZ])([^MLHVQZ]*)', pfad_c):
+            z = [float(v) for v in re.findall(r'-?[\d.]+', rest)]
+            if b_ == 'Z':
+                d += 'Z'
+            elif b_ == 'H':
+                for x in z:
+                    d += 'L' + punkt(x, y)
+            elif b_ == 'V':
+                for y in z:
+                    d += 'L' + punkt(x, y)
+            else:
+                for i in range(0, len(z), 4 if b_ == 'Q' else 2):
+                    q = z[i:i + (4 if b_ == 'Q' else 2)]
+                    d += ('L' if b_ == 'M' and i else b_) + ' '.join(punkt(*q[k:k + 2]) for k in range(0, len(q), 2))
+                    x, y = q[-2:]
+        cx += w + zug
+    return f'<path fill="{fuell}" d="{d}"/>'

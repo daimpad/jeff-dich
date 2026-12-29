@@ -1,7 +1,7 @@
 """Bauten aus dem Lot bringen: Ein weiches Verzerrungsfeld biegt alle Linien eines Baus gemeinsam.
 
 Gerade Kanten werden zu leicht gebogenen, Anschlüsse bleiben geschlossen, weil jeder Punkt durch dasselbe Feld läuft.
-Untergruppen mit eigenem `transform` (Wappen, Schrift, Mäher) wandern mit, behalten aber ihre Form.
+Untergruppen mit eigenem `transform` (Wappen, Mäher) wandern mit, behalten aber ihre Form.
 """
 
 import math
