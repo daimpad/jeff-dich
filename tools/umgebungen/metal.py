@@ -319,27 +319,6 @@ def gras(p, anz, xb, yb, h=(16, 46), farbe=None):
     return P(s, farbe or p['vornl'])
 
 
-def fels(p, b=190, h=104):
-    q = [(-b / 2, 0), (-b * 0.41, -h * 0.58), (-b * 0.3, -h * 0.62), (-b * 0.12, -h * 1.02), (b * 0.1, -h * 0.9), (b * 0.2, -h * 0.98), (b * 0.42, -h * 0.4), (b / 2, 0)]
-    d = L(kante(q, 3, 20))
-    s = ''.join(keil((b * u, -h * (0.92 - abs(u) * 1.1)), (b * u - U(2, 22), -h * U(0.1, 0.45)), U(1.8, 4)) for u in [U(-0.05, 0.42) for _ in range(17)])
-    return P(d, p['vorn']) + P(tusche(d[:-1], 2.4, 1), p['vornl']) + P(s, p['vornl'])
-
-
-def schilf(p, x0, x1, y, h, k):
-    ha, hk = '', ''
-    for i in range(k):
-        x, l = U(x0, x1), h * U(0.45, 1)
-        nei = U(-0.25, 0.25) * l
-        ha += f'M{n(x - 5)} {y}Q{n(x)} {n(y - l * 0.6)} {n(x + nei)} {n(y - l)}Q{n(x + 9)} {n(y - l * 0.5)} {n(x + 6)} {y}Z'
-        if i % 5 == 0:
-            ex, ey = x + nei * 0.5, y - l * 1.02
-            ha += strom([(x, y), (x + nei * 0.2, y - l * 0.5), (ex, ey)], [5, 4, 3]) + strom([(ex - nei * 0.06, ey + 44), (ex, ey + 20), (ex + nei * 0.03, ey - 10)], [12, 16, 9])
-        if U(0, 1) < 0.4:
-            hk += keil((x + 2, y - l * 0.15), (x + nei * 0.62, y - l * 0.78), 1.5, nei / l * 0.12)
-    return teil('wiegen', P(ha, p['vorn']) + P(hk, p['vornl']), x0 % 60 / 10, um=(x0, y), grad=1.8, name='halme')
-
-
 # --- Bauten ----------------------------------------------------------------
 
 def spitzfenster(p, x, y, b, h):

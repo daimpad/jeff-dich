@@ -107,20 +107,6 @@ def ungeheuer(p):
     return f'<clipPath id="{i}"><path d="M-300 -560H800V11H-300Z"/></clipPath><g clip-path="url(#{i})">{bild}</g>'
 
 
-def wacholder(p, h):
-    """Wacholder, wie er auf den Heiden der Eifel steht: schmale, zottige Säule."""
-    d, l = strom([(0, 4), (-h * 0.03, -h * 0.4), (h * 0.02, -h)], [h * 0.36, h * 0.34, 2]), ''
-    for _ in range(int(h * 1.1)):
-        t = U(0, 0.94)
-        x, y = U(-0.19, 0.19) * h * (1 - t * 0.8), -h * t
-        q = keil((x, y), (x * 1.5 + U(-2, 2), y - h * U(0.08, 0.2)), h * 0.045)
-        if x > 0 and U(0, 1) < 0.5:
-            l += q
-        else:
-            d += q
-    return teil('wiegen', P(d, K) + P(l, p['waldl']), h * 0.13 % 6, um=(0, 4), grad=1.5, name='zweige')
-
-
 def spiegelkugel(p):
     """Discokugel an der Kette, dreht sich; Nullpunkt = Aufhängung."""
     o = ''

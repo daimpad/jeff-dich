@@ -1,4 +1,5 @@
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
+import { Ente as Quietscheente } from '../steckdose/feinsachen.jsx';
 
 /* Requisiten der Geschichte „Klo vier ist Lissabon“, gezeichnet um ihren Griff oder ihren Standpunkt */
 
@@ -823,21 +824,8 @@ export const Klorolle = (ort) => (
   </Teil>
 );
 
-/** Quietscheente mit Sonnenbrille */
-export const Ente = (ort) => (
-  <Teil {...ort}>
-    <path
-      d="M-52 -34Q-60 -54 -70 -56Q-66 -10 -34 0H28Q52 -8 48 -34Q46 -46 34 -50Q46 -64 40 -80Q32 -100 10 -98Q-14 -94 -14 -72Q-14 -58 -6 -50Q-30 -46 -52 -34Z"
-      fill="#E9B628"
-      {...strich}
-    />
-    <path d="M48 -34Q52 -8 28 0H-34Q-48 -5 -56 -16Q10 -4 48 -34Z" fill="#a87a14" />
-    <path d="M-34 -26Q-10 -40 14 -24Q0 -6 -22 -12Z" fill="#c9971c" {...strich} strokeWidth={3} />
-    <path d="M36 -78L64 -72Q62 -60 38 -62Z" fill="#E42441" {...strich} />
-    <path d="M-2 -86L44 -84L42 -72Q34 -66 26 -72L23 -78L18 -73Q8 -66 2 -74Z" fill={L} />
-    <path d="M8 -82l8 6" stroke="#f1e8cf" strokeWidth={3} strokeLinecap="round" />
-  </Teil>
-);
+/** Quietscheente mit Sonnenbrille, dieselbe wie in „Eine Steckdose“ und in der Bibliothek (`ente`) */
+export const Ente = ({ mass = 1, ...ort }) => <Quietscheente {...ort} mass={mass * 0.85} />;
 
 /** Gebiss im Wasserglas */
 export const Gebiss = (ort) => (
