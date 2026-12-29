@@ -1,0 +1,7 @@
+{
+  "title": "Bushaltestelle (bewegter Hintergrund)",
+  "description": "Bühnenlicht und Lichterkette glimmen, die Boxen atmen, hinten steht der Tourbus. Abend über das Attribut zeit=\"tag\".",
+  "libs": [
+    "tailwind"
+  ]
+}

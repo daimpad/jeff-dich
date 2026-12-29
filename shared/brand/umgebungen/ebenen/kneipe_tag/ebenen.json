@@ -1,0 +1,31 @@
+[
+  {
+    "datei": "1-ruhend.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "2-bewegt.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "3-ruhend.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "4-bewegt.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "5-ruhend.svg",
+    "bewegt": false
+  },
+  {
+    "datei": "6-bewegt.svg",
+    "bewegt": true
+  },
+  {
+    "datei": "vorn-1-ruhend.svg",
+    "bewegt": false,
+    "vorn": true
+  }
+]

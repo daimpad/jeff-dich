@@ -1,0 +1,7 @@
+{
+  "title": "Backhaus (bewegter Hintergrund)",
+  "description": "Im Ofen brennt Feuer, der Schein liegt auf dem Pflaster, aus dem Schornstein steigt Rauch. Abend über das Attribut zeit=\"tag\".",
+  "libs": [
+    "tailwind"
+  ]
+}
