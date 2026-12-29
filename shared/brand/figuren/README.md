@@ -92,7 +92,7 @@ den Beinen folgt, auch im Sitzen.
   Gezeichnet gibt es dazu das Gesicht `aerger`.
 - `pfauenfigur`: sein Freund, Porzellanblüte am Revers. `rad` von 0 bis 1 schlägt das Pfauenrad auf ([`rigs/rad.js`](rigs/rad.js)); es ragt
   über die `viewBox` hinaus. In jedem Spiegel steckt sein eigenes Gesicht, von hinten sieht man nur die Fassungen.
-- `spiegelfigur`: die Schöne im hellen Anzug. `instrument: 'spiegel'` gibt ihr den Handspiegel, Pose `spiegel` hebt ihn vor das Gesicht.
+- `spiegelfigur`: die Schöne, übertrieben schön: Fliederhaut, pinkes Haar, riesige Augen mit Wimpern, Kussmund und sehr viel Schmuck. `instrument: 'spiegel'` gibt ihr den Handspiegel, Pose `spiegel` hebt ihn vor das Gesicht.
 
 **Dorfbewohner** (`DORF` in [`rigs/steuerung.js`](rigs/steuerung.js)), zum Beleben von Szenen:
 
