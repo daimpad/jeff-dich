@@ -165,7 +165,7 @@ def limousine_h():
     return pal,r,g('aufbau',M,650,setze(str(sp),0,18)+str(hin)+drin(leute,394)+wer('fahrer',g('fahrer-arm',88,410,kissen(N,1,-318)+ellbogen(ROSA,-1,72,398,False)))+str(t)+ant+str(fl)+schein(N,((M-262,480),(M+262,480)),24,'rueck'))+endrohr(N,(M-198,M-158),661)
 
 # ================================================================ Mofa
-def mofa_pal(): return toene(dict(WAGEN,lack='#C9B98A',lack_h='#E4D9B4',rost='#8E4A28',band='#8D939B',qualm='#6F7678',korb='#A9743C',huhn='#EFE8DA',kamm='#D2303F',schnabel='#E8962B',haut='#4FA7A6',haar='#C8502C',jacke='#4A6A8C',shirt='#E9E4D8',hose='#34373F',schuh='#F0ECE2',sohle='#B9B2A2',helm='#E9B628',iris='#5A3A22',flicken='#8300E9',blau='#2B5FA8'),lack=.72,haut=.76,haar=.74,jacke=.74,hose=.72,schuh=.84,helm=.78,kunst=.75,korb=.72,huhn=.82,qualm=.8)
+def mofa_pal(): return toene(dict(WAGEN,lack='#C9B98A',lack_h='#E4D9B4',rost='#8E4A28',band='#8D939B',qualm='#6F7678',korb='#A9743C',huhn='#EFE8DA',kamm='#D2303F',schnabel='#E8962B',haut='#4FA7A6',haar='#C8502C',jacke='#4A6A8C',shirt='#E9E4D8',hose='#34373F',schuh='#F0ECE2',sohle='#B9B2A2',helm='#E9B628',iris='#5A3A22',flicken='#8300E9',blau='#2B5FA8'),lack=.72,haut=.76,haar=.74,jacke=.74,hose=.72,schuh=.84,helm=.78,flicken=.72,kunst=.75,korb=.72,huhn=.82,qualm=.8)
 def schuh_v(N,x,y,r,hinten=False):
     t=N(); P=lambda s:[(x+a*r,y+b,e) for a,b,e in pts(s)]
     t.fl('kunst',P('-34,18! 34,18! 34,28! -34,28!'),2)
@@ -213,7 +213,7 @@ def mofafahrer_h():
     arme=N()
     for s in(1,-1): schlauch(arme,'jacke',q('-62,268 -118,312 -146,280 -139,212',s),(52,46,34),schatten=7 if s<0 else 0); faust(arme,M-138*s,196,'haut',1,s)
     k=N().fl('haut','-30,60! -34,112! 34,112! 30,60!').fl('haar','-72,16! -80,56 -72,98! -54,84 -40,106! -20,90 0,108! 20,90 40,106! 54,84 74,96! 80,52 72,16!').ls(['-44,50 -48,86','-12,50 -14,88','20,50 20,90','50,50 52,84'],1.8)
-    h=N().fl('helm','-76,44! -92,-10 -94,-60 -78,-112 -36,-146 0,-152 36,-146 78,-112 94,-60 92,-10 76,44! 0,56').sch('helm_s',('36,-146 78,-112 94,-60 92,-10 76,42',15)).fl('flicken','-20,-150! 20,-150! 28,-60 22,53! 0,56 -22,53! -28,-60!',2.2).l('-78,32 0,44 78,32',2)
+    h=N().fl('helm','-58,58! -78,36 -89,-4 -88,-50 -72,-94 -40,-122 0,-131 40,-122 72,-94 88,-50 89,-4 78,36 58,58! 0,66').sch('helm_s',('40,-122 72,-94 88,-50 89,-4 78,36 58,57',15)).fl('flicken','-20,-129! 0,-131 20,-129! 27,-60 22,63! 0,65 -22,63! -27,-60!',2.2).f('flicken_s','11,-129! 19,-128! 26,-60 21,62! 12,63! 17,-60!').l('-70,46 0,55 70,46',4.5).ls(['-66,-60 -58,-78 -46,-90','-72,-40 -68,-50','52,0 60,12 58,22'],1.6)
     kopf=g('fahrer-kopf',0,90,str(k)+g('fahrer-helm',0,-20,str(h)))
     traeger=N().l('330,452 340,560',8).s('chrom',['330,452 340,560'],4).l('470,452 460,560',8).s('chrom',['470,452 460,560'],4)
     qual=''.join(g(f'qualm-{i}',x,y,str(A.wolke(N,x,y,w))) for i,(x,y,w) in enumerate(((330,632,14),(312,618,20),(290,596,26)),1))
@@ -269,8 +269,10 @@ def winzling(hinten):
         # Sie fliegt auf uns zu: Sohlen vorn, Kopf hinten
         def sohle(s,n):
             t=N(); schlauch(t,'hose',q('-24,140 -44,150 -54,160',s),(56,52,44),schatten=0).fl('schuh',q('-22,132! -34,112 -70,112 -84,134 -84,186 -68,206 -38,206 -24,186!',s),2.8).fl('sohle',q('-30,136! -38,122 -66,122 -76,138 -76,184 -64,198 -42,198 -32,184!',s),2.2).ls([q(f'-38,{y} -68,{y}',s) for y in(138,150,162,174,186)],2); return g(n,M-24*s,140,str(t))
-        kk=N().fl('haut','-58,-32! -68,0 -62,34 -44,66! 44,66! 62,34 68,0 58,-32!').fl('haar','-64,16! -70,-30 -54,-70 -18,-90 18,-90 54,-70 70,-30 64,16! 54,48 40,40! 30,62 12,50! 0,70 -14,50! -32,62 -42,40! -56,48').ls(['-46,-20 -34,-58 -6,-84','-20,30 -18,-20 -4,-70','20,30 18,-20 6,-70','46,-20 34,-58 8,-84'],1.7)
-        o=''.join(g('ohr-hinten',58*s,0,str(N().fl('haut',[(x*s,y,e) for x,y,e in pts('50,-18! 84,-44 124,-50! 104,-10 76,16 52,22!')]))) for s in(1,-1))
+        kk=N().fl('haut','-56,-32! -68,0 -60,34 -40,68! 40,68! 60,34 68,0 56,-32!')
+        for p,w in(('-46,-40 -66,0 -56,34 -74,66',26),('46,-40 68,4 56,40 70,82',26),('-28,-50 -42,0 -30,40 -44,86',28),('28,-50 40,0 32,46 40,72',28),('0,-56 -8,0 6,44 -6,94',30),('-14,-50 -26,-4 -14,30 -22,62',24),('16,-50 26,-10 16,24 24,58',24)): kk.roh(A.straehne(N,p,w))
+        kk.fl('haar','-62,-14! -74,-42 -62,-70 -44,-86! -50,-100 -42,-112! -26,-98! -16,-110 0,-114! 6,-98! 24,-110 40,-104! 40,-90! 62,-72 74,-44 62,-10! 50,-26 40,-16! 26,-34 14,-14! 0,-32 -12,-12! -26,-34 -38,-16! -50,-28').ls(['-50,-40 -46,-64 -30,-86','-20,-36 -16,-64 -8,-92','10,-36 14,-64 10,-92','40,-36 40,-60 28,-84'],1.7)
+        o=''.join(g('ohr-hinten',58*s,0,A.ohr_zerfetzt(N,s)) for s in(1,-1))
         kopf=g('fahrer-kopf',0,60,o+g('haare',0,-40,str(kk)))
         k_=N().fl('jacke',sy('0,84! -44,90 -58,120 -50,156! 0,170!')).fl('hose',sy('0,120! -42,122 -56,146 -48,176 0,186'),2.8).l('400,128 400,184',2)
         schal=g('schal',M,100,str(N().fl('schal','440,96! 470,66 500,76 530,36! 540,70 566,76! 530,102 496,102 460,126!',2.8)))
@@ -280,8 +282,8 @@ def winzling(hinten):
     k_=N().fl('jacke',sy('0,96! -42,100 -56,128 -44,158! 0,168!')).fl('schal',sy('0,104! -44,96 -50,116! -30,132 0,136!'),2.6)
     leib=bein(1,'bein-1')+bein(-1,'bein-2')+schal+str(k_)+kopfteil(setze(A.winzlingkopf(N,True),M,36,.92))
     return pal,'',g('aufbau',M,600,r+bl+st+wer('fahrer',g('fahrer',M,130,leib+g('fahrer-arm',M,130,str(ar))))+li)
-ANSICHTEN={'front':dict(kompaktwagen=(kompakt_v,'30 -10 740 730'),limousine=(limousine_v,'20 110 760 610'),mofafahrer=(mofafahrer_v,'200 -30 400 750'),rollerriese=(lambda:riese(False),'130 -350 540 1070'),rollerwinzling=(lambda:winzling(False),'130 -110 540 830')),
-'ruecken':dict(kompaktwagen=(kompakt_h,'30 -10 740 730'),limousine=(limousine_h,'20 110 760 610'),mofafahrer=(mofafahrer_h,'200 -30 400 750'),rollerriese=(lambda:riese(True),'130 -350 540 1070'),rollerwinzling=(lambda:winzling(True),'130 -110 540 830'))}
+ANSICHTEN={'front':dict(kompaktwagen=(kompakt_v,'30 -10 740 730'),limousine=(limousine_v,'20 110 760 610'),mofafahrer=(mofafahrer_v,'200 -30 400 750'),rollerriese=(lambda:riese(False),'130 -350 540 1070'),rollerwinzling=(lambda:winzling(False),'130 -130 540 850')),
+'ruecken':dict(kompaktwagen=(kompakt_h,'30 -10 740 730'),limousine=(limousine_h,'20 110 760 610'),mofafahrer=(mofafahrer_h,'200 -30 400 750'),rollerriese=(lambda:riese(True),'130 -350 540 1070'),rollerwinzling=(lambda:winzling(True),'130 -130 540 850'))}
 def bau(name,ansicht):
     fn,box=ANSICHTEN[ansicht][name]; pal,raeder,aufbau=fn()
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" data-figur="{name}" data-ansicht="{ansicht}" stroke-linejoin="round" stroke-linecap="round"><g data-teil="figur">{raeder}{aufbau}</g></svg>'
