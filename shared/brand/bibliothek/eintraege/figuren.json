@@ -29,7 +29,7 @@
   },
   {
     "id": "rollstuhlfahrerin",
-    "titel": "Rollstuhlfahrerin",
+    "titel": "Türkise Rollstuhlfahrerin",
     "thema": "figuren",
     "datei": "figuren/rigs/rollstuhlfahrerin_front.svg",
     "steuerung": "figuren/rigs.html"
@@ -39,6 +39,20 @@
     "titel": "Elfe im Rollstuhl",
     "thema": "figuren",
     "datei": "figuren/rigs/elfe_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "grossauge",
+    "titel": "Figur mit roten Dreads",
+    "thema": "figuren",
+    "datei": "figuren/rigs/grossauge_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "fotofigur",
+    "titel": "Figur mit Kamera",
+    "thema": "figuren",
+    "datei": "figuren/rigs/fotofigur_front.svg",
     "steuerung": "figuren/rigs.html"
   }
 ]

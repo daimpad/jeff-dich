@@ -21,7 +21,7 @@ def oberes(c,r,ziel):
     """oberes Glied: Kappe am unteren Gelenk ohne Linie, Seitenlinien enden auf dem Gelenkkreis"""
     a,b,w=rand(c,ziel,r); kap=bogen(*c,r-WK/2+.2,w+90,w-90); return a,b,[e(kap[0]),*kap[1:-1],e(kap[-1])]
 def zeichne(fig):
-    d=F[fig]; pal={**ALLG,**PAL[fig]}; N=lambda:Teil(pal); T={}; fein='fein' in d; arm=d.get('armfarbe','haut'); sch=d.get('schatten',{})
+    d=F[fig]; pal={**ALLG,**PAL[fig]}; N=lambda:Teil(pal); T={}; fein='fein' in d; arm=d.get('armfarbe','haut'); arm_u=d.get('unterarmfarbe',arm); sch=d.get('schatten',{})
     def fl_(t,n):
         for farbe,*l in sch.get(n,[]): t.sch(farbe,*l)
         return t
@@ -61,6 +61,7 @@ def zeichne(fig):
         t.ls([B(s) for s in('137,862 138.5,882 134,905 120,926.5','119,875 137.5,879','116.5,887.5 137,892','112,900 135,905','113,912 127,918','119.5,866 148,869 175,866')])
         t.l(B('118.5,850 120,872 116,890')+[(kc[0]-r2,kc[1])],WK).l(B('177,850 175.5,870 174,888')+[(kc[0]+r2,kc[1])],WK)
     unteres(t,'schwarz',kn,kr,kz,*d['schiene']); fl_(t,'schiene').ls(d['hosenlinien']['schiene'])
+    if 'umschlag' in d: t.fl('umschlag',d['umschlag'][0],2.4).ls(d['umschlag'][1],1.3)
     if 'streifen' in d: t.f('weiss',d['streifen'][0]).f('weiss',d['streifen'][1])
     for r in d['risse'].get('schiene',[]): t.fl('haut',r,2)
     T['unterschenkel']=t
@@ -72,9 +73,10 @@ def zeichne(fig):
     t.ls(d['armlinien']['ober']) if d['armlinien']['ober'] else None
     if 'aermel' in d: t.l(v[::-1]+[ua],WK).l(h+[ub],WK).fl('shirt',d['aermel'][0]); fl_(t,'aermel').ls(d['aermel'][1])
     else: t.l([ua]+v+h+[ub],WK)
+    if arm!=arm_u: t.l([(*ua,1),*[(*q[:2],0) for q in kap[1:-1]],(*ub,1)],WK)
     T['oberarm']=t
     t=N(); w_=rand(hd[:2],(hd[0]*2-ex,hd[1]*2-ey),1)[2]
-    if fein: unteres(t,arm,el,er,ez,*d['unterarm'],bogen(*hd[:2],haende.RUND*hd[3]/100*hd[4],w_+90,w_-90,9))
+    if fein: unteres(t,arm_u,el,er,ez,*d['unterarm'],bogen(*hd[:2],haende.RUND*hd[3]/100*hd[4],w_+90,w_-90,9))
     else: unteres(t,'haut',el,er,ez,*[s+'!' for s in d['unterarm']])
     fl_(t,'unterarm').ls(d['armlinien']['unter'])
     bd=d['band'] or ('',[])
@@ -86,7 +88,7 @@ def zeichne(fig):
         u=N(); w0=rand(el,ez,er)[2]; q=bogen(ex,ey,er,w0+90,w0+270,11)+bogen(*k1,w0-90,w0+90,11); u.fl('haut',q); T['unterarm_'+s_]=u.sch('haut_s',(q[9:13],6)) if fein else u
     H=lambda fern=False:haende.Hand(pal,hd[:2],hd[2],hd[3],hd[4])
     for s,fe in(('nah',False),('fern',True)): T['hand_'+s]=(haende.offen_fein if fein else haende.offen)(H(),fe).T; T['faust_'+s]=(haende.faust_fein if fein else haende.faust)(H(),fe).T
-    T['deckel']=[haende.deckel(H(),u) for u in(haende.OFFEN,haende.FAUST_NAH)] if fein and arm=='haut' else ''
+    T['deckel']=[haende.deckel(H(),u) for u in(haende.OFFEN,haende.FAUST_NAH)] if fein and arm_u=='haut' else ''
     T['mikro']=haende.mikro(H()).T; T['stick']=haende.stick(H()).T
     # Guertel
     if 'guertel' in d:
@@ -104,7 +106,8 @@ def zeichne(fig):
     t.ls(d['nase'])
     if 'schopf' in d: t.fl('haar',d['schopf'])
     fl_(t.fl('haar',d['haar']),'haar'); [zotte(t,'haar',p,b) for p,b in d.get('zotten',[])]; t.ls(d['haarlinien'],*([1.3] if fein else [])); fl_(t.fl('haut',d['ohr']),'ohr').ls(d['ohrlinien'],*([1.5] if fein else []))
-    for f_,q in d.get('muetze',[]): t.fl(f_,q) if f_=='muetze' else t.s(f_,[q],2)
+    for f_,q in d.get('muetze',[]): t.fl('muetze',q) if f_ in('muetze','band') else t.s(f_,[q],2)
+    if 'kappenrippen' in d: t.ls(d['kappenrippen'],1.4)
     for x,y,r in d.get('ohrschmuck',[]): t.k('metall',x,y,r)
     T['creole']=''.join(f'<ellipse data-farbe="{q}" fill="none" stroke="{pal[q]}" stroke-width="{w}" cx="{x}" cy="{y}" rx="12" ry="16"/>' for x,y in d.get('creole',[]) for q,w in(('linie',7.6),('gold',4)))
     T['kopf']=t
