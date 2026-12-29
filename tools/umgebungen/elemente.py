@@ -183,18 +183,6 @@ def grubenkran(p):
     return o + teil('pendeln', bei(260, -318, spiegelkugel(p), 0.86), um=(260, -318), d=6, grad=1.6, name='spiegelkugel') + ''.join(form(f'M{x - 9} {y}a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z', p['metall'], 3) for x, y in ((9, -300), (260, -322)))
 
 
-def uhu(p):
-    """Uhu mit Federohren und schlechter Laune; brütet in Eifeler Steinbrüchen. 110 hoch."""
-    f, h = p['holz'], p['holzl']
-    o = ''.join(teil('ohr', form(f'M{s * 24} -70Q{s * 40} -92 {s * 46} -118Q{s * 18} -100 {s * 6} -80Z', f, 4), 1 + s, um=(s * 16, -76), name='federohr') for s in (-1, 1))
-    o += koerper(rund([(-28, 0), (-40, -34), (-34, -74), (0, -88), (34, -74), (40, -34), (28, 0), (0, 8)], True), f, h, 4.5, (0.6, -0.8), 8, dicht=1.5)
-    o += P(''.join(keil((x, y), (x + U(-3, 3), y + 12), 2) for x, y in [(-14 + (i % 5) * 7 + U(-1, 1), -42 + (i // 5) * 11) for i in range(18)]), h)
-    for s in (-1, 1):
-        o += form(f'M{s * 4} -60Q{s * 12} -70 {s * 28} -72Q{s * 28} -52 {s * 14} -50Q{s * 5} -52 {s * 4} -60Z', p['auge'], 3.6) + f'<circle cx="{s * 15}" cy="-61" r="4.6" fill="{K}"/>' + lid(f'M{s * 4} -61Q{s * 12} -71 {s * 28} -73Q{s * 28} -51 {s * 14} -49Q{s * 5} -51 {s * 4} -61Z', h) + P(f'M{s * 2} -60L{s * 34} -80L{s * 30} -70L{s * 4} -54Z', K)
-        o += P(''.join(f'M{s * (8 + i * 6)} 2l-3 13l6 0Z' for i in range(3)), p['horn'])
-    return teil('atmen', o + form('M-6 -56L6 -56L1 -38Z', p['horn'], 3), um=(0, 8), name='koerper')
-
-
 def fackel(p, x, y, h=74):
     o = P(L(kante([(x - 3, y), (x - 4, y - h), (x + 4, y - h), (x + 4, y)], 1, 20)), K) + P(keil((x + 1, y - 4), (x + 1, y - h + 4), 1), p['holzl'])
     v = (x * 7 + y) % 30 / 10
@@ -280,42 +268,6 @@ def becken(p):
     return koerper(d, p['messing'], p['horn'], 4, schatten=6) + P(''.join(keil((-52 + i * 12, 30 + i * 0.8), (-24 + i * 8, 22 + i * 1.2), 1) for i in range(8)), K) + form('M-9 12Q0 -4 10 14Z', p['messing'], 3)
 
 
-def steinkauz(p):
-    """Steinkauz, Charaktervogel der Streuobstwiesen; schaut aus der Höhle. Nullpunkt = Unterkante."""
-    o = koerper('M-19 0Q-24 -22 -17 -34Q0 -46 17 -34Q24 -22 19 0Z', p['holzl'], p['horn'], 3, (0.5, -0.8), 4)
-    o += P(''.join(keil((x, y), (x, y + 6), 2.4) for x, y in ((-10, -10), (-3, -12), (5, -10), (12, -12), (-6, -5), (8, -5))), p['horn'])
-    for t in (-1, 1):
-        o += f'<circle cx="{t * 8}" cy="-24" r="7.4" fill="{p["horn"]}"/><circle cx="{t * 8}" cy="-23.5" r="5" fill="{p["auge"]}"/><circle cx="{t * 8 + 1}" cy="-23" r="2.6" fill="{K}"/>' + teil('lid', f'<circle cx="{t * 8}" cy="-24" r="7.6" fill="{p["holzl"]}"/><path d="M{t * 8 - 6} -20q6 4 12 0" fill="none" stroke="{K}" stroke-width="1.6"/>', 2, name='lid', ruhe=' opacity="0"') + P(f'M{t * 1} -27L{t * 17} -34L{t * 16} -29L{t * 3} -24Z', K)
-    return teil('knicksen', o + form('M-2.6 -21L2.6 -21L0 -14Z', p['horn'], 1.2), um=(0, 0), h=6, name='koerper')
-
-
-def bock(p, seed):
-    """Zottiger Eifelbock mit gedrehten Hörnern und Irokesen. Etwa 190 breit, Blick nach rechts."""
-    wuerfeln(seed)
-    o = form(''.join(L([(x, -46), (x + 14, -46), (x + 11, 0), (x + 2, 0)]) for x in (-54, -34, 18, 38)), K, 2)
-    zott = []
-    for i in range(34):
-        a = i * math.tau / 34
-        q = 1 + (0.16 if i % 2 else -0.05) + U(-0.04, 0.05)
-        zott.append((math.cos(a) * 78 * q - 4, -72 + math.sin(a) * 42 * q + (10 if i % 2 and math.sin(a) > 0 else 0)))
-    o += koerper(L(zott), p['kopf'], None, 5, (0.4, -0.9), 14)
-    li = ''
-    for _ in range(80):
-        a, q = U(0, 6.28), U(0.1, 0.9)
-        x, y = math.cos(a) * 72 * q, -76 + math.sin(a) * 36 * q
-        li += keil((x, y), (x + U(-14, 4), y + U(12, 24)), U(1.2, 2.8), 0.16)
-    o += P(li, p['nebel'], 0.75)
-    rumpf, o = o, ''
-    o += form('M56 -112L84 -128L104 -116L132 -76L128 -62L108 -58L86 -72L62 -70Z', '#15181A', 5) + P(''.join(keil((92 + i * 7, -112 + i * 9), (86 + i * 7, -96 + i * 8), 1.6) for i in range(5)), p['kopf'])
-    for i, (w, l) in enumerate(((-46, 34), (-28, 46), (-10, 50), (8, 40))):
-        o += bei(58 + i * 9, -114 - i * 3, form(f'M-7 6Q-5 {-l * 0.5} 4 {-l}Q8 {-l * 0.4} 8 6Z', p['glut'], 3), 1, w)
-    horn = strom([(88, -118), (70, -146), (36, -142), (26, -112), (44, -94), (62, -104)], [22, 20, 17, 13, 9, 2])
-    o += form(horn, p['horn'], 4.4) + P(''.join(keil((x - 4, y - 9), (x + 5, y + 8), 1.8) for x, y in ((80, -132), (68, -143), (54, -146), (40, -140), (29, -126), (28, -110), (38, -97))), K)
-    o += form('M88 -102L108 -96L102 -84L90 -90Z', p['auge'], 3) + P('M97 -98L100 -97L98 -87L95 -88Z', K) + lid('M87 -103L109 -97L102 -83L89 -89Z', '#15181A', seed * 0.7) + P('M82 -110L114 -98L110 -92Z', K)
-    o += teil('pendeln', ''.join(f'<path d="M124 -68a8 8 0 1 0 9 1" fill="none" stroke="{f}" stroke-width="{b}"/>' for f, b in ((K, 6.5), (p['horn'], 3))), um=(127, -68), d=1, grad=7, name='ring')
-    return teil('atmen', rumpf, seed * 0.4, um=(0, 0), name='fell') + teil('kopf', o, seed * 0.06, um=(58, -88), name='kopf')
-
-
 def bienenkasten(p):
     """Verstärker als Bienenkasten: Waben statt Lautsprecher."""
     o = P('M-60 0L-56 -20L-44 -20L-46 0ZM60 0L56 -20L44 -20L46 0Z', K) + form(L(kante([(-66, -16), (66, -18), (64, -152), (-65, -150), (-66, -16)], 1, 36)), '#15181A', 5)
@@ -328,11 +280,6 @@ def bienenkasten(p):
         w += teil('glimmen', spalte, i * 0.8, d=1.5, name='waben')
     o += w + form(L([(-54, -122), (54, -123), (54, -142), (-54, -141)]), p['messing'], 2.6) + ''.join(f'<circle cx="{x}" cy="-132" r="5" fill="{K}"/>' for x in (-42, -26, -10, 6)) + teil('glimmen', f'<circle cx="40" cy="-132" r="5.5" fill="{p["glut2"]}"/>', d=1, name='lampe')
     return o + form('M-76 -146L-60 -166L62 -168L76 -148Z', p['dach'], 4) + P(''.join(keil((-52 + i * 13, -163), (-58 + i * 14, -150), 1.3) for i in range(9)), p['steinl'])
-
-
-def biene(p, x, y, g=1.0):
-    o = teil('flattern', P('M-2 -5Q-16 -26 -6 -30Q6 -24 2 -5ZM4 -5Q10 -28 20 -22Q20 -10 6 -4Z', p['nebel'], 0.55), um=(2, -5), name='fluegel') + form('M-20 1L-10 -9L8 -9L17 0L8 9L-10 9Z', p['messing'], 2.6) + P('M-9 -8H-4V8H-9ZM1 -9H6V9H1ZM-20 1L-29 3L-18 5Z', K)
-    return bei(x, y, teil('schwirren', o, (x + y) % 60 / 10, name='biene'), g)
 
 
 def leiter(p, h=300):
@@ -424,21 +371,3 @@ def farnbusch(p, seed, h=100):
                     d += k
         d += strom([(2 * t * (1 - t) * cx + t * t * ex, 2 * t * (1 - t) * cy + t * t * ey) for t in (0.04, 0.3, 0.6, 1)], [2, 1.8, 1.4, 0.4])
     return teil('wiegen', P(d, p['vorn']) + P(l, p['wiesel'], 0.85), seed * 0.9, um=(0, 0), grad=1.6, name='wedel')
-
-
-def hirsch(p):
-    """Rothirsch, der zwischen den Stämmen verhofft; Nullpunkt zwischen den Läufen, 190 hoch."""
-    d = strom([(48, -72), (18, -80), (-20, -82), (-40, -92)], [38, 42, 46, 30])
-    kopf = strom([(-34, -84), (-48, -106), (-52, -128)], [38, 25, 17]) + strom([(-46, -128), (-62, -126), (-78, -119)], [17, 14, 7])
-    ohr = strom([(-46, -131), (-34, -140), (-26, -140)], [7, 7, 1])
-    d += strom([(50, -84), (60, -76), (60, -66)], [8, 8, 1])
-    for x, k in ((-30, 0), (-18, 5), (38, 0), (50, 6)):
-        d += strom([(x, -70), (x + (3 if x < 0 else 5), -36), (x + (0 if x < 0 else -1), -18), (x + k * 0.4, 2)], [15, 8, 5, 6])
-    for m in (-1, 1):
-        a = [(-52, -134), (-52 + m * 13, -152), (-52 + m * 26, -168), (-52 + m * 25, -194)]
-        kopf += strom(a, [5, 4.6, 4, 1])
-        for (x, y), (u, v) in zip(((-52 + m * 8, -146), (-52 + m * 19, -160), (-52 + m * 26, -174)), ((m * 4 - 8, -20), (m * 8 - 4, -22), (m * 14, -14))):
-            kopf += strom([(x, y), (x + u * 0.7, y + v * 0.4), (x + u, y + v)], [3.6, 3, 0.8])
-    li = ''.join(keil((x, -100 + abs(x) * 0.1), (x - 9, -94 + abs(x) * 0.1), 1.6) for x in range(-24, 50, 8))
-    lk = ''.join(keil((-40 + i * 3, -122 + i * 7), (-48 + i * 3, -114 + i * 7), 1.6) for i in range(4))
-    return P(d, K) + P(li, p['waldl']) + teil('wittern', P(kopf, K) + P(lk, p['waldl']) + teil('ohr', P(ohr, K), 1, um=(-45, -132), name='ohr'), um=(-34, -90), name='kopf')

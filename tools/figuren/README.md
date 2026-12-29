@@ -92,6 +92,7 @@ und hinten. Beide Skripte oben bauen sie mit.
   Gegenstände in der Faust), `band` in `teamgesicht.py` (Lächeln, das stehen bleibt).
 - `dorf.py`: alle Dorfbewohner. `geruest()` liefert den Körper, `kopf()` und `kindergesicht()` die Gesichter, `seite()` das Profil, `MERKMAL` und
   `SEITMAL` zeichnen Hautmerkmale. `dorftiere.py`: Hund, Katze und Schrat, beweglich über `tools/umgebungen/dorftiere_element.py`.
+  Sie zeichnen mit `rauteil.py`: gleiche Befehle wie `form.Teil`, aber mit der Tuschelinie von Kuh und Maarungeheuer.
 - `statur.py`: eigener Körperbau je Figur. `statur('name', bauch=1.2, bein=.9)` verschiebt die Punkte der fertigen Zeichnung samt Drehpunkten,
   Gesicht und Strichstärken bleiben. Figuren ohne Eintrag ändern sich nicht. `seite=dict(…)` gilt nur für das Profil.
 - `rollstuhl.py` zeichnet Rollstuhl, sitzende Beine und Turnschuhe für alle Ansichten. `breite` passt den Stuhl an die Figur an.

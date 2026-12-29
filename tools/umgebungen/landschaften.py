@@ -8,12 +8,13 @@ import math
 from metal import *  # noqa: F403
 from metal import K, L, P, U, bei, federn, form, kante, keil, linie, n, pt, rund, schein, strom, tusche, wuerfeln
 from bewegung import teil
-from elemente import (bass, becken, bienenkasten, biene, bock, fackel, fahne, farnbusch, glutherz, grubenkran, hirsch, kiste, leiter, leuchtpilz, mikro, steinkauz, stiel, trommel, trompete, tuch, uhu, ungeheuer,
+from elemente import (bass, becken, bienenkasten, fackel, fahne, farnbusch, glutherz, grubenkran, kiste, leiter, leuchtpilz, mikro, stiel, trommel, trompete, tuch, ungeheuer,
                       v_haengend, wacholder)
 from motive import anarchie, logo
 from steiningen import dorf
 from steiningen_szenen import SZENEN as STEININGEN
 from zeichnen import herz_d
+from wildtiere import biene, bock, hirsch, steinkauz, uhu
 
 
 def gruppe(name, *teile):
