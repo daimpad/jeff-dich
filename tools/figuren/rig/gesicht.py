@@ -3,9 +3,9 @@ Der gezeichnete Kopf bleibt unveraendert. Seine Pfade werden nur in feinere Kurv
 verschieben lassen. Alle Masse stehen im Koordinatensystem des Kopfes. 'rechts' ist die rechte Seite der Figur, im Bild links.
 
 augen   oben/unten: Rand der Oeffnung von links nach rechts, gleiche Endpunkte. pupille: x,y,rx,ry. iris: rx,ry (fehlt, wenn
-        die Oeffnung ganz in Irisfarbe steht). blick: groesster Weg der Pupille. glanz: Versatz und Radius des Lichtpunkts.
+        die Oeffnung ganz in Irisfarbe steht). blick: groesster Weg der Pupille. glanz: Versatz und Radius des Lichtpunkts. licht: heller Schein in der Iris, Versatz und Radien.
         aussen: Lidstriche oben und unten um diesen Wert nach aussen, damit die Oeffnung ihre Groesse behaelt.
-        zacken: einzelne Wimpern am Oberlid, je x und Laenge. wimpern/unterlinie: Strichstaerke der Lidraender. schluss: wo sich die Lider treffen, 0 oben, 1 unten.
+        zacken: einzelne Wimpern am Oberlid, je x und Laenge; negative Laenge: nach oben gebogen, dritter Wert neigt die Spitze. wimpern/unterlinie: Strichstaerke der Lidraender. schluss: wo sich die Lider treffen, 0 oben, 1 unten.
 brauen  mitte, radius: Zone, die sich hebt. innen: 1, wenn das innere Ende rechts liegt, sonst -1. hub: Weg in Einheiten.
 mund    linie: Mitte der Mundlinie von links nach rechts. weite: groesste Oeffnung beim Sprechen. oben/unten: wie weit Ober- und
         Unterlippe die Haut mitnehmen. kinn: x-Bereich, in dem der Kiefer mitgeht. rand: wie weit die Mundwinkel links
@@ -110,7 +110,7 @@ def lebendig(d,pal):
     # schwarzer Grund deckt die gezeichnete Oeffnung ganz ab; im Profil unnoetig, dort ruhen die gezeichneten Augen
     grund=f'<path data-form="grund" fill="{L}" stroke="{L}" stroke-width="3.4" d=""/>' if d.get('grund',True) else ''
     for n,a in d['augen'].items():
-        live+=f'<g data-auge="{n}">{grund}{f(d.get("augfarbe","weiss"),"weiss")}{iris(a) if "iris" in a else ""}{f(d.get("pupillenfarbe","linie"),"pupille")}{f(d.get("glanzfarbe","iris"),"glanz") if "glanz" in a else ""}{f(lid,"lid")}{f(lid,"unterlid")}{s("unterlinie",a.get("unterlinie"))}{s("wimpern",a.get("wimpern"))}{f("linie","zacken") if "zacken" in a else ""}</g>'
+        live+=f'<g data-auge="{n}">{grund}{f(d.get("augfarbe","weiss"),"weiss")}{iris(a) if "iris" in a else ""}{f("iris_h","licht") if "licht" in a else ""}{f(d.get("pupillenfarbe","linie"),"pupille")}{f(d.get("glanzfarbe","iris"),"glanz") if "glanz" in a else ""}{f(lid,"lid")}{f(lid,"unterlid")}{s("unterlinie",a.get("unterlinie"))}{s("wimpern",a.get("wimpern"))}{f("linie","zacken") if "zacken" in a else ""}</g>'
         augen[n]={k:v for k,v in a.items() if k not in('wimpern','unterlinie','irisrand')}
     return live,augen
 def kopf(fig,svg,pal):
