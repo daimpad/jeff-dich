@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" stroke-linejoin="round" stroke-linecap="round"><title>buehne tag: 4-licht</title><style>.licht{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" stroke-linejoin="round" stroke-linecap="round"><title>buehne tag: 3-licht</title><style>.licht{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
 .licht{--d:6s;animation-name:licht;animation-duration:var(--d);animation-timing-function:ease-in-out}
 @keyframes licht{0%,100%{opacity:1}50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.licht{animation:none}}

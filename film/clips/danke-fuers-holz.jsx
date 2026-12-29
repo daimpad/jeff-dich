@@ -46,12 +46,10 @@ function Finale() {
   return (
     <Kamera hoch={fahrt.hoch} quer={fahrt.quer}>
       <Schicht datei="buehne_nacht/1-hintergrund" />
-      <Schicht datei="buehne_nacht/2-ausbruch" />
-      <Schicht datei="buehne_nacht/3-buehne-hinten" />
-      <Schicht datei="buehne_nacht/4-licht" />
+      <Schicht datei="buehne_nacht/2-buehne-hinten" />
+      <Schicht datei="buehne_nacht/3-licht" />
       <Schicht datei="band" sek={t - SCHNITT.finale} />
-      <Schicht datei="buehne_nacht/5-buehne-vorn" ohne={['absperrung', 'hublift']} />
-      <Schicht datei="buehne_nacht/6-lava-pegel-herzen" />
+      <Schicht datei="buehne_nacht/4-buehne-vorn" />
       {/* Der freie Platz steht im Licht */}
       <Flaeche>
         <path d="M930 640L1000 640L1150 1062L780 1062Z" fill={FARBE.gold} fillOpacity={0.1} />

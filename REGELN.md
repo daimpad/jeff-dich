@@ -40,6 +40,9 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Vulkan: natürlich, etwas symmetrisch, nicht gestaucht, in verschiedenen Größen, überall nach dem Vorbild unseres Vulkans.
   Keine Linie am vorderen Kraterrand, dort strömt die Lava aus.
 - Vulkan und Lava in Räumen und an Gebäuden zurückhaltend. Grillhütte, Backhaus und Haltestelle haben normale Dächer.
+- Die Festivalbühne hält sich an den echten Aufbau: normales Bühnendach, kein Vulkan obendrauf, nichts Abstraktes oder Fantastisches.
+  Links und rechts stehen Sidewings mit einer Abbildung des Vulkans. Fantastisches darf rund um die Bühne passieren.
+- Vor der Bühne steht kein Absperrgitter oder Geländer, das gibt es beim Festival nicht.
 - Belebte Pilze sind gut, aber fein gezeichnet und nicht zu wild.
 - Wiederkehrende Elemente kommen aus der [Bibliothek](shared/brand/bibliothek/README.md) und werden nicht neu gebaut.
 

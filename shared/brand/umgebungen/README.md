@@ -6,9 +6,9 @@ feine Lichtschnitte, Glut als einziger leuchtender Akzent. Konturen in `#0D0E0E`
 | Datei                        | Inhalt                                                                  |
 | ---------------------------- | ----------------------------------------------------------------------- |
 | `vulkaneifel_<zeit>.svg`     | Vulkan, Herz-Maar mit Kapelle, Dorf, Aussichtsturm, Basalt, Ginster     |
-| `buehne_<zeit>.svg`          | Festivalbühne mit Vulkandach auf der Wiese, ohne Band                   |
-| `buehne-teile/hinten_…svg`   | Rückwand, Vorhang, Boden, Licht – liegt hinter der Band                 |
-| `buehne-teile/vorn_…svg`     | Dach, Pfeiler, Boxen, Treppe – liegt vor der Band                       |
+| `buehne_<zeit>.svg`          | Festivalbühne mit Bogendach und bedruckten Sidewings, ohne Band         |
+| `buehne-teile/hinten_…svg`   | Rückwand, Seitenaushang, Boden, Licht – liegt hinter der Band           |
+| `buehne-teile/vorn_…svg`     | Dach, Masten, Sidewings, Boxen, Treppe – liegt vor der Band             |
 | `ebenen/<szene>_<zeit>/…svg` | Szenen in Ebenen, bewegte Teile mit Animation (siehe unten)             |
 | `objekte/<name>_….svg`       | 67 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
 
@@ -27,7 +27,7 @@ Form, Gesicht und Farben der Figuren bleiben unverändert.
 `ebenen/<szene>_<zeit>/` enthält Vulkaneifel, Bühne, die vier Landschaften und die sechs Gemeinschaftsräume als deckungsgleiche Ebenen; `ebenen.json` nennt sie
 von hinten nach vorn. Bewegte Ebenen tragen ihre Bewegung als CSS in der Datei, alles schließt nach 12 Sekunden nahtlos.
 Landschaften und Räume teilt `tools/umgebungen/ebenen.py` von selbst in ruhende und bewegte Ebenen. Damit es wenige bleiben, in der Szene
-erst das Ruhende und dann das Bewegliche zeichnen. Die Band liegt in `ebenen/band.svg`, vor `5-buehne-vorn`.
+erst das Ruhende und dann das Bewegliche zeichnen. Die Band liegt in `ebenen/band.svg`, vor `4-buehne-vorn`.
 
 - **Web:** `mountUmgebung(container, { szene, zeit, band })` aus `shared/scenes/umgebung.js`; fertige Artefakte
   `umgebung-<szene>` mit `vulkaneifel`, `buehne`, `maar`, `steinbruch`, `streuobstwiese`, `buchenwald` und den sechs Räumen. Außerhalb des sichtbaren Bereichs pausiert die Szene, bei reduzierter
