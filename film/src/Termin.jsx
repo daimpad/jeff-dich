@@ -18,7 +18,8 @@ const RAND = Array.from({ length: 16 }, (_, i) => {
 }).join(',');
 
 /**
- * Termin am Ende eines Clips, wie die Namen im Abspann: Blaka in Gold mit lila Versatz, schwankt, zittert und
+ * Nur das Datum, ohne Logo. Am Ende eines Clips steht stattdessen das Terminbild (Terminbild.jsx).
+ * Schrift wie die Namen im Abspann: Blaka in Gold mit lila Versatz, schwankt, zittert und
  * pocht im Takt. zeilen: Text je Zeile, ab: Beginn in Sekunden, schlag: Sekunden je Schlag.
  */
 export function Termin({ zeilen, ab, schlag = 0.5 }) {
