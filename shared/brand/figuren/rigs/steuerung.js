@@ -127,6 +127,12 @@ const JE_FIGUR = {
     faust: FAUST_FREI,
     sprung: FAUST_FREI,
   },
+  // Der linke Arm endet unter dem Ellbogen, der rechte ist kurz und hält das Mikrofon
+  elfe: {
+    singen: { oberarm_nah: 12, unterarm_nah: 40, oberarm_fern: 66, unterarm_fern: 66 },
+    sticks: { oberarm_nah: 20, unterarm_nah: 40, oberarm_fern: 74, unterarm_fern: 50 },
+    faust: { oberarm_nah: 10, unterarm_nah: 40, oberarm_fern: 92, unterarm_fern: 14 },
+  },
   schlagzeuger: {
     singen: { oberarm_nah: 71, unterarm_nah: 53, hand_nah: 12 },
     faust: FAUST_FREI,
@@ -134,8 +140,20 @@ const JE_FIGUR = {
   },
 };
 
+/** Figuren im Rollstuhl: Posen bewegen nur, was über dem Sitz liegt. */
+export const IM_ROLLSTUHL = new Set(['elfe', 'rollstuhlfahrerin']);
+const BEINE = /^(oberschenkel|unterschenkel|fuss)_|^y$/;
+export const ohneBeine = (pose) =>
+  Object.fromEntries(Object.entries(pose).filter(([name]) => !BEINE.test(name)));
+
 /** Gespeicherte Pose, passend zur Figur. */
-export const poseFuer = (figur, name) => ({ ...POSEN[name], ...JE_FIGUR[figur]?.[name] });
+export const poseFuer = (figur, name) => {
+  const pose = { ...POSEN[name], ...JE_FIGUR[figur]?.[name] };
+  return IM_ROLLSTUHL.has(figur) ? ohneBeine(pose) : pose;
+};
+
+/** Ruhehaltung aus dem SVG; nur Figuren im Rollstuhl haben eine eigene. */
+export const grundpose = (svg) => JSON.parse(svg.dataset.grund ?? '{}');
 
 const GEGENLAEUFIG = /^(kiefer|braue|unterschenkel_)/;
 
@@ -194,7 +212,8 @@ function kuerzeBeckenlinie(svg, winkel) {
 }
 
 /** Pose auf ein geladenes Rig-SVG anwenden; nicht genannte Gelenke gehen in die Ruhelage. */
-export function setzePose(svg, pose = {}) {
+export function setzePose(svg, winkelwerte = {}) {
+  const pose = { ...grundpose(svg), ...winkelwerte };
   for (const g of svg.querySelectorAll('[data-teil]')) {
     const { teil, px, py } = g.dataset;
     const winkel = (pose[teil] ?? 0) * (GEGENLAEUFIG.test(teil) ? -1 : 1);
@@ -216,8 +235,9 @@ export function setzePose(svg, pose = {}) {
   zeige('[data-variante="auge_offen"]', pose.auge !== 'zu');
   zeige('[data-variante="auge_zu"]', pose.auge === 'zu');
   zeige('[data-instrument]', false);
-  // Mikrofon nur in der vorderen Hand, Sticks in beiden
-  if (instrument === 'mikro') zeige('[data-teil="hand_nah"] [data-instrument="mikro"]', true);
+  // Mikrofon nur in einer Hand, möglichst der vorderen, Sticks in beiden
+  const mikrohand = svg.querySelector('[data-teil="hand_nah"]') ? 'hand_nah' : 'hand_fern';
+  if (instrument === 'mikro') zeige(`[data-teil="${mikrohand}"] [data-instrument="mikro"]`, true);
   if (instrument === 'stick') zeige('[data-instrument="stick"]', true);
 }
 
@@ -246,6 +266,50 @@ export function gehen(t) {
     fuss_fern: fern.fuss,
     y: 20 * Math.sin(p) ** 2,
   };
+}
+
+// Rollstuhl im Maß des Rigs: Achse und Griffweite am Greifreifen, Schulter, Ellbogen und Handteller der Ruhelage
+const RAD = { x: 165, y: 720, r: 131 };
+const ARM = { schulter: [146, 345], ellbogen: [154, 462], griff: [109, 618] };
+const GRAD = 180 / Math.PI;
+const richtung = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * GRAD;
+const abstand = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+/** Schulter- und Ellbogenwinkel, mit denen die Hand den Punkt erreicht; der Ellbogen zeigt nach hinten. */
+function greife(ziel) {
+  const { schulter, ellbogen, griff } = ARM;
+  const [a, b] = [abstand(schulter, ellbogen), abstand(ellbogen, griff)];
+  const d = Math.min(abstand(schulter, ziel), a + b - 0.5);
+  const oben = richtung(schulter, ziel) - Math.acos((a * a + d * d - b * b) / (2 * a * d)) * GRAD;
+  const spitze = [schulter[0] + a * Math.cos(oben / GRAD), schulter[1] + a * Math.sin(oben / GRAD)];
+  const oberarm = oben - richtung(schulter, ellbogen);
+  return { oberarm, unterarm: richtung(spitze, ziel) - richtung(ellbogen, griff) - oberarm };
+}
+
+/**
+ * Rollstuhl fahren, t von 0 bis 1 (endlos wiederholbar). schieben: Die Hände treiben die Greifreifen an;
+ * sonst rollen nur die Räder, zum Beispiel wenn jemand schiebt.
+ */
+export function rollen(t, schieben = false) {
+  const pose = {
+    rad_nah: -90 * t,
+    rad_fern: -90 * t,
+    lenkrad_nah: -360 * t,
+    lenkrad_fern: -360 * t,
+    kopf: 1.2 * Math.sin(t * 2 * Math.PI),
+  };
+  if (!schieben) return pose;
+  // Erste Hälfte: Die Hand geht mit dem Reifen nach vorn. Zweite Hälfte: Sie kehrt über dem Reifen zurück.
+  const vor = t < 0.5;
+  const s = (1 - Math.cos((vor ? t : 1 - t) * 2 * Math.PI)) / 2;
+  const w = (289 - 52 * s) / GRAD;
+  const r = RAD.r + (vor ? 0 : 26 * Math.sin((t - 0.5) * 2 * Math.PI));
+  const { oberarm, unterarm } = greife([RAD.x + r * Math.cos(w), RAD.y + r * Math.sin(w)]);
+  for (const seite of ['nah', 'fern']) {
+    pose[`oberarm_${seite}`] = oberarm;
+    pose[`unterarm_${seite}`] = unterarm;
+  }
+  return { ...pose, hand: 'faust', instrument: 'ohne' };
 }
 
 /** Kopfnicken im Takt über einer beliebigen Pose, t von 0 bis 1. */

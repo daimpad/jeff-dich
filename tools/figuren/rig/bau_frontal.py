@@ -6,6 +6,7 @@ from form import Teil,pts,kurve,abtasten,bogen,WK,WI
 from figuren import PAL,ALLG
 from rig import rand,achse,kette
 from frontal import K
+import team,koepfe,rollstuhl,grundpose
 import haende,rueckseite
 HIER=pathlib.Path(__file__).resolve().parent
 VORLAGE=dict(saengerin=(.745,243.3,32.3,26.7),gitarrist=(.726,300,35.4,17),bassistin=(.668,231.7,41.5,17),schlagzeuger=(.671,325.4,29.6,29)) # Massstab, Mitte, Oberkante, Zielhoehe
@@ -69,7 +70,7 @@ def baue(fig,sicht,teile):
     B=N().fl('haut',UA)
     ul_=str(N().ls(lin['unter'])) if lin.get('unter') else ''
     if vorn: B.roh(ul_)
-    bd=d['band']; Bd=N().fl('schwarz',bd[0])
+    bd=d['band'] or ('',[]); Bd=N().fl('schwarz',bd[0]) if bd[0] else N().f('haut',[(*q,True) for q in d['naht']])
     for x,y in bd[1]: Bd.k('metall',x,y,bd[2])
     if len(bd)>3: Bd.ls(bd[3])
     def hand():
@@ -80,15 +81,18 @@ def baue(fig,sicht,teile):
             o+=f'<g data-variante="faust" data-seite="{seite}" display="none">{ins("mikro",haende.mikro(h(m)).T)}{ins("stick",haende.stick(h(m)).T)}{haende.faust(h(m),fern).T}</g>'
         return o
     unterarm=lambda s,extra='':g('unterarm_'+s,E,schub('unterarm_'+s,E,H,g('hand_'+s,H,hand()))+kurz('unterarm_'+s,E,H,str(B))+schub('unterarm_'+s,E,H,str(Bd)))
+    kurze=d.get('arme',{}) # Seite -> Gelenkkreis, in dem ein kuerzerer Arm ohne Hand endet
+    def stumpf(s): K1=kurze[s]; return glied(E,ez,[],[],K1,(K1[0]*2-E[0],K1[1]*2-E[1]))
+    ganz=unterarm; unterarm=lambda s:g('unterarm_'+s,E,kurz('unterarm_'+s,E,H,str(N().fl('haut',stumpf(s))))) if s in kurze else ganz(s)
     ux,uy=E[0]-S[0],E[1]-S[1]; ul=math.hypot(ux,uy); SK=(round(S[0]-ux/ul*S[2],2),round(S[1]-uy/ul*S[2],2))
-    weit=lambda q:1.25*q+6
-    flA=flick('haut',innen(halb(dicht(OA),E,w,-weit(E[2])))); flB=flick('haut',innen(halb(dicht(UA),E,w+180,-weit(E[2]))))
+    weit=lambda q:q+4 if kurze else 1.25*q+6 # bei kurzen Armen reicht der Aermel fast bis zum Ellbogen
+    flA=flick('haut',innen(halb(dicht(OA),E,w,-weit(E[2])))); flB=lambda s:flick('haut',innen(halb(dicht(stumpf(s) if s in kurze else UA),E,w+180,-weit(E[2]))))
     if vorn:
         arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A))))
         arm_unten=beide(lambda s:g('oberarm_'+s,S,schub('oberarm_'+s,SK,E,unterarm(s))+kurz('oberarm_'+s,SK,E,naht('oberarm_'+s,flA))))
     else:
         arm_unten=beide(lambda s:g('oberarm_'+s,S,schub('oberarm_'+s,SK,E,unterarm(s))))
-        arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A))+naht('oberarm_'+s,schub('oberarm_'+s,SK,E,g('unterarm_'+s,E,kurz('unterarm_'+s,E,H,flB)+ul_)))))
+        arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A))+naht('oberarm_'+s,schub('oberarm_'+s,SK,E,g('unterarm_'+s,E,kurz('unterarm_'+s,E,H,flB(s))+ul_)))))
     # ---------- Beine
     kz=achse(hu,kn,(*[(a[0]+b[0])/2 for a,b in[(pts(d['schiene'][0])[-1],pts(d['schiene'][1])[-1])]],pts(d['schiene'][0])[-1][1]))
     OS=glied(hu,kn,' '.join(d['schenkel'][0].split()[1:]),d['schenkel'][1],kn,kz); US=glied(kn,kz,*d['schiene']); wk=rand(kn[:2],kz,kn[2])[2]
@@ -121,6 +125,8 @@ def baue(fig,sicht,teile):
     if 'kette' in v: t.roh(kette(v['kette'],pal))
     beine+=str(t)
     if vorn: beine+=beide(lambda s:bein(s,True)) # sitzend: Knie und Unterschenkel liegen vor dem Becken
+    stuhl=d.get('rollstuhl')
+    if stuhl: hinter,beine,vor=(rollstuhl.vorn if vorn else rollstuhl.hinten)(N,stuhl)
     # ---------- Oberkoerper: innen (steckt in der Hose), dann Weste, Arme, Kopf
     a=N(); b=N(); c=N(); deck=''
     if 'kragen' in v: a.fl('jeans' if 'jeans' in pal else 'schwarz',v['kragen'])
@@ -153,20 +159,28 @@ def baue(fig,sicht,teile):
         if 'kragenhinten' in v: c.fl(stoff,v['kragenhinten'],2)
         for x,y,r in v.get('knoepfe',[]): c.k('metall',x,y,r).k('metall',-x,y,r)
     if 'top' in v:
-        q=halb(dicht(HA),(cx-cr-2,0),0,0); c.roh(flick('haut',innen(halb(q,(0,S[1]+cr*.55),270,0)))).roh(flick('haut',innen([(-x,y) for x,y in halb(q,(0,S[1]+cr*.55),270,0)])))
+        q=halb(dicht(HA),(cx-cr-2,0),0,0)
+        if 'aermel' not in d: c.roh(flick('haut',innen(halb(q,(0,S[1]+cr*.55),270,0)))).roh(flick('haut',innen([(-x,y) for x,y in halb(q,(0,S[1]+cr*.55),270,0)])))
         c.ls(v['halslinien']); c.fl('top',sym(v['top']['form'])).ls(v['top']['linien'])
+        for q in v['top'].get('schrift',[]): c.f('schrift',q)
+        if 'schrift' in v['top']: c.f('top','-61,404! -54,403.5 -53,410 -61,412!').f('top','-22,406 -17,415 -22,425 -28,415')
     # ---------- Kopf
-    if vorn:
+    if vorn and fig in koepfe.VORN:
+        nk=(0,d['hals']); kopf=''.join(f'<g data-mimik="{n}"{"" if n=="neutral" else " display=\"none\""}>{q}</g>' for n,q in koepfe.VORN[fig](N).items())
+    elif vorn:
         s_,cx_,y0_,t_=VORLAGE[fig]; p=json.loads((teile/fig/'posen.json').read_text())['front']; (ma,mc,me),(mb,md,mf)=p['kopf']
         nk=((p['nacken'][0]-cx_)*s_,(p['nacken'][1]-y0_)*s_+t_); mat=[s_*ma,s_*mb,s_*mc,s_*md,s_*(me-cx_),s_*(mf-y0_)+t_]; kopf=''
         for n in v['mimik']:
             q=(teile/fig/f'kopf_{n}.svg').read_text(); q=re.sub(r'^.*?<svg[^>]*>','',q,flags=re.S).rsplit('</svg>',1)[0]; q=re.sub(r' id="([^"]*)"',r' data-farbe="\1"',q)
             kopf+=f'<g data-mimik="{n}"{"" if n=="neutral" else " display=\"none\""}>{q}</g>'
         kopf=f'<g transform="matrix({" ".join(f"{x:.4f}" for x in mat)})">{kopf}</g>'
-    else: nk=(0,d['hals']); kopf=str(getattr(rueckseite,fig)(N()))
+    else: nk=(0,d['hals']); kopf=str(koepfe.HINTEN[fig](N()) if fig in koepfe.HINTEN else getattr(rueckseite,fig)(N()))
     kopf=g('kopf',nk,kopf); tl=(0,d['taille']); ok=lambda x:g('oberkoerper',tl,x)
-    if vorn: inh=ok(str(a))+beine+ok(str(b)+arm_oben+str(c)+halsband+kopf+'<g data-platz="instrument"></g>'+arm_unten)
+    if stuhl and vorn: inh=hinter+ok(str(a))+beine+vor+ok(str(b)+arm_oben+str(c)+kopf+'<g data-platz="instrument"></g>'+arm_unten)
+    elif stuhl: inh=hinter+ok(arm_unten+str(a)+str(b)+arm_oben+str(c)+kopf)+vor
+    elif vorn: inh=ok(str(a))+beine+ok(str(b)+arm_oben+str(c)+halsband+kopf+'<g data-platz="instrument"></g>'+arm_unten)
     else: inh=ok(arm_unten+str(a))+beine+ok(str(b)+arm_oben+str(c)+halsband+kopf)
+    if stuhl: return grundpose.svg(fig,f' data-ansicht="{sicht}"','-330 -140 660 1180',d['grund'],g('figur',(0,d['taille']),inh),sicht)
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-330 -140 660 1180" data-figur="{fig}" data-ansicht="{sicht}" stroke-linejoin="round" stroke-linecap="round">{g("figur",(0,d["taille"]),inh)}</svg>'
 if __name__=='__main__':
     ziel=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else '.'); teile=pathlib.Path(sys.argv[2]) if len(sys.argv)>2 else HIER.parents[2]/'shared/brand/figuren/teile'
