@@ -1,5 +1,5 @@
 {
-  "dauer": 161.9,
+  "dauer": 175.667,
   "bilder": [
     {
       "name": "Schraube",
@@ -127,8 +127,18 @@
       "dauer": 6.867
     },
     {
-      "name": "Schluss",
+      "name": "ImSchlepp",
       "ab": 154.9,
+      "dauer": 7.033
+    },
+    {
+      "name": "Geplatzt",
+      "ab": 161.933,
+      "dauer": 6.733
+    },
+    {
+      "name": "Schluss",
+      "ab": 168.667,
       "dauer": 7.0
     }
   ],
@@ -201,13 +211,13 @@
       "wer": "kommissarin",
       "text": "Das sagen hier alle.",
       "von": 5.33,
-      "bis": 6.38
+      "bis": 6.37
     },
     {
       "bild": "Befragung",
       "wer": "oma",
       "text": "Wer viel fragt, kriegt viel Antwort.",
-      "von": 7.08,
+      "von": 7.07,
       "bis": 10.73
     },
     {
@@ -313,7 +323,7 @@
       "wer": "saengerin",
       "text": "Un ihr? Kommt rein!",
       "von": 0.6,
-      "bis": 2.28
+      "bis": 2.29
     },
     {
       "bild": "AufDemHuegel",
@@ -370,6 +380,34 @@
       "text": "Dann lag’s nicht am Reifen.",
       "von": 3.94,
       "bis": 5.67
+    },
+    {
+      "bild": "ImSchlepp",
+      "wer": "klein",
+      "text": "Halt an!",
+      "von": 2.2,
+      "bis": 2.78
+    },
+    {
+      "bild": "ImSchlepp",
+      "wer": "breit",
+      "text": "Da waren wir schon.",
+      "von": 3.18,
+      "bis": 4.8
+    },
+    {
+      "bild": "ImSchlepp",
+      "wer": "klein",
+      "text": "Ohne uns wär keiner gekommen!",
+      "von": 5.3,
+      "bis": 6.75
+    },
+    {
+      "bild": "Geplatzt",
+      "wer": "breit",
+      "text": "Gern geschehen.",
+      "von": 1.4,
+      "bis": 2.42
     }
   ]
 }

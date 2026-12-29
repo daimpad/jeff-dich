@@ -701,8 +701,8 @@ const bogenpunkte = ([a, b, c, e], n = 12) =>
       (k) => v ** 3 * a[k] + 3 * v * v * u * b[k] + 3 * v * u * u * c[k] + u ** 3 * e[k],
     );
   });
-/** Verschnürtes Paket mit Klebeband und eingestoßenen Ecken, zwei Augenpaare schauen durch den Riss; Standpunkt unten Mitte */
-export const Paket = ({ zettel, ...ort }) => (
+/** Verschnürtes Paket mit Klebeband und eingestoßenen Ecken, zwei Augenpaare schauen durch den Riss; leer: aufgeplatzt, Deckel offen. Standpunkt unten Mitte */
+export const Paket = ({ zettel, leer, ...ort }) => (
   <Teil {...ort}>
     {/* Vorderseite, Seite, Deckel: Kanten leicht ausgebeult und gestaucht */}
     <path
@@ -778,138 +778,197 @@ export const Paket = ({ zettel, ...ort }) => (
       fill="#14110d"
       {...strich}
     />
-    {/* Fell im Dunkeln: links der Breite, rechts der Kleine */}
-    <path
-      d="M-160 -122L-158 -170Q-90 -204 -20 -172L-14 -121L-30 -119L-84 -125L-130 -116Z"
-      fill="#4d4a2a"
-    />
-    <path
-      d="M32 -125L34 -176Q90 -206 148 -178L156 -150L153 -129L132 -123L104 -128L60 -121Z"
-      fill="#5a5d59"
-    />
-    <Striche
-      farbe="#6f6b3c"
-      liste={[
-        [[-150, -150], [-160, -176], 4, 0.1],
-        [[-88, -180], [-92, -194], 4, 0],
-        [[-30, -160], [-20, -180], 4, 0],
-        [[-88, -126], [-84, -142], 4, 0],
-      ]}
-    />
-    <Striche
-      farbe="#8b8d86"
-      liste={[
-        [[44, -150], [36, -174], 4, 0],
-        [[90, -182], [92, -196], 4, 0],
-        [[144, -146], [154, -164], 4, 0],
-        [[88, -130], [90, -144], 4, 0],
-      ]}
-    />
-    {[
-      [-118, -154, 25, '#d9d28a'],
-      [-56, -156, 25, '#d9d28a'],
-      [66, -162, 18, '#f0efe6'],
-      [112, -164, 18, '#f0efe6'],
-    ].map(([x, y, r, f], i) => (
-      <g key={x} transform={`translate(${x} ${y})`}>
+    {!leer && (
+      <>
+        {/* Fell im Dunkeln: links der Breite, rechts der Kleine */}
         <path
-          d={`M${-r} -2Q${-r * 0.9} ${-r} 1 ${-r}Q${r} ${-r * 0.9} ${r} 2Q${r * 0.9} ${r} -1 ${r}Q${-r} ${r * 0.9} ${-r} -2Z`}
-          fill={f}
-          {...duenn}
+          d="M-160 -122L-158 -170Q-90 -204 -20 -172L-14 -121L-30 -119L-84 -125L-130 -116Z"
+          fill="#4d4a2a"
         />
         <path
-          d={`M${-r * 0.8} ${r * 0.45}Q0 ${r * 0.95} ${r * 0.84} ${r * 0.4}Q${r * 0.6} ${r * 0.92} 0 ${r * 0.94}Q${-r * 0.6} ${r * 0.9} ${-r * 0.8} ${r * 0.45}Z`}
-          fill={dunkler(f, 0.28)}
+          d="M32 -125L34 -176Q90 -206 148 -178L156 -150L153 -129L132 -123L104 -128L60 -121Z"
+          fill="#5a5d59"
         />
-        <circle cx={i < 2 ? 8 : -6} cy={i < 2 ? 4 : 0} r={r * 0.4} fill={L} />
-        <circle cx={i < 2 ? 5 : -8} cy={i < 2 ? 0 : -3} r={r * 0.12} fill="#fffdf2" />
-        <path
-          d={`M${-r - 4} ${-r * 0.3}Q0 ${-r * (i % 2 ? 0.8 : 0.1)} ${r + 4} ${-r * (i % 2 ? 0.75 : 0.35) + (i % 2 ? 0 : 6)}Q${r * 0.9} ${-r - 8} 0 ${-r - 7}Q${-r * 0.9} ${-r - 7} ${-r - 4} ${-r * 0.3}Z`}
-          fill={i < 2 ? '#767240' : '#8b8d86'}
-          {...duenn}
+        <Striche
+          farbe="#6f6b3c"
+          liste={[
+            [[-150, -150], [-160, -176], 4, 0.1],
+            [[-88, -180], [-92, -194], 4, 0],
+            [[-30, -160], [-20, -180], 4, 0],
+            [[-88, -126], [-84, -142], 4, 0],
+          ]}
         />
-      </g>
-    ))}
+        <Striche
+          farbe="#8b8d86"
+          liste={[
+            [[44, -150], [36, -174], 4, 0],
+            [[90, -182], [92, -196], 4, 0],
+            [[144, -146], [154, -164], 4, 0],
+            [[88, -130], [90, -144], 4, 0],
+          ]}
+        />
+        {[
+          [-118, -154, 25, '#d9d28a'],
+          [-56, -156, 25, '#d9d28a'],
+          [66, -162, 18, '#f0efe6'],
+          [112, -164, 18, '#f0efe6'],
+        ].map(([x, y, r, f], i) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <path
+              d={`M${-r} -2Q${-r * 0.9} ${-r} 1 ${-r}Q${r} ${-r * 0.9} ${r} 2Q${r * 0.9} ${r} -1 ${r}Q${-r} ${r * 0.9} ${-r} -2Z`}
+              fill={f}
+              {...duenn}
+            />
+            <path
+              d={`M${-r * 0.8} ${r * 0.45}Q0 ${r * 0.95} ${r * 0.84} ${r * 0.4}Q${r * 0.6} ${r * 0.92} 0 ${r * 0.94}Q${-r * 0.6} ${r * 0.9} ${-r * 0.8} ${r * 0.45}Z`}
+              fill={dunkler(f, 0.28)}
+            />
+            <circle cx={i < 2 ? 8 : -6} cy={i < 2 ? 4 : 0} r={r * 0.4} fill={L} />
+            <circle cx={i < 2 ? 5 : -8} cy={i < 2 ? 0 : -3} r={r * 0.12} fill="#fffdf2" />
+            <path
+              d={`M${-r - 4} ${-r * 0.3}Q0 ${-r * (i % 2 ? 0.8 : 0.1)} ${r + 4} ${-r * (i % 2 ? 0.75 : 0.35) + (i % 2 ? 0 : 6)}Q${r * 0.9} ${-r - 8} 0 ${-r - 7}Q${-r * 0.9} ${-r - 7} ${-r - 4} ${-r * 0.3}Z`}
+              fill={i < 2 ? '#767240' : '#8b8d86'}
+              {...duenn}
+            />
+          </g>
+        ))}
+      </>
+    )}
     {/* Pappfetzen über der Lücke */}
     <path d="M-40 -200L0 -205L6 -186L-8 -190L-18 -178L-30 -188Z" fill="#a87b48" {...duenn} />
     <path d="M60 -114L22 -120L30 -134L42 -127L52 -136Z" fill="#a87b48" {...duenn} />
-    {/* Schnur, schneidet in die Kanten */}
-    <Schnur
-      punkte={[
-        [-172, -273],
-        [-80, -266],
-        [8, -260],
-        [36, -277],
-        [62, -299],
-      ]}
-    />
-    <Schnur
-      punkte={[
-        [8, -260],
-        [10, -180],
-        [13, -80],
-        [16, 0],
-      ]}
-    />
-    <Schnur
-      punkte={[
-        [-208, -62],
-        [-90, -64],
-        [13, -68],
-        [120, -72],
-        [211, -74],
-        [240, -92],
-        [274, -114],
-      ]}
-    />
-    <Schnur
-      punkte={bogenpunkte([
-        [10, -274],
-        [-40, -340],
-        [-104, -318],
-        [-58, -274],
-      ]).concat([[10, -272]])}
-    />
-    <Schnur
-      punkte={bogenpunkte([
-        [10, -274],
-        [56, -344],
-        [128, -322],
-        [82, -276],
-      ]).concat([[10, -272]])}
-    />
-    <Schnur
-      punkte={[
-        [6, -270],
-        [-14, -248],
-        [-30, -226],
-      ]}
-    />
-    <Schnur
-      punkte={[
-        [14, -270],
-        [32, -250],
-        [52, -232],
-      ]}
-    />
-    <path
-      d="M-34 -232L-40 -214M-30 -228L-28 -210M50 -236L62 -220M54 -232L52 -214"
-      stroke="#d9c391"
-      strokeWidth={4}
-      strokeLinecap="round"
-    />
-    <path
-      d="M-6 -284Q10 -296 24 -282Q30 -266 14 -258Q-4 -258 -6 -284Z"
-      fill="#d9c391"
-      {...strich}
-    />
-    <path
-      d="M0 -276L18 -284M2 -266L22 -274"
-      stroke="#8d7444"
-      strokeWidth={3}
-      strokeLinecap="round"
-    />
-    <path d="M4 -78Q14 -84 24 -76Q28 -64 16 -58Q2 -60 4 -78Z" fill="#d9c391" {...duenn} />
+    {!leer && (
+      <>
+        {/* Schnur, schneidet in die Kanten */}
+        <Schnur
+          punkte={[
+            [-172, -273],
+            [-80, -266],
+            [8, -260],
+            [36, -277],
+            [62, -299],
+          ]}
+        />
+        <Schnur
+          punkte={[
+            [8, -260],
+            [10, -180],
+            [13, -80],
+            [16, 0],
+          ]}
+        />
+        <Schnur
+          punkte={[
+            [-208, -62],
+            [-90, -64],
+            [13, -68],
+            [120, -72],
+            [211, -74],
+            [240, -92],
+            [274, -114],
+          ]}
+        />
+        <Schnur
+          punkte={bogenpunkte([
+            [10, -274],
+            [-40, -340],
+            [-104, -318],
+            [-58, -274],
+          ]).concat([[10, -272]])}
+        />
+        <Schnur
+          punkte={bogenpunkte([
+            [10, -274],
+            [56, -344],
+            [128, -322],
+            [82, -276],
+          ]).concat([[10, -272]])}
+        />
+        <Schnur
+          punkte={[
+            [6, -270],
+            [-14, -248],
+            [-30, -226],
+          ]}
+        />
+        <Schnur
+          punkte={[
+            [14, -270],
+            [32, -250],
+            [52, -232],
+          ]}
+        />
+        <path
+          d="M-34 -232L-40 -214M-30 -228L-28 -210M50 -236L62 -220M54 -232L52 -214"
+          stroke="#d9c391"
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+        <path
+          d="M-6 -284Q10 -296 24 -282Q30 -266 14 -258Q-4 -258 -6 -284Z"
+          fill="#d9c391"
+          {...strich}
+        />
+        <path
+          d="M0 -276L18 -284M2 -266L22 -274"
+          stroke="#8d7444"
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+        <path d="M4 -78Q14 -84 24 -76Q28 -64 16 -58Q2 -60 4 -78Z" fill="#d9c391" {...duenn} />
+      </>
+    )}
+    {/* aufgeplatzt: Deckel nach oben geklappt, innen dunkel, die Schnur hängt lose herunter */}
+    {leer && (
+      <>
+        <path
+          d="M-211 -246Q-174 -272 -142 -294Q60 -302 262 -300Q230 -278 196 -260Q0 -256 -211 -246Z"
+          fill="#1d150d"
+          {...strich}
+          strokeWidth={6}
+        />
+        <path
+          d="M-142 -294Q60 -302 262 -300L296 -398Q250 -404 206 -396L160 -410Q30 -404 -104 -392L-126 -380L-170 -386Z"
+          fill="#a87b48"
+          {...strich}
+          strokeWidth={6}
+        />
+        <path
+          d="M-160 -372L286 -386L296 -398Q250 -404 206 -396L160 -410Q30 -404 -104 -392L-126 -380L-170 -386Z"
+          fill="#c99d64"
+        />
+        <path
+          d="M-211 -246Q-174 -272 -142 -294L-222 -346L-254 -330L-292 -300Z"
+          fill="#845c33"
+          {...strich}
+          strokeWidth={6}
+        />
+        <path
+          d="M-211 -246Q0 -256 196 -260L212 -196L160 -184L120 -192L20 -176L-90 -178L-140 -168L-232 -176Z"
+          fill="#c99d64"
+          {...strich}
+          strokeWidth={6}
+        />
+        <Striche
+          farbe="#6f4b28"
+          liste={[
+            [[-180, -196], [-60, -204], 4, 0],
+            [[60, -206], [180, -214], 4, 0],
+            [[-60, -340], [60, -346], 4, 0],
+          ]}
+        />
+        <Schnur
+          punkte={[
+            [-208, -62],
+            [-150, -44],
+            [-60, -40],
+            [30, -14],
+            [120, 4],
+            [250, 2],
+          ]}
+        />
+      </>
+    )}
     {zettel && <Aufkleber x={104} y={-48} dreh={-5} mass={0.42} />}
   </Teil>
 );

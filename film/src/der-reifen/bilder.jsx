@@ -1,7 +1,7 @@
 import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { nickenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../Element.jsx';
-import { Muff } from '../Muff.jsx';
+import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { huschen, kriechen } from '../muffgang.js';
 import { Termin } from '../Termin.jsx';
 import { Umgebung } from '../Umgebung.jsx';
@@ -33,6 +33,7 @@ const { BuehneHinten, FeldOben, Huegel, KleinerKreis, Kornfeld, Kornrand, Trecke
   lebendig(K);
 const { Fahrtwind, Laut, Staub } = lebendig(M);
 const Ort = lebt(FesterOrt);
+const Verpufft = lebt(Zerstieben);
 
 /** Im Storyboard der Bildausschnitt, im Film führt film.jsx die Kamera */
 const Blick = ({ children, ...ort }) =>
@@ -849,6 +850,130 @@ const NichtAmReifen = () => (
     </Kornfeld>
   </Blick>
 );
+/** Der Trecker zieht das Paket an einer Schnur hinter sich her: x ist die Stelle des Treckers */
+const holpern = (t) => Math.abs(Math.sin(t * 5.3)) * 9;
+const Zugschnur = lebt(function Zugschnur({ x, bis, y }) {
+  const d = `M${x} ${y}Q${(x + bis) / 2} ${y + 34} ${bis} 912`;
+  return (
+    <svg
+      width={1}
+      height={1}
+      style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}
+    >
+      <path d={d} fill="none" stroke={L} strokeWidth={17} strokeLinecap="round" />
+      <path d={d} fill="none" stroke="#d9c391" strokeWidth={10} strokeLinecap="round" />
+      <path d={d} fill="none" stroke="#8d7444" strokeWidth={10} strokeDasharray="3 13" />
+    </svg>
+  );
+});
+const Gespann = ({ x }) => (
+  <>
+    <P
+      n="bauer"
+      x={von(x.bild - 108, (t, l) => x.film(t, l) - 108)}
+      y={940}
+      basis={530}
+      pose={tut(GESTE.gruss('links'), FREUDE, 0.9, 4)}
+    />
+    <Traktor name="traktor" zeit="tag" x={x} y={1000} mass={2} spiegeln />
+  </>
+);
+const ImSchlepp = () => {
+  const zieht = (t) => 1400 + 14 * t;
+  return (
+    <Kornfeld buehne={false}>
+      <Zugschnur
+        x={von(800, (t) => 800 + 14 * t)}
+        y={von(905, (t) => 905 - holpern(t))}
+        bis={von(1400, zieht)}
+      />
+      <Gespann x={von(1400, zieht)} />
+      <Staub x={von(360, (t) => 340 + 14 * t)} y={1015} mass={0.9} />
+      <R.Paket
+        zettel
+        x={von(520, (t) => 520 + 14 * t)}
+        y={von(1015, (t) => 1015 - holpern(t))}
+        dreh={von(
+          -2,
+          (t, l) => Math.sin(t * 5.3) * 1.6 + (l.spricht('klein') ? Math.sin(t * 37) * 1.4 : 0),
+        )}
+        mass={1.05}
+      />
+    </Kornfeld>
+  );
+};
+/** Zeiten in „Geplatzt“: Paket platzt, der Kleine schwillt an und verpufft, der Breite folgt */
+const PLATZT = 0.35;
+const WUT = [2.7, 3.7];
+const PLOPP = 5;
+const wurf = (t, a, b, y0, y1) => {
+  const u = gerade(t, PLATZT, PLATZT + 0.55, 0, 1);
+  return { x: a + (b - a) * u, y: y0 + (y1 - y0) * u - 420 * u * (1 - u) };
+};
+const Geplatzt = () => {
+  const klein = (t) => wurf(t, 480, 330, 860, 1040);
+  const breit = (t) => wurf(t, 560, 1010, 860, 1050);
+  return (
+    <Kornfeld buehne={false}>
+      <Gespann x={von(1640, (t) => 1440 + 14 * t + 55 * Math.max(0, t - PLATZT))} />
+      <R.Paket
+        zettel
+        leer={von(true, (t) => t > PLATZT)}
+        x={560}
+        y={985}
+        dreh={von(3, (t) => (t < PLATZT ? Math.sin(t * 60) * 3 : 3))}
+        mass={von(0.95, (t) => (t < PLATZT ? 0.95 + 0.25 * t : 0.95))}
+      />
+      <Staub da={(t) => t > PLATZT && t < 1.1} x={560} y={1010} mass={1.5} />
+      <Breit
+        da={(t) => t > PLATZT && t < PLOPP}
+        bild={von('selbstzufrieden_halb_links', (t) =>
+          t < WUT[1]
+            ? 'selbstzufrieden_halb_links'
+            : t < PLOPP - 0.5
+              ? 'ratlos_halb_links'
+              : 'ertappt_vorn',
+        )}
+        x={von(1010, (t) => breit(t).x)}
+        y={von(1050, (t) => breit(t).y)}
+        mass={von(0.72, (t) => 0.72 + 0.09 * gerade(t, PLOPP - 0.25, PLOPP, 0, 1))}
+        quetsch={von(
+          1,
+          (t) => 1 - 0.12 * Math.max(0, Math.sin((t - 0.9) * 9)) * (t > 0.9 && t < 1.25),
+        )}
+      />
+      <Klein
+        da={(t) => t > PLATZT && t < WUT[1]}
+        bild={von('meckert_halb_rechts', (t) =>
+          t < 0.9 ? 'laut_a' : t < WUT[0] ? 'meckert_halb_rechts' : 'laut_e',
+        )}
+        x={von(330, (t) => klein(t).x + (t > WUT[0] ? Math.sin(t * 61) * 5 : 0))}
+        y={von(
+          1040,
+          (t) => klein(t).y - (t > 1 && t < WUT[0] ? Math.abs(Math.sin(t * 9)) * 26 : 0),
+        )}
+        mass={von(0.78, (t) => zug(t, WUT[0], WUT[1], 0.78, 1.25))}
+      />
+      <Verpufft
+        da={(t) => t >= WUT[1]}
+        x={330}
+        y={1040}
+        mass={1.15}
+        alter={von(-1, (t) => t - WUT[1])}
+        richtung={[-240, -260]}
+      />
+      <Verpufft
+        da={(t) => t >= PLOPP}
+        x={1010}
+        y={1050}
+        mass={1.25}
+        alter={von(-1, (t) => t - PLOPP)}
+        richtung={[260, -240]}
+        farben={FLUSEN_BREIT}
+      />
+    </Kornfeld>
+  );
+};
 const Schluss = () => {
   const { film } = useLauf();
   return (
@@ -1075,6 +1200,22 @@ export const SZENEN = [
           ['Bauer', 'Dann lag’s nicht am Reifen.'],
         ],
       ],
+      [
+        'Halbtotale',
+        ImSchlepp,
+        'Hinten am Trecker hängt das Paket und muss mit in den Kreis.',
+        [
+          [KM, 'Halt an!'],
+          [BM, 'Da waren wir schon.'],
+          [KM, 'Ohne uns wär keiner gekommen!'],
+        ],
+      ],
+      [
+        'Halbtotale',
+        Geplatzt,
+        'Das Paket platzt. Der böse Muff schwillt an vor Wut und verpufft, de breide Muff hinterher.',
+        [[BM, 'Gern geschehen.']],
+      ],
       ['Von oben', Schluss, 'Der nächste Kreis, daneben der Termin.'],
     ],
   },
@@ -1107,5 +1248,7 @@ export const NACH_NAME = {
   Rueckgabe,
   Verweigert,
   NichtAmReifen,
+  ImSchlepp,
+  Geplatzt,
   Schluss,
 };
