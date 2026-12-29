@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import { ARTIFACTS_DIR, ROOT, listArtifacts } from './scripts/artifacts.mjs';
 
-// Seiten-Build: Galerie + jedes Artefakt als eigene Seite unter /artifacts/<id>/
+// Seiten-Build: Übersicht, Artefakte für die Webseite und jedes Artefakt als eigene Seite unter /artifacts/<id>/
 // (dient der Vorschau auf GitHub Pages und dem iframe-Modus des WP-Plugins).
 // Die Einbettungs-Builds (Shadow-DOM-Element, Snippet) erzeugt scripts/build-embeds.mjs.
 export default defineConfig({
@@ -15,6 +15,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: resolve(ROOT, 'index.html'),
+        artefakte: resolve(ROOT, 'artefakte.html'),
         ...Object.fromEntries(
           listArtifacts().map((id) => [id, resolve(ARTIFACTS_DIR, id, 'index.html')]),
         ),

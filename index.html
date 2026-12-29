@@ -3,21 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>jeff-dich · Artefakte</title>
+    <title>Übersicht · Jeff Dich Festival</title>
   </head>
   <body class="bg-primary font-sans text-white">
-    <main class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <header class="mb-10">
-        <h1 class="font-display text-5xl text-secondary">Artefakte</h1>
-        <p class="mt-2 text-white/75">
-          Animationen und interaktive Elemente für die WordPress-Seite. Jede Karte öffnet die
-          Vorschau; im veröffentlichten Build lassen sich Shortcode und HTML-Snippet kopieren. Alle
-          Figuren, Szenen und Gegenstände zum Laden zeigt der
-          <a href="./brand/bibliothek/" class="text-secondary underline">Bestand</a>.
-        </p>
-      </header>
-      <ul id="list" class="grid gap-4 sm:grid-cols-2"></ul>
+    <header class="mx-auto max-w-[1500px] px-5 pt-8">
+      <h1 class="font-display text-5xl text-secondary">Jeff Dich Festival</h1>
+      <p class="mt-2 max-w-3xl text-white/80">
+        Alles, was bisher gezeichnet ist. Ein Klick auf eine Figur öffnet sie zum Bewegen, ein Klick
+        auf eine Szene oder einen Gegenstand öffnet den Eintrag in der Bibliothek mit allen
+        Fassungen zum Laden.
+      </p>
+      <input
+        id="suche"
+        type="search"
+        placeholder="Suchen, etwa Polizist, Vulkan oder Kneipe"
+        aria-label="Alles durchsuchen"
+        class="mt-5 w-full max-w-xl rounded-full border border-white/50 bg-primary px-5 py-2.5 placeholder:text-white/70 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+      />
+      <div id="sprung" class="mt-5 flex flex-wrap gap-x-5 gap-y-2"></div>
+    </header>
+    <main id="inhalt" class="mx-auto max-w-[1500px] px-5 pb-16">
+      <p class="mt-8 text-white/80">Lädt …</p>
     </main>
-    <script type="module" src="./gallery/main.js"></script>
+    <script type="module" src="./gallery/start.js"></script>
   </body>
 </html>

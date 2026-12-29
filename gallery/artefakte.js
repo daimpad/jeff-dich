@@ -1,5 +1,11 @@
 import '../shared/fonts/page.css';
 import './style.css';
+import { navigation } from '../shared/brand/navigation.js';
+
+navigation('artefakte', {
+  wurzel: './',
+  marke: import.meta.env.DEV ? './shared/brand/' : './brand/',
+});
 
 const metas = import.meta.glob(['../artifacts/*/artifact.json', '!../artifacts/_*/**'], {
   eager: true,
