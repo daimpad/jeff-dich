@@ -1,6 +1,6 @@
 # Umgebungen: Vulkaneifel und Bühne
 
-Hintergründe und Einzelobjekte im Stil eines Metal-Plattencovers: dunkle Grün- und Petroltöne, schwarze Schattenkeile,
+Hintergründe und Einzelobjekte im Stil eines Metal-Plattencovers: dunkle Grün- und Petroltöne, Schatten im dunkleren Materialton,
 feine Lichtschnitte, Glut als einziger leuchtender Akzent. Konturen in `#0D0E0E`. Alles gibt es bei Tag (`_tag`) und bei Nacht (`_nacht`).
 
 | Datei                        | Inhalt                                                                  |
@@ -77,7 +77,7 @@ kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt 
 - **Eifel:** `traktor`, `strohballen`, `kuh` mit Kopfhörern, `lavabrocken`
 
 Gezeichnet in `tools/umgebungen/objekte_festival.py` mit den Bausteinen aus `rock.py` (`stueck`, `stange`, `balken`, `schn`); Kuh und Traktor in `tiere.py`, als Maßstab für den raueren Rock-Stil
-(schwarze Flächen, `schraffur()` an den Schattenkanten, gedämpfte Farben).
+(durchscheinende Schatten, `schraffur()` an den Schattenkanten, gedämpfte Farben).
 
 ## Landschaften (`landschaften/<name>_<zeit>.svg`)
 
@@ -86,7 +86,7 @@ Gezeichnet in `tools/umgebungen/objekte_festival.py` mit den Bausteinen aus `roc
 - `streuobstwiese`: knorrige Obstbäume, an denen Instrumente wachsen, Böcke mit Irokesen, Bienenkästen als Verstärker
 - `buchenwald`: Buchen mit Astnarben, Rothirsch, Leuchtpilze mit müden Gesichtern, Lichterkette und bewohnter Baum
 
-Stil „Metal-Plattencover“: schwarze Schattenflächen, Licht als keilförmige Schnitte, wenige dunkle Farben, Glut sparsam.
+Stil „Metal-Plattencover“: ruhige Schatten im dunkleren Materialton, Licht als keilförmige Schnitte, wenige dunkle Farben, Glut sparsam.
 „Tag“ ist ein Gewitterabend. Palette (`MTAG`, `MNACHT`) und Bausteine liegen in `tools/umgebungen/metal.py`, die Szenen in
 `landschaften.py`, ihre Tiere, Pflanzen und Instrumente mit beweglichen Teilen in `elemente.py` (Katalog: `bibliothek.py`). Neue Formen dort mit `koerper()` (Fläche, Schatten, Schnitte), `keil()` und `strom()` zeichnen.
 
@@ -105,13 +105,15 @@ farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `ris
 
 - **Palette:** `TAG` (glühender Abend) und `NACHT` (Mondnacht) in `objekte.py` sind die einzige Quelle für Farben.
 - **Feste Farben** im Code rechnet `stimmung.py` beim Schreiben in diese Stimmung um. Lava, Gold und Weiß bleiben Akzent.
-- **Licht und Schatten:** `pfad()` setzt an größere gefüllte Formen rechts unten schwarze Keile und links oben Lichtschnitte.
+- **Licht und Schatten:** `pfad()` setzt an größere gefüllte Formen rechts unten durchscheinende Schatten und links oben Lichtschnitte.
+  Wie dunkel, steht an einer Stelle: `SCHATTEN` in `zeichnen.py`. Große Schatten in Räumen: `schatten()` in `raumlicht.py`, zwei ruhige Stufen.
   `ohne_licht(fn, …)` schaltet das für von Hand schraffierte Motive ab.
-- **Neue Gegenstände:** mit `rock.py` zeichnen. `stueck()` legt das Material zum Licht versetzt auf eine schwarze Form; Materialfarben
-  stehen dort paarweise (Grundton, Lichtschnitt). Keine gezackten Blitze, keine Kreuze im Kreis, keine Zackenräder (Nähe zu NS-Symbolen).
-- **Kleine Dinge:** Essen und Trinken stehen in `speisen.py`, gezeichnet mit `fein.py`: groß zeichnen (rund 500 Einheiten), dann
-  verkleinern. `einzeln()` für die Bibliothek (schlanke Kontur, alle Einzelheiten), `inszene()` für Räume (Kontur passt zur Umgebung).
-  `stoff()` schattiert mit einem dunkleren Ton des Materials und Schraffur, nicht mit Schwarz.
+- **Neue Gegenstände:** mit `fein.py` zeichnen, siehe nächster Punkt. Ältere stehen in `rock.py`: `stueck()` legt das Material zum Licht
+  versetzt auf seinen Schattenton, Materialfarben stehen dort paarweise (Grundton, Lichtschnitt). Keine gezackten Blitze, keine Kreuze im Kreis, keine Zackenräder (Nähe zu NS-Symbolen).
+- **Bausteine in `fein.py`:** groß zeichnen (rund 500 Einheiten), dann verkleinern. `einzeln()` für die Bibliothek (schlanke Kontur),
+  `inszene()` für Räume (Kontur passt zur Umgebung). `stoff()` schattiert mit einem dunkleren Ton des Materials, `schnitte()` setzt wenige
+  große Striche und dünnt kurze aus. Motive: `speisen.py` (Essen und Trinken), `einrichtung.py`, `festplatz.py` (Festivalplatz, Boxen).
+  Ihre Farben gelten unverändert für den Tag. Keine Farbwerte aus anderen Modulen verwenden, sonst ändern sich dort die Szenen.
 - **CI-Farben:** `CI_GRUEN`, `CI_GOLD`, `CI_LILA`, `CI_ROT` in `rock.py` für Stoffe, Lack, Aufkleber und Schilder verwenden, wo es passt.
 - **Logo:** steht in Gold auf Dunkelgrün.
 - **Eigene Schnitte:** `schnitte()` und `schraffur()` in `zeichnen.py`; `halme()`, `gestirn()`, `milane()` (aus `metal.py`) und

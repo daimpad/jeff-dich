@@ -11,15 +11,6 @@ def _kreis(r, x=0, y=0, ry=None, zittern=0.012, punkte=26):
     return m.L(q)
 
 
-def badewanne(p):
-    """Freistehende Wanne mit Loewenfuessen, Emaille mit abgeplatzten Stellen."""
-    o = ''.join(form(f'M{s * 62} -24Q{s * 88} -22 {s * 84} -6L{s * 92} 0L{s * 66} 0Q{s * 70} -12 {s * 54} -18Z', p['messing'], 3.6) for s in (-1, 1))
-    o += koerper('M-108 -96Q-104 -34 -66 -20Q0 -12 66 -20Q104 -34 108 -96Z', '#B9BDB2', '#E4E3D4', 5, schatten=16)
-    o += form('M-118 -106Q0 -98 118 -106Q124 -98 116 -90Q0 -82 -116 -90Q-124 -98 -118 -106Z', '#D8D8CA', 4.4)
-    o += P(''.join(keil((x, y), (x + U(5, 13), y + U(-3, 5)), U(3, 6)) for x, y in ((-70, -62), (-34, -36), (24, -50), (58, -66), (74, -44))), '#5C5F58')
-    return o + form('M88 -106L88 -132Q88 -146 74 -146L66 -146L66 -136L74 -136Q78 -136 78 -130L78 -106Z', p['messing'], 3.6) + form('M80 -152L102 -154L102 -146L80 -144Z', p['messing'], 3)
-
-
 def treckerreifen(p):
     """Hinterrad vom Traktor, von der Seite, grobe Stollen."""
     r, s = 74, []

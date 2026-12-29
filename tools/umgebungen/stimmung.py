@@ -4,6 +4,8 @@ import colorsys
 import re
 
 import rock
+import einrichtung
+import festplatz
 import speisen
 import tiere
 from objekte import NACHT, TAG
@@ -13,6 +15,8 @@ FEST = {'#131211': '#0D0E0E', '#E33E12': '#D8431A', '#F7871D': '#F28A1D', '#FFB9
         '#F2607A': '#A8455A', '#FBF6E9': '#E4DCC4', '#2C5FA8': '#2F5F98', '#A45BFF': '#8450BE', '#FFFFFF': '#FFFFFF', '#FFF': '#FFF'}
 # Fertig abgestimmte Farben: am Tag unverändert, nachts nur dunkler
 HANDFARBEN = {w for w in vars(tiere).values() if isinstance(w, str) and w.startswith('#')} | rock.FARBEN
+FEIN = speisen.FARBEN | einrichtung.FARBEN | festplatz.FARBEN
+LEUCHTET = speisen.LEUCHTET | einrichtung.LEUCHTET | festplatz.LEUCHTET
 
 
 def _werte(p):
@@ -28,9 +32,9 @@ def farbe(f, zeit):
         return FEST.get(f, f)
     if len(f) != 7:
         return f
-    if f in speisen.FARBEN and f not in HANDFARBEN:
+    if f in FEIN and f not in HANDFARBEN:
         # Mondlicht: alle Töne gleich gedämpft und etwas kühler, damit Creme und Weiß nachts nicht senfgelb werden
-        k = (1, 1, 1) if zeit == 'tag' or f in speisen.LEUCHTET else (0.69, 0.73, 0.76)
+        k = (1, 1, 1) if zeit == 'tag' or f in LEUCHTET else (0.69, 0.73, 0.76)
         return '#' + ''.join(f'{round(int(f[i:i + 2], 16) * v):02X}' for i, v in zip((1, 3, 5), k))
     h, l, s = colorsys.rgb_to_hls(*(int(f[i:i + 2], 16) / 255 for i in (1, 3, 5)))
     if f in HANDFARBEN:

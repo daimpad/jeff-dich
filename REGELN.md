@@ -35,6 +35,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 
 - Stil „Metal-Plattencover“ für alle Landschaften, Räume und Gegenstände: dunkle Grün- und Petroltöne, Glut als Akzent.
 - Rau und wie von Hand gezeichnet, nicht geometrisch. Nicht kindlich, nicht quietschbunt.
+- Gegenstände mit wenigen großen statt vielen kleinteiligen Texturen. Schatten sind ein dunklerer Ton des Materials mit ruhiger Kante,
+  keine ganz schwarzen oder ausgefransten Flächen.
 - Zwischen Realität und Fantasie: Die Eifel bleibt wiedererkennbar (Maare, kleine Kirche, Wald).
 - Räume: Der Zweck ist sofort klar, das Aussehen etwas überspitzt.
 - Vulkan: natürlich, etwas symmetrisch, nicht gestaucht, in verschiedenen Größen, überall nach dem Vorbild unseres Vulkans.
