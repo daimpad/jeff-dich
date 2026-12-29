@@ -16,6 +16,7 @@
  *   auf, ober                     0 bis 1 Unterlippe mit Kiefer senken, Oberlippe heben
  *   breit, rund, winkel           Mund breiter, gerundet, Mundwinkel hoch
  *   zaehne, zunge                 0 bis 1 sichtbar
+ *   strahlen                      0 bis 1, nur Köpfe mit mund.band: Lächeln als weißes Band, das auch beim Sprechen stehen bleibt
  */
 
 const klemme = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -102,11 +103,12 @@ export function verformung(mass, g) {
       Math.sin(Math.PI * k) ** (0.75 + (mund.flach ? -0.3 : 0.9) * rund) *
       (1 + (g.schief ?? 0) * (2 * k - 1));
     const senken = (g.auf ?? 0) * mund.weite;
+    const band = (g.strahlen ?? 0) * (mund.band ?? 0);
     if (unten) {
       const c = weich(abstand / mund.unten);
       const [k0, k1] = mund.kinn;
       const seitlich = x < x0 ? weich((x - k0) / (x0 - k0)) : weich((k1 - x) / (k1 - x1));
-      dy += senken * ((1 - c) * profil + c * 0.42 * seitlich);
+      dy += senken * ((1 - c) * profil + c * 0.42 * seitlich) + band * (1 - c) * profil;
     } else {
       // Lippen als Linien wölben sich beim Runden auch nach oben, sonst entsteht ein Dreieck
       const ober = (g.ober ?? 0) + (mund.flach ? 0.8 * rund * klemme(2 * (g.auf ?? 0), 0, 1) : 0);
@@ -280,6 +282,7 @@ export function mundForm(mund, g, feld) {
   const innen = punkte.filter((p) => p.u2 - p.o > 0.15);
   const flaeche = (oben, unten) => vieleck([...innen.map(oben), ...innen.map(unten).reverse()]);
   const zahnhoehe = mund.weite * 0.42 * klemme(g.zaehne ?? 0, 0, 1);
+  const band = (mund.band ?? 0) * klemme(g.strahlen ?? 0, 0, 1);
   const zunge = mund.weite * 0.5 * klemme(g.zunge ?? 0, 0, 1);
   return {
     oberlinie,
@@ -288,15 +291,20 @@ export function mundForm(mund, g, feld) {
       (p) => [p.x, p.o],
       (p) => [p.x, p.u2],
     ),
-    zaehne: zahnhoehe
+    zaehne: band
       ? flaeche(
           (p) => [p.x, p.o],
-          (p) => [
-            p.x,
-            p.o + Math.min((p.u2 - p.o) * 0.72, zahnhoehe) * weich(Math.min(p.u, 1 - p.u) / 0.24),
-          ],
+          (p) => [p.x, Math.min(p.u2, p.o + band)],
         )
-      : '',
+      : zahnhoehe
+        ? flaeche(
+            (p) => [p.x, p.o],
+            (p) => [
+              p.x,
+              p.o + Math.min((p.u2 - p.o) * 0.72, zahnhoehe) * weich(Math.min(p.u, 1 - p.u) / 0.24),
+            ],
+          )
+        : '',
     zunge: zunge
       ? flaeche(
           (p) => [
@@ -500,7 +508,7 @@ export function mundBei(spur, t, kinetik = KINETIK_GRUND) {
  * pause: mittlerer Abstand der Lidschläge in Sekunden. schlag: Dauer eines Lidschlags. lid: Ruhelage der Lider.
  * blick: wie weit und wie oft der Blick wandert. braue: wie stark die Brauen beim Sprechen mitgehen.
  * mund, breite: Größe der Mundbewegung. traegheit: weiche Übergänge zwischen Lauten, in Sekunden. schief: Mund öffnet auf einer Seite weiter.
- * kopf: Kopfbewegung beim Sprechen in Grad. doppelt: Anteil doppelter Lidschläge.
+ * grund: Ausdruck, der ohne eigene Angabe bestehen bleibt. kopf: Kopfbewegung beim Sprechen in Grad. doppelt: Anteil doppelter Lidschläge.
  */
 const KINETIK_GRUND = {
   pause: 3.8,
@@ -709,6 +717,46 @@ export const KINETIK = {
     schief: 0.25,
     kopf: 1.9,
   },
+  // Einstudiert: seltene, sehr kurze Lidschläge, starrer Blick, kaum Lippenbewegung. Das Strahlen bleibt in jeder Lage stehen
+  sickelzahn: {
+    pause: 7,
+    schlag: 0.15,
+    blick: [0.12, 4.2],
+    braue: 0.2,
+    mund: 0.5,
+    breite: 0.4,
+    traegheit: 0.045,
+    kopf: 0.6,
+    doppelt: 0,
+    grund: { strahlen: 1, winkel: 0.5 },
+  },
+  // Blasiert: gesenkte Lider, der Blick sucht den nächsten Spiegel, eine Mundseite führt
+  pfauenfigur: {
+    pause: 4.4,
+    schlag: 0.32,
+    lid: 0.12,
+    blick: [0.7, 2.1],
+    braue: 0.6,
+    mund: 0.95,
+    breite: 1.15,
+    schief: 0.26,
+    kopf: 2.1,
+    grund: { winkel: 0.4 },
+  },
+  // Einstudiert schön: langsamer Augenaufschlag, sorgfältig geformte Laute, der Blick hält lange
+  spiegelfigur: {
+    pause: 4.9,
+    schlag: 0.36,
+    lid: 0.07,
+    blick: [0.42, 2.9],
+    braue: 0.35,
+    mund: 0.9,
+    breite: 0.9,
+    traegheit: 0.058,
+    schief: -0.08,
+    kopf: 1.3,
+    grund: { winkel: 0.35 },
+  },
   // Bedächtig: seltene, langsame Lidschläge, der Blick wandert weit
   dreadfigur: {
     pause: 5.8,
@@ -786,8 +834,9 @@ function blickBei(figur, t, k) {
  * Lebendiges Gesicht zur Zeit t in Sekunden: Lidschläge, Blicksprünge, dazu Sprechen nach einer Lautspur.
  * blick: fester Blick [x, y] statt wandernder Augen. grund: Ausdruck, auf dem alles aufbaut, zum Beispiel { winkel: 0.4 }.
  */
-export function gesichtBei(figur, t, { spur = [], blick, grund = {} } = {}) {
+export function gesichtBei(figur, t, { spur = [], blick, grund: ausdruck = {} } = {}) {
   const k = kinetik(figur);
+  const grund = { ...k.grund, ...ausdruck };
   const mund = mundBei(spur, t, k);
   const zu = lidschlag(figur, t, k);
   const [bx, by] = blick ?? blickBei(figur, t, k);

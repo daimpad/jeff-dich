@@ -8,6 +8,7 @@
  * Winkel in Grad, 0 = Ruhelage. Arme und Beine: positiv = nach vorn. Knie und Ellbogen: positiv = beugen.
  * Kiefer: positiv = öffnen. Kopf und Oberkörper: positiv = nach hinten.
  */
+import { setzeRad } from './rad.js';
 import { setzeSpiel } from './instrument.js';
 import { setzeGesicht, verformungFuer } from './mimik.js';
 
@@ -183,6 +184,12 @@ const JE_FIGUR = {
   },
   grossauge: HAND_FREI,
   dreadfigur: HAND_FREI,
+  sickelzahn: HAND_FREI,
+  pfauenfigur: HAND_FREI,
+  spiegelfigur: {
+    ...HAND_FREI,
+    spiegel: { instrument: 'spiegel', oberarm_nah: 24, unterarm_nah: 72, kopf: 4 },
+  },
   gitarrist: {
     ...HAND_FREI,
     singen: { oberarm_nah: 67, unterarm_nah: 54, hand_nah: 14 },
@@ -294,6 +301,7 @@ export function setzePose(svg, winkelwerte = {}) {
     g.setAttribute('transform', `${lage}rotate(${winkel} ${px} ${py})`);
   }
   setzeSpiel(svg, pose.spiel, pose);
+  setzeRad(svg, pose.rad);
   setzeGesicht(svg, pose.gesicht);
   oeffneMund(svg, pose.kiefer ?? 0, verformungFuer(svg, pose.gesicht));
   kuerzeBeckenlinie(svg, pose.oberschenkel_nah ?? 0);
@@ -315,9 +323,10 @@ export function setzePose(svg, winkelwerte = {}) {
   zeige('[data-variante="auge_offen"]', pose.auge !== 'zu');
   zeige('[data-variante="auge_zu"]', pose.auge === 'zu');
   zeige('[data-instrument]', false);
-  // Mikrofon nur in einer Hand, möglichst der vorderen, Sticks in beiden
+  // Mikrofon und Handspiegel nur in einer Hand, möglichst der vorderen, Sticks in beiden
   const mikrohand = svg.querySelector('[data-teil="hand_nah"]') ? 'hand_nah' : 'hand_fern';
-  if (instrument === 'mikro') zeige(`[data-teil="${mikrohand}"] [data-instrument="mikro"]`, true);
+  if (['mikro', 'spiegel'].includes(instrument))
+    zeige(`[data-teil="${mikrohand}"] [data-instrument="${instrument}"]`, true);
   if (instrument === 'stick') zeige('[data-instrument="stick"]', true);
 }
 

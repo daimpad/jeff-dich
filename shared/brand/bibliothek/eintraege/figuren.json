@@ -138,5 +138,26 @@
     "thema": "figuren",
     "datei": "figuren/rigs/dreadfigur_front.svg",
     "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "sickelzahn",
+    "titel": "Sickelzahn, Porzellanfigur",
+    "thema": "figuren",
+    "datei": "figuren/rigs/sickelzahn_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "pfauenfigur",
+    "titel": "Pfauenmensch mit Spiegelrad",
+    "thema": "figuren",
+    "datei": "figuren/rigs/pfauenfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "spiegelfigur",
+    "titel": "Schöne mit Handspiegel",
+    "thema": "figuren",
+    "datei": "figuren/rigs/spiegelfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
   }
 ]
