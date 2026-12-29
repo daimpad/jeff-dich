@@ -20,7 +20,7 @@ const zeilen = Object.values(SATZ).map((s) => ({ ...s, bis: s.bis + 0.2 }));
 const PLATZ = 775;
 // Wer außer der Rollstuhlfahrerin vor der Bühne steht; die Äußeren sind nur im Querformat zu sehen
 const PUBLIKUM = [
-  ['grossauge', 520, 'vorn', 'jubel'],
+  ['fotofigur', 520, 'vorn', 'jubel'],
   ['wuschelfigur', 330, 'hinten', 'jubel'],
   ['rapfigur', 1370, 'hinten', 'faust'],
   ['tollenfigur', 1540, 'hinten', 'jubel'],
@@ -65,9 +65,7 @@ function Finale() {
           name={name}
           ansicht={ansicht}
           x={x}
-          y={
-            1064 - 10 * Math.abs(Math.sin((t + i * 0.13) * 6.283)) * (name === 'grossauge' ? 0 : 1)
-          }
+          y={1064 - 10 * Math.abs(Math.sin((t + i * 0.13) * 6.283))}
           hoehe={250}
           pose={poseFuerFrontal(name, pose)}
         />
