@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cancelRender, continueRender, delayRender, staticFile } from 'remotion';
 import {
+  BREITE_VORN,
   MASSE,
   STANDLINIE,
   setzeAutoproll,
@@ -13,20 +14,36 @@ import { useSekunde } from './format.js';
  * Fahrzeug mit Leuten: kompaktwagen, limousine, mofafahrer, rollerriese, rollerwinzling.
  * x ist die Mitte zwischen den Achsen, y die Standlinie der Räder. hoehe ist die Größe einer Figur in derselben Szene,
  * damit Fahrzeuge und Figuren zueinander passen. Die Räder drehen sich mit x, ohne zu rutschen.
+ * ansicht: seite, front oder ruecken; von vorn und hinten gibt strecke den Weg an, der die Räder dreht.
+ * farbe, besetzung, lichter und stimmung: Varianten, siehe steuerung.js.
  * licht: Name der Umgebung, wie bei Figur. versatz: Sekunden, gegen den Gleichschritt mehrerer Fahrzeuge.
  */
-export function Autoproll({ name, x, y, hoehe = 560, nach = 'links', licht, versatz = 0 }) {
+export function Autoproll({
+  name,
+  x,
+  y,
+  hoehe = 560,
+  nach = 'links',
+  licht,
+  versatz = 0,
+  ansicht = 'seite',
+  strecke,
+  ...varianten
+}) {
   const id = `proll${useId().replace(/\W/g, '')}`;
   const huelle = useRef(null);
   const [svg, setSvg] = useState(null);
   const [warten] = useState(() => delayRender(`Autoproll ${name}`));
   const t = useSekunde();
   const mass = hoehe / EINHEITEN;
-  const { mitte, breite: halb } = MASSE[name];
+  const seitlich = ansicht === 'seite';
+  const mitte = seitlich ? MASSE[name].mitte : 400;
+  const halb = seitlich ? MASSE[name].breite : BREITE_VORN[name];
+  const datei = seitlich ? name : `${name}_${ansicht}`;
   const gespiegelt = nach === 'rechts';
 
   useEffect(() => {
-    fetch(staticFile(`figuren/autoprolls/${name}.svg`))
+    fetch(staticFile(`figuren/autoprolls/${datei}.svg`))
       .then((antwort) => {
         if (!antwort.ok) throw new Error(`Autoproll ${name} fehlt`);
         return antwort.text();
@@ -40,7 +57,7 @@ export function Autoproll({ name, x, y, hoehe = 560, nach = 'links', licht, vers
         ),
       )
       .catch(cancelRender);
-  }, [name, id]);
+  }, [name, datei, id]);
 
   const inhalt = useMemo(() => ({ __html: svg ?? '' }), [svg]);
 
@@ -49,7 +66,10 @@ export function Autoproll({ name, x, y, hoehe = 560, nach = 'links', licht, vers
     const bild = huelle.current.querySelector('svg');
     const [vx, vy, vb, vh] = bild.getAttribute('viewBox').split(' ').map(Number);
     bild.style.cssText = `position:absolute;overflow:visible;left:${(vx - mitte) * mass}px;top:${(vy - STANDLINIE) * mass}px;width:${vb * mass}px;height:${vh * mass}px`;
-    setzeAutoproll(bild, t + versatz, { strecke: ((gespiegelt ? 1 : -1) * x) / mass });
+    setzeAutoproll(bild, t + versatz, {
+      strecke: (strecke ?? (gespiegelt ? 1 : -1) * x) / mass,
+      ...varianten,
+    });
     if (licht) {
       const { richtung, farbe } = lichtFuer(licht, x, y - hoehe * 0.4);
       beleuchte(

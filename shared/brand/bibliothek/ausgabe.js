@@ -8,6 +8,7 @@
 import { grundpose, poseFuer, setzePose } from '../figuren/rigs/steuerung.js';
 import { poseFuerFrontal, setzePoseFrontal } from '../figuren/rigs/steuerung-frontal.js';
 import { spielen } from '../figuren/rigs/instrument.js';
+import { baueAutoproll } from '../figuren/autoprolls/baustein.js';
 import { beleuchte, lichtFuer } from '../figuren/szenenlicht.js';
 
 // Figuren haben eine Zeichnung, Tag und Nacht unterscheiden sich im Licht der Szene
@@ -33,7 +34,10 @@ export function lade(datei) {
 }
 
 /** Fassungen einer Variante: { tag: Datei oder null, nacht: … }. Figuren gibt es auch ohne Szenenlicht. */
-export const fassungen = (v) => v.fassungen ?? v.lagen ?? { tag: v.rig, nacht: v.rig, ohne: v.rig };
+export const fassungen = (v) => {
+  const datei = v.rig ?? v.fahrzeug;
+  return v.fassungen ?? v.lagen ?? { tag: datei, nacht: datei, ohne: datei };
+};
 
 /** Datei, wenn diese Fassung fertig im Bestand liegt; sonst entsteht sie erst beim Laden. */
 export const fertigeDatei = (v, fassung) => v.fassungen?.[fassung];
@@ -70,6 +74,35 @@ function figurText(text, id, { ansicht, spielt, druck }, fassung) {
   return schreibe(svg);
 }
 
+/** Fahrzeug mit Leuten im Licht der Szene; { root, play, pause } wie bei baueElement(). */
+export async function fahrzeug(v, fassung) {
+  const auto = baueAutoproll(await lade(v.fahrzeug), v.wahl);
+  if (!LICHT[fassung]) return auto;
+  const ablage = document.createElement('div');
+  ablage.style.cssText = 'position:absolute;width:900px;opacity:0;pointer-events:none';
+  ablage.append(auto.root);
+  document.body.append(ablage);
+  const licht = lichtFuer(LICHT[fassung], 960, 600);
+  const [x, y] = licht.richtung;
+  beleuchte(
+    auto.root,
+    { ...licht, richtung: [v.wahl.spiegeln ? -x : x, y] },
+    `licht-fahrzeug-${lichter++}`,
+  );
+  ablage.remove();
+  auto.root.remove();
+  return auto;
+}
+let lichter = 0;
+async function fahrzeugText(v, fassung) {
+  const { root } = await fahrzeug(v, fassung);
+  for (const e of root.querySelectorAll('[display="none"]')) e.remove();
+  const [, , b, h] = root.getAttribute('viewBox').split(' ');
+  root.setAttribute('width', b);
+  root.setAttribute('height', h);
+  return schreibe(root);
+}
+
 /** Ebenen zu einem Bild stapeln; Kennungen je Ebene eindeutig, damit Masken und Verläufe nicht verwechselt werden. */
 function gestapelt(texte) {
   const box = lies(texte[0]).getAttribute('viewBox');
@@ -86,6 +119,7 @@ function gestapelt(texte) {
 
 export async function svgText(eintrag, v, fassung) {
   if (v.rig) return figurText(await lade(v.rig), eintrag.id, v, fassung);
+  if (v.fahrzeug) return fahrzeugText(v, fassung);
   if (v.lagen) return gestapelt(await Promise.all(v.lagen[fassung].map(lade)));
   return lade(v.fassungen[fassung]);
 }

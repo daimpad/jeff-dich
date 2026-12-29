@@ -72,6 +72,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Dazu kommen in Szenen mit Fahrzeugen ein einzelner Mofa-Fahrer auf einem ganz alten Mofa und eine Zweier-Gang auf E-Scootern:
   ein viel zu großer Typ und eine viel zu kleine Frau, die sich oben am Lenker festhält. Die beiden fahren wie bescheuert und sind
   extrem gezeichnet, eher fantastische Figuren.
+- Autoprolls, Mofa-Fahrer und Zweier-Gang gibt es wie die Band aus allen Perspektiven, dazu in Varianten.
 - Historische Figuren sind historisch korrekt und immer behutsam dargestellt.
   Beim Festival erscheinen sie wie eine alte Fotografie: Braun- und Cremetöne mit goldenem Schein, fest auf dem Boden, kein Spuk.
 - Figuren stehen immer im Licht ihrer Szene. Form, Gesicht und Farben bleiben dabei unverändert.

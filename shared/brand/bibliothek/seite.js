@@ -2,6 +2,7 @@
 import { baueElement } from './element.js';
 import { BEWEGUNGEN } from './bewegungen.js';
 import {
+  fahrzeug,
   fassungen,
   fertigeDatei,
   pngBlob,
@@ -211,6 +212,12 @@ function angaben(e) {
       e.gesicht && 'Augen und Mund beweglich',
       e.instrument && `mit ${e.instrument}`,
     ].filter(Boolean);
+  if (e.art === 'fahrzeug')
+    return [
+      'vorn, Seite und hinten',
+      `${e.varianten.length} Bilder`,
+      'Räder, Augen und Mund beweglich',
+    ];
   const viele = e.varianten.length > 1 && e.art === 'bild' && `${e.varianten.length} Bilder`;
   if (istMarke(e)) return [viele].filter(Boolean);
   return [
@@ -488,6 +495,8 @@ function zeigeDetail(e) {
   const buehne = h('div', { className: 'gross' });
   const inhalt = h('div', { className: 'angaben' });
   let nummer = 0;
+  let laufend;
+  $('detail').addEventListener('close', () => laufend?.pause(), { once: true });
 
   const zeige = async () => {
     const meine = ++nummer;
@@ -497,6 +506,14 @@ function zeigeDetail(e) {
       const el = baueElement(await svgText(e, wahl.v, fassung), optionen(wahl));
       if (!stand.laeuft) el.pause();
       neu = el.root;
+    } else if (e.art === 'fahrzeug') {
+      const auto = await fahrzeug(wahl.v, fassung);
+      if (meine === nummer) {
+        laufend?.pause();
+        laufend = auto;
+        if (stand.laeuft) auto.play();
+      }
+      neu = auto.root;
     } else if (e.ebenen && stand.laeuft && wahl.v === e.varianten[0])
       neu = await szeneInBewegung(e, fassung);
     else neu = await bild(e, wahl.v, fassung);
@@ -514,22 +531,18 @@ function zeigeDetail(e) {
   };
   function beschrifte() {
     if (e.varianten.length > 1) {
-      const bilder = e.art === 'bild' && e.varianten.length > 3;
+      const bilder = ['bild', 'fahrzeug'].includes(e.art) && e.varianten.length > 3;
       const position = varianten.scrollLeft;
       varianten.className = bilder ? 'reihe' : 'zeile';
       varianten.replaceChildren(
         ...e.varianten.map((v) => {
           const b = schalter(v.titel, v === wahl.v, waehle(v));
           const { fassung } = wahl;
-          if (bilder)
-            b.prepend(
-              h('img', {
-                loading: 'lazy',
-                src: `../${fertigeDatei(v, fassung)}`,
-                alt: '',
-                className: grund(fassung),
-              }),
-            );
+          if (bilder) {
+            const img = h('img', { loading: 'lazy', alt: '', className: grund(fassung) });
+            b.prepend(img);
+            adresse(e, v, fassung).then((src) => (img.src = src), console.error);
+          }
           return b;
         }),
       );

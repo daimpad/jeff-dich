@@ -149,6 +149,12 @@ export function beleuchte(svg, licht, id = `licht-${svg.dataset.figur}`) {
     svg.append(document.createElementNS(NS, 'defs'), huelle);
   }
   const kopf = svg.querySelector('[data-teil="kopf"]');
+  // Fahrzeuge ohne Leute haben keinen sichtbaren Kopf
+  if (!kopf?.getCTM() || !kopf.getBBox().width) {
+    huelle.previousElementSibling.innerHTML = lichtfilter(id, licht);
+    huelle.setAttribute('filter', `url(#${id})`);
+    return huelle.firstElementChild.id;
+  }
   const { x, y, width, height } = kopf.getBBox();
   const lage = huelle.getCTM().inverse().multiply(kopf.getCTM());
   const ecken = [
