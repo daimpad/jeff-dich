@@ -2236,6 +2236,12 @@ export const SZENEN = [
         'Totale',
         VertragTotale,
         'Die Band steht im Kreis. Der Vertrag läuft über den Boden zur Tür hinaus.',
+        [
+          [
+            'Bassistin',
+            'So ein Scheiß. Irgendwer hat uns bei dem Musikwettbewerb vom Sickelzahn angemeldet.',
+          ],
+        ],
       ],
       [
         'Halbnah, im Profil',
