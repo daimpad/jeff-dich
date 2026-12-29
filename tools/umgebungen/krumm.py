@@ -2,6 +2,7 @@
 
 Gerade Kanten werden zu leicht gebogenen, Anschlüsse bleiben geschlossen, weil jeder Punkt durch dasselbe Feld läuft.
 Untergruppen mit eigenem `transform` (Wappen, Mäher) wandern mit, behalten aber ihre Form.
+Pfade mit `data-fein` (Schrift) kommen zehnfach vergrößert in eine verkleinerte Gruppe und behalten so glatte Kanten.
 """
 
 import math
@@ -89,6 +90,10 @@ def krumm(text, g, schritt=14):
             return m[0]
         if name == 'g':
             return re.sub(r'(transform="translate\()(\S+) ([^)]+)\)', lambda q: '{}{} {})'.format(q[1], *map(n, g(float(q[2]), float(q[3])))), m[0])
+        if name == 'path' and 'data-fein' in att:
+            fein = _pfad(re.search(r' d="([^"]*)"', att)[1], lambda x, y: [10 * z for z in g(x, y)], schritt)
+            rest = re.sub(r' data-fein="1"| d="[^"]*"', '', att)
+            return f'<g transform="scale(.1)"><path{rest} d="{fein}"/></g>'
         if name == 'path':
             return re.sub(r' d="([^"]*)"', lambda q: f' d="{_pfad(q[1], g, schritt)}"', m[0])
         if name in ('circle', 'ellipse'):

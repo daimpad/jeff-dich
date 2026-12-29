@@ -89,7 +89,7 @@ ELEMENTE = {
     'fachwerkhaus': ('Fachwerkhaus an der Kirche', 'bauten', st.fachwerkhaus, (-194, -190, 430, 202)),
     'scheune': ('Scheune mit Hufeisen', 'bauten', st.scheune, (-146, -174, 314, 184)),
     'buergerhaus': ('Bürgerhaus Steiningen', 'bauten', st.buergerhaus, (-242, -186, 494, 202)),
-    'maeherladen': ('Rasenmäher-Fachhandel', 'bauten', st.maeherladen, (-214, -144, 394, 168)),
+    'maeherladen': ('Rasenmäher-Fachhandel', 'bauten', st.maeherladen, (-222, -182, 414, 208)),
     'friedhof': ('Friedhof mit Linden', 'bauten', st.friedhof, (-216, -230, 432, 240)),
     'haltestelle': ('Bushaltestelle im Dorf', 'bauten', st.haltestelle, (-112, -142, 232, 152)),
     'dorf-steiningen': ('Steiningen aus der Ferne', 'bauten', st.dorf, (-530, -340, 1070, 360)),
@@ -98,9 +98,9 @@ ELEMENTE = {
     'hufeisen': ('Hufeisen', 'zeichen', st.hufeisen, (-36, -62, 72, 70)),
     'holzpolter': ('Brennholz am Dorfrand', 'bauten', lambda p: st.holzpolter(p, 300, 74, 3), (-12, -92, 326, 102)),
     'linde': ('Linde', 'pflanzen', lambda p: st.linde(p, 300, 6), (-140, -306, 280, 316)),
+    'aufsitzmaeher': ('Aufsitzmäher', 'technik', st.aufsitzmaeher, (-72, -106, 146, 114)),
+    'handmaeher': ('Schiebemäher', 'technik', st.handmaeher, (-76, -78, 116, 84)),
     'pferd': ('Pferd mit Irokese', 'tiere', wild.pferd, (-164, -264, 316, 276)),
-    'aufsitzmaeher': ('Aufsitzmäher', 'technik', st.aufsitzmaeher, (-62, -90, 126, 96)),
-    'handmaeher': ('Schiebemäher', 'technik', st.handmaeher, (-72, -70, 110, 76)),
 }
 
 # Gegenstände aus objekte.py, objekte_festival.py, moebel.py und tiere.py: Thema -> Titel. Ohne Eintrag landen sie unter „Weitere“.
