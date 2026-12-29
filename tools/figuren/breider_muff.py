@@ -10,7 +10,7 @@ import math
 
 import muff as m
 from metal import K, L, P, U, keil, wuerfeln
-from muff import F, auge, lippe
+from muff import F, auge
 from tusche import tusche
 from zeichnen import neue_id, rund, zurueck
 
@@ -25,6 +25,8 @@ FELL = {
 SABBER = {'nacht': ('#B9CDB4', '#EEF5E6', '#86A08A'), 'tag': ('#CFE0C6', '#FAFDF2', '#9DB69C')}
 MOOS = {'nacht': ('#3F5238', '#5C7349', '#7E9560'), 'tag': ('#5B6E45', '#7D9259', '#A2B476')}
 SOCKE = {'nacht': ('#3D6660', '#C9C7B6', '#8F8E80'), 'tag': ('#4E827A', '#EAE3D0', '#B3AC9B')}
+# Mundhöhle, Zunge, Zungenlicht, Zahn: warm und gedämpft, damit der offene Mund kein schwarzes Loch ist
+RACHEN = {'nacht': ('#2E2219', '#7C4A44', '#96605A', '#BDB387'), 'tag': ('#3A2A1E', '#A3605A', '#BF7C72', '#DDD2A4')}
 farbe = {}
 
 # Umriss im Verhältnis zur halben Breite: hängende Flanken, flacher Buckel, unten auseinandergelaufen
@@ -120,29 +122,72 @@ def polster(b):
     dunkel, mittel, hell = farbe['moos']
     kissen = [(-b, 5), (-b * 0.92, -7), (-b * 0.6, -13), (-b * 0.35, -11), (-b * 0.05, -19), (b * 0.3, -14), (b * 0.6, -15), (b * 0.95, -5), (b, 6), (b * 0.5, 11), (0, 9), (-b * 0.5, 12)]
     k = m.wellig(kissen, 1.6, 5)
-    o = P(tusche(rund(k, True), 4, 1), K) + P(L(k), dunkel)
+    # Kontur nur oben: Unten verschwindet das Polster im Fell
+    o = P(tusche(rund(kissen[:9]), 5, 1), K) + P(L(k), dunkel)
     o += P(rund([(-b * 0.7, -4), (-b * 0.4, -8), (0, -14), (b * 0.5, -10), (b * 0.8, -3), (b * 0.3, 1), (-b * 0.3, 1)], True), mittel)
     halme = ''
     for _ in range(int(b * 0.8)):
         x, y = U(-b * 0.85, b * 0.85), U(-10, 7)
         halme += keil((x, y), (x + U(-3, 3), y - U(5, 11)), U(1.4, 2.4), U(-0.2, 0.2))
-    return o + P(halme, hell)
+    o += P(halme, hell)
+    # Das Fell wächst von unten über das Polster, einzelne Triebe hängen heraus
+    triebe = ''.join(keil((x, 6), (x + U(-4, 4), 6 + U(12, 26)), U(2.2, 3.4), U(-0.2, 0.2)) for x in (-b * 0.6, -b * 0.1, b * 0.45))
+    return o + P(triebe, mittel) + straehnen(-b, b, 14, int(b * 0.42), hoch=(9, 19))
+
+
+def straehnen(x0, x1, y, anz, hoch=(14, 26)):
+    """Haarbüschel, die von y nach oben über einen Gegenstand greifen: So steckt er im Fell und klebt nicht darauf."""
+    lage = {'grau': '', 'matt': ''}
+    for i in range(anz):
+        x = x0 + (x1 - x0) * (i + U(0.1, 0.9)) / anz
+        lage['matt' if i % 3 == 2 else 'grau'] += keil((x, y + U(0, 5)), (x + U(-6, 6), y - U(*hoch)), U(3.4, 5.4), U(-0.2, 0.2))
+    return ''.join(P(d, F[f]) for f, d in lage.items())
 
 
 def socke():
-    """Weiße Tennissocke mit zwei Ringeln."""
+    """Weiße Tennissocke mit zwei Ringeln. Nullpunkt = Bund: Dort hält das Fell sie fest, darunter hängt sie frei."""
     streifen, creme, tief = farbe['socke']
     form = [(-17, -56), (0, -59), (17, -56), (17, -20), (19, 4), (36, 14), (50, 26), (46, 41), (28, 46), (4, 38), (-15, 24), (-19, 4), (-16, -22)]
     i = neue_id('s')
     d = rund(form, True)
-    o = f'<clipPath id="{i}"><path d="{d}"/></clipPath>' + P(tusche(d, 7, 1), K) + P(d, creme) + f'<g clip-path="url(#{i})">'
+    rand = rund(form[2:] + form[:1])  # oben offen, dort greift das Fell über den Bund
+    o = f'<clipPath id="{i}"><path d="{d}"/></clipPath>' + P(tusche(rand, 7, 1), K) + P(d, creme) + f'<g clip-path="url(#{i})">'
     o += P(rund([(-22, -60), (-9, -58), (-9, -10), (-6, 12), (8, 28), (30, 37), (48, 36), (40, 60), (-34, 36)], True), tief)
     for y in (-43, -30):
         o += P(rund([(-26, y), (0, y + 3), (26, y), (26, y + 6), (0, y + 9), (-26, y + 6)], True), streifen)
-    return o + '</g>' + P(tusche(d, 2.6, 1), K) + P(keil((14, 6), (0, 17), 2.4, 0.2), K)
+    o += '</g>' + P(tusche(rand, 2.6, 1), K) + P(keil((14, 6), (0, 17), 2.4, 0.2), K)
+    schatten = P(rund([(x + 11, y + 9) for x, y in form], True), F['schatten'][1])
+    # Oben greift das Fell von beiden Seiten über den Bund
+    bueschel = ''
+    for i in range(11):
+        x = -21 + i * 4.2
+        bueschel += P(keil((x + U(-3, 3), U(-19, -11)), (x + U(-5, 5), U(10, 24)), U(5.5, 7.5), U(-0.25, 0.25)), F[('grau', 'grau', 'hell', 'grau', 'matt')[i % 5]])
+    return f'<g data-teil="socke"><g transform="translate(0 56)">{schatten}{o}</g></g>{bueschel}'
 
 
 # --- Gesicht: schwere Lider, darunter ein breiter, schlaffer Mund ----------------------------
+
+def maul(oben, unten, rand=4, zunge=True, zaehne=()):
+    """Offener Mund mit Mundhöhle, Zunge und einzelnen schiefen Zähnen; zaehne = (Lage -1 bis 1, Breite, Höhe) am Oberkiefer."""
+    hoehle, fleisch, glanz, zahn = farbe['rachen']
+    d, i = rund(oben + unten[::-1], True), neue_id('maul')
+    x0, x1 = min(a for a, _ in unten), max(a for a, _ in unten)
+    y1 = max(b for _, b in unten)
+    y0 = min(b for _, b in oben)
+    h, w = y1 - y0, (x1 - x0) / 2
+    o = ''
+    if zunge:
+        ruecken = [(-w * 0.72, y1 + 8), (-w * 0.62, y1 - h * 0.24), (-w * 0.26, y1 - h * 0.42), (w * 0.02, y1 - h * 0.34), (w * 0.3, y1 - h * 0.44), (w * 0.64, y1 - h * 0.22), (w * 0.72, y1 + 8)]
+        o += P(rund(ruecken, True), fleisch) + P(tusche(rund(ruecken[:-1]), 2.4, 1), K)
+        o += P(keil((-w * 0.44, y1 - h * 0.24), (-w * 0.12, y1 - h * 0.31), 4.4, -0.16), glanz) + P(keil((w * 0.03, y1 - h * 0.28), (w * 0.02, y1), 2.6, 0.06), hoehle)
+    for lage, b, l in zaehne:
+        x = lage * w
+        y = min((abs(px - x), py) for px, py in oben)[1] - 7
+        z = [(x - b / 2, y), (x + b / 2, y), (x + b * 0.44, y + 7 + l * 0.7), (x + b * 0.12, y + 7 + l), (x - b * 0.4, y + 7 + l * 0.84)]
+        o += P(rund(z, True, 9), zahn) + P(tusche(rund(z, True, 9), 2.4, 1), K)
+    o = f'<clipPath id="{i}"><path d="{d}"/></clipPath>' + P(d, hoehle) + f'<g clip-path="url(#{i})">{o}</g>' + P(tusche(d, rand + 1.2, 1), K)
+    return o + P(keil((x0 * 0.55, y1 + 8), (x1 * 0.55, y1 + 8), 2.2, 0.12), F['tief'])
+
 
 def haengt(tiefe=0, offen=0, breit=92):
     """Breiter Mund mit hängender Unterlippe; offen = Höhe der Öffnung."""
@@ -150,21 +195,21 @@ def haengt(tiefe=0, offen=0, breit=92):
     if not offen:
         o = P(tusche(rund([(x, y + tiefe * (abs(x) / breit) ** 2) for x, y in ob]), 5.6, 1), K)
         return o + P(keil((-breit * 0.42, 14), (breit * 0.42, 15), 3.4, 0.14), F['tief'])
-    return lippe(ob, [(-breit * 0.94, 8), (-breit * 0.6, offen * 0.8), (0, offen), (breit * 0.6, offen * 0.8), (breit * 0.94, 9)], 4)
+    return maul(ob, [(-breit * 0.94, 8), (-breit * 0.6, offen * 0.8), (0, offen), (breit * 0.6, offen * 0.8), (breit * 0.94, 9)], 4, zaehne=((-0.34, 13, 11), (0.42, 10, 8)) if offen > 30 else ((-0.34, 12, 5),))
 
 
 MUND = {
     'zu': lambda: haengt(),
     'a': lambda: haengt(offen=38, breit=74),
-    'o': lambda: lippe([(-26, -8), (-12, -19), (12, -19), (26, -8)], [(-26, 8), (-12, 22), (12, 22), (26, 8)], 4),
-    'u': lambda: lippe([(-17, -5), (-8, -12), (8, -12), (17, -5)], [(-17, 5), (-8, 13), (8, 13), (17, 5)], 4, False),
+    'o': lambda: maul([(-26, -8), (-12, -19), (12, -19), (26, -8)], [(-26, 8), (-12, 22), (12, 22), (26, 8)], 4, zaehne=((-0.2, 11, 8),)),
+    'u': lambda: maul([(-17, -5), (-8, -12), (8, -12), (17, -5)], [(-17, 5), (-8, 13), (8, 13), (17, 5)], 4, False),
     'e': lambda: haengt(offen=18, breit=80),
     'm': lambda: haengt(tiefe=3, breit=72),
     'schmollt': lambda: haengt(tiefe=19, breit=82),
     'grinst': lambda: haengt(tiefe=-22, breit=100),
     'schief': lambda: P(tusche(rund([(-60, 8), (-24, 0), (18, 0), (62, 12)]), 5.6, 1), K) + P(keil((-22, 14), (30, 17), 3.4, 0.14), F['tief']),
-    'gaehnt': lambda: lippe([(-46, -14), (-24, -34), (24, -34), (46, -14)], [(-50, 18), (-28, 40), (28, 40), (50, 18)], 4.4),
-    'schrei': lambda: lippe([(-50, -8), (-34, -34), (0, -42), (34, -34), (50, -8)], [(-58, 26), (-38, 50), (0, 58), (38, 50), (58, 26)], 4.6),
+    'gaehnt': lambda: maul([(-46, -14), (-24, -34), (24, -34), (46, -14)], [(-50, 18), (-28, 40), (28, 40), (50, 18)], 4.4, zaehne=((-0.3, 14, 13), (0.44, 11, 9))),
+    'schrei': lambda: maul([(-50, -8), (-34, -34), (0, -42), (34, -34), (50, -8)], [(-58, 26), (-38, 50), (0, 58), (38, 50), (58, 26)], 4.6, zaehne=((-0.26, 15, 14), (0.36, 12, 10))),
 }
 # Unterlippe je Mund (links nach rechts, in den Maßen des Munds): hier löst sich der Sabber, nie im Mund oder darüber
 def _offen(offen, breit):
@@ -216,7 +261,7 @@ def sabber(b, mund, y0, mehr=1):
     o = ''
     for x, inhalt in ((kurz * s, faden(0, True)), (lang * s, faden(l * mehr))):
         a, y, w = b.am_mund(2, y0, x, lippe_y(mund, x))
-        o += f'<g transform="translate({a:.1f} {y:.1f}) scale({w:.2f} 1)">{inhalt}</g>'
+        o += f'<g transform="translate({a:.1f} {y:.1f}) scale({w:.2f} 1)"><g data-teil="tropfen">{inhalt}</g></g>'
     return f'<g data-teil="sabber">{o}</g>'
 
 
@@ -230,7 +275,7 @@ AUSDRUCK = {  # linkes Auge, rechtes Auge, Mund
     'ertappt': (dict(offen=0.95), dict(offen=0.7), 'u'),
     'ratlos': (dict(offen=0.62, blick=(5, -5)), dict(offen=0.36, blick=(5, 0)), 'schief'),
     'eingenickt': (dict(zu=True), dict(zu=True), 'zu'),
-    'panik': (dict(offen=1.4, b=50, schraeg=-0.16), dict(offen=1.3, b=46, schraeg=-0.16), 'schrei'),
+    'panik': (dict(offen=1.22, b=50, schraeg=-0.16), dict(offen=1.12, b=46, schraeg=-0.16), 'schrei'),
 }
 
 
@@ -238,10 +283,13 @@ def gesicht(b, ausdruck, mund=None):
     li, re, mu = AUSDRUCK[ausdruck]
     mu = mund or mu
     gross = lambda a, s: f'<g transform="scale(1.35)">{auge(**a, seite=s)}</g>'
-    hoch = {'gaehnt': 16, 'schrei': 18}.get(mu, 0)
+    # Weit offene Münder brauchen Platz: Die Augen rücken nach oben, der Mund nach unten, damit nichts zusammenstößt
+    hoch, runter = {'gaehnt': (16, -9.6), 'schrei': (34, 20)}.get(mu, (0, 0))
+    if mu == 'schrei' and abs(math.sin(b.g)) > 0.8:
+        hoch = 20  # höher säße das hintere Auge schon jenseits der Kante
     o = b.auf(-52, -196 - hoch, f'<g data-teil="auge-links">{gross(li, -1)}</g>') + b.auf(52, -194 - hoch, f'<g data-teil="auge-rechts">{gross(re, 1)}</g>')
-    o += b.auf(2, -124 - hoch * 0.6, f'<g data-teil="mund" data-mund="{mu}">{MUND[mu]()}</g>')
-    o += sabber(b, mu, -124 - hoch * 0.6, 1.45 if ausdruck == 'eingenickt' else 1)
+    o += b.auf(2, -124 + runter, f'<g data-teil="mund" data-mund="{mu}">{MUND[mu]()}</g>')
+    o += sabber(b, mu, -124 + runter, 1.45 if ausdruck == 'eingenickt' else 1)
     return f'<g data-teil="gesicht" data-ausdruck="{ausdruck}">{o}</g>'
 
 
@@ -262,7 +310,7 @@ def breider_muff(ansicht='vorn', ausdruck='gelangweilt', mund=None):
     o += leib(h, feld, licht, w, False, speck(b))
     for x, y, gr in ((-196, -262, 30), (-138, -290, 44), (-232, -214, 19)):
         o += b.haften(x, y, polster(gr), -8)
-    o += b.haften(212, -236, socke(), -44) + b.haften(-150, -150, f'<g transform="scale(1.3)">{m.kronkorken()}</g>', 0, True)
+    o += b.haften(206, -262, socke(), 0, gerade=True) + b.haften(-150, -150, f'<g transform="scale(1.3)">{m.kronkorken()}</g>', 0, True)
     c = math.cos(b.g)
     vorn = m.faden([(-300 * c, -40), (-352 * c, -8), (-396 * c, -18), (-420 * c, 2)], 'grau', 2.4) if abs(c) > 0.6 else ''
     return f'<g data-teil="koerper">{o}</g>{"" if ansicht == "hinten" else gesicht(b, ausdruck, mund)}<g data-teil="faden">{vorn}</g>'
@@ -278,7 +326,7 @@ def bilder():
 def baue():
     for zeit, ordner in (('nacht', ZIEL), ('tag', ZIEL / 'tag')):
         F.update(FELL[zeit])
-        farbe.update(moos=MOOS[zeit], socke=SOCKE[zeit], sabber=SABBER[zeit])
+        farbe.update(moos=MOOS[zeit], socke=SOCKE[zeit], sabber=SABBER[zeit], rachen=RACHEN[zeit])
         ordner.mkdir(parents=True, exist_ok=True)
         for i, (name, angaben) in enumerate(bilder().items(), 1):
             zurueck(i * 1000)
