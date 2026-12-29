@@ -282,6 +282,7 @@ function Dorf() {
             frei
             name="saengerin"
             ansicht="vorn"
+            licht="raeume/backhaus_nacht"
             x={0}
             y={190}
             hoehe={680}
@@ -323,8 +324,9 @@ function Dorf() {
 const RAEUME = [
   {
     name: 'kneipe',
+    stand: [620, 945, 690],
     ab: 0,
-    blick: [960, 520],
+    blick: [960, 1080],
     figur: 'bassistin',
     pose: 'faust',
     quer: {
@@ -334,8 +336,6 @@ const RAEUME = [
         [0.49, 0.6],
         [-0.03, 0.54],
       ],
-      fuss: [0.16, 0.86],
-      hoehe: 760,
     },
     hoch: {
       punkte: [
@@ -344,14 +344,13 @@ const RAEUME = [
         [1.05, 0.25],
         [-0.05, 0.31],
       ],
-      fuss: [0.25, 0.42],
-      hoehe: 760,
     },
   },
   {
     name: 'kino',
+    stand: [1330, 985, 740],
     ab: 1,
-    blick: [960, 400],
+    blick: [960, 1080],
     figur: 'fotofigur',
     pose: 'jubel',
     quer: {
@@ -361,8 +360,6 @@ const RAEUME = [
         [1.03, 0.56],
         [0.44, 0.48],
       ],
-      fuss: [0.82, 0.8],
-      hoehe: 720,
     },
     hoch: {
       punkte: [
@@ -371,41 +368,37 @@ const RAEUME = [
         [1.05, 0.52],
         [-0.05, 0.54],
       ],
-      fuss: [0.76, 0.67],
-      hoehe: 760,
     },
   },
   {
     name: 'bushaltestelle',
+    stand: [900, 960, 740],
     ab: 2,
-    blick: [1040, 580],
+    blick: [1040, 1080],
     figur: 'rollstuhlfahrerin',
     pose: 'jubel',
     quer: {
       punkte: [
-        [0.46, 0.5],
-        [1.03, 0.44],
+        [0.46, 0.49],
+        [1.03, 0.55],
         [1.03, 1.04],
         [0.4, 1.04],
       ],
-      fuss: [0.66, 1.0],
-      hoehe: 640,
     },
     hoch: {
       punkte: [
-        [-0.05, 0.51],
-        [1.05, 0.49],
+        [-0.05, 0.53],
+        [1.05, 0.515],
         [1.05, 0.77],
         [-0.05, 0.74],
       ],
-      fuss: [0.3, 0.83],
-      hoehe: 700,
     },
   },
   {
     name: 'dorfgemeinschaftshaus',
+    stand: [960, 955, 760],
     ab: 3,
-    blick: [960, 440],
+    blick: [960, 1080],
     figur: 'schlagzeuger',
     pose: 'sticks',
     quer: {
@@ -415,18 +408,14 @@ const RAEUME = [
         [0.46, 1.04],
         [-0.03, 1.04],
       ],
-      fuss: [0.3, 1.12],
-      hoehe: 720,
     },
     hoch: {
       punkte: [
-        [-0.05, 0.73],
-        [1.05, 0.75],
+        [-0.05, 0.74],
+        [1.05, 0.765],
         [1.05, 1.03],
         [-0.05, 1.03],
       ],
-      fuss: [0.7, 1.05],
-      hoehe: 780,
     },
   },
 ];
@@ -454,39 +443,12 @@ function Raeume() {
           </Papier>
         );
       })}
-      {/* Die Figuren treten aus ihren Bildern heraus */}
-      <Ausschnitt>
-        {RAEUME.map((raum, i) => {
-          if (s < raum.ab) return null;
-          const { fuss, hoehe } = raum[hoch ? 'hoch' : 'quer'];
-          const [x, y] = p(fuss);
-          const wipp = Math.abs(Math.sin(s * Math.PI));
-          return (
-            <Ding
-              key={raum.name}
-              x={x}
-              y={y + h * 0.4 * (1 - da(raum)) - 34 * wipp}
-              dreh={(i % 2 ? 1 : -1) * 4 * Math.sin(s * Math.PI)}
-            >
-              <Figur
-                frei
-                name={raum.figur}
-                ansicht="vorn"
-                x={0}
-                y={0}
-                hoehe={hoehe}
-                pose={poseFuerFrontal(raum.figur, raum.pose)}
-              />
-            </Ding>
-          );
-        })}
-      </Ausschnitt>
     </AbsoluteFill>
   );
 }
 
-/** Füllt das Vieleck mit einem Raum und fährt auf dessen Blickpunkt zu. */
-function Raumbild({ name, blick, punkte, ab }) {
+/** Füllt das Vieleck mit einem Raum und fährt auf dessen Blickpunkt zu. Die Figur steht im Raum auf dem Boden. */
+function Raumbild({ name, blick, punkte, ab, figur, pose, stand: [x, y, hoehe] }) {
   const s = useSchlag();
   const [xs, ys] = [punkte.map((q) => q[0]), punkte.map((q) => q[1])];
   const [x1, x2] = [Math.min(...xs) - 20, Math.max(...xs) + 20];
@@ -495,17 +457,29 @@ function Raumbild({ name, blick, punkte, ab }) {
   const lage = (mitte, von, bis, ganz) =>
     klemme((von + bis) / 2 - mitte * mass, bis - ganz * mass, von);
   return (
-    <Img
-      src={staticFile(`umgebungen/raeume/${name}_nacht.svg`)}
+    <div
       style={{
         position: 'absolute',
-        maxWidth: 'none',
         left: lage(blick[0], x1, x2, 1920),
         top: lage(blick[1], y1, y2, 1080),
-        width: 1920 * mass,
-        height: 1080 * mass,
+        transform: `scale(${mass})`,
+        transformOrigin: '0 0',
       }}
-    />
+    >
+      <Img
+        src={staticFile(`umgebungen/raeume/${name}_nacht.svg`)}
+        style={{ position: 'absolute', maxWidth: 'none', width: 1920, height: 1080 }}
+      />
+      <Figur
+        name={figur}
+        ansicht="vorn"
+        licht={`raeume/${name}_nacht`}
+        x={x}
+        y={y}
+        hoehe={hoehe}
+        pose={{ ...poseFuerFrontal(figur, pose), kopf: 4 * Math.sin(s * Math.PI) }}
+      />
+    </div>
   );
 }
 
@@ -535,7 +509,7 @@ function Wald() {
         <Ding
           key={name}
           x={b * [0.14, 0.86, 0.55][i]}
-          y={h * (hoch ? 0.72 : 0.9)}
+          y={h * (hoch ? 0.86 : 0.9)}
           mass={(hoch ? 1.9 : 1.8) * feder((s - 0.5 * i) * SCHLAG, 8, 18)}
         >
           <Element name={name} x={0} y={0} />
@@ -617,7 +591,8 @@ function Wischer({ children }) {
   const { b, h, hoch } = useBild();
   const s = useSchlag();
   const x = mische(-0.35, 1.45, klemme(s / 1.6)) * b;
-  const hoehe = hoch ? 1500 : 1050;
+  const hoehe = hoch ? 1500 : 1000;
+  const boden = h * (hoch ? 0.9 : 0.96);
   return (
     <AbsoluteFill>
       <Papier
@@ -632,14 +607,27 @@ function Wischer({ children }) {
       >
         {children}
       </Papier>
+      {/* Der Weg, auf dem sie rollt */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: boden - 26 + (h - boden + 60) * stufe(s, 1.5, 2),
+          width: b,
+          height: h,
+          background: '#0f1a12',
+          borderTop: '7px solid #0b0b0d',
+        }}
+      />
       {s < 1.8 && (
         <Ausschnitt breit={8}>
           <Figur
             frei
             name="elfe"
             nach="rechts"
+            licht="landschaften/buchenwald_nacht"
             x={x}
-            y={h * (hoch ? 0.9 : 1.0)}
+            y={boden}
             hoehe={hoehe}
             pose={{
               ...rollen(x / (RADWEG * (hoehe / EINHEITEN))),
