@@ -6,6 +6,7 @@ from pathlib import Path
 
 from objekte import *  # noqa: F403
 from bewegung import glutfluss, stil, teil
+from metal import milane
 from vulkane import HAUPTLAUF, LINIEN, Berg, zeichne, vulkan_klein, vulkan_mittel
 from zeichnen import *  # noqa: F403
 
@@ -23,14 +24,6 @@ def gestirn(p, x, y, r=92):
         a = (x + math.cos(w) * q, y + math.sin(w) * q)
         krater.append((a, (a[0] + z.uniform(-4, 6), a[1] + z.uniform(8, 20)), z.uniform(2, 5), 0.25))
     return gruppe('gestirn', o, schnitte(krater, p['mond2'], z))
-
-
-def fledermaeuse(orte):
-    d = ''
-    for x, y, g in orte:
-        d += (f'M{n(x)} {n(y)}Q{n(x - 16 * g)} {n(y - 16 * g)} {n(x - 44 * g)} {n(y - 10 * g)}Q{n(x - 26 * g)} {n(y - 3 * g)} {n(x - 8 * g)} {n(y + 10 * g)}'
-              f'L{n(x + 4 * g)} {n(y + 8 * g)}Q{n(x + 20 * g)} {n(y - 6 * g)} {n(x + 42 * g)} {n(y - 18 * g)}Q{n(x + 16 * g)} {n(y - 20 * g)} {n(x)} {n(y)}Z')
-    return gruppe('fledermaeuse', pfad(d, LINIE, 0))
 
 
 def himmel(p, grenzen=(0, 210, 380, 520), sterne=True, mond=None):
@@ -247,7 +240,7 @@ def vulkaneifel(p, ebenen=False):
         gruppe('basaltorgel', setze(basaltsaeulen, 1742, 1064, 0.96, p=p), setze(felsbrocken, 1548, 1058, 0.8, p=p), setze(felsbrocken, 1604, 1076, 0.5, p=p, spiegeln=True)),
         gruppe('ginster', setze(ginster, 116, 1010, 1.1, p=p), setze(ginster, 300, 1052, 0.85, p=p, seed=7), setze(ginster, 1424, 1060, 0.7, p=p, seed=12)),
     )
-    hinten = [himmel(p, mond=(1262, 214, 86)), fledermaeuse(((1120, 150, 1), (1060, 196, 0.7), (1176, 100, 0.6), (1420, 260, 0.6))), '' if nacht else wolken(p), fern, gruppe('steineberger-ley', ley)]
+    hinten = [himmel(p, mond=(1262, 214, 86)), milane(((1060, 170, 0.9), (1424, 118, 0.6))), '' if nacht else wolken(p), fern, gruppe('steineberger-ley', ley)]
     if not ebenen:
         return mit_vorlagen(*hinten, gruppe('vulkan', aus, v, hz), guertel, gruppe('wiesen', boden), see, wolke, dorf, kap, vg)
     glut = setze(lambda: glutfluss([gekappt(a[1:], -118) for a in linien]), vx, vy, vs) + glutfluss([lauf[1:]], 1.6)
@@ -396,9 +389,9 @@ def buehne(p, band=False, ebenen=False):
     acker = flaeche([(-20, 800), (400, 780), (960, 790), (1500, 780), (1940, 804)], 1080, p['wiese'])
     zelte = gruppe('zelte', setze(zelt, 190, 838, 0.7, 0.95, p=p, farbe='#1E8A98', dunkel='#156873'), setze(zelt, 78, 872, 1, 0.95, p=p), setze(zelt, 1752, 840, 0.7, 0.95, p=p, farbe='#D93A1E', dunkel='#A32A14'), setze(zelt, 1846, 880, 1, 0.95, p=p, spiegeln=True, farbe='#8A4FB0', dunkel='#633481'))
     feld = flaeche([(-20, 964), (400, 958), (960, 962), (1500, 958), (1940, 966)], 1080, p['wiese'], 0.9)
-    gitter = gruppe('absperrung', ''.join(setze(absperrung, 120 + i * 168, 1050, 1.08, spiegeln=i % 3 == 1) for i in range(11)))
+    gitter = gruppe('absperrung', ''.join(setze(absperrung, 120 + i * 168, 1050, 1.08, spiegeln=i % 3 == 1, tuch=i in (2, 7)) for i in range(11)))
 
-    hinten = [himmel(p, mond=(1530, 190, 84)), fledermaeuse(((330, 170, 1), (400, 130, 0.7), (270, 230, 0.6), (1700, 330, 0.6))), '' if p['stern'] else wolken(p), hin, wd, gruppe('acker', acker), zelte]
+    hinten = [himmel(p, mond=(1530, 190, 84)), milane(((330, 176, 0.9), (1716, 316, 0.6))), '' if p['stern'] else wolken(p), hin, wd, gruppe('acker', acker), zelte]
     vorne = [gruppe('feld', feld), gitter]
 
     # Bühne etwas kleiner setzen, damit der Ausbruch ganz ins Bild passt

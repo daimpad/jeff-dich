@@ -90,7 +90,7 @@ def _kuh(p):
     b = 'M-197 -306Q-197 -336 -211 -351'
     schaedel += pfad(b, 'none', 5.2) + pfad(b, 'none', 3, linie=ROT)
     ohrm = rund([(-218, -302), (-212, -322), (-196, -328), (-180, -320), (-174, -300), (-180, -282), (-196, -274), (-212, -282)], True)
-    schaedel += pfad(ohrm, ROT) + schraffur(ohrm, 0.9, 1.4) + kreis(-198, -301, 11, SCHWARZ, 0.8) + pfad('M-201 -310L-207 -299H-199L-202 -290L-190 -303H-197L-193 -310Z', '#D9A02B', 0)
+    schaedel += pfad(ohrm, ROT) + schraffur(ohrm, 0.9, 1.4) + kreis(-198, -301, 11, SCHWARZ, 0.8) + kreis(-198, -301, 5, '#D9A02B', 0.6)
     o += teil('kopf', schaedel, um=NACKEN)
     # Gras um die Hufe
     return o + pfad('M-160 6L-172 -20M-154 6L-156 -26M-148 6L-136 -14M-60 6L-68 -16M-54 6L-50 -20M118 6L106 -18M124 6L124 -22M182 6L192 -18M188 6L204 -10', 'none', 1.1)
@@ -148,7 +148,7 @@ def _traktor(p, fahrt=False):
         o += pfad(a, 'none', 5.2) + pfad(a, 'none', 2.8, linie=STAHL2)
     sitz = 'M92 -208Q86 -232 108 -232L160 -234Q164 -300 180 -306Q198 -304 194 -262L188 -206Z'
     o += pfad(sitz, SCHWARZ) + pfad('M112 -222L154 -224M174 -284L170 -240M182 -288L180 -236', 'none', 1.2, linie='#6A656E')
-    o += pfad('M172 -270L186 -262L178 -252L190 -240', 'none', 1.3, linie=FELL)
+    o += pfad('M174 -272Q182 -258 180 -242M170 -264L184 -266M172 -255L187 -257M173 -246L187 -247', 'none', 1.1, linie=FELL)
     for a in ('M34 -212L62 -276',):
         o += pfad(a, 'none', 5) + pfad(a, 'none', 2.6, linie=STAHL2)
     o += pfad('M38 -296Q46 -284 66 -274Q88 -264 92 -270', 'none', 5) + pfad('M38 -296Q46 -284 66 -274Q88 -264 92 -270', 'none', 2, linie='#4A464E')
