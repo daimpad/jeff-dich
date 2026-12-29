@@ -155,6 +155,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich: höher, bissig und ein bisschen knatschig.
   Einstellungen: [`film/stimmen`](film/stimmen/README.md).
 - Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
+- Die Band klingt natürlich. Die anderen Figuren aus ElevenLabs, etwa Dorf, Autoprolls und Narzissten-Crew, bekommen witzige,
+  comichafte und deutlich überzeichnete Stimmen. Das übrige Team klingt leicht überzeichnet, zahmer als diese Figuren.
 - Unter jeder Szene liegt ein leises Hintergrundgeräusch, das zum Ort passt: nachts am ruhigsten und mit Grillen, auf dem Festivalgelände leise,
   in der Stadt etwas mehr, in der Kneipe etwas lauter.
 - Die Stimmen kommen auch auf dem Handy klar heraus. Außer beim Konzert und in der Kneipe bleibt alles andere deutlich leiser als sie.
