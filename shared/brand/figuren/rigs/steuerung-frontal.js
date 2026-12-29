@@ -11,6 +11,7 @@
  * hinten: { … } gilt nur für das Rückenbild, zum Beispiel für Beine, die beim Sitzen vom Betrachter weg zeigen.
  * kurz_<teil>: Verkürzung für Glieder, die auf den Betrachter zu oder von ihm weg zeigen (1 = volle Länge).
  */
+import { setzeRad } from './rad.js';
 import { setzeSpiel } from './instrument.js';
 import { setzeGesicht } from './mimik.js';
 import { IM_ROLLSTUHL, armeBewegen, grundpose, ohneBeine } from './steuerung.js';
@@ -184,6 +185,7 @@ const mikro = (oberarm, kurz, unterarm, hand) => ({
     hand_rechts: hand,
   },
 });
+const EINHAENDIG = ['mikro', 'spiegel'];
 const JE_FIGUR = {
   saengerin: mikro(12, 0.6, -148, 6),
   gitarrist: mikro(12, 0.5, -125, 0),
@@ -203,6 +205,12 @@ const JE_FIGUR = {
   festivalfigur: mikro(12, 0.7, -155, 0),
   baerenfigur: mikro(12, 0.7, -155, 0),
   dreadfigur: mikro(12, 0.7, -155, 0),
+  sickelzahn: mikro(12, 0.7, -155, 0),
+  pfauenfigur: mikro(12, 0.7, -155, 0),
+  spiegelfigur: {
+    ...mikro(12, 0.7, -155, 0),
+    spiegel: { instrument: 'spiegel', oberarm_rechts: 12, unterarm_rechts: 96, kopf: -7 },
+  },
   // Breite Figur: der freie Arm bleibt näher am Körper, damit die Hand im Bild bleibt
   wuschelfigur: {
     singen: { ...mikro(12, 0.7, -155, 0).singen, oberarm_links: 14, unterarm_links: 8 },
@@ -234,6 +242,7 @@ export function setzePoseFrontal(svg, winkelwerte = {}) {
   // hinten: abweichende Werte nur für die Rückansicht
   const pose = { ...grundpose(svg), ...winkelwerte, ...(hinten && winkelwerte.hinten) };
   setzeSpiel(svg, pose.spiel, pose);
+  setzeRad(svg, pose.rad);
   for (const g of svg.querySelectorAll('[data-teil]')) {
     const { teil, px, py } = g.dataset;
     const mitte = /^(kopf|oberkoerper|figur)$/.test(teil);
@@ -272,8 +281,8 @@ export function setzePoseFrontal(svg, winkelwerte = {}) {
     zeige(g, (pose[`kurz_${g.dataset.davor}`] ?? 1) <= 0.72);
   const instrument = pose.instrument ?? 'ohne';
   for (const seite of ['links', 'rechts']) {
-    // Mikrofon nur in der rechten Hand, Sticks in beiden
-    const haelt = instrument === 'stick' || (instrument === 'mikro' && seite === 'rechts');
+    // Mikrofon und Handspiegel nur in der rechten Hand, Sticks in beiden
+    const haelt = instrument === 'stick' || (EINHAENDIG.includes(instrument) && seite === 'rechts');
     const form = haelt ? 'faust' : (pose[`hand_form_${seite}`] ?? pose.hand_form ?? 'offen');
     // Hängt der Arm, zeigt der Handrücken nach vorn, ist er erhoben, die Handfläche
     const gedreht = Math.abs(summe(pose, seite)) > 115;
@@ -287,7 +296,8 @@ export function setzePoseFrontal(svg, winkelwerte = {}) {
   const ersatz = { singen: 'schreien', schreien: 'singen', lachen: 'grinsen', grinsen: 'lachen' };
   const wunsch = pose.mimik ? [pose.mimik, ersatz[pose.mimik], 'lachen'] : [];
   // Lebendiges Gesicht: der Kopf mit den Maßen für mimik.js, meist der neutrale
-  const lebendig = pose.gesicht && !pose.mimik && svg.querySelector('[data-mimik] [data-gesicht]');
+  const lebendig =
+    pose.gesicht && !pose.mimik ? svg.querySelector('[data-mimik] [data-gesicht]') : null;
   const mimik =
     lebendig?.closest('[data-mimik]').dataset.mimik ??
     wunsch.find((m) => koepfe.some((k) => k.dataset.mimik === m)) ??
