@@ -72,6 +72,16 @@ def straehnen(leit,je=2,saat=1,rand=(.12,.3)):
         if i+1<len(P):
             for j in range(1,je+1): t=j/(je+1); dazu([(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t) for a,b in zip(p,P[i+1])])
     return o
+def zotte(T,farbe,p,b,w=2.2):
+    """einzelne Dreadlock: laeuft entlang der Mittellinie p spitz zu, mit Schattenseite und zwei Faserlinien"""
+    q=abtasten(p,6); n=len(q)-1; L=[]; R=[]
+    for i,(x,y) in enumerate(q):
+        u,v=q[max(i-1,0)],q[min(i+1,n)]; l=math.dist(u,v)+1e-9; h=b/2*(1-.12*i/n-.88*(i/n)**5); nx,ny=-(v[1]-u[1])/l,(v[0]-u[0])/l; L.append((x+nx*h,y+ny*h)); R.append((x-nx*h,y-ny*h))
+    s=lambda a:[(*c,i in(0,len(a)-1)) for i,c in enumerate(a)]
+    T.fl(farbe,s(L[::2]+([L[-1]] if n%2 else []))+s(R[::-2])[1:],w); u=n*4//5
+    T.sch(farbe+'_s',([(*c,False) for c in (L if L[n//2][1]>R[n//2][1] else R)[1:u:2]],(b*.3)*(1 if (L[n//2][1]>R[n//2][1])==False else -1)))
+    m=lambda k,a,e:[(x+(X-x)*k,y+(Y-y)*k,False) for (x,y),(X,Y) in list(zip(L,R))[a:e]][::3]
+    return T.ls([m(.36,n//8,n*3//5+2),m(.66,n//3,n*4//5+2)],1.1)
 def locken(umriss,abstand,saat=1,r=3.4,m=4):
     """kurzes krauses Haar: kleine offene Bogen, unregelmaessig verteilt, mit Abstand m zum Rand"""
     import random

@@ -61,16 +61,16 @@ def baue(fig,sicht,teile):
     d=K[fig]; v=d['vorn' if sicht=='vorn' else 'hinten']; vorn=sicht=='vorn'; pal={**ALLG,**PAL[fig]}; N=lambda:Teil(pal)
     seiten=('links','rechts') if vorn else ('rechts','links'); beide=lambda f:f(seiten[0])+'<g transform="scale(-1 1)">'+f(seiten[1])+'</g>'
     flick=lambda farbe,p:f'<path data-farbe="{farbe}" fill="{pal[farbe]}" d="{eck(p)}"/>'
-    fein='fein' in d; S,E,H=d['schulter'],d['ellbogen'],d['hand']; ez=achse(S,E,H); hu,kn=d['huefte'],d['knie']
+    fein='fein' in d; arm=d.get('armfarbe','haut'); S,E,H=d['schulter'],d['ellbogen'],d['hand']; ez=achse(S,E,H); hu,kn=d['huefte'],d['knie']
     # ---------- Arme
     OA=glied((*S[:2],S[2]-(7 if 'aermel' in d else 0)),E,*d['oberarm'],E,ez); UA=glied(E,ez,*d['unterarm'],(*H[:2],haende.RUND*H[3]/100*H[4]),(H[0]*2-E[0],H[1]*2-E[1])) if fein else glied(E,ez,*d['unterarm']); w=rand(E[:2],ez,E[2])[2]
     lin=v.get('armlinien',d.get('armlinien',{}))
-    A=N().fl('haut',OA).ls(lin.get('ober',[]) or ['0,0 0,0']) if lin.get('ober') else N().fl('haut',OA)
-    if fein: A.sch('haut_s',*d['schatten']['ober'])
+    A=N().fl(arm,OA).ls(lin.get('ober',[]) or ['0,0 0,0']) if lin.get('ober') else N().fl(arm,OA)
+    if fein: A.sch(arm+'_s',*d['schatten']['ober'])
     if 'aermel' in d: A.fl('shirt',d['aermel'])
     if fein and 'aermel' in d: A.sch('top_s',*d['schatten']['aermel']).ls(d['aermellinien'],1.5)
-    B=N().fl('haut',UA)
-    if fein: B.sch('haut_s',*d['schatten']['unter'])
+    B=N().fl(arm,UA)
+    if fein: B.sch(arm+'_s',*d['schatten']['unter'])
     ul_=str(N().ls(lin['unter'])) if lin.get('unter') else ''
     if vorn: B.roh(ul_)
     bd=d['band'] or ('',[]); Bd=N() if fein else N().fl('schwarz',bd[0]) if bd[0] else N().f('haut',[(*q,True) for q in d['naht']]) if not fein else Bd
@@ -89,13 +89,13 @@ def baue(fig,sicht,teile):
             o+=f'<g data-variante="offen" data-seite="{seite}"{"" if seite=="a" else " display=\"none\""}>{offen(h(m),fern).T}</g>'
             o+=f'<g data-variante="faust" data-seite="{seite}" display="none">{ins("mikro",haende.mikro(h(m)).T)}{ins("stick",haende.stick(h(m)).T)}{faust(h(m),fern).T}</g>'
         return o
-    unterarm=lambda s,extra='':g('unterarm_'+s,E,schub('unterarm_'+s,E,H,g('hand_'+s,H,hand()))+kurz('unterarm_'+s,E,H,str(B))+schub('unterarm_'+s,E,H,deckel(s) if fein else str(Bd)))
+    unterarm=lambda s,extra='':g('unterarm_'+s,E,schub('unterarm_'+s,E,H,g('hand_'+s,H,hand()))+kurz('unterarm_'+s,E,H,str(B))+schub('unterarm_'+s,E,H,'' if arm!='haut' else deckel(s) if fein else str(Bd)))
     kurze=d.get('arme',{}) # Seite -> Gelenkkreis, in dem ein kuerzerer Arm ohne Hand endet
     def stumpf(s): K1=kurze[s]; return glied(E,ez,[],[],K1,(K1[0]*2-E[0],K1[1]*2-E[1]))
     ganz=unterarm; unterarm=lambda s:g('unterarm_'+s,E,kurz('unterarm_'+s,E,H,str(N().fl('haut',stumpf(s)).sch('haut_s',([(*q[:2],False) for q in stumpf(s)[-2:]+stumpf(s)[:2]],7))))) if s in kurze else ganz(s)
     ux,uy=E[0]-S[0],E[1]-S[1]; ul=math.hypot(ux,uy); SK=(round(S[0]-ux/ul*S[2],2),round(S[1]-uy/ul*S[2],2))
     weit=lambda q:q+4 if kurze else 1.25*q+6 # bei kurzen Armen reicht der Aermel fast bis zum Ellbogen
-    flA=flick('haut',innen(halb(dicht(OA),E,w,-weit(E[2])))); flB=lambda s:flick('haut',innen(halb(dicht(stumpf(s) if s in kurze else UA),E,w+180,-weit(E[2]))))
+    flA=flick(arm,innen(halb(dicht(OA),E,w,-weit(E[2])))); flB=lambda s:flick(arm,innen(halb(dicht(stumpf(s) if s in kurze else UA),E,w+180,-weit(E[2]))))
     if vorn:
         arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A))))
         arm_unten=beide(lambda s:g('oberarm_'+s,S,schub('oberarm_'+s,SK,E,unterarm(s))+kurz('oberarm_'+s,SK,E,naht('oberarm_'+s,flA))))
@@ -170,10 +170,11 @@ def baue(fig,sicht,teile):
         for x,y,r in v.get('knoepfe',[]): c.k('metall',x,y,r).k('metall',-x,y,r)
     if 'top' in v:
         q=halb(dicht(HA),(cx-cr-2,0),0,0)
-        if 'aermel' not in d: c.roh(flick('haut',innen(halb(q,(0,S[1]+cr*.55),270,0)))).roh(flick('haut',innen([(-x,y) for x,y in halb(q,(0,S[1]+cr*.55),270,0)])))
+        if 'aermel' not in d and arm=='haut': c.roh(flick('haut',innen(halb(q,(0,S[1]+cr*.55),270,0)))).roh(flick('haut',innen([(-x,y) for x,y in halb(q,(0,S[1]+cr*.55),270,0)])))
         c.ls(v['halslinien']); c.fl('top',sym(v['top']['form']))
         for q in v['top'].get('flaechen',[]): c.f('top_s',q)
         if v['top'].get('schatten'): c.sch('top_s',*v['top']['schatten'],*[(spiegel(q),-b_) for q,b_ in v['top']['schatten']])
+        for f_,q,b_ in v['top'].get('teile',[]): c.fl(f_,q,b_)
         c.ls(v['top']['linien']).ls(v['top'].get('fein',[]) or ['0,400 0,400'],1.3) if fein else c.ls(v['top']['linien'])
         for q in v['top'].get('schrift',[]): c.f('schrift',q)
         if 'schrift' in v['top']: c.f('top','-61,404! -54,403.5 -53,410 -61,412!').f('top','-22,406 -17,415 -22,425 -28,415')

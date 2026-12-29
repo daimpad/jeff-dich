@@ -221,6 +221,7 @@
             bassistin: 'Bassistin',
             schlagzeuger: 'Schlagzeuger',
             elfe: 'Rollstuhlfahrerin mit Rock-Shirt',
+            grossauge: 'Figur mit roten Dreads',
             rollstuhlfahrerin: 'Türkise Rollstuhlfahrerin',
           },
         ],
@@ -393,7 +394,7 @@
         const { gehen: laufe, rollen: rolle, nicken: nicke, handform } = ansicht();
         const { auge, mimik, [handform]: hand } = pose;
         if (svg && wahl.bewegung === 'gehen' && sitzt()) {
-          const fahrt = rolle((zeit / 1500) % 1, wahl.figur === 'rollstuhlfahrerin');
+          const fahrt = rolle((zeit / 1500) % 1, wahl.figur !== 'elfe');
           zeichne({ ...pose, ...fahrt, auge, mimik });
         } else if (svg && wahl.bewegung === 'gehen')
           zeichne({ ...laufe((zeit / 1100) % 1), auge, mimik, [handform]: hand });
