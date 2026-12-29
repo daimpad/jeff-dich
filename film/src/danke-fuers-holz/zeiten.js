@@ -3,22 +3,23 @@
 // Beginn und Ende jedes Satzes, gemessen an der Aufnahme. Ändert sie sich, nur hier anpassen: Mund und Untertitel
 // richten sich danach. formen: Mundbild ab der genannten Sekunde, eines je Laut.
 export const SATZ = {
-  joode: {
+  biese: {
     von: 3.1,
     bis: 5.05,
     formen: [
       [3.1, 'sprechen_a'],
-      [3.6, 'sprechen_e'],
-      [3.74, 'neutral'],
-      [3.83, 'sprechen_e'],
-      [4.08, 'sprechen_e'],
-      [4.16, 'sprechen_o'],
-      [4.42, 'sprechen_e'],
-      [4.54, 'neutral'],
-      [4.64, 'sprechen_o'],
+      [3.5, 'sprechen_e'],
+      [3.7, 'neutral'],
+      [3.85, 'sprechen_e'],
+      [4.02, 'neutral'],
+      [4.16, 'sprechen_e'],
+      [4.38, 'neutral'],
+      [4.46, 'sprechen_e'],
+      [4.57, 'neutral'],
+      [4.77, 'sprechen_o'],
       [4.86, 'neutral'],
     ],
-    text: 'Ah, der joode Muff.',
+    text: 'Ah, de biese Muff.',
   },
   noch: { von: 5.7, bis: 6.68, silben: 5, text: 'Brauchst du die noch?' },
   watt: {

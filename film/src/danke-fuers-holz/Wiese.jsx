@@ -400,8 +400,8 @@ export function Wiese() {
               y={900 + ZAUN_Y - 68 + 260 * (1 - stufe(seit, 0.15, 0.42))}
               hoehe={hoeheVon('saengerin', BASIS)}
               pose={{
-                kopf: 7 * stufe(t, SATZ.joode.von + 0.5, SATZ.joode.von + 0.8),
-                mimik: mundbild(SATZ.joode, t),
+                kopf: 7 * stufe(t, SATZ.biese.von + 0.5, SATZ.biese.von + 0.8),
+                mimik: mundbild(SATZ.biese, t),
               }}
             />
           </div>
