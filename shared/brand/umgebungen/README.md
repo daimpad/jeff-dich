@@ -42,6 +42,8 @@ Dazu je Raum zwei deckungsgleiche Teile unter `raeume/teile/`: `<name>_hinten_<z
 
 Regeln für alle Bilder: keine Waffen, keine gezackten Blitze (Nähe zum SS-Zeichen) und nichts, was an Halloween erinnert
 (Fledermäuse, Totenköpfe, leuchtende Augen). Als Zeichen dienen Jeff-Dich-Logo, Regenbogenflagge und Anarchiezeichen.
+Flagge und Anarchiezeichen sparsam setzen, nicht in jedem Bild. Schilder und Logo stehen in den CI-Farben (`CI_GRUEN`, `CI_GOLD`), Lila
+(`CI_LILA`) nur als Bühnenlicht.
 
 Gezeichnet in `tools/umgebungen/raeume.py` (Szenen), `moebel.py` (Einrichtung), `motive.py` (Plektren, Geweih,
 Kerzen, Hopfenranken, Tourbus, dazu die Zeichen `logo`, `regenbogenflagge`, `anarchie`), `raumlicht.py` (Schattenflächen, Lichtschnitte) und `freihand.py` (runde Ecken, Rohre,
