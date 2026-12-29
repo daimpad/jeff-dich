@@ -123,6 +123,7 @@ const JE_FIGUR = {
   fotofigur: mikro(12, 0.7, -155, 0),
   brillenfigur: mikro(12, 0.7, -155, 0),
   pinkfigur: mikro(12, 0.7, -155, 0),
+  rapfigur: mikro(12, 0.7, -155, 0),
   // Breite Figur: der freie Arm bleibt näher am Körper, damit die Hand im Bild bleibt
   wuschelfigur: {
     singen: { ...mikro(12, 0.7, -155, 0).singen, oberarm_links: 14, unterarm_links: 8 },
