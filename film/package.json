@@ -1,0 +1,19 @@
+{
+  "name": "jeff-dich-film",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Clips für das Jeff Dich Festival, gerendert mit Remotion",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx",
+    "film": "node film.mjs"
+  },
+  "dependencies": {
+    "@fontsource/alata": "6.0.1",
+    "@remotion/cli": "4.0.552",
+    "@remotion/fonts": "4.0.552",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.552"
+  }
+}

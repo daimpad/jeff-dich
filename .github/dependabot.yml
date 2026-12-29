@@ -7,6 +7,14 @@ updates:
     groups:
       dependencies:
         patterns: ['*']
+  - package-ecosystem: npm
+    directory: /film
+    schedule:
+      interval: monthly
+    groups:
+      # Alle Remotion-Pakete müssen dieselbe Version haben
+      film:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:

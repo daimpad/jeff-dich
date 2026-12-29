@@ -1,0 +1,38 @@
+# Clips
+
+Kurze Filme für soziale Medien, gerendert mit [Remotion](https://www.remotion.dev). Figuren und Umgebungen
+kommen direkt aus `shared/brand`: Wird dort etwas überarbeitet, zeigt es der nächste Film ohne weiteres Zutun.
+
+```bash
+cd film
+npm install
+npm run studio               # Vorschau im Browser zum Durchspulen
+npm run film -- probe        # rendert Hoch- und Querformat nach film/dist/
+npm run film -- probe hoch   # nur ein Format
+npm run film -- probe --bild=45   # Standbild
+```
+
+## Neuer Clip
+
+Eine Datei `clips/<name>.jsx` mit `export const dauer` (Sekunden) und `export function Clip()`. Sie erscheint
+von selbst als `<name>-hoch` (1080 × 1920) und `<name>-quer` (1920 × 1080), je 30 Bilder pro Sekunde.
+`clips/probe.jsx` zeigt alle Bausteine und ist nicht zum Veröffentlichen gedacht.
+
+| Baustein       | Aufgabe                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------- |
+| `Kamera`       | Fahrt über eine Szene von 1920 × 1080 Einheiten, je Format eigene Wegpunkte             |
+| `Umgebung`     | Szene aus `shared/brand/umgebungen`                                                     |
+| `Figur`        | Bandfigur von der Seite, von vorn oder von hinten, mit Pose                             |
+| `gang()`       | Gang von A nach B, Schritte passend zum Weg                                             |
+| `Untertitel`   | Text im Bild, im Hochformat oben, damit die Bedienelemente der Apps ihn nicht verdecken |
+| `useSekunde()` | Zeit im Clip; jede Bewegung wird daraus gerechnet                                       |
+| `useFormat()`  | `hoch` oder `quer`, falls ein Format etwas anderes zeigen soll                          |
+
+Fertige Filme gehören nicht ins Repository (`dist/` wird ignoriert), sondern in die WordPress-Mediathek oder
+auf die jeweilige Plattform.
+
+## Lizenz
+
+Remotion ist für Einzelpersonen, Teams bis drei Personen und gemeinnützige Organisationen kostenlos
+([Bedingungen](https://www.remotion.dev/docs/license/faq)). Die Clips gibt eine Einzelperson heraus. Ändert sich
+das, bitte die Bedingungen erneut prüfen.
