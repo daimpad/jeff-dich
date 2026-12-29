@@ -10,7 +10,7 @@ def toene(p,**k):
     for n,v in k.items():
         if n in p: p[n+'_s']=v if isinstance(v,str) else dunkler(p[n],v)
     if 'iris' in p: p['iris_h']=dunkler(p['iris'],1.35)
-    p.update(rohr_h=dunkler(p['rohr'],1.45),reifen_h=dunkler(p['reifen'],1.22),polster_h=dunkler(p['polster'],1.2))
+    if 'rohr' in p: p.update(rohr_h=dunkler(p['rohr'],1.45),reifen_h=dunkler(p['reifen'],1.22),polster_h=dunkler(p['polster'],1.2))
 def ohne_band(d):
     """blosses Handgelenk: Unterarm und Hand teilen sich dort einen Kreis wie an den uebrigen Gelenken"""
     d['unterarm']=tuple(' '.join(t.split()[:-1]) for t in d['unterarm']); d['band']=None; d['fein']=True
@@ -131,3 +131,49 @@ f.update(aermel=None,haar='80,170! 98,150 126,144 154,154 172,176 176,206 168,23
   kiefer=[('haut_s',('54,300 68,314 88,312 108,302 126,284 134,266',-7))],ohr=[('haut_s',('146,194 134,206 127,220 127,234',-4))]),
  armlinien=dict(ober=['130,396 142,404 154,404','172,420 160,428 150,430'],unter=['134,494 144,500 156,498','124,533 134,540 152,541','122,540 133,547 150,547']))
 f.pop('aermel'); F['grossauge']=f
+
+# ---------------------------------------------------------------- Blaue Figur mit lila Haar, Strickmuetze, Kapuzenpulli, Tasche und Kamera (stehend)
+import rumpf
+PAL['fotofigur']=dict(haut='#4FA9DC',haar='#6B2A8C',iris='#23304A',lippen='#3587BD',weiss='#FFFFFF',muetze='#34353D',muetze_h='#64666F',top='#3A3B44',hose='#4A4D5C',umschlag='#8C97A8',schuh1='#2B2C32',schuh2='#2B2C32',schuh3='#2B2C32',kappe='#F1EDE2',sohle='#F1EDE2',
+ tasche='#7A4A2B',klappe='#9A8A45',kamera='#9BA0A8',leder='#2B2C32',linse='#3B5B78',metall='#C9CDD3')
+PAL['fotofigur']['schwarz']=PAL['fotofigur']['hose']; toene(PAL['fotofigur'],haar=.66,top=.76,haut=.8,hose=.78,tasche=.76,klappe=.8)
+k=copy.deepcopy(K['rollstuhlfahrerin']); k.pop('rollstuhl'); k.pop('grund')
+b_=K['bassistin']; k.update(armfarbe='top',unterarmfarbe='haut',schuhart='chuck',schiene=('33.5,785 34,815 38.5,842 41,860 41,878!','86,785 89.5,815 88.5,842 88,860 89,878!'),
+ umschlag=('37,848! 64,852 91.5,848! 92.5,879! 64,884 37.5,879!',['37.6,853 64,857 91.6,853','80,852 81,882']),
+ beinschatten=dict(schenkel=[('89.5,622 88,655 85,695 83,722',10)],schiene=[('86,790 89.5,815 88.5,846',9)]),
+ schulter=(76,354,28),ellbogen=(102,466,22),oberarm=('60,398 68,424 78,446','104,388 111,410 118,430 123,446'),unterarm=('84,494 90,516 97,538','121,490 122,514 125,540'),
+ armlinien=dict(ober=['104,400 95,408 86,410','75,426 86,432 97,432','82,453 93,460 106,458'],unter=['115,504 112,514 111,526']),schatten=dict(ober=[('60,392 68,424 77,446',-9)],unter=[('84,494 90,516 97,540',-7)]))
+PULLI='66,330! 80,338 88,348! 82,374 77,400 75,430 77,470 80,506! 83,536! 60,543 30,546 0,547!'
+for s in('vorn','hinten'): k[s]['hals']=K['grossauge'][s]['hals']
+rip=lambda o,u:[f'{x},{o-abs(x)*.045*(abs(x)/60):.1f} {x*1.02:.1f},{u-abs(x)*.05*(abs(x)/60):.1f}' for x in range(-72,73,12)]
+def fotofigur_extra(T):
+    T.fl('tasche','-64,334! -50,326! 82,538! 68,546!',2.2).ls(['-58,336 72,541'],1)
+    for f_ in(lambda q:q,spiegel): T.fl('top',f_('27,312! 50,316 68,330 66,348 44,366 16,382 0,392! 0,372! 14,360 24,342'),2.4).l(f_('32,326 46,336 34,356 10,374'),1.4)
+    for x in(-1,1): T.ls([[(x*13,378,0),(x*16,400,0),(x*14,424,0)]],5).s('weiss',[[(x*13,378,0),(x*16,400,0),(x*14,424,0)]],2.8).k('metall',x*14,426,2.6,1.3)
+    for x in(-1,1): T.fl('leder',[(x*a,b,1) for a,b in((44,358),(51,354),(48,446),(41,446))],1.8)
+    rumpf.kamera_vorn(T,0,468); rumpf.tasche(T,86,543)
+def fotofigur_extra_hinten(T):
+    T.fl('tasche','64,334! 50,326! -82,534! -68,542!',2.2).ls(['58,336 -72,537'],1)
+    T.fl('top','0,322 30,318 46,314! 66,326 74,344 60,372 34,394 0,402! -34,394 -60,372 -74,344 -66,326 -46,314! -30,318',2.4).ls(['-54,328 -40,352 0,364 40,352 54,328','0,366 1,384 0,400'],1.5)
+    rumpf.tasche(T,-86,540,-1)
+def spiegel(q): return [(-x,y,c) for x,y,c in _pts(q)]
+from form import pts as _pts
+k['vorn'].update(risse=dict(links=b_['vorn']['risse']['links'][:1],rechts=b_['vorn']['risse']['rechts'][:1]),halslinien=['-18,322 -10,334 -4,338','18,322 10,334 4,338'],halsschatten=K['grossauge']['vorn']['halsschatten'],hosenlinien=['0,548 1,575 -2,600','14,602 38,596 62,588'],
+ schenkellinien=['30,650 44,656 60,652','74,700 62,708 50,708'],schienenlinien=['44,800 56,806 70,802','80,826 70,834 60,834'],extra=fotofigur_extra,
+ top=dict(form='0,372 16,356 28,338 36,322! '+PULLI,linien=['-80,506 -58,514 -30,517 0,518 30,517 58,514 80,506','-52,506! -40,482! 40,482! 52,506!'],
+  fein=rip(520,545)+['78,404 66,414 60,428','-78,404 -66,414 -60,428','-80,452 -66,460 -54,460','80,456 68,464 58,464'],schatten=[('83,376 77,400 75,430 77,470 80,504',11)]))
+k['hinten'].update(hosenlinien=b_['hinten']['hosenlinien'],gesaess=['23,574! 66,566! 71,607! 50,620! 29,612!'],gesaesslinien=['24,581 66.8,573'],schenkellinien=['10,632 24,638 41,636','43,741 54,747 68,743'],schienenlinien=['46,767 57,772 70,767','76,816 70,826 61,830'],extra=fotofigur_extra_hinten,
+ top=dict(form='0,322 20,320 36,316 46,318! '+PULLI,linien=['-80,506 -58,514 -30,517 0,518 30,517 58,514 80,506'],fein=rip(520,545)+['78,404 66,414 60,428','-78,404 -66,414 -60,428','-40,440 -20,450 4,450','44,470 26,480 6,480'],schatten=[('83,376 77,400 75,430 77,470 80,504',11)]))
+K['fotofigur']=k
+f=copy.deepcopy(F['rollstuhlfahrerin']); f.pop('streifen'); f.pop('grund')
+f.update(armfarbe='top',unterarmfarbe='haut',risse=dict(schenkel=['110,739! 116,736! 122,739! 128,747 130,757! 125,763! 123,770! 116,767! 112,757 109,748']),
+ umschlag=('121,850! 150,854 183,850! 183.5,888! 152,893 121.5,889!',['121.6,855 150,859 183,855','166,854 167,890']),
+ haar='74,176! 74,192 80,206! 88,196 102,190! 108,200 106,226 103,262 99,302 102,350! 116,334 121,358! 136,338 146,356! 160,334 170,342! 184,310 188,270 186,230 180,180! 130,150',
+ haarlinien=straehnen(['112,196 112,250 108,336','128,200 130,260 124,340','146,246 150,290 146,340','176,220 178,270 168,330'],2,3,(.1,.25))+['80,180 92,182 104,188'],
+ muetze=[('muetze','72,176! 72,152 88,132 120,120 156,122 190,140 208,170 212,204 208,222 196,226! 186,220 178,204! 150,186 110,176'),('muetze_h','104,136 126,130 150,134')],
+ armlinien=dict(ober=['130,396 142,404 154,404','172,420 160,428 150,430','138,446 150,452 164,450'],unter=['164,486 156,502 151,518']),
+ schatten=dict(oberarm=[('top_s',('176,346 174.5,376 172,408 172,436',10))],unterarm=[('haut_s',('170,484 163,507 153,534 145,556',7))],schenkel=[('hose_s',('180,610 171,650 165,690 162.5,725',12))],schiene=[('hose_s',('169,777 178,804 180,834 179,850',11))],
+  kiefer=F['rollstuhlfahrerin']['schatten']['kiefer'],haar=[('haar_s',('180,190 186,230 188,270 184,308',9))],ohr=F['rollstuhlfahrerin']['schatten']['ohr']))
+f['muetze']+=[('band','72,177! 71,160 76,148! 112,150 154,160 190,184 208,212! 206,223 196,227! 186,220 178,205! 150,186 110,176')]
+f['kappenrippen']=['88,150 86,176','104,150 102,175','121,152 118,178','138,156 132,181','154,161 146,185','169,169 160,192','183,180 172,200','197,195 184,213']
+f.pop('aermel',None); F['fotofigur']=f
