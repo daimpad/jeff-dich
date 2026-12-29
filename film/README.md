@@ -74,6 +74,12 @@ Remotion ist für Einzelpersonen, Teams bis drei Personen und gemeinnützige Org
 ([Bedingungen](https://www.remotion.dev/docs/license/faq)). Die Clips gibt eine Einzelperson heraus. Ändert sich
 das, bitte die Bedingungen erneut prüfen.
 
+## Der Reifen
+
+`clips/der-reifen.jsx`, 2:56 Minuten, bewegte Fassung zur Leitspur, noch nicht zur Veröffentlichung. Bilder, Kulissen und Requisiten liegen in
+`src/der-reifen/`. `clips/der-reifen-storyboard.jsx` zeigt dieselben Bilder still: `von(bild, film)` aus `lauf.jsx` hält beide Werte nebeneinander.
+Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Folge vor der Stille in `film.jsx`. `zeiten.json` schreibt das Skript der Leitspur in der Projektablage, nicht von Hand ändern.
+
 ## Danke fürs Holz
 
 `clips/danke-fuers-holz.jsx`, 25 Sekunden, die Szenen liegen in `src/danke-fuers-holz/`. Alle Zeiten stehen in `zeiten.js`; ändert sich die

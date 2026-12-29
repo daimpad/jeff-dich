@@ -326,25 +326,77 @@ const VertragNah = () => (
     <VertragSzene />
   </Blick>
 );
+const FusselSzene = () => (
+  <Umgebung name={`raeume/${KNEIPE}`}>
+    <F
+      n="gitarrist"
+      licht={KNEIPE}
+      x={1130}
+      y={962}
+      basis={560}
+      pose={{
+        oberarm_rechts: 48,
+        unterarm_rechts: 122,
+        hand_form_rechts: 'faust',
+        kopf: 8,
+        gesicht: { blick_x: -1, braue: 0.7, zorn: 0.3 },
+      }}
+      haelt={{ hand: 'hand_rechts', inhalt: <R.Fussel x={-3} y={-24} mass={1.15} /> }}
+    />
+  </Umgebung>
+);
 const VertragFussel = () => (
   <Blick x={1080} y={540} hoehe={330}>
+    <FusselSzene />
+  </Blick>
+);
+
+/** Reihum: Jeder zeigt auf den Nächsten. */
+const VertragReihum = () => (
+  <Blick x={1010} y={565} hoehe={330}>
     <Umgebung name={`raeume/${KNEIPE}`}>
       <F
-        n="gitarrist"
+        n="schlagzeuger"
+        blick="rechts"
         licht={KNEIPE}
-        x={1130}
+        x={860}
         y={962}
         basis={560}
         pose={{
-          oberarm_rechts: 48,
-          unterarm_rechts: 122,
-          hand_form_rechts: 'faust',
-          kopf: 8,
-          gesicht: { blick_x: -1, braue: 0.7, zorn: 0.3 },
+          oberarm_fern: 76,
+          unterarm_fern: 8,
+          hand_form_fern: 'zeigen',
+          kopf: -4,
+          gesicht: { braue: 0.8, auf: 0.35, winkel: -0.3 },
         }}
-        haelt={{ hand: 'hand_rechts', inhalt: <R.Fussel x={-3} y={-24} mass={1.15} /> }}
+      />
+      <F
+        n="saengerin"
+        blick="links"
+        licht={KNEIPE}
+        x={1185}
+        y={962}
+        basis={560}
+        pose={{
+          oberarm_nah: 20,
+          unterarm_nah: 112,
+          oberarm_fern: 24,
+          unterarm_fern: 104,
+          kopf: 3,
+          gesicht: { braue: -0.3, lid: 0.35, winkel: -0.3 },
+        }}
       />
     </Umgebung>
+  </Blick>
+);
+const VertragKleingedrucktes = () => (
+  <Blick x={996} y={630} hoehe={62}>
+    <VertragSzene />
+  </Blick>
+);
+const FusselNah = () => (
+  <Blick x={1000} y={520} hoehe={120}>
+    <FusselSzene />
   </Blick>
 );
 
@@ -368,6 +420,71 @@ const Bildnis = ({ x, y, mass = 1 }) => (
       <Figur name="sickelzahn" ansicht="vorn" x={62} y={352} hoehe={440} pose={{}} frei />
     </div>
   </>
+);
+/** Die Köpfe zusammengesteckt: der Plan. */
+const PlanSzene = () => (
+  <Umgebung name={`raeume/${KNEIPE}`}>
+    <F
+      n="bassistin"
+      licht={KNEIPE}
+      x={985}
+      y={948}
+      basis={540}
+      pose={{ ...GESTE.arme_zu, kopf: 4, gesicht: { blick_x: 0.8, winkel: 0.7, lid: 0.2 } }}
+    />
+    <F
+      n="saengerin"
+      blick="rechts"
+      licht={KNEIPE}
+      x={800}
+      y={966}
+      basis={560}
+      pose={{
+        oberarm_fern: 40,
+        unterarm_fern: 84,
+        hand_form_fern: 'zeigen',
+        kopf: 6,
+        gesicht: { braue: -0.2, auf: 0.35, winkel: 0.6 },
+      }}
+    />
+    <F
+      n="schlagzeuger"
+      blick="links"
+      licht={KNEIPE}
+      x={1190}
+      y={966}
+      basis={560}
+      pose={{
+        oberarm_nah: 14,
+        unterarm_nah: 118,
+        kopf: 6,
+        gesicht: { braue: 0.9, auf: 0.2, winkel: -0.2 },
+      }}
+    />
+  </Umgebung>
+);
+const BriefPlan = () => (
+  <Blick x={995} y={560} hoehe={340}>
+    <PlanSzene />
+  </Blick>
+);
+const BriefBeerdigung = () => (
+  <Blick x={1050} y={500} hoehe={150}>
+    <Umgebung name={`raeume/${KNEIPE}`}>
+      <F
+        n="gitarrist"
+        licht={KNEIPE}
+        x={1040}
+        y={962}
+        basis={560}
+        pose={{
+          ...GESTE.arme_zu,
+          kopf: 5,
+          gesicht: { blick_x: -1, braue: 0.5, lid: 0.25, auf: 0.3, winkel: -0.3 },
+        }}
+      />
+    </Umgebung>
+  </Blick>
 );
 /** Der Kleine lugt hinter der Theke hervor; die Thekenkante schneidet ihn unten ab. */
 const Lauscher = ({ x, bild = 'selbstzufrieden_halb_rechts' }) => (
@@ -481,6 +598,25 @@ const KlebenNah = () => (
 const KlebenTotale = () => (
   <Blick x={880} y={760} hoehe={640}>
     <KlebenSzene />
+  </Blick>
+);
+
+/** Am Morgen ist die ganze Haltestelle bunt. */
+const KlebenMorgen = () => (
+  <Blick x={960} y={560} hoehe={1000}>
+    <Umgebung name="raeume/bushaltestelle_tag">
+      <R.Plakat art={0} x={502} y={690} mass={0.72} dreh={-5} />
+      <R.Plakat art={2} x={612} y={782} mass={0.85} dreh={5} />
+      <R.Plakat art={1} x={724} y={668} mass={0.9} dreh={-4} />
+      <R.Plakat art={3} x={860} y={760} mass={0.9} dreh={3} />
+      <R.Plakat art={1} x={1552} y={640} mass={0.6} dreh={4} />
+      <R.Plakat art={2} x={455} y={835} mass={0.6} dreh={-7} />
+      <R.Plakat art={0} x={150} y={742} mass={0.5} dreh={5} />
+      <R.Plakat art={1} x={1130} y={330} mass={0.62} dreh={-6} />
+      <R.Plakat art={0} x={1385} y={560} mass={0.7} dreh={5} />
+      <Kuh x={1240} y={985} licht="bushaltestelle_tag" />
+      <R.Plakat art={3} x={1276} y={862} mass={0.52} dreh={6} />
+    </Umgebung>
   </Blick>
 );
 
@@ -636,6 +772,17 @@ const StreitNah = () => (
 );
 const StreitTrommel = () => (
   <Blick x={1570} y={765} hoehe={430}>
+    <StreitSzene />
+  </Blick>
+);
+
+const StreitGitarrist = () => (
+  <Blick x={668} y={468} hoehe={165}>
+    <StreitSzene />
+  </Blick>
+);
+const StreitBaer = () => (
+  <Blick x={1250} y={480} hoehe={200}>
     <StreitSzene />
   </Blick>
 );
@@ -822,6 +969,69 @@ const AuftrittTotale = () => (
 );
 const AuftrittGaehnt = () => (
   <Blick x={640} y={370} hoehe={270}>
+    <AuftrittSzene />
+  </Blick>
+);
+
+/** Er begrüßt sein Spiegelbild statt des Publikums. */
+const AuftrittSpiegel = () => (
+  <Blick x={985} y={425} hoehe={200}>
+    <Saal leer>
+      <F
+        n="sickelzahn"
+        blick="rechts"
+        x={890}
+        y={650}
+        basis={370}
+        pose={{
+          oberarm_fern: 54,
+          unterarm_fern: 84,
+          oberarm_nah: 12,
+          unterarm_nah: 104,
+          kopf: 4,
+          gesicht: { strahlen: 1, auf: 0.35, braue: 0.6, winkel: 0.7 },
+        }}
+      />
+      <F n="spiegelfigur" blick="links" x={1085} y={650} basis={370} pose="spiegel" />
+    </Saal>
+  </Blick>
+);
+const AuftrittPfau = () => (
+  <Blick x={960} y={380} hoehe={170}>
+    <Saal leer>
+      <F
+        n="pfauenfigur"
+        x={960}
+        y={640}
+        basis={400}
+        pose={{
+          ...GESTE.haende_am_mund,
+          rad: 1,
+          kopf: 8,
+          gesicht: { braue: 1, lid: 0.35, auf: 0.4, winkel: 0.5 },
+        }}
+      />
+      {/* Freudentränen */}
+      {[
+        [953, 376, 0.62],
+        [951, 384, 0.45],
+        [973, 378, 0.58],
+      ].map(([x, y, m]) => (
+        <R.Teil key={y} x={x} y={y} mass={m}>
+          <path
+            d="M0 -8C4 -2 5 1 5 4A5 5 0 0 1 -5 4C-5 1 -4 -2 0 -8Z"
+            fill="#cfeef5"
+            stroke="#0b1113"
+            strokeWidth={1.4}
+          />
+        </R.Teil>
+      ))}
+    </Saal>
+  </Blick>
+);
+/** Nur sein Lächeln */
+const AuftrittLaecheln = () => (
+  <Blick x={926} y={432} hoehe={19}>
     <AuftrittSzene />
   </Blick>
 );
@@ -1077,7 +1287,7 @@ const RundeZweiTotale = () => (
   </Blick>
 );
 const RundeZweiKelle = () => (
-  <Blick x={1225} y={455} hoehe={230}>
+  <Blick x={1235} y={490} hoehe={150}>
     <Saal leer>
       <RundeZweiBuehne />
     </Saal>
@@ -1353,7 +1563,7 @@ const RundeVierTotale = () => (
   </Blick>
 );
 const RundeVierNah = () => (
-  <Blick x={775} y={485} hoehe={196}>
+  <Blick x={765} y={440} hoehe={140}>
     <Saal leer>
       <Dudus />
     </Saal>
@@ -1392,6 +1602,8 @@ const RundeVierVerdutzt = () => (
       }}
     />
     <Element name="dorfhund" x={812} y={985} mass={0.36} />
+    <F n="tuerkisfigur" blick="hinten" x={560} y={1090} basis={640} pose={{ kopf: 5 }} />
+    <F n="pinkfigur" blick="hinten" x={1372} y={1095} basis={640} pose={{ kopf: -5 }} />
   </Blick>
 );
 /** Danach: derselbe Saal von der Seite, jetzt jubelt er. */
@@ -1584,7 +1796,7 @@ const RundeFuenfKuh = () => (
   </Blick>
 );
 const RundeFuenfSatz = () => (
-  <Blick x={960} y={450} hoehe={190}>
+  <Blick x={969} y={425} hoehe={120}>
     <Saal leer>
       <F
         n="saengerin"
@@ -1682,43 +1894,81 @@ const PreisFall = () => (
   </Blick>
 );
 /** Er liegt da wie auf dem Theater: Handrücken an der Stirn, ein Knie angezogen, ein Auge prüft, ob jemand hinsieht. */
+const PlumpsSzene = () => (
+  <Saal leer>
+    <Leute
+      basis={430}
+      liste={[
+        ['brillenfigur', 750, 836, tut(GESTE.jubel, FREUDE)],
+        ['oma', 880, 826, tut(GESTE.klatschen, FREUDE)],
+        ['tollenfigur', 1010, 836, tut(GESTE.zeigen('rechts'), FREUDE)],
+        ['altenpfleger', 1140, 828, tut(GESTE.hoch('links'), FREUDE)],
+        ['festivalfigur', 1280, 836, 'faust'],
+      ]}
+    />
+    <R.Bodenschatten x={1010} y={1002} breite={270} />
+    <R.Staub x={1010} y={1008} mass={1.7} />
+    <Ort x={790} y={962} dreh={90}>
+      <Figur
+        name="sickelzahn"
+        ansicht="seite"
+        nach="links"
+        x={0}
+        y={0}
+        hoehe={hoeheVon('sickelzahn', 440)}
+        pose={{
+          kopf: -8,
+          oberarm_nah: 72,
+          unterarm_nah: 22,
+          oberarm_fern: 122,
+          unterarm_fern: 78,
+          hand: 'offen',
+          oberschenkel_nah: 62,
+          unterschenkel_nah: 108,
+          gesicht: { lid: 0.35, braue: 1, winkel: -0.6, auf: 0.35, rund: 0.4, blick_y: 0.6 },
+        }}
+        frei
+      />
+    </Ort>
+  </Saal>
+);
 const PreisPlumps = () => (
   <Blick x={1010} y={865} hoehe={400}>
+    <PlumpsSzene />
+  </Blick>
+);
+
+const PreisAuge = () => (
+  <Blick x={1105} y={945} hoehe={110}>
+    <PlumpsSzene />
+  </Blick>
+);
+/** Beide Bands stecken die Köpfe zusammen. */
+const PreisBande = () => (
+  <Blick x={960} y={420} hoehe={290}>
     <Saal leer>
-      <Leute
-        basis={430}
-        liste={[
-          ['brillenfigur', 750, 836, tut(GESTE.jubel, FREUDE)],
-          ['oma', 880, 826, tut(GESTE.klatschen, FREUDE)],
-          ['tollenfigur', 1010, 836, tut(GESTE.zeigen('rechts'), FREUDE)],
-          ['altenpfleger', 1140, 828, tut(GESTE.hoch('links'), FREUDE)],
-          ['festivalfigur', 1280, 836, 'faust'],
-        ]}
+      <F n="tuerkisfigur" x={1060} y={630} pose={tut(GESTE.arme_zu, NEUGIER, -0.8, 4)} />
+      <F n="gitarrist" x={850} y={622} pose={tut(GESTE.frei, NEUGIER, 0.9, -4, { auf: 0.35 })} />
+      <F n="bassistin" x={955} y={634} pose={tut(GESTE.huefte('links'), FREUDE, 0.5, 5)} />
+      <F
+        n="saengerin"
+        blick="rechts"
+        x={770}
+        y={654}
+        pose={{ oberarm_fern: 40, unterarm_fern: 70, gesicht: { braue: 0.6, auf: 0.4 } }}
       />
-      <R.Bodenschatten x={1010} y={1002} breite={270} />
-      <R.Staub x={1010} y={1008} mass={1.7} />
-      <Ort x={790} y={962} dreh={90}>
-        <Figur
-          name="sickelzahn"
-          ansicht="seite"
-          nach="links"
-          x={0}
-          y={0}
-          hoehe={hoeheVon('sickelzahn', 440)}
-          pose={{
-            kopf: -8,
-            oberarm_nah: 72,
-            unterarm_nah: 22,
-            oberarm_fern: 122,
-            unterarm_fern: 78,
-            hand: 'offen',
-            oberschenkel_nah: 62,
-            unterschenkel_nah: 108,
-            gesicht: { lid: 0.35, braue: 1, winkel: -0.6, auf: 0.35, rund: 0.4, blick_y: 0.6 },
-          }}
-          frei
-        />
-      </Ort>
+      <F
+        n="schlagzeuger"
+        blick="links"
+        x={1165}
+        y={654}
+        pose={{
+          oberarm_nah: 16,
+          unterarm_nah: 108,
+          kopf: 4,
+          gesicht: { braue: 0.3, winkel: 1, lid: 0.2 },
+        }}
+      />
     </Saal>
   </Blick>
 );
@@ -1759,56 +2009,64 @@ const polonaise = (t) => ({
   gesicht: FREUDE,
 });
 /** Die Totale zeigt, was ist: Alle ziehen zur Tür hinaus, nur die Veranstalter und die Muffs bleiben. */
+const EchoSzene = () => (
+  <Saal leer>
+    <Dunkel deckung={0.55} />
+    <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
+    <F
+      n="sickelzahn"
+      blick="hinten"
+      x={1040}
+      y={652}
+      basis={350}
+      licht={undefined}
+      pose={{ oberarm_links: 70, unterarm_links: 40, oberarm_rechts: 70, unterarm_rechts: 40 }}
+    />
+    {[
+      [1150, 440, 52, '#f2ead2'],
+      [1244, 398, 40, '#aaa493'],
+      [1322, 364, 30, '#716f65'],
+    ].map(([x, y, g, o]) => (
+      <R.Teil key={x} x={x} y={y}>
+        <text fontFamily="Alata" fontSize={g} fill={o}>
+          … bar
+        </text>
+      </R.Teil>
+    ))}
+    <F n="spiegelfigur" x={760} y={860} basis={390} pose="spiegel" />
+    <F
+      n="pfauenfigur"
+      blick="rechts"
+      x={650}
+      y={866}
+      basis={390}
+      pose={{ oberarm_fern: 30, unterarm_fern: 110, gesicht: { braue: 0.6, winkel: 0.6 } }}
+    />
+    <Muff figur="breider-muff" bild="ratlos_halb_links" x={1380} y={862} mass={0.5} />
+    <Muff bild="beleidigt_halb_links" x={1150} y={880} mass={0.52} />
+    <F n="handwerkerin" blick="rechts" x={1850} y={900} basis={430} pose={polonaise(0.1)} />
+    <F n="baerenfigur" blick="rechts" x={1735} y={910} basis={430} pose={polonaise(0.55)} />
+    <F n="oma" blick="rechts" x={1625} y={920} basis={430} pose={polonaise(0.2)} />
+    <R.Scheinwerferwesen
+      x={1500}
+      y={960}
+      mass={0.8}
+      kopf={[40, -400]}
+      blick={8}
+      lid={0.2}
+      stecker="M-20 -20C-160 30 -230 -30 -330 16"
+    />
+    <R.Stecker x={1218} y={974} dreh={172} mass={0.8} />
+  </Saal>
+);
 const EchoTotale = () => (
   <Blick x={1180} y={590} hoehe={800}>
-    <Saal leer>
-      <Dunkel deckung={0.55} />
-      <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
-      <F
-        n="sickelzahn"
-        blick="hinten"
-        x={1040}
-        y={652}
-        basis={350}
-        licht={undefined}
-        pose={{ oberarm_links: 70, unterarm_links: 40, oberarm_rechts: 70, unterarm_rechts: 40 }}
-      />
-      {[
-        [1150, 440, 52, '#f2ead2'],
-        [1244, 398, 40, '#aaa493'],
-        [1322, 364, 30, '#716f65'],
-      ].map(([x, y, g, o]) => (
-        <R.Teil key={x} x={x} y={y}>
-          <text fontFamily="Alata" fontSize={g} fill={o}>
-            … bar
-          </text>
-        </R.Teil>
-      ))}
-      <F n="spiegelfigur" x={760} y={860} basis={390} pose="spiegel" />
-      <F
-        n="pfauenfigur"
-        blick="rechts"
-        x={650}
-        y={866}
-        basis={390}
-        pose={{ oberarm_fern: 30, unterarm_fern: 110, gesicht: { braue: 0.6, winkel: 0.6 } }}
-      />
-      <Muff figur="breider-muff" bild="ratlos_halb_links" x={1380} y={862} mass={0.5} />
-      <Muff bild="beleidigt_halb_links" x={1150} y={880} mass={0.52} />
-      <F n="handwerkerin" blick="rechts" x={1850} y={900} basis={430} pose={polonaise(0.1)} />
-      <F n="baerenfigur" blick="rechts" x={1735} y={910} basis={430} pose={polonaise(0.55)} />
-      <F n="oma" blick="rechts" x={1625} y={920} basis={430} pose={polonaise(0.2)} />
-      <R.Scheinwerferwesen
-        x={1500}
-        y={960}
-        mass={0.8}
-        kopf={[40, -400]}
-        blick={8}
-        lid={0.2}
-        stecker="M-20 -20C-160 30 -230 -30 -330 16"
-      />
-      <R.Stecker x={1218} y={974} dreh={172} mass={0.8} />
-    </Saal>
+    <EchoSzene />
+  </Blick>
+);
+const EchoStecker = () => (
+  <Blick x={1300} y={935} hoehe={170}>
+    <EchoSzene />
   </Blick>
 );
 /** Draußen feiern alle zusammen, beide Bands mitten im Dorf. */
@@ -1926,6 +2184,11 @@ const SchlussElfe = () => (
     <SchlussSzene />
   </Blick>
 );
+const SchlussGesicht = () => (
+  <Blick x={872} y={685} hoehe={130}>
+    <SchlussSzene />
+  </Blick>
+);
 const SchlussTrommel = () => (
   <Blick x={960} y={560} hoehe={240}>
     <Saal leer>
@@ -1941,6 +2204,29 @@ const SchlussWeg = () => (
   </Blick>
 );
 
+/** Der Plan ist aufgegangen und deshalb gescheitert: Draußen feiern alle. */
+const SchlussAerger = () => (
+  <Blick x={1255} y={760} hoehe={275}>
+    <Saal leer>
+      <Dunkel />
+      <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
+      <Muff figur="breider-muff" bild="selbstzufrieden_halb_links" x={1410} y={862} mass={0.56} />
+      <Muff bild="meckert_halb_rechts" x={1090} y={880} mass={0.6} />
+    </Saal>
+  </Blick>
+);
+/** Was übrig bleibt: zwei Flusen, auf die gerade ihr eigenes Plakat fällt. */
+const SchlussRest = () => (
+  <Blick x={1400} y={738} hoehe={330}>
+    <Saal leer>
+      <Dunkel />
+      <R.Plakat art={2} x={1405} y={712} mass={1.4} dreh={13} />
+      <Muff figur="breider-muff" bild="ratlos_halb_links" x={1470} y={874} mass={0.115} />
+      <Muff bild="meckert_halb_rechts" x={1335} y={878} mass={0.14} />
+    </Saal>
+  </Blick>
+);
+
 /** Szenen mit ihren Einstellungen: [Kamera, Bild, was geschieht, Sätze]. */
 export const SZENEN = [
   {
@@ -1952,16 +2238,38 @@ export const SZENEN = [
         'Die Band steht im Kreis. Der Vertrag läuft über den Boden zur Tür hinaus.',
       ],
       [
-        'Nah',
-        VertragNah,
-        'Die Bassistin liest das Kleingedruckte.',
-        [['Bassistin', 'Sieht amtlich aus.']],
+        'Halbnah, im Profil',
+        VertragReihum,
+        'Jeder zeigt auf den Nächsten.',
+        [
+          ['Schlagzeuger', 'Ich war’s nicht.'],
+          ['Sängerin', 'Hat keiner gefragt.'],
+          ['Schlagzeuger', 'Eben.'],
+        ],
       ],
       [
-        'Gegenschuss',
+        'Halbnah',
+        VertragNah,
+        'Die Bassistin liest das Kleingedruckte.',
+        [['Bassistin', 'Absage: Vertragsstrafe. Krankheit: Vertragsstrafe.']],
+      ],
+      [
+        'Großaufnahme',
+        VertragKleingedrucktes,
+        'Ihre Augen wandern eine Zeile tiefer.',
+        [['Bassistin', 'Umbenennung der Band: netter Versuch.']],
+      ],
+      [
+        'Gegenschuss, nah',
         VertragFussel,
         'Unterschrieben hat ein Wollfussel.',
         [['Gitarrist', 'Ist das eine Unterschrift?']],
+      ],
+      [
+        'Detail',
+        FusselNah,
+        'Der Wollfussel, sehr nah.',
+        [['Bassistin, im Off', 'Sieht amtlich aus.']],
       ],
     ],
   },
@@ -1971,15 +2279,31 @@ export const SZENEN = [
       [
         'Totale',
         BriefTotale,
-        'Brief auf: Licht und Chor. Am Boden liegt ein Teppich, der atmet.',
-        [['Sängerin', 'Und keiner erfährt davon.']],
+        'Brief auf: Licht und Chor. Brief zu: Ruhe. Am Boden liegt ein Teppich, der atmet.',
       ],
       ['Nah', BriefBrille, 'Zu hell. Der Schlagzeuger hat vorgesorgt.'],
       [
-        'Hinter der Theke',
+        'Großaufnahme',
+        BriefBeerdigung,
+        'Der Gitarrist kennt den Veranstalter.',
+        [['Gitarrist', 'Der hat auf einer Beerdigung Autogramme gegeben.']],
+      ],
+      [
+        'Halbnah, im Profil',
+        BriefPlan,
+        'Köpfe zusammen: Der Plan.',
+        [
+          ['Sängerin', 'Wir verlieren einfach.'],
+          ['Schlagzeuger', 'Können wir das?'],
+          ['Bassistin', 'Wir haben nie was anderes geübt.'],
+          ['Sängerin', 'Und keiner erfährt davon.'],
+        ],
+      ],
+      [
+        'Nah, hinter der Theke',
         BriefLauscher,
-        'Der Kleine lauscht zwischen den Bierkrügen.',
-        [['Kleiner Muff', 'Keiner? Alle!']],
+        'Der böse Muff lauscht zwischen den Bierkrügen.',
+        [['Böser Muff', 'Keiner? Alle!']],
       ],
     ],
   },
@@ -1993,23 +2317,24 @@ export const SZENEN = [
         [['Breider Muff', 'Watt steht’n da?']],
       ],
       [
-        'Zoom heraus',
+        'Zoom heraus, Halbtotale',
         KlebenTotale,
         'Die Kuh hält still.',
-        [['Kleiner Muff', 'Egal. Hauptsache groß.']],
+        [['Böser Muff', 'Egal. Hauptsache groß.']],
       ],
+      ['Totale, in der Dämmerung', KlebenMorgen, 'Alles ist bunt und sieht besser aus als vorher.'],
     ],
   },
   {
     titel: 'Die Verkleidung',
     bilder: [
       [
-        'Hinter dem Vorhang',
+        'Totale, hinter dem Vorhang',
         StreitTotale,
         'Topfpflanze, Stehlampe, Garderobe, Besen. Beide Bands sind verkleidet und sehr höflich.',
       ],
       [
-        'Nah',
+        'Halbnah',
         StreitNah,
         'Aus der Höflichkeit wird ein Streit.',
         [
@@ -2018,45 +2343,75 @@ export const SZENEN = [
         ],
       ],
       [
+        'Großaufnahme',
+        StreitGitarrist,
+        'Er trägt nur eine Sonnenbrille und hält das für ausreichend.',
+        [['Gitarrist', 'Wir haben nicht geübt.']],
+      ],
+      [
+        'Gegenschuss, groß',
+        StreitBaer,
+        'Der Garderobenständer legt nach.',
+        [['Bärenohren', 'Wir kennen uns erst seit heute.']],
+      ],
+      [
         'Nah',
         StreitTrommel,
         'Hinter der Bassdrum. Man sieht nur ihre Stirn.',
-        [['Kleine Figur mit den pinken Haaren', 'Ich bin gar nicht da.']],
+        [['Pinke Haare', 'Ich bin gar nicht da.']],
       ],
       ['Totale', VerkleidungTotale, 'Der Vorhang geht auf. Alle stellen sich tot.'],
       [
-        'Gegenschuss',
+        'Gegenschuss, Totale',
         VerkleidungFreunde,
         'Alle Freunde sind da.',
         [['Elfe', 'Hallo! Schöne Stehlampe!']],
       ],
-      ['Nah', VerkleidungLampe, 'Die Stehlampe schweigt.'],
+      ['Halbnah', VerkleidungLampe, 'Die Stehlampe schweigt.'],
     ],
   },
   {
     titel: 'Sickelzahns Auftritt',
     bilder: [
       [
+        'Halbnah, im Profil',
+        AuftrittSpiegel,
+        'Er begrüßt sein Spiegelbild statt des Publikums.',
+        [['Sickelzahn, zum Spiegel', 'Ihr seht fantastisch aus.']],
+      ],
+      [
         'Nah',
         AuftrittNah,
-        'Er lächelt, bevor er spricht. Das Mikrofon pfeift.',
+        'Er spricht von sich. Das Mikrofon pfeift.',
         [['Sickelzahn', 'Heute Abend geht es um mich. Ich meine, um Musik.']],
       ],
       [
-        'Gegenschuss',
+        'Gegenschuss, Halbtotale',
         AuftrittSchweigen,
         'Betretenes Schweigen. Wer von sich spricht, macht hier miese Laune.',
       ],
-      ['Zoom heraus', AuftrittTotale, 'Eine Gitarre ohne Saiten. Man hört nichts.'],
-      ['Gegenschuss', AuftrittGaehnt, 'Der Scheinwerfer gähnt.'],
+      ['Zoom heraus, Totale', AuftrittTotale, 'Eine Gitarre ohne Saiten. Man hört nichts.'],
+      [
+        'Großaufnahme',
+        AuftrittPfau,
+        'Der Pfauenmensch weint vor Rührung.',
+        [['Pfauenmensch', 'Zugabe!']],
+      ],
+      [
+        'Detail',
+        AuftrittLaecheln,
+        'Nur noch das Lächeln.',
+        [['Sickelzahn', 'Ihr entscheidet, wer besser ist. Nach mir.']],
+      ],
+      ['Gegenschuss, nah', AuftrittGaehnt, 'Der Scheinwerfer gähnt.'],
     ],
   },
   {
     titel: 'Runde eins',
     bilder: [
       ['Totale', RundeEinsTotale, 'Alle vier spielen verschiedene Lieder.'],
-      ['Nah', RundeEinsHoffnung, 'Stille im Saal. Die Band schöpft Hoffnung.'],
-      ['Gegenschuss', RundeEinsJubel, 'Dann bricht Jubel los.'],
+      ['Halbnah', RundeEinsHoffnung, 'Stille im Saal. Die Band schöpft Hoffnung.'],
+      ['Gegenschuss, Halbtotale', RundeEinsJubel, 'Dann bricht Jubel los.'],
     ],
   },
   {
@@ -2066,14 +2421,20 @@ export const SZENEN = [
         'Totale',
         RundeZweiTotale,
         'Die türkise Frau singt das Kleingedruckte als Schnulze. Feuerzeuge gehen an.',
+        [['Türkise Frau, singt', 'Bei Nichterscheinen fällt eine Strafe an …']],
       ],
-      ['Nah', RundeZweiKelle, 'Die Gitarre wird mit einer Suppenkelle gespielt.'],
       [
-        'Am Vorhang',
+        'Detail, dann Zoom heraus',
+        RundeZweiKelle,
+        'Die Gitarre wird mit einer Suppenkelle gespielt.',
+      ],
+      [
+        'Halbnah, hinter dem Vorhang',
         RundeZweiSpalt,
         'Die Jeffi-Band sieht durch den Spalt zu.',
         [
           ['Sängerin', 'Die sind ja noch schlechter als wir!'],
+          ['Türkise Frau, singt im Off', '… zuzüglich Mehrwertsteuer.'],
           ['Gitarrist', 'Profis.'],
         ],
       ],
@@ -2082,8 +2443,12 @@ export const SZENEN = [
   {
     titel: 'Runde drei',
     bilder: [
-      ['Von vorn', StuhlFrontal, 'Der Stuhlstapel bricht zusammen, genau im Takt.'],
-      ['Von der Seite', StuhlSeite, 'Das Publikum steht an zwei Seiten direkt an der Bühne.'],
+      ['Totale, von vorn', StuhlFrontal, 'Der Stuhlstapel bricht zusammen, genau im Takt.'],
+      [
+        'Halbtotale, von der Seite',
+        StuhlSeite,
+        'Das Publikum steht an zwei Seiten direkt an der Bühne.',
+      ],
       [
         'Nah',
         StuhlNah,
@@ -2101,8 +2466,12 @@ export const SZENEN = [
         'Schlagzeug, Gitarre, zwei Stimmen. Die Stimmen essen Butterbrote.',
       ],
       ['Nah', RundeVierNah, 'Direkt ins Mikrofon.'],
-      ['Gegenschuss', RundeVierVerdutzt, 'Der Saal wundert sich. Lange.'],
-      ['Von der Seite', RundeVierJubel, 'Dann findet er es großartig. Die Dudus sind entsetzt.'],
+      ['Über die Schulter der Band', RundeVierVerdutzt, 'Der Saal wundert sich. Lange.'],
+      [
+        'Halbtotale, von der Seite',
+        RundeVierJubel,
+        'Dann findet er es großartig. Die Dudus sind entsetzt.',
+      ],
     ],
   },
   {
@@ -2114,10 +2483,10 @@ export const SZENEN = [
         'De breide Muff liest seit Runde eins an einem Plakat.',
         [
           ['Breider Muff', 'Du. Da steht, wir sind blöd.'],
-          ['Kleiner Muff', 'Wer hat das aufgehängt?!'],
+          ['Böser Muff', 'Wer hat das aufgehängt?!'],
         ],
       ],
-      ['Zoom hinein', RandNah, 'Pause.', [['Breider Muff', 'Du.']]],
+      ['Zoom hinein, nah', RandNah, 'Pause.', [['Breider Muff', 'Du.']]],
     ],
   },
   {
@@ -2130,7 +2499,7 @@ export const SZENEN = [
       ],
       ['Nah', RundeFuenfKuh, 'Sie muht den Refrain. Aus Versehen passt alles zusammen.'],
       [
-        'Nah',
+        'Nah, im Profil',
         RundeFuenfSatz,
         'Beide sind erschrocken.',
         [
@@ -2143,36 +2512,47 @@ export const SZENEN = [
   {
     titel: 'Der Preis',
     bilder: [
-      ['Nah', PreisKuh, 'Die Kuh trägt den Pokal als Glocke.'],
+      ['Halbnah', PreisKuh, 'Die Kuh trägt den Pokal als Glocke.'],
       [
         'Totale',
         PreisFall,
         'Eben trugen sie Sickelzahn noch auf Händen. Dann schauen alle zur Kuh.',
+      ],
+      ['Halbnah, am Boden', PreisPlumps, 'Er leidet formvollendet.'],
+      ['Detail', PreisAuge, 'Ein Auge prüft, wer hinsieht. Niemand.'],
+      [
+        'Halbnah',
+        PreisBande,
+        'Beide Bands stecken die Köpfe zusammen.',
         [
           ['Sängerin', 'Haben wir verloren?'],
           ['Türkise Frau', 'Keine Ahnung.'],
+          ['Bassistin', 'Super.'],
+          ['Gitarrist', 'Nächstes Jahr wieder?'],
+          ['Alle', 'Auf keinen Fall!'],
+          ['Schlagzeuger', 'Also ja.'],
         ],
       ],
-      ['Am Boden', PreisPlumps, 'Er leidet formvollendet. Ein Auge prüft, wer hinsieht. Niemand.'],
     ],
   },
   {
     titel: 'Licht aus',
     bilder: [
       [
-        'Nah',
+        'Halbnah',
         EchoNah,
         'Mondlicht, ein Chor wie im Marienlied. Er wartet auf den Applaus.',
         [['Sickelzahn', 'Ich war wunderbar.']],
       ],
       [
-        'Zoom heraus, von hinten',
+        'Zoom heraus, Totale von hinten',
         EchoTotale,
-        'Der Chor bricht mitten im Ton ab. Er ist hohl. Alle ziehen zur Tür hinaus, der Scheinwerfer nimmt seinen Stecker mit.',
+        'Der Chor bricht mitten im Ton ab. Er ist hohl. Alle ziehen zur Tür hinaus.',
         [['Echo', '…bar. …bar. …bar.']],
       ],
+      ['Detail', EchoStecker, 'Der Scheinwerfer nimmt seinen Stecker mit.'],
       [
-        'Draußen, Totale',
+        'Totale, draußen',
         EchoDraussen,
         'Beide Bands und das Dorf feiern zusammen. Drinnen bleiben nur die Veranstalter und die Muffs.',
       ],
@@ -2182,16 +2562,32 @@ export const SZENEN = [
     titel: 'Der letzte Schlag',
     bilder: [
       [
-        'Halbtotale',
-        SchlussElfe,
-        'Die Muffs kleben am eigenen Plakat. Die Elfe kommt noch einmal herein, gelangweilt, belustigt und klar.',
+        'Nah',
+        SchlussAerger,
+        'Die Muffs kleben am eigenen Plakat. Draußen feiern alle, und der böse Muff tobt.',
+        [
+          ['Böser Muff', 'Das sollte schiefgehen!'],
+          ['Breider Muff', 'Ist es doch.'],
+          ['Böser Muff', 'Aber nicht so schön!'],
+        ],
+      ],
+      ['Halbtotale', SchlussElfe, 'Die Elfe kommt noch einmal herein.'],
+      [
+        'Großaufnahme',
+        SchlussGesicht,
+        'Gelangweilt, belustigt und klar.',
         [['Elfe', 'Jeff dich.']],
       ],
       ['Nah', SchlussTrommel, 'Ein Schlag der Bassdrum.'],
+      ['Halbtotale', SchlussWeg, 'Beide Muffs verpuffen, die Elfe fährt mit Schwung hinaus.'],
       [
-        'Halbtotale',
-        SchlussWeg,
-        'Die Elfe fährt mit Schwung hinaus, die Muffs zerstieben. Abspann.',
+        'Detail, am Boden',
+        SchlussRest,
+        'Übrig bleiben zwei Flusen, die sich ärgern. Ihr eigenes Plakat fällt herunter und deckt sie zu. Abspann.',
+        [
+          ['Breider Muff, winzig', 'Nächstes Jahr wieder?'],
+          ['Böser Muff, winzig', 'Klappe.'],
+        ],
       ],
     ],
   },
