@@ -752,7 +752,7 @@ def seite(fig,art,haar,torso,nase=0,bart=None,lippen=False,brauenfarbe='linie',m
     """haar(t,m): Haar, Ohr und Kopfbedeckung im Raster 'f', m legt sie auf den Kopf; torso(T): Kleidung in Koerpermassen"""
     v=K[fig]; f=copy.deepcopy(F['festivalfigur' if art=='b' else 'fotofigur']); m=lage(art); s=KOPFMASS[art][0]; lang_=v['unterarmfarbe']=='top' if lang_ is None else lang_
     for n in('kopf','auge','muetze','kappenrippen','creole','haar','haarlinien','ohrlinien','lippen'): f.pop(n,None)
-    f.update(haar='120,250! 130,250! 130,256!',haarlinien=[],ohr='120,250! 124,250! 124,254!',ohrlinien=[],muetze=[],armfarbe='top',unterarmfarbe='top' if lang_ else 'haut',risse=dict(schenkel=[]),brauenfarbe=brauenfarbe,zaehne=1)
+    f.update(haar='120,250! 130,250! 130,256!',haarlinien=[],ohr='120,250! 124,250! 124,254!',ohrlinien=[],muetze=[],armfarbe='top',unterarmfarbe='top' if lang_ else 'haut',risse=dict(schenkel=[]),brauenton=brauenfarbe,zaehne=1)
     if art=='m': f['hand']=(121,580,13,96,1.08)
     f['schatten'].update(haar=[],ohr=[],kiefer=[]); f['schatten']['unterarm']=[('top_s' if lang_ else 'haut_s',*f['schatten']['unterarm'][0][1:])]; f['nacken']=m('132,275')[0][:2]; f['kieferpunkt']=m('124,243')[0][:2]
     z=dict(n=59-nase,m=61-nase,o=62-nase)
@@ -922,17 +922,32 @@ def t_wams(T):
     s_top(T,'f'); T.fl('weste','96,334! 80,350 71,376 66,396 66,440 67,480 64,512 62,590! 100,602 150,602 190,588! 187,508 189,470 186,440 188,408 191,380 188,350 176,324 160,306! 146,320 120,334!').sch('weste_s',S_SCH['f']); T.ls(['70,392 110,402 150,401 190,390','66,442 110,452 150,451 187,441','66,492 110,502 150,501 188,491','63,544 110,554 150,553 189,543'],1.5); s_kragen(T,'f')
 def t_mantel(T):
     s_top(T,'f','shirt'); T.fl('top','98,334! 86,356 82,384 80,440 82,500 78,608! 110,618 150,618 190,606! 187,508 189,470 186,440 188,408 191,380 188,350 176,324 160,306! 146,320 120,334!').sch('top_s',S_SCH['f']); s_falten(T,'f'); T.fl('top','104,520! 146,518! 148,566! 106,568!',2).ls(['94,350 90,390 90,500 86,612'],1.3); s_kragen(T,'f')
+def haltung(T,steht,sitzt):
+    """Rock und Schuerze in zwei Zeichnungen: im Stehen haengen sie, im Sitzen liegen sie auf den Oberschenkeln (steuerung.js schaltet um)"""
+    from form import Teil
+    for n,f in(('steht',steht),('sitzt',sitzt)): t=Teil(T.pal); f(t); T.roh(f'<g data-haltung="{n}"{"" if n=="steht" else " display=\"none\""}>{t}</g>')
 def t_schuerze(voll):
     def z(T):
         s_top(T,'b'); s_falten(T,'b')
-        if voll: T.fl('schuerze','78,352! 58,372 38,404 20,450 10,500 10,552 16,620 24,706! 60,720 110,716! 122,640 128,560 124,508! 104,470 96,410 100,350!').sch('schuerze_s',('10,552 16,620 24,704',-8)).fl('schuerze','122,502! 170,506 224,496! 224,510! 170,522 124,518!',2.2).fl('schuerze','78,354! 100,352! 128,322! 118,318!',2.2)
-        else: T.fl('schuerze','12,520! 70,534 150,534 226,520! 224,560! 176,640 150,700! 90,712 26,694! 12,620 8,560').sch('schuerze_s',('10,560 14,620 27,692',-8)).fl('schuerze','10,508! 70,524 150,524 226,510! 226,528! 150,543 70,543 9,526!',2.3).fl('schuerze','56,580! 118,582! 114,646! 58,642!',2.2)
-        if 'karo' in T.pal and not voll: T.fl('tuch','116,322! 136,318 152,322! 158,400! 154,424! 118,424! 114,390',2.2)
+        if voll:
+            haltung(T,lambda t:t.fl('schuerze','78,352! 58,372 38,404 20,450 10,500 10,552 16,620 24,706! 60,720 110,716! 122,640 128,560 124,508! 104,470 96,410 100,350!').sch('schuerze_s',('10,552 16,620 24,704',-8)),
+             lambda t:t.fl('schuerze','78,352! 58,372 38,404 20,450 8,500 -8,532 -52,540 -82,556 -92,590 -90,640! -60,650 -30,646! -20,622 40,622 110,616! 126,560 124,508! 104,470 96,410 100,350!').sch('schuerze_s',('-82,556 -92,590 -90,638',-8)).ls(['-6,534 20,546 44,548'],1.5))
+            T.fl('schuerze','122,502! 170,506 224,496! 224,510! 170,522 124,518!',2.2).fl('schuerze','78,354! 100,352! 128,322! 118,318!',2.2)
+        else:
+            haltung(T,lambda t:t.fl('schuerze','12,520! 70,534 150,534 226,520! 224,560! 176,640 150,700! 90,712 26,694! 12,620 8,560').sch('schuerze_s',('10,560 14,620 27,692',-8)).fl('schuerze','56,580! 118,582! 114,646! 58,642!',2.2),
+             lambda t:t.fl('schuerze','12,520! 70,534 150,534 226,520! 222,556! 176,600 120,618! 40,624 -24,626! -34,648! -64,652 -90,640! -92,590 -82,556 -52,540 -8,530').sch('schuerze_s',('-82,556 -92,590 -90,638',-8)).fl('schuerze','-30,566! 36,560! 40,606! -28,610!',2.2))
+            T.fl('schuerze','10,508! 70,524 150,524 226,510! 226,528! 150,543 70,543 9,526!',2.3)
+        if 'karo' in T.pal and not voll: T.fl('tuch','84,330! 104,322 124,326! 122,400! 118,440! 84,436! 82,390',2.2).ls(['98,336 97,390 96,432'],1.2)
         s_kragen(T,'b')
     return z
 def t_oma(T):
-    T.fl('kittel','72,520! 186,520! 194,590 202,700 206,786! 150,802 96,802 46,788! 50,700 60,600').sch('kittel_s',('194,590 202,700 206,784',13)).ls(['84,620 76,700 80,792','150,640 160,720 154,796','47,776 98,791 150,791 205,775'],1.5)
-    for i,(x,y) in enumerate(((78,600),(112,622),(168,604),(66,680),(100,700),(138,676),(182,690),(74,752),(118,748),(158,750),(190,760))): bluemchen(T,x,y,'bluete2' if i%3 else 'bluete')
+    def steht(t):
+        t.fl('kittel','72,520! 186,520! 194,590 202,700 206,786! 150,802 96,802 46,788! 50,700 60,600').sch('kittel_s',('194,590 202,700 206,784',13)).ls(['84,620 76,700 80,792','150,640 160,720 154,796','47,776 98,791 150,791 205,775'],1.5)
+        for i,(x,y) in enumerate(((78,600),(112,622),(168,604),(66,680),(100,700),(138,676),(182,690),(74,752),(118,748),(158,750),(190,760))): bluemchen(t,x,y,'bluete2' if i%3 else 'bluete')
+    def sitzt(t):
+        t.fl('kittel','72,520! 186,520! 200,570 204,630 196,690! 110,704 10,706 -84,696! -96,640 -98,580 -82,546 -40,534 30,530').sch('kittel_s',('200,570 204,630 196,688',11)).ls(['-85,684 10,694 110,692 197,678','30,560 -20,572 -52,592','60,600 10,622 -10,660','130,600 110,640 114,694'],1.5)
+        for i,(x,y) in enumerate(((78,570),(130,560),(176,590),(-66,570),(-20,550),(-62,640),(-24,610),(26,590),(40,650),(90,620),(150,640),(82,672),(-30,672))): bluemchen(t,x,y,'bluete2' if i%3 else 'bluete')
+    haltung(T,steht,sitzt)
     s_top(T,'f'); T.fl('kittel','92,332! 80,346 71,368 66,396 66,440 66,560! 82,564! 84,440 90,380 104,340!',2); T.ls(['94,350 90,390 90,500 90,562'],1.3); s_falten(T,'f'); s_kragen(T,'f')
     for x,y in((96,336),(100,342),(106,346),(113,348)): T.k('perle',x,y,3.2,1.2)
 def t_feuerwehr(T): s_top(T,'f',saum_=612); s_quer(T,'f',446); s_quer(T,'f',560); T.fl('top','104,500! 146,500! 148,546! 106,548!',2.2).ls(['82,352 78,430 80,620'],1.3); s_kragen(T,'f',dy=2)
@@ -1103,7 +1118,7 @@ def crew(name,extra,basis,lang_=True,koerper={},kopf_={},schuh=('#F3F0E8','#E9E4
     k['schatten'].update(ober=[],unter=[]); k['armlinien']=dict(ober=['100,440 108,445 116,443'],unter=['98,500 106,508 118,508'])
     if lang_: k['manschette']=buendchen('f','top',1,-2)
     K[name]=k
-    statur(name,**{**dict(schulter=1.16,brust=1.5,bauch=1.6,huefte=1.44,arm=1.7,bein=1.28,knie=2.2,saum=3.2,hosenlang=98,schuh=1.18,abstand=26,mitte=26,kopf=30,hand=.95,vor=20,seite=dict(bein=1.34,knie=2.1,saum=2.7)),**koerper})
+    statur(name,**{**dict(schulter=1.16,brust=1.5,bauch=1.6,huefte=1.44,arm=1.7,bein=1.28,knie=2.2,saum=3.2,hosenlang=98,schuh=1.18,abstand=26,mitte=26,kopf=30,hand=.95,vor=20,seite=dict(bein=1.34,knie=1.7,saum=2.7)),**koerper})
     gesicht(name,basis,**{**dict(nase=schmale_nase(2,259,18,7.5),kinn=291,y=239,mund=(3,275,13),lid=.3,schief=1,iris=5,blick=(2,.6),brauen=A(rechts=(-31,-8,226,4),links=(34,12,219,4))),**kopf_})
 def weit(T,saum_=650,f='top',w=88):
     """riesiges Oberteil mit tief sitzender Schulter"""

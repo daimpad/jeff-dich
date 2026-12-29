@@ -75,6 +75,24 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 
 **Stehende Teamfiguren:** `tuerkisfigur` (türkis, kurzes Haar, weißes Top, Trainingshose mit Streifen), `fotofigur` (blau, lila Haar, Strickmütze, Kamera), `brillenfigur` (gelb, Brille, gemustertes Hemd, Tasche mit Ace-Flagge), `wuschelfigur` (Fell in Regenbogenfarben, Kapuzenpulli „NUR NEIN!“, breiter Körper), `rapfigur` (umgedrehte Kappe, Schnurrbart, Shirt ohne Schrift, Cargohose; der Aufdruck „RAP GEGEN RECHTS“ bleibt als Variante erhalten), `tollenfigur` (blau, Haartolle, olivfarbene Weste, Armbänder, Hosenkette), `rotfigur` (rot, Kappe, Shirt „FCK AFD“, Stiefel), `bartfigur` (Bart, Kappe, offene Lederjacke, Shirt „YES HOMO“), `blondfigur` (grün, blonde Tolle, Sonnenbrille, olivfarbene Weste), `lederfigur` (grün, kurzes schwarzes Haar, Lederjacke, helles Shirt), `festivalfigur` (lila, Lockenkopf, Shirt mit der Wortmarke, Fell an den Unterarmen), `baerenfigur` (lila, runde Ohren, ausgefranste Jeansweste, Perlenkette, Medaillon), `dreadfigur` (Hakennase, großes Auge, dunkler Mantel, gemustertes Hemd) und `pinkfigur` (gelb, pinke Zöpfe, Jeansweste, Ukulele; in Ruhe liegen die Hände am Instrument). Posen und Gangarten wie bei der Band. Schriftzüge auf Shirts liegen in einer Gruppe `data-druck` und lassen sich über `display` ein- und ausblenden.
 
+**Sickelzahn und seine Truppe** (Clip „Musikwettbewerb“):
+
+- `sickelzahn`: Veranstalter, glasierte Porzellanfigur mit gemalten Blüten, hinten hohl und zerbrochen. Als einzige Figur mit
+  symmetrischem Gesicht. `strahlen` (1 in Ruhe) hält sein Lächeln beim Sprechen und mit `zorn` fest, `{ strahlen: 0 }` nimmt es weg.
+  Gezeichnet gibt es dazu das Gesicht `aerger`.
+- `pfauenfigur`: sein Freund, Porzellanblüte am Revers. `rad` von 0 bis 1 schlägt das Pfauenrad auf ([`rigs/rad.js`](rigs/rad.js)); es ragt
+  über die `viewBox` hinaus. In jedem Spiegel steckt sein eigenes Gesicht, von hinten sieht man nur die Fassungen.
+- `spiegelfigur`: die Schöne im hellen Anzug. `instrument: 'spiegel'` gibt ihr den Handspiegel, Pose `spiegel` hebt ihn vor das Gesicht.
+
+**Dorfbewohner** (`DORF` in [`rigs/steuerung.js`](rigs/steuerung.js)), zum Beleben von Szenen:
+
+- Berufe: `buergermeister`, `sparkassenleitung`, `baecker`, `handwerkerin`, `lehrer`, `altenpfleger`, `oma`, `wirtin`, `baeuerin`, `bauer`,
+  `foersterin`, `steinbrucharbeiter`, `polizist-1`, `polizist-2`, `polizistin`, `feuerwehrfrau`, `feuerwehrmann`, `sanitaeter`, `sanitaeterin`.
+- Ohne besondere Rolle, zum Auffüllen: `buerger-1` bis `buerger-6`, dazu `kind-1` und `kind-2`.
+- Eigene Gruppe: `crew-1` bis `crew-5`, Jugendliche von 10 bis 16 in sehr weiter Kleidung.
+- Rock und Schürze haben im Profil zwei Zeichnungen (`data-haltung`), beim Sitzen liegen sie auf den Oberschenkeln.
+- Hund, Katze und Dorfschrat sind Elemente der Bibliothek: `dorfhund`, `dorfkatze`, `dorfschrat`.
+
 **Gesicht (alle Figuren):** [`rigs/mimik.js`](rigs/mimik.js) bewegt Augen, Lider, Brauen und Mund am gezeichneten Kopf, vorn und
 im Profil. Ohne `gesicht` bleibt der Originalkopf unverändert.
 

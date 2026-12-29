@@ -16,6 +16,7 @@
  *   auf, ober                     0 bis 1 Unterlippe mit Kiefer senken, Oberlippe heben
  *   breit, rund, winkel           Mund breiter, gerundet, Mundwinkel hoch
  *   zaehne, zunge                 0 bis 1 sichtbar
+ *   strahlen                      0 bis 1, nur Köpfe mit mund.band: Lächeln als weißes Band, das auch beim Sprechen stehen bleibt
  */
 
 const klemme = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -102,11 +103,12 @@ export function verformung(mass, g) {
       Math.sin(Math.PI * k) ** (0.75 + (mund.flach ? -0.3 : 0.9) * rund) *
       (1 + (g.schief ?? 0) * (2 * k - 1));
     const senken = (g.auf ?? 0) * mund.weite;
+    const band = (g.strahlen ?? 0) * (mund.band ?? 0);
     if (unten) {
       const c = weich(abstand / mund.unten);
       const [k0, k1] = mund.kinn;
       const seitlich = x < x0 ? weich((x - k0) / (x0 - k0)) : weich((k1 - x) / (k1 - x1));
-      dy += senken * ((1 - c) * profil + c * 0.42 * seitlich);
+      dy += senken * ((1 - c) * profil + c * 0.42 * seitlich) + band * (1 - c) * profil;
     } else {
       // Lippen als Linien wölben sich beim Runden auch nach oben, sonst entsteht ein Dreieck
       const ober = (g.ober ?? 0) + (mund.flach ? 0.8 * rund * klemme(2 * (g.auf ?? 0), 0, 1) : 0);
@@ -280,6 +282,7 @@ export function mundForm(mund, g, feld) {
   const innen = punkte.filter((p) => p.u2 - p.o > 0.15);
   const flaeche = (oben, unten) => vieleck([...innen.map(oben), ...innen.map(unten).reverse()]);
   const zahnhoehe = mund.weite * 0.42 * klemme(g.zaehne ?? 0, 0, 1);
+  const band = (mund.band ?? 0) * klemme(g.strahlen ?? 0, 0, 1);
   const zunge = mund.weite * 0.5 * klemme(g.zunge ?? 0, 0, 1);
   return {
     oberlinie,
@@ -288,15 +291,20 @@ export function mundForm(mund, g, feld) {
       (p) => [p.x, p.o],
       (p) => [p.x, p.u2],
     ),
-    zaehne: zahnhoehe
+    zaehne: band
       ? flaeche(
           (p) => [p.x, p.o],
-          (p) => [
-            p.x,
-            p.o + Math.min((p.u2 - p.o) * 0.72, zahnhoehe) * weich(Math.min(p.u, 1 - p.u) / 0.24),
-          ],
+          (p) => [p.x, Math.min(p.u2, p.o + band)],
         )
-      : '',
+      : zahnhoehe
+        ? flaeche(
+            (p) => [p.x, p.o],
+            (p) => [
+              p.x,
+              p.o + Math.min((p.u2 - p.o) * 0.72, zahnhoehe) * weich(Math.min(p.u, 1 - p.u) / 0.24),
+            ],
+          )
+        : '',
     zunge: zunge
       ? flaeche(
           (p) => [
@@ -500,7 +508,7 @@ export function mundBei(spur, t, kinetik = KINETIK_GRUND) {
  * pause: mittlerer Abstand der Lidschläge in Sekunden. schlag: Dauer eines Lidschlags. lid: Ruhelage der Lider.
  * blick: wie weit und wie oft der Blick wandert. braue: wie stark die Brauen beim Sprechen mitgehen.
  * mund, breite: Größe der Mundbewegung. traegheit: weiche Übergänge zwischen Lauten, in Sekunden. schief: Mund öffnet auf einer Seite weiter.
- * kopf: Kopfbewegung beim Sprechen in Grad. doppelt: Anteil doppelter Lidschläge.
+ * grund: Ausdruck, der ohne eigene Angabe bestehen bleibt. kopf: Kopfbewegung beim Sprechen in Grad. doppelt: Anteil doppelter Lidschläge.
  */
 const KINETIK_GRUND = {
   pause: 3.8,
@@ -709,6 +717,526 @@ export const KINETIK = {
     schief: 0.25,
     kopf: 1.9,
   },
+  // Einstudiert: seltene, sehr kurze Lidschläge, starrer Blick, kaum Lippenbewegung. Das Strahlen bleibt in jeder Lage stehen
+  sickelzahn: {
+    pause: 7,
+    schlag: 0.15,
+    blick: [0.12, 4.2],
+    braue: 0.2,
+    mund: 0.5,
+    breite: 0.4,
+    traegheit: 0.045,
+    kopf: 0.6,
+    doppelt: 0,
+    grund: { strahlen: 1, winkel: 0.5 },
+  },
+  // Blasiert: gesenkte Lider, der Blick sucht den nächsten Spiegel, eine Mundseite führt
+  pfauenfigur: {
+    pause: 4.4,
+    schlag: 0.32,
+    lid: 0.12,
+    blick: [0.7, 2.1],
+    braue: 0.6,
+    mund: 0.95,
+    breite: 1.15,
+    schief: 0.26,
+    kopf: 2.1,
+    grund: { winkel: 0.4 },
+  },
+  // Einstudiert schön: langsamer Augenaufschlag, sorgfältig geformte Laute, der Blick hält lange
+  spiegelfigur: {
+    pause: 4.9,
+    schlag: 0.36,
+    lid: 0.07,
+    blick: [0.42, 2.9],
+    braue: 0.35,
+    mund: 0.9,
+    breite: 0.9,
+    traegheit: 0.058,
+    schief: -0.08,
+    kopf: 1.3,
+    grund: { winkel: 0.35 },
+  },
+  // Leutselig: große Laute, viel Kopf, der Blick geht durch die Runde
+  buergermeister: {
+    pause: 4.2,
+    schlag: 0.28,
+    lid: 0.04,
+    blick: [0.6, 1.6],
+    braue: 0.5,
+    mund: 1.1,
+    breite: 1.15,
+    traegheit: 0.05,
+    schief: 0.08,
+    kopf: 2.2,
+    doppelt: 0.1,
+    grund: { winkel: 0.35 },
+  },
+  // Verbindlich: ruhiger Blick, sparsame, genaue Laute
+  sparkassenleitung: {
+    pause: 4.6,
+    schlag: 0.2,
+    lid: 0,
+    blick: [0.25, 2.8],
+    braue: 0.3,
+    mund: 0.85,
+    breite: 1,
+    traegheit: 0.045,
+    schief: 0,
+    kopf: 0.9,
+    doppelt: 0.05,
+    grund: { winkel: 0.25 },
+  },
+  // Früh auf den Beinen: schwere Lider, gemütlicher Mund
+  baecker: {
+    pause: 3.6,
+    schlag: 0.36,
+    lid: 0.12,
+    blick: [0.35, 2.6],
+    braue: 0.3,
+    mund: 0.95,
+    breite: 1.1,
+    traegheit: 0.062,
+    schief: 0.06,
+    kopf: 1.3,
+    doppelt: 0.25,
+    grund: { winkel: 0.4 },
+  },
+  // Zupackend: klarer Blick, eine Braue spricht mit
+  handwerkerin: {
+    pause: 4,
+    schlag: 0.2,
+    lid: 0,
+    blick: [0.4, 2],
+    braue: 0.6,
+    mund: 1.05,
+    breite: 1,
+    traegheit: 0.044,
+    schief: 0.14,
+    kopf: 1.5,
+    doppelt: 0.08,
+    grund: { winkel: 0.25 },
+  },
+  // Lebhaft: Brauen und Kopf erklären mit
+  lehrer: {
+    pause: 3.1,
+    schlag: 0.22,
+    lid: 0,
+    blick: [0.55, 1.5],
+    braue: 0.75,
+    mund: 1.05,
+    breite: 0.95,
+    traegheit: 0.042,
+    schief: 0,
+    kopf: 2.3,
+    doppelt: 0.15,
+    grund: { winkel: 0.2 },
+  },
+  // Zugewandt: langer Blick, weiche Laute
+  altenpfleger: {
+    pause: 3.7,
+    schlag: 0.27,
+    lid: 0.03,
+    blick: [0.25, 3],
+    braue: 0.4,
+    mund: 0.9,
+    breite: 1,
+    traegheit: 0.058,
+    schief: 0,
+    kopf: 1.5,
+    doppelt: 0.12,
+    grund: { winkel: 0.4 },
+  },
+  // Verschmitzt: langsame Lider, kleiner Mund, plötzlich ein Seitenblick
+  oma: {
+    pause: 3.4,
+    schlag: 0.38,
+    lid: 0.1,
+    blick: [0.7, 2.9],
+    braue: 0.55,
+    mund: 0.75,
+    breite: 0.9,
+    traegheit: 0.07,
+    schief: -0.12,
+    kopf: 1.4,
+    doppelt: 0.3,
+    grund: { winkel: 0.35 },
+  },
+  // Herzhaft: weiter Mund, wacher Blick durch den Raum
+  wirtin: {
+    pause: 3.2,
+    schlag: 0.21,
+    lid: 0,
+    blick: [0.65, 1.4],
+    braue: 0.55,
+    mund: 1.2,
+    breite: 1.15,
+    traegheit: 0.044,
+    schief: 0.05,
+    kopf: 2,
+    doppelt: 0.1,
+    grund: { winkel: 0.4 },
+  },
+  // Trocken: ruhiger Blick, ein Mundwinkel lacht
+  baeuerin: {
+    pause: 4.8,
+    schlag: 0.26,
+    lid: 0.05,
+    blick: [0.35, 2.7],
+    braue: 0.35,
+    mund: 0.88,
+    breite: 1,
+    traegheit: 0.055,
+    schief: 0.2,
+    kopf: 1,
+    doppelt: 0.05,
+    grund: { winkel: 0.25 },
+  },
+  // Wortkarg: seltene Lidschläge, kaum Lippenbewegung
+  bauer: {
+    pause: 5.6,
+    schlag: 0.34,
+    lid: 0.08,
+    blick: [0.45, 3.4],
+    braue: 0.25,
+    mund: 0.7,
+    breite: 1.05,
+    traegheit: 0.068,
+    schief: -0.1,
+    kopf: 0.8,
+    doppelt: 0.05,
+    grund: { winkel: 0.15 },
+  },
+  // Aufmerksam: der Blick wandert weit und bleibt dann stehen
+  foersterin: {
+    pause: 4.4,
+    schlag: 0.22,
+    lid: 0,
+    blick: [0.65, 2.5],
+    braue: 0.4,
+    mund: 0.95,
+    breite: 1,
+    traegheit: 0.048,
+    schief: 0,
+    kopf: 1.2,
+    doppelt: 0.08,
+    grund: { winkel: 0.3 },
+  },
+  // Laut gewohnt: kräftige Laute, zusammengekniffene Augen
+  steinbrucharbeiter: {
+    pause: 4.1,
+    schlag: 0.25,
+    lid: 0.09,
+    blick: [0.35, 2.2],
+    braue: 0.5,
+    mund: 1.2,
+    breite: 1.05,
+    traegheit: 0.05,
+    schief: 0,
+    kopf: 1.7,
+    doppelt: 0.08,
+    grund: { winkel: 0.2 },
+  },
+  // Gelassen: ruhiger, freundlicher Blick
+  'polizist-1': {
+    pause: 4.7,
+    schlag: 0.27,
+    lid: 0.04,
+    blick: [0.4, 2.5],
+    braue: 0.3,
+    mund: 0.85,
+    breite: 1.05,
+    traegheit: 0.056,
+    schief: 0.08,
+    kopf: 1,
+    doppelt: 0.06,
+    grund: { winkel: 0.25 },
+  },
+  // Etwas aufgeregt: blinzelt oft doppelt, der Blick springt
+  'polizist-2': {
+    pause: 2.5,
+    schlag: 0.17,
+    lid: 0,
+    blick: [0.6, 1.2],
+    braue: 0.6,
+    mund: 1,
+    breite: 0.9,
+    traegheit: 0.038,
+    schief: 0,
+    kopf: 1.6,
+    doppelt: 0.35,
+    grund: { winkel: 0.25 },
+  },
+  // Bestimmt: gerader Blick, klare Laute
+  polizistin: {
+    pause: 4.3,
+    schlag: 0.19,
+    lid: 0,
+    blick: [0.25, 2.6],
+    braue: 0.45,
+    mund: 0.98,
+    breite: 1,
+    traegheit: 0.042,
+    schief: -0.06,
+    kopf: 1.1,
+    doppelt: 0.04,
+    grund: { winkel: 0.2 },
+  },
+  // Hellwach: schnelle Lider, kräftige Laute
+  feuerwehrfrau: {
+    pause: 3.3,
+    schlag: 0.17,
+    lid: 0,
+    blick: [0.5, 1.7],
+    braue: 0.45,
+    mund: 1.12,
+    breite: 1.05,
+    traegheit: 0.04,
+    schief: 0,
+    kopf: 1.8,
+    doppelt: 0.08,
+    grund: { winkel: 0.3 },
+  },
+  // Ruhig und warm: langsamer Blick, der Bart bewegt sich wenig
+  feuerwehrmann: {
+    pause: 4.5,
+    schlag: 0.3,
+    lid: 0.05,
+    blick: [0.35, 2.8],
+    braue: 0.4,
+    mund: 0.85,
+    breite: 1.1,
+    traegheit: 0.06,
+    schief: 0.06,
+    kopf: 1.2,
+    doppelt: 0.12,
+    grund: { winkel: 0.35 },
+  },
+  // Beruhigend: gleichmäßige Lider, weiche Laute
+  sanitaeter: {
+    pause: 3.9,
+    schlag: 0.26,
+    lid: 0,
+    blick: [0.3, 2.4],
+    braue: 0.3,
+    mund: 0.9,
+    breite: 1,
+    traegheit: 0.055,
+    schief: 0,
+    kopf: 1.1,
+    doppelt: 0.06,
+    grund: { winkel: 0.3 },
+  },
+  // Flink: kurze Lidschläge, wendiger Blick
+  sanitaeterin: {
+    pause: 2.9,
+    schlag: 0.17,
+    lid: 0,
+    blick: [0.55, 1.3],
+    braue: 0.5,
+    mund: 1,
+    breite: 0.95,
+    traegheit: 0.038,
+    schief: 0.05,
+    kopf: 1.7,
+    doppelt: 0.15,
+    grund: { winkel: 0.3 },
+  },
+  // Unbekümmert: gleichmäßig und offen
+  'buerger-1': {
+    pause: 3.8,
+    schlag: 0.24,
+    lid: 0,
+    blick: [0.4, 2],
+    braue: 0.35,
+    mund: 1,
+    breite: 1,
+    traegheit: 0.05,
+    schief: 0,
+    kopf: 1.3,
+    doppelt: 0.1,
+    grund: { winkel: 0.3 },
+  },
+  // Nachdenklich: gesenkte Lider, der Blick schweift ab
+  'buerger-2': {
+    pause: 4.6,
+    schlag: 0.31,
+    lid: 0.07,
+    blick: [0.65, 2.8],
+    braue: 0.3,
+    mund: 0.82,
+    breite: 0.95,
+    traegheit: 0.06,
+    schief: 0,
+    kopf: 1.1,
+    doppelt: 0.12,
+    grund: { winkel: 0.15 },
+  },
+  // Freundlich wach: Brauen heben sich beim Zuhören
+  'buerger-3': {
+    pause: 3.4,
+    schlag: 0.21,
+    lid: 0,
+    blick: [0.4, 1.8],
+    braue: 0.6,
+    mund: 1,
+    breite: 1,
+    traegheit: 0.046,
+    schief: 0,
+    kopf: 1.5,
+    doppelt: 0.12,
+    grund: { winkel: 0.35 },
+  },
+  // Gemächlich: schwere Lider, brummelt
+  'buerger-4': {
+    pause: 4.9,
+    schlag: 0.39,
+    lid: 0.13,
+    blick: [0.4, 3.2],
+    braue: 0.4,
+    mund: 0.78,
+    breite: 1.05,
+    traegheit: 0.072,
+    schief: 0.14,
+    kopf: 0.9,
+    doppelt: 0.2,
+    grund: { winkel: 0.15 },
+  },
+  // Entspannt: langsamer Blick, breites Lächeln
+  'buerger-5': {
+    pause: 4.2,
+    schlag: 0.29,
+    lid: 0.05,
+    blick: [0.4, 2.6],
+    braue: 0.35,
+    mund: 0.95,
+    breite: 1.15,
+    traegheit: 0.056,
+    schief: -0.08,
+    kopf: 1.4,
+    doppelt: 0.1,
+    grund: { winkel: 0.4 },
+  },
+  // Neugierig: hört genau hin, der Kopf geht mit
+  'buerger-6': {
+    pause: 3.1,
+    schlag: 0.24,
+    lid: 0,
+    blick: [0.55, 1.6],
+    braue: 0.6,
+    mund: 0.92,
+    breite: 0.95,
+    traegheit: 0.05,
+    schief: 0.06,
+    kopf: 2,
+    doppelt: 0.15,
+    grund: { winkel: 0.3 },
+  },
+  // Aufgeweckt: große Augen, schnelle Laute
+  'kind-1': {
+    pause: 2.6,
+    schlag: 0.16,
+    lid: 0,
+    blick: [0.75, 1],
+    braue: 0.7,
+    mund: 1.15,
+    breite: 0.9,
+    traegheit: 0.034,
+    schief: 0,
+    kopf: 2.6,
+    doppelt: 0.2,
+    grund: { winkel: 0.4 },
+  },
+  // Schüchtern: der Blick weicht aus, kleine Laute
+  'kind-2': {
+    pause: 2.9,
+    schlag: 0.21,
+    lid: 0,
+    blick: [0.7, 1.5],
+    braue: 0.5,
+    mund: 0.8,
+    breite: 0.85,
+    traegheit: 0.046,
+    schief: 0,
+    kopf: 1.4,
+    doppelt: 0.25,
+    grund: { winkel: 0.25 },
+  },
+  // Gelangweilt: halb geschlossene Lider, kaum Mund
+  'crew-1': {
+    pause: 5.2,
+    schlag: 0.36,
+    lid: 0.18,
+    blick: [0.5, 3.4],
+    braue: 0.2,
+    mund: 0.7,
+    breite: 1,
+    traegheit: 0.066,
+    schief: 0.22,
+    kopf: 0.7,
+    doppelt: 0.05,
+    grund: { winkel: 0.05 },
+  },
+  // Verträumt: hört noch Musik, nickt nach
+  'crew-2': {
+    pause: 4.8,
+    schlag: 0.33,
+    lid: 0.14,
+    blick: [0.45, 3],
+    braue: 0.25,
+    mund: 0.75,
+    breite: 1,
+    traegheit: 0.064,
+    schief: -0.1,
+    kopf: 2.1,
+    doppelt: 0.1,
+    grund: { winkel: 0.2 },
+  },
+  // Vorlaut: schnelle Laute, eine Braue immer oben
+  'crew-3': {
+    pause: 2.8,
+    schlag: 0.17,
+    lid: 0.04,
+    blick: [0.7, 1.1],
+    braue: 0.8,
+    mund: 1.2,
+    breite: 1.1,
+    traegheit: 0.036,
+    schief: 0.24,
+    kopf: 2.5,
+    doppelt: 0.12,
+    grund: { winkel: 0.4 },
+  },
+  // Unbeeindruckt: langer Blick, schiefer Mund
+  'crew-4': {
+    pause: 5.5,
+    schlag: 0.28,
+    lid: 0.15,
+    blick: [0.3, 3.6],
+    braue: 0.55,
+    mund: 0.85,
+    breite: 1.05,
+    traegheit: 0.055,
+    schief: -0.28,
+    kopf: 0.9,
+    doppelt: 0,
+    grund: { winkel: 0.1 },
+  },
+  // Still und wachsam: beobachtet unter der Kapuze hervor
+  'crew-5': {
+    pause: 4.4,
+    schlag: 0.2,
+    lid: 0.08,
+    blick: [0.7, 2.1],
+    braue: 0.35,
+    mund: 0.72,
+    breite: 0.9,
+    traegheit: 0.052,
+    schief: 0.1,
+    kopf: 0.8,
+    doppelt: 0.18,
+    grund: { winkel: 0.15 },
+  },
   // Bedächtig: seltene, langsame Lidschläge, der Blick wandert weit
   dreadfigur: {
     pause: 5.8,
@@ -786,8 +1314,9 @@ function blickBei(figur, t, k) {
  * Lebendiges Gesicht zur Zeit t in Sekunden: Lidschläge, Blicksprünge, dazu Sprechen nach einer Lautspur.
  * blick: fester Blick [x, y] statt wandernder Augen. grund: Ausdruck, auf dem alles aufbaut, zum Beispiel { winkel: 0.4 }.
  */
-export function gesichtBei(figur, t, { spur = [], blick, grund = {} } = {}) {
+export function gesichtBei(figur, t, { spur = [], blick, grund: ausdruck = {} } = {}) {
   const k = kinetik(figur);
+  const grund = { ...k.grund, ...ausdruck };
   const mund = mundBei(spur, t, k);
   const zu = lidschlag(figur, t, k);
   const [bx, by] = blick ?? blickBei(figur, t, k);
