@@ -10,16 +10,16 @@ from vulkane import (  # noqa: F401
 )
 
 # Metal-Plattencover: dunkle Grün- und Petroltöne, Knochengelb als Licht, nur Glut leuchtet.
-# TAG ist ein Gewitterabend, NACHT eine Mondnacht.
+# TAG ist ein glühender Abend, NACHT eine Mondnacht.
 TAG = dict(
-    himmel=['#3C4A48', '#566560', '#7C8471', '#B09A63'], wolke='#4B5654', wolke2='#37403F', fern='#4A5D55', fern2='#3F5548',
-    wald='#26443A', wald2='#18302A', laub='#3F5A35', laub2='#2A4028', wiese='#5A6B3C', wiese2='#485A36',
-    acker='#8A7440', acker2='#6B5830', raps='#A58A34', stamm='#4F3522', fels='#4A4560', fels2='#2F2B42',
-    basalt='#565B65', basalt2='#3A3E47', basaltkopf='#7A7F87', putz='#CFC8B0', putz2='#A39C86',
-    schiefer='#39434B', schiefer2='#2A333A', fenster='#5D7F80', wasser='#2A5560', wasser2='#6F9C98',
-    weg='#A8976C', ginster='#CFA136', tuer='#5E3520', fels3='#655F80', fels4='#6B5068', kohle='#17152A',
-    schlacke='#6B3A38', schlacke2='#4B2628', schlacke3='#8A5348', laden='#3E5C4A', dampf='#C5C6B4', stern=None,
-    lampe='#D8CC9E', mond='#DBC78C', mond2='#B79F62', strich='#8E9478', rauch='#40343A', rauch2='#7E2A20',
+    himmel=['#241A20', '#4A2C2A', '#7D4630', '#B4713C'], wolke='#3A2828', wolke2='#2A1D20', fern='#3B2C2E', fern2='#33302A',
+    wald='#2C3A2E', wald2='#1A211D', laub='#44492A', laub2='#2A301E', wiese='#4A4E2A', wiese2='#363D22',
+    acker='#6B5230', acker2='#8A6A3C', raps='#94702A', stamm='#3A271B', fels='#40364E', fels2='#272033',
+    basalt='#43444A', basalt2='#2B2B30', basaltkopf='#6A6A68', putz='#C2B594', putz2='#94866A',
+    schiefer='#33333A', schiefer2='#232328', fenster='#F28A1D', wasser='#2C3A3D', wasser2='#A58E68',
+    weg='#8F7A55', ginster='#C98F2C', tuer='#4C2A1A', fels3='#5C4C62', fels4='#6A4650', kohle='#130F1C',
+    schlacke='#5E3230', schlacke2='#3E2022', schlacke3='#7E4A3C', laden='#3E4A38', dampf='#CDB08C', stern=None,
+    lampe='#F28A1D', mond='#E9A24A', mond2='#C97B32', strich='#8C5A42', rauch='#2C2224', rauch2='#6E2219',
 )
 NACHT = dict(
     himmel=['#0B1113', '#13211F', '#20372F', '#35523F'], wolke='#1F2C2A', wolke2='#16211F', fern='#1A2B27', fern2='#142B24',
