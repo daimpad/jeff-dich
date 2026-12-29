@@ -356,51 +356,58 @@ export const Fahrplan = () => {
   );
 };
 /** Omas Liste, bildfüllend */
-export const Liste = () => (
-  <Fahrt quer={GANZ} hoch={GANZ}>
-    <Wiesenblick />
-    <Flaeche>
-      <g transform={`translate(960 600) rotate(-3) scale(${useHoch() ? 0.56 : 1})`}>
-        <path d="M-560 -520L540 -540L570 620L-540 640Z" fill="#7a4d28" {...strich} />
-        <path
-          d="M-500 -470Q0 -500 480 -486M-510 560Q0 540 520 556"
-          fill="none"
-          stroke="#5a3719"
-          strokeWidth={9}
-        />
-        <path d="M-460 -430L440 -446L462 640H-446Z" fill="#f1e8cf" {...strich} />
-        <path d="M-210 -590L190 -600L214 -420L-218 -412Z" fill="#aab3b1" {...strich} />
-        <path d="M-190 -470L200 -480L214 -420L-218 -412Z" fill="#7c8785" {...strich} />
-        {[
-          ['1', 'Neroth, über Daun'],
-          ['2', 'Hochzeit'],
-          ['3', 'Flugzeug'],
-          ['4', 'Lissabon'],
-          ['5', 'besetzt'],
-          ['6', 'bitte nicht fragen'],
-        ].map(([n, was], i) => (
-          <g key={n} transform={`translate(-390 ${-296 + i * 134}) rotate(${i % 2 ? -0.8 : 0.7})`}>
-            <text fontFamily="Alata" fontSize={82} fill="#002808">
-              {n}
-            </text>
-            <text x={92} fontFamily="Alata" fontSize={62} fill="#002808">
-              {was}
-            </text>
-            <path d="M-20 34Q300 26 800 32" stroke="#a9a184" strokeWidth={4} fill="none" />
-          </g>
-        ))}
-        <path
-          d="M300 116l26 34l66 -84"
-          fill="none"
-          stroke="#E42441"
-          strokeWidth={16}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
-    </Flaeche>
-  </Fahrt>
-);
+export const Liste = () => {
+  // Beim ersten Mal steht nur da, was Oma schon weiß
+  const spaeter = useSpiel().mal === 2;
+  return (
+    <Fahrt quer={GANZ} hoch={GANZ}>
+      <Wiesenblick />
+      <Flaeche>
+        <g transform={`translate(960 600) rotate(-3) scale(${useHoch() ? 0.56 : 1})`}>
+          <path d="M-560 -520L540 -540L570 620L-540 640Z" fill="#7a4d28" {...strich} />
+          <path
+            d="M-500 -470Q0 -500 480 -486M-510 560Q0 540 520 556"
+            fill="none"
+            stroke="#5a3719"
+            strokeWidth={9}
+          />
+          <path d="M-460 -430L440 -446L462 640H-446Z" fill="#f1e8cf" {...strich} />
+          <path d="M-210 -590L190 -600L214 -420L-218 -412Z" fill="#aab3b1" {...strich} />
+          <path d="M-190 -470L200 -480L214 -420L-218 -412Z" fill="#7c8785" {...strich} />
+          {[
+            ['1', 'Neroth, über Daun'],
+            ['2', 'Hochzeit'],
+            ['3', 'Flugzeug'],
+            ['4', 'Lissabon'],
+            ['5', 'besetzt'],
+            ['6', 'bitte nicht fragen'],
+          ].map(([n, was], i) => (
+            <g
+              key={n}
+              transform={`translate(-390 ${-296 + i * 134}) rotate(${i % 2 ? -0.8 : 0.7})`}
+            >
+              <text fontFamily="Alata" fontSize={82} fill="#002808">
+                {n}
+              </text>
+              <text x={92} fontFamily="Alata" fontSize={62} fill="#002808">
+                {spaeter || i > 2 ? was : ''}
+              </text>
+              <path d="M-20 34Q300 26 800 32" stroke="#a9a184" strokeWidth={4} fill="none" />
+            </g>
+          ))}
+          <path
+            d="M300 116l26 34l66 -84"
+            fill="none"
+            stroke="#E42441"
+            strokeWidth={16}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      </Flaeche>
+    </Fahrt>
+  );
+};
 /** Die Torte schwebt auf Augenhöhe durchs Bild, dahinter das Kind, das sie trägt */
 export const TorteNah = () => (
   <Fahrt quer={GANZ} hoch={GANZ}>
