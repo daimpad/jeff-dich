@@ -159,6 +159,7 @@
     {"box": null, "teile": [], "id": "crew-3", "titel": "Crew: Steppjacke", "thema": "figuren", "datei": "figuren/rigs/crew-3_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "crew-4", "titel": "Crew: Trikot", "thema": "figuren", "datei": "figuren/rigs/crew-4_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "crew-1", "titel": "Crew: gelbe Mütze", "thema": "figuren", "datei": "figuren/rigs/crew-1_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
+    {"box": null, "teile": [], "id": "direktorin", "titel": "Direktorin", "thema": "figuren", "datei": "figuren/rigs/direktorin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "elfe", "titel": "Elfe im Rollstuhl", "thema": "figuren", "datei": "figuren/rigs/elfe_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "feuerwehrfrau", "titel": "Feuerwehrfrau", "thema": "figuren", "datei": "figuren/rigs/feuerwehrfrau_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "feuerwehrmann", "titel": "Feuerwehrmann", "thema": "figuren", "datei": "figuren/rigs/feuerwehrmann_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
@@ -202,6 +203,7 @@
     {"box": null, "teile": [], "id": "steinbrucharbeiter", "titel": "Steinbrucharbeiter", "thema": "figuren", "datei": "figuren/rigs/steinbrucharbeiter_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "saengerin", "titel": "Sängerin", "thema": "figuren", "datei": "figuren/rigs/saengerin_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "kompaktwagen", "titel": "Tiefergelegter Kompaktwagen mit zwei Leuten", "thema": "figuren", "datei": "figuren/autoprolls/kompaktwagen.svg"},
+    {"box": null, "teile": [], "id": "tierforscherin", "titel": "Tierforscherin", "thema": "figuren", "datei": "figuren/rigs/tierforscherin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "tuerkisfigur", "titel": "Türkise Frau mit weißem Top", "thema": "figuren", "datei": "figuren/rigs/tuerkisfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "rollerwinzling", "titel": "Winzige Frau am Lenker eines Stehrollers", "thema": "figuren", "datei": "figuren/autoprolls/rollerwinzling.svg"},
     {"box": null, "teile": [], "id": "wirtin", "titel": "Wirtin", "thema": "figuren", "datei": "figuren/rigs/wirtin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"}

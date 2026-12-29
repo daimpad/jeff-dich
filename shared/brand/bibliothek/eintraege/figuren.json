@@ -220,6 +220,22 @@
     "gruppe": "dorf"
   },
   {
+    "id": "tierforscherin",
+    "titel": "Tierforscherin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/tierforscherin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "direktorin",
+    "titel": "Direktorin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/direktorin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
     "id": "wirtin",
     "titel": "Wirtin",
     "thema": "figuren",
