@@ -177,11 +177,17 @@ def dorfgemeinschaftshaus(p):
     bu += pfad(borte, BLUT) + kasten(600, 656, 720, 62, HOLZ2, 1, 4) + ''.join(strich([(604 + i * 71, 660), (606 + i * 71, 716)], 0.6) for i in range(1, 10))
     bu += setze(plektrum, 960, 714, 0.48)
     o += gruppe('buehne', bu)
-    # Durchreiche zur Küche
-    kue = kasten(384, 430, 216, 150, '#F2C46A', 1.2) + stab([(398, 482), (590, 480)], 7, HOLZ, 0.8)
-    kue += ''.join(setze(tasse, x, 478, 0.8, farbe=f, heiss=False) for x, f in ((420, CREME), (456, SCHWARZ), (492, TUERKIS2), (530, CREME), (566, BLUT)))
-    kue += setze(kaffeekanne, 436, 584, 0.82) + setze(kuchen, 520, 584, 0.8) + kasten(368, 578, 248, 18, HOLZ, 1.1) + kasten(380, 596, 224, 122, HOLZ2, 1, 4)
-    kue += eck([(398, 618), (588, 614), (584, 696), (402, 698)], SAMT, 1, 10) + schrift('Kuchen', 493, 670, 44, CREME)
+    # Durchreiche mit Getränken. Der Tresen ragt in den Saal, sein Fluchtpunkt ist der der Dielen (960, 393)
+    def vor(x, y, k=1.07):
+        return 960 + (x - 960) * k, 393 + (y - 393) * k
+    kue = kasten(396, 430, 200, 160, '#F2C46A', 1.2) + eck([(596, 430), (596, 590), (584, 583), (584, 430)], HOLZ2, 0.8, 2)
+    kue += eck([(398, 484), (584, 484), (578, 492), (396, 492)], HOLZ2, 0.8, 2)
+    kue += ''.join(setze(flasche, x, 486, 0.42, farbe=f, form=i % 3) for i, (x, f) in enumerate(((414, 'petrol'), (436, 'rot'), (458, 'gruen'), (480, 'bernstein'), (502, 'klar'), (524, 'braun'), (546, 'petrol'), (568, 'rot'))))
+    kue += eck([(396, 583), (584, 583), (596, 590), vor(596, 590), vor(412, 590), (396, 590)], HOLZ, 1.1, 3)
+    kue += setze(bierkrug, 416, 597, 0.72) + setze(bierkrug, 458, 598, 0.72) + setze(flasche, 496, 597, 0.6, farbe='gruen', form=1) + setze(flasche, 520, 598, 0.6, farbe='braun', form=2) + setze(bierkrug, 552, 598, 0.72)
+    (l, ob), (rr, _), (_, un) = vor(412, 590), vor(596, 590), vor(412, 716)
+    kue += eck([(rr, ob + 14), (596, 603), (596, 716), (rr, un)], SCHWARZ, 1, 3) + eck([(l, ob + 14), (rr, ob + 14), (rr, un), (l, un)], HOLZ2, 1, 4) + eck([(l - 6, ob), (rr + 5, ob), (rr + 5, ob + 17), (l - 6, ob + 17)], HOLZ, 1.1, 3)
+    kue += eck([(l + 12, ob + 32), (rr - 12, ob + 30), (rr - 14, un - 20), (l + 14, un - 18)], SAMT, 1, 8) + schrift('Getränke', (l + rr) / 2, ob + 82, 38, CREME)
     o += gruppe('durchreiche', kue)
     brett = gruppe('schwarzes-brett', setze(pinnwand, 1424, 500, 0.86))
     s2 = eck([(1700, 392), (1826, 356), (1826, 792), (1700, 728)], HOLZ2, 1.4, 4) + eck([(1714, 408), (1812, 382), (1812, 770), (1714, 724)], HOLZ, 0.9, 4) + kreis(1732, 588, 7, GOLD, 0.8)
@@ -467,7 +473,8 @@ def bushaltestelle(p):
     """Wartehäuschen als Dorftreff mit Miniaturbühne, dahinter kommt der Tourbus."""
     nacht = bool(p['stern'])
     o = land(p, 690, 3, (1700, 190, 80), 1740)
-    st = pfad(rund([(-20, 756), (150, 744), (300, 720), (392, 694), (410, 672)]) + 'L' + rund([(434, 672), (440, 700), (380, 744), (250, 790), (-20, 836)])[1:] + 'Z', p['basalt'])
+    # Die Straße wird zum Horizont hin schmal und verschwindet hinter dem Wartehäuschen
+    st = pfad(rund([(-20, 764), (150, 756), (300, 734), (400, 712), (520, 698)]) + 'L' + rund([(520, 703), (420, 726), (330, 762), (190, 806), (-20, 850)])[1:] + 'Z', p['basalt'])
     o += gruppe('baum', setze(laubbaum, 60, 750, 1.4, 0.9, p=p, seed=4)) + gruppe('landstrasse', st) + gruppe('bus', setze(bus, 212, 806, 1.0, an=nacht))
     o += gruppe('dorf', einsetzen(nacht, steiningen_dorf, 1690, 742, 0.72))
     o += gruppe('gehweg', pfad(rund([(-20, 866), (400, 846), (960, 842), (1500, 846), (1940, 862)]) + 'L1940 1000H-20Z', p['basalt']) + ''.join(strich([(40 + i * 160, 856), (10 + i * 164, 966)], 0.6) for i in range(13)))

@@ -34,12 +34,21 @@ const LIPPEN = ['u', 'n', 'n', 'zu', 'i', 'i', 'ch', 'ch'];
 export const undIch = (anteil) => `mund_${LIPPEN[Math.floor(anteil * LIPPEN.length)] ?? 'zu'}`;
 
 const FLUSEN = ['#a0a29a', '#8b8d86', '#b4b6ae'];
+export const FLUSEN_BREIT = ['#8f8a4e', '#767240', '#a39d5e'];
 
 /**
  * Der Muff zerstiebt: aus dem Umriss der Wollmaus wird eine Staubwolke, die davonweht.
- * alter in Sekunden, richtung in Einheiten [x, y], in die der Wind bläst.
+ * alter in Sekunden, richtung in Einheiten [x, y], in die der Wind bläst. farben: Fell des breiden Muffs mit FLUSEN_BREIT.
  */
-export function Zerstieben({ x, y, mass = 1, alter, dauer = 1.1, richtung = [500, -160] }) {
+export function Zerstieben({
+  x,
+  y,
+  mass = 1,
+  alter,
+  dauer = 1.1,
+  richtung = [500, -160],
+  farben = FLUSEN,
+}) {
   if (alter < 0 || alter > dauer) return null;
   const flocken = Array.from({ length: 90 }, (_, i) => {
     const z = (n) => random(`fluse-${i}-${n}`);
@@ -59,7 +68,7 @@ export function Zerstieben({ x, y, mass = 1, alter, dauer = 1.1, richtung = [500
       r: (16 + 32 * z('g')) * (1 + 0.5 * weg) * (1 - u ** 1.7),
       ecken: Array.from({ length: 16 }, (__, k) => 0.86 + 0.2 * z(`e${k}`)),
       dreh: z('d') * 6 + weg * (z('q') - 0.5) * 5,
-      farbe: FLUSEN[Math.floor(z('c') * 3)],
+      farbe: farben[Math.floor(z('c') * 3)],
     };
   });
   const form = ({ x: fx, y: fy, r, ecken, dreh }, mehr) =>
