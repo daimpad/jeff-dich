@@ -1,6 +1,7 @@
 import {
   ANHALTEWEG,
   GANGARTEN,
+  GANG_JE_FIGUR,
   anhalten,
   beinmasse,
   schreiten,
@@ -43,6 +44,9 @@ export function gangort(gang, t) {
   return gang.von + richtung * mass * weite * weg;
 }
 const weich = (u) => u * u * (3 - 2 * u);
+
+/** Gang einer Figur: { name, von, bis, start, bpm, hoehe }, die Gangart ergibt sich aus dem Namen. */
+export const gangVon = ({ name, ...gang }) => ({ art: GANG_JE_FIGUR[name], ...gang });
 
 /** Gehende Bandfigur mit Staub an den Füßen. Bleibt am Ende in der Pose danach stehen. */
 export function Geher({ name, y, danach, gang, staub }) {

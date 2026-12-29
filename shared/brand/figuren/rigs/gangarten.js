@@ -17,14 +17,40 @@ const stufe = (t, a, b) => weich(klemme((t - a) / (b - a), 0, 1));
 const mische = (a, b, u) => a + (b - a) * u;
 
 /**
+ * Lose hängende Arme. Der Oberarm schwingt, der Unterarm kommt später nach und die Hand zuletzt, wie an
+ * einem Seil. Beim Auftreten sacken Unterarme und Hände noch einmal durch.
+ *
+ * mitte, schwung  Oberarm, gemessen zur Senkrechten, nicht zum Oberkörper: Die Arme hängen auch bei
+ *                 vorgebeugtem oder zurückgelehntem Körper nach unten
+ * beuge, knick    Ellbogen: Ruhelage und Ausschlag     hand  Ausschlag des Handgelenks
+ * nach            Verzögerung von Glied zu Glied, in Gangzyklen
+ * sacken          Nachfedern beim Auftreten            fern  Versatz des hinteren Arms, 0,5 = gegengleich
+ */
+function arme(p, lehne, { mitte, schwung, beuge, knick, hand, nach, sacken, fern = 0.5 }) {
+  const pose = {};
+  for (const [seite, ab] of [
+    ['nah', 0.5],
+    ['fern', 0.5 + fern],
+  ]) {
+    const welle = (spaeter) => Math.cos(PI2 * (p - ab - spaeter));
+    const ruck = (spaeter) => Math.cos(2 * PI2 * (p - 0.12 - spaeter));
+    pose[`oberarm_${seite}`] = mitte + schwung * welle(0) - lehne;
+    pose[`unterarm_${seite}`] = Math.max(2, beuge + knick * welle(nach) - sacken * ruck(nach / 2));
+    pose[`hand_${seite}`] = hand * welle(nach * 2.2) - sacken * 1.3 * ruck(nach);
+  }
+  return pose;
+}
+
+/**
  * weite  Weg je zwei Schritte in Einheiten des Rigs     stand  Anteil, in dem ein Fuß am Boden ist
  * hub    Höhe des Fußes beim Durchschwingen             ferse  Fußspitze hoch beim Aufsetzen, in Grad
  * tief   Hüfte dauerhaft tiefer                         federn Auf und Ab der Hüfte
  * fall   wann im Schritt die Hüfte am tiefsten ist      zug    Körper stockt beim Auftreten und zieht nach
- * oben   Haltung von Kopf und Armen zur Phase p, s = −1 bis 1 (Beine gegengleich), k = Nicken je Schritt
+ * doppelt  zweimal federn je Schritt statt einmal
+ * oben   Haltung von Kopf und Oberkörper, k = Nicken je Schritt     arme  siehe arme()
  */
 export const GANGARTEN = {
-  // Rockstar auf dem Weg zur Bühne: Brust raus, Beine werfen, Ellbogen ausgestellt
+  // Rockstar auf dem Weg zur Bühne: Brust raus, Beine werfen, Arme schlenkern weit
   stolz: {
     weite: 600,
     stand: 0.56,
@@ -34,20 +60,10 @@ export const GANGARTEN = {
     federn: 20,
     fall: 0.1,
     zug: 0.35,
-    oben: ({ s, k }) => ({
-      oberkoerper: 7 - 4 * k,
-      kopf: 4 - 13 * k,
-      braue: -4,
-      oberarm_nah: 4 - 44 * s,
-      unterarm_nah: 46 - 26 * s,
-      hand_nah: 12 * s,
-      oberarm_fern: 4 + 44 * s,
-      unterarm_fern: 46 + 26 * s,
-      hand_fern: -12 * s,
-      hand: 'faust',
-    }),
+    oben: (k) => ({ oberkoerper: 7 - 4 * k, kopf: 4 - 13 * k, braue: -4 }),
+    arme: { mitte: -4, schwung: 36, beuge: 8, knick: 13, hand: 24, nach: 0.11, sacken: 4 },
   },
-  // Monster im Anmarsch: Knie bis zur Hüfte, der ganze Körper sackt beim Auftreten ein
+  // Monster im Anmarsch: Knie bis zur Hüfte, der Körper sackt ein, die Arme baumeln schwer davor
   stampfen: {
     weite: 470,
     stand: 0.62,
@@ -57,19 +73,10 @@ export const GANGARTEN = {
     federn: 34,
     fall: 0.13,
     zug: 0.7,
-    oben: ({ s, k }) => ({
-      oberkoerper: -7 - 6 * k,
-      kopf: 10 - 16 * k,
-      braue: -8,
-      kiefer: 3 + 9 * k,
-      oberarm_nah: 34 - 34 * s,
-      unterarm_nah: 78 - 10 * k,
-      oberarm_fern: 34 + 34 * s,
-      unterarm_fern: 78 - 10 * k,
-      hand: 'faust',
-    }),
+    oben: (k) => ({ oberkoerper: -8 - 6 * k, kopf: 11 - 16 * k, braue: -8, kiefer: 3 + 9 * k }),
+    arme: { mitte: 0, schwung: 23, beuge: 7, knick: 9, hand: 22, nach: 0.13, sacken: 8 },
   },
-  // Lässig nach hinten gelehnt, die Stiefel gehen voraus und der Rest kommt nach
+  // Lässig nach hinten gelehnt, die Stiefel gehen voraus, die Arme schleifen hinterher
   latschen: {
     weite: 720,
     stand: 0.54,
@@ -79,18 +86,40 @@ export const GANGARTEN = {
     federn: 16,
     fall: 0.2,
     zug: 0.5,
-    oben: ({ s, k }) => ({
-      oberkoerper: 13 - 3 * k,
-      kopf: -8 - 9 * k,
-      braue: 8,
-      oberarm_nah: -8 - 30 * s,
-      unterarm_nah: 22 - 14 * s,
-      hand_nah: -16 * s,
-      oberarm_fern: -8 + 30 * s,
-      unterarm_fern: 22 + 14 * s,
-      hand_fern: 16 * s,
-    }),
+    oben: (k) => ({ oberkoerper: 13 - 3 * k, kopf: -8 - 9 * k, braue: 8 }),
+    arme: { mitte: -6, schwung: 25, beuge: 8, knick: 11, hand: 28, nach: 0.14, sacken: 5 },
   },
+  // Tief in den Knien, zweimal Federn und Nicken je Schritt, beide Arme pendeln fast gemeinsam
+  grooven: {
+    weite: 400,
+    stand: 0.6,
+    hub: 70,
+    ferse: 22,
+    tief: 66,
+    federn: 17,
+    fall: 0.06,
+    doppelt: true,
+    zug: 0.45,
+    oben: (k) => ({ oberkoerper: 8 - 6 * k, kopf: 9 - 27 * k, braue: -6 }),
+    arme: {
+      mitte: -2,
+      schwung: 25,
+      beuge: 9,
+      knick: 14,
+      hand: 28,
+      nach: 0.12,
+      sacken: 8,
+      fern: 0.36,
+    },
+  },
+};
+
+/** Jede Figur hat ihren eigenen Gang und ist schon daran zu erkennen. */
+export const GANG_JE_FIGUR = {
+  saengerin: 'stolz',
+  schlagzeuger: 'stampfen',
+  gitarrist: 'latschen',
+  bassistin: 'grooven',
 };
 
 /** Gelenke der Beine aus einem geladenen Rig im Profil. */
@@ -176,13 +205,15 @@ function fuss(art, q, weite) {
   };
 }
 
-const hueftlage = ({ tief, federn, fall }, p) => tief + federn * Math.cos(2 * PI2 * (p - fall));
+const hueftlage = ({ tief, federn, fall, doppelt }, p) =>
+  tief + federn * Math.cos((doppelt ? 4 : 2) * PI2 * (p - fall));
 
-const oberteil = (art, p) =>
-  GANGARTEN[art].oben({
-    s: Math.cos(PI2 * (p - 0.03)),
-    k: (1 + Math.cos(2 * PI2 * (p - 0.12))) / 2,
-  });
+function oberteil(art, p) {
+  const { oben, arme: schwung, doppelt } = GANGARTEN[art];
+  const k = (1 + Math.cos((doppelt ? 4 : 2) * PI2 * (p - (doppelt ? 0.08 : 0.12)))) / 2;
+  const pose = oben(k);
+  return { ...pose, ...arme(p, pose.oberkoerper, schwung) };
+}
 
 /** Pose im Gang. weite überschreibt die Schrittweite, wenn der Weg genau aufgehen soll. */
 export function schreiten(masse, art, phase, weite = GANGARTEN[art].weite) {
@@ -221,7 +252,8 @@ export function anhalten(masse, art, phase, u, danach = {}, weite = GANGARTEN[ar
     if (typeof (vorher[teil] ?? danach[teil]) === 'number')
       oben[teil] = mische(vorher[teil] ?? 0, danach[teil] ?? 0, v);
   if (u < 0.5) {
-    oben.hand = vorher.hand;
+    // Faust und Mikrofon erst, wenn die Hand schon oben ist
+    delete oben.hand;
     delete oben.instrument;
   }
   const tief = mische(hueftlage(GANGARTEN[art], p), 12 + Math.max(0, danach.y ?? 0), v);

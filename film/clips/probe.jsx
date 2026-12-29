@@ -5,7 +5,7 @@ import {
   poseFuerFrontal,
 } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Figur } from '../src/Figur.jsx';
-import { Geher } from '../src/Geher.jsx';
+import { Geher, gangVon } from '../src/Geher.jsx';
 import { Kamera } from '../src/Kamera.jsx';
 import { Umgebung } from '../src/Umgebung.jsx';
 import { Untertitel } from '../src/Untertitel.jsx';
@@ -46,7 +46,7 @@ export function Clip() {
           name="saengerin"
           y={1030}
           danach={poseFuer('saengerin', 'singen')}
-          gang={{ art: 'stolz', von: 1500, bis: 820, bpm: 112 }}
+          gang={gangVon({ name: 'saengerin', von: 1500, bis: 820, bpm: 112 })}
         />
       </Kamera>
       <Untertitel
