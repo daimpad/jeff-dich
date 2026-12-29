@@ -8,7 +8,7 @@ import { EINHEITEN } from '../Figur.jsx';
 import { Kamera } from '../Kamera.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { huschen, kriechen } from '../muffgang.js';
-import { Termin } from '../Termin.jsx';
+import { Terminbild } from '../Terminbild.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Flaeche, Ort, klemme, stufe } from '../danke-fuers-holz/helfer.jsx';
 import { Grasrand, Wiesenblick } from '../klo-vier/kulissen.jsx';
@@ -1014,8 +1014,7 @@ const Konzert = () => {
   const { film, t } = useLage();
   const huepf = (n, h) => (film ? h * Math.abs(Math.sin(t * Math.PI * 2 + n)) : 0);
   return (
-    <>
-      <Umgebung name="buehne_nacht" bewegt band />
+    <Terminbild ab={film ? 2.5 : -6}>
       {[
         ['Tokio', 300, 1050, -5],
         ['Paris', 520, 1070, 6],
@@ -1055,10 +1054,7 @@ const Konzert = () => {
           pose={pose}
         />
       ))}
-      <Ort mass={0.9}>
-        <Termin zeilen={['27. bis 29.', 'August 2027']} ab={film ? 0.9 : -6} />
-      </Ort>
-    </>
+    </Terminbild>
   );
 };
 
