@@ -32,14 +32,6 @@
     "bewegt": true
   },
   {
-    "datei": "9-ruhend.svg",
-    "bewegt": false
-  },
-  {
-    "datei": "10-bewegt.svg",
-    "bewegt": true
-  },
-  {
     "datei": "vorn-1-ruhend.svg",
     "bewegt": false,
     "vorn": true

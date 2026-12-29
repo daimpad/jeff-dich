@@ -2,13 +2,14 @@
 
 import math
 
+import festplatz
 from bewegung import lebt, rege
+from fein import einzeln
 from motive import logo
 from objekte import gesetzt, hublift
 from rock import (
-    BLAU, BLAU2, BLAU_L, BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, CI_GOLD, CI_GOLD_L, CI_GRUEN, CI_GRUEN_L, CI_LILA, CI_LILA_L, CI_ROT, CI_ROT_L, GUSS, GUSS_L, FLAMME, FLAMME2, FLAMME3, LEINEN, LEINEN_L, MESSING, MESSING_L,
-    ESSE, ESSE2, KRUSTE_L, OLIV, OLIV2, OLIV_L, LACKGRUEN, QUALM, ROST, PECH, PECH_L, SCHILD, SCHILD_L, STAHL, STAHL_L, STROH, STROH2, STROH3, STROH_L,
-    TEER, TEER_L, TUCH, TUCH2, TUCH_L, VIOLETT, VIOLETT_L, balken, bogen, fl,
+    BLAU, BLAU2, BLAU_L, BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, CI_GOLD, CI_GRUEN, CI_GRUEN_L, CI_LILA, CI_LILA_L, GUSS, GUSS_L, FLAMME, FLAMME2, FLAMME3, LEINEN, LEINEN_L, MESSING, MESSING_L,
+    ESSE, ESSE2, KRUSTE_L, OLIV, OLIV_L, LACKGRUEN, QUALM, ROST, PECH, PECH_L, SCHILD, STAHL, STAHL_L, TEER, TEER_L, TUCH, TUCH2, TUCH_L, VIOLETT, VIOLETT_L, balken, bogen, fl,
     gluehen, grasbueschel, kratzer, niete, platt, rad_d, rau, rollizeichen, schn, stange, stueck, viereck, zug,
 )
 from tiere import kuh, traktor
@@ -21,35 +22,9 @@ def spiegel(inhalt, x=0):
 
 # --- Festival ---------------------------------------------------------------
 
-def _krug(x, y, f, hell):
-    o = stange([(x + 9, y - 19), (x + 18, y - 18), (x + 18, y - 7), (x + 9, y - 5)], 3, STAHL, STAHL_L, 0.9, True)
-    o += stueck(rau([(x - 11, y), (x - 10, y - 24), (x + 10, y - 24), (x + 11, y)], 0.4, 12), f, None, 1, 2, 0.8, schn([((x - 6, y - 21), (x - 6, y - 4), 2.4, 0), ((x - 1, y - 20), (x - 1, y - 6), 1.4, 0)], hell) + schn([((x + 4, y - 22), (x + 4, y - 2), 1.6, 0)], LINIE))
-    schaum = [(x - 13, y - 22), (x - 14, y - 29), (x - 8, y - 33), (x - 2, y - 31), (x + 3, y - 35), (x + 10, y - 32), (x + 13, y - 26), (x + 9, y - 21), (x + 6, y - 15), (x + 2, y - 21), (x - 6, y - 20), (x - 9, y - 16)]
-    return o + stueck(rund(schaum, True), LEINEN_L, None, 0.9, 1.8, 0.6)
-
-
 def biergarnitur(p):
-    """Biergarnitur mit Brandflecken und Kerben, Krügen und Disteln in der Dose."""
-    o = ''
-    for x in (-84, 84):
-        o += stange([(x - 18, -40), (x + 15, -1)], 3.4) + stange([(x + 18, -40), (x - 15, -1)], 3.4)
-    o += balken((-130, -39), (126, -40), 9, 8, BOHLE, BOHLE_L, 1, 3, 9)
-    for x in (-84, 84):
-        o += stange([(x - 22, -76), (x + 17, -2)], 4) + stange([(x + 22, -76), (x - 17, -2)], 4) + niete(x, -38, 2.4)
-    o += balken((-141, -79), (140, -80), 13, 12, BRETT, BRETT_L, 1.2, 1, 14) + schn([((-60, -83), (-28, -82), 2.6), ((18, -76), (50, -78), 2.2), ((96, -84), (120, -82), 2.4)], LINIE)
-    for x in (-104, -70, 70, 104):
-        o += stange([(x, -26), (x + (12 if x < 0 else -12) * (1 if abs(x) > 90 else -1), 0)], 3.4)
-    o += balken((-145, -28), (145, -29), 11.5, 11, BRETT, BRETT_L, 1.2, 2, 14) + schn([((-20, -31), (14, -30), 2.4), ((-120, -26), (-96, -27), 2)], LINIE)
-    o += _krug(-66, -86, MESSING, MESSING_L) + _krug(40, -86, MESSING, MESSING_L) + _krug(74, -86, BLUTROT, BLUTROT_L)
-    # Disteln in der Konservendose
-    for i, (x, y) in enumerate(((-34, -132), (-15, -143), (3, -129))):
-        s = schn([((-17 + (x + 16) * 0.2, -104), (x, y), 2.6, 0.06)], LINIE)
-        strahl = ''.join(f'M{n(x + a * 1.6)} {y - 2}L{n(x + a * 3.4)} {n(y - 13 + abs(a) * 1.2)}L{n(x + a * 1.6 + 1.6)} {y - 2}Z' for a in (-3, -2, -1, 0, 1, 2, 3))
-        s += zug(strahl, 1) + fl(strahl, VIOLETT_L) + stueck(rad_d(x, y + 2, 5.4, 6, 9, 0.08), OLIV, OLIV_L, 0.8, 1.4)
-        o += rege('schaukeln', s, i * 1.3, um=(-17, -100), grad=2.5, name='distel')
-    o += schn([((-24, -108), (-36, -114), 4, 0.2), ((-10, -108), (2, -115), 4, -0.2)], LINIE)
-    o += stueck(viereck(-28, -108, 22, 23, 0.6), STAHL, None, 1, 2.4, 0.7, fl(viereck(-30, -102, 26, 11, 0.4), BLUTROT) + schn([((-24, -106), (-24, -87), 1.8, 0)], STAHL_L))
-    return o + grasbueschel((-100, -66, 68, 104), 14)
+    """Biergarnitur mit Krügen, Becher und Disteln in der Dose."""
+    return einzeln(festplatz.garnitur, 0.25)
 
 
 def _reifen(x, y, r):
@@ -115,66 +90,19 @@ def _knopf(x, y, r):
     return platt(rad_d(x, y, r), PECH, 0.9) + schn([((x, y), (x + r * 0.5, y - r * 0.7), 2, 0)], LEINEN) + fl(bogen(x, y, r * 0.75, 190, 280, 1.4), PECH_L)
 
 
-def wimpelkette(p, b=420):
-    """Wimpel aus alten Hemden und Zeltplane an einem Hanfseil zwischen zwei Pfählen."""
-    z, o = wuerfel(4), ''
-    for s in (-1, 1):
-        x = s * b / 2
-        o += balken((x, 3), (x + s * 2, -196), 13, 10, seed=int(x), maser=7) + stange([(x - 7, -184), (x + 7, -180), (x - 7, -176), (x + 7, -172)], 2, STROH, STROH_L, 0.8)
-
-    def seil(t):
-        return (-b / 2 + b * t, -181 + 58 * 4 * t * (1 - t))
-    farben = ((CI_GOLD, CI_GOLD_L), (CI_GRUEN, CI_GRUEN_L), (CI_LILA, CI_LILA_L), (LEINEN, None), (CI_ROT, CI_ROT_L), (CI_GRUEN, CI_GRUEN_L))
-    m = 13
-    for i in range(m):
-        t1, t2 = 0.035 + i * 0.93 / m, 0.035 + (i + 0.84) * 0.93 / m
-        a, c, w = seil(t1), seil(t2), z.uniform(-8, 8)
-        mx, my, l = (a[0] + c[0]) / 2 + w, (a[1] + c[1]) / 2, z.uniform(36, 47)
-        f, hell = farben[i % 6]
-        if i % 3 == 1:  # ausgefranst
-            q = [a, c, (c[0] - 5 + w * 0.5, c[1] + l * 0.6), (mx + 4, my + l * 0.55), (mx + 2, my + l), (mx - 3, my + l * 0.62), (a[0] + 5 + w * 0.5, a[1] + l * 0.72)]
-        else:
-            q = [a, c, (c[0] - 4 + w * 0.6, c[1] + l * 0.48), (mx, my + l), (a[0] + 4 + w * 0.6, a[1] + l * 0.45)]
-        falte = schn([((a[0] + 7, a[1] + 3), (mx - 2, my + l * 0.7), 2.6, 0.06)], hell or LEINEN_L) + schn([((c[0] - 7, c[1] + 2), (mx + 2, my + l * 0.75), 3, -0.06)], LINIE)
-        w = stueck(rau(q, 0.7, 12), f, None, 1, 3, 0.9, falte)
-        if i % 4 == 2:
-            w += schn([((mx - 5 + k * 5, my + 9), (mx - 6 + k * 5, my + 16), 1.6, 0) for k in range(3)], LINIE)
-        o += rege('wiegen', w, 6 - i * 0.45, um=(mx, my), d=4, grad=13, name='wimpel')
-    return o + stange([seil(i / 16) for i in range(17)], 2.6, STROH, STROH_L, 0.9, True)
+def wimpelkette(p):
+    """Wimpel an einem Hanfseil zwischen zwei Pfählen, 420 breit."""
+    return einzeln(festplatz.wimpel, 0.25)
 
 
 def wegweiser(p):
-    """Wegweiser aus Treibholz mit eingebrannten Bildzeichen statt Text, damit er in jeder Sprache funktioniert."""
-    o = balken((1, 4), (0, -250), 17, 13, seed=8, maser=12)
-
-    def schild(y, s, l, f, hell, w, zeichen):
-        q = [(-s * 26, y - 17), (s * (l - 6), y - 19), (s * (l + 21), y), (s * (l - 3), y + 17), (-s * 23, y + 17), (-s * 19, y + 6), (-s * 28, y - 2)]
-        maser = kratzer((min(-s * 26, s * l), y - 15, l + 26, 28), 10, hell, 0, (14, 34), (0.8, 1.6), int(-y)) + kratzer((min(-s * 26, s * l), y - 15, l + 26, 28), 9, LINIE, 2, (12, 30), (0.8, 1.8), int(-y) + 1)
-        brett = stueck(rau(q, 1.1, 14), f, None, 1.2, 3.2, 1, maser) + niete(-4, y - 9, 2) + niete(4, y + 9, 2) + zeichen
-        return f'<g transform="rotate({w} 0 {y})">' + rege('schaukeln', brett, -y / 47, um=(0, y), grad=1.3, name='schild') + '</g>'
-    k = LEINEN_L
-    noten = fl(viereck(34, -221, 3, 23, 0.2) + viereck(54, -224, 3, 23, 0.2) + rau([(34, -221), (57, -225), (57, -218), (34, -214)], 0.3) + rad_d(31, -198, 5.6, 4.4, 9) + rad_d(51, -201, 5.6, 4.4, 9), k)
-    zelt_ = fl('M-70 -152L-49 -175L-28 -152H-42L-49 -166L-56 -152Z', k) + schn([((-49, -174), (-45, -180), 2, 0), ((-49, -174), (-54, -180), 2, 0)], k)
-    essen = fl(viereck(29, -128, 3, 18, 0.2) + 'M23 -135V-127Q24 -122 30.500 -122Q37 -122 38 -127V-135H35.500V-127H32V-135H29V-127H25.500V-135Z'.replace('500', '5') + viereck(49, -122, 3, 12, 0.2) + rad_d(50.5, -128, 5, 7.5, 9), k)
-    o += schild(-208, 1, 80, BLUTROT, BLUTROT_L, -5, noten) + schild(-163, -1, 76, OLIV, OLIV_L, 4, zelt_)
-    o += schild(-122, 1, 68, TEER, TEER_L, 3, essen) + schild(-79, -1, 66, SCHILD, SCHILD_L, -3, rollizeichen(-44, -79, 29))
-    return o + stange([(-10, -240), (10, -236), (-10, -232), (10, -228)], 2.2, STROH, STROH_L, 0.8) + grasbueschel((-14, -4, 10, 18), 22)
+    """Wegweiser aus Treibholz mit Bildzeichen statt Text."""
+    return einzeln(festplatz.schilderbaum, 0.25)
 
 
-def kuppelzelt(p, farbe=OLIV, dunkel=OLIV2):
-    """Kuppelzelt nach drei Regentagen: Stangen drücken sich durch, Eingang offen, Flicken."""
-    o = schn([((-52, -64), (-110, 0), 2, 0.01), ((68, -58), (117, 1), 2, 0.01)], LINIE) + schn([((-114, 5), (-105, -7), 3.4, 0), ((121, 5), (112, -7), 3.4, 0)], LINIE)
-    d = rau([(-89, 2), (-84, -26), (-68, -54), (-46, -72), (-18, -84), (16, -86), (50, -74), (74, -52), (90, -24), (97, 2)], 1.1, 16)
-    innen = fl(rau([(24, -92), (44, -62), (52, -34), (48, -8), (54, 8), (120, 8), (120, -92)], 2, 12), dunkel)
-    innen += kratzer((-76, -66, 60, 56), 18, OLIV_L, 118, (10, 26), (0.8, 2), 6) + kratzer((30, -66, 50, 60), 12, farbe, 66, (10, 24), (0.8, 1.6), 7)
-    innen += schn([((-22, -84), (62, 2), 4, -0.16), ((48, -76), (-64, 2), 4, 0.16), ((-88, -10), (96, -11), 2.4, 0.02)], LINIE)
-    o += stueck(d, farbe, None, 1.2, 4, 1.1, innen)
-    o += fl(rau([(-36, 4), (-32, -26), (-20, -43), (-4, -53), (12, -42), (24, -22), (28, 4)], 0.9, 10), LINIE)
-    if p['stern']:
-        o += rege('glimmen', fl(rau([(-29, 4), (-26, -22), (-4, -44), (12, -30), (20, 4)], 0.8, 10), FLAMME2), name='licht')
-    o += rege('wiegen', stueck(rau([(28, 4), (24, -22), (12, -43), (-4, -54), (12, -30), (38, -17), (37, -2)], 0.7, 9), farbe, OLIV_L, 1, 2.4), um=(-4, -54), grad=5, name='eingang')
-    o += stueck(rau([(-52, -78), (-20, -96), (18, -99), (54, -88), (74, -72), (54, -64), (18, -80), (-14, -78), (-38, -66)], 1, 12), MESSING, MESSING_L, 1.1, 3)
-    return o + grasbueschel((-84, -46, 44, 88), 14)
+def kuppelzelt(p):
+    """Kuppelzelt nach drei Regentagen, nachts mit Licht."""
+    return einzeln(festplatz.kuppel, 0.25, licht=bool(p['stern']))
 
 
 # --- Teilhabe ---------------------------------------------------------------
@@ -276,34 +204,8 @@ def ruhezelt(p):
 # --- Eifel --------------------------------------------------------------------
 
 def strohballen(p):
-    """Rundballen von schräg vorn: geschnürt, zerzaust, mit losen Halmen."""
-    z = wuerfel(6)
-    halme = []
-    for x, y, w0, w1 in [(-36, -52, 95, 265)] * 22 + [(40, -104, 230, 310)] * 14 + [(100, -52, -60, 60)] * 12 + [(20, 0, 60, 120)] * 12:
-        w = math.radians(z.uniform(w0, w1))
-        if x == -36:
-            a = (x + math.cos(w) * 50, y + math.sin(w) * 52)
-        else:
-            a = (x + z.uniform(-50, 50) * (x != 100), y + z.uniform(-34, 34) * (x == 100))
-        l = z.uniform(6, 17)
-        halme.append((a, (a[0] + math.cos(w) * l, a[1] + math.sin(w) * l), 1.3, z.uniform(-0.2, 0.2)))
-    o = schn([(a, c, w + 1.7, q) for a, c, w, q in halme], LINIE) + schn(halme, STROH_L)
-    d = rau([(-34, -106), (30, -110), (68, -105), (94, -86), (106, -52), (96, -18), (70, 2), (-34, 2)], 1.6, 9)
-    innen = fl(rau([(-40, 6), (-10, -10), (30, -14), (70, -22), (92, -44), (120, -60), (120, 10)], 2, 9), STROH3)
-    innen += kratzer((-4, -102, 92, 60), 40, STROH_L, 3, (10, 26), (0.9, 2), 4, 14) + kratzer((-4, -70, 104, 70), 44, LINIE, 3, (8, 24), (0.9, 2.2), 5, 14)
-    for x in (18, 46, 72):
-        innen += zug(f'M{x - 22} -112Q{x + 16} -84 {x + 14} -52Q{x + 14} -18 {x - 16} 6', 1.3)
-    o += stueck(d, STROH, None, 1.2, 4, 1.2, innen)
-    scheibe = rau([(-36 + math.cos(a) * 52 * z.uniform(0.96, 1.04), -52 + math.sin(a) * 54 * z.uniform(0.96, 1.04)) for a in (i * math.pi / 14 for i in range(28))], 0.8, 14)
-    dunkel, hell = [], []
-    for i in range(150):
-        a, r = z.uniform(0, 2 * math.pi), 6 + 42 * math.sqrt(z.random())
-        l = z.uniform(0.16, 0.42) * (1 if r > 20 else 1.8)
-        q = ((-36 + math.cos(a) * r, -52 + math.sin(a) * r), (-36 + math.cos(a + l) * (r + 2.4), -52 + math.sin(a + l) * (r + 2.4)), z.uniform(1, 2.2), -0.08)
-        (dunkel if (math.cos(a) + math.sin(a) > z.uniform(-1.3, 1.3)) else hell).append(q)
-    spirale = [(-36 + math.cos(a) * (3 + a * 2.3), -52 + math.sin(a) * (3 + a * 2.35)) for a in (i * 0.5 for i in range(38))]
-    o += stueck(scheibe, STROH2, None, 1.2, 3, 0.8, schn(hell, STROH_L) + schn(dunkel, STROH3) + zug(rund(spirale), 0.8))
-    return o + grasbueschel((-72, -40, 30, 74), 16)
+    """Rundballen von schräg vorn, geschnürt."""
+    return einzeln(festplatz.rundballen, 0.25)
 
 
 def lavabrocken(p):

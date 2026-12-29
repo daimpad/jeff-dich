@@ -4,6 +4,9 @@ Eine Funktion zeichnet in eigenen Einheiten (rund 500 für die längste Seite). 
 schlanker Kontur und allen Einzelheiten. `inszene()` setzt sie in einen Raum: Dort bleibt die Kontur so kräftig, dass sie zur
 Umgebung passt, und Striche, die unter einem Drittel Bildpunkt lägen, fallen weg.
 
+Rau statt kleinteilig: kräftige, ungleichmäßige Kontur, leicht versetzte Umrisse (`rau`), wenige große Striche und Flecken. `schnitte`
+und `punkte` dünnen kleine Zeichen selbst aus und vergrößern die übrigen.
+
 Schatten sind ein dunklerer Ton des Materials mit Schraffur, keine schwarzen Flächen. Tusche bleibt der Kontur vorbehalten.
 """
 
@@ -12,7 +15,7 @@ import random
 import zlib
 
 import zeichnen
-from tusche import federn, keile, tusche
+from tusche import _winkel, federn, keile, linienzug, tusche
 from zeichnen import GRUND, LINIE, n, neue_id, pt, rund
 
 LICHT = (-0.55, -0.83)
@@ -37,7 +40,7 @@ def inszene(fn, s, **kw):
 
 def kontur(k=1.0):
     """Strichstärke in Einheiten der Zeichnung."""
-    return max(5.0, 2.1 * _e[-1]) * k
+    return max(7.6, 2.3 * _e[-1]) * k
 
 
 def sichtbar(w):
@@ -53,15 +56,68 @@ def fl(d, f, op=1):
 
 
 def zug(d, k=0.5, f=LINIE):
-    """Tuschestrich, an freien Enden spitz."""
+    """Rauer Tuschestrich, an freien Enden spitz."""
     w = kontur(k)
-    return fl(tusche(d, w, 1.0 if _e[-1] == 1 else 1.3 * _e[-1]), f) if sichtbar(w) else ''
+    return fl(tusche(d, w, max(2.0, 1.3 * _e[-1]), 1.5), f) if sichtbar(w) else ''
 
 
 def schnitte(striche, f, op=1):
-    """Spitze Striche: (Anfang, Ende, halbe Breite[, Biegung])."""
-    q = [(s[0], s[1], s[2], s[3] if len(s) > 3 else 0.04) for s in striche if sichtbar(s[2])]
-    return fl(keile(q, zufall(len(q), q[0])), f, op) if q else ''
+    """Spitze Striche: (Anfang, Ende, halbe Breite[, Biegung]). Kurze Striche werden ausgedünnt, dafür länger und breiter."""
+    z = zufall(len(striche), striche[0] if striche else 0)
+    q, kurz = [], 0
+    for s in striche:
+        (x, y), (u, v), w = s[0], s[1], s[2] * 1.35
+        if math.hypot(u - x, v - y) < 34:
+            kurz += 1
+            if kurz % 5 not in (1, 3):
+                continue
+            x, y, u, v, w = x - (u - x) * 0.35, y - (v - y) * 0.35, u + (u - x) * 0.35, v + (v - y) * 0.35, w * 1.3
+        if sichtbar(w):
+            q.append(((x, y), (u, v), w, s[3] if len(s) > 3 else 0.04))
+    return fl(keile(q, z), f, op) if q else ''
+
+
+def rau(d, a=2.4, seed=1):
+    """Umriss leicht versetzt nachgezeichnet, wie von Hand geschnitten: Ecken bleiben Ecken, dazwischen läuft die Linie unruhig.
+
+    Schritt und Versatz richten sich nach der Dicke der Form, damit kleine Teile ihre Gestalt behalten.
+    """
+    o = ''
+    for pts, zu in linienzug(d):
+        if zu and math.dist(pts[0], pts[-1]) > 0.5:
+            pts = pts + [pts[0]]
+        m, umfang = len(pts), sum(math.dist(p, r) for p, r in zip(pts, pts[1:]))
+        dicke = abs(sum(p[0] * r[1] - r[0] * p[1] for p, r in zip(pts, pts[1:]))) / (umfang or 1)
+        if not zu or m < 4 or dicke < 9:
+            o += 'M' + 'L'.join(pt(p) for p in pts) + ('Z' if zu else '')
+            continue
+        z = zufall(seed, m, pts[0])
+        v, k0, k1 = min(a, dicke * 0.045), min(26, dicke * 0.42), min(60, dicke * 0.9)
+        ecken = [i for i in range(1, m - 1) if _winkel(pts[i - 1], pts[i], pts[i + 1]) > 0.62]
+        if _winkel(pts[-2], pts[0], pts[1]) > 0.62:
+            grenzen = [0] + ecken + [m - 1]
+        elif ecken:
+            pts = pts[ecken[0]:-1] + pts[:ecken[0] + 1]
+            grenzen = [0] + [e - ecken[0] for e in ecken[1:]] + [m - 1]
+        else:
+            grenzen = [0, m - 1]
+        teile = []
+        for i, j in zip(grenzen, grenzen[1:]):
+            zug_, q, weg, ziel = pts[i:j + 1], [pts[i]], 0.0, z.uniform(k0, k1)
+            lang = sum(math.dist(p, r) for p, r in zip(zug_, zug_[1:]))
+            for p, r in zip(zug_, zug_[1:]):
+                l = math.dist(p, r)
+                while l and weg + l >= ziel and ziel < lang - k0 * 0.6:
+                    t = (ziel - weg) / l
+                    q.append((p[0] + (r[0] - p[0]) * t + z.uniform(-v, v), p[1] + (r[1] - p[1]) * t + z.uniform(-v, v)))
+                    ziel += z.uniform(k0, k1)
+                weg += l
+            teile.append(q + [zug_[-1]])
+        if len(teile) == 1 and len(teile[0]) > 4 and not ecken and _winkel(pts[-2], pts[0], pts[1]) <= 0.62:
+            o += rund(teile[0][:-1], True)
+        else:
+            o += 'M' + pt(teile[0][0]) + ''.join(rund(q).split('C', 1)[1].join(('C', '')) if len(q) > 2 else 'L' + pt(q[-1]) for q in teile) + 'Z'
+    return o
 
 
 def zitter(pts, a, seed=1):
@@ -109,6 +165,13 @@ def glatt(pts, m=8):
     return o + [pts[-1]]
 
 
+def strang(pts, breiten, m=7, **kw):
+    """Band entlang einer weichen Kurve mit einer Breite je Stützpunkt. Rückgabe: (Mittellinie, Umriss)."""
+    q = glatt(pts, m)
+    b = [breiten[min(len(breiten) - 1, int(i / m))] + (breiten[min(len(breiten) - 1, int(i / m) + 1)] - breiten[min(len(breiten) - 1, int(i / m))]) * (i % m) / m for i in range(len(q))]
+    return q, band(q, b, **kw)
+
+
 def spalt(a, b, oben, unten, m=9, rau=3.0, seed=1):
     """Aufgeplatzter Schnitt von a nach b: zwei Bögen mit rauer Kante."""
     z = zufall(seed, a, b)
@@ -129,23 +192,27 @@ def maske(d, inhalt):
     return f'<clipPath id="{i}"><path d="{d}"/></clipPath><g clip-path="url(#{i})">{inhalt}</g>'
 
 
-def stoff(d, f, dunkel, hell=None, s=16, k=1.0, tief=None, innen='', dicht=1.0, licht=LICHT, lang=1.5):
+def stoff(d, f, dunkel, hell=None, s=16, k=1.0, tief=None, innen='', dicht=1.0, licht=LICHT, lang=2.0, roh=2.4):
     """Körper aus einem Material: Grundton, zum Licht versetzt über dem Schattenton, Schraffur im Schattenton, Kontur.
 
     s = Breite des Schattens, tief = zweiter, schmalerer Schatten an der Kante, innen = Zeichnung auf dem Material.
     """
+    if roh:
+        d = rau(d, roh)
+
     def lage(g, f):
         return f'<path transform="translate({n(licht[0] * g)} {n(licht[1] * g)})" fill="{f}" d="{d}"/>'
     o = fl(d, tief or dunkel) + (lage(s * 0.4, dunkel) if tief else '') + lage(s, f)
     if hell:
-        o += fl(federn(d, kontur(0.42), lang, 0.55, (-licht[0], -licht[1])), hell)
-    o += innen + (fl(federn(d, kontur(0.5), lang, dicht, licht), tief or dunkel) if dicht else '')
+        o += fl(federn(d, kontur(0.5), lang, 0.24, (-licht[0], -licht[1])), hell)
+    o += innen + (fl(federn(d, kontur(0.55), lang, dicht * 0.42, licht), tief or dunkel) if dicht else '')
     return maske(d, o) + (zug(d, k) if k else '')
 
 
 def punkte(d, box, anz, r, f, seed=1, op=1):
-    """Kleine unregelmäßige Flecken auf einer Form: Mehl, Sprenkel, Poren."""
+    """Unregelmäßige Flecken auf einer Form: Mehl, Sprenkel, Poren. Aus vielen kleinen werden wenige größere."""
     z = zufall(seed, anz, box)
+    anz, r = max(3, round(anz * 0.26)), (r[0] * 1.9, r[1] * 1.8)
     x, y, b, h = box
     o = ''
     for _ in range(anz):

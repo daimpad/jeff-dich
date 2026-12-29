@@ -7,6 +7,8 @@ from tusche import federn, keile, tusche
 
 LINIE = '#131211'
 GRUND = 3.4
+# Schatten dunkeln das Material ab, statt es schwarz zu decken (REGELN.md, Abschnitt 3)
+SCHATTEN = 0.5
 _lw = [GRUND]
 _skala = [1.0]
 _unruhe = [1.0]
@@ -59,8 +61,8 @@ def modellierung(d, fuell):
     """Schwarze Schattenkeile rechts unten, feine Lichtschnitte links oben."""
     e = _lw[-1] / GRUND
     hell = federn(d, lw(0.5), e, 0.55, (0.62, 0.78))
-    dunkel = federn(d, lw(0.75), e, 0.8)
-    return (f'<path fill="{mische(fuell, "#D8CC9E", 0.38)}" d="{hell}"/>' if hell else '') + (f'<path fill="{LINIE}" d="{dunkel}"/>' if dunkel else '')
+    dunkel = federn(d, lw(1.0), e, 0.4)
+    return (f'<path fill="{mische(fuell, "#D8CC9E", 0.38)}" d="{hell}"/>' if hell else '') + (f'<path fill="{LINIE}" fill-opacity="{SCHATTEN}" d="{dunkel}"/>' if dunkel else '')
 
 
 def ohne_licht(fn, *a, **kw):

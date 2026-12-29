@@ -4,7 +4,7 @@ import math
 
 import metal
 from motive import GLUT, KNOCHEN, LAVA
-from zeichnen import maske, n, pt, rund, strom, wuerfel
+from zeichnen import SCHATTEN, maske, pt, rund, strom, wuerfel
 
 K = '#131211'
 
@@ -22,29 +22,29 @@ def flaeche_schwarz(d, deck=1.0):
     return f'<path fill="{K}"' + (f' fill-opacity="{deck}"' if deck < 1 else '') + f' d="{d}"/>'
 
 
-def schatten(kante, rest, richtung, tiefe=70, seed=1, dichte=13, deck=1.0):
-    """Schwarze Fläche, deren Kante in spitzen Zacken in Richtung (dx, dy) ausläuft; rest schließt die Fläche."""
+def schatten(kante, rest, richtung, tiefe=70, seed=1, deck=SCHATTEN):
+    """Schattenfläche in zwei ruhigen Stufen, von Hand geschnitten statt gezackt; rest schließt die Fläche.
+
+    Die Kante liegt um einen Teil von tiefe in Richtung (dx, dy) versetzt. Durchscheinend, damit die Farbe der Wand erhalten bleibt.
+    """
     z = wuerfel(seed)
     q = math.hypot(*richtung)
     rx, ry = richtung[0] / q, richtung[1] / q
-    d = 'M' + 'L'.join(pt(a) for a in list(kante) + list(rest)) + 'Z'
-    for a, b in zip(kante, kante[1:]):
-        l = math.dist(a, b)
-        tx, ty = (b[0] - a[0]) / l, (b[1] - a[1]) / l
-        m = max(1, int(l / dichte))
-        # Alle Zacken gleich herum wie die Fläche, damit sich Überlappungen nicht aufheben
-        for i in range(m):
-            t = (i + z.uniform(0.1, 0.9)) / m * l
-            x, y, w = a[0] + tx * t, a[1] + ty * t, z.uniform(3, 8)
-            h, s = tiefe * z.uniform(0.15, 1) ** 1.5, z.uniform(-0.1, 0.22)
-            sx, sy = x + (rx + tx * s) * h, y + (ry + ty * s) * h
-            rueck = (x - tx * w - rx * 3, y - ty * w - ry * 3), (x + tx * w - rx * 3, y + ty * w - ry * 3)
-            d += f'M{pt(rueck[0])}Q{n(x + rx * h * 0.4)} {n(y + ry * h * 0.4)} {n(sx)} {n(sy)}Q{n(x + tx * w * 0.6 + rx * h * 0.4)} {n(y + ty * w * 0.6 + ry * h * 0.4)} {pt(rueck[1])}Z'
-    return flaeche_schwarz(d, deck).replace('<path', '<path fill-rule="nonzero"')
+    o = ''
+    for weite, anteil in ((0.52, 0.42), (0.16, 0.74)):
+        linie = []
+        for a, b in zip(kante, kante[1:]):
+            m = max(1, round(math.dist(a, b) / 95))
+            for i in range(m):
+                t, h = (i + (z.uniform(-0.2, 0.2) if i else 0)) / m, tiefe * (weite + z.uniform(-0.07, 0.07))
+                linie.append((a[0] + (b[0] - a[0]) * t + rx * h, a[1] + (b[1] - a[1]) * t + ry * h))
+        linie.append((kante[-1][0] + rx * tiefe * weite, kante[-1][1] + ry * tiefe * weite))
+        o += flaeche_schwarz(rund(linie) + ''.join('L' + pt(p) for p in rest) + 'Z', round(deck * anteil, 2))
+    return o
 
 
 def vignette(seed=1, oben=60, seite=12, tiefe=80):
-    """Der Raum versinkt an den Rändern im Schwarz."""
+    """Der Raum wird zu den Rändern hin dunkler."""
     o = schatten([(seite, -20), (seite * 0.6, 420), (seite * 0.9, 800), (seite * 1.5, 1100)], [(-20, 1100), (-20, -20)], (1, 0.12), tiefe, seed)
     o += schatten([(1920 - seite, -20), (1920 - seite * 0.6, 420), (1920 - seite * 0.9, 800), (1920 - seite * 1.5, 1100)], [(1940, 1100), (1940, -20)], (-1, 0.12), tiefe, seed + 1)
     if oben:

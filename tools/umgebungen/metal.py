@@ -11,7 +11,7 @@ from pathlib import Path
 
 from bewegung import teil
 from tusche import federn, linienzug, tusche
-from zeichnen import n, neue_id, pt, rund, strom
+from zeichnen import SCHATTEN, n, neue_id, pt, rund, strom
 
 K = '#0A0D0D'
 MNACHT = dict(
@@ -106,12 +106,12 @@ def form(d, f, k=4.0, linie=K, e=1.0):
 
 
 def koerper(d, f, hell=None, k=4.0, licht=(0.6, -0.8), schatten=9, e=1.0, dicht=1.0, breite=1.7):
-    """Form mit schwarzem Schattenrand, Übergangsschraffur und Lichtschnitten; e = Größe eines Bildpunkts."""
+    """Form mit Schattenrand im dunkleren Ton des Materials, Übergangsschraffur und Lichtschnitten; e = Größe eines Bildpunkts."""
     i = neue_id('clip')
     s = schatten * e
-    o = f'<clipPath id="{i}"><path d="{d}"/></clipPath>' + P(d, K)
+    o = f'<clipPath id="{i}"><path d="{d}"/></clipPath>' + P(d, f) + P(d, K, SCHATTEN)
     innen = f'<path transform="translate({n(licht[0] * s)} {n(licht[1] * s)})" fill="{f}" d="{d}"/>'
-    innen += P(federn(d, breite * 1.5 * e, e, dicht, licht), K)
+    innen += P(federn(d, breite * 2 * e, e, dicht * 0.5, licht), K, SCHATTEN)
     if hell:
         innen += P(federn(d, breite * e, e, dicht * 0.9, (-licht[0], -licht[1])), hell)
     return o + f'<g clip-path="url(#{i})">{innen}</g>' + (P(tusche(d, k * e, e), K) if k else '')
