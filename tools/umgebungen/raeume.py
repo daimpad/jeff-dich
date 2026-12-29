@@ -9,7 +9,7 @@ from moebel import *  # noqa: F403
 from objekte import *  # noqa: F403
 from objekte import NACHT, TAG
 from raumlicht import *  # noqa: F403
-from raumlicht import K, schatten, kerben
+from raumlicht import K, flaeche_schwarz, schatten, kerben
 from szenen import gestirn, himmel, strahl, zwischen
 from zeichnen import *  # noqa: F403
 from vulkane import basaltkuppe, vulkan, vulkan_mittel
@@ -98,17 +98,16 @@ def kino(p):
         x = 836 + i * 22.6
         schild += kreis(x, 61 - i * 0.2, 5, GOLD, 0.7) + kreis(x, 145, 5, GOLD, 0.7)
     o += gruppe('buehnenloch', buehne) + gruppe('vorhang', vh) + gruppe('portal', pf, lava) + gruppe('schild', schild)
-    podest = dielen((424, 1496), (330, 1590), 602, 706, HOLZ, 15) + kasten(326, 704, 1268, 40, SCHWARZ)
-    podest += ''.join(kreis(380 + i * 84, 724, 11, GOLD if nacht else CREME, 0.8, ry=8) for i in range(11))
-    podest += eck([(1270, 706), (1560, 706), (1760, 792), (1400, 792)], HOLZ2, 1, 3) + strich([(1318, 726), (1600, 728)], 0.6) + strich([(1360, 756), (1668, 758)], 0.6)
-    podest += stab([(1564, 704), (1566, 652), (1764, 734), (1764, 792)], 6, METALL, 0.8)
+    # Dunkle Fuge zwischen Wand und Podest, davor Dielen und Lichterleiste
+    podest = flaeche_schwarz('M310 708H1610L1644 746H276Z') + dielen((424, 1496), (330, 1590), 602, 706, HOLZ, 15) + kasten(326, 704, 1268, 40, SCHWARZ)
+    podest += ''.join(kreis(380 + i * 84, 724, 11, GOLD if nacht else CREME, 0.8, ry=8) for i in range(15))
     boden = eck([(-20, 744), (1940, 744), (1940, 1100), (-20, 1100)], teppich, 1, 2)
     # Schlichter Teppichläufer mit abgesetzter Borte
     gang = pfad('M886 742H1036Q1100 900 1190 1100H728Q822 900 886 742Z', SCHWARZ) + pfad('M900 742H1022Q1080 900 1160 1100H758Q842 900 900 742Z', p['schlacke2'], 0.7)
     gang += pfad('M908 742H1014Q1068 900 1143 1100H775Q854 900 908 742Z', SCHWARZ, 0.5) + kerben((880, 760, 1040, 1080), p['strich'], 46, 0, (24, 90), (0.8, 2.2), 4, None, 0.45)
     boden += kerben((60, 760, 1860, 1080), p['schlacke3'], 160, 0, (30, 120), (0.8, 2.4), 8, None, 0.5)
     boden += schatten([(-20, 800), (330, 792), (960, 770), (1590, 792), (1940, 800)], [(1940, 744), (-20, 744)], (0, 1), 60, 12)
-    o += gruppe('boden', boden, gang) + gruppe('podest', podest, spiegelung(960, 612, 1000, 86, CREME, 60, 4, 0.35))
+    o += gruppe('boden', boden, gang) + gruppe('podest', podest, maske('M424 602H1496L1590 706H330Z', spiegelung(960, 612, 1000, 86, CREME, 60, 4, 0.35)))
     if nacht:
         o += gruppe('leinwandlicht', rege('glimmen', '<path fill="#FFB92E" fill-opacity=".1" d="M500 602H1420L1640 1080H280Z"/>', d=6, name='strahl'))
     # Vorn: Sitzreihen, jede Reihe einzeln
@@ -118,8 +117,8 @@ def kino(p):
         for s2 in (-1, 1):
             for i in range(m):
                 x = 960 + s2 * (150 + r * 34 + (i + 0.5) * 126 * s)
-                # Reihe 1 lässt die Rampe frei, Reihe 3 zwei Rollstuhlplätze
-                if s2 > 0 and (r == 2 and i < 2 or r == 0 and i > 2):
+                # Reihe 3 lässt zwei Rollstuhlplätze frei
+                if s2 > 0 and r == 2 and i < 2:
                     continue
                 reihe += setze(kinosessel, x, y + abs(x - 960) * -0.02, s, 1, nr=m - i if s2 < 0 else m + 1 + i)
         if r == 2:
@@ -174,9 +173,7 @@ def dorfgemeinschaftshaus(p):
     borte = 'M640 334C700 270 860 252 960 252C1064 252 1222 272 1280 334' + ''.join(f'q{-20 - i % 2 * 3} {34 - i % 3 * 5} {-42.6} {(-9, -7, -5, -3, -2, -1, 0, 0, 1, 2, 3, 5, 7, 9, 0)[i]}' for i in range(15)) + 'Z'
     bu += pfad(borte, BLUT) + kasten(600, 656, 720, 62, HOLZ2, 1, 4) + ''.join(strich([(604 + i * 71, 660), (606 + i * 71, 716)], 0.6) for i in range(1, 10))
     bu += setze(plektrum, 960, 714, 0.48)
-    ramp = eck([(1318, 656), (1580, 718), (1700, 760), (1330, 760), (1308, 718)], HOLZ, 1, 3) + strich([(1318, 716), (1590, 720)], 0.7)
-    ramp += stab([(1320, 656), (1322, 598), (1586, 664), (1588, 716)], 6, METALL, 0.8) + strich([(1450, 624), (1452, 680)], 1.2)
-    o += gruppe('buehne', bu, ramp)
+    o += gruppe('buehne', bu)
     # Durchreiche zur Küche
     kue = kasten(384, 430, 216, 150, '#F2C46A', 1.2) + stab([(398, 482), (590, 480)], 7, HOLZ, 0.8)
     kue += ''.join(setze(tasse, x, 478, 0.8, farbe=f, heiss=False) for x, f in ((420, CREME), (456, SCHWARZ), (492, TUERKIS2), (530, CREME), (566, BLUT)))
