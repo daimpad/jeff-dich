@@ -82,5 +82,12 @@
     "thema": "figuren",
     "datei": "figuren/rigs/rapfigur_front.svg",
     "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "tollenfigur",
+    "titel": "Figur mit Haartolle",
+    "thema": "figuren",
+    "datei": "figuren/rigs/tollenfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
   }
 ]

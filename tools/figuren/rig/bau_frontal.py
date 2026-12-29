@@ -54,9 +54,9 @@ CHUCK_VORN=dict(schaft='57,856! 58,880 60.5,905 60,928 60,952! 112,952! 109.5,92
  fuss='60,938 58,955 62,972 70,985! 71,997 84,1002 108,1004 128,1002 139.5,996! 139,984 134,966 124,950 112,934',linien=['64,876 66,900 65,926','103,876 103,900 106,926'])
 CHUCK_HINTEN=dict(schaft='57,856! 58,885 60,910 62,932 62,955! 110,955! 109,932 107,910 106.5,885 107,856!',
  fuss='61.5,936 61,955 59,984! 58.5,996 64,1001 76,1003.5 98,1003.5 110,1001 113.5,997! 125,995 137,990! 137,976 131,956 121,948 110.5,943',linien=['78,864 79,900 78,930','91,864 91,900 92,930'])
-def chuck_fuss(t,m,vorn,feld=False):
+def chuck_fuss(t,m,vorn,feld=None):
     """Leinenschuh: weisse Kappe und Sohle mit Zierlinie"""
-    if feld and vorn: t.f('weiss',m('59.5,950! 70,960 74,974! 70,983! 63,970 60,960')).f('weiss',m('112,940! 124,954 134,968 138,980! 128,968 114,962!')).ls([m('59.5,948 70,960 74,974'),m('112,938 114,962! 128,969')],1.4)
+    if feld and vorn: t.f(feld[0],m('59.5,950! 70,960 74,974! 70,983! 63,970 60,960')).f(feld[1],m('112,940! 124,954 134,968 138,980! 128,968 114,962!')).ls([m('59.5,948 70,960 74,974'),m('112,938 114,962! 128,969')],1.4)
     if vorn:
         t.fl('kappe',m('73,988! 77,973 92,963 112,962 128,970 138,985! 120,990 96,992'),2.2).sch('kappe_s',(m('76,984 80,973 93,965 112,964'),2.4))
         t.fl('sohle',m('68,984! 78,990 96,993 118,991 139.5,982! 140,997 128,1002 108,1004 84,1002 70,997!'),2.2).l(m('70,990 82,996 104,998 124,996 139,989'),1.3)
@@ -144,7 +144,7 @@ def baue(fig,sicht,teile):
     def bein(s,vorn_=False):
         r=N(); x=''
         for form,rx,ry,gr in v.get('risse',{}).get(s,[]): r.fl('haut',lage(form,rx,ry,gr),2)
-        fuss=str(chuck_fuss(N().fl(sf,FU),m,vorn,'socke' in d) if chuck else N().fl(sf,FU)); sch=str(N().fl(sf,SC)); fl=flick(sf,innen(halb(halb(dicht(SC),kc,90,-(kr+4)),kc,270,-7*d['stiefel'][1])))
+        fuss=str(chuck_fuss(N().fl(sf,FU),m,vorn,d.get('schuhfeld',('weiss','weiss') if 'socke' in d else None)) if chuck else N().fl(sf,FU)); sch=str(N().fl(sf,SC)); fl=flick(sf,innen(halb(halb(dicht(SC),kc,90,-(kr+4)),kc,270,-7*d['stiefel'][1])))
         oben,unten=[q for q in v.get('risse',{}).get(s,[]) if q[2]<kn[1]+30],[q for q in v.get('risse',{}).get(s,[]) if q[2]>=kn[1]+30]
         R=lambda l:''.join(str(N().fl('haut',lage(*q),2)) for q in l)
         li=[m(q) for q in st['linien']]
