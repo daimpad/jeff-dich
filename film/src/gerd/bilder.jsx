@@ -146,14 +146,43 @@ const Saal = ({ children }) => (
   </Umgebung>
 );
 const S = (mehr) => <P licht={SAAL} basis={430} {...mehr} />;
+/* Krisensitzung: alle aufgeregt, alle reden und fuchteln durcheinander */
+const AUFGEREGT = { braue: 1, zorn: -0.4, lid: -0.35, auf: 0.7, zaehne: 0.6, winkel: -0.4 };
 const Sitzung = () => (
   <Saal>
-    <S n="lehrer" blick="rechts" x={470} y={860} pose={seite({}, NEUGIER)} />
-    <S n="buergermeister" blick="rechts" x={700} y={900} pose={seite(REDET, SPRICHT)} />
-    <S n="feuerwehrfrau" x={940} y={850} pose={tut(GESTE.arme_zu, NEUGIER, 0.6)} />
-    <S n="oma" blick="links" x={1130} y={905} pose={seite({}, TROCKEN)} />
-    <S n="tierforscherin" blick="links" x={1370} y={890} pose={seite(ZEIGT, SPRICHT)} />
-    <S n="handwerkerin" blick="links" x={1580} y={900} pose={seite({}, FREUDE)} />
+    <S n="wirtin" x={872} y={790} basis={400} pose={tut(GESTE.haende_am_mund, AUFGEREGT, 0.8, 6)} />
+    <S
+      n="sparkassenleitung"
+      x={1240}
+      y={790}
+      basis={400}
+      pose={tut(GESTE.hoch('links'), AUFGEREGT, -0.8, -6)}
+    />
+    <S n="lehrer" x={470} y={870} pose={tut(GESTE.ohren_zu, AUFGEREGT, 0.8, 7)} />
+    <S
+      n="buergermeister"
+      blick="rechts"
+      x={700}
+      y={910}
+      pose={seite({ oberarm_fern: 88, unterarm_fern: 48, kopf: -6 }, AUFGEREGT)}
+    />
+    <S n="feuerwehrfrau" x={985} y={860} pose={tut(GESTE.jubel, AUFGEREGT, 0.6, -5)} />
+    <S
+      n="oma"
+      blick="links"
+      x={1150}
+      y={925}
+      pose={seite({ oberarm_fern: 112, unterarm_fern: 26, hand_form_fern: 'zeigen' }, AUFGEREGT)}
+    />
+    <S
+      n="tierforscherin"
+      blick="links"
+      x={1400}
+      y={900}
+      pose={seite({ ...ZEIGT, kopf: 6 }, AUFGEREGT)}
+    />
+    <S n="handwerkerin" x={1610} y={910} pose={tut(GESTE.winken('rechts'), AUFGEREGT, -0.9, -7)} />
+    <Laut text="aber! wie? jetzt?" x={760} y={400} groesse={54} dreh={-4} />
   </Saal>
 );
 const Plan = () => (
@@ -650,6 +679,7 @@ const Regenwurm = () => (
   </Blick>
 );
 const Rat = hinein(Sitzung, 712, 682, 130);
+const Warum = hinein(Sitzung, 985, 600, 170);
 const Kuhgesicht = hinein(Bau, 790, 640, 260);
 const Stiefel = nah(Anschluss, 1400, 930, 210);
 const HauptsacheTief = nah(Anschluss, 1530, 640, 360);
@@ -784,7 +814,7 @@ export const SZENEN = [
       [
         'Totale',
         Sitzung,
-        'Krisensitzung im Bürgerhaus. Niemand ist aufgeregt, alle können etwas.',
+        'Krisensitzung im Bürgerhaus. Alle sind aufgeregt und reden durcheinander.',
         [['Oma', 'Um acht will er den Gerd sehen.']],
       ],
       [
@@ -796,7 +826,18 @@ export const SZENEN = [
           ['Tierforscherin', 'Bis acht kommt ein Mammut.'],
         ],
       ],
-      ['Detail', Plan, 'Der Bauplan: Kuh, Kinoteppich, Staubsaugerschlauch.'],
+      [
+        'Nah',
+        Warum,
+        'Die Feuerwehrfrau reißt die Arme hoch. Niemand antwortet ihr.',
+        [['Feuerwehrfrau', 'Warum zum Teufel ein Mammut?']],
+      ],
+      [
+        'Detail',
+        Plan,
+        'Statt einer Antwort kommt der Bauplan auf den Tisch.',
+        [['Handwerkerin', 'So bauen wir ihn: Kuh, Kinoteppich, Staubsaugerschlauch.']],
+      ],
       ['Nah', Kuhgesicht, 'Die Kuh nimmt die Rolle sehr ernst.'],
       [
         'Halbtotale',
