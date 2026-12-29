@@ -5,12 +5,18 @@ Material drei deckende Töne mit ruhiger Kante. Tusche bleibt der schlanken Kont
 """
 
 import math
+import re
 
 from bewegung import rege
 from rock import ein, fl, lw, schn, zug
 from zeichnen import LINIE, maske, mische, pt, strom, wuerfel
 
 MOND = '#B9C68A'
+
+
+def _abgestimmt(o):
+    """Die Mischtöne stammen aus der Palette der Tageszeit: `stimmung.faerben()` soll sie nicht noch einmal dämpfen."""
+    return re.sub(r'"(#[0-9A-F]{6})"', lambda m: m[0] if m[1] == LINIE else f'"fertig:{m[1]}"', o)
 
 
 def _klein(h):
@@ -79,7 +85,7 @@ def fichte(p, h=120, seed=1):
         if i % 2 and m > 3:
             lage += schn([((x + w[1] * 0.4, y + dick * 0.08), (x + w[1] * 0.86, y + dick * 0.4), h * 0.006, 0.09)], grund)
         o += lage
-    return o
+    return _abgestimmt(o)
 
 
 # --- Laubbaum --------------------------------------------------------------
@@ -160,4 +166,4 @@ def laubbaum(p, h=130, seed=1):
             d += _blatt(x + math.cos(w) * rx * r, y + math.sin(w) * ry * r, z.uniform(0.3, 1.8), h * z.uniform(0.02, 0.032))
         b += fl(d, schatten) + fl(l, mische(kante, grund, 0.4) if hinten else kante)
         o += rege('schaukeln', b, i * 0.83, um=(q, -h * 0.4), grad=1.3, name='laub')
-    return o
+    return _abgestimmt(o)
