@@ -9,7 +9,9 @@ import random
 import re
 from pathlib import Path
 
+import verstaerker
 from bewegung import teil
+from fein import _setze
 from tusche import federn, linienzug, tusche
 from zeichnen import SCHATTEN, mische, n, neue_id, pt, rund, strom
 
@@ -379,25 +381,15 @@ def nieten(p, pts, g=1.0):
 
 
 def boxenturm(p, b=142, h=140, kopf=True):
-    """Verstärker auf Box; Nullpunkt = linke untere Ecke."""
-    def kasten(y, h_):
-        # Blick leicht von oben: Deckel und Seite fliehen parallel nach hinten, die Front steht senkrecht
-        t, v = b * 0.2, b * 0.13
-        deckel = form(L([(0, y - h_), (b, y - h_), (b + t, y - h_ - v), (t, y - h_ - v)]), '#2A2F31', 2.6)
-        seite = form(L([(b, y), (b + t, y - v), (b + t, y - h_ - v), (b, y - h_)]), '#0E1112', 2.6)
-        s = P(''.join(keil((b + t * q, y - v * q - 5), (b + t * q, y - v * q - h_ * 0.7), 1) for q in (0.35, 0.6, 0.85)), p['steinl'], 0.5)
-        return deckel + seite + s + form(L(kante([(0, y), (b, y), (b, y - h_), (0, y - h_), (0, y)], 0.7, 40)), '#15181A', 3.4) + f'<path d="M1 {n(y - h_)}H{b}L{n(b + t)} {n(y - h_ - v)}" fill="none" stroke="{p["holzl"]}" stroke-width="1.4"/>'
-    o = kasten(0, h)
-    r = b * 0.2
-    for a, e in ((0.28, 0.73), (0.74, 0.73), (0.28, 0.27), (0.74, 0.27)):
-        cx, cy = b * a, -h * e - 2
-        o += f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r)}" fill="{K}" stroke="{p["holzl"]}" stroke-width="2.4"/>' + teil('puls', P(''.join(bogenkeil(cx, cy, r * q, -1.9, U(0.3, 1), 3) for q in (0.75, 0.5)), p['holzl']) + f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r * 0.27)}" fill="{p["holzl"]}"/>', um=(cx, cy), s=1.14, name='membran')
-    if kopf:
-        y, hk = -h, 0.4 * b
-        o += kasten(y, hk) + form(L([(8, y - 7), (b - 8, y - 7), (b - 8, y - hk * 0.42), (8, y - hk * 0.42)]), p['messing'], 2)
-        o += ''.join(f'<circle cx="{n(b * (0.13 + i * 0.12))}" cy="{n(y - 3.5 - hk * 0.21)}" r="{n(hk * 0.075)}" fill="{K}"/>' for i in range(6)) + teil('glimmen', f'<circle cx="{n(b * 0.87)}" cy="{n(y - 3.5 - hk * 0.21)}" r="{n(hk * 0.085)}" fill="{p["auge"]}"/>', d=1, name='lampe')
-        o += P(''.join(keil((14 + i * 9, y - hk + 7), (12 + i * 9, y - hk * 0.42 - 5), 1.5) for i in range(int((b - 20) / 9))), p['holzl'])
-    return o
+    """Verstärker auf Box, gezeichnet in verstaerker.py; Nullpunkt = linke untere Ecke, b = Breite der Front."""
+    # Gleich viele Zufallszahlen ziehen wie die frühere Zeichnung, damit in den Landschaften alles andere an seinem Platz bleibt
+    for hoehe in (h, 0.4 * b)[:2 if kopf else 1]:
+        kante([(0, 0), (b, 0), (b, -hoehe), (0, -hoehe), (0, 0)], 0.7, 40)
+    for q in (0.75, 0.5) * 4:
+        bogenkeil(0, 0, b * 0.2 * q, -1.9, U(0.3, 1), 3)
+    # Klein im Bild: kräftigere Kontur, weniger Einzelheiten
+    # `opacity` hält das Stück beim Aufteilen in Ebenen zusammen, sonst entstünden je Verstärker mehrere
+    return '<g opacity="1">' + _setze(verstaerker.turm, b / 355, 1.0 if b > 120 else 3.4, dict(mit_kopf=kopf)) + '</g>'
 
 
 def griffbrett(p, y0, y1, b0, b1, buende=15, saiten=6, steg=0):
