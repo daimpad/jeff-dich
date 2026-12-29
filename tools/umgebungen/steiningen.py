@@ -9,7 +9,7 @@ import math
 import re
 
 from bewegung import teil
-from freihand import schrift
+from freihand import malschrift
 from krumm import schief
 import metal
 from metal import K, L, P, U, bei, form, kante, keil, koerper, n, rau, rund, schein, strom, wuerfeln
@@ -303,7 +303,7 @@ def buergerhaus(p):
     o = _putz(p, [(146, -1), (146, -62), (232, -60), (232, -3)]) + P(L([(146, -1), (146, -9), (232, -11), (232, -3)]), bl)
     o += _dach(p, [(140, -58), (240, -56), (222, -92), (126, -95)], 6)
     tor = '#A03A5E' if p['zeit'] == 'tag' else '#63263D'
-    o += form(L([(160, -1), (160, -47), (212, -46), (212, -2)]), tor, 2.8) + P(''.join(keil((162, y), (210, y + 0.6), 0.9) for y in range(-38, 0, 8)), K, 0.7) + schrift('Feuerwehr', 186, -38, 9, p['horn'])
+    o += form(L([(160, -1), (160, -47), (212, -46), (212, -2)]), tor, 2.8) + P(''.join(keil((162, y), (210, y + 0.6), 0.9) for y in range(-30, 0, 8)), K, 0.7) + malschrift('Feuerwehr', [(164, -34.5), (208, -34), (208, -44), (164, -45)], p['horn'], 0.06)
     # Haupthaus
     o += _stirn(p, -180, 104, 166, 48, -1) + _putz(p, [(-180, 0), (-180, -104), (150, -104), (150, 0)]) + P(L([(-180, 0), (-180, -12), (150, -12), (150, 0)]), bl)
     o += P(''.join(keil((x, -16 - U(0, 40)), (x + U(-2, 2), -34 - U(20, 58)), U(0.7, 1.4)) for x in range(-34, 6, 6)), _t(PUTZ, p)[1])
@@ -320,7 +320,7 @@ def buergerhaus(p):
     o += form(L([(52, 0), (52, -50), (81, -50), (81, 0)]), stein, 2.4) + form(L([(57, 0), (57, -45), (70, -45), (70, 0)]), '#8E1F2C' if p['zeit'] == 'tag' else '#561620', 2) + P(L([(71, 0), (76, 0), (76, -45), (71, -45)]), p['fenster']) + P(keil((67, -14), (67, -36), 1), p['horn'])
     o += ''.join(form(L([(x - 3, -40), (x + 3, -40), (x + 3, -46), (x - 3, -46)]), p['horn'], 1.6) for x in (47, 86))
     o += form(L([(40, 3), (40, -4), (134, -4), (142, 0), (136, 4)]), '#1B1F20', 2.2) + P(keil((44, 0), (132, 0), 1), bh)
-    o += form(L([(39, -52), (95, -52), (95, -63), (39, -63)]), p['horn'], 1.8) + schrift('Bürgerhaus', 67, -54.6, 9.4, K)
+    o += form(L([(39, -52), (95, -52), (95, -63), (39, -63)]), p['horn'], 1.8) + malschrift('Bürgerhaus', [(39, -52), (95, -52), (95, -63), (39, -63)], K, 0.14)
     # Dach, Rinne und Fallrohr
     o += _dach(p, [(-188, -100), (158, -100), (128, -168), (-210, -168)], 11) + _ortgang(p, -180, 104, 166, 48, -1)
     o += form(L([(-190, -101), (160, -101), (160, -96), (-190, -96)]), bl, 1.8) + form(L([(10, -97), (14, -97), (15, -1), (11, -1)]), bh, 1.6)
@@ -364,7 +364,7 @@ def maeherladen(p):
     o += teil('glimmen', schein(-70, -36, 40, p['fenster'], 0.09), 2, name='schaufenster') + form(L([(-134, -8), (-134, -56), (-14, -56), (-14, -8)]), p['fenster'], 3) + P(''.join(L([(x, -8), (x + 2, -8), (x + 2, -56), (x, -56)]) for x in (-95, -55)), K)
     o += f'<g opacity=".8">{bei(-112, -9, handmaeher(p), 0.5)}{bei(-34, -9, handmaeher(p), 0.5)}</g>'
     o += form(L([(20, 0), (20, -58), (118, -58), (118, 0)]), bl, 3) + P(''.join(keil((24, y), (114, y), 1.1) for y in range(-52, 0, 8)), bh)
-    o += form(L([(-134, -62), (134, -62), (134, -83), (-134, -83)]), CI_GRUEN, 2.6) + schrift('Rasenmäher', 0, -67.5, 18, CI_GOLD)
+    o += form(L([(-134, -62), (134, -62), (134, -83), (-134, -83)]), CI_GRUEN, 2.6) + malschrift('Rasenmäher', [(-134, -62), (134, -62), (134, -83), (-134, -83)], CI_GOLD, 0.16)
     return o + bei(66, 9, aufsitzmaeher(p), 0.92) + bei(-34, 8, handmaeher(p), 0.9) + bei(-100, 10, handmaeher(p), 0.9)
 
 
@@ -419,7 +419,7 @@ def haltestelle(p):
     o += P(L([(-50, -2), (-50, -64), (40, -64), (40, -2)]), K) + teil('glimmen', schein(-5, -48, 40, p['fenster'], 0.12), 0.8, name='lampe') + form(L([(-44, -20), (34, -20), (34, -26), (-44, -26)]), hl, 2) + ''.join(strom_linie([(x, -2), (x, -20)], 4) for x in (-36, 26))
     o += _dach(p, [(-69, -69), (64, -70), (46, -100), (-84, -101)], 5) + form(L([(-82, -103), (-101, -69), (-96, -66), (-80, -93)]), p['dach'], 2.4)
     o += strom_linie([(88, 0), (88, -112)], 5) + f'<circle cx="88" cy="-112" r="19" fill="{CI_GOLD if p["zeit"] == "tag" else "#A98B34"}" stroke="{K}" stroke-width="3"/><circle cx="88" cy="-112" r="14.5" fill="none" stroke="#1F6B3A" stroke-width="2.4"/>'
-    return o + schrift('H', 88, -104.5, 22, '#1F6B3A')
+    return o + malschrift('H', [(76, -103), (100, -103), (100, -121), (76, -121)], '#1F6B3A', 0.08, 0.7)
 
 
 def pferd(p):
@@ -485,5 +485,5 @@ def ortsschild(p):
     gelb = '#D9A92B' if p['zeit'] == 'tag' else '#8F7428'
     o = ''.join(form(L([(x - 4, 2), (x + 4, 2), (x + 4, -186), (x - 4, -186)]), p['metall'], 2.6) for x in (-58, 58))
     o += form(L(kante([(-78, -106), (78, -108), (77, -190), (-77, -188), (-78, -106)], 0.8, 40)), gelb, 3.6) + f'<path d="{L([(-71, -112), (71, -113), (70, -184), (-70, -182)])}" fill="none" stroke="{K}" stroke-width="2.4"/>'
-    o += schrift('Steiningen', 0, -146, 27, K) + schrift('Landkreis Vulkaneifel', 0, -124, 11.5, K)
+    o += malschrift('Steiningen', [(-69, -141), (69, -142), (69, -179), (-69, -178)], K, 0.1, 0.7) + malschrift('Landkreis Vulkaneifel', [(-64, -117), (64, -118), (64, -134), (-64, -133)], K, 0.1, 0.7)
     return o + bei(0, -66, wappen(p, 56))
