@@ -889,7 +889,8 @@ export const Globus = () => {
                     y={hoch && n === 4 ? y + 210 : y + dy}
                     textAnchor={hoch ? 'middle' : anker}
                   >
-                    {name}
+                    {/* Wohin die übrigen Rohre führen, verrät erst die Handlung */}
+                    {mal > 1 && n === 4 ? name : '?'}
                   </text>
                 );
               })}

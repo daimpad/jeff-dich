@@ -1373,9 +1373,10 @@ const FLUCHTTUER = { 1: 1, 2: 3, 3: 4 };
 const Flucht = () => {
   const { t, mal } = useSpiel();
   const n = FLUCHTTUER[mal];
-  const los = 0.12;
+  // Beim ersten Mal kündigt er es noch an
+  const los = mal === 1 ? 1.9 : 0.12;
   const klein = klemme((t - los) / 0.55);
-  const breit = klemme((t - 0.2) / 0.95);
+  const breit = klemme((t - los - 0.08) / 0.95);
   const stoss = Math.abs(Math.sin(breit * Math.PI * 2.5));
   const von = KX(n) + (n === 1 ? 420 : -330);
   const wohin = n === 1 ? 'links' : 'rechts';
@@ -1383,17 +1384,17 @@ const Flucht = () => {
     <Fahrt
       quer={[
         [0, mische(von, KX(n), 0.5), 690, 620],
-        [1.5, mische(von, KX(n), 0.75), 680, 560],
+        [los + 1.4, mische(von, KX(n), 0.75), 680, 560],
       ]}
       hoch={[
         [0, mische(von, KX(n), 0.6), 660, 760],
-        [0.9, KX(n), 640, 700],
+        [los + 0.8, KX(n), 640, 700],
       ]}
     >
       <Kloplatz offen={{ 1: 'leer', 3: 'leer', 4: 'lissabon' }}>
         {klein < 1 && (
           <Klein
-            bild={`ertappt_seite_${wohin}`}
+            bild={t < los - 0.2 ? 'meckert_halb_rechts' : `ertappt_seite_${wohin}`}
             x={mische(mische(von, KX(n), 0.35), KX(n), klein)}
             y={mische(850, 752, klein) - 20 * Math.abs(Math.sin(klein * 9))}
             mass={mische(0.42, 0.32, klein)}
@@ -1409,7 +1410,7 @@ const Flucht = () => {
             />
             <Breit
               bild={`ratlos_seite_${wohin}`}
-              x={mische(von, KX(n), breit)}
+              x={mische(von + (mal === 1 ? 130 : 0), KX(n), breit)}
               y={mische(908, 770, breit ** 5)}
               mass={mische(0.46, 0.3, breit)}
               quetsch={1 - 0.24 * stoss}
@@ -2220,10 +2221,7 @@ export const SZENEN = [
         [
           [KM, 'Guck. Das hier is die Erde. Obendrauf: wir un die Klos.'],
           [KM, 'Un unsere Rohre gehen jetzt einmal quer durch.'],
-          [
-            KM,
-            'Wer oben spült, kommt am anderen Ende raus. Lissabon, Flugzeug, ganz egal. Hauptsache weg!',
-          ],
+          [KM, 'Wer oben spült, kommt am anderen Ende raus. Irgendwo. Hauptsache weg!'],
           [BM, 'Weg is weit.'],
         ],
       ],
@@ -2234,7 +2232,6 @@ export const SZENEN = [
         [
           [BM, 'Un wo kommen die raus?'],
           [KM, 'Weg.'],
-          [KM, 'Morgen sind die alle weg. Außer die, die noch da sind.'],
         ],
       ],
     ],
@@ -2283,7 +2280,7 @@ export const SZENEN = [
         'Gegenschuss',
         OmaMustert,
         'Oma mustert ihn, trinkt einen Schluck und antwortet in fließendem Portugiesisch.',
-        [['Oma', 'Bom dia. O espelho ficou lá dentro.', 'Guten Tag. Der Spiegel ist noch drin.']],
+        [['Oma', 'Bom dia. Tem de tirar uma senha.', 'Guten Tag. Sie müssen eine Nummer ziehen.']],
       ],
       [
         'Nah, Bodenhöhe',
@@ -2326,8 +2323,8 @@ export const SZENEN = [
         Hochzeit,
         'Aus der Zwei steigt eine Hochzeitsgesellschaft, zuletzt die Torte.',
         [
-          ['Braut', 'Wir wollten nur kurz aufs Klo. Da drin feiern sie schon!'],
-          ['Braut', 'Aber getraut werden wir in Neroth!'],
+          ['Braut', 'Wir wollten vorm Jawort nur noch mal aufs Klo!'],
+          ['Braut', 'Die Kirche ist in Neroth!'],
           ['Oma', 'Die Eins. In Daun umsteigen.'],
           ['Braut', 'Mit der Torte?'],
           ['Oma', 'Die Torte fährt umsonst.'],
@@ -2355,7 +2352,7 @@ export const SZENEN = [
         Verstopfen,
         'Der kleine Muff stopft den breiten ins Rohr der Drei.',
         [
-          [KM, 'Weg sollen die! Un hier kommt eine wieder raus. Das Rohr is undicht!'],
+          [KM, 'Weg sollen die! Un hier kommt eine raus, die nie drin war. Das Rohr is undicht!'],
           [KM, 'Also stopf ich es zu. Mit dir.'],
           [BM, 'Ich bin der Stöpsel?'],
           [KM, 'Keiner rein, keiner raus. Dann fällt das Festival aus!'],
@@ -2397,7 +2394,7 @@ export const SZENEN = [
         'Bodenhöhe',
         Schuhe,
         'Die Muffs zwischen lauter Schuhen.',
-        [[KM, 'Die sollten doch weg! Das ist doch kein Zustand.']],
+        [[KM, 'Das is doch kein Zustand.']],
       ],
       [
         'Zoom hinaus',
@@ -2417,7 +2414,12 @@ export const SZENEN = [
           [BM, 'Sind aber schön geworden.'],
         ],
       ],
-      ['Halbnah', Flucht, 'Die Muffs wollen selbst weg: durch die Eins, die Drei, die Vier.'],
+      [
+        'Halbnah',
+        Flucht,
+        'Die Muffs wollen selbst weg: durch die Eins, die Drei, die Vier.',
+        [[KM, 'Dann gehn eben wir. Komm!']],
+      ],
       [
         'Totale',
         VorDerBuehne,
@@ -2437,7 +2439,7 @@ export const SZENEN = [
         Frage,
         'Nur die Sechs ist frei. Oma sieht nicht auf.',
         [
-          [KM, 'Und die Sechs? Man wird ja wohl noch fragen dürfen.'],
+          [KM, 'Un die Sechs? Man wird ja wohl noch fragen dürfen.'],
           ['Oma', 'Jeff dich.'],
         ],
       ],
