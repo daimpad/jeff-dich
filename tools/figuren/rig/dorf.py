@@ -1190,7 +1190,7 @@ seite('buerger-6','f',s_grau,t_pulli('f','hemd',False,5),nase=1,lippen=True,brau
 
 # ================================================================ Koerperbau: jede Person hat ihren eigenen
 from statur import statur
-statur('buergermeister',schulter=.92,brust=.98,bauch=1.12,huefte=1,arm=.88,bein=.86,hand=.88)
+statur('buergermeister',schulter=.94,brust=1.12,bauch=1.4,huefte=1.3,arm=.98,bein=1.04,mitte=82,kopf=80,abstand=14,hand=.92,seite=dict(huefte=.9,bein=.92))
 statur('sparkassenleitung',schulter=1.02,brust=1.02,bauch=.94,huefte=.96,arm=.94,bein=.88,mitte=-18)
 statur('baecker',schulter=.8,brust=.84,bauch=1.02,huefte=.94,arm=.84,bein=.84,mitte=12,hand=.88)
 statur('handwerkerin',schulter=1.22,brust=1.16,bauch=1.1,huefte=1.06,arm=1.34,bein=1.12,hand=1.1)
