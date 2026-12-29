@@ -37,5 +37,10 @@
     "datei": "vorn-3-bewegt.svg",
     "bewegt": true,
     "vorn": true
+  },
+  {
+    "datei": "vorn-4-ruhend.svg",
+    "bewegt": false,
+    "vorn": true
   }
 ]
