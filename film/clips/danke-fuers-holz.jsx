@@ -525,7 +525,12 @@ function aufDieBuehne(t) {
   const a = klemme((x - AUF.x1) / (AUF.x2 - AUF.x1));
   const steil = stufe(x, AUF.x1 - 10, AUF.x1 + 45) - stufe(x, AUF.x2 - 35, AUF.x2 + 20);
   const winkel = Math.atan2(AUF.y1 - AUF.y2, AUF.x2 - AUF.x1) * (180 / Math.PI);
-  return { x, y: mische(AUF.y1, AUF.y2, a) - 2, neigung: -winkel * steil };
+  // Oben rollt sie hinter die Monitorbox
+  return {
+    x,
+    y: mische(AUF.y1, AUF.y2, a) - 2 - 12 * stufe(x, AUF.x2, PLATZ),
+    neigung: -winkel * steil,
+  };
 }
 
 function Buehne() {
@@ -585,10 +590,11 @@ function Buehne() {
       </Flaeche>
       {finale ? (
         <Figur
+          licht="buehne_nacht"
           name="elfe"
           ansicht="vorn"
           x={PLATZ}
-          y={AUF.y2 - 2}
+          y={AUF.y2 - 14}
           hoehe={230}
           pose={{
             kopf: 3 * Math.sin(t * 5),
@@ -606,6 +612,7 @@ function Buehne() {
           }}
         >
           <Figur
+            licht="buehne_nacht"
             name="elfe"
             nach="rechts"
             x={0}
@@ -644,8 +651,16 @@ function Buehne() {
               <ellipse cx={965} cy={1056} rx={215} ry={20} fill={FARBE.gold} fillOpacity={0.3} />
             </Flaeche>
             <Element name="biergarnitur" x={965} y={1060} />
-            <Figur name="grossauge" nach="rechts" x={755} y={1064} hoehe={260} />
             <Figur
+              licht="buehne_nacht"
+              name="grossauge"
+              nach="rechts"
+              x={755}
+              y={1064}
+              hoehe={260}
+            />
+            <Figur
+              licht="buehne_nacht"
               name="saengerin"
               ansicht="vorn"
               x={1185}
