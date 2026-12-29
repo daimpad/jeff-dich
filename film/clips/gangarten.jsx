@@ -7,46 +7,46 @@ import { Untertitel } from '../src/Untertitel.jsx';
 import { Weg } from '../src/Weg.jsx';
 import { useSekunde } from '../src/format.js';
 
-// Die vier Gangarten einzeln und zusammen. Kein Clip zum Veröffentlichen.
+// Der Alltagsgang der vier Figuren, einzeln und zusammen. Kein Clip zum Veröffentlichen.
 const Y = 1022;
 const TEILE = [
   {
-    titel: 'Sängerin: stolziert',
+    titel: 'Sängerin',
     name: 'saengerin',
     danach: poseFuer('saengerin', 'singen'),
-    gang: { von: 1480, bis: 640, bpm: 112, hoehe: 480 },
+    gang: { von: 1420, bis: 640, bpm: 106, hoehe: 480 },
   },
   {
-    titel: 'Schlagzeuger: stampft',
+    titel: 'Schlagzeuger',
     name: 'schlagzeuger',
     danach: poseFuer('schlagzeuger', 'faust'),
-    gang: { von: 1330, bis: 700, bpm: 100, hoehe: 480 },
+    gang: { von: 1390, bis: 700, bpm: 100, hoehe: 480 },
   },
   {
-    titel: 'Gitarrist: latscht',
+    titel: 'Gitarrist',
     name: 'gitarrist',
     danach: poseFuer('gitarrist', 'faust'),
-    gang: { von: 1540, bis: 600, bpm: 104, hoehe: 480 },
+    gang: { von: 1420, bis: 600, bpm: 100, hoehe: 480 },
   },
   {
-    titel: 'Bassistin: groovt',
+    titel: 'Bassistin',
     name: 'bassistin',
     danach: poseFuer('bassistin', 'faust'),
-    gang: { von: 1320, bis: 740, bpm: 112, hoehe: 480 },
+    gang: { von: 1410, bis: 720, bpm: 104, hoehe: 480 },
   },
 ].map((teil) => ({ ...teil, gang: gangVon({ name: teil.name, ...teil.gang }) }));
 
 // Alle im selben Takt mit acht Schritten: Wer weiter ausschreitet, startet weiter hinten und holt auf
 const BAND = [
-  { name: 'schlagzeuger', y: 1000, von: 1577, bis: 760, danach: 'faust' },
-  { name: 'gitarrist', y: 1010, von: 2161, bis: 910, danach: 'faust' },
-  { name: 'saengerin', y: 1026, von: 1658, bis: 615, danach: 'singen' },
-  { name: 'bassistin', y: 1036, von: 1165, bis: 470, danach: 'stehen' },
+  { name: 'schlagzeuger', y: 1000, von: 1368, bis: 760, danach: 'faust' },
+  { name: 'gitarrist', y: 1010, von: 1640, bis: 910, danach: 'faust' },
+  { name: 'saengerin', y: 1026, von: 1310, bis: 615, danach: 'singen' },
+  { name: 'bassistin', y: 1036, von: 1078, bis: 470, danach: 'stehen' },
 ].map(({ name, y, danach, ...weg }) => ({
   name,
   y,
   danach: poseFuer(name, danach),
-  gang: gangVon({ name, ...weg, bpm: 112, hoehe: 480 }),
+  gang: gangVon({ name, ...weg, bpm: 104, hoehe: 480 }),
 }));
 const BAND_DAUER = Math.max(...BAND.map((f) => gangplan(f.gang).ende)) + 1.6;
 const NACHKLANG = 0.7;
@@ -88,7 +88,7 @@ function Zusammen() {
   ];
   return (
     <AbsoluteFill>
-      <Kamera hoch={fahrt(1250, 760, 1080)} quer={fahrt(1300, 700, 900)}>
+      <Kamera hoch={fahrt(1130, 820, 1080)} quer={fahrt(1180, 740, 900)}>
         <Umgebung name="vulkaneifel_nacht" />
         <Weg />
         {BAND.map((figur) => (

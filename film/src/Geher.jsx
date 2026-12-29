@@ -24,7 +24,7 @@ export function gangplan({ art, von, bis, start = 0, bpm = 110, hoehe = 480 }) {
   const richtung = bis < von ? -1 : 1;
   const tritte = Array.from({ length: schritte }, (_, i) => {
     const n = i + 1;
-    const vorn = (weite * GANGARTEN[art].stand) / 2 + 30;
+    const vorn = (weite * GANGARTEN[art].stand) / 2 + 30 - 35 * (GANGARTEN[art].lot ?? 0);
     return {
       sek: start + n * schlag,
       x: von + richtung * mass * (weite * schrittweg(art, n / 2) + vorn),
@@ -45,7 +45,7 @@ export function gangort(gang, t) {
 }
 const weich = (u) => u * u * (3 - 2 * u);
 
-/** Gang einer Figur: { name, von, bis, start, bpm, hoehe }, die Gangart ergibt sich aus dem Namen. */
+/** Gang einer Figur: { name, von, bis, start, bpm, hoehe }, ohne `art` geht sie wie im Alltag. */
 export const gangVon = ({ name, ...gang }) => ({ art: GANG_JE_FIGUR[name], ...gang });
 
 /** Gehende Bandfigur mit Staub an den Füßen. Bleibt am Ende in der Pose danach stehen. */
@@ -75,7 +75,7 @@ export function Geher({ name, y, danach, gang, staub }) {
           x={tritt.x}
           y={y}
           alter={t - tritt.sek}
-          wucht={gang.art === 'stampfen' ? 1.7 : 0.8}
+          wucht={gang.art === 'stampfen' ? 1.7 : 0.45}
           farbe={staub}
         />
       ))}
