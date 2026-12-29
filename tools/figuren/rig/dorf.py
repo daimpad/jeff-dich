@@ -550,3 +550,184 @@ def wirtin_basis(t):
 PAL['wirtin']['stift']='#8300E9'
 gesicht('wirtin',wirtin_basis,schmale_nase(3,275,23,10),kinn=324,y=250,mund=(4,298,18),lippen=True,augen=A(rechts=(-20,250,11,6.4),links=(26,249.4,10.4,6.4)),brauen=A(rechts=(-37,-9,235,4.6),links=(43,16,234.4,4.6)),brauenfarbe='haar_s')
 k=geruest('b',wirtin_extra,False); k['schuhart']='glatt'; K['wirtin']=k
+
+# ================================================================ Rueckansichten
+rumpf.GLYPH.update(W='0,-.12! .24,1.05! .5,.25! .76,1.05! 1,-.12!'); rumpf.BREIT['W']=1.35
+from koepfe import HINTEN
+RUECKEN=dict(m='0,326! 24,322 42,308! 58,315 '+M_SEITE,f='0,322 20,318 36,312! 46,318! 60,326 '+F_SEITE,b='0,330 28,328 52,320! 54,324! '+B_SEITE)
+def hinten(fig,art,extra,form=None,**d):
+    """Rueckseite der Kleidung, extra zeichnet darueber; Umriss wie vorn"""
+    q=K[fig]['hinten']; q.pop('gesaess',None) if art=='b' or d.pop('ohne_taschen',False) else None
+    q.update(extra=extra,top=dict(form=form or RUECKEN[art]+('74,612 0,620!' if art=='b' else '50,566 0,569!'),linien=[],fein=['0,340 1,340' if art=='b' else '0,324 1,324'],schatten=[SCH[art]]),**d)
+def lang(art,s):
+    """Umriss einer Jacke, die bis s reicht"""
+    p=RUECKEN[art].split(); ex=float(p[-1].split(',')[0]); return ' '.join(p)[:-1]+f' {ex+3},{s}! {ex*.55:.0f},{s+10} 0,{s+12}!'
+def hkragen(T,art,f='top',tief=0):
+    w=dict(m=1,f=.86,b=1.24)[art]; p='0,299 28,301 46,309! 57,324! 30,336 0,339'; q=[(x*w,y+(tief if y>320 else 0)+(12 if art=='b' else 0),c) for x,y,c in pts(p)]; T.fl(f,q+[(-x,y,c) for x,y,c in reversed(q) if x],2.4)
+def falten(T,art):
+    b=dict(m=1,f=.82,b=1.35)[art]
+    T.ls([[(x*b,y,c) for x,y,c in pts(q)] for q in('-78,396 -64,410 -58,430','78,396 64,410 58,430','-40,452 -14,462 10,460','52,500 34,510 12,510')],1.4)
+def saum(T,art,y,bogen_=12):
+    ex=float(SEITE[art].split()[-1].split(',')[0])-1; T.ls([f'{-ex},{y} 0,{y+bogen_} {ex},{y}'],1.5)
+def h_pulli(art,kragen=None,bund=True,tief=0):
+    def z(T):
+        falten(T,art); ex=int(float(SEITE[art].split()[-1].split(',')[0])); y=556 if art!='b' else 598
+        if bund: T.ls([f'{-ex+1},{y-18} 0,{y-5} {ex-1},{y-18}'],1.6).ls([f'{x},{y-8-abs(x)*.12:.0f} {x},{y+8-abs(x)*.09:.0f}' for x in range(-ex+12,ex-6,12)],1.2)
+        else: saum(T,art,y-8)
+        hkragen(T,art,kragen or 'top',tief)
+    return z
+def h_kapuze(T):
+    h_pulli('m')(T); T.fl('top','-54,312! -30,302 30,302 54,312! 66,340 44,384 0,404 -44,384 -66,340',2.6).ls(['-48,322 -30,360 0,378 30,360 48,322'],1.6)
+def h_sakko(art,s=588,naehte=True):
+    def z(T):
+        q=SEITE[art].split(); rand=' '.join(q[:-1]); ex,ey=(float(v) for v in q[-1].rstrip('!').split(','))
+        T.ls([f'0,336 1,440 0,{s-62}'],1.5).ls([f'0,{s-62}! 5,{s-30} 3,{s+11}!'],2)
+        falten(T,art); hkragen(T,art,tief=6)
+    return z
+def h_uniform(art,wort='POLIZEI'):
+    def z(T):
+        ex=float(SEITE[art].split()[-1].split(',')[0]); b=1 if art=='m' else .84; w=1 if art=='m' else .88
+        T.ls([[(x*b,y,c) for x,y,c in pts(q)] for q in('-92,384 -40,396 0,398 40,396 92,384','-60,396 -62,460 -60,530','60,396 62,460 60,530')],1.5)
+        rumpf.schrift(T,wort,0,414,24,13*w,6*w,luecke=7.5*w); guertel(T,ex-1,532,schnalle=False); hkragen(T,art,tief=4)
+    return z
+def h_rettung(art):
+    def z(T):
+        ex=float(SEITE[art].split()[-1].split(',')[0]); w=1 if art=='m' else .88
+        T.fl('leucht','-42,309! 0,326 42,309! 58,315 84,325 '+('106,341! 100,364 96,386! ' if art=='m' else '90,351! 86,374 83,388! ')+'40,394 0,396! -40,394 '+('-96,386! -100,364 -106,341! ' if art=='m' else '-83,388! -86,374 -90,351! ')+'-84,325 -58,315',2.2)
+        rumpf.schrift(T,'RETTUNG',0,418,24,13*w,6*w,luecke=7.5*w); quer(476,ex-(4 if art=='m' else 15),18,6)(T); quer(544,ex-2,18,8)(T); hkragen(T,art,'leucht',8)
+    return z
+def h_latz(art,f='latz',kariert=False):
+    b=1 if art=='m' else .84; ex=float(SEITE[art].split()[-1].split(',')[0])
+    def z(T):
+        falten(T,art)
+        if kariert: karo(T,92,(380,424),(-26,26),'karo')
+        T.fl(f,f'{-ex+2},492! {-40*b},486 {-24*b},450! 0,454 {24*b},450! {40*b},486 {ex-2},492! {ex},556! 60,574 0,580 -60,574 {-ex},556!').sch(f+'_s',(f'{ex-2},494! {ex},553!',8))
+        for g_ in (spiegel,gleich): T.fl(f,[(x*b,y,c) for x,y,c in pts(g_('-22,452! -6,456! 70,328! 56,320!'))],2.3)
+        T.ls([f'{-ex+2},504 0,512 {ex-2},504','0,512 0,578'],1.4); hkragen(T,art) if kariert else None
+        for g_ in (spiegel,gleich): T.fl(f,[(x*b,y,c) for x,y,c in pts(g_('26,524! 72,519! 74,556! 50,566! 28,560!'))],2)
+    return z
+# ---------------- Koepfe von hinten
+def schopf(t,b,oben,nacken,oh=236,farbe='haar',weite=1.17,ohren=True):
+    """kurzer Haarschnitt von hinten mit Ohren und Nacken"""
+    hoch=312 if b>=49 else 300 # darunter beginnt der Kragen
+    n_=b*.68 if b>=49 else 25
+    if ohren: ohr(t,b,oh,1,.95)
+    t.f('haut',f'{-b*.96:.1f},{oh-20}! {-b*.93:.1f},{oh+16} {-n_:.1f},{min(nacken+24,hoch)}! {n_:.1f},{min(nacken+24,hoch)}! {b*.93:.1f},{oh+16} {b*.96:.1f},{oh-20}!')
+    for f in beidseits: t.l(f(f'{b*.96:.1f},{oh-16} {b*.93:.1f},{oh+16} {n_:.1f},{min(nacken+16,hoch-1)}'),2.8)
+    r=pts(f'0,{oben} {b*.7:.1f},{oben+7} {b*(weite-.04):.1f},{oben+36} {b*weite:.1f},{oh-14} {b*1.0:.1f},{oh+12} {b*.78:.1f},{nacken-6} {b*.5:.1f},{nacken+3}! 0,{nacken+6}')
+    t.fl(farbe,r+[(-x,y,c) for x,y,c in reversed(r[:-1]) if x]); t.sch(farbe+'_s',(f'{b*(weite-.04):.1f},{oben+36} {b*weite:.1f},{oh-14} {b*1.0:.1f},{oh+12} {b*.78:.1f},{nacken-6}',9))
+def straehnchen(t,b,oben,nacken):
+    t.ls([[(x*b,oben+y*(nacken-oben),c) for x,y,c in pts(q)] for q in('-.1,.1 -.5,.3 -.8,.62','.1,.1 .5,.28 .82,.58','0,.14 -.2,.5 -.4,.86','.12,.2 .3,.5 .34,.88','-.02,.4 .06,.7 .02,.96')],1.4)
+def kurzhaar(b,oben,nacken,oh=236): return lambda t:(schopf(t,b,oben,nacken,oh),straehnchen(t,b,oben,nacken),t)[-1]
+def langhaar(b,oben,unten,breit,spitz=8):
+    def z(t):
+        r=pts(f'0,{oben} {b*.7:.1f},{oben+7} {b*1.2:.1f},{oben+40} {b*1.3:.1f},{oben+80} {breit*.97:.1f},{unten-40} {breit},{unten-spitz}! {breit*.5:.1f},{unten} 0,{unten+3}')
+        t.fl('haar',r+[(-x,y,c) for x,y,c in reversed(r[:-1]) if x]).sch('haar_s',(f'{b*1.2:.1f},{oben+40} {b*1.3:.1f},{oben+80} {breit*.97:.1f},{unten-40} {breit},{unten-spitz-2}',10))
+        return t.ls([[(x*breit,oben+y*(unten-oben),c) for x,y,c in pts(q)] for q in('0,.06 0,.3 .02,.5','-.1,.1 -.5,.4 -.62,.92','.1,.1 .5,.4 .62,.92','-.06,.3 -.24,.6 -.28,.97','.06,.3 .24,.6 .28,.97','-.4,.14 -.78,.42 -.84,.9','.4,.14 .78,.42 .84,.9')],1.4)
+    return z
+def krause(b,oben,nacken,hell=None):
+    def z(t):
+        schopf(t,b,oben+8,nacken); H=f'0,{oben} {b*.8:.0f},{oben+8} {b*1.3:.0f},{oben+38} {b*1.28:.0f},{nacken-44} {b*.95:.0f},{nacken-14} {b*.5:.0f},{nacken+2} 0,{nacken+5}'; q=pts(H); W=q+[(-x,y,c) for x,y,c in reversed(q[:-1]) if x]
+        t.fl('haar',wuschel(W,34,4.6,5)); l=locken(W,30,5,3.6,5); return t.s('haar_h',l,1.4) if hell else t.ls(l,1.3)
+    return z
+def h_muetze(b,oben,unten,oh=236,nacken=276,f='muetze',teile=None):
+    """Haar und Muetze von hinten"""
+    def z(t):
+        schopf(t,b,oben+30,nacken,oh); r=pts(f'0,{oben} {b*.8:.1f},{oben+8} {b*1.28:.1f},{oben+34} {b*1.18:.1f},{unten}! {b*.6:.1f},{unten+5} 0,{unten+7}')
+        t.fl(f,r+[(-x,y,c) for x,y,c in reversed(r[:-1]) if x]).sch(f+'_s',(f'{b*.8:.1f},{oben+8} {b*1.28:.1f},{oben+34} {b*1.18:.1f},{unten-1}',9)); teile(t) if teile else None; return t
+    return z
+def h_schirmmuetze(b,dy=0,zopf=False,nacken=276):
+    def z(t):
+        schopf(t,b,178,nacken,240); q=lambda s:[(x*b/41,y+dy,c) for x,y,c in pts(s)]
+        if zopf: t.fl('haar','-14,236! -20,262 -16,300 -20,330 0,362! 20,330 16,300 20,262 14,236!',2.6).ls(['-6,250 -8,300 -3,344','6,250 8,300 3,344'],1.4).fl('silber','-15,242! 15,242! 15,251! -15,251!',1.8)
+        t.fl('muetze',q('-48,196! -64,178 -68,162 -44,146 0,140 44,146 68,162 64,178 48,196!')).sch('muetze_s',(q('44,146 68,162 64,178 48,195'),10)).l(q('-62,177 -30,170 0,168 30,170 62,177'),1.6)
+        t.fl('gurt',q('-48,214! -48,195! 0,190 48,195! 48,214! 0,210'),2.4).s('silber',[q('-47,205 0,200 47,205')],2); return t
+    return z
+def zopf(t,x,y0,y1,b=13,f='haar'):
+    n=4; h=(y1-y0)/n; l=[];r=[]
+    for i in range(n): l+=[(x-b*.7,y0+i*h,0),(x-b,y0+(i+.5)*h,0)]; r+=[(x+b*.7,y0+i*h,0),(x+b,y0+(i+.5)*h,0)]
+    t.fl(f,l+[(x,y1+12,1)]+r[::-1],2.4).ls([f'{x-b*.8},{y0+(i+.75)*h:.1f} {x},{y0+(i+1)*h:.1f} {x+b*.8},{y0+(i+.75)*h:.1f}' for i in range(n)],1.4)
+def buergermeister_h(t):
+    ohr(t,52,252,1,.95); t.fl('haut','0,160 34,165 50,184 53,214 52,262 44,300 36,326! -36,326! -44,300 -52,262 -53,214 -50,184 -34,165')
+    t.fl('haar','-55,212! -62,232 -58,262 -46,290! -20,298 0,299 20,298 46,290! 58,262 62,232 55,212! 46,240 22,254 0,257 -22,254 -46,240').sch('haar_s',('55,212 62,232 58,262 46,290',9)).ls(['-50,232 -44,262 -36,286','50,232 44,262 36,286','-24,258 -22,276 -18,292','24,258 22,276 18,292','0,260 1,278 0,294'],1.3)
+    return t.s('weiss',['-26,180 -14,172 -4,170'],2.4).ls(['-36,316 -12,322 12,322 36,316'],1.5)
+def handwerkerin_h(t):
+    t.fl('haar','-46,206! -56,240 -54,268 -58,290! -30,298 0,300 30,298 58,290! 54,268 56,240 46,206!').ls(['-40,226 -42,260 -44,288','40,226 42,260 44,288','-16,230 -18,264 -16,294','16,230 18,264 16,294'],1.4)
+    t.fl('tuch','0,146 24,150 46,166 54,194 50,218! 26,228 0,231 -26,228 -50,218! -54,194 -46,166 -24,150').sch('tuch_s',('46,166 54,194 50,217',9))
+    for x,y in((-26,172),(-4,164),(20,168),(36,186),(8,184),(-14,186),(-36,196),(24,204),(-22,210)): t.k('weiss',x,y,2.6,0)
+    return t.fl('tuch','-4,224! -22,246 -30,270! -14,268 2,232!',2.2).fl('tuch','4,224! 20,248 26,274! 12,270 -2,232!',2.2).fl('tuch','-9,218! 9,218! 10,234! -10,234!',2.2)
+def feuerwehrfrau_h(t):
+    schopf(t,41,180,280); zopf(t,0,262,356); t.fl('rot','-9,352! 9,352! 9,360! -9,360!',1.8)
+    t.fl('helm','0,133 26,137 47,152 59,180 60,216! 56,240 0,250 -56,240 -60,216! -59,180 -47,152 -26,137').sch('helm_s',('47,152 59,180 60,216 56,238',13)).fl('helm','-9,134! 0,130 9,134! 11,170 10,212! -10,212! -11,170',2.2)
+    return t.fl('leucht','-60,214! -30,222 0,224 30,222 60,214! 60,224! 30,232 0,234 -30,232 -60,224!',2).k('metall',-46,204,4,1.5).k('metall',46,204,4,1.5)
+def oma_h(t):
+    schopf(t,43,146,272,236,weite=1.24); t.ls(['-46,212 -20,196 0,190','46,212 20,196 0,190','-34,262 -14,226 0,194','34,262 14,226 0,194','-50,186 -24,176 0,186','50,186 24,176 0,186','0,264 0,230 0,196'],1.3)
+    return t.fl('haar','-26,176! -32,150 -18,128 0,124 18,128 32,150 26,176! 0,190',2.6).ls(['-22,166 -10,142 14,140','-8,180 6,156 22,154','-24,152 -8,134 8,132'],1.4)
+def sanitaeterin_h(t):
+    schopf(t,41,157,270); t.ls(['-44,206 -20,186 0,182','44,206 20,186 0,182','-34,254 -14,214 0,190','34,254 14,214 0,190','-30,172 -10,166 0,178'],1.4)
+    return t.fl('haar','-10,178! -24,206 -18,244 -24,280 0,306! 22,280 16,244 22,206 10,178!',2.6).ls(['-6,200 -10,240 -6,286','8,200 9,240 6,280'],1.4).fl('leucht','-13,176! 13,176! 12,188! -12,188!',1.8)
+def baecker_h(t):
+    schopf(t,54,190,300,252); straehnchen(t,54,200,300)
+    return t.fl('muetze','0,158 34,160 58,172 62,194 56,222! 28,230 0,232 -28,230 -56,222! -62,194 -58,172 -34,160').sch('muetze_s',('58,172 62,194 56,221',9)).ls(['-56,204 -28,212 0,214 28,212 56,204','-30,166 -32,190 -30,210','0,164 0,190 0,212','30,166 32,190 30,210'],1.4)
+def kopftuch_h(t):
+    return t.fl('kopftuch','0,148 30,152 52,172 62,208 60,252 64,300 56,340! 26,362 0,368 -26,362 -56,340! -64,300 -60,252 -62,208 -52,172 -30,152').sch('kopftuch_s',('52,172 62,208 60,252 64,300 56,338',10)).ls(['-50,238 -20,262 10,268 40,262','-56,296 -24,316 14,318 52,300','-30,172 -10,164 12,164','50,226 30,250 6,258','-48,326 -18,342 16,344'],1.4)
+def baeuerin_h(t):
+    schopf(t,41,176,278); straehnchen(t,41,196,278); t.fl('haar','-10,262! -34,268 -54,288 -58,316! -46,322 -30,306 -4,290!',2.4).ls(['-26,270 -28,288 -22,298','-44,282 -44,300 -36,308'],1.3)
+    t.fl('hut','-52,204! -50,172 -32,152 0,148 32,152 50,172 52,204! 0,212').sch('hut_s',('32,152 50,172 52,203',9)).fl('band','-53,206! -51,188 0,196 51,188! 53,206! 0,216',2.2)
+    return t.fl('hut','-52,200! -74,204 -88,214! -62,228 -30,234 0,235 30,234 62,228 88,214! 74,204 52,200! 0,212',2.6).ls(['-72,213 -34,222 0,224 34,222 72,213','-30,176 -8,170 12,170'],1.3)
+def bauer_teile(t):
+    t.ls(['-22,204 -20,176 -10,157','22,204 20,176 10,157'],1.3).f('haar','-15,212! -11,198 0,194 11,198 15,212!').l('-15,212 -11,198 0,194 11,198 15,212',2).fl('schild','-20,207! 20,207! 20,214! -20,214!',1.8)
+def helm_teile(t):
+    t.ls(['-16,206 -15,172 -8,150','16,206 15,172 8,150','-52,196 0,204 52,196'],1.6)
+    for f in beidseits: t.fl('muschel',f('52,186! 62,184 68,194 68,212 62,220 53,218!'),2.2).l(f('58,185 58,172'),3)
+def wirtin_h(t):
+    schopf(t,50,160,300,252,weite=1.26); t.ls(['-54,230 -24,206 0,198','54,230 24,206 0,198','-42,282 -16,240 0,206','42,282 16,240 0,206','-50,196 -24,184 0,192','50,196 24,184 0,192','0,292 1,250 0,210'],1.4)
+    for f in beidseits: t.k('gold',f('56,286')[0][0],288,5,1.6)
+    return t.fl('haar','-22,186! -38,160 -26,136 0,128 26,136 38,160 22,186! 0,198',2.6).ls(['-24,170 -8,146 14,150','-6,186 8,160 26,160','-22,150 -6,138 12,138'],1.4)
+HINTEN.update({'buergermeister':buergermeister_h,'sparkassenleitung':langhaar(41,149,285,52,4),'handwerkerin':handwerkerin_h,'lehrer':krause(40,146,272),'altenpfleger':kurzhaar(41,152,272),'oma':oma_h,'baecker':baecker_h,'feuerwehrfrau':feuerwehrfrau_h,'wirtin':wirtin_h,
+ 'polizist-1':h_schirmmuetze(42,-5),'polizist-2':h_schirmmuetze(39,-6),'polizistin':h_schirmmuetze(40,-6,True),'sanitaeter':kurzhaar(41,157,274),'sanitaeterin':sanitaeterin_h,'steinbrucharbeiter':h_muetze(43,146,214,f='helm',teile=helm_teile),
+ 'buerger-1':kurzhaar(41,160,274),'buerger-2':langhaar(42,154,342,66,6),'buerger-3':kopftuch_h,'buerger-4':h_muetze(51,156,226,252,302),'buerger-5':krause(41,151,272,True),'buerger-6':kurzhaar(42,152,268),'baeuerin':baeuerin_h,'bauer':h_muetze(43,153,212,nacken=282,teile=bauer_teile)})
+# ---------------- Kleidung von hinten
+def kette_h(T):
+    from form import abtasten
+    q='-90,337 -50,366 0,376 50,366 90,337'; T.l(q,6.5).s('gold',[q],3.6)
+    for x,y in abtasten(q,5)[1:-1:3]: T.k('gold',x,y,6.4,1.6)
+hinten('buergermeister','b',lambda T:(h_sakko('b',640)(T),kette_h(T)),lang('b',640))
+hinten('sparkassenleitung','f',h_sakko('f',584),lang('f',584),ohne_taschen=True)
+hinten('lehrer','m',h_sakko('m'),lang('m',588),ohne_taschen=True)
+def handwerkerin_hk(T): h_latz('f')(T); guertel(T,88,536,schnalle=False); T.fl('gurt','-84,546! -44,552! -48,610! -56,618 -80,616 -88,606!',2.3).fl('zoll','-68,526! -56,528! -58,564! -70,562!',2).fl('gurt','-85,556! -46,562! -48,610! -56,618 -80,616 -88,606!',2.3)
+hinten('handwerkerin','f',handwerkerin_hk,ohne_taschen=True)
+hinten('bauer','m',h_latz('m',kariert=True),ohne_taschen=True)
+for n_,a_ in(('polizist-1','m'),('polizist-2','m'),('polizistin','f')): hinten(n_,a_,h_uniform(a_),lang(a_,576))
+for n_,a_ in(('sanitaeter','m'),('sanitaeterin','f')): hinten(n_,a_,h_rettung(a_),lang(a_,580))
+def steinbruch_hk(T):
+    T.fl('weste','0,334 34,326 50,315! 62,318 84,326! 98,338! 90,376 88,404 97,430 95,470 93,510 97,556 98,572! 50,582 0,584 -50,582 -98,572! -97,556 -93,510 -95,470 -97,430 -88,404 -90,376 -98,338! -84,326 -62,318 -50,315! -34,326').sch('weste_s',('97,430 95,470 93,510 97,556',9))
+    for f in beidseits: T.fl('silber',f('58,318! 72,322! 76,380 74,456! 58,460! 60,380'),1.8)
+    quer(462,95,22,7)(T); quer(526,95,22,8)(T); hkragen(T,'m')
+hinten('steinbrucharbeiter','m',steinbruch_hk)
+hinten('altenpfleger','m',h_pulli('m',bund=False)); hinten('buerger-1','m',h_pulli('m','hemd')); hinten('buerger-5','m',h_kapuze)
+def b2_hk(T): h_sakko('f',610)(T)
+hinten('buerger-2','f',b2_hk,lang('f',610),ohne_taschen=True); hinten('buerger-3','f',h_pulli('f',bund=False)); hinten('buerger-6','f',h_pulli('f','hemd',False)); hinten('buerger-4','b',h_pulli('b',bund=False))
+def baeuerin_hk(T):
+    T.fl('weste','0,330 28,324 44,314! 60,320 78,336! 86,350! 80,376 77,404 74,430 76,470 84,510 90,556! 92,590! 50,600 0,603 -50,600 -92,590! -90,556! -84,510 -76,470 -74,430 -77,404 -80,376 -86,350! -78,336! -60,320 -44,314! -28,324').sch('weste_s',(SCH['f'][0],10))
+    T.ls([f'{-b},{y} 0,{y+9} {b},{y}' for b,y in((76,392),(73,441),(78,490),(87,541))],1.5); hkragen(T,'f')
+hinten('baeuerin','f',baeuerin_hk)
+def wirtin_hk(T):
+    falten(T,'b'); T.fl('schuerze','-141,512! 0,532 141,512! 142,530! 0,551 -142,530!',2.3); 
+    T.fl('schuerze','-4,540! -26,560 -34,616! -20,618 2,548!',2.2).fl('schuerze','4,540! 24,562 30,622! 16,622 -2,548!',2.2).fl('schuerze','0,540! -26,524 -42,532 -40,552 -20,554!',2.2).fl('schuerze','0,540! 26,524 42,532 40,552 20,554!',2.2).k('schuerze',0,541,7,2)
+    T.fl('tuch','70,322! 86,318 106,326! 104,360! 74,362!',2.2); hkragen(T,'b')
+hinten('wirtin','b',wirtin_hk)
+def baecker_hk(T):
+    falten(T,'b')
+    for f in beidseits: T.fl('schuerze',f('50,316! 64,322! 58,352! 44,346!'),2.2)
+    T.fl('schuerze','-141,500! 0,520 141,500! 142,514! 0,534 -142,514!',2.2).fl('schuerze','-4,526! -24,548 -32,600! -18,602 2,534!',2.2).fl('schuerze','4,526! 22,550 28,606! 14,606 -2,534!',2.2).fl('schuerze','0,526! -26,510 -42,518 -40,538 -20,540!',2.2).fl('schuerze','0,526! 26,510 42,518 40,538 20,540!',2.2).k('schuerze',0,527,7,2)
+    hkragen(T,'b')
+hinten('baecker','b',baecker_hk)
+def feuerwehrfrau_hk(T):
+    rumpf.schrift(T,'FEUERWEHR',0,404,19,8.2,4.4,luecke=5.4); quer(446,79)(T); quer(560,92)(T); T.ls(['-95,604 -40,616 0,618 40,616 95,604'],1.4); hkragen(T,'f',tief=8)
+PAL['feuerwehrfrau']['schrift']='#E9E04A'; hinten('feuerwehrfrau','f',feuerwehrfrau_hk,'0,322 20,318 36,312! 46,318! '+FJACKE,ohne_taschen=True)
+def oma_hk(T):
+    T.fl('kittel','-80,520! 80,520! 90,556 102,620 112,700 116,786! 60,800 0,804 -60,800 -116,786! -112,700 -102,620 -90,556').sch('kittel_s',('90,556 102,620 112,700 116,784',14)).ls(['-62,640 -54,700 -58,790','46,660 58,720 54,792','0,600 4,700 0,798','-115,776 -60,790 0,794 60,790 115,776'],1.5)
+    for i,(x,y) in enumerate(((-30,596),(34,604),(-70,622),(76,640),(-10,640),(-84,690),(-36,690),(24,686),(88,706),(56,740),(-12,736),(-66,752),(18,770),(94,764),(-36,776))): bluemchen(T,x,y,'bluete2' if i%3 else 'bluete')
+    T.fl('top','-88,520! 88,520! 98,566! 50,580 0,584 -50,580 -98,566!',0).l('86,512 98,566! 50,580 0,584 -50,580 -98,566! -86,512',2.8).ls(['-95,551 0,567 95,551'],1.5).ls([f'{x},{565-abs(x)*.14:.1f} {x},{582-abs(x)*.12:.1f}' for x in range(-84,90,12)],1.2); falten(T,'f'); hkragen(T,'f')
+hinten('oma','f',oma_hk,ohne_taschen=True)
