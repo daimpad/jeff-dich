@@ -2,7 +2,7 @@ import { beinmasse, schreiten, GANGARTEN } from '../../../shared/brand/figuren/r
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Element } from '../Element.jsx';
 import { EINHEITEN, Figur } from '../Figur.jsx';
-import { Latte } from '../Holz.jsx';
+import { Brett } from '../Holz.jsx';
 import { Kamera } from '../Kamera.jsx';
 import { useFormat, useSekunde } from '../format.js';
 import { Flaeche, ORT, Ort, Wiesenteil, blickVon } from './helfer.jsx';
@@ -27,11 +27,6 @@ const BASIS = 540;
 const groesse = (name) => hoeheVon(name, BASIS);
 /** Höhe der hochgestreckten Hände über dem Boden. */
 const griff = (name) => groesse(name) * GRIFFHOEHE[name];
-const Brett = ({ saat, x, y, lang = 520, breite = 62, dreh = 0 }) => (
-  <Flaeche>
-    <Latte saat={saat} x={x} y={y + lang / 2} hoehe={lang} breite={breite} dreh={90 + dreh} />
-  </Flaeche>
-);
 
 /** Läuft schnell durchs Bild, beide Arme hoch. art: Gangart, nach: 1 = nach rechts. */
 function Laeufer({ name, x, nach, takt = 0 }) {
@@ -66,14 +61,14 @@ function Zug({ x, nach, leute, bretter }) {
       {leute.map((l) => (
         <Laeufer key={l.name} name={l.name} x={x + l.x} nach={nach} takt={l.takt} />
       ))}
-      {bretter.map(({ saat, x: dx, hoch, lang, breite, dreh = 0 }) => (
+      {bretter.map(({ name, x: dx, hoch, lang, dicke, dreh = 0 }) => (
         <Brett
-          key={saat}
-          saat={saat}
+          key={`${name}${dx}`}
+          name={name}
           x={x + dx}
           y={last(dx) - hoch}
           lang={lang}
-          breite={breite}
+          dicke={dicke}
           dreh={neigung + dreh}
         />
       ))}
@@ -122,8 +117,8 @@ const EINSTELLUNGEN = [
           { name: 'tollenfigur', x: 290, takt: 0.6 },
         ]}
         bretter={[
-          { saat: 'lang1', x: 60, hoch: 0, lang: 820 },
-          { saat: 'lang2', x: 20, hoch: 58, lang: 700, breite: 54, dreh: 2 },
+          { name: 'brett_lang', x: 60, hoch: 0, lang: 820 },
+          { name: 'brett_lang', x: 20, hoch: 58, lang: 700, dicke: 52, dreh: 2 },
         ]}
       />
     ),
@@ -142,9 +137,9 @@ const EINSTELLUNGEN = [
           { name: 'gitarrist', x: 300, takt: 0.2 },
         ]}
         bretter={[
-          { saat: 'lang3', x: -90, hoch: 0, lang: 560, dreh: 1 },
-          { saat: 'lang4', x: 250, hoch: 8, lang: 440, dreh: -3 },
-          { saat: 'lang5', x: 60, hoch: 62, lang: 640, breite: 50 },
+          { name: 'brett', x: -90, hoch: 0, lang: 560, dreh: 1 },
+          { name: 'brett', x: 250, hoch: 8, lang: 440, dreh: -3 },
+          { name: 'brett_lang', x: 60, hoch: 62, lang: 640, dicke: 50 },
         ]}
       />
     ),

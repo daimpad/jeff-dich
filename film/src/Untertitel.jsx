@@ -6,8 +6,9 @@ import { FARBE } from './schrift.js';
  * zeilen: [{ von, bis, text }] in Sekunden. Im Hochformat stehen sie oben: unten liegen
  * die Bedienelemente der Apps, in der Mitte die Figuren.
  * oben setzt sie auch im Querformat nach oben, wenn unten die Füße zu sehen sein sollen.
+ * hochAb: Abstand von oben im Hochformat, falls dort etwas anderes steht, etwa der Termin.
  */
-export function Untertitel({ zeilen, oben = false }) {
+export function Untertitel({ zeilen, oben = false, hochAb = 280 }) {
   const t = useSekunde();
   const hoch = useFormat() === 'hoch';
   const zeile = zeilen.find((z) => t >= z.von && t < z.bis);
@@ -18,7 +19,7 @@ export function Untertitel({ zeilen, oben = false }) {
         position: 'absolute',
         left: hoch ? 120 : 260,
         right: hoch ? 120 : 260,
-        ...(hoch ? { top: 280 } : oben ? { top: 60 } : { bottom: 40 }),
+        ...(hoch ? { top: hochAb } : oben ? { top: 60 } : { bottom: 40 }),
         textAlign: 'center',
         textWrap: 'balance',
         fontFamily: 'Alata',

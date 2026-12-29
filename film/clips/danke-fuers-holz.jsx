@@ -5,13 +5,14 @@ import { Element } from '../src/Element.jsx';
 import { Figur } from '../src/Figur.jsx';
 import { Kamera } from '../src/Kamera.jsx';
 import { Schicht } from '../src/Schicht.jsx';
+import { Termin } from '../src/Termin.jsx';
 import { Untertitel } from '../src/Untertitel.jsx';
 import { Baustelle } from '../src/danke-fuers-holz/Baustelle.jsx';
 import { Traeger } from '../src/danke-fuers-holz/Traeger.jsx';
 import { Wiese } from '../src/danke-fuers-holz/Wiese.jsx';
 import { Flaeche, feder, mund } from '../src/danke-fuers-holz/helfer.jsx';
 import { SATZ, SCHNITT, TERMIN_AB } from '../src/danke-fuers-holz/zeiten.js';
-import { useFormat, useSekunde } from '../src/format.js';
+import { useSekunde } from '../src/format.js';
 import { FARBE } from '../src/schrift.js';
 
 export const dauer = 25;
@@ -100,39 +101,6 @@ function Finale() {
   );
 }
 
-function Termin() {
-  const t = useSekunde();
-  const hoch = useFormat() === 'hoch';
-  const u = feder(t - TERMIN_AB);
-  if (t < TERMIN_AB) return null;
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        ...(hoch ? { left: 0, right: 0, top: 500 } : { left: 70, top: 90 }),
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: hoch ? 'center' : 'flex-start',
-        scale: `${u}`,
-        transformOrigin: hoch ? '50% 50%' : '0 0',
-        fontFamily: 'Alata',
-      }}
-    >
-      <span
-        style={{
-          background: FARBE.gruen,
-          color: FARBE.gold,
-          padding: '0.15em 0.5em',
-          fontSize: hoch ? 68 : 60,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        27. bis 29. August 2027
-      </span>
-    </div>
-  );
-}
-
 export function Clip() {
   const t = useSekunde();
   return (
@@ -146,8 +114,12 @@ export function Clip() {
       ) : (
         <Finale />
       )}
-      <Termin />
-      <Untertitel oben={t >= SCHNITT.watt} zeilen={zeilen} />
+      <Termin ab={TERMIN_AB} zeilen={['27. bis 29.', 'August 2027']} />
+      <Untertitel
+        oben={t >= SCHNITT.watt}
+        zeilen={zeilen}
+        hochAb={t < SCHNITT.finale ? 280 : 116}
+      />
     </AbsoluteFill>
   );
 }

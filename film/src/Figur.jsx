@@ -28,6 +28,27 @@ function zeichneSchatten(svg, { boden = STAND, y = 0 }, mass) {
     fuesse[i].setAttribute('d', nah ? spindel(-vor * mass, 105 * nah * mass, 13 * nah * mass) : '');
   });
 }
+
+/** Mitte der sichtbaren Hand in Einheiten der Szene, gemessen ab dem Standpunkt der Figur. */
+function handort(bild, name) {
+  const faust = [...bild.querySelectorAll(`[data-teil="${name}"] > [data-variante]`)].find(
+    (v) => v.getAttribute('display') !== 'none',
+  );
+  const { x, y, width, height } = faust.getBBox();
+  const p = new DOMPoint(x + width / 2, y + height / 2).matrixTransform(faust.getCTM());
+  return [p.x + parseFloat(bild.style.left), p.y + parseFloat(bild.style.top)];
+}
+
+/** Seil aus der Hand zum Punkt nach; das lose Ende hängt unter der Faust. */
+function zeichneSeil(svg, [hx, hy], [nx, ny], durchhang) {
+  const d = `M${hx + 7} ${hy + 62}Q${hx + 15} ${hy + 26} ${hx} ${hy}Q${(hx + nx) / 2} ${(hy + ny) / 2 + durchhang * 2} ${nx} ${ny}`;
+  for (const pfad of svg.children) pfad.setAttribute('d', d);
+}
+const SEIL = [
+  { stroke: '#0b0b0d', strokeWidth: 11 },
+  { stroke: '#b08d55', strokeWidth: 7 },
+  { stroke: '#6f5430', strokeWidth: 7, strokeDasharray: '2.2 6', strokeLinecap: 'butt' },
+];
 const STAND = [
   { vor: 45, hoch: 0 },
   { vor: -25, hoch: 0 },
@@ -40,6 +61,8 @@ const STAND = [
  * pose: Winkel oder eine Funktion (svg) => Winkel, wie in shared/brand/figuren/rigs/steuerung.js (Seite) und steuerung-frontal.js.
  * frei: ohne Bodenschatten, etwa für ausgeschnittene Figuren in einer Collage.
  * licht: Name der Umgebung, etwa "vulkaneifel_nacht". Setzt die Figur ins Licht dieser Szene.
+ * seil: { hand, nach: [x, y], durchhang } spannt ein Seil aus der geschlossenen Hand (etwa hand_fern) zu einem Punkt der Szene;
+ * nur für nach="links" und die Ansichten vorn und hinten.
  */
 export function Figur({
   name,
@@ -51,11 +74,13 @@ export function Figur({
   pose,
   licht,
   frei,
+  seil,
 }) {
   const { endung, mitte, setze } = ANSICHTEN[ansicht];
   const id = `figur${useId().replace(/\W/g, '')}`;
   const huelle = useRef(null);
   const schatten = useRef(null);
+  const leine = useRef(null);
   const [svg, setSvg] = useState(null);
   const [warten] = useState(() => delayRender(`Figur ${name}${endung}`));
 
@@ -81,6 +106,13 @@ export function Figur({
     const haltung = typeof pose === 'function' ? pose(bild) : (pose ?? {});
     setze(bild, haltung);
     zeichneSchatten(schatten.current, haltung, mass);
+    if (seil)
+      zeichneSeil(
+        leine.current,
+        handort(bild, seil.hand),
+        [seil.nach[0] - x, seil.nach[1] - y],
+        seil.durchhang ?? 0,
+      );
     if (licht) {
       const { richtung, farbe } = lichtFuer(licht, x, y - hoehe * 0.65);
       const [rx, ry] = [gespiegelt ? -richtung[0] : richtung[0], richtung[1]];
@@ -120,6 +152,20 @@ export function Figur({
         ))}
         {licht && <use style={{ filter: 'brightness(0)' }} opacity={0.4} />}
       </svg>
+      {seil && (
+        <svg
+          ref={leine}
+          style={{ position: 'absolute', overflow: 'visible' }}
+          width={1}
+          height={1}
+          fill="none"
+          strokeLinecap="round"
+        >
+          {SEIL.map((strich) => (
+            <path key={strich.strokeWidth + strich.stroke} {...strich} />
+          ))}
+        </svg>
+      )}
       <div ref={huelle} dangerouslySetInnerHTML={inhalt} />
     </div>
   );
