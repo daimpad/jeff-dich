@@ -160,7 +160,7 @@ export const elfeProfil = (svg) => {
   const haut = [...kopf.matchAll(/<path data-farbe="haut" fill="[^"]*" d="([^"]+)"[^>]*\/>/g)];
   const wange = haut.at(-1);
   // Hinter dem Ohrring war die Vorlage offen
-  const hals = feder(HAUT.ton, 'M136 236H154V288H132Z');
+  const hals = feder(HAUT.ton, 'M136 236L154 236L154 288L132 288Z');
   kopf = kopf.replace(
     wange[0],
     hals +
