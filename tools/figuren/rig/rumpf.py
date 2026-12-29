@@ -153,3 +153,30 @@ def pinkfigur(T):
     T.fl('griff','44,392! 53,392! 58,470! 46,470!',2.4).fl('griff','41,366! 53,364! 55,394! 43,394!',2.4).k('metall',57,373,3,1.3).k('metall',58,385,3,1.3)
     T.fl('holz','40,452! 50,448 64,452! 68,480 66,500 70,530 68,560! 54,566 38,560! 34,530 38,500 36,478').sch('holz_s',('66,454 68,480 66,500 70,530 67,558',7)).ls(['41,454 39,478 41,500 37,530 41,560'],1.5)
     return T.fl('gurt','64,456! 70,452! 128,336! 121,330!',1.8)
+GLYPH=dict(N='0,1.12! 0,-.12!|0,.02! 1,.98!|1,1.12! 1,-.12!',U='0,-.12! 0,.62 .12,.92 .5,1 .88,.92 1,.62 1,-.12!',R='0,1.12! 0,0! .6,0 .95,.12 .95,.42 .6,.55 0,.55!|.45,.55! 1,1.12!',E='1,0! 0,0! 0,1! 1,1!|0,.5! .85,.5!',I='.5,-.12! .5,1.12!',**{'!':'.5,-.12! .5,.62!|.5,.8! .5,1.1!'})
+BREIT={'I':.01,'!':.01,'E':.8}
+def schrift(T,text,x,y,h,b,dick,farbe='schrift',steig=0,luecke=None):
+    """Druckbuchstaben aus dicken Strichen, x ist die Mitte, y die Oberkante; b die Breite eines Buchstabens"""
+    l=dick*1.45 if luecke is None else luecke; W=[b*BREIT.get(c,1) for c in text]; u=x-(sum(W)+l*(len(text)-1)-dick*.45*text[:-1].count('E'))/2; o=[]
+    for c,w in zip(text,W):
+        for q in GLYPH[c].split('|'): o.append([(u+a*w,y+v*h+steig*(u+a*w-x),e) for a,v,e in pts(q)])
+        u+=w+l-(dick*.45 if c=='E' else 0) # E hat rechts keinen Stamm
+    from form import kurve
+    return T.roh(f'<path data-farbe="{farbe}" fill="none" stroke="{T.pal[farbe]}" stroke-width="{dick:g}" stroke-linecap="butt" stroke-linejoin="miter" d="{"".join(kurve(q) for q in o)}"/>')
+def regenbogen(T,p,kanten):
+    """fuellt das Vieleck p in Farbbaendern von oben nach unten; kanten: (Farbe, welle)"""
+    from form import unterhalb
+    T.eck('tuerkis',p)
+    for f_,e in kanten: T.eck(f_,unterhalb(p,e))
+    return T
+def wuschelfigur(T):
+    B='96,392! 64,420 30,462 -6,520 -30,574 -36,620 -26,664 0,694! 60,712 140,712 196,696! 214,650 218,590 212,520 206,450 196,400 176,366! 140,380'
+    T.fl('top',B).sch('top_s',('176,366 196,400 206,450 212,520 218,590 214,650 196,694',16),('0,692 60,710 140,710 194,695',-14))
+    T.fl('top','-2,684! 60,703 140,703 198,686! 200,716! 140,733 60,733 0,714!',2.4).ls([f'{x},{y} {x+1},{y+22}' for x,y in((14,692),(30,697),(46,701),(62,704.5),(80,706),(98,707),(116,707),(134,705.5),(152,702.5),(168,699),(184,695))],1.3)
+    T.ls(['-20,600 10,612 44,616','-22,640 20,656 70,660','150,650 176,646 202,630','60,430 40,456 28,480','176,560 190,552 206,548'],1.5)
+    # Druck auf dem Bauch, von der Seite schmal
+    T.fl('schild','14,470! 26,462 44,470! 46,520 40,570 18,612! -4,600 -14,570 -10,526',2)
+    # Kapuze: hinten haengend, vorn als Kragen
+    T.fl('top','58,408! 42,424 40,444 50,462! 96,480 150,474 200,446! 244,428 262,392 250,346 212,318! 200,370 150,410 100,418')
+    T.sch('top_s',('212,318 250,346 262,392 244,428 200,446 150,474 96,480',11)).ls(['52,440 96,456 150,448 206,416 232,384 226,346'],1.5)
+    return T.l('60,460 50,494 54,528',4.6).s('weiss',['60,460 50,494 54,528'],2.6).fl('metall','50,526! 57,526! 56,539! 51,539!',1.4)
