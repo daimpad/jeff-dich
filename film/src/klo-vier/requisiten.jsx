@@ -38,27 +38,117 @@ export const Klemmbrett = ({ ruecken, ...ort }) => (
   </Teil>
 );
 
-/** Puddingtörtchen in Blätterteig, oben dunkel gebacken. Mitte unten. */
+/** Puddingtörtchen: gefältelter Blätterteig, der Pudding als Haube mit zwei Windungen und Zipfel, gebräunt. Mitte unten. */
 export const Toertchen = (ort) => (
   <Teil {...ort}>
-    <path d="M-34 -28L-24 0Q0 7 24 0L34 -28Z" fill="#c98a3a" {...strich} />
     <path
-      d="M-20 -22L-15 0M0 -20V3M20 -22L15 0"
-      stroke="#8a5a22"
+      d="M-38 -27L-26 -1Q0 7 26 -1L38 -27Q0 -14 -38 -27Z"
+      fill="#c98a3a"
+      {...strich}
       strokeWidth={3}
+    />
+    <path d="M14 -20L10 3Q20 2 26 -1L38 -27Q28 -22 14 -20Z" fill="#9c6426" />
+    <path
+      d="M-29 -23L-20 1M-19 -20L-13 3M-8 -19L-5 4M3 -19L2 4M24 -21L17 2"
+      stroke="#7d4d1c"
+      strokeWidth={1.8}
       strokeLinecap="round"
     />
     <path
-      d="M-38 -28Q-32 -42 0 -43Q32 -42 38 -28Q30 -16 0 -15Q-30 -16 -38 -28Z"
-      fill="#dda24a"
-      {...strich}
+      d="M-34 -21l7 17M-23 -18l5 17M-12 -16l3 16"
+      stroke="#eebf70"
+      strokeWidth={1.6}
+      strokeLinecap="round"
     />
-    <path d="M-28 -29Q-22 -37 0 -37Q22 -37 28 -29Q20 -21 0 -21Q-20 -21 -28 -29Z" fill="#f4cb4e" />
+    {/* Haube: breite Windung, schmale Windung, Zipfel */}
     <path
-      d="M-16 -31q7 -5 14 -1q-5 5 -14 1M6 -26q6 -5 14 -2q-5 5 -14 2M8 -34q4 -2 8 0"
+      d="M-33 -27Q-37 -39 -21 -42Q-22 -54 -6 -56Q2 -58 1 -67Q14 -61 11 -52Q23 -50 20 -41Q37 -38 33 -27Q18 -18 0 -18T-33 -27Z"
+      fill="#f4cb4e"
+      {...strich}
+      strokeWidth={3}
+    />
+    <path
+      d="M11 -52Q23 -50 20 -41Q37 -38 33 -27Q22 -20 8 -19Q22 -26 17 -34Q12 -39 6 -40Q15 -44 11 -52Z"
+      fill="#d99a2e"
+    />
+    <path
+      d="M-21 -42Q-6 -34 13 -39M-6 -56Q1 -52 8 -53"
+      fill="none"
+      stroke={L}
+      strokeWidth={2}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-26 -30q6 -5 12 -1q-5 5 -12 1M-3 -27q7 -4 12 0q-6 4 -12 0M-13 -47q5 -4 10 -1q-4 4 -10 1M19 -31q4 -3 8 0q-4 3 -8 0"
       fill="#7a4318"
     />
+    <path
+      d="M-28 -35q3 -3 7 -3M-15 -51q3 -2 6 -2"
+      fill="none"
+      stroke="#fff0b0"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+    />
+    {/* Unterer Rand: Blätterteig in Wellen */}
+    <path
+      d="M-41 -28Q-36 -34 -31 -28Q-26 -20 -20 -22Q-14 -14 -7 -18Q0 -11 8 -18Q15 -13 21 -21Q28 -19 32 -28Q38 -33 41 -28Q38 -14 0 -10Q-38 -14 -41 -28Z"
+      fill="#e2ab57"
+      {...strich}
+      strokeWidth={2.6}
+    />
+    <path
+      d="M-30 -20q4 4 9 4M-10 -13q5 2 10 1M14 -15q6 0 10 -4"
+      fill="none"
+      stroke="#8a5a22"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+    />
   </Teil>
+);
+
+/** Katze kopfüber in der Schüssel, Maße der Kabine; tief schiebt sie unter die Brille */
+export const Katzenpo = ({ tief = 0, t = 0 }) => (
+  <g>
+    <clipPath id="katzenpo">
+      <path d="M-90 -420H90V-148H33A33 8.5 0 0 1 -33 -148H-90Z" />
+    </clipPath>
+    <g clipPath="url(#katzenpo)">
+      <g
+        transform={`translate(0 ${-148 + tief})`}
+        stroke={L}
+        strokeWidth={2.6}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      >
+        {/* Schwanz, dunkel mit heller Spitze */}
+        <path
+          d={`M2 -48Q-4 -84 ${14 + 5 * Math.sin(t * 9)} -100Q${34 + 8 * Math.sin(t * 9)} -112 ${30 + 10 * Math.sin(t * 9)} -128Q${40 + 10 * Math.sin(t * 9)} -136 ${43 + 10 * Math.sin(t * 9)} -122Q${46 + 8 * Math.sin(t * 9)} -102 ${26 + 5 * Math.sin(t * 9)} -88Q12 -78 15 -48Z`}
+          fill="#4b4640"
+        />
+        {/* Hinterbeine zappeln */}
+        {[-1, 1].map((s) => (
+          <g
+            key={s}
+            transform={`translate(${s * 19} -34) rotate(${s * 24 + 13 * Math.sin(t * 16 + s)})`}
+          >
+            <path
+              d="M-9 8Q-12 -22 -6 -40Q-8 -52 3 -53Q13 -52 9 -40Q12 -16 10 8Z"
+              fill={s < 0 ? '#f3ede0' : '#d9812f'}
+            />
+            <path d="M-3 -47v5M3 -48v6" strokeWidth={1.8} />
+          </g>
+        ))}
+        <path d="M-31 30Q-36 -22 -20 -42Q0 -56 21 -42Q36 -22 31 30Z" fill="#f3ede0" />
+        <path d="M3 -50Q14 -48 21 -42Q36 -22 32 8Q16 6 12 -10Q2 -24 3 -50Z" fill="#d9812f" />
+        <path d="M-32 6Q-33 -18 -24 -34Q-10 -26 -14 -8Q-18 4 -32 6Z" fill="#4b4640" />
+        <path
+          d="M-6 -30l4 4M-4 -8l3 5M-12 12l4 5M8 10l4 6M20 16l3 5"
+          strokeWidth={1.6}
+          fill="none"
+        />
+      </g>
+    </g>
+  </g>
 );
 
 /** Zahnbürste quer im Mund, dazu Schaum; Einheiten der Figur, sitzt am Kopf (traegt) */

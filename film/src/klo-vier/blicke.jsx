@@ -4,9 +4,7 @@ import { F, FREUDE, GESTE, Leute, NEUGIER, STAUNEN, tut } from '../musikwettbewe
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
 import {
   BRETT,
-  Breit,
   HAELT_BRETT,
-  Klein,
   P,
   Putzer,
   TAG,
@@ -15,6 +13,7 @@ import {
   lebendig,
   seite,
 } from './bilder.jsx';
+import { Breit, Klein } from './muffs.jsx';
 import { Grasrand, KX, Kloplatz, Wiesenblick } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 import { Fahrt, useHoch, useSpiel } from './spiel.jsx';
@@ -272,3 +271,99 @@ export const TorteNah = () => (
     </Wiesenblick>
   </Fahrt>
 );
+
+/** Strichmensch, Standpunkt zwischen den Füßen */
+const Mensch = ({ x, y, dreh = 0, mass = 1 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${dreh}) scale(${mass})`}>
+    <circle cy={-122} r={24} />
+    <path d="M0 -98V-42M-34 -64L0 -84L36 -66M-26 0L0 -42L28 0" />
+  </g>
+);
+const Haeuschen = ({ x, y }) => (
+  <path
+    transform={`translate(${x} ${y})`}
+    d="M-62 0V-176Q0 -204 62 -176V0ZM-40 -4V-150H40V-4M22 -76h6"
+  />
+);
+/** Der Plan in vier Blättern: hinein, Rohre gekreuzt, weg, kein Festival */
+const SKIZZE = [
+  <g key="rein">
+    <Haeuschen x={70} y={90} />
+    <Mensch x={-120} y={90} />
+    <path d="M-70 -120q50 -50 90 -8M20 -128l-4 -30M20 -128l-32 4" />
+  </g>,
+  <g key="rohre">
+    <Haeuschen x={-90} y={-30} />
+    <Haeuschen x={90} y={-30} />
+    <path d="M-110 -30C-110 70 70 40 70 150M-70 -30C-70 50 110 50 110 150M110 -30C110 70 -70 40 -70 150M70 -30C70 50 -110 50 -110 150" />
+  </g>,
+  <g key="weg">
+    <Mensch x={40} y={20} dreh={62} />
+    <path d="M-170 110q60 -10 110 -62M-150 40q40 -4 70 -30M-90 130q50 -20 80 -60" />
+  </g>,
+  <g key="aus">
+    <path d="M-140 90V-60Q0 -170 140 -60V90ZM-140 -60H140M-90 90V20H90V90" />
+    <Mensch x={0} y={18} mass={0.5} />
+    <path d="M-170 -150L170 120M170 -150L-170 120" stroke="#E42441" strokeWidth={22} />
+  </g>,
+];
+const TITEL = ['rein', 'Rohre um', 'weg', 'kein Festival'];
+/** Aufsicht auf den Boden der Höhle: Klopapier, darauf die Skizze */
+export const Plan = () => {
+  const hoch = useHoch();
+  // Im Hochformat läuft die Bahn von oben nach unten
+  const ort = (i) => (hoch ? [960, 165 + i * 250] : [270 + i * 460, 540]);
+  const [b, h] = hoch ? [260, 125] : [230, 250];
+  return (
+    <Fahrt quer={GANZ} hoch={GANZ}>
+      <Flaeche>
+        <rect width={1920} height={1080} fill="#4a3524" />
+        <path
+          d="M0 90Q500 30 900 80T1920 40V0H0ZM0 1000Q600 940 1100 1010T1920 980V1080H0Z"
+          fill="#3a291c"
+        />
+        <path
+          d="M90 210h60M400 150h40M1500 170h70M1780 230h50M160 900h60M760 930h50M1300 900h70M1700 910h40"
+          stroke="#6b4e36"
+          strokeWidth={8}
+          strokeLinecap="round"
+        />
+        {SKIZZE.map((bild, i) => {
+          const [x, y] = ort(i);
+          return (
+            <g key={bild.key} transform={`translate(${x} ${y}) rotate(${[-1, 0.8, -0.6, 1][i]})`}>
+              <path d={`M${-b} ${-h}H${b}V${h}H${-b}Z`} fill="#fbf7e9" {...strich} />
+              <path
+                d={hoch ? `M${-b} ${h - 5}H${b}` : `M${b - 5} ${-h}V${h}`}
+                stroke="#b8b097"
+                strokeWidth={6}
+                strokeDasharray="18 14"
+              />
+              <g
+                transform={hoch ? 'translate(-100 14) scale(.56)' : 'translate(0 -30)'}
+                fill="none"
+                stroke="#002808"
+                strokeWidth={13}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {bild}
+              </g>
+              <text
+                x={hoch ? 125 : 0}
+                y={hoch ? 14 : 205}
+                fontFamily="Alata"
+                fontSize={hoch ? 40 : 58}
+                textAnchor="middle"
+                fill="#002808"
+              >
+                {TITEL[i]}
+              </text>
+            </g>
+          );
+        })}
+      </Flaeche>
+      {!hoch && <R.Haufen x={1800} y={1040} mass={1.6} />}
+    </Fahrt>
+  );
+};

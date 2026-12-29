@@ -915,19 +915,19 @@ export const Noten = ({ farbe = '#E9B628', ...ort }) => (
   </Teil>
 );
 
-/** Blatt, das aus den Händen bis auf den Boden hängt; Nullpunkt oben in der Mitte. lauf: so viele Zeilen ist es schon durch die Hände gelaufen */
-export const Haengebahn = ({ breite = 96, laenge = 330, offen, lauf = 0, ...ort }) => {
+/** Blatt, das aus den Händen bis auf den Boden hängt; Nullpunkt oben in der Mitte. lauf: so viele Zeilen ist es schon durch die Hände gelaufen; ecke: so weit steht die linke obere Ecke vor */
+export const Haengebahn = ({ breite = 96, laenge = 330, offen, lauf = 0, ecke = 0, ...ort }) => {
   const b = breite / 2;
   // offen: Das Blatt läuft unten weiter, dort bleibt es gerade und ohne Kante
-  const unten = offen ? `L${-b} ${laenge}` : `Q0 ${laenge + 16} ${-b + 4} ${laenge - 4}`;
+  const unten = offen ? `L${-b + ecke / 2} ${laenge}` : `Q0 ${laenge + 16} ${-b + 4} ${laenge - 4}`;
   const form = offen
-    ? `M${-b} 4L${b} -2Q${b + 5} ${laenge * 0.4} ${b} ${laenge}${unten}Q${-b - 5} ${laenge * 0.6} ${-b} 4`
+    ? `M${-b - ecke} 4L${b} -2Q${b + 5} ${laenge * 0.4} ${b} ${laenge}${unten}Q${-b - 5} ${laenge * 0.6} ${-b - ecke} 4`
     : `M${-b} 4L${b} -2Q${b + 5} ${laenge * 0.4} ${b - 2} ${laenge * 0.7}T${b + 8} ${laenge}${unten}Q${-b - 6} ${laenge * 0.6} ${-b} 4`;
   return (
     <Teil {...ort}>
       <path d={`${form}Z`} fill="#efe6cc" />
       <path
-        d={offen ? form.replace(unten, `M${-b} ${laenge}`) : `${form}Z`}
+        d={offen ? form.replace(unten, `M${-b + ecke / 2} ${laenge}`) : `${form}Z`}
         fill="none"
         {...strich}
         strokeWidth={3}
@@ -949,23 +949,83 @@ export const Haengebahn = ({ breite = 96, laenge = 330, offen, lauf = 0, ...ort 
   );
 };
 
-/** Daumen, der von der Seite über den Blattrand greift; seite 1 = greift nach rechts */
-export const Daumen = ({ seite = 1, farbe, ...ort }) => (
-  <Teil {...ort}>
-    <g transform={`scale(${seite} 1)`}>
+/** Finger, der über eine Blattkante herabhängt: oben der Knöchel, in der Mitte das Gelenk, unten die Kuppe */
+const Finger = ({ x, y, lang, breit, dreh, farben, rand }) => {
+  const b = breit / 2;
+  const form =
+    `M${-b} ${lang * 0.2}Q${-b * 0.96} ${-b * 0.5} 0 ${-b * 0.62}Q${b * 0.96} ${-b * 0.5} ${b} ${lang * 0.2}` +
+    `Q${b * 0.9} ${lang * 0.36} ${b * 0.98} ${lang * 0.5}L${b * 0.82} ${lang * 0.84}Q${b * 0.6} ${lang} 0 ${lang}` +
+    `Q${-b * 0.6} ${lang} ${-b * 0.82} ${lang * 0.84}L${-b * 0.98} ${lang * 0.5}Q${-b * 0.9} ${lang * 0.36} ${-b} ${lang * 0.2}Z`;
+  const naht = { fill: 'none', stroke: L, strokeLinecap: 'round' };
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${dreh})`}>
+      <path d={form} fill={farben.haut} />
       <path
-        d="M-12 -5Q-6 -11 6 -10Q17 -11 22 -5Q26 1 19 5Q9 8 -4 8Q-15 7 -12 -5Z"
-        fill={farbe}
-        {...strich}
-        strokeWidth={2.6}
+        d={`M${b * 0.42} ${-b * 0.6}Q${b * 0.96} ${-b * 0.5} ${b} ${lang * 0.2}Q${b * 0.9} ${lang * 0.36} ${b * 0.98} ${lang * 0.5}L${b * 0.82} ${lang * 0.84}Q${b * 0.6} ${lang} ${b * 0.1} ${lang}Q${b * 0.5} ${lang * 0.8} ${b * 0.5} ${lang * 0.5}Q${b * 0.4} ${lang * 0.2} ${b * 0.42} ${-b * 0.6}Z`}
+        fill={farben.dunkel}
+      />
+      {rand && (
+        <path
+          d={`M${-b * 0.96} ${lang * 0.18}Q${-b * 0.8} ${-b * 0.4} 0 ${-b * 0.6}Q${-b * 0.5} ${-b * 0.05} ${-b * 0.6} ${lang * 0.24}Q${-b * 0.58} ${lang * 0.5} ${-b * 0.78} ${lang * 0.7}L${-b * 0.94} ${lang * 0.5}Q${-b * 0.84} ${lang * 0.36} ${-b * 0.96} ${lang * 0.18}Z`}
+          fill={farben.licht}
+        />
+      )}
+      <path
+        d={`M${-b * 0.44} ${lang * 0.74}Q0 ${lang * 0.64} ${b * 0.44} ${lang * 0.74}L${b * 0.36} ${lang * 0.92}Q0 ${lang * 0.99} ${-b * 0.36} ${lang * 0.92}Z`}
+        fill={farben.nagel}
+        stroke={L}
+        strokeWidth={0.55}
+        strokeLinejoin="round"
       />
       <path
-        d="M13 -7Q21 -6 20 0Q15 2 12 -1Q10 -5 13 -7Z"
-        fill="#dff0c8"
-        {...strich}
-        strokeWidth={1.6}
+        d={`M${-b * 0.5} ${lang * 0.4}Q0 ${lang * 0.36} ${b * 0.5} ${lang * 0.41}M${-b * 0.36} ${lang * 0.46}Q0 ${lang * 0.43} ${b * 0.34} ${lang * 0.46}`}
+        {...naht}
+        strokeWidth={0.6}
       />
+      <path d={form} {...naht} strokeWidth={1.15} strokeLinejoin="round" />
     </g>
+  );
+};
+
+/** Haut im Kneipenlicht: Grundton, Schattenton, Lichtrand und Nagel */
+export const GRUEN = { haut: '#6DBB44', dunkel: '#579636', licht: '#C0B441', nagel: '#A9D889' };
+
+/**
+ * Hand, die ein Blatt von hinten an der Oberkante hält; Nullpunkt auf der Kante. Zwei Teile, damit das Blatt dazwischen liegt:
+ * hinten der Handrücken, sonst die vier Finger, die nach vorn über die Kante greifen. seite 1: Zeigefinger rechts im Bild.
+ */
+export const Griff = ({ hinten, seite = 1, farben = GRUEN, ...ort }) => (
+  <Teil {...ort}>
+    {hinten ? (
+      <g transform={`scale(${seite} 1)`}>
+        <path
+          d="M-8 28Q-13 15 -12 5Q-9 1 -2 0L8 0Q12 3 11 10Q8 19 7 28Z"
+          fill={farben.haut}
+          stroke={L}
+          strokeWidth={1.35}
+          strokeLinejoin="round"
+        />
+      </g>
+    ) : (
+      // kleiner Finger außen, Mittelfinger am längsten
+      [
+        [-9.4, 1.4, 10.6, 6.2, 9],
+        [-4, -0.4, 14.2, 7, 4],
+        [2, -1.4, 15.8, 7.2, 0],
+        [8, -0.6, 13.6, 7.1, -5],
+      ].map(([x, y, lang, breit, dreh]) => (
+        <Finger
+          key={x}
+          x={x * seite}
+          y={y}
+          lang={lang}
+          breit={breit}
+          dreh={dreh * seite}
+          farben={farben}
+          rand={seite === 1 ? x === -9.4 : x === 8}
+        />
+      ))
+    )}
   </Teil>
 );
 

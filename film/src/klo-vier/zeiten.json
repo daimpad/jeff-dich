@@ -5,22 +5,68 @@
     "saetze": []
   },
   {
-    "bild": "RohreTotale",
-    "dauer": 6.067,
+    "bild": "Schwaermen",
+    "dauer": 10.4,
     "saetze": [
-      [1.5, 2.91],
-      [3.36, 3.69],
-      [4.19, 5.34]
+      [0.5, 4.6],
+      [5.0, 8.2],
+      [8.6, 10.0]
+    ]
+  },
+  {
+    "bild": "InsKlo",
+    "dauer": 4.6,
+    "saetze": [[0.4, 0.95]]
+  },
+  {
+    "bild": "Ankunft",
+    "dauer": 4.4,
+    "saetze": [
+      [0.5, 1.4],
+      [1.8, 2.7]
+    ]
+  },
+  {
+    "bild": "RohreTotale",
+    "dauer": 8.4,
+    "saetze": [
+      [1.5, 5.5],
+      [6, 7.7]
+    ]
+  },
+  {
+    "bild": "Tausch",
+    "dauer": 12.2,
+    "saetze": [
+      [0.6, 2.0],
+      [3.6, 5.1],
+      [5.9, 7.2],
+      [8.3, 9.1],
+      [9.5, 11.6]
     ]
   },
   {
     "bild": "Umstecken",
-    "dauer": 4.933,
-    "saetze": [[0.7, 4.02]]
+    "dauer": 9.2,
+    "saetze": [
+      [0.7, 2.0],
+      [2.4, 2.75],
+      [4.9, 8.22]
+    ]
+  },
+  {
+    "bild": "Globus1",
+    "dauer": 5.4,
+    "saetze": [[3.8, 4.95]]
   },
   {
     "bild": "HineinVier",
     "dauer": 4.6,
+    "saetze": []
+  },
+  {
+    "bild": "Globus2",
+    "dauer": 3.0,
     "saetze": []
   },
   {
@@ -36,6 +82,16 @@
       [2.08, 3.95],
       [4.35, 5.62]
     ]
+  },
+  {
+    "bild": "Globus3",
+    "dauer": 2.2,
+    "saetze": []
+  },
+  {
+    "bild": "Ruck",
+    "dauer": 2.1,
+    "saetze": []
   },
   {
     "bild": "BomDia",
@@ -179,6 +235,11 @@
       [1.5, 2.61],
       [3.11, 4.84]
     ]
+  },
+  {
+    "bild": "Terminbild",
+    "dauer": 4.6,
+    "saetze": []
   },
   {
     "bild": "Totale",

@@ -89,7 +89,7 @@ export function lichtfilter(
 ) {
   const { schatten } = TEILE[teil];
   const [rand, dicke] = fein
-    ? [TEILE[teil].rand * 0.7, TEILE[teil].dicke * 0.45]
+    ? [TEILE[teil].rand * 0.7, TEILE[teil].dicke * 0.9]
     : [TEILE[teil].rand, TEILE[teil].dicke];
   const steil = fein ? 40 : 12;
   const zahl = (v) => Number(v.toFixed(2));
@@ -143,10 +143,13 @@ export function lichtfilter(
     // Runden lässt kleine Flecken weg, etwa aus der Lücke zwischen Arm und Rumpf
     streifen('alles', 'form', schatten, 'breitRoh') +
     weich('breitRoh', dicke / 1.7, 0.56, 'breit') +
-    (kopf
-      ? streifen('alles', 'form', TEILE.kopf.schatten, 'schmalRoh') +
-        weich('schmalRoh', 3, 0.56, 'schmal')
-      : '') +
+    // In der Großaufnahme trägt der gemalte Schatten das Gesicht, ein zweiter darüber ergäbe Flecken
+    (kopf && fein
+      ? '<feFlood flood-opacity="0" result="schmal"/>'
+      : kopf
+        ? streifen('alles', 'form', TEILE.kopf.schatten, 'schmalRoh') +
+          weich('schmalRoh', 3, 0.56, 'schmal')
+        : '') +
     mitKopf('breit', 'schmal', 'streif') +
     `<feComposite in="flaeche" in2="streif" operator="in" result="schattenflaeche"/>` +
     `${schattenton}<feComposite in2="schattenflaeche" operator="in" result="dunkel"/>` +
@@ -158,7 +161,13 @@ export function lichtfilter(
     // Schwarze Linien bleiben vor dem Lichtrand stehen
     `<feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 8 2 0 -1.3" result="hell"/>` +
     `<feComposite in="saumRoh" in2="hell" operator="in" result="saum"/>` +
-    `<feFlood flood-color="${farbe}" flood-opacity="${RAND_DECKUNG}"/><feComposite in2="saum" operator="in" result="licht"/>` +
+    `<feFlood flood-color="${farbe}" flood-opacity="${RAND_DECKUNG}" result="schein"/>` +
+    // In der Großaufnahme hellt das Licht Haut und Haar im eigenen Ton auf, statt sie mit einem Streifen zu überdecken
+    (kopf && fein
+      ? '<feComposite in="schein" in2="SourceGraphic" operator="arithmetic" k1="-0.45" k2="0.45" k3="1" result="warm"/>' +
+        mitKopf('schein', 'warm', 'schein2')
+      : '<feMerge result="schein2"><feMergeNode in="schein"/></feMerge>') +
+    `<feComposite in="schein2" in2="saum" operator="in" result="licht"/>` +
     `<feMerge>${lagen.map((l) => `<feMergeNode in="${l}"/>`).join('')}</feMerge></filter>`
   );
 }
