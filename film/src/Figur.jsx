@@ -65,7 +65,9 @@ const STAND = [
  * fotografie: historische Figuren wie eine alte Fotografie mit goldenem Schein, so erscheinen sie beim Festival.
  * seil: { hand, nach: [x, y], durchhang } spannt ein Seil aus der geschlossenen Hand (etwa hand_fern) zu einem Punkt der Szene;
  * nur für nach="links" und die Ansichten vorn und hinten.
- * haelt: { hand, inhalt } legt ein Requisit (um den Nullpunkt gezeichnet) in die Hand, etwa hand_rechts; vorn und hinten.
+ * haelt: { hand, inhalt } oder eine Liste davon legt ein Requisit (um den Nullpunkt gezeichnet) in die Hand, etwa hand_rechts;
+ * vorn und hinten.
+ * traegt: SVG-Inhalt in den Einheiten der Figur, der am Kopf sitzt und jede Kopfbewegung mitmacht, etwa eine Brille.
  */
 export function Figur({
   name,
@@ -80,6 +82,7 @@ export function Figur({
   fotografie,
   seil,
   haelt,
+  traegt,
 }) {
   const { endung, mitte, setze } = ANSICHTEN[ansicht];
   const id = `figur${useId().replace(/\W/g, '')}`;
@@ -87,6 +90,8 @@ export function Figur({
   const schatten = useRef(null);
   const leine = useRef(null);
   const requisit = useRef(null);
+  const schmuck = useRef(null);
+  const griffe = haelt ? [haelt].flat() : [];
   const [svg, setSvg] = useState(null);
   const [warten] = useState(() => delayRender(`Figur ${name}${endung}`));
 
@@ -122,9 +127,17 @@ export function Figur({
         [seil.nach[0] - x, seil.nach[1] - y],
         seil.durchhang ?? 0,
       );
-    if (haelt) {
-      const [hx, hy] = handort(bild, haelt.hand);
-      requisit.current.style.transform = `translate(${hx}px, ${hy}px)`;
+    griffe.forEach(({ hand }, i) => {
+      const [hx, hy] = handort(bild, hand);
+      requisit.current.children[i].style.transform = `translate(${hx}px, ${hy}px)`;
+    });
+    if (traegt) {
+      const m = bild.querySelector('[data-teil="kopf"]').getCTM();
+      const [links, oben] = [parseFloat(bild.style.left), parseFloat(bild.style.top)];
+      schmuck.current.setAttribute(
+        'transform',
+        `translate(${links} ${oben}) matrix(${[m.a, m.b, m.c, m.d, m.e, m.f]})`,
+      );
     }
     if (licht) {
       const { richtung, farbe } = lichtFuer(licht, x, y - hoehe * 0.65);
@@ -184,11 +197,18 @@ export function Figur({
         style={{ filter: fotografie ? SCHEIN : undefined }}
         dangerouslySetInnerHTML={inhalt}
       />
-      {haelt && (
-        <div ref={requisit} style={{ position: 'absolute', left: 0, top: 0 }}>
-          {haelt.inhalt}
-        </div>
+      {traegt && (
+        <svg style={{ position: 'absolute', overflow: 'visible' }} width={1} height={1}>
+          <g ref={schmuck}>{traegt}</g>
+        </svg>
       )}
+      <div ref={requisit}>
+        {griffe.map(({ hand, inhalt: ding }, i) => (
+          <div key={hand + i} style={{ position: 'absolute', left: 0, top: 0 }}>
+            {ding}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
