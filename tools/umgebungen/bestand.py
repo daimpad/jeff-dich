@@ -1,0 +1,207 @@
+"""Bestand: alles, was in shared/brand liegt, mit Fassungen und offenen Punkten je Eintrag.
+
+Schreibt shared/brand/bibliothek/bestand.json für die Bestandsseite (bibliothek/index.html). bauen.py ruft das am Ende auf, nach neuen
+Figuren oder Motiven reicht `python3 tools/umgebungen/bestand.py`. Was vorhanden ist, kommt aus den Dateien; von Hand gepflegt
+sind nur Titel und OFFEN.
+"""
+
+import json
+import re
+from pathlib import Path
+
+MARKE = Path(__file__).resolve().parents[2] / 'shared/brand'
+ZIEL = MARKE / 'bibliothek/bestand.json'
+
+BEREICHE = {'figuren': 'Figuren', 'szenen': 'Szenen', 'gegenstaende': 'Gegenstände', 'marke': 'Marke'}
+
+# Offene Punkte, die sich nicht an den Dateien ablesen lassen: Kennung -> Liste
+OFFEN = {
+    'muff': ['Keine Ansicht von der Seite und von hinten', 'Bewegt sich bisher nur im Film'],
+    'nachtwiese': ['Bewegt sich bisher nur im Film'],
+}
+AELTER = 'Ältere Fassung, ohne den Schattenton der beweglichen Figuren'
+ZURUECKGESTELLT = {'hublift', 'rampe', 'rollstuhlpodest'}  # REGELN.md, Abschnitt 6
+
+BAND = {'saengerin': ('Sängerin', 'Mikrofon'), 'gitarrist': ('Gitarrist', 'Gitarre'), 'bassistin': ('Bassistin', 'Bass'), 'schlagzeuger': ('Schlagzeuger', 'Schlagzeug')}
+ANSICHTEN = {'_front': 'vorn', '': 'Seite', '_ruecken': 'hinten'}
+SZENEN = {
+    'vulkaneifel': 'Vulkaneifel', 'maar': 'Maar', 'steinbruch': 'Steinbruch', 'streuobstwiese': 'Streuobstwiese', 'buchenwald': 'Buchenwald',
+    'buehne': 'Bühne', 'kino': 'Kino', 'dorfgemeinschaftshaus': 'Dorfgemeinschaftshaus', 'kneipe': 'Kneipe', 'grillhuette': 'Grillhütte', 'backhaus': 'Backhaus', 'bushaltestelle': 'Bushaltestelle',
+}
+WORTE = {'ruecken': 'von hinten', 'front': 'vorn', 'huefte': 'Hüfte', 'haende': 'Hände an der', 'faeuste': 'Fäuste', 'buehne': 'Bühne', 'mikro': 'Mikrofon', 'schlagzeug': 'Schlagzeug', 'gitarre': 'Gitarre', 'bass': 'Bass', 'faust': 'Faust', 'sticks': 'Sticks', 'jubel': 'Jubel', 'seite': 'Seite', 'sprung': 'Sprung', 'solo': 'Solo'}
+
+
+def da(pfad):
+    return (MARKE / pfad).exists()
+
+
+def zeiten(muster):
+    """Fassungen Tag und Nacht; was fehlt, steht als null im Bestand."""
+    return {z: muster if da(muster.format(zeit=z)) else None for z in ('tag', 'nacht')}
+
+
+def aufgeloest(fassungen):
+    return {z: m and m.format(zeit=z) for z, m in fassungen.items()}
+
+
+def lesbar(name):
+    text = ' '.join(WORTE.get(w, w) for w in name.split('_'))
+    return text[0].upper() + text[1:]
+
+
+def eintrag(id, titel, gruppe, art, varianten, **mehr):
+    offen = [*OFFEN.get(id, []), *mehr.pop('offen', [])]
+    daten = {'id': id, 'titel': titel, 'gruppe': gruppe, 'art': art, **mehr, 'offen': offen, 'varianten': varianten}
+    if id in ZURUECKGESTELLT:
+        daten['zurueckgestellt'] = True
+    return daten
+
+
+def gegenstand(e):
+    """Aus dem Katalog der Bibliothek. Alle sind aus einer Ansicht gezeichnet."""
+    teile = list(dict.fromkeys(t['name'] for t in e['teile']))
+    return eintrag(e['id'], e['titel'], e['thema'], 'gegenstand', [{'titel': 'Bild', 'fassungen': aufgeloest(zeiten(e['datei']))}], bewegt=bool(teile), teile=teile)
+
+
+def szene(name, titel, ordner):
+    lagen = f'umgebungen/ebenen/{name}_{{zeit}}'
+    teile = {'landschaften/': None, 'raeume/': 'umgebungen/raeume/teile/{0}_{1}_{{zeit}}.svg', '': 'umgebungen/{0}-teile/{1}_{{zeit}}.svg'}[ordner]
+    varianten = [{'titel': 'Ganzes Bild', 'fassungen': aufgeloest(zeiten(f'umgebungen/{ordner}{name}_{{zeit}}.svg'))}]
+    for teil, text in (('hinten', 'Nur Hintergrund'), ('vorn', 'Nur Vordergrund')):
+        muster = teile and teile.format(name, teil)
+        if muster and da(muster.format(zeit='tag')):
+            varianten.append({'titel': text, 'fassungen': aufgeloest(zeiten(muster))})
+    bewegt = da(f'{lagen.format(zeit="tag")}/ebenen.json')
+    gruppe = 'raeume' if ordner == 'raeume/' or name == 'buehne' else 'landschaften'
+    seite = f'umgebung-{name}'
+    webseite = seite if (MARKE.parents[1] / 'artifacts' / seite).exists() else None
+    return eintrag(name, titel, gruppe, 'szene', varianten, bewegt=bewegt, ebenen=lagen if bewegt else None, artefakt=webseite)
+
+
+def figur(id, titel):
+    """Bewegliche Figur: Ansichten, Gesicht und Instrument stehen in den Rig-Dateien."""
+    varianten, gesicht, offen = [], False, []
+    instrument = BAND.get(id, (None, None))[1]
+    texte = {endung: (MARKE / f'figuren/rigs/{id}{endung}.svg').read_text() for endung in ANSICHTEN if da(f'figuren/rigs/{id}{endung}.svg')}
+    for endung, ansicht in ANSICHTEN.items():
+        if endung in texte:
+            varianten.append({'titel': ansicht, 'rig': f'figuren/rigs/{id}{endung}.svg', 'ansicht': ansicht})
+            gesicht = gesicht or 'data-gesicht' in texte[endung]
+        else:
+            offen.append(f'Ansicht {ansicht} fehlt')
+    for endung, text in texte.items():
+        if 'data-spiel' in text:
+            varianten.append({'titel': f'{ANSICHTEN[endung]}, mit {instrument}', 'rig': f'figuren/rigs/{id}{endung}.svg', 'ansicht': ANSICHTEN[endung], 'spielt': True})
+    if 'data-druck' in (vorn := texte.get('_front', '')):
+        an = 'data-druck="" display="none"' in vorn
+        varianten.append({'titel': f'vorn, Shirt {"mit" if an else "ohne"} Schrift', 'rig': f'figuren/rigs/{id}_front.svg', 'ansicht': 'vorn', 'druck': an})
+    if not gesicht:
+        offen.append('Augen und Mund bewegen sich noch nicht')
+    if id in BAND and not any(v.get('spielt') for v in varianten):
+        offen.append('Instrument fehlt')
+    return eintrag(id, titel, 'band' if id in BAND else 'team', 'figur', varianten, bewegt=True, ansichten=len(texte), gesicht=gesicht, instrument=instrument if any(v.get('spielt') for v in varianten) else None, offen=offen)
+
+
+def figuren():
+    titel = {x['id']: x['titel'] for x in json.loads((MARKE / 'bibliothek/eintraege/figuren.json').read_text())}
+    ids = {re.sub(r'_(front|ruecken)$', '', p.stem) for p in (MARKE / 'figuren/rigs').glob('*.svg')}
+    reihe = [*BAND, *[i for i in titel if i in ids and i not in BAND], *sorted(ids - set(titel) - set(BAND))]
+    return [figur(i, titel.get(i, i.capitalize())) for i in reihe]
+
+
+def muff():
+    ausdruecke = []
+    for p in sorted((MARKE / 'figuren/muff').glob('*.svg'), key=lambda p: (p.stem.startswith('mund'), not p.stem.endswith('_vorn'), p.stem)):
+        name = p.stem
+        if name.startswith('mund_'):
+            titel = 'Mund geschlossen' if name == 'mund_zu' else f'Mund bei „{name[5:]}“'
+        else:
+            wort, _, lage = name.replace('und_ich', 'undich').partition('_')
+            titel = f'{"„Und ich?“" if wort == "undich" else wort}, {lage.replace("_", " ")}'
+        ausdruecke.append({'titel': titel, 'fassungen': {'tag': None, 'nacht': f'figuren/muff/{p.name}'}})
+    return eintrag('muff', 'Der Muff', 'muff', 'bild', ausdruecke, bewegt=False)
+
+
+def nachtwiese():
+    """Nur in Ebenen vorhanden, siehe figuren/muff/README.md; lagen von hinten nach vorn."""
+    aufbau = (('', ('himmel', 'wald', 'wiese')), (', mit großem Muff', ('himmel', 'muff-gross', 'wald', 'wiese')), (', im Scheinwerferlicht', ('himmel', 'wald', 'wiese', 'scheinwerfer')))
+    varianten = [{'titel': titel + zusatz, 'lagen': {'tag': None, 'nacht': [f'umgebungen/nachtwiese/{x}_{f}.svg' for x in lagen]}} for f, titel in (('quer', 'Querformat'), ('hoch', 'Hochformat')) for zusatz, lagen in aufbau]
+    return eintrag('nachtwiese', 'Nachtwiese des Muffs', 'landschaften', 'szene', varianten, bewegt=False)
+
+
+def hell_dunkel(id, name):
+    """Dunkle Kontur für helle Flächen und umgekehrt."""
+    return {'dunkel': f'figuren/{id}/svg/{name}.svg', 'hell': f'figuren/{id}/hell/{name}.svg'}
+
+
+def motive():
+    liste = []
+    for id, (titel, _) in BAND.items():
+        namen = sorted(p.stem for p in (MARKE / f'figuren/{id}/svg').glob('*.svg'))
+        varianten = [{'titel': lesbar(n), 'fassungen': hell_dunkel(id, n)} for n in namen]
+        liste.append(eintrag(f'motive-{id}', f'{titel}, fertige Motive', 'motive', 'bild', varianten, bewegt=False, offen=[AELTER]))
+    zusammen = [{'titel': t, 'fassungen': {'dunkel': f'figuren/band/band_{n}.svg', 'hell': f'figuren/band/band_{n}_hell.svg'}} for n, t in (('stehend', 'Stehend'), ('buehne', 'Auf der Bühne'), ('unterwegs', 'Unterwegs'))]
+    liste.append(eintrag('motive-band', 'Band zusammen', 'motive', 'bild', zusammen, bewegt=False, offen=[AELTER]))
+    return liste
+
+
+def einzeln(datei):
+    return {'einzeln': datei}
+
+
+def bandinstrumente():
+    namen = {'gitarre': 'Gitarre der Band', 'bass': 'Bass der Band', 'mikro': 'Mikrofon der Band', 'schlagzeug': 'Schlagzeug der Band', 'sticks': 'Sticks'}
+    return [eintrag(f'band-{n}', t, 'instrumente', 'bild', [{'titel': 'Bild', 'fassungen': einzeln(f'figuren/instrumente/{n}.svg')}], bewegt=False, offen=['Nur eine Fassung, nicht nach Tag und Nacht getrennt']) for n, t in namen.items()]
+
+
+def marke():
+    logos = [eintrag(f'logo-{n}', t, 'logos', 'bild', [{'titel': t, 'fassungen': {'weiss': f'logos/{n}-weiss.svg', 'gruen': f'logos/{n}-gruen.svg'}}]) for n, t in (('wortmarke', 'Wortmarke'), ('monogramm', 'Monogramm'))]
+    herzen = [{'titel': f'Herz {p.stem}', 'fassungen': einzeln(f'szenen/herzen/{p.name}')} for p in sorted((MARKE / 'szenen/herzen').glob('*.svg'))]
+    vorlagen = [{'titel': t, 'fassungen': einzeln(f'band/{n}.svg')} for n, t in (('voice', 'Sängerin'), ('gitarre', 'Gitarrist'), ('bass', 'Bassistin'), ('drums', 'Schlagzeuger'))]
+    return [
+        *logos,
+        eintrag('vulkan-marke', 'Unser Vulkan', 'vorlagen', 'bild', [{'titel': 'Vulkan', 'fassungen': einzeln('szenen/vulkan.svg')}, {'titel': 'Vulkanlandschaft', 'fassungen': einzeln('szenen/vulkan-landschaft.svg')}]),
+        eintrag('herzen', 'Herzen aus dem Vulkan', 'vorlagen', 'bild', herzen),
+        eintrag('band-original', 'Band, Originalzeichnungen', 'vorlagen', 'bild', vorlagen),
+    ]
+
+
+def pruefe(liste):
+    """Jede genannte Datei muss es geben und jede Kennung nur einmal."""
+    kennungen = [e['id'] for e in liste]
+    doppelt = {i for i in kennungen if kennungen.count(i) > 1}
+    assert not doppelt, f'Kennung doppelt: {doppelt}'
+    for e in liste:
+        for v in e['varianten']:
+            dateien = [v.get('rig'), *v.get('fassungen', {}).values(), *[d for l in v.get('lagen', {}).values() for d in l or []]]
+            fehlt = [d for d in dateien if d and not da(d)]
+            assert not fehlt, f'{e["id"]}: {fehlt}'
+
+
+def schreibe_bestand():
+    katalog = json.loads((MARKE / 'bibliothek/katalog.json').read_text())
+    themen = {k: v for k, v in katalog['themen'].items() if k != 'figuren'}
+    gruppen = {
+        'band': ('Band, beweglich', 'figuren'), 'team': ('Team, beweglich', 'figuren'), 'muff': ('Der Muff', 'figuren'), 'motive': ('Band, fertige Motive', 'figuren'),
+        'landschaften': ('Landschaften', 'szenen'), 'raeume': ('Bühne und Räume', 'szenen'),
+        **{k: (v, 'gegenstaende') for k, v in themen.items()},
+        'logos': ('Logos', 'marke'), 'vorlagen': ('Vorlagen', 'marke'),
+    }
+    liste = [
+        *figuren(), muff(), *motive(),
+        *[szene(n, t, '' if n in ('vulkaneifel', 'buehne') else 'landschaften/' if da(f'umgebungen/landschaften/{n}_tag.svg') else 'raeume/') for n, t in SZENEN.items()], nachtwiese(),
+        *[gegenstand(e) for e in katalog['elemente'] if e['thema'] != 'figuren'], *bandinstrumente(),
+        *marke(),
+    ]
+    pruefe(liste)
+    reihe = list(gruppen)
+    liste.sort(key=lambda e: reihe.index(e['gruppe']))
+    benutzt = {e['gruppe'] for e in liste}
+    kopf = {'bereiche': BEREICHE, 'gruppen': {k: {'titel': t, 'bereich': b} for k, (t, b) in gruppen.items() if k in benutzt}}
+    zeilen = ',\n'.join('    ' + json.dumps(e, ensure_ascii=False) for e in liste)
+    ZIEL.write_text(json.dumps(kopf, ensure_ascii=False, indent=2)[:-2] + f',\n  "eintraege": [\n{zeilen}\n  ]\n}}\n')
+    return liste
+
+
+if __name__ == '__main__':
+    print(len(schreibe_bestand()), 'Einträge')

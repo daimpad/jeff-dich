@@ -1,7 +1,8 @@
 # Bibliothek: wiederkehrende Elemente
 
 Ein Katalog aller Motive mit benannten, beweglichen Teilen. **Vor dem Zeichnen hier nachsehen**, damit nichts zweimal entsteht.
-Übersicht mit Suche, Bewegung und Code: [daimpad.github.io/jeff-dich/brand/bibliothek](https://daimpad.github.io/jeff-dich/brand/bibliothek/)
+Die Seite [daimpad.github.io/jeff-dich/brand/bibliothek](https://daimpad.github.io/jeff-dich/brand/bibliothek/) zeigt den ganzen
+Bestand der Marke, siehe [Bestandsseite](#bestandsseite).
 
 | Datei              | Inhalt                                                                        |
 | ------------------ | ----------------------------------------------------------------------------- |
@@ -10,6 +11,8 @@ Ein Katalog aller Motive mit benannten, beweglichen Teilen. **Vor dem Zeichnen h
 | `<id>_<zeit>.svg`  | Bewegliche Elemente (erzeugt); starre bleiben in `../umgebungen/objekte/`     |
 | `eintraege/*.json` | Von Hand gepflegte Einträge für alles, was nicht aus `tools/umgebungen` kommt |
 | `element.js`       | Baustein ohne Abhängigkeiten, für Web und Film                                |
+| `bestand.json`     | Alles in `shared/brand` mit Fassungen und offenen Punkten (erzeugt)           |
+| `index.html`       | Bestandsseite, dazu `seite.js`, `seite.css` und `ausgabe.js` (SVG und PNG)    |
 
 ## Verwenden
 
@@ -50,6 +53,16 @@ Teile an, `versatz` bringt mehrere gleiche Elemente aus dem Gleichschritt. Auch 
 
 Figuren und andere fremde Quellen: eine JSON-Datei in `eintraege/` mit `id`, `titel`, `thema`, `datei` (relativ zu `shared/brand`,
 `{zeit}` wird durch `tag` oder `nacht` ersetzt) und bei Rigs `steuerung` mit dem Verweis auf ihre Posen.
+
+## Bestandsseite
+
+Figuren, Szenen, Gegenstände und Marke mit Stand und Download als SVG und PNG, je Tag und Nacht. `…/bibliothek/#kuh` öffnet einen Eintrag.
+
+- `bestand.json` schreibt `tools/umgebungen/bestand.py`, am Ende von `bauen.py` oder einzeln. Nach neuen Figuren oder Motiven laufen lassen.
+- Ansichten, Gesicht, Instrument, Bewegung, Tag und Nacht liest das Skript an den Dateien ab. Alles Übrige steht dort in `OFFEN`
+  und `ZURUECKGESTELLT`: Punkte streichen, sobald sie erledigt sind.
+- Figuren haben eine Zeichnung für Tag und Nacht. Der Unterschied ist das Szenenlicht (`../figuren/szenenlicht.js`), es gibt sie auch ohne.
+- PNG entstehen im Browser, bewegte Bilder halten dafür bei 2,5 Sekunden an.
 
 ## Regeln
 

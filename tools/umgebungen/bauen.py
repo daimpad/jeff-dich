@@ -6,6 +6,7 @@ import sys
 from multiprocessing import Pool
 from pathlib import Path
 
+import bestand
 import bibliothek
 import objekte as o
 import raeume as r
@@ -144,3 +145,4 @@ if __name__ == '__main__':
     with Pool() as pool:
         ergebnisse = pool.map(_baue, auftraege, chunksize=1)
     bibliothek.schreibe_katalog(BIBLIOTHEK, ergebnisse[0] + ergebnisse[2])
+    bestand.schreibe_bestand()

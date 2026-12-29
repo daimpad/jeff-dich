@@ -491,8 +491,8 @@ def zelt(p, farbe='#A39A58', dunkel='#5F5A36', zeichen=False):
 OBJEKTE = dict(
     vulkan=(vulkan, (-470, -450, 940, 470)), vulkan_mittel=(vulkan_mittel, (-295, -285, 590, 300)), vulkan_klein=(vulkan_klein, (-175, -170, 350, 180)), schlackenkegel=(schlackenkegel, (-330, -300, 690, 315)),
     zwillingsvulkan=(zwillingsvulkan, (-490, -450, 980, 465)), caldera=(caldera, (-490, -300, 1010, 315)),
-    basaltkuppe=(basaltkuppe, (-350, -255, 730, 275)), ausbruch=(ausbruch, (-310, -320, 620, 360)), vulkan_ausbruch=(vulkan_ausbruch, (-470, -720, 940, 740)),
-    fichte=(lambda p: rege('wiegen', fichte(p), grad=1.6, name='baum'), (-50, -130, 100, 140)), laubbaum=(laubbaum, (-70, -150, 140, 160)), ginster=(lambda p: rege('wiegen', ginster(p), grad=2.5, name='busch'), (-150, -145, 300, 160)),
+    basaltkuppe=(basaltkuppe, (-350, -255, 730, 275)), ausbruch=(ausbruch, (-310, -330, 620, 402)), vulkan_ausbruch=(vulkan_ausbruch, (-470, -735, 940, 755)),
+    fichte=(lambda p: rege('wiegen', fichte(p), grad=1.6, name='baum'), (-50, -130, 100, 140)), laubbaum=(laubbaum, (-70, -150, 140, 160)), ginster=(lambda p: rege('wiegen', ginster(p), grad=2.5, name='busch'), (-150, -145, 300, 168)),
     basaltsaeulen=(basaltsaeulen, (-225, -355, 450, 370)), felsbrocken=(felsbrocken, (-80, -80, 160, 90)),
     haus=(lambda p: haus(p, rauch=lebt()), (-80, -150, 180, 160), (-80, -198, 180, 208)), kirche=(kirche, (-60, -325, 240, 335)), kapelle=(kapelle, (-105, -240, 240, 250)),
     aussichtsturm=(aussichtsturm, (-85, -390, 170, 400)), zelt=(zelt, (-100, -85, 215, 100)),

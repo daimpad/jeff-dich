@@ -44,13 +44,13 @@ def _mit(fn):
 
 # Name: (Titel, Thema, Zeichnung, Ausschnitt x/y/b/h). Startwert für Zufall in der Zeichnung ist der Name.
 ELEMENTE = {
-    'ungeheuer': ('Ungeheuer aus dem Maar', 'tiere', _maarwesen, (-230, -400, 930, 430)),
+    'ungeheuer': ('Ungeheuer aus dem Maar', 'tiere', _maarwesen, (-230, -422, 930, 452)),
     'uhu': ('Uhu', 'tiere', e.uhu, (-60, -130, 120, 150)),
     'steinkauz': ('Steinkauz', 'tiere', e.steinkauz, (-30, -50, 60, 58)),
     'milan': ('Rotmilan', 'tiere', lambda p: m.milane(((0, 0, 1.6),)), (-108, -56, 300, 136)),
     'bock': ('Eifelbock mit Irokese', 'tiere', lambda p: e.bock(p, 4), (-110, -190, 270, 200)),
     'hirsch': ('Rothirsch', 'tiere', e.hirsch, (-104, -206, 180, 216)),
-    'biene': ('Biene', 'tiere', lambda p: e.biene(p, 0, 0, 1.4), (-85, -62, 155, 84)),
+    'biene': ('Biene', 'tiere', lambda p: e.biene(p, 0, 0, 1.4), (-88, -62, 162, 102)),
     'leuchtpilz-rot': ('Leuchtpilz, rot', 'pflanzen', _pilz('#7A2A2E', '#E07A54', 2, 220), (-182, -368, 364, 382)),
     'leuchtpilz-violett': ('Leuchtpilz, violett', 'pflanzen', _pilz('#4A3470', '#A98AD8', 5, 190), (-157, -319, 314, 332)),
     'leuchtpilz-petrol': ('Leuchtpilz, petrol', 'pflanzen', _pilz('#2E6B66', '#7FD0BE', 7, 140), (-116, -236, 232, 248)),
@@ -58,7 +58,7 @@ ELEMENTE = {
     'wacholder': ('Wacholder', 'pflanzen', lambda p: e.wacholder(p, 120), (-40, -140, 80, 150)),
     'schilf': ('Schilf mit Rohrkolben', 'pflanzen', lambda p: m.schilf(p, -80, 80, 0, 240, 26), (-102, -246, 204, 252)),
     'knorrbaum': ('Instrumentenbaum', 'pflanzen', lambda p: knorrbaum(p, 0, 0, 480, 14, ((e.v_haengend, -238, 246, 0.62), (e.trommel, -150, 214, 0.7), (e.becken, -150, 302, 0.72), (e.mikro, 146, 304, 0.6), (e.trompete, 146, 212, 0.72), (e.bass, 236, 238, 0.62))), (-470, -655, 866, 690)),
-    'gitarre-v': ('V-Gitarre am Seil', 'instrumente', haengend(e.v_haengend), (-102, -6, 184, 388)),
+    'gitarre-v': ('V-Gitarre am Seil', 'instrumente', haengend(e.v_haengend), (-102, -6, 200, 388)),
     'bass-stern': ('Sternbass am Seil', 'instrumente', haengend(e.bass), (-90, -10, 180, 330)),
     'trommel': ('Trommel mit Logo', 'instrumente', haengend(e.trommel), (-75, -10, 150, 195)),
     'trompete': ('Trompete am Seil', 'instrumente', haengend(e.trompete), (-70, -10, 140, 260)),

@@ -209,7 +209,8 @@
       });
       const wahl = {
         ansicht: 'front',
-        figur: 'saengerin',
+        // rigs.html?figur=elfe öffnet gleich diese Figur
+        figur: new URLSearchParams(location.search).get('figur') ?? 'saengerin',
         pose: 'stehen',
         bewegung: 'aus',
         blick: 'links',

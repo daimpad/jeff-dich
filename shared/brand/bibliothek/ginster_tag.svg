@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -145 300 160" stroke-linejoin="round" stroke-linecap="round"><title>ginster</title><style>.wiegen{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -145 300 168" stroke-linejoin="round" stroke-linecap="round"><title>ginster</title><style>.wiegen{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}
 .wiegen{--d:6s;--a:2deg;transform-box:fill-box;transform-origin:50% 100%;animation-name:wiegen;animation-duration:var(--d);animation-timing-function:ease-in-out}
 @keyframes wiegen{0%,100%{transform:none}30%{transform:skewX(calc(var(--a)*-1))}55%{transform:skewX(calc(var(--a)*-.35))}75%{transform:skewX(calc(var(--a)*-.8))}}
 @media (prefers-reduced-motion:reduce){.wiegen{animation:none}}

@@ -336,5 +336,5 @@ OBJEKTE_FESTIVAL = dict(
     rampe=(rampe, (-350, -135, 700, 145)), rollstuhlpodest=(rollstuhlpodest, (-200, -285, 515, 295)),
     rollstuhl=(rollstuhl, (-82, -122, 138, 134)), ruhezelt=(ruhezelt, (-160, -258, 320, 271)),
     traktor=(traktor, (-160, -240, 325, 250)), strohballen=(strohballen, (-110, -128, 235, 145)),
-    kuh=(kuh, (-155, -225, 310, 235)), lavabrocken=(lavabrocken, (-82, -125, 164, 137)),
+    kuh=(kuh, (-155, -225, 310, 235)), lavabrocken=(lavabrocken, (-82, -134, 164, 146)),
 )

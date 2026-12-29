@@ -8,3 +8,4 @@ tools/figuren/**/*.json
 shared/brand/figuren/baukasten/*.json
 shared/brand/bibliothek/katalog.json
 shared/brand/bibliothek/bewegungen.js
+shared/brand/bibliothek/bestand.json
