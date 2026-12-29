@@ -17,7 +17,7 @@ import {
 } from '../musikwettbewerb/bilder.jsx';
 import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
 import { Laut } from '../musikwettbewerb/requisiten.jsx';
-import { Gestein, KRATER, Risse, Schlund, Vulkanwiese } from './kulissen.jsx';
+import { Gestein, KRATER, Risse, Schlund, Traene, Vulkanwiese } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 
 const LICHT = 'vulkaneifel_nacht';
@@ -41,6 +41,9 @@ const ANGST = {
   winkel: -0.9,
 };
 const AUFGEREGT = { braue: 1, zorn: -0.4, lid: -0.35, auf: 0.7, zaehne: 0.6, winkel: -0.4 };
+/* Krisensitzung: Sorge mit gerundetem Mund, Ärger mit gesenkten Brauen, beide mit hängenden Mundwinkeln */
+const BESORGT = { braue: 1, zorn: -1, lid: -0.45, auf: 0.7, rund: 0.7, winkel: -2 };
+const AUFGEBRACHT = { braue: -0.2, zorn: 1, lid: -0.2, auf: 0.8, zaehne: 0.9, winkel: -2.2 };
 const BRETT = (mass) => ({
   hand: 'hand_links',
   inhalt: <Klemmbrett mass={mass} y={26 * mass} dreh={8} />,
@@ -145,7 +148,7 @@ const Fels = ({ x = 1010, y = 680, hoehe = 720 }) => (
 const Stuhl = ({ x = 930, y = 680, hoehe = 680 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="glut">
-      <Element name="lavatropfen" x={745} y={500} mass={0.62} dreh={-32} />
+      <Traene x={745} y={500} mass={0.62} dreh={-30} />
       <Element name="gartenstuhl-loch" x={860} y={960} mass={0.95} />
       <P
         n="gitarrist"
@@ -170,38 +173,41 @@ const S = (mehr) => <P licht={SAAL} basis={430} {...mehr} />;
 /* Krisensitzung: alle aufgeregt, alle reden und fuchteln durcheinander */
 const Sitzung = () => (
   <Saal>
-    <S n="wirtin" x={872} y={790} basis={400} pose={tut(GESTE.haende_am_mund, AUFGEREGT, 0.8, 6)} />
+    <S n="wirtin" x={872} y={790} basis={400} pose={tut(GESTE.haende_am_mund, BESORGT, 0.8, 6)} />
     <S
       n="sparkassenleitung"
       x={1240}
       y={790}
       basis={400}
-      pose={tut(GESTE.hoch('links'), AUFGEREGT, -0.8, -6)}
+      pose={tut(GESTE.hoch('links'), AUFGEBRACHT, -0.8, -6)}
     />
-    <S n="lehrer" x={470} y={870} pose={tut(GESTE.ohren_zu, AUFGEREGT, 0.8, 7)} />
+    <S n="lehrer" x={470} y={870} pose={tut(GESTE.ohren_zu, BESORGT, 0.8, 7)} />
     <S
       n="buergermeister"
       blick="rechts"
       x={700}
       y={910}
-      pose={seite({ oberarm_fern: 88, unterarm_fern: 48, kopf: -6 }, AUFGEREGT)}
+      pose={seite(
+        { oberarm_fern: 88, unterarm_fern: 48, kopf: -6 },
+        { ...BESORGT, auf: 0.45, rund: 1, winkel: -5 },
+      )}
     />
-    <S n="feuerwehrfrau" x={985} y={860} pose={tut(GESTE.jubel, AUFGEREGT, 0.6, -5)} />
+    <S n="feuerwehrfrau" x={985} y={860} pose={tut(GESTE.jubel, AUFGEBRACHT, 0.6, -5)} />
     <S
       n="oma"
       blick="links"
       x={1150}
       y={925}
-      pose={seite({ oberarm_fern: 112, unterarm_fern: 26, hand_form_fern: 'zeigen' }, AUFGEREGT)}
+      pose={seite({ oberarm_fern: 112, unterarm_fern: 26, hand_form_fern: 'zeigen' }, AUFGEBRACHT)}
     />
     <S
       n="tierforscherin"
       blick="links"
       x={1400}
       y={900}
-      pose={seite({ ...ZEIGT, kopf: 6 }, AUFGEREGT)}
+      pose={seite({ ...ZEIGT, kopf: 6 }, AUFGEBRACHT)}
     />
-    <S n="handwerkerin" x={1610} y={910} pose={tut(GESTE.winken('rechts'), AUFGEREGT, -0.9, -7)} />
+    <S n="handwerkerin" x={1610} y={910} pose={tut(GESTE.winken('rechts'), BESORGT, -0.9, -7)} />
     <Laut text="aber! wie? jetzt?" x={760} y={400} groesse={54} dreh={-4} />
   </Saal>
 );
@@ -752,10 +758,25 @@ const Lautsprecher = nah(TieferTon, 1890, 700, 210);
 const WerWarDas = hinein(Antwort, 1014, 602, 95);
 const BinTakt = hinein(Antwort, 1480, 520, 210);
 /* Kleiner Schwenk: von der Band hinüber zum Krater, der gerade aufwacht */
+/* Kamerafahrt vom Vulkan durch den Ort bis an das Bürgerhaus, ein Weg in drei Ausschnitten */
+const Fahrt = ({ x, y, hoehe }) => (
+  <Blick x={x} y={y} hoehe={hoehe}>
+    <Vulkanwiese />
+  </Blick>
+);
+const FahrtAb = () => <Fahrt x={800} y={400} hoehe={760} />;
+const FahrtOrt = () => <Fahrt x={1230} y={470} hoehe={250} />;
+const FahrtHaus = () => <Fahrt x={1545} y={484} hoehe={84} />;
 const Schwenkziel = hinein(Antwort, 640, 280, 520);
 const Abendkurs = () => <OmaKommt x={960} y={628} hoehe={115} ruhig />;
 const Mammutauge = nah(Fels, 1250, 700, 250);
-const Tropfen = nah(Stuhl, 735, 480, 230);
+const Tropfen = () => (
+  <Blick x={735} y={470} hoehe={190}>
+    <Vulkanwiese>
+      <Traene x={738} y={486} mass={0.95} dreh={-30} />
+    </Vulkanwiese>
+  </Blick>
+);
 const Loch = nah(Stuhl, 870, 850, 300);
 const Geweint = nah(Stuhl, 1180, 532, 125);
 const Regenwurm = () => (
@@ -766,6 +787,7 @@ const Regenwurm = () => (
   </Blick>
 );
 const Rat = hinein(Sitzung, 712, 682, 130);
+const WenBauen = hinein(Sitzung, 480, 590, 150);
 const Warum = hinein(Sitzung, 985, 600, 170);
 const Kuhgesicht = hinein(Bau, 790, 640, 260);
 const Stiefel = nah(Anschluss, 1400, 930, 210);
@@ -869,8 +891,8 @@ export const SZENEN = [
         Abendkurs,
         'Auf die Frage wird Oma ganz ruhig, ohne eine Miene zu verziehen.',
         [
-          ['Oma', 'Abendkurs. Drei Semester.'],
-          ['Oma', 'Der Vulkan ist schwer am Suchen.'],
+          ['Oma', 'Abendkurs. Drei Semester. Die Seminarleiterin war ein heißer Feger.'],
+          ['Oma', 'Der Vulkan ist schwer am Sicken.'],
         ],
       ],
       ['Detail', Mammutauge, 'Unter dem Moos: ein uraltes Auge.'],
@@ -884,7 +906,7 @@ export const SZENEN = [
           ['Oma', 'Ausgestorben.'],
         ],
       ],
-      ['Detail', Tropfen, 'Ein einzelner Lavatropfen läuft den Hang herunter.'],
+      ['Detail', Tropfen, 'Eine einzelne Träne aus Lava läuft den Hang herunter.'],
       [
         'Detail',
         Loch,
@@ -903,6 +925,13 @@ export const SZENEN = [
   {
     titel: '3. Fertig bis acht',
     bilder: [
+      ['Totale, Kamerafahrt', FahrtAb, 'Die Kamera löst sich vom Vulkan und fährt auf den Ort zu.'],
+      ['Halbtotale, Kamerafahrt', FahrtOrt, 'Dieselbe Fahrt, dicht über die Dächer.'],
+      [
+        'Nah, Kamerafahrt',
+        FahrtHaus,
+        'Vor dem Bürgerhaus wird sie langsam. Drinnen ist Licht, man hört Stimmen, dann geht es durch die Tür.',
+      ],
       [
         'Totale',
         Sitzung,
@@ -925,10 +954,19 @@ export const SZENEN = [
         [['Feuerwehrfrau', 'Warum zum Teufel ein Mammut?']],
       ],
       [
+        'Ganz nah',
+        WenBauen,
+        'Der Lehrer nimmt die Hände nicht von den Ohren.',
+        [['Lehrer', 'Wen wollen wir bauen?']],
+      ],
+      [
         'Detail',
         Plan,
         'Statt einer Antwort kommt der Bauplan auf den Tisch.',
-        [['Handwerkerin', 'So bauen wir ihn: Kuh, Kinoteppich, Staubsaugerschlauch.']],
+        [
+          ['Handwerkerin', 'Ja, wir bauen Gerd. Gerd, das Mammut.'],
+          ['Handwerkerin', 'Kuh, Kinoteppich, Staubsaugerschlauch.'],
+        ],
       ],
       ['Nah', Kuhgesicht, 'Die Kuh nimmt die Rolle sehr ernst.'],
       [
@@ -937,7 +975,7 @@ export const SZENEN = [
         'Alle bauen.',
         [
           ['Tierforscherin', 'Mehr Eiszeit!'],
-          ['Handwerkerin', 'Mehr Eiszeit hab ich nicht da.'],
+          ['Handwerkerin', 'Mehr Eiszeit hamwa net.'],
         ],
       ],
       ['Detail, am Boden', Stiefel, 'Omas Stiefel. Sie legt ein Kabel vom Bass zum Gerd.'],
