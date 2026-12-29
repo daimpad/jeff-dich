@@ -51,6 +51,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Vor der Bühne steht kein Absperrgitter oder Geländer, das gibt es beim Festival nicht.
 - Auf der Bühne stehen die Füße der Band immer hinter den Monitorboxen, nie davor.
 - Belebte Pilze sind gut, aber fein gezeichnet und nicht zu wild.
+- Eine Gitarre hat immer 6 Saiten, ein Bass immer 4.
 - Wiederkehrende Elemente kommen aus der [Bibliothek](shared/brand/bibliothek/README.md) und werden nicht neu gebaut.
 
 ## 4. Figuren
