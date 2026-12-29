@@ -5,6 +5,7 @@ Zeichen: logo(), regenbogenflagge(), anarchie(). Keine Waffen, nichts nach Hallo
 
 import math
 
+from bewegung import lebt, nur_bewegt, rege, teil
 from freihand import eck, eck_d, kasten, schrift, stab, strich
 from metal import monogramm
 from rock import CI_GOLD, CI_GRUEN
@@ -33,6 +34,10 @@ def logo(b=100, farbe=KNOCHEN):
 
 def regenbogenflagge(b=120, h=76, welle=5):
     """Regenbogenflagge aus Stoff mit leicht ausgefranstem Rand, Mitte bei 0/0."""
+    if lebt():
+        from elemente import tuch
+        return f'<g transform="translate({-b / 2:g} {-h / 2:g})" data-teil="tuch">{tuch(b, h, welle, 18)}<path d="M0 0V{h}" fill="none" stroke="#0D0E0E" stroke-width="3"/></g>'
+
     def y(x, t):
         return -h / 2 + h * t + math.sin((x / b + 0.5) * math.pi * 2) * welle
 
@@ -87,16 +92,34 @@ def riss(x, y, l, w=90, seed=1, k=0.8):
     return pfad(spitz(pts, False), 'none', k) + o
 
 
-def kerze(h=46, an=True, b=14):
-    """Tropfkerze mit Wachsnasen; Nullpunkt = Fuß."""
+def dampffahne(x, y, h=34, anz=6, r=8, farbe='#FBF6E9'):
+    """Dampf über heißen Getränken als runde Schwaden; nur in der bewegten Fassung. Keine S-Linien, die erinnern an Runen."""
+    if not lebt():
+        return ''
+    o = ''
+    for i in range(anz):
+        q = r * (1, 0.75, 1.15, 0.8, 0.95, 0.7)[i % 6]
+        ball = rund([(math.cos(w) * q * (1.25 if j % 2 else 1), math.sin(w) * q * (0.8 if j % 3 else 1)) for j, w in enumerate(k * math.pi / 3.5 for k in range(7))], True)
+        o += teil('steigen', f'<path fill="{farbe}" d="{ball}" transform="translate({x + (0, -2.5, 1.5, 3, -1)[i % 5]:g} {y - h / 2:g})"/>', i * 4 / anz, d=4, h=h, x=(2.5, -3)[i % 2], name='dampf')
+    return nur_bewegt(f'<g opacity=".3">{o}</g>')
+
+
+def glanz(x, y, r=10, v=0.0, farbe='#FBF6E9'):
+    """Kurzes Aufblitzen als vierstrahliger Stern; nur in der bewegten Fassung."""
+    d = 'M' + 'L'.join(f'{math.cos(i * math.pi / 4) * q:.1f} {math.sin(i * math.pi / 4) * q:.1f}' for i, q in enumerate([r, r * 0.16] * 4)) + 'Z'
+    return nur_bewegt(f'<g transform="translate({x:g} {y:g})">' + teil('funkeln', f'<path fill="{farbe}" d="{d}"/>', v, name='glanz') + '</g>')
+
+
+def kerze(h=46, an=True, b=14, v=0.0):
+    """Tropfkerze mit Wachsnasen; Nullpunkt = Fuß. v = Versatz der Flamme in Sekunden."""
     o = ''
     if an:
-        o += ''.join(f'<circle cx="0" cy="{-h - 14}" r="{r}" fill="{GLUT}" fill-opacity=".14"/>' for r in (40, 24))
+        o += rege('glimmen', ''.join(f'<circle cx="0" cy="{-h - 14}" r="{r}" fill="{GLUT}" fill-opacity=".14"/>' for r in (40, 24)), v, name='schein')
     r = b / 2
     d = f'M{-r} 0L{-r - 1} {-h * 0.45}Q{-r - 5} {-h * 0.6} {-r} {-h * 0.72}L{-r + 1} {-h}Q0 {-h - 4} {r} {-h + 2}L{r + 1} {-h * 0.62}Q{r + 6} {-h * 0.44} {r} {-h * 0.3}L{r + 1} 0Z'
     o += pfad(d, KNOCHEN) + pfad(f'M{-r * 0.2} {-h + 4}Q{-r * 0.6} {-h * 0.7} {-r * 0.1} {-h * 0.55}M{r * 0.5} {-h * 0.3}V-3', 'none', 0.6) + strich([(0, -h - 1), (1, -h - 7)], 0.9)
     if an:
-        o += pfad(f'M-5 {-h - 7}Q-8 {-h - 17} 2 {-h - 32}Q2 {-h - 22} 7 {-h - 15}Q8 {-h - 7} 1 {-h - 5}Q-3 {-h - 5} -5 {-h - 7}Z', GOLD, 0.8)
+        o += rege('flackern', pfad(f'M-5 {-h - 7}Q-8 {-h - 17} 2 {-h - 32}Q2 {-h - 22} 7 {-h - 15}Q8 {-h - 7} 1 {-h - 5}Q-3 {-h - 5} -5 {-h - 7}Z', GOLD, 0.8), v, name='flamme')
     return o
 
 
@@ -118,8 +141,8 @@ def geweih(hoerer=True):
     o += strich([(-26, -84), (-14, -34)], 0.6) + strich([(24, -86), (13, -36)], 0.6)
     if hoerer:
         b = 'M-49 -62C-54 -128 54 -128 49 -62'
-        o += pfad(b, 'none', 3.6) + pfad(b, 'none', 1.8, linie=BLUT)
-        o += ''.join(kasten(x, -78, 20, 42, BLUT, 1, 7, 2) for x in (-61, 41))
+        k = pfad(b, 'none', 3.6) + pfad(b, 'none', 1.8, linie=BLUT)
+        o += rege('pendeln', k + ''.join(kasten(x, -78, 20, 42, BLUT, 1, 7, 2) for x in (-61, 41)), um=(0, -108), grad=2, name='kopfhörer')
     return o
 
 
@@ -151,7 +174,8 @@ def spiegelplektrum(g=132):
     for dx, f in ((2.5, SCHWARZ), (0, CI_GOLD)):
         i += f'<g transform="translate({dx} {my - g * 0.08 + dx:.1f})">{logo(g * 0.52, f)}</g>'
     kette = ''.join(kreis(0, 6 + j * 11, 4 if j % 2 else 6, 'none', 0.9, ry=7) for j in range(5))
-    return kette + maske(d, i) + pfad(d, 'none', 1.2)
+    o = kette + maske(d, i) + pfad(d, 'none', 1.2) + ''.join(glanz(g * a, my + g * b, g * r, v) for a, b, r, v in ((-0.26, -0.3, 0.13, 0), (0.22, -0.16, 0.1, 1.1), (-0.12, 0.12, 0.09, 2), (0.3, -0.38, 0.08, 1.6)))
+    return rege('pendeln', o, um=(0, 0), d=6, grad=2.5, name='kette')
 
 
 def ranke(pts, seed=1, dicke=7, farbe=DORN):
@@ -169,12 +193,13 @@ def ranke(pts, seed=1, dicke=7, farbe=DORN):
 def distel():
     """Vertrocknete Disteln in einer verbeulten Farbtonne. 100 breit, 140 hoch."""
     o = ''
-    for x, y, w in ((-26, -108, -18), (4, -134, 3), (30, -100, 22)):
-        o += pfad(strom([(x * 0.3, -44), (x * 0.55, -74), (x, y)], [6, 5, 4]), '#39422F')
-        o += ''.join(pfad(spitz([(x * 0.5, q), (x * 0.5 + s * 19, q - 15), (x * 0.55, q - 9)]), '#39422F', 0.7) for q, s in ((-62, -1), (-74, 1), (-86, -1)))
+    for i, (x, y, w) in enumerate(((-26, -108, -18), (4, -134, 3), (30, -100, 22))):
+        s_ = pfad(strom([(x * 0.3, -44), (x * 0.55, -74), (x, y)], [6, 5, 4]), '#39422F')
+        s_ += ''.join(pfad(spitz([(x * 0.5, q), (x * 0.5 + s * 19, q - 15), (x * 0.55, q - 9)]), '#39422F', 0.7) for q, s in ((-62, -1), (-74, 1), (-86, -1)))
         kopf = ''.join(f'M{a * 0.5} 0L{a * 1.7} -23' for a in (-9, -5, 0, 5, 9))
-        o += f'<g transform="translate({x} {y}) rotate({w})">' + pfad(spitz([(-8, -6), (-16, -24), (-8, -18), (-5, -29), (0, -19), (6, -29), (8, -18), (16, -23), (8, -6)]), '#5B2F6B', 0.8)
-        o += pfad(kopf, 'none', 0.5) + kreis(0, 0, 10, '#39422F', 0.9, ry=9) + '</g>'
+        s_ += f'<g transform="translate({x} {y}) rotate({w})">' + pfad(spitz([(-8, -6), (-16, -24), (-8, -18), (-5, -29), (0, -19), (6, -29), (8, -18), (16, -23), (8, -6)]), '#5B2F6B', 0.8)
+        s_ += pfad(kopf, 'none', 0.5) + kreis(0, 0, 10, '#39422F', 0.9, ry=9) + '</g>'
+        o += rege('schaukeln', s_, i * 1.3, um=(x * 0.3, -44), grad=2.5, name='distel')
     t = eck_d([(-27, -48), (27, -48), (24, 0), (-24, 0)], 3)
     o += pfad(t, EISEN, 0) + maske(t, pfad('M8 -50Q14 -24 6 4H40V-50Z', EISEN2, 0) + pfad(spitz([(-30, -8), (-18, -16), (-10, -8), (2, -13), (6, 4), (-30, 4)]), '#6A3A22', 0)) + pfad(t)
     return o + strich([(-26, -33), (26, -32)], 0.9) + kasten(-30, -52, 60, 8, EISEN, 1, 3, 2)
@@ -182,8 +207,8 @@ def distel():
 
 def bus(an=False):
     """Alter Linienbus als Tourbus: Rammbügel, Rinderschädel am Kühler, gesprungene Scheibe, Boxen auf dem Dach."""
-    o = ''.join(kasten(x, -28, 32, 30, SCHWARZ, 1, 5) for x in (-74, 42))
-    o += ''.join(stab([(s * 80, -148), (s * 100, -138)], 5, SCHWARZ, 0.5) + kasten(s * 100 - 8, -142, 16, 36, SCHWARZ, 1, 4, 2) for s in (-1, 1))
+    raeder = ''.join(kasten(x, -28, 32, 30, SCHWARZ, 1, 5) for x in (-74, 42))
+    o = ''.join(stab([(s * 80, -148), (s * 100, -138)], 5, SCHWARZ, 0.5) + kasten(s * 100 - 8, -142, 16, 36, SCHWARZ, 1, 4, 2) for s in (-1, 1))
     # Dachlast
     o += kasten(-58, -206, 44, 32, RUSS, 1, 3) + kreis(-36, -190, 11, EISEN, 0.8) + kreis(-36, -190, 4, SCHWARZ, 0) + kasten(-10, -200, 62, 26, '#3A2A1E', 1, 3) + strich([(6, -200), (6, -174)], 0.8) + strich([(36, -200), (36, -174)], 0.8)
     k = [(-80, -166), (-68, -178), (68, -178), (80, -166), (86, -22), (-86, -22)]
@@ -199,7 +224,8 @@ def bus(an=False):
     o += kasten(-34, -78, 68, 46, SCHWARZ, 1, 4) + ''.join(strich([(x, -74), (x, -36)], 0.9, linie=EISEN) for x in range(-27, 33, 9))
     for x in (-60, 60):
         hell = an or x < 0
-        o += (''.join(f'<circle cx="{x}" cy="-54" r="{r}" fill="{GOLD}" fill-opacity=".2"/>' for r in (36, 22)) if an else '') + kreis(x, -54, 14, EISEN) + kreis(x, -54, 9.5, GOLD if hell else '#8E8868', 0.8)
+        o += (rege('glimmen', ''.join(f'<circle cx="{x}" cy="-54" r="{r}" fill="{GOLD}" fill-opacity=".2"/>' for r in (36, 22)), x / 60, name='scheinwerfer') if an else '') + kreis(x, -54, 14, EISEN) + kreis(x, -54, 9.5, GOLD if hell else '#8E8868', 0.8)
     o += riss(54, -60, 14, 50, 9, 0.6) + setze(plektrum, 0, -33, 0.46)
     o += stab([(-82, -26), (82, -26)], 9, EISEN, 1)
-    return o
+    # Der Motor läuft: Aufbau zittert, die Räder stehen
+    return raeder + rege('schweben', o, d=0.5, h=1.4, name='aufbau')

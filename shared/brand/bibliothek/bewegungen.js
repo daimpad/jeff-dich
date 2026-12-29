@@ -165,6 +165,16 @@ export const BEWEGUNGEN = {
     "aussen": false,
     "css": ".wittern{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}\n.wittern{--d:12s;--a:5deg;animation-name:wittern;animation-duration:var(--d);animation-timing-function:ease-in-out}\n@keyframes wittern{0%,18%,100%{transform:none}28%,52%{transform:rotate(var(--a))}62%,84%{transform:rotate(calc(var(--a)*-.6))}}\n@media (prefers-reduced-motion:reduce){.wittern{animation:none}}\n"
   },
+  "hub": {
+    "titel": "fährt nach unten, wartet und fährt wieder hoch",
+    "aussen": false,
+    "css": ".hub{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}\n.hub{--d:12s;--h:14px;animation-name:hub;animation-duration:var(--d);animation-timing-function:ease-in-out}\n@keyframes hub{0%,12%,88%,100%{transform:none}40%,60%{transform:translateY(var(--h))}}\n@media (prefers-reduced-motion:reduce){.hub{animation:none}}\n"
+  },
+  "schere": {
+    "titel": "Schere unter der Plattform faltet sich zusammen",
+    "aussen": false,
+    "css": ".schere{animation:0s linear infinite;animation-play-state:var(--lauf,running);animation-delay:calc(var(--v,0s) - var(--t,0s))}\n.schere{--d:12s;--s:.5;animation-name:schere;animation-duration:var(--d);animation-timing-function:ease-in-out}\n@keyframes schere{0%,12%,88%,100%{transform:none}40%,60%{transform:scaleY(var(--s))}}\n@media (prefers-reduced-motion:reduce){.schere{animation:none}}\n"
+  },
   "flattern": {
     "titel": "schneller Flügelschlag",
     "aussen": false,

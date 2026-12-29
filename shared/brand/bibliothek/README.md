@@ -43,6 +43,9 @@ Teile an, `versatz` bringt mehrere gleiche Elemente aus dem Gleichschritt. Auch 
 
 3. Eintragen, je nach Modul: in `ELEMENTE` (`bibliothek.py`) oder wie bisher im Verzeichnis des Moduls (`OBJEKTE`, `MOEBEL` …).
    Titel und Thema für Letztere stehen in `OBJEKT_TITEL`. Eine bewegliche Fassung entsteht von selbst, sobald `teil()` vorkommt.
+   Gegenstände stehen auch in Szenen und Räumen, dort sollen sie ruhen. Ihre Teile deshalb mit `rege()` statt `teil()` umschließen und
+   Zutaten wie Dampf oder Funken mit `nur_bewegt()`: Beides wirkt nur in der Bibliothek, alle anderen Bilder bleiben unverändert.
+   Braucht die bewegte Fassung mehr Platz, steht ihr Ausschnitt als dritter Wert im Verzeichnis.
 4. `python3 tools/umgebungen/bauen.py`, danach die Übersicht ansehen.
 
 Figuren und andere fremde Quellen: eine JSON-Datei in `eintraege/` mit `id`, `titel`, `thema`, `datei` (relativ zu `shared/brand`,

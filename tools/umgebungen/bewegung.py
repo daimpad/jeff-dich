@@ -8,6 +8,7 @@ Neue Bewegung: Zeile in BEWEGUNGEN ergänzen. Die Dauer muss ein Teiler von 12 S
 """
 
 import re
+from contextlib import contextmanager
 
 from zeichnen import n, pfad, rund
 
@@ -68,6 +69,8 @@ BEWEGUNGEN = {
     'tauchen': ('6s', 'ease-in-out', '50% 100%', 'hebt und senkt sich im Wasser', '0%,100%{transform:none}50%{transform:translateY(var(--h,10px))}'),
     'knicksen': ('6s', 'ease-in-out', '50% 100%', 'knickst zweimal kurz', '0%,56%,66%,76%,100%{transform:none}61%,71%{transform:translateY(var(--h,5px)) scaleY(.94)}'),
     'wittern': ('12s', 'ease-in-out', None, 'hebt den Kopf und lauscht', '0%,18%,100%{transform:none}28%,52%{transform:rotate(var(--a,5deg))}62%,84%{transform:rotate(calc(var(--a,5deg)*-.6))}'),
+    'hub': ('12s', 'ease-in-out', None, 'fährt nach unten, wartet und fährt wieder hoch', '0%,12%,88%,100%{transform:none}40%,60%{transform:translateY(var(--h,14px))}'),
+    'schere': ('12s', 'ease-in-out', None, 'Schere unter der Plattform faltet sich zusammen', '0%,12%,88%,100%{transform:none}40%,60%{transform:scaleY(var(--s,.5))}'),
     'flattern': ('.25s', 'linear', '50% 100%', 'schneller Flügelschlag', '0%,100%{transform:none}50%{transform:scaleY(.45) skewX(8deg)}'),
     'schwirren': ('6s', 'ease-in-out', '50% 50%', 'fliegt eine kleine Acht', '0%,100%{transform:none}12%{transform:translate(var(--x,18px),calc(var(--h,12px)*-1)) rotate(-6deg)}25%{transform:translate(calc(var(--x,18px)*1.5),0) rotate(5deg)}38%{transform:translate(var(--x,18px),var(--h,12px)) rotate(8deg)}62%{transform:translate(calc(var(--x,18px)*-1),calc(var(--h,12px)*-1)) rotate(-4deg)}75%{transform:translate(calc(var(--x,18px)*-1.5),0) rotate(3deg)}88%{transform:translate(calc(var(--x,18px)*-1),var(--h,12px)) rotate(-5deg)}'),
     'gleiten': ('12s', 'ease-in-out', '50% 50%', 'segelt in weitem Bogen', '0%,100%{transform:none}25%{transform:translate(var(--x,40px),calc(var(--h,10px)*-1)) rotate(-7deg)}50%{transform:translate(calc(var(--x,40px)*1.6),var(--h,10px)) rotate(4deg)}75%{transform:translate(calc(var(--x,40px)*.5),calc(var(--h,10px)*1.5)) rotate(9deg)}'),
@@ -125,10 +128,43 @@ def teil(klasse, inhalt, v=0.0, um=None, d=None, name=None, grad=None, ruhe='', 
     d = Dauer in Sekunden, name = Name des Teils für Katalog und Skripte, grad = Winkel, ruhe = Attribute für das stehende Bild.
     Weitere Werte werden zu CSS-Variablen in Pixeln, etwa h=8 für den Hub; `s` ist ein Faktor ohne Einheit.
     """
-    s = f'--v:{n(-abs(v)) if v else 0}s' + ''.join(f';--{k}:{f"{w:g}" if k == "s" else n(w) + "px"}' for k, w in werte.items())
+    # Flaggenbahnen brauchen einen genauen Versatz, sonst entstehen Stufen im Tuch
+    versatz = f'{-abs(v):.3g}' if v and klasse in ('welle', 'falte') else n(-abs(v)) if v else 0
+    s = f'--v:{versatz}s' + ''.join(f';--{k}:{f"{w:g}" if k == "s" else n(w) + "px"}' for k, w in werte.items())
     s += f';--a:{grad:g}deg' if grad is not None else ''
     s += (f';transform-box:view-box;transform-origin:{n(um[0])}px {n(um[1])}px' if um else '') + (f';--d:{d:g}s' if d else '')
     return f'<g class="{klasse}"' + (f' data-teil="{name}"' if name else '') + f' style="{s}"{ruhe}>{inhalt}</g>'
+
+
+# Gegenstände stehen in Szenen und Räumen still und bewegen sich nur in der Bibliothek. Deshalb gibt es ihre Teile nur in `lebendig()`.
+_lebendig = [False]
+
+
+@contextmanager
+def lebendig():
+    """In diesem Block gezeichnete Gegenstände bekommen ihre beweglichen Teile."""
+    _lebendig.append(True)
+    try:
+        yield
+    finally:
+        _lebendig.pop()
+
+
+def lebt():
+    return _lebendig[-1]
+
+
+def rege(klasse, inhalt, *a, unter='', **kw):
+    """Wie `teil()`, aber nur in der bewegten Fassung; sonst bleibt es bei der Zeichnung.
+
+    unter = Fläche, die beim Glimmen durchscheint, damit deckende Stellen nicht durchsichtig werden.
+    """
+    return unter + teil(klasse, inhalt, *a, **kw) if lebt() else inhalt
+
+
+def nur_bewegt(inhalt):
+    """Zutaten wie Funken oder Dampf, die im stehenden Bild fehlen, auch bei `prefers-reduced-motion`."""
+    return re.sub(r'(<g class="(?:steigen|funkeln|falte)"[^>]*)>', r'\1 opacity="0">', inhalt) if lebt() else ''
 
 
 def glutfluss(linien, k=1.15, farbe='#FFD774'):
