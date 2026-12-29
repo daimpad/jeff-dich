@@ -78,6 +78,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Natürliches Deutsch, keine Übersetzungen aus dem Englischen. Ab und zu Jugendsprache, Eifel und Rheinland dürfen klingen.
 - Nichts zeigen, was es beim Festival noch nicht gibt: kein Rollstuhl, der auf die Bühne fährt.
 - Rampen, Hublift und Rollstuhlpodest sind zurückgestellt und erscheinen in keinem Bild, bis neu entschieden wird.
+  Die Rollstuhlplätze im Kino und das Rollstuhlzeichen an der Bushaltestelle bleiben.
 - In Clips keine Shirts mit politischen Parolen.
 - Vorspann: höchstens 10 Sekunden, schnelle, dichte Collage nach dem Aufbau des Simpsons-Intros.
   Nur hier dürfen Figuren auch auf reinen Farbflächen erscheinen, ohne Szenenlicht und Standfläche, und die Band darf springen.
