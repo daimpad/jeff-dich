@@ -22,13 +22,5 @@
   {
     "datei": "6-bewegt.svg",
     "bewegt": true
-  },
-  {
-    "datei": "7-ruhend.svg",
-    "bewegt": false
-  },
-  {
-    "datei": "8-bewegt.svg",
-    "bewegt": true
   }
 ]
