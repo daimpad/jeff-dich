@@ -1,6 +1,7 @@
 # jeff-dich · Design-Artefakte
 
 Animationen und interaktive HTML/JS-Elemente für die WordPress-Seite (Divi 5) des Jeff Dich Festivals.
+Verbindliche Gestaltungsregeln: [`REGELN.md`](REGELN.md).
 Gestaltung nach der CI auf [jeff-dich.de/design](https://jeff-dich.de/design/); die Tokens stehen in
 [`shared/theme.css`](shared/theme.css).
 

@@ -55,4 +55,4 @@ Figuren und andere fremde Quellen: eine JSON-Datei in `eintraege/` mit `id`, `ti
 
 - Bewegungsgruppen tragen kein eigenes `transform`; Platzieren und Bewegen gehören in getrennte Gruppen. Ruhelage bei Bedarf über `ruhe=`.
 - Dauern sind Teiler von 12 Sekunden, dann schließt jede Schleife nahtlos. Neue Bewegungen als Zeile in `BEWEGUNGEN` ergänzen.
-- Bildregeln wie überall: keine Waffen, keine gezackten Blitze, kein Halloween; CI-Farben, wo sie passen.
+- Gestaltung: [`REGELN.md`](../../../REGELN.md).

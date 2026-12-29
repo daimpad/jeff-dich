@@ -1,0 +1,105 @@
+# Gestaltungsregeln
+
+Verbindlich für Bilder, Figuren, Szenen, Clips, Stimmen und Webseite. Hier steht nur, was ausdrücklich festgelegt wurde.
+
+- **Vorrang:** Diese Datei geht jeder README, Notiz und älteren Datei vor.
+- **Ändern:** nur nach ausdrücklicher Entscheidung. Die neue Regel ersetzt die alte, beide stehen nie nebeneinander.
+- **Unklar oder widersprüchlich:** nachfragen, nicht selbst auslegen. Vorschläge gehören nicht in diese Datei.
+
+Stand: 29.12.2026
+
+## 1. CI
+
+Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [`shared/theme.css`](shared/theme.css).
+
+| Farbe      | Wert      | Rolle    |
+| ---------- | --------- | -------- |
+| Dunkelgrün | `#002808` | Primär   |
+| Gold       | `#E9B628` | Sekundär |
+| Lila       | `#8300E9` | Akzent   |
+| Rot        | `#E42441` | Signal   |
+
+- Schrift: Alata Regular für Überschriften und Fließtext, Blaka nur für die Hauptüberschrift.
+- Schreibweise: „Jeff Dich Festival“, ohne Bindestrich, nicht durchgehend in Versalien.
+- In Szenen die CI-Farben immer wieder einsetzen, wo es nötig ist und passt.
+
+## 2. Zeichen und Symbolik
+
+- **Keine Waffen**, nirgendwo. Ausnahme: Der Auftrag verlangt sie genau.
+- **Kein Blitzzeichen**, es erinnert an das SS-Zeichen. Weglassen oder ersetzen durch Jeff-Dich-Logo, Regenbogenflagge oder Anarchiezeichen.
+- Erwünscht sind Zeichen der Inklusion, aber sparsam: Regenbogenflagge und Anarchiezeichen nicht in jedem Bild.
+- Ein bisschen spooky ist gut, **auf keinen Fall darf etwas an Halloween erinnern**.
+- Elemente des Punkrock kehren sichtbar immer wieder.
+
+## 3. Szenen und Räume
+
+- Stil „Metal-Plattencover“ für alle Landschaften, Räume und Gegenstände: dunkle Grün- und Petroltöne, Glut als Akzent.
+- Rau und wie von Hand gezeichnet, nicht geometrisch. Nicht kindlich, nicht quietschbunt.
+- Zwischen Realität und Fantasie: Die Eifel bleibt wiedererkennbar (Maare, kleine Kirche, Wald).
+- Räume: Der Zweck ist sofort klar, das Aussehen etwas überspitzt.
+- Vulkan: natürlich, etwas symmetrisch, nicht gestaucht, in verschiedenen Größen, überall nach dem Vorbild unseres Vulkans.
+  Keine Linie am vorderen Kraterrand, dort strömt die Lava aus.
+- Vulkan und Lava in Räumen und an Gebäuden zurückhaltend. Grillhütte, Backhaus und Haltestelle haben normale Dächer.
+- Belebte Pilze sind gut, aber fein gezeichnet und nicht zu wild.
+- Wiederkehrende Elemente kommen aus der [Bibliothek](shared/brand/bibliothek/README.md) und werden nicht neu gebaut.
+
+## 4. Figuren
+
+- Die ursprünglichen Gesichter der Band bleiben erhalten. Einfache, comicartige Vektorfiguren mit wenigen Farben und Schattierungen.
+- Richtige Hände mit Fingern. Linien schließen sich und sind gleichförmig.
+- Teamfiguren so ausarbeiten wie die Band, Proportionen und Kleidung nach der Vorlage: Köpfe nicht verkleinern, Kleidung nicht glätten.
+- Die Armform der Figur `elfe` ist gewollt.
+- `rapfigur` trägt vorerst ein Shirt ohne Schrift. Die Fassung mit Schrift bleibt als Variante erhalten.
+- Schultern und Arme locker, Hals und Kopf gehen weich ineinander über, keine starke Kieferlinie.
+- Figuren stehen immer im Licht ihrer Szene. Form, Gesicht und Farben bleiben dabei unverändert.
+- Figuren stehen auf einer sichtbaren Fläche: auf dem Weg, auf dem Boden, auf der Bühne. Niemand schwebt.
+
+## 5. Bewegung
+
+- Jede Bandfigur hat ihren eigenen Gang: aufrecht, nicht nach hinten gekippt, Knie wenig gewinkelt, Kopf ruhig, Arme locker.
+- Stampfen und Grooven nur in bestimmten Szenen.
+- Beim Sprechen kleine, subtile Mundbewegungen.
+- Räume bewegen sich ruhig, so wie in der jetzigen Fassung.
+
+## 6. Clips und Storys
+
+- Immer Hoch- und Querformat, von Anfang an.
+- Witzig, zugänglich, nicht zu ernst, mit positiver Botschaft. Keine Plattitüden; Haltung zeigen, statt Begriffe zu benennen.
+- Haltung: gegen Rassismus, inklusiv, demokratisch. Die Eifel ist weltoffene Heimat, die ganze Dorfgemeinschaft kommt vor.
+  Extrem rechte Parteien gehören nicht dazu.
+- Natürliches Deutsch, keine Übersetzungen aus dem Englischen. Ab und zu Jugendsprache, Eifel und Rheinland dürfen klingen.
+- Nichts zeigen, was es beim Festival noch nicht gibt: kein Rollstuhl, der auf die Bühne fährt.
+- Vorspann: höchstens 10 Sekunden, schnelle, dichte Collage nach dem Aufbau des Simpsons-Intros.
+- Abspann: dunkelgrüner CI-Grund, Namen nacheinander, darüber klein die Funktion in der Fließtextschrift, leicht schwankend wie ein
+  Comic-Strip. Links kommentiert der Muff argwöhnisch jeden Namen und wird am Ende weggeblasen. Ausblendung in ein Rohr, das Logo bleibt stehen.
+
+## 7. Der Muff
+
+- Er steht für rechte, ausländer- und schwulenfeindliche Haltungen. Diese werden nie als einzelner Mensch gezeigt.
+- Gestalt: Wollmaus, hellgrau, unauffällig, fast langweilig. Der gezeichnete Hintergrund (Nachtwiese) gehört dazu.
+- Wesen: träge, dümmlich, langsam, selbstbezogen. Erst bedrohlich, dann lächerlich. Nie als psychische Krankheit lesbar.
+- Nur dort, wo es politischer wird und eine Gegenposition braucht. Nicht glorifizieren, nicht mystifizieren, nicht an ihm abarbeiten;
+  niemand soll seine Position einnehmen können.
+
+## 8. Mundart und Stimmen
+
+- „Jeff dich“ ist Eifeler Platt für „hau ab“, gemeint ist das Gegenteil: eine Einladung an alle.
+- Aussprache „ieff disch“, [jɛf dɪʃ], mit deutschem J wie in „Jeden“. Geschrieben bleibt „Jeff dich“.
+- Festgelegte Sätze, Wortlaut nicht verändern:
+  - „Jeff dich.“
+  - „Un ihr? Kommt rein!“
+  - „Ah, der joode Muff“ (Sängerin, ironisch, weiches D)
+  - „Watt soll dat werden, wenn et fertisch is?“ (Muff, abschätzig verwundert)
+- Bezug ist die Mundart um Steiningen, nicht allgemein Rheinisch oder Kölsch. Formen Wort für Wort belegen, keine Lautregel übertragen.
+- Der Muff spricht mit der eingesprochenen Originalstimme, ohne Verfremdung. Rollstuhlfahrerin und Sängerin behalten ihre gewählten Stimmen.
+- Bestätigte Aufnahmen wiederverwenden. Neue Sätze zuerst mit kostenloser Leitspur planen.
+
+## Noch nicht entschieden
+
+Bis zur Entscheidung nicht als Regel behandeln und nichts Neues darauf aufbauen:
+
+- Schattierung der Band: flächig oder mit einem Schattenton wie die Teamfiguren.
+- Welche bewegliche Fassung der Band gilt: `figuren/rigs/` oder `figuren/baukasten/`.
+- Ob „Jeff dich“ nur dem Muff gelten darf und ob sein alter Satz „Und ich?“ bleibt.
+- Ob Rampen, Hublift und Rollstuhlpodest in Szenenbildern stehen dürfen.
+- Ob Shirts mit politischen Parolen in Clips vorkommen.

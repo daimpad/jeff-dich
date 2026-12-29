@@ -2,7 +2,7 @@
 'rollstuhl' schaltet die sitzende Fassung ein, 'grund' ist die Ruhehaltung im Rollstuhl."""
 from frontal import K
 from figuren import F,PAL
-from form import dunkler,straehnen,locken,groesser,gedreht,pts
+from form import dunkler,straehnen,locken,groesser,gedreht,pts,breiter
 import copy,math,rumpf
 def spiegel(q): return [(-x,y,c) for x,y,c in pts(q)]
 def toene(p,**k):
@@ -314,7 +314,7 @@ k.update(hals=404,taille=690,schulter=(126,416,36),ellbogen=(178,540,25),hand=(1
  becken='0,694! 122,690! 131,706 133,724',huefte=(66,738,67),schritt=788,schenkel=('3,770 6,790 10,806','133,756 132,780 127,804'),knie=(69,822,58),schiene=('14,852 20,878 24,898!','124,846 122,874 116,898!'),
  stiefel=(38,1.18,892,1004),umschlag=('22,886! 70,896 119,886! 115,914! 70,923 26,914!',[f'{x},{y} {x+(70-x)*.05:.1f},{y+22}' for x,y in((34,891),(46,893.5),(58,895),(70,896),(82,895),(94,893),(106,890.5))]),
  beinschatten=dict(schenkel=[('133,750 132,780 127,810',12)],schiene=[('126,836 124,870 117,890',10)]))
-PULLI='112,392! 134,424 127,462 129,506 144,550 151,600 147,652 128,692! 129,712! '
+PULLI='118,384! 150,406 162,436 154,470 157,508 176,550 187,600 180,652 154,692! 155,712! '
 def rippen(o,h,r=120,k=.0011): return [f'{x},{o-x*x*k:.1f} {x*.99:.1f},{o+h-x*x*k:.1f}' for x in range(-r,r+1,16)]
 def wuschelfigur_extra(T):
     # Druck: Schild mit Schriftzug
@@ -322,7 +322,7 @@ def wuschelfigur_extra(T):
     T.fl('rand',S,2.2).f('schild',[(x*.94-.2,538+(y-538)*.94,c) for x,y,c in pts(S)])
     rumpf.schrift(T,'NUR',-1,486,28,18,9.4,steig=.05); rumpf.schrift(T,'NEIN!',0,552,28,19,9.4,steig=-.05)
     # Bund und Innenseite der Kapuze
-    T.fl('top','0,706 60,701 128,686! 130,714! 62,731 0,735 -62,731 -130,714! -128,686! -60,701',2.4).ls(rippen(708,24),1.3)
+    T.fl('top','0,706 72,701 154,686! 156,714! 74,731 0,735 -74,731 -156,714! -154,686! -72,701',2.4).ls(rippen(708,24,144,.0008),1.3)
     return T.f('top_s','-128,350! 128,350! 104,410 54,444 0,470! -54,444 -104,410')
 def wuschelfigur_kragen(T):
     """Kapuzenrand und Baender liegen vor dem Kopf, damit das Fell den Kragen ganz ausfuellt"""
@@ -332,7 +332,7 @@ def wuschelfigur_kragen(T):
         T.l(q('24,452 28,484 25,520'),5).s('weiss',[q('24,452 28,484 25,520')],3).fl('metall',q('21.5,518! 29,518! 28,533! 22.5,533!'),1.4)
     return T.ls(['0,446 0,478'],1.6)
 def wuschelfigur_extra_hinten(T):
-    T.fl('top','0,706 60,701 128,686! 130,714! 62,731 0,735 -62,731 -130,714! -128,686! -60,701',2.4).ls(rippen(708,24),1.3)
+    T.fl('top','0,706 72,701 154,686! 156,714! 74,731 0,735 -74,731 -156,714! -154,686! -72,701',2.4).ls(rippen(708,24,144,.0008),1.3)
     return T
 def wuschelfigur_kapuze(T):
     T.fl('top','-126,340! -146,364 -140,402 -98,450 -44,484 0,492 44,484 98,450 140,402 146,364 126,340! 70,378 0,390 -70,378').sch('top_s',('-140,402 -98,450 -44,484 0,492 44,484 98,450 140,402',-13))
@@ -344,24 +344,34 @@ k['armlinien']={n:tief(v) for n,v in k['armlinien'].items()}; k['schatten']={n:t
 for n in('ellbogen','hand'): q=pts(tief(f'{k[n][0]},{k[n][1]}'))[0]; k[n]=(q[0],q[1],*k[n][2:])
 k['hand']=(*k['hand'][:2],k['hand'][2]+8,*k['hand'][3:]); k['schulter']=(S_[0]+7,S_[1]+24,S_[2])
 k['oberarmfarbe']=_rotarm(*map(tief,ROT))
+# Sehr gedrungen: Arme kraeftiger und weiter aussen, Huefte und Beine breiter
+S_=k['schulter']; weit_=lambda v:breiter(v,1.2,S_[0],S_[0]+26)
+for n in('oberarm','unterarm','aermel','aermellinien'): k[n]=weit_(k[n])
+k['armlinien']={n:weit_(v) for n,v in k['armlinien'].items()}; k['schatten']={n:weit_(v) for n,v in k['schatten'].items()}
+k['oberarmfarbe']=_rotarm(*('164.5,528! 180,528 205,523.5 228,514! 231.8,534 230.3,551! 226,546 220,554 212,547 204,557 196,549 189,558 180,550 172,559 168.5,550!',
+ '168.5,550! 172,559 180,550 189,558 196,549 204,557 212,547 220,554 226,546 230.3,551! 228.6,562! 225,558 216,567 207,559 197,568 187,560 178,566 171,562!','163,528 167,542 171,561'))
+k['ellbogen']=(S_[0]+26+(k['ellbogen'][0]-S_[0])*1.2,k['ellbogen'][1],30); k['hand']=(S_[0]+26+(k['hand'][0]-S_[0])*1.2,*k['hand'][1:4],1.36); k['schulter']=(S_[0]+26,S_[1],43)
+for n in('becken','schenkel','schiene','umschlag'): k[n]=breiter(k[n],1.14)
+k['beinschatten']=breiter(k['beinschatten']['schenkel'],1.14),breiter(k['beinschatten']['schiene'],1.14); k['beinschatten']=dict(schenkel=k['beinschatten'][0],schiene=k['beinschatten'][1])
+k.update(huefte=(75,738,76),knie=(79,822,66),stiefel=(46,1.22,892,1004))
 HA='-46,330! -46,372 -118,386! -120,470! 120,470! 118,386! 46,372 46,330!'
-FAL=['-116,470 -90,482 -62,482','116,470 96,482 80,484','-138,640 -110,664 -76,672','138,644 112,668 84,676','-60,676 -20,684 24,682']
-k['vorn']=dict(hals=HA,halslinien=['0,400 0,401'],hosenlinien=['0,736 2,752 -2,774','-34,748 -60,768 -92,772','34,746 62,764 96,768','12,792 40,784 66,786'],schenkellinien=['24,800 50,808 82,804'],schienenlinien=['30,866 56,874 86,870'],extra=wuschelfigur_extra,ueberkopf=wuschelfigur_kragen,
- top=dict(form='0,372 40,372 80,374 '+PULLI+'60,730 0,735!',linien=FAL[:2],fein=FAL[2:],schatten=[('124,450 128,500 144,550 151,600 147,652 129,690',15)],flaechen=['-140,650! -90,680 0,692 90,680 140,650! 128,692! 60,704 0,708 -60,704 -128,692!']))
-k['hinten']=dict(hals=HA,halslinien=[],hosenlinien=['0,736 2,764 0,784'],gesaess=['36,752! 96,746! 98,786! 68,798! 38,790!'],gesaesslinien=['37,759 96.4,753'],schenkellinien=['24,806 50,814 82,810'],schienenlinien=['30,866 56,874 86,870'],extra=wuschelfigur_extra_hinten,ueberkopf=wuschelfigur_kapuze,
- top=dict(form='0,372 40,372 80,374 '+PULLI+'60,730 0,735!',linien=['-112,480 -84,492 -52,492','112,480 84,492 52,492'],fein=['-136,640 -104,660 -66,664','136,640 104,660 66,664','-30,560 0,568 34,562'],schatten=[('124,450 128,500 144,550 151,600 147,652 129,690',15)]))
+FAL=['-142,474 -116,488 -88,488','142,474 118,488 98,490','-168,640 -134,664 -92,672','168,644 136,668 102,676','-60,676 -20,684 24,682']
+k['vorn']=dict(hals=HA,halslinien=['0,400 0,401'],hosenlinien=['0,736 2,752 -2,774','-34,748 -60,768 -92,772','34,746 62,764 96,768','12,792 40,784 66,786'],schenkellinien=['28,786 56,794 90,790'],extra=wuschelfigur_extra,ueberkopf=wuschelfigur_kragen,
+ top=dict(form='0,372 40,372 80,374 '+PULLI+'60,730 0,735!',linien=FAL[:2],fein=FAL[2:],schatten=[('154,470 157,508 176,550 187,600 180,652 154,690',17)],flaechen=['-172,650! -108,680 0,692 108,680 172,650! 154,692! 72,704 0,708 -72,704 -154,692!']))
+k['hinten']=dict(hals=HA,halslinien=[],hosenlinien=['0,736 2,764 0,784'],gesaess=['36,752! 96,746! 98,786! 68,798! 38,790!'],gesaesslinien=['37,759 96.4,753'],schenkellinien=['28,790 56,798 90,794'],extra=wuschelfigur_extra_hinten,ueberkopf=wuschelfigur_kapuze,
+ top=dict(form='0,372 40,372 80,374 '+PULLI+'60,730 0,735!',linien=['-138,484 -104,498 -66,498','138,484 104,498 66,498'],fein=['-166,640 -126,660 -80,664','166,640 126,660 80,664','-30,560 0,568 34,562'],schatten=[('154,470 157,508 176,550 187,600 180,652 154,690',17)]))
 K['wuschelfigur']=k
 f=copy.deepcopy(F['fotofigur'])
 for n in('armfarbe','unterarmfarbe','kappenrippen'): f.pop(n)
 f['risse']=dict(schenkel=[]); f['muetze']=[]
-SK='66,214 100,196 138,200 176,222 204,262 224,308 238,350 232,408 192,450 130,478 82,472 52,448 38,414 32,374 39,332 38,290 46,246'
+SK='66,214 100,196 138,200 176,222 204,262 224,308 238,350 232,408 192,450 130,482 74,484 28,470 0,442 -8,406 4,368 24,330 36,290 46,246'
 def wuschel_seite(t):
     import koepfe
     from form import wuschel
     koepfe.bunt(t,wuschel(SK,50,6,7),(240,272,352,386,422))
     t.ls(['100,226 110,216 120,222','160,240 170,230 180,240','190,300 200,290 210,302','140,310 150,300 160,310','186,380 196,372 206,384','130,400 142,392 152,402','96,420 108,414 118,422','90,262 100,252 110,262'],1.4)
     t.ls(['150,330 156,342 170,344 178,332'],1.8)
-    t.fl('gelb','44,324! 30,328 24,338 30,346 44,348!',2.6).ls(['44,324 46,336 44,348'],1).f('gelb','42,325! 50,325! 50,347! 42,347!')
+    t.fl('gelb','34,320! 18,323 10,333 16,343 32,346!',2.6).ls(['34,320 36,333 32,346'],1).f('gelb','31,321.6! 42,321.6! 42,344.4! 29,344.4!')
 def wuschel_auge(t): t.k('auge',66,318,10.5,2.6,13.4).k('linie',62.6,318,5.6,0,9.4).k('iris',61.8,318,4.2,0,7.4).k('weiss',60.6,314.6,1.5,0)
 f.update(kopf=wuschel_seite,auge=wuschel_auge,nacken=(132,410),huefte=(104,738,72),knie=(104,824,58),boot=(8,152,892,1001),becken=('0,700! 14,714 26,726','186,724 192,712 196,700!'),
  schenkel=('36,776 40,792 44,806','174,764 170,786 164,806'),schiene=('52,852 60,878 66,900!','158,850 154,876 150,900!'),umschlag=('60,886! 108,895 156,885! 153,913! 108,922 64,913!',[f'{x},{y} {x+(108-x)*.05:.1f},{y+22}' for x,y in((74,890),(86,892.5),(98,894),(110,894.5),(122,893.5),(134,891.5),(145,889))]),
@@ -370,19 +380,28 @@ f.update(kopf=wuschel_seite,auge=wuschel_auge,nacken=(132,410),huefte=(104,738,7
  aermel=('104,470! 98,430 106,398 124,382 150,380 174,394 186,430 188,474! 162,484 130,484!',['104.6,463 130,476.6 162,476.6 187.6,467','124,420 122,440 126,456','170,420 174,436 172,452']),
  oberarmfarbe=lambda t:t.f('rot','108.5,470! 183,470! 176,500 173,520 166,514 156,526 146,516 134,526 126,514!'),
  haar='120,300! 130,300! 130,310!',haarlinien=[],ohr='120,300! 124,300! 124,304!',ohrlinien=[],gesicht='100,300! 120,300! 120,330!',gesichtlinie='110,310 112,312',kiefer='60,366! 90,372! 80,384! 62,380!',kieferlinie='66,374 74,378',kieferpunkt=(120,366),kieferlinien=[],nase=[],
- lippen=('100,300! 104,300! 104,304!','70,374! 74,374! 74,378!'),oben='42,366 50,372 60,368 70,374 82,370 92,362',unten='42,366 50,372 60,368 70,374 82,370 92,362',zaehne=0,
+ lippen=('100,300! 104,300! 104,304!','70,374! 74,374! 74,378!'),oben='22,368 32,375 43,370 55,377 68,372 79,363',unten='22,368 32,375 43,370 55,377 68,372 79,363',zaehne=0,
  braue='46,300! 56,290 72,288 84,296! 72,292.4 58,294',weiss='66,310! 70,310! 70,314!',iris=(66,318,3,4),lid='54,318 66,306 78,318',unten_lid='54,318 66,330 78,318',zu='54,316 66,324 80,316',
  schatten=dict(oberarm=[],aermel=[('top_s',('174,394 186,430 188,472',9))],unterarm=[('haut_s',('172,562 156,594 134,622',8))],schenkel=[('hose_s',('176,756 170,786 162,814',13))],schiene=[('hose_s',('160,836 156,870 151,890',10))]))
 def wuschel_kapuze(t):
-    t.fl('top','26,440! 62,450 112,440 164,410 208,370 234,330! 258,344 268,384 250,426 206,456 150,482 96,490 48,480 22,460!').sch('top_s',('258,344 268,384 250,426 206,456 150,482 96,490',11))
-    t.ls(['30,452 70,466 120,456 174,426 222,384 246,344'],1.5)
-    return t.l('56,474 48,500 52,532',4.6).s('weiss',['56,474 48,500 52,532'],2.6).fl('metall','48,530! 55,530! 54,543! 49,543!',1.4)
+    t.fl('top','-14,438! 28,462 96,456 160,420 208,372 234,330! 260,342 274,384 258,430 210,464 150,492 88,502 24,494 -22,462!').sch('top_s',('260,342 274,384 258,430 210,464 150,492 88,502',11))
+    t.ls(['-10,451 32,476 100,470 170,434 222,388 247,344'],1.5)
+    return t.l('30,484 20,512 24,544',4.6).s('weiss',['30,484 20,512 24,544'],2.6).fl('metall','20,542! 27,542! 26,555! 21,555!',1.4)
 f['ueberkopf']=wuschel_kapuze
+dick=lambda v:breiter(v,1.1,104)
+for n in('schenkel','schiene','umschlag','hosenlinien'): f[n]={a:dick(b) for a,b in f[n].items()} if n=='hosenlinien' else dick(f[n])
+for n in('schenkel','schiene'): f['schatten'][n]=[(a,*[(dick(p),b) for p,b in l]) for a,*l in f['schatten'][n]]
+f.update(becken=('-18,700! 4,714 20,726','196,724 206,712 212,700!'),huefte=(104,738,79),knie=(104,824,64))
+arm_=lambda v:breiter(v,1.16,146)
+for n in('oberarm','unterarm','aermel'): f[n]=arm_(f[n])
+f['armlinien']=dict(ober=[],unter=arm_(f['armlinien']['unter']))
+for n in('aermel','unterarm'): f['schatten'][n]=[(a,*[(arm_(p),b) for p,b in l]) for a,*l in f['schatten'][n]]
+f['ellbogen']=(146+(f['ellbogen'][0]-146)*1.16,f['ellbogen'][1],29)
 # Arm haengt locker: tiefer angesetzt, Unterarm weniger angewinkelt
 S_=f['schulter']; tief=lambda v:gedreht(v,0,S_,0,24); E_=(f['ellbogen'][0],f['ellbogen'][1]+24); unten=lambda v:gedreht(tief(v),-9,E_)
-f.update(oberarm=tief(f['oberarm']),aermel=tief(f['aermel']),unterarm=unten(f['unterarm']),armlinien=dict(ober=[],unter=unten(f['armlinien']['unter'])),schulter=(S_[0],S_[1]+24),ellbogen=(*E_,25))
-q=pts(unten('118,632'))[0]; f['hand']=(q[0],q[1],7,82,1.18)
-_rot=tief('108.5,470! 183,470! 176,500 173,520 166,514 156,526 146,516 134,526 126,514!'); f['oberarmfarbe']=lambda t:t.f('rot',_rot)
+f.update(oberarm=tief(f['oberarm']),aermel=tief(f['aermel']),unterarm=unten(f['unterarm']),armlinien=dict(ober=[],unter=unten(f['armlinien']['unter'])),schulter=(S_[0],S_[1]+24),ellbogen=(*E_,29))
+q=pts(unten(arm_('118,632')))[0]; f['hand']=(q[0],q[1],7,82,1.34)
+_rot=tief(arm_('108.5,470! 185,470! 178.5,500 173,520 166,514 156,526 146,516 134,526 126,514!')); f['oberarmfarbe']=lambda t:t.f('rot',_rot)
 for n,m_ in(('aermel',tief),('unterarm',unten)): f['schatten'][n]=[(a,*[(m_(p),b) for p,b in l]) for a,*l in f['schatten'][n]]
 F['wuschelfigur']=f
 
@@ -470,3 +489,32 @@ f.update(manschette=armband_seite,hand=(121,580,13,96,1.08),haarlinien=[],
  ohr='152,206! 143,197 131,199 125,214 129,232 139,243 150,238!',ohrlinien=['147,208 135,206 132,218 138,232'],creole=[(140,254)],braue='66,196! 70,202! 84,196 102,201! 92,190 78,189')
 f['schatten'].update(haar=[],ohr=[('haut_s',('131,199 125,214 129,232',-4))])
 weicher_hals(f); groesser(f,1.04,(110,279)); F['tollenfigur']=f
+
+# ---------------------------------------------------------------- Rote Figur mit Kappe und Shirt "FCK AFD" (stehend); der Traggurt der Vorlage entfaellt (keine Waffen-Anmutung)
+PAL['rotfigur']=dict(haut='#D2393C',haar='#17130F',iris='#1B1416',lippen='#B02A30',zunge='#C2454A',weiss='#FFFFFF',gold='#D9B45A',muetze='#26262C',muetze_h='#5A5A64',abzeichen='#E0252B',top='#26262C',schrift='#FFFFFF',hose='#303037',metall='#C9CDD3')
+PAL['rotfigur']['schwarz']=PAL['rotfigur']['hose']; toene(PAL['rotfigur'],haut='#A3262C',top=.62,hose=.7,muetze=.6)
+k=copy.deepcopy(K['tollenfigur']); b_=K['bassistin']
+for n in('manschette','schuhfeld','schuhart'): k.pop(n)
+k.update(stiefel=b_['stiefel'],schiene=b_['schiene'])
+HALS_='-36,250! -36,304 -50,320 -64,331 -80,340 -92,352! -84,372! -60,400! 60,400! 84,372! 92,352! 80,340 64,331 50,320 36,304 36,250!'
+HEMD_='42,308! 58,317 78,327 95,338! 87,356 82,376 82,392! 84,414 80,450 78,500 82,548! 42,560 0,564!'
+def rotfigur_extra(T):
+    T.fl('top','0,342! 20,337 35,323 40,307! 48,312! 42,331 25,347 0,352! -25,347 -42,331 -48,312! -40,307! -35,323 -20,337',2.2)
+    T.s('metall',['-53,315 -44,340 -24,360 0,367 24,360 44,340 53,315','-56,317 -46,345 -24,366 0,373 24,364 42,343 50,314'],1.4)
+    for y in(388,467): T.f('abzeichen',f'-36.5,{y}! 36.5,{y}! 36.5,{y+8}! -36.5,{y+8}!')
+    rumpf.schrift(T,'FCK',0,403,22.5,16,6.8,luecke=9.1); rumpf.schrift(T,'aFd',0,436.4,22.5,15,6.8,luecke=9.1)
+def rotfigur_extra_hinten(T): T.fl('top','0,322! 20,320 36,309! 46,313! 28,329 0,332! -28,329 -46,313! -36,309! -20,320',2.2)
+SAUMR=['-82,536 -40,547 0,550 40,547 82,536']; FALTR=['78,480 64,494 50,498','-78,480 -64,494 -50,498','80,516 62,528 44,530','-80,516 -62,528 -44,530','82,398 72,410 66,424','-82,398 -72,410 -66,424']
+k['vorn'].pop('kette'); k['vorn'].update(hals=HALS_,halslinien=['-22,314 -12,328 -4,338','22,314 12,328 4,338'],halsschatten='-28,262! 28,262! 34,303! 20,316 0,320 -20,316 -34,303!',extra=rotfigur_extra,top=dict(form='0,344! 20,339 35,326 '+HEMD_,linien=SAUMR,fein=FALTR,schatten=[('84,414 80,450 78,500 81,545',10)]))
+k['hinten'].update(hals=HALS_,extra=rotfigur_extra_hinten,top=dict(form='0,326! 24,322 '+HEMD_,linien=SAUMR,fein=FALTR+['-30,430 0,440 30,434'],schatten=[('84,414 80,450 78,500 81,545',10)]))
+K['rotfigur']=k
+f=copy.deepcopy(F['fotofigur'])
+for n in('armfarbe','unterarmfarbe','umschlag','turnschuh'): f.pop(n)
+f['risse']=dict(schenkel=[]); f['schatten'].update({n:copy.deepcopy(r_['schatten'][n]) for n in('oberarm','unterarm')}); f['armlinien']=copy.deepcopy(r_['armlinien'])
+f.update(boot=F['bassistin']['boot'],lasche=False,hand=(121,580,13,96,1.08),haarlinien=[],
+ haar='118,190! 194,192! 193,220 184,242 170,258! 156,252 147,240! 150,214 140,198! 130,203 125,226! 117,214',
+ muetze=[('muetze','71,190! 67,164 77,138 103,122 136,117 167,127 187,151 196,182 194,208! 160,206 118,200'),('muetze_h','88,146 106,132 132,127'),('muetze','72,172! 54,174 34,182 19,195! 24,201! 44,201 68,199 96,197! 90,182'),('muetze_h','34,190 50,182 68,180')],
+ kappenrippen=['134,118 127,150 124,200','96,190 130,194 164,198 195,200'],
+ ohr='156,206! 146,196 133,199 127,214 131,232 142,243 153,238!',ohrlinien=['151,208 139,206 135,218 141,232'],creole=[(142,253)],braue='66,202! 72,208! 86,206 103,204! 94,198 80,198')
+f['schatten'].update(haar=[],ohr=[('haut_s',('133,199 127,214 131,232',-4))])
+weicher_hals(f); groesser(f,1.04,(110,279)); F['rotfigur']=f
