@@ -41,7 +41,7 @@ Rückansichten (`ruecken`, `ruecken_jubel`) gibt es mit je einem Gesicht. Alle M
 | Zeichnung   | aus den gezeichneten Motiven zerlegt, gleicher Strich | neu konstruiert, glatte Formen, einheitlicher Strich |
 | Ansichten   | vorn, Seite links und rechts, hinten                  | vorn, Seite, hinten                                  |
 | Instrumente | Gitarre, Bass, Schlagzeug, Mikrofon, Sticks           | Mikrofon, Sticks, Gitarre (Gitarrist)                |
-| Gesicht     | feste Köpfe, im Profil eines je Figur                 | Augen, Lider, Brauen, Mund (bisher Gitarrist)        |
+| Gesicht     | feste Köpfe, im Profil eines je Figur                 | Augen, Lider, Brauen, Mund (Gitarrist, Team)         |
 | Dateien     | JSON und JavaScript                                   | SVG mit Gruppen je Gelenk                            |
 
 ### Fassung `rigs/`
@@ -82,7 +82,7 @@ In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` 
 
 **Stehende Teamfiguren:** `fotofigur` (blau, lila Haar, Strickmütze, Kamera), `brillenfigur` (gelb, Brille, gemustertes Hemd, Tasche mit Ace-Flagge), `wuschelfigur` (Fell in Regenbogenfarben, Kapuzenpulli „NUR NEIN!“, breiter Körper), `rapfigur` (umgedrehte Kappe, Schnurrbart, Shirt ohne Schrift, Cargohose; der Aufdruck „RAP GEGEN RECHTS“ bleibt als Variante erhalten), `tollenfigur` (blau, Haartolle, olivfarbene Weste, Armbänder, Hosenkette), `rotfigur` (rot, Kappe, Shirt „FCK AFD“, Stiefel), `bartfigur` (Bart, Kappe, offene Lederjacke, Shirt „YES HOMO“), `blondfigur` (grün, blonde Tolle, Sonnenbrille, olivfarbene Weste), `lederfigur` (grün, kurzes schwarzes Haar, Lederjacke, helles Shirt), `festivalfigur` (lila, Lockenkopf, Shirt mit der Wortmarke, Fell an den Unterarmen), `baerenfigur` (lila, runde Ohren, ausgefranste Jeansweste, Perlenkette, Medaillon), `dreadfigur` (Hakennase, großes Auge, dunkler Mantel, gemustertes Hemd) und `pinkfigur` (gelb, pinke Zöpfe, Jeansweste, Ukulele; in Ruhe liegen die Hände am Instrument). Posen und Gangarten wie bei der Band. Schriftzüge auf Shirts liegen in einer Gruppe `data-druck` und lassen sich über `display` ein- und ausblenden.
 
-**Gesicht (bisher Gitarrist):** [`rigs/mimik.js`](rigs/mimik.js) bewegt Augen, Lider, Brauen und Mund am gezeichneten Kopf, vorn und
+**Gesicht (Gitarrist und alle Teamfiguren):** [`rigs/mimik.js`](rigs/mimik.js) bewegt Augen, Lider, Brauen und Mund am gezeichneten Kopf, vorn und
 im Profil. Ohne `gesicht` bleibt der Originalkopf unverändert.
 
 ```js
@@ -94,6 +94,8 @@ setzePoseFrontal(svg, {
 ```
 
 - Einzelwerte in `gesicht`: `lid`, `unterlid`, `blick_x`, `blick_y`, `braue`, `zorn`, `auf`, `breit`, `rund`, `winkel` und weitere, siehe Dateikopf.
+- Teamfiguren sprechen aus dem Gesicht `ernst` mit geschlossenem Mund; das Gesicht der Vorlage bleibt als `neutral` erhalten.
+  Maße: `tools/figuren/rig/teamgesicht.py`.
 - `KINETIK` legt je Person Lidschlag, Blickwechsel, Weite des Mundes und Kopfbewegung fest.
 
 **Instrument (bisher Gitarrist):** [`rigs/instrument.js`](rigs/instrument.js) legt Gitarre, Gurt und beide Arme.
