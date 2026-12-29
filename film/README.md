@@ -31,6 +31,9 @@ von selbst als `<name>-hoch` (1080 × 1920) und `<name>-quer` (1920 × 1080), je
 | `useSekunde()`            | Zeit im Clip; jede Bewegung wird daraus gerechnet                                                                                                                                                         |
 | `useFormat()`             | `hoch` oder `quer`, falls ein Format etwas anderes zeigen soll                                                                                                                                            |
 
+`Figur` und `Geher` stehen immer im Licht der Szene: `licht="vulkaneifel_nacht"` (Name der Umgebung) setzt Schatten,
+Lichtrand und Bodenschatten passend zu deren Lichtquelle.
+
 In keinem Clip kommen Waffen vor, außer eine Geschichte verlangt es ausdrücklich. Keine gezackten
 Blitze, sie erinnern an Sigrunen. Stattdessen das Jeff-Dich-Logo, Anarchiezeichen oder Regenbogenflagge.
 

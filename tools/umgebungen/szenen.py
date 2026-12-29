@@ -1,6 +1,7 @@
 """Szenen aus Ebenen; jede Ebene ist eine Gruppe mit eigener id."""
 
 import math
+import json
 import re
 from pathlib import Path
 
@@ -365,15 +366,38 @@ def band_bild(x, y, b):
     return f'<image href="{pfad_}" x="{n(x - b / 2)}" y="{n(y - h * 0.975)}" width="{n(b)}" height="{n(h)}"/>'
 
 
+def beleuchtet(treffer, licht, versatz):
+    """Teil einer Bandfigur mit Schatten und Lichtrand aus band-licht.json (tools/figuren/band-licht.mjs)."""
+    name = treffer.group(1)
+    if name not in licht:
+        return treffer.group(0)
+    e = licht[name]
+    def flaeche_(d, farbe):
+        return f'<path fill="{farbe}" d="{d}"/>' if d else ''
+    o = treffer.group(0) + flaeche_(e['schwarz'], '#0D0E0E') + flaeche_(e['rand'], e['farbe'])
+    return flaeche_(e['wurf'], '#0D0E0E') + (teil('nicken', o, versatz) if name.endswith('-kopf') else o)
+
+
+# Standlinie je Figur und Neigung des Schattens, weg vom Licht über der Bühnenmitte
+STAND = {'schlagzeuger': (1070, 0.02), 'gitarrist': (1290, -0.2), 'saengerin': (1235, -0.08), 'bassistin': (1440, 0.2)}
+
+
+def bodenschatten(figur, licht):
+    name, lage = re.match(r'<g id="(\w+)" transform="([^"]+)"', figur).groups()
+    y, schraeg = STAND[name]
+    return (f'<g transform="{lage}"><path fill="#0D0E0E" opacity=".6" transform="matrix(1 0 {-schraeg} -.13 {n(schraeg * y)} {n(y * 1.13)})" '
+            f'd="{licht[name]["umriss"]}"/></g>')
+
+
 def band_ebene():
     """Band aus shared/brand/figuren als bewegte Ebene: Köpfe nicken, Körper wippen im Takt (120 BPM)."""
     roh = (MARKE / 'figuren' / 'band' / 'band_buehne.svg').read_text()
     inhalt = re.search(r'</title>(.*)</svg>', roh, re.S).group(1)
     teile = re.split(r'(?=<g id="(?:schlagzeuger|gitarrist|bassistin|saengerin)" )', inhalt)
-    o = teile[0]
+    licht = json.loads((Path(__file__).parent / 'band-licht.json').read_text())
+    o = teile[0] + ''.join(bodenschatten(figur, licht) for figur in teile[1:])
     for i, figur in enumerate(teile[1:]):
-        kopf = re.search(r'<g id="\w+-kopf".*?</g>', figur, re.S).group(0)
-        figur = figur.replace(kopf, teil('nicken', kopf, i * 0.04))
+        figur = re.sub(r'<g id="(\w+-\w+)".*?</g>', lambda m: beleuchtet(m, licht, i * 0.04), figur, flags=re.S)
         o += figur if 'id="schlagzeuger"' in figur else teil('wippen', figur, i * 0.04)
     b = 800
     band = f'<svg x="{960 - b / 2:g}" y="{n(842 - b * 1600 / 3227 * 0.975)}" width="{b}" height="{n(b * 1600 / 3227)}" viewBox="-30 -30 3227 1600" overflow="visible">{o}</svg>'

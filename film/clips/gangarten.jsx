@@ -72,7 +72,7 @@ function Teil({ titel, gang, ...figur }) {
       >
         <Umgebung name="vulkaneifel_nacht" />
         <Weg />
-        <Geher {...figur} y={Y} gang={gang} />
+        <Geher {...figur} y={Y} gang={gang} licht="vulkaneifel_nacht" />
       </Kamera>
       <Untertitel oben zeilen={[{ von: 0, bis: 99, text: titel }]} />
     </AbsoluteFill>
@@ -92,7 +92,7 @@ function Zusammen() {
         <Umgebung name="vulkaneifel_nacht" />
         <Weg />
         {BAND.map((figur) => (
-          <Geher key={figur.name} {...figur} />
+          <Geher key={figur.name} {...figur} licht="vulkaneifel_nacht" />
         ))}
       </Kamera>
     </AbsoluteFill>

@@ -12,6 +12,16 @@ feine Lichtschnitte, Glut als einziger leuchtender Akzent. Konturen in `#0D0E0E`
 | `ebenen/<szene>_<zeit>/…svg` | Szenen in Ebenen, bewegte Teile mit Animation (siehe unten)             |
 | `objekte/<name>_….svg`       | 67 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
 
+## Figuren im Szenenlicht
+
+Figuren stehen immer im Licht ihrer Szene: schwarze Schattenflächen, ein Lichtrand zur Lichtquelle hin, Schatten am Boden.
+Form, Gesicht und Farben der Figuren bleiben unverändert.
+
+- **Lichtquellen:** `SZENENLICHT` in `shared/brand/figuren/szenenlicht.js`, Ort und Farbe je Szene. Neue Szene: dort eintragen.
+- **Film:** `<Figur licht="maar_nacht" …>`, das Licht folgt jeder Pose und jedem Schritt.
+- **Webseite:** In `ebenen/band.svg` ist das Licht als Pfad enthalten, ohne Filter. Ändert sich die Band oder das Licht:
+  `BROWSER=<chrome> node tools/figuren/band-licht.mjs`, danach `bauen.py`.
+
 ## Bewegte Szenen
 
 `ebenen/vulkaneifel_<zeit>/` und `ebenen/buehne_<zeit>/` enthalten dieselben Bilder als deckungsgleiche Ebenen, nummeriert

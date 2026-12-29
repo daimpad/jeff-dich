@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cancelRender, continueRender, delayRender, staticFile } from 'remotion';
 import { setzePose } from '../../shared/brand/figuren/rigs/steuerung.js';
 import { setzePoseFrontal } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
+import { beleuchte, lichtFuer, schattenlage } from '../../shared/brand/figuren/szenenlicht.js';
 
 // Maße der Rigs: Einheiten je Figurhöhe, Körpermitte und Standlinie in der viewBox
 export const EINHEITEN = 1160;
@@ -35,9 +36,11 @@ const STAND = [
  * Bewegliche Bandfigur. x ist die Körpermitte, y die Standlinie, hoehe die Größe in Einheiten der Szene.
  * ansicht: seite, vorn, hinten. nach: Blickrichtung in der Seitenansicht, links oder rechts.
  * pose: Winkel oder eine Funktion (svg) => Winkel, wie in shared/brand/figuren/rigs/steuerung.js (Seite) und steuerung-frontal.js.
+ * licht: Name der Umgebung, etwa "vulkaneifel_nacht". Setzt die Figur ins Licht dieser Szene.
  */
-export function Figur({ name, ansicht = 'seite', nach = 'links', x, y, hoehe = 560, pose }) {
+export function Figur({ name, ansicht = 'seite', nach = 'links', x, y, hoehe = 560, pose, licht }) {
   const { endung, mitte, setze } = ANSICHTEN[ansicht];
+  const id = `figur${useId().replace(/\W/g, '')}`;
   const huelle = useRef(null);
   const schatten = useRef(null);
   const [svg, setSvg] = useState(null);
@@ -55,6 +58,7 @@ export function Figur({ name, ansicht = 'seite', nach = 'links', x, y, hoehe = 5
 
   const inhalt = useMemo(() => ({ __html: svg ?? '' }), [svg]);
   const mass = hoehe / EINHEITEN;
+  const gespiegelt = ansicht === 'seite' && nach === 'rechts';
 
   useLayoutEffect(() => {
     if (!svg) return;
@@ -64,6 +68,22 @@ export function Figur({ name, ansicht = 'seite', nach = 'links', x, y, hoehe = 5
     const haltung = typeof pose === 'function' ? pose(bild) : (pose ?? {});
     setze(bild, haltung);
     zeichneSchatten(schatten.current, haltung, mass);
+    if (licht) {
+      const { richtung, farbe } = lichtFuer(licht, x, y - hoehe * 0.65);
+      const [rx, ry] = [gespiegelt ? -richtung[0] : richtung[0], richtung[1]];
+      const figur = beleuchte(bild, { richtung: [rx, ry], farbe }, id);
+      // Der Schlagschatten ist die nach vorn geklappte Silhouette statt der Spindel unter dem Körper
+      const [spindel, wurf] = [
+        schatten.current.firstElementChild,
+        schatten.current.lastElementChild,
+      ];
+      spindel.setAttribute('d', '');
+      wurf.setAttribute('href', `#${figur}`);
+      wurf.setAttribute(
+        'transform',
+        `scale(${mass}) translate(${-mitte} ${-SOHLE}) ${schattenlage([rx], SOHLE)}`,
+      );
+    }
     continueRender(warten);
   });
 
@@ -73,7 +93,7 @@ export function Figur({ name, ansicht = 'seite', nach = 'links', x, y, hoehe = 5
         position: 'absolute',
         left: x,
         top: y,
-        transform: ansicht === 'seite' && nach === 'rechts' ? 'scaleX(-1)' : undefined,
+        transform: gespiegelt ? 'scaleX(-1)' : undefined,
       }}
     >
       <svg
@@ -85,6 +105,7 @@ export function Figur({ name, ansicht = 'seite', nach = 'links', x, y, hoehe = 5
         {['koerper', 'fuss', 'fuss2'].map((teil) => (
           <path key={teil} fill="#0b0b0d" fillOpacity={teil === 'koerper' ? 0.45 : 0.85} />
         ))}
+        {licht && <use style={{ filter: 'brightness(0)' }} opacity={0.7} />}
       </svg>
       <div ref={huelle} dangerouslySetInnerHTML={inhalt} />
     </div>
