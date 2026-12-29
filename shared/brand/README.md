@@ -89,6 +89,11 @@ ferne Hügel (`shared/scenes/huegel.svg`), Nebel, Rauch, glühende Lava, Herz-Pa
 zusammen (`animated`: bewegte Teile) und lässt Teile ganz weg (`hidden`). Unbewegte, glühende Teile bekommen
 eine einzige aufgehellte Überlagerung, deren Deckkraft `--<teil>-b` steuert.
 
+### Saiten und Wirbel
+
+Hals, Saiten und Wirbel von `gitarre`, `bass` und `voice` sind nachgezeichnet (Gitarre 6, Bass 4 Saiten, durchgehend vom Steg bis zum
+Wirbelstift): `python3 tools/figuren/originalsaiten.py`, danach `npm run rig` für alle drei. Der Rest der Zeichnungen ist unverändert.
+
 ### Regionen anpassen
 
 Regionen in `<figur>.rig.json` ändern, dann `npm run rig -- <figur>` (nie die SVG von Hand bearbeiten).
