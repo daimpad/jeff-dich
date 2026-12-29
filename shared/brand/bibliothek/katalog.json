@@ -158,7 +158,7 @@
     {"box": null, "teile": [], "id": "blondfigur", "titel": "Grüne Figur mit Sonnenbrille", "thema": "figuren", "datei": "figuren/rigs/blondfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "handwerkerin", "titel": "Handwerkerin", "thema": "figuren", "datei": "figuren/rigs/handwerkerin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "kind-1", "titel": "Kind mit Latzhose", "thema": "figuren", "datei": "figuren/rigs/kind-1_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
-    {"box": null, "teile": [], "id": "kind-2", "titel": "Kind mit Locken", "thema": "figuren", "datei": "figuren/rigs/kind-2_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
+    {"box": null, "teile": [], "id": "kind-2", "titel": "Kind mit welligem Haar", "thema": "figuren", "datei": "figuren/rigs/kind-2_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "lehrer", "titel": "Lehrer", "thema": "figuren", "datei": "figuren/rigs/lehrer_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "festivalfigur", "titel": "Lila Figur im Festival-Shirt", "thema": "figuren", "datei": "figuren/rigs/festivalfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "baerenfigur", "titel": "Lila Figur mit Bärenohren", "thema": "figuren", "datei": "figuren/rigs/baerenfigur_front.svg", "steuerung": "figuren/rigs.html"},
