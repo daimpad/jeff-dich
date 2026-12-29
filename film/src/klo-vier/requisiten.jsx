@@ -424,12 +424,256 @@ export const Kippt = (ort) => (
 /** Kopfhörer mit Sprechbügel für die Katze, Nullpunkt = Scheitel */
 export const Kopfhoerer = (ort) => (
   <Teil {...ort}>
-    <path d="M-52 52Q-50 -4 4 -6Q58 -4 56 50" fill="none" stroke={L} strokeWidth={17} />
-    <path d="M-52 52Q-50 -4 4 -6Q58 -4 56 50" fill="none" stroke="#E9B628" strokeWidth={10} />
-    <path d="M-66 38Q-50 30 -42 42V74Q-50 86 -66 78Q-74 58 -66 38Z" fill="#E42441" {...strich} />
-    <path d="M46 40Q58 30 70 38Q78 58 70 78Q56 86 46 74Z" fill="#E42441" {...strich} />
-    <path d="M-60 80Q-58 104 -26 102" fill="none" stroke={L} strokeWidth={6} />
-    <ellipse cx={-22} cy={101} rx={10} ry={7} fill={L} />
+    {/* Bügel: Stahlband, darunter das Polster mit Nähten */}
+    <path d="M-54 50Q-54 -10 3 -12Q60 -10 58 48" fill="none" stroke={L} strokeWidth={13} />
+    <path d="M-54 50Q-54 -10 3 -12Q60 -10 58 48" fill="none" stroke="#c8d2cd" strokeWidth={7} />
+    <path
+      d="M-40 14Q-28 -13 3 -14Q34 -13 45 13L36 18Q26 1 3 0Q-20 1 -31 19Z"
+      fill="#E9B628"
+      {...strich}
+    />
+    <path d="M22 -9Q38 -3 45 13L36 18Q31 6 18 2Z" fill="#a87a14" />
+    <path
+      d="M-26 -1L-20 7M-12 -10L-9 -1M3 -13V-1M18 -10L15 0M31 -1L25 7"
+      stroke="#7a5510"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+    />
+    {/* Gabeln und Muscheln */}
+    {[
+      [-57, 1],
+      [61, -1],
+    ].map(([x, s]) => (
+      <g key={x} transform={`translate(${x} 58) scale(${s} 1)`}>
+        <path d="M-2 -24V-6" stroke={L} strokeWidth={11} strokeLinecap="round" />
+        <path d="M-2 -24V-6" stroke="#8f9a98" strokeWidth={5} strokeLinecap="round" />
+        <path d="M3 -24Q18 -22 18 0T3 26Q-2 0 3 -24Z" fill="#2d2b35" {...strich} />
+        <path
+          d="M9 -17Q13 0 9 18"
+          fill="none"
+          stroke="#5a5766"
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
+        <path d="M4 -26Q-18 -24 -19 0T4 27Q9 0 4 -26Z" fill="#E42441" {...strich} />
+        <path d="M4 27Q-12 26 -17 10Q-6 16 7 10Z" fill="#931a2e" />
+        <circle cx={-6} cy={-1} r={7} fill="#E9B628" stroke={L} strokeWidth={2.5} />
+        <path
+          d="M-13 -13Q-9 -19 -2 -20"
+          fill="none"
+          stroke="#ff9aa6"
+          strokeWidth={3.4}
+          strokeLinecap="round"
+        />
+      </g>
+    ))}
+    {/* Sprechbügel mit Schaumstoff */}
+    <path
+      d="M-62 82Q-60 104 -32 104"
+      fill="none"
+      stroke={L}
+      strokeWidth={8}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-62 82Q-60 104 -32 104"
+      fill="none"
+      stroke="#8f9a98"
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-36 104Q-36 94 -24 94T-12 103T-24 112T-36 104Z"
+      fill="#2d2b35"
+      {...strich}
+      strokeWidth={3}
+    />
+    <path
+      d="M-30 100h2M-23 98h2M-26 105h2M-18 104h2"
+      stroke="#77738a"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+    />
+  </Teil>
+);
+
+/** Feinzeichnung über dem Gesicht der sitzenden Katze: Augen, Schnurrhaare, Fell. Nullpunkt zwischen den Augen */
+export const Katzengesicht = ({ weit = 0, ...ort }) => (
+  <Teil {...ort}>
+    <g strokeLinecap="round" fill="none">
+      <path
+        d="M-44 -52l4 -11M-36 -57l5 -10M-28 -38l3 -12M-38 -30l2 -12M-18 -47l3 -10"
+        stroke="#5d5964"
+        strokeWidth={2}
+      />
+      <path
+        d="M22 -56l4 -11M32 -50l5 -11M40 -34l5 -9M30 -30l4 -11M50 -22l5 -8"
+        stroke="#f0a65e"
+        strokeWidth={2}
+      />
+      <path d="M-1 -56v-12M6 -52v-11M-8 -50v-10" stroke="#b9ae9c" strokeWidth={2} />
+    </g>
+    {[
+      [-31, 3, 1],
+      [30, -5, -1],
+    ].map(([x, y, s]) => (
+      <g key={x} transform={`translate(${x} ${y}) scale(${s * 1.02} 1.02)`}>
+        <path
+          d={`M-17 ${-2 - 7 * weit}Q-2 ${-9 - 9 * weit} 16 ${1 - 3 * weit}Q11 15 -2 15Q-14 12 -17 ${-2 - 7 * weit}Z`}
+          fill="#a9bd3a"
+          stroke={L}
+          strokeWidth={3}
+          strokeLinejoin="round"
+        />
+        <path d="M-15 3Q-11 12 -2 13Q9 13 13 3Q0 9 -15 3Z" fill="#d5dc6a" />
+        <path d={`M-1 ${-5 - 7 * weit}Q5 4 -1 14Q-7 4 -1 ${-5 - 7 * weit}Z`} fill={L} />
+        <circle cx={-6} cy={1 - 4 * weit} r={2.6} fill="#fff" />
+        <path
+          d={`M-20 ${-3 - 7 * weit}Q-2 ${-12 - 9 * weit} 19 ${1 - 3 * weit}`}
+          fill="none"
+          stroke={L}
+          strokeWidth={5}
+          strokeLinecap="round"
+        />
+      </g>
+    ))}
+    {/* Nase, Mundwinkel, Schnurrhaarkissen */}
+    <path
+      d="M-13 23Q-3 19 7 21Q3 32 -2 34Q-10 31 -13 23Z"
+      fill="#d98a92"
+      stroke={L}
+      strokeWidth={2.6}
+      strokeLinejoin="round"
+    />
+    <path
+      d="M-8 24Q-3 22 1 23"
+      fill="none"
+      stroke="#f6c4c8"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+    />
+    <path
+      d="M14 38h1M20 34h1M19 42h1M25 38h1"
+      stroke="#6b6257"
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
+    <path
+      d="M24 34Q46 28 74 32M24 39Q48 40 76 48M22 43Q42 50 62 62M-30 32Q-50 28 -74 32M-32 38Q-52 40 -76 48"
+      fill="none"
+      stroke={L}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+    />
+  </Teil>
+);
+
+/** Punkte einer weichen Linie durch die Stützpunkte */
+const weich = (p) =>
+  p.slice(1, -1).reduce((d, [x, y], i) => {
+    const [nx, ny] = p[i + 2];
+    const letzter = i === p.length - 3;
+    return `${d}Q${x} ${y} ${letzter ? nx : (x + nx) / 2} ${letzter ? ny : (y + ny) / 2}`;
+  }, `M${p[0]}`);
+const FLIEGT = [
+  [-4, -92],
+  [10, -66],
+  [-4, -38],
+  [4, -8],
+  [26, 16],
+  [50, 22],
+];
+const LIEGT = [
+  [-54, 40],
+  [-46, 14],
+  [-30, -10],
+  [0, -20],
+  [32, 2],
+  [50, 38],
+];
+/**
+ * Die Socke des breiden. lage 0: flattert im Fallen, 1: hängt schlaff über der Spitze, auf der sie gelandet ist.
+ * wippt: Nachschwingen beider Enden, t treibt das Flattern an. Nullpunkt = Auflage.
+ */
+export const Socke = ({ lage = 0, wippt = 0, t = 0, ...ort }) => {
+  const p = FLIEGT.map(([x, y], i) => {
+    const flattert = (1 - lage) * (5 - i) * 4.2 * Math.sin(t * 9 - i * 1.1);
+    const [a, b] = LIEGT[i];
+    const ende = Math.abs(i - 2.6) / 2.6;
+    return [x + (a - x) * lage + flattert, y + (b - y) * lage + wippt * 26 * ende * ende];
+  });
+  const d = weich(p);
+  const [q0, q1] = p;
+  const l = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]);
+  const [ux, uy] = [(q1[0] - q0[0]) / l, (q1[1] - q0[1]) / l];
+  const quer = (s, b = 19) => {
+    const [x, y] = [q0[0] + ux * s, q0[1] + uy * s];
+    return `M${x - uy * b} ${y + ux * b}L${x + uy * b} ${y - ux * b}`;
+  };
+  const [z, y] = p.slice(-2);
+  return (
+    <Teil {...ort}>
+      <g fill="none" strokeLinejoin="round">
+        <path d={d} stroke={L} strokeWidth={47} />
+        <circle cx={y[0]} cy={y[1]} r={23.5} fill={L} />
+        <path d={quer(-1, 19)} stroke={L} strokeWidth={18} strokeLinecap="round" />
+        <path d={d} stroke="#c9c2a8" strokeWidth={39} />
+        <circle cx={y[0]} cy={y[1]} r={19.5} fill="#5f8f86" />
+        <path d={d} stroke="#f4efe2" strokeWidth={29} transform="translate(-4 -4)" />
+        <path
+          d={`M${mischt(z, y, 0.62)}L${y}`}
+          stroke="#5f8f86"
+          strokeWidth={39}
+          strokeLinecap="butt"
+        />
+        {/* Bund und Ringel */}
+        <path d={quer(12)} stroke="#5f8f86" strokeWidth={7} />
+        <path d={quer(25)} stroke="#5f8f86" strokeWidth={7} />
+        <path d={quer(1, 18)} stroke="#fffdf4" strokeWidth={8} strokeLinecap="round" />
+        {/* Falten am Knick, je schlaffer, desto tiefer */}
+        <g stroke="#8f8870" strokeWidth={4} strokeLinecap="round">
+          <path
+            d={`M${p[2][0] - 9} ${p[2][1] - 4}q${8 + 4 * lage} ${6 + 8 * lage} ${14 + 4 * lage} ${10 + 12 * lage}`}
+          />
+          <path d={`M${p[3][0] - 6} ${p[3][1] - 8}q4 ${9 + 8 * lage} 2 ${16 + 10 * lage}`} />
+          <path d={`M${p[3][0] + 14} ${p[3][1] - 4}q-2 ${8 + 6 * lage} -8 ${14 + 8 * lage}`} />
+        </g>
+        {/* Loch am großen Zeh */}
+        <circle cx={y[0] + 5} cy={y[1] - 2} r={6} fill={L} />
+      </g>
+    </Teil>
+  );
+};
+const mischt = ([x, y], [a, b], u) => [x + (a - x) * u, y + (b - y) * u];
+
+/** Haltestellenschild für das gelbe Rohr, Nullpunkt oben in der Mitte */
+export const Haltestelle = (ort) => (
+  <Teil {...ort}>
+    <path d="M-7 -60H7V20H-7Z" fill="#8f9a98" {...strich} />
+    <path d="M-250 0L246 -8L254 236L-244 244Z" fill="#002808" {...strich} strokeWidth={8} />
+    <circle cx={-168} cy={72} r={52} fill="#E9B628" {...strich} strokeWidth={6} />
+    <text x={-168} y={100} fontFamily="Alata" fontSize={80} textAnchor="middle" fill="#002808">
+      4
+    </text>
+    <g fontFamily="Alata" fill="#f3ead2">
+      <text x={-92} y={62} fontSize={58}>
+        Steiningen
+      </text>
+      <text x={-92} y={206} fontSize={58}>
+        Lissabon
+      </text>
+    </g>
+    <path
+      d="M-60 82V142M-60 82l-15 18M-60 82l15 18M-10 146V86M-10 146l-15 -18M-10 146l15 -18"
+      fill="none"
+      stroke="#E9B628"
+      strokeWidth={9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <text x={26} y={126} fontFamily="Alata" fontSize={36} fill="#E9B628">
+      hin un zurück
+    </text>
   </Teil>
 );
 
