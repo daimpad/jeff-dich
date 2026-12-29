@@ -57,11 +57,12 @@ def lebendig(d,pal):
     L=pal['linie']; live=''; augen={}; lid=d.get('lidfarbe','haut')
     f=lambda farbe,form:f'<path data-form="{form}" data-farbe="{farbe}" fill="{pal[farbe]}" d=""/>'
     s=lambda form,w:f'<path data-form="{form}" fill="none" stroke="{L}" stroke-width="{w:g}" stroke-linecap="round" d=""/>' if w else ''
+    iris=lambda a:f(d.get('irisfarbe','iris'),'iris').replace(' d=""',f' stroke="{L}" stroke-width="{a["irisrand"]:.2g}" d=""') if 'irisrand' in a else f(d.get('irisfarbe','iris'),'iris')
     # schwarzer Grund deckt die gezeichnete Oeffnung ganz ab; im Profil unnoetig, dort ruhen die gezeichneten Augen
     grund=f'<path data-form="weiss" fill="{L}" stroke="{L}" stroke-width="3.4" d=""/>' if d.get('grund',True) else ''
     for n,a in d['augen'].items():
-        live+=f'<g data-auge="{n}">{grund}{f(d.get("augfarbe","weiss"),"weiss")}{f("iris","iris") if "iris" in a else ""}{f("linie","pupille")}{f(d.get("glanzfarbe","iris"),"glanz") if "glanz" in a else ""}{f(lid,"lid")}{f(lid,"unterlid")}{s("unterlinie",a.get("unterlinie"))}{s("wimpern",a.get("wimpern"))}{f("linie","zacken") if "zacken" in a else ""}</g>'
-        augen[n]={k:v for k,v in a.items() if k not in('wimpern','unterlinie')}
+        live+=f'<g data-auge="{n}">{grund}{f(d.get("augfarbe","weiss"),"weiss")}{iris(a) if "iris" in a else ""}{f(d.get("pupillenfarbe","linie"),"pupille")}{f(d.get("glanzfarbe","iris"),"glanz") if "glanz" in a else ""}{f(lid,"lid")}{f(lid,"unterlid")}{s("unterlinie",a.get("unterlinie"))}{s("wimpern",a.get("wimpern"))}{f("linie","zacken") if "zacken" in a else ""}</g>'
+        augen[n]={k:v for k,v in a.items() if k not in('wimpern','unterlinie','irisrand')}
     return live,augen
 def kopf(fig,svg,pal):
     """svg: Inhalt eines neutralen Kopfes. Ergebnis: Gruppe mit verformbarer Zeichnung und lebendiger Ebene"""
@@ -79,4 +80,4 @@ def kopf(fig,svg,pal):
 def seite(fig,kopf_,mund,auge,braue,pal):
     """Kopf der Seitenansicht: gezeichnete Teile verformbar, die gezeichneten Augen ruhen, wenn die lebendigen erscheinen"""
     d=S[fig]; live,augen=lebendig(d,pal); fein=lambda t:re.sub(r'(<path[^>]*? d=")([^"]+)"',lambda m:m[1]+pfad.text([pfad.feiner(q,d['zone'],7) for q in pfad.lies(m[2])])+'"',t)
-    return f"<g data-gesicht='{masse(d,augen)}'><g data-verformbar=\"\">{fein(kopf_)}</g>{mund}<g data-ruhend=\"\">{auge}</g><g data-lebendig=\"\" display=\"none\">{live}</g><g data-verformbar=\"\">{fein(braue)}</g></g>"
+    return f"<g data-gesicht='{masse(d,augen)}'><g data-verformbar=\"\">{fein(kopf_)}</g>{mund}<g data-ruhend=\"\">{auge}</g><g data-lebendig=\"\" display=\"none\">{d["dazu"](pal)[0] if "dazu" in d else ""}{live}{d["dazu"](pal)[1] if "dazu" in d else ""}</g><g data-verformbar=\"\">{fein(braue)}</g></g>"

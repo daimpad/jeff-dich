@@ -99,7 +99,8 @@ export function verformung(mass, g) {
     const k = klemme(u, 0, 1);
     // Öffnung über die Breite: in der Mitte voll, an den Winkeln 0, gerundet enger
     const profil =
-      Math.sin(Math.PI * k) ** (0.75 + 0.9 * rund) * (1 + (g.schief ?? 0) * (2 * k - 1));
+      Math.sin(Math.PI * k) ** (0.75 + (mund.flach ? -0.3 : 0.9) * rund) *
+      (1 + (g.schief ?? 0) * (2 * k - 1));
     const senken = (g.auf ?? 0) * mund.weite;
     if (unten) {
       const c = weich(abstand / mund.unten);
@@ -107,14 +108,23 @@ export function verformung(mass, g) {
       const seitlich = x < x0 ? weich((x - k0) / (x0 - k0)) : weich((k1 - x) / (k1 - x1));
       dy += senken * ((1 - c) * profil + c * 0.42 * seitlich);
     } else {
-      dy -= (g.ober ?? 0) * mund.weite * 0.4 * profil * (1 - weich(-abstand / mund.oben));
+      // Lippen als Linien wölben sich beim Runden auch nach oben, sonst entsteht ein Dreieck
+      const ober = (g.ober ?? 0) + (mund.flach ? 0.8 * rund * klemme(2 * (g.auf ?? 0), 0, 1) : 0);
+      dy -= ober * mund.weite * 0.4 * profil * (1 - weich(-abstand / mund.oben));
     }
     const [r0, r1] = mund.rand ?? [14, 14];
-    const nah = (1 - weich(aussen / (x < x0 ? r0 : r1))) * (1 - weich(Math.abs(abstand) / 16));
+    const nah =
+      (1 - weich(aussen / (x < x0 ? r0 : r1))) * (1 - weich(Math.abs(abstand) / (mund.nah ?? 16)));
     const breite = (x1 - x0) / 2;
     const enger = mund.enger?.[k < 0.5 ? 0 : 1] ?? 1;
     dx += (2 * k - 1) * breite * nah * (0.12 * (g.breit ?? 0) - 0.24 * rund * enger);
     dy -= (g.winkel ?? 0) * mund.weite * 0.4 * nah * (2 * k - 1) ** 2;
+    if (mund.flach && rund) {
+      // Geschwungene Mundlinien strecken sich beim Runden, sonst läuft der Mund spitz nach unten zu
+      const sehne = misch(linie[0][1], linie[linie.length - 1][1], k);
+      const hub = hoeheBei(linie, (x0 + x1) / 2) - (linie[0][1] + linie[linie.length - 1][1]) / 2;
+      dy += rund * mund.flach * nah * (sehne + hub - hoeheBei(linie, x));
+    }
     return [dx, dy];
   };
 }
@@ -162,12 +172,13 @@ function verformePfad(pfad, feld) {
 export function augeForm(auge, name, g, feld) {
   const seitlich = g.blick_x ?? 0;
   const tief = g.blick_y ?? 0;
-  const zu = klemme((g.lid ?? 0) + (g[`lid_${name}`] ?? 0), -0.3, 1);
+  // Runde Augen mit gezeichnetem Rand (fest) bleiben in ihrem Umriss
+  const zu = klemme((g.lid ?? 0) + (g[`lid_${name}`] ?? 0), auge.fest ? 0 : -0.3, 1);
   // Das Oberlid folgt dem Blick nach unten, wie bei echten Augen
   const lid = zu < 0 ? zu : misch(tief > 0 ? tief * 0.3 : tief * 0.1, 1, zu);
   const verschoben = (kurve) =>
     glatt(kurve).map(([x, y]) => {
-      const [dx, dy] = feld(x, y);
+      const [dx, dy] = auge.fest ? [0, 0] : feld(x, y);
       return [x + dx, y + dy];
     });
   const oben = verschoben(auge.oben);
@@ -179,7 +190,8 @@ export function augeForm(auge, name, g, feld) {
   const teile = xs.map((x) => {
     const [o, u] = [hoeheBei(oben, x), hoeheBei(unten, x)];
     const unterlid = u - (u - o) * 0.3 * klemme(g.unterlid ?? 0, 0, 1);
-    const schluss = misch(o, u, auge.schluss ?? 0.8);
+    // zu: eigene Linie des geschlossenen Auges, sonst ein Anteil der Öffnung
+    const schluss = auge.zu ? hoeheBei(auge.zu, x) : misch(o, u, auge.schluss ?? 0.8);
     const oberlid = lid < 0 ? o + lid * (u - o) * 0.35 : misch(o, schluss, lid);
     return { x, o, u, oberlid, unterlid: misch(unterlid, schluss, weich((lid - 0.55) / 0.45)) };
   });
@@ -210,7 +222,8 @@ export function augeForm(auge, name, g, feld) {
         : '',
     lid: lid > 0.01 ? vieleck([...oben, ...oberkante.slice().reverse()]) : '',
     unterlid: vieleck([...unten, ...unterkante.slice().reverse()]),
-    wimpern: zug(oberkante),
+    // Augen ohne Lidrand (punkt) bekommen die Linie erst beim Schließen
+    wimpern: auge.punkt && lid < 0.6 ? '' : zug(oberkante),
     unterlinie: zug(unterkante),
     zacken: (auge.zacken ?? [])
       .map(([x, l]) => {
@@ -240,12 +253,17 @@ export function mundForm(mund, g, feld) {
     return { u: i / 30, x: x + (ox + ux) / 2, o: mitte - spalt / 2, u2: mitte + spalt / 2 };
   });
   const weite = Math.max(...punkte.map((p) => p.u2 - p.o));
-  if (weite < 0.7) return { hoehle: '', zaehne: '', zunge: '' };
+  // Lippen als Linien: Rand oben und unten, bei geschlossenem Mund liegen beide aufeinander
+  const oberlinie = zug(punkte.map((p) => [p.x, p.o]));
+  if (weite < 0.7) return { hoehle: '', zaehne: '', zunge: '', oberlinie, unterlinie: '' };
+  const unterlinie = zug(punkte.map((p) => [p.x, p.u2]));
   const innen = punkte.filter((p) => p.u2 - p.o > 0.15);
   const flaeche = (oben, unten) => vieleck([...innen.map(oben), ...innen.map(unten).reverse()]);
   const zahnhoehe = mund.weite * 0.42 * klemme(g.zaehne ?? 0, 0, 1);
   const zunge = mund.weite * 0.5 * klemme(g.zunge ?? 0, 0, 1);
   return {
+    oberlinie,
+    unterlinie,
     hoehle: flaeche(
       (p) => [p.x, p.o],
       (p) => [p.x, p.u2],
@@ -290,14 +308,14 @@ export function setzeGesicht(svg, g) {
     const mass = massVon(kopf);
     const feld = g && verformung(mass, g);
     for (const p of kopf.querySelectorAll('[data-verformbar] path')) verformePfad(p, feld);
-    const live = kopf.querySelector('[data-lebendig]');
-    const ruhend = kopf.querySelector('[data-ruhend]');
-    if (g) live.removeAttribute('display');
-    else live.setAttribute('display', 'none');
-    if (ruhend) {
-      if (g) ruhend.setAttribute('display', 'none');
-      else ruhend.removeAttribute('display');
-    }
+    const zeige = (auswahl, an) => {
+      for (const e of kopf.querySelectorAll(auswahl)) {
+        if (an) e.removeAttribute('display');
+        else e.setAttribute('display', 'none');
+      }
+    };
+    zeige('[data-lebendig]', g);
+    zeige('[data-ruhend]', !g);
     const zahn = kopf.querySelector('[data-zahn]');
     if (zahn) {
       const [x, y] = zahn.dataset.zahn.split(',').map(Number);
@@ -307,12 +325,12 @@ export function setzeGesicht(svg, g) {
     if (!g) continue;
     for (const [name, auge] of Object.entries(mass.augen)) {
       const form = augeForm(auge, name, g, feld);
-      for (const e of live.querySelectorAll(`[data-auge="${name}"] [data-form]`))
+      for (const e of kopf.querySelectorAll(`[data-auge="${name}"] [data-form]`))
         e.setAttribute('d', form[e.dataset.form]);
     }
     if (mass.mund && !mass.mund.profil) {
       const form = mundForm(mass.mund, g, feld);
-      for (const e of live.querySelectorAll('[data-innen]'))
+      for (const e of kopf.querySelectorAll('[data-innen]'))
         e.setAttribute('d', form[e.dataset.innen]);
     }
   }
@@ -525,6 +543,162 @@ export const KINETIK = {
     breite: 1.1,
     traegheit: 0.038,
     kopf: 2.2,
+  },
+  // Offen und zugewandt: ruhiger Blick, klare Laute, warme Brauen
+  rollstuhlfahrerin: {
+    pause: 3.6,
+    schlag: 0.22,
+    blick: [0.3, 2.4],
+    braue: 0.4,
+    mund: 1.05,
+    breite: 1.1,
+    kopf: 1.4,
+  },
+  // Verschmitzt: Blick wandert zur Seite, Mund geht auf einer Seite weiter auf
+  elfe: {
+    pause: 4.1,
+    schlag: 0.26,
+    lid: 0.05,
+    blick: [0.6, 1.8],
+    braue: 0.5,
+    mund: 0.95,
+    breite: 1.15,
+    schief: 0.22,
+    kopf: 1.8,
+  },
+  // Staunend: seltene, kurze Lidschläge, der Blick springt weit
+  grossauge: {
+    pause: 6.2,
+    schlag: 0.2,
+    blick: [0.65, 1.3],
+    braue: 0.2,
+    mund: 1.15,
+    traegheit: 0.045,
+    kopf: 2,
+  },
+  // Beobachtend: Blick ruht lange, kleine Mundbewegung, kaum Kopf
+  fotofigur: {
+    pause: 5,
+    schlag: 0.24,
+    lid: 0.05,
+    blick: [0.4, 3.4],
+    braue: 0.3,
+    mund: 0.8,
+    kopf: 0.7,
+  },
+  // Nachdenklich: blinzelt oft doppelt, Brauen gehen beim Reden mit
+  brillenfigur: {
+    pause: 3,
+    schlag: 0.2,
+    blick: [0.5, 1.6],
+    braue: 0.6,
+    mund: 0.9,
+    kopf: 1.3,
+    doppelt: 0.4,
+  },
+  // Fröhlich und schnell: breiter Mund, viel Kopfbewegung
+  pinkfigur: {
+    pause: 2.9,
+    schlag: 0.18,
+    blick: [0.4, 1.5],
+    braue: 0.55,
+    mund: 1.15,
+    breite: 1.25,
+    traegheit: 0.04,
+    kopf: 2.3,
+  },
+  // Behäbig: langsame Lidschläge, weiche Übergänge, großer Mund
+  wuschelfigur: {
+    pause: 4.8,
+    schlag: 0.38,
+    lid: 0.06,
+    blick: [0.4, 2.8],
+    braue: 0.35,
+    mund: 1.2,
+    traegheit: 0.07,
+    kopf: 1.5,
+  },
+  // Rhythmisch: knappe, genaue Laute, der Kopf nickt mit
+  rapfigur: {
+    pause: 3.8,
+    schlag: 0.18,
+    blick: [0.35, 1.7],
+    braue: 0.5,
+    mund: 1.1,
+    breite: 1.1,
+    traegheit: 0.034,
+    kopf: 2.5,
+  },
+  // Lässig: eine Mundseite führt, der Blick kommt von der Seite
+  tollenfigur: {
+    pause: 4.5,
+    schlag: 0.3,
+    lid: 0.08,
+    blick: [0.55, 2.6],
+    braue: 0.45,
+    mund: 0.9,
+    schief: 0.28,
+    kopf: 1.2,
+  },
+  // Laut und direkt: große Mundbewegung, fester Blick
+  rotfigur: {
+    pause: 3.3,
+    schlag: 0.19,
+    blick: [0.22, 2.2],
+    braue: 0.65,
+    mund: 1.25,
+    breite: 1.1,
+    traegheit: 0.042,
+    kopf: 2,
+  },
+  // Ruhig und bestimmt: wenig Kopf, Brauen betonen sparsam
+  bartfigur: {
+    pause: 4.6,
+    schlag: 0.28,
+    lid: 0.04,
+    blick: [0.28, 3],
+    braue: 0.3,
+    mund: 0.9,
+    traegheit: 0.055,
+    kopf: 0.8,
+  },
+  // Gelassen hinter der Brille: gleichmäßig, breites Lächeln beim Reden
+  blondfigur: { pause: 4, schlag: 0.25, blick: [0.45, 2.3], braue: 0.4, breite: 1.3, kopf: 1.1 },
+  // Aufgeweckt: schneller Blick, Brauen gehen weit hoch
+  lederfigur: { pause: 3.1, schlag: 0.19, blick: [0.5, 1.4], braue: 0.7, mund: 1.05, kopf: 1.7 },
+  // Zurückhaltend: schwere Lider, kleiner Mund, langsamer Blick
+  baerenfigur: {
+    pause: 5.2,
+    schlag: 0.36,
+    lid: 0.1,
+    blick: [0.35, 3.3],
+    braue: 0.4,
+    mund: 0.85,
+    traegheit: 0.065,
+    schief: -0.1,
+    kopf: 0.9,
+  },
+  // Vergnügt und schelmisch: schiefer Mund, wache Augen
+  festivalfigur: {
+    pause: 3.5,
+    schlag: 0.21,
+    blick: [0.5, 1.9],
+    braue: 0.5,
+    mund: 1.1,
+    breite: 1.15,
+    schief: 0.25,
+    kopf: 1.9,
+  },
+  // Bedächtig: seltene, langsame Lidschläge, der Blick wandert weit
+  dreadfigur: {
+    pause: 5.8,
+    schlag: 0.34,
+    blick: [0.7, 2.7],
+    braue: 0.35,
+    mund: 1.05,
+    traegheit: 0.06,
+    schief: -0.18,
+    kopf: 1.6,
   },
 };
 
