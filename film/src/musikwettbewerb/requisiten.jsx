@@ -118,71 +118,6 @@ export function Plakat({ art = 0, ...ort }) {
   );
 }
 
-/** Butterbrot: zwei Scheiben Graubrot mit Käse, Gurke und Radieschen, oben rechts abgebissen. Mitte der Scheibe. haut: Farbe der Finger, die es halten. */
-export const Butterbrot = ({ haut, ...ort }) => (
-  <Teil {...ort}>
-    <path
-      d="M-50 -20Q-62 -44 -34 -48Q0 -58 36 -48Q62 -42 50 -18L50 44Q0 54 -50 46Z"
-      transform="translate(9 7) rotate(5)"
-      fill="#6b4020"
-      {...strich}
-    />
-    <path
-      d="M-50 -20Q-64 -46 -34 -50Q-14 -56 4 -54Q2 -40 14 -38Q16 -24 30 -26Q36 -14 51 -18L50 44Q0 54 -50 46Z"
-      fill="#7d4c25"
-      {...strich}
-    />
-    <path
-      d="M-41 -22Q-52 -40 -32 -42Q-14 -47 -4 -46Q-2 -34 8 -31Q12 -17 26 -18Q32 -8 42 -9L41 36Q0 45 -41 38Z"
-      fill="#dcc08a"
-    />
-    {/* Käsescheibe mit Löchern, eine Ecke hängt über */}
-    <path
-      d="M-34 -26L-6 -34L6 -22L20 -10L36 -4L32 28L4 58L-36 30Z"
-      fill="#f0bd2c"
-      {...strich}
-      strokeWidth={3}
-    />
-    {[
-      [-24, 18, 5],
-      [16, 34, 4],
-      [24, 4, 4.5],
-    ].map(([x, y, r]) => (
-      <circle key={x} cx={x} cy={y} r={r} fill="#b98614" />
-    ))}
-    {[
-      [-16, -8, '#8fc45c', '#dcedb4'],
-      [4, 14, '#c9304a', '#f7ece6'],
-      [-14, 32, '#8fc45c', '#dcedb4'],
-    ].map(([x, y, rand, innen]) => (
-      <g key={y} transform={`translate(${x} ${y})`}>
-        <path
-          d="M-12 0Q-12 -11 0 -11Q12 -11 12 0Q11 11 0 11Q-12 11 -12 0Z"
-          fill={rand}
-          {...strich}
-          strokeWidth={2.5}
-        />
-        <path d="M-8 0Q-8 -7 0 -7Q8 -7 8 0Q7 7 0 7Q-8 7 -8 0Z" fill={innen} />
-      </g>
-    ))}
-    {/* Fingerkuppen über der Kante: Das Brot liegt in der Hand, nicht davor */}
-    {haut &&
-      [
-        [-34, 40, 14],
-        [-12, 44, 4],
-        [10, 44, -4],
-      ].map(([x, y, w]) => (
-        <path
-          key={x}
-          transform={`translate(${x} ${y}) rotate(${w})`}
-          d="M-10 24L-10 -6Q-10 -18 0 -18Q10 -18 10 -6L10 24Z"
-          fill={haut}
-          {...strich}
-        />
-      ))}
-  </Teil>
-);
-
 /** Krümel, die vom Mund fallen */
 export const Kruemel = ({ x, y }) => (
   <Teil x={x} y={y}>
@@ -224,17 +159,32 @@ export const Mikrostaender = ({ hoehe = 240, neige = 0, ...ort }) => (
       strokeLinecap="round"
     />
     <g transform={`translate(${neige} ${-hoehe})`}>
-      <path d="M-9 2L9 2L6 34L-6 34Z" fill="#2a3036" {...strich} />
+      {/* Griff mit Ring, Korb aus feinem Gitter */}
+      <path d="M-9 2L9 2L6 34L-6 34Z" fill="#2a3036" {...strich} strokeWidth={2.6} />
+      <path d="M-6 6L-3 6L-2.4 30L-4.4 30Z" fill="#59636b" />
       <path
-        d="M-16 -10Q-17 -28 0 -29Q17 -28 16 -10Q15 6 0 6Q-15 6 -16 -10Z"
+        d="M-15.6 -11Q-16.4 -28 0 -28.6Q16.4 -28 15.6 -11Q14.6 4 0 4.4Q-14.6 4 -15.6 -11Z"
         fill="#8c979c"
-        {...strich}
+      />
+      <path d="M8 -26.6Q16 -22 15.6 -11Q14.6 4 0 4.4Q12 -4 8 -26.6Z" fill="#69747a" />
+      <path d="M-11.6 -20Q-9 -25.4 -3.6 -26Q-8.6 -22 -10 -16Z" fill="#c9d1d3" />
+      <path
+        d="M-13.6 -20Q0 -26 13.6 -20M-15.4 -14.6Q0 -20 15.4 -14.6M-14.6 -2.6Q0 3 14.6 -2.6M-9.6 -26Q-15 -12 -9 2.4M-4.6 -28Q-8 -12 -4 4M4.6 -28Q8 -12 4 4M9.6 -26Q15 -12 9 2.4M0 -28.6V4.4"
+        fill="none"
+        stroke="#3b454a"
+        strokeWidth={0.9}
       />
       <path
-        d="M-16 -8Q0 -3 16 -8M-9 -25Q-3 -10 -7 4M9 -25Q3 -10 7 4"
+        d="M-15.6 -11Q-16.4 -28 0 -28.6Q16.4 -28 15.6 -11Q14.6 4 0 4.4Q-14.6 4 -15.6 -11Z"
         fill="none"
-        stroke={L}
-        strokeWidth={2}
+        {...strich}
+        strokeWidth={2.6}
+      />
+      <path
+        d="M-16 -11.6Q0 -7.6 16 -11.6L15.8 -7Q0 -3 -15.8 -7Z"
+        fill="#b9c2c4"
+        {...strich}
+        strokeWidth={1.8}
       />
     </g>
   </Teil>
@@ -950,7 +900,7 @@ export const Haengebahn = ({ breite = 96, laenge = 330, offen, lauf = 0, ecke = 
 };
 
 /** Finger, der über eine Blattkante herabhängt: oben der Knöchel, in der Mitte das Gelenk, unten die Kuppe */
-const Finger = ({ x, y, lang, breit, dreh, farben, rand }) => {
+export const Finger = ({ x, y, lang, breit, dreh, farben, rand }) => {
   const b = breit / 2;
   const form =
     `M${-b} ${lang * 0.2}Q${-b * 0.96} ${-b * 0.5} 0 ${-b * 0.62}Q${b * 0.96} ${-b * 0.5} ${b} ${lang * 0.2}` +

@@ -36,7 +36,7 @@ import { Riesentaube } from './unsinn.jsx';
 
 const TAG = 'steiningen_tag';
 const NACHT = 'steiningen_nacht';
-const KM = 'Kleiner Muff';
+const KM = 'De biese Muff';
 const BM = 'De breide Muff';
 const ER = 'Fahrer';
 const SIE = 'Beifahrerin';
@@ -100,6 +100,18 @@ const Limo = (props) => {
       reden={film ? { fahrer: laut(ER), mitfahrer: laut(SIE) } : undefined}
       {...props}
     />
+  );
+};
+/** Limousine von der Seite, aus dem Kofferraum ragen die gestohlenen Schilder: Ihnen fahren alle Busse hinterher. */
+const LimoMitSchildern = ({ x, y, hoehe, ...mehr }) => {
+  const mass = hoehe / 800;
+  const ort = { y: y - hoehe * 0.2, wiegt: 3, takt: 9, brille: true };
+  return (
+    <>
+      <Schild {...ort} ort="Tokio" x={x + hoehe * 0.5} mass={mass * 0.8} dreh={9} />
+      <Schild {...ort} x={x + hoehe * 0.56} mass={mass} dreh={24} />
+      <Limo x={x} y={y} hoehe={hoehe} {...mehr} />
+    </>
   );
 };
 /** Bus von der Seite; weg: zurückgelegte Strecke nach links, ohne weg steht er. Motor und Straße rütteln leicht. */
@@ -540,13 +552,13 @@ const Versteck = () => {
 /* ---------- 4. Das Rennen ---------- */
 
 const Verfolgung = () => {
-  const { t, m } = useLage();
+  const { t, m, laut } = useLage();
   const weg = 520 * m;
   return (
     <Strasse>
       <Bus weg={weg} ziel="Lagos" x={2290} y={905} mass={0.56} />
       <Bus weg={weg} ziel="Tokio" x={1570} y={905} mass={0.56} />
-      <Bus weg={weg} ziel="Paris" x={800} y={935} mass={0.64}>
+      <Bus weg={weg} ziel="Paris" x={800} y={935} mass={0.64} rede={laut('Busfahrer') ?? true}>
         <P n="saengerin" blick="links" x={300} y={-100} pose={seite({}, STAUNEN)} />
         <P n="gitarrist" blick="links" x={500} y={-100} pose={seite({}, STAUNEN)} />
         <P n="buerger-4" blick="links" x={860} y={-172} />
@@ -556,7 +568,7 @@ const Verfolgung = () => {
         <Riesentaube x={1330 - weg} y={568 + 2 * Math.sin(t * 11)} mass={0.62} />
       </Flaeche>
       <Fahrtwind x={770 - weg} y={930} mass={0.42} />
-      <Limo x={390 - weg} y={962} hoehe={480} />
+      <LimoMitSchildern x={390 - weg} y={962} hoehe={480} />
     </Strasse>
   );
 };
@@ -677,7 +689,7 @@ const DritteRunde = () => {
       <Flaeche>
         <Schwebt x={1120} y={120} mass={0.46} dreh={-4} />
       </Flaeche>
-      <Limo x={300 - weg} y={880} hoehe={400} />
+      <LimoMitSchildern x={300 - weg} y={880} hoehe={400} />
       <Bus weg={weg} ziel="Paris" x={600} y={878} mass={0.6}>
         <P n="saengerin" x={290} y={-100} pose={{ gesicht: STAUNEN }} />
         <P n="bassistin" x={490} y={-100} pose={{ gesicht: STAUNEN }} />
@@ -939,7 +951,7 @@ const Halt = () => {
       >
         <P n="buerger-4" x={860} y={-172} pose={{ gesicht: FREUDE }} />
       </Bus>
-      <Limo x={250} y={925} hoehe={440} stimmung="staunt" reden={undefined} />
+      <LimoMitSchildern x={250} y={925} hoehe={440} stimmung="staunt" reden={undefined} />
       <P n="saengerin" blick="links" x={geht(760)} y={1020} basis={440} pose="gehen" />
       <P n="gitarrist" blick="links" x={geht(930)} y={1025} basis={440} pose="gehen" />
       <P n="buerger-6" x={1130} y={1020} basis={440} pose={tut(GESTE.gruss('rechts'), FREUDE)} />
@@ -1168,7 +1180,7 @@ const AlleHalten = () => {
 };
 const AnUns = () => {
   const { film, t, ende } = useLage();
-  // Der kleine Muff bebt immer stärker, bis es ihn zerreißt; den breiden pustet der Bus davon
+  // De biese Muff bebt immer stärker, bis es ihn zerreißt; den breiden pustet der Bus davon
   const wut = film ? klemme((t - ende) / 1.1) : 0;
   const puff = film ? t - ende - 1.2 : -1;
   const pust = film ? t - ende - 3.4 : -1;
@@ -1248,7 +1260,7 @@ export const SZENEN = [
       [
         'Totale',
         AmMaar,
-        'Am Maar bei Steiningen: Paris, Tokio, New York und Lagos machen Urlaub. Eingeladen hat die Steininger Haltestelle.',
+        'Am Maar bei Steiningen: Paris, Tokio, New York und Lagos machen Urlaub, mitten unter ihnen die Steininger Haltestelle.',
       ],
     ],
   },
@@ -1295,8 +1307,9 @@ export const SZENEN = [
       [
         'Nacht, Bodenhöhe',
         Plan,
-        'Montagnacht. Die Muffs liegen im Gras. Ihnen ist das alles zu viel Besuch.',
+        'Montagnacht. Die Muffs liegen im Gras und wollen, dass alle wieder wegfahren.',
         [
+          [KM, 'Viel zu viel Besuch.'],
           [KM, 'Kein Schild, kein Halt.'],
           [BM, 'Un wenn doch einer hält?'],
           [KM, 'Woran denn?'],
@@ -1328,7 +1341,8 @@ export const SZENEN = [
       [
         'Von der Seite',
         Verfolgung,
-        'Dienstag früh. Die Autoprolls fahren ahnungslos los. Die Schilder fahren mit, also fahren alle Busse hinterher.',
+        'Dienstag früh. Die Autoprolls fahren ahnungslos los. Aus dem Kofferraum ragen die Schilder, also fahren alle Busse hinterher.',
+        [['Busfahrer', 'Da fährt die Haltestelle!']],
       ],
       [
         'Von vorn',
@@ -1386,6 +1400,7 @@ export const SZENEN = [
         Band,
         'Die Band wollte am Dienstag nur zur Probe. Ohne Haltestelle darf der Bus nicht halten.',
         [
+          ['Sängerin', 'Wir wollten Dienstag nur zur Probe.'],
           ['Sängerin', 'Wir spielen heute um acht. Da vorne, auf der Bühne.'],
           ['Busfahrer', 'Steht da ein Schild?'],
           ['Sängerin', 'Ein sehr großes.'],
@@ -1424,7 +1439,7 @@ export const SZENEN = [
       [
         'Im Kofferraum',
         Schneller,
-        'Dem kleinen Muff geht es nicht weit genug weg.',
+        'De biese Muff will die Schilder noch weiter wegbringen.',
         [[KM, 'Schneller!']],
       ],
       [
@@ -1451,7 +1466,7 @@ export const SZENEN = [
         'Von vorn',
         Bremsen,
         'Ein Schild, das steht, ist eine Haltestelle. Alle Busse bremsen.',
-        [['Busfahrer', 'Haltestelle!']],
+        [['Busfahrer', 'Die Haltestelle steht!']],
       ],
       [
         'Totale',
@@ -1505,7 +1520,7 @@ export const SZENEN = [
       [
         'Halbnah',
         AnUns,
-        'Der kleine Muff bebt vor Wut und verpufft. De breide schaut ihm nach. Dann schließt der Bus die Türen, und der Luftstoß pustet auch ihn weg.',
+        'De biese Muff bebt vor Wut und verpufft. De breide schaut ihm nach. Dann schließt der Bus die Türen, und der Luftstoß pustet auch ihn weg.',
         [[BM, 'An uns. Hab ich doch gesagt.']],
       ],
       ['Totale', NaechsterHalt, 'Übrig bleibt eine Haltestelle. Es steht schon jemand an.'],

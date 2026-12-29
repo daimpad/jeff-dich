@@ -133,7 +133,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Abspann: dunkelgrüner CI-Grund, Namen nacheinander, darüber klein die Funktion in der Fließtextschrift, leicht schwankend wie ein
   Comic-Strip. Links kommentiert der Muff argwöhnisch jeden Namen und wird am Ende weggeblasen. Ausblendung in ein Rohr, das Logo bleibt stehen.
 
-## 7. Der böse Muff und de breide Muff
+## 7. De biese Muff und de breide Muff
 
 - Sie sind ein Paar und stehen beide für rechte, ausländer- und schwulenfeindliche, rückwärtsgewandte Haltungen. Diese werden nie als einzelner Mensch gezeigt.
 - Gestalt: Wollmäuse. Der böse Muff ist hellgrau, unauffällig, fast langweilig. De breide Muff hat eine deutlich andere Fellfarbe, einzelne Sachen
@@ -160,6 +160,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   - „Watt soll dat werden, wenn et fertisch is?“ (Muff, abschätzig verwundert)
 - Bezug ist die Mundart um Steiningen, nicht allgemein Rheinisch oder Kölsch. Formen Wort für Wort belegen, keine Lautregel übertragen.
 - In der Mundart heißt „nicht“ immer „net“, auch nicht „nich“. Das gilt für alle Figuren, die Mundart sprechen, in allen Clips.
+- Der böse Muff heißt auf Platt überall „de biese Muff“. So steht er auch als Figurenname neben „de breide Muff“.
 - Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich: höher, bissig und ein bisschen knatschig.
   Einstellungen: [`film/stimmen`](film/stimmen/README.md).
 - Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.

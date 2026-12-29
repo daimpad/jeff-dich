@@ -119,7 +119,7 @@ export const Kornrand = ({
 );
 
 /** Kornfeld vom Boden aus; der Kreis liegt als plattgewalzte Fläche darin, hinten Steiningen. buehne: steht in der Mitte. */
-export const Kornfeld = ({ zeit = 'tag', buehne = true, stehend, children }) => {
+export const Kornfeld = ({ zeit = 'tag', buehne = true, band = true, stehend, children }) => {
   const f = KORN[zeit];
   return (
     <Wiesenblick zeit={zeit}>
@@ -156,7 +156,7 @@ export const Kornfeld = ({ zeit = 'tag', buehne = true, stehend, children }) => 
           );
         })}
       </Flaeche>
-      {buehne && <BuehneFern x={960} y={690} mass={0.36} />}
+      {buehne && <BuehneFern x={960} y={690} mass={0.36} band={band} />}
       {children}
       {stehend && <Kornrand zeit={zeit} />}
     </Wiesenblick>
@@ -342,7 +342,7 @@ const DorfOben = ({ x, y, zeit, mass = 1 }) => {
   );
 };
 /** Bühne auf dem Anhänger von oben, Mitte 0/0: Plane über Bögen, vorn Bretter und Boxen, seitlich die Flügel */
-const BuehneOben = ({ zeit }) => {
+export const BuehneOben = ({ zeit }) => {
   const f = (farbe) => (zeit === 'tag' ? farbe : ton(farbe, '#0b1a1c', 0.42));
   return (
     <g transform="rotate(-6)">
@@ -752,7 +752,7 @@ export const FeldOben = ({
                 fill={nacht ? '#28402d' : '#6f7a43'}
               />
             </>
-          ) : (
+          ) : kreis === null ? null : (
             <>
               <path d={bogen(310, kreis)} fill="none" stroke={L} strokeWidth={96} />
               <path d={bogen(310, kreis)} fill="none" stroke={f.platt} strokeWidth={88} />
@@ -903,3 +903,36 @@ export const BuehneHinten = ({ x = 1450, y = 900, mass = 1 }) => (
     </Flaeche>
   </Ort>
 );
+
+/** Fahrspur, die sich ins Korn hineindreht: punkte ist die bisher gefahrene Strecke [[x, y], …] */
+export const Schneise = ({ punkte, zeit = 'nacht' }) => {
+  const f = KORN[zeit];
+  if (punkte.length < 2) return null;
+  const d = `M${punkte.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`;
+  const neben = (weit) =>
+    `M${punkte
+      .map(([x, y], i) => {
+        const [[ax, ay], [bx, by]] = [
+          punkte[Math.max(0, i - 1)],
+          punkte[Math.min(punkte.length - 1, i + 1)],
+        ];
+        const l = Math.hypot(bx - ax, by - ay) || 1;
+        return `${(x - ((by - ay) / l) * weit).toFixed(1)} ${(y + ((bx - ax) / l) * weit).toFixed(1)}`;
+      })
+      .join('L')}`;
+  return (
+    <g fill="none" strokeLinejoin="round" strokeLinecap="round">
+      <path d={d} stroke={L} strokeWidth={104} />
+      <path d={d} stroke={f.hell} strokeWidth={97} strokeDasharray="4 11" strokeLinecap="butt" />
+      <path d={d} stroke={f.platt} strokeWidth={84} />
+      <path d={neben(17)} stroke={f.hell} strokeWidth={3.4} strokeDasharray="24 17 9 13" />
+      <path d={neben(-9)} stroke={f.tief} strokeWidth={3.4} strokeDasharray="15 21 30 11" />
+      {[-31, 31].map((w) => (
+        <g key={w} strokeLinecap="butt">
+          <path d={neben(w)} stroke={f.tief} strokeWidth={15} />
+          <path d={neben(w)} stroke={f.erde} strokeWidth={10} strokeDasharray="6 7" />
+        </g>
+      ))}
+    </g>
+  );
+};
