@@ -1085,7 +1085,7 @@ export const SZENEN = [
           [BM, 'Wo?'],
           [KM, 'Hier!'],
           [BM, 'Da waren wir schon.'],
-          [BM, 'Ich sehe das Problem nicht.'],
+          [BM, 'Ich sehe das Problem net.'],
           [KM, 'Weil du gerade unten bist!'],
         ],
       ],
@@ -1190,7 +1190,7 @@ export const SZENEN = [
         'Alle vier Räder sind dran. Der Bauer zieht den nächsten Kreis.',
         [
           [SIE, 'Der Reifen ist doch wieder dran?'],
-          ['Bauer', 'Dann lag’s nicht am Reifen.'],
+          ['Bauer', 'Dann lag’s net am Reifen.'],
         ],
       ],
       [
