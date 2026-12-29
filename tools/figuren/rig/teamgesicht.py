@@ -2,7 +2,7 @@
 koepfe.py, Radien im Koerpermass. Grundlage beim Sprechen ist das Gesicht 'ernst' mit geschlossenem Mund.
 weiss: gezeichnete Oeffnung, Ober- und Unterlid folgen daraus. rund: Oeffnung als Ellipse (x,y,rx,ry in der Vorlage).
 irisrand: dunkler Ring um die Iris. punkt: Auge ohne Lidrand, die Linie erscheint erst beim Schliessen.
-brauen: x von, x bis, y. mund: geschlossene Mundlinie. kinn: Hoehe der Kinnkante."""
+brauen: x von, x bis, y. band: Hoehe eines Laechelns, das als weisses Band stehen bleibt ('strahlen' in mimik.js). mund: geschlossene Mundlinie. kinn: Hoehe der Kinnkante."""
 import math,re
 import gesicht,pfad
 from form import pts,abtasten,kurve,Teil
@@ -76,7 +76,7 @@ def masse_vorn(fig,m):
     for n,(a,b,y) in d['brauen'].items():
         p,q=M(a,y),M(b,y); brauen[n]=dict(mitte=r((p[0]+q[0])/2,(p[1]+q[1])/2),radius=r((q[0]-p[0])/2/.62,13),innen=1 if n=='rechts' else -1,hub=d.get('hub',3.8))
     L=abtasten(m(d['mund']),4); x0,x1=L[0][0],L[-1][0]; breit=x1-x0; kinn=M(0,d['kinn'])[1] if fig!='rapfigur' else M(320,d['kinn'])[1]; tief=kinn-max(q[1] for q in L)
-    mund=dict(linie=[r(*q) for q in L],weite=round(d.get('weite',min(13,.5*tief)),1),oben=d.get('oben',8),unten=round(tief*.85,1),kinn=r(x0-breit*.6,x1+breit*.6),rand=[3,3],nah=8,enger=[d.get('enger',1.9)]*2,flach=.8)
+    mund=dict(linie=[r(*q) for q in L],weite=round(d.get('weite',min(13,.5*tief)),1),oben=d.get('oben',8),unten=round(tief*.85,1),kinn=r(x0-breit*.6,x1+breit*.6),rand=[3,3],nah=8,enger=[d.get('enger',1.9)]*2,flach=.8,**({'band':d['band']} if 'band' in d else {}))
     zonen=[(b['mitte'][0]-b['radius'][0],b['mitte'][1]-b['radius'][1],b['mitte'][0]+b['radius'][0],b['mitte'][1]+b['radius'][1]) for b in brauen.values()]
     zonen.append((min(mund['kinn'][0],x0-8),min(q[1] for q in L)-mund['oben']-9,max(mund['kinn'][1],x1+8),kinn+30))
     return dict({k:d[k] for k in('irisfarbe','pupillenfarbe') if k in d},zonen=zonen,augfarbe=d.get('augfarbe','weiss'),lidfarbe=d.get('lidfarbe','haut'),glanzfarbe='weiss',grund=False,augen=augen,brauen=brauen,mund=mund)
@@ -114,7 +114,7 @@ RUND={'wuschelfigur':dict(rund=(66,318,10.5,13.4),pupille=[61.8,318,4.2,7.4],iri
 GRUND={'wuschelfigur':lambda t:t.k('auge',66,318,10.5,2.6,13.4),'baerenfigur':lambda t:t.k('linie',78,207,12.5,0,16.5),'festivalfigur':lambda t:t.f('linie','62,206! 72,194 92,194 106,204! 96,220 78,222 66,216')}
 def seite(fig,d):
     if fig in RUND: a=dict(RUND[fig]); farben=a.pop('farben'); w=ellipse(*a.pop('rund')); a['fest']=True
-    else: x,y,p,q=d['iris']; farben=dict(lidfarbe='glas') if fig=='blondfigur' else {}; w=d['weiss']; a=dict(pupille=[x-.4,y,p*.5,q*.55],iris=[p,q],glanz=[-.6,-1.3,max(.9,.24*p)],blick=[-min(3,p),1.6],wimpern=3,unterlinie=1.5)
+    else: x,y,p,q=d['iris']; farben=dict(lidfarbe='glas') if fig=='blondfigur' else dict(lidfarbe=V[fig]['lidseite']) if 'lidseite' in V[fig] else {}; w=d['weiss']; a=dict(pupille=[x-.4,y,p*.5,q*.55],iris=[p,q],glanz=[-.6,-1.3,max(.9,.24*p)],blick=[-min(3,p),1.6],wimpern=3,unterlinie=1.5)
     o,u=raender(w); dazu=lambda pal:(str(GRUND[fig](Teil(pal))) if fig in GRUND else '','')
     if fig not in RUND and fig not in('elfe','grossauge','dreadfigur'):
         # das Oberlid reicht ueber die Oeffnung hinaus und liegt etwas hoeher; hinteres Ende und Unterlidlinie bleiben stehen

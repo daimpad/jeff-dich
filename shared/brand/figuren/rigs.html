@@ -310,6 +310,7 @@
         singen: 'Singen',
         schreien: 'Schreien',
         ernst: 'Ernst',
+        aerger: 'Ärger',
         zwinkern: 'Zwinkern',
       };
       const INSTRUMENT = {
@@ -360,7 +361,10 @@
                 )
                 .map(([p, text]) => [p, p === 'stehen' ? 'Ruhe' : text]),
             )
-          : ansicht().posen;
+          : {
+              ...ansicht().posen,
+              ...(wahl.figur === 'spiegelfigur' && { spiegel: 'In den Spiegel sehen' }),
+            };
       const SEITEN = {
         frontal: [
           ['rechts', 'Rechte Hand'],
@@ -397,6 +401,9 @@
             baerenfigur: 'Lila Figur mit Bärenohren',
             dreadfigur: 'Figur mit Dreadlocks',
             tuerkisfigur: 'Türkise Frau mit weißem Top',
+            sickelzahn: 'Sickelzahn, Porzellanfigur',
+            pfauenfigur: 'Pfauenmensch',
+            spiegelfigur: 'Schöne mit Handspiegel',
           },
         ],
         ['pose', 'Pose', posen()],
@@ -426,12 +433,20 @@
           svg.querySelector('[data-druck]') ? { aus: 'Ohne Schrift', an: 'Mit Schrift' } : {},
         ],
         [
+          'rad',
+          'Pfauenrad',
+          svg.querySelector('[data-rad]')
+            ? { 0: 'Geschlossen', 0.5: 'Halb offen', 1: 'Aufgeschlagen' }
+            : {},
+        ],
+        [
           'instrument',
           'In der Hand',
           {
             ohne: 'Nichts',
             mikro: 'Mikrofon',
             stick: 'Sticks',
+            ...(svg.querySelector('[data-instrument="spiegel"]') && { spiegel: 'Handspiegel' }),
             ...(svg.querySelector('[data-spiel]') && { eigenes: INSTRUMENT[wahl.figur] }),
           },
         ],
@@ -468,6 +483,7 @@
           return svg.querySelector('[data-mimik]:not([display="none"])')?.dataset.mimik;
         if (gruppe === 'druck')
           return svg.querySelector('[data-druck]:not([display="none"])') ? 'an' : 'aus';
+        if (gruppe === 'rad') return String(pose.rad ?? 0);
         if (gruppe === 'instrument' && pose.spiel) return 'eigenes';
         if (gruppe.startsWith('hand_form_')) {
           if ((pose.instrument ?? 'ohne') !== 'ohne') return '';
@@ -482,7 +498,7 @@
         // Von rechts gesehen liegt die Schlaghand vorn
         const spiel = p.spiel && { ...p.spiel, von: gespiegelt() ? 'rechts' : 'links' };
         ansicht().setzePose(svg, { ...p, spiel });
-        const breit = p.spiel && wahl.figur === 'schlagzeuger';
+        const breit = (p.spiel && wahl.figur === 'schlagzeuger') || p.rad > 0;
         const weit = wahl.ansicht === 'profil' ? '-380 -30 880 1130' : '-440 -30 880 1130';
         svg.setAttribute('viewBox', breit ? weit : eng);
         svg.style.transform = gespiegelt() ? 'scaleX(-1)' : '';
@@ -550,7 +566,7 @@
         }
         svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
         if (!genau) pose = { ...grundpose(svg), ...pose };
-        // Das Schlagzeug braucht mehr Platz als die Figur allein
+        // Das Schlagzeug und das offene Pfauenrad brauchen mehr Platz als die Figur allein
         // Figuren sind verschieden groß: Kleinere bekommen mehr Raum um sich, die Standlinie (y = 1006) bleibt
         const [vx, vy, vb, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
         const mass = GROESSTE / GROESSE[wahl.figur];
@@ -580,18 +596,20 @@
         if (gruppe === 'bewegung' && wert === 'spielen')
           pose = AUFTRITT.has(wahl.figur) ? auftritt() : { ...pose, spiel: {}, instrument: 'ohne' };
         if (gruppe in wahl) wahl[gruppe] = wert;
-        else pose[gruppe] = wert;
+        else pose[gruppe] = gruppe === 'rad' ? Number(wert) : wert;
         // Vorn und hinten teilen sich die Gelenke: Beim Umdrehen bleibt die Pose stehen
         if (gruppe === 'ansicht') return wechsle(hole === ansicht().poseFuer);
         if (gruppe === 'figur') {
           delete pose.spiel;
+          delete pose.rad;
           if (['spielen', 'sprechen'].includes(wahl.bewegung)) wahl.bewegung = 'aus';
         }
         if (gruppe === 'figur') return wechsle(wahl.pose === 'eigene' && !sitzt());
         if (gruppe === 'pose') pose = { ...grundpose(svg), ...hole(wahl.figur, wert) };
         // Ein Instrument braucht die Faust, eine offene Hand hält nichts
         if (gruppe === 'instrument') pose[handform] = wert === 'stick' ? 'faust' : 'offen';
-        if (gruppe === 'instrument' && wert === 'mikro' && handform === 'hand') pose.hand = 'faust';
+        if (gruppe === 'instrument' && ['mikro', 'spiegel'].includes(wert) && handform === 'hand')
+          pose.hand = 'faust';
         if (gruppe === 'instrument')
           for (const name of Object.keys(pose))
             if (name.startsWith('hand_form_')) delete pose[name];
@@ -791,6 +809,7 @@
             mimik,
             [handform]: hand,
             spiel: pose.spiel,
+            rad: pose.rad,
           });
         const [dauer, bewege] = ueber[wahl.bewegung] ?? [];
         if (svg && bewege) zeichne(bewege((zeit / dauer) % 1, pose));
@@ -806,7 +825,11 @@
           zeichne({
             ...pose,
             kopf: (pose.kopf ?? 0) + kopfBeimSprechen(wahl.figur, t, SATZ),
-            gesicht: gesichtBei(wahl.figur, sekunde, { spur: SATZ.map(versetzt(sekunde - t)) }),
+            mimik: undefined,
+            gesicht: gesichtBei(wahl.figur, sekunde, {
+              spur: SATZ.map(versetzt(sekunde - t)),
+              grund: mimik === 'aerger' ? { zorn: 1, braue: -0.6, lid: 0.18 } : {},
+            }),
           });
         }
         requestAnimationFrame(takt);

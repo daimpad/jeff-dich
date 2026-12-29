@@ -87,6 +87,9 @@ und hinten. Beide Skripte oben bauen sie mit.
 - `lasche=False` lässt in der Seitenansicht die Stiefellasche weg, wenn das Hosenbein darüber fällt (`rotfigur`).
 - `ueberkopf`: Teile, die vor dem Kopf liegen (Kapuze der `wuschelfigur`). `gedreht()` in `form.py` dreht und verschiebt ganze Gliedmaßen, `armreif()` in `team.py` legt ein Nietenband um den Arm.
 - Kopfgröße an der Vorlage messen: `GROSS` in `koepfe.py` und `groesser()` in `form.py` vergrößern Köpfe, ohne die Striche zu verdicken.
+- `sickelzahn.py` und `truppe.py`: Sickelzahn, `pfauenfigur` und `spiegelfigur` mit allen Maßen, Köpfen und Farben. Neue Schlüssel für alle Figuren:
+  `schuh` (eigener Schuh als Funktion, die Hose fällt darüber), `dahinter` (Teile hinter dem Körper, etwa das Rad), `haelt` (weitere
+  Gegenstände in der Faust), `band` in `teamgesicht.py` (Lächeln, das stehen bleibt).
 - `rollstuhl.py` zeichnet Rollstuhl, sitzende Beine und Turnschuhe für alle Ansichten. `breite` passt den Stuhl an die Figur an.
 - `grundpose.py` schreibt die Ruhehaltung ins SVG (`data-grund`). Die Steuerung geht davon aus und lässt die Beine sitzen;
   `rollen()` und `rollenFrontal()` lassen den Rollstuhl fahren.
