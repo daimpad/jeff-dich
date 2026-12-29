@@ -180,7 +180,7 @@ const EINSTELLUNGEN = [
 
 /** Waagerechte Wischer im Hintergrund, damit das Tempo zu sehen ist. */
 const Wischer = ({ u, nach }) => (
-  <g fill="#7f9a86" fillOpacity={0.22}>
+  <g fill="#3d5247">
     {Array.from({ length: 14 }, (_, i) => {
       const y = -720 + i * 53 + 17 * Math.sin(i * 7);
       const lang = 260 + 170 * Math.sin(i * 3.7);

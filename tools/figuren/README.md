@@ -15,7 +15,8 @@ nicht im Repo.
 4. **Instrumente:** `instrumente.py` zeichnet Gitarre, Bass und Mikrofon je einmal, `kit.py` Schlagzeug und Sticks.
    Saiten: `saiten.py` führt sie in allen fertigen Motiven vom Steg bis zu den Wirbeln. Die Zahl steht dort in `ZAHL`, für die
    beweglichen Figuren als `saiten` in `rig/instrument.py`. Die Originale in `shared/brand/band` zeichnet `originalsaiten.py` nach. Saiten und Wirbel sind immer gleich viele.
-5. **Ausgabe:** `paket.py` schreibt SVG, PNG, helle Kontur, Animation und Einzelteile und prüft, dass nur Farben der
+5. **Schmuck:** `schmuck.py` setzt Halsband und Armbänder der Bassistin als geschlossene Bänder mit Nieten ein.
+6. **Ausgabe:** `paket.py` schreibt SVG, PNG, helle Kontur, Animation und Einzelteile und prüft, dass nur Farben der
    Palette vorkommen. `blaetter.py` erzeugt Bandbilder, Übersicht, Farbpalette und Inventar.
 
 ## Rig und Seitenansichten

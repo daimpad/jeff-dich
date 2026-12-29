@@ -16,7 +16,7 @@ export function Papier({ punkte, saat, lage, rand = 11, grund, children }) {
   return (
     <AbsoluteFill style={{ transform: lage }}>
       <svg width={width} height={height} style={{ position: 'absolute', overflow: 'visible' }}>
-        <path d={papier} transform="translate(12 16)" fill="#000" fillOpacity={0.55} />
+        <path d={papier} transform="translate(12 16)" fill="#0b0b0d" />
         <path d={papier} fill={PAPIER} stroke="#0b0b0d" strokeWidth={3} />
       </svg>
       <AbsoluteFill
@@ -56,8 +56,7 @@ export function Raster({ farbe, punkt = '#000', winkel = 20, kraft = 0.35 }) {
       <svg width={width} height={height}>
         <path
           d={kreise.join('')}
-          fill={punkt}
-          fillOpacity={kraft}
+          fill={`color-mix(in srgb, ${punkt} ${kraft * 100}%, ${farbe})`}
           transform={`translate(${cx} ${cy + ((t * 60) % 46)}) rotate(${winkel})`}
         />
       </svg>
