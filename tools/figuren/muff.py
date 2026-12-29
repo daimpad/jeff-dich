@@ -240,6 +240,7 @@ MUND = {
     'welle': lambda: P(tusche(rund([(-30, 2), (-18, -5), (-6, 3), (6, -4), (18, 3), (30, -3)]), 5, 1), K),
     'schief': lambda: P(tusche(rund([(-28, 5), (-10, -1), (10, -1), (30, 6)]), 5, 1), K),
     'oh': lambda: lippe([(-9, -5), (-4, -10), (4, -10), (9, -5)], [(-9, 3), (-4, 9), (4, 9), (9, 3)], 3, False),
+    'o': lambda: lippe([(-17, -8), (-8, -16), (8, -16), (17, -8)], [(-17, 9), (-8, 19), (8, 19), (17, 9)]),
     'meckert': lambda: lippe([(-32, -2), (-16, -15), (14, -16), (32, -4)], [(-36, 14), (-14, 20), (14, 20), (35, 12)]),
 }
 AUSDRUCK = {  # Auge, Mund
@@ -299,7 +300,9 @@ def bilder():
     """Dateiname -> Angaben für muff()."""
     alle = {f'{a}_{v}': (v, a) for a in AUSDRUCK for v in MIT_AUSDRUCK}
     alle |= {'hinten': ('hinten',), 'gelangweilt_oben': ('oben',), 'gelangweilt_unten': ('unten',)}
-    return alle | {f'mund_{m}': ('vorn', 'und_ich', m) for m in ('zu', 'u', 'n', 'i', 'ch')}
+    alle |= {f'mund_{m}': ('vorn', 'und_ich', m) for m in ('zu', 'u', 'n', 'i', 'ch')}
+    # Laute mit aufgerissenen Augen, für Clips
+    return alle | {f'laut_{n}': ('vorn', 'ertappt', m) for n, m in (('e', 'i'), ('o', 'o'), ('a', 'meckert'))}
 
 
 def baue():

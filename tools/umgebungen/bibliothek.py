@@ -95,7 +95,8 @@ OBJEKT_TITEL = {
     'einrichtung': {'kinosessel': 'Kinosessel', 'lavalampe': 'Lavalampe', 'stuhl': 'Stuhl', 'stuhlstapel': 'Stuhlstapel', 'pinnwand': 'Pinnwand', 'badewanne': 'Badewanne', 'barhocker': 'Barhocker', 'geweih': 'Geweih', 'kerze': 'Kerze', 'geweihleuchter': 'Geweihleuchter',
                     'feuer': 'Feuer', 'vulkanofen': 'Vulkanofen', 'stammtisch': 'Stammtisch', 'baumbank': 'Baumbank', 'holzstapel': 'Holzstapel', 'haltestellenschild': 'Haltestellenschild'},
     'essen': {'popcornwagen': 'Popcornwagen', 'kuchentafel': 'Kuchentafel', 'vulkankuchen': 'Vulkankuchen', 'kuchen': 'Kuchen', 'kaffeekanne': 'Kaffeekanne', 'tasse': 'Tasse', 'bierkrug': 'Bierkrug', 'zapfanlage': 'Zapfanlage', 'brezel': 'Brezel', 'wurst': 'Wurst', 'brot': 'Brot', 'banane': 'Banane'},
-    'festival': {'zelt': 'Zelt', 'kuppelzelt': 'Kuppelzelt', 'biergarnitur': 'Biergarnitur', 'wimpelkette': 'Wimpelkette', 'wegweiser': 'Wegweiser', 'absperrung': 'Absperrung', 'strohballen': 'Strohballen'},
+    'festival': {'zelt': 'Zelt', 'kuppelzelt': 'Kuppelzelt', 'biergarnitur': 'Biergarnitur', 'wimpelkette': 'Wimpelkette', 'wegweiser': 'Wegweiser', 'absperrung': 'Absperrung', 'strohballen': 'Strohballen',
+                 'zaunlatte': 'Zaunlatte', 'zaunlatte2': 'Zaunlatte, zweite Form', 'zaunlatte3': 'Zaunlatte, dritte Form', 'zaunlatte4': 'Zaunlatte, vierte Form', 'brett': 'Brett', 'brett_lang': 'Langes Brett', 'balken': 'Kantholz', 'bohle': 'Bohle'},
     'teilhabe': {'hublift': 'Hublift', 'rampe': 'Rampe', 'rollstuhlpodest': 'Rollstuhlpodest', 'rollstuhl': 'Rollstuhl', 'ruhezelt': 'Ruhezelt'},
 }
 _TITEL = {name: (titel, thema) for thema, liste in OBJEKT_TITEL.items() for name, titel in liste.items()}

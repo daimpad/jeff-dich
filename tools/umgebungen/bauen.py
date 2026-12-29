@@ -13,6 +13,7 @@ import raeume as r
 import szenen as s
 from bewegung import benutzt, lebendig, mit_stil, stil
 from ebenen import schichten
+from holz import HOLZTEILE
 from kompakt import kompakt
 from landschaften import LANDSCHAFTEN
 from moebel import MOEBEL
@@ -108,7 +109,7 @@ def objekte(v):
     """Gegenstände als Standbild; wer bewegliche Teile hat, kommt zusätzlich mit Bewegung in die Bibliothek."""
     p, katalog = VARIANTEN[v], []
     bewegt = {'kuh': (lambda p: kuh(p), (-175, -240, 345, 250)), 'traktor': (lambda p: traktor(p, fahrt=True), (-172, -256, 372, 266))}
-    for name, (fn, box, *box_bewegt) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL, **MOEBEL}.items():
+    for name, (fn, box, *box_bewegt) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL, **MOEBEL, **HOLZTEILE}.items():
         zurueck()
         text = schreibe(f'objekte/{name}_{v}', setze(fn, 0, 0, 1, p=p, name=name), box=box, titel=name)
         datei = f'umgebungen/objekte/{name}_{{zeit}}.svg'

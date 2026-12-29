@@ -33,6 +33,16 @@ export const SATZ = {
   rein: { von: 23.4, bis: 24.07, silben: 2, text: 'Kommt rein!' },
 };
 
+// Leise Laute des Muffs, gemessen an der Mischung: ein „E“ im Licht, „O, O, O, O, A“ um die Latten
+export const LAUTE = [
+  { von: 2.72, bis: 2.97, laut: 'e' },
+  { von: 8.3, bis: 8.56, laut: 'o' },
+  { von: 8.8, bis: 9.06, laut: 'o' },
+  { von: 9.3, bis: 9.56, laut: 'o' },
+  { von: 9.7, bis: 9.97, laut: 'o' },
+  { von: 10.05, bis: 10.44, laut: 'a' },
+];
+
 // Beginn der Einstellungen
 export const SCHNITT = {
   licht: 2.5,

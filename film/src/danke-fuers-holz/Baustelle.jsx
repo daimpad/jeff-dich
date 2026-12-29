@@ -6,7 +6,7 @@ import { beinmasse, schreiten, GANGARTEN } from '../../../shared/brand/figuren/r
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Element } from '../Element.jsx';
 import { EINHEITEN, Figur } from '../Figur.jsx';
-import { Balken, Latte } from '../Holz.jsx';
+import { Brett } from '../Holz.jsx';
 import { Kamera } from '../Kamera.jsx';
 import { Muff, Zerstieben } from '../Muff.jsx';
 import { useFormat, useSekunde } from '../format.js';
@@ -97,27 +97,31 @@ function Aufbau({ t }) {
   return (
     <>
       <Faellt ab={BAU.pfosten} x={-232} y={boden(-232) + 6}>
-        <Flaeche>
-          <Latte saat="pfosten1" x={0} y={0} hoehe={490} breite={34} dreh={-3} />
-        </Flaeche>
+        <Brett name="bohle" x={-12} y={-245} lang={490} dicke={32} dreh={87} />
       </Faellt>
       <Faellt ab={BAU.pfosten + 0.25} x={232} y={boden(232) + 6}>
-        <Flaeche>
-          <Latte saat="pfosten2" x={0} y={0} hoehe={472} breite={36} dreh={4} />
-        </Flaeche>
+        <Brett name="bohle" x={16} y={-236} lang={472} dicke={34} dreh={-86} />
       </Faellt>
       <Faellt ab={BAU.traverse} x={0} y={-585}>
-        <Flaeche>
-          <g transform="rotate(-5)">
-            <Balken saat="traverse" x1={-290} x2={285} y={0} dicke={32} />
-          </g>
-        </Flaeche>
+        <Brett name="balken" x={0} y={0} lang={575} dicke={30} dreh={-5} />
       </Faellt>
       <Faellt ab={BAU.kugel} x={120} y={-585}>
         <Element name="spiegelkugel" x={0} y={0} mass={0.62} />
       </Faellt>
-      <Faellt ab={BAU.wimpel} x={0} y={-400}>
-        <Element name="wimpelkette" x={0} y={0} mass={1.04} />
+      <Faellt ab={BAU.wimpel} x={2} y={-345}>
+        {/* Nur Seil und Wimpel: Statt an den eigenen Pfählen hängt die Kette an den Pfosten der Bühne */}
+        <div
+          style={{
+            position: 'absolute',
+            left: -246,
+            top: -270,
+            width: 492,
+            height: 200,
+            overflow: 'hidden',
+          }}
+        >
+          <Element name="wimpelkette" x={246} y={270} mass={1.22} />
+        </div>
       </Faellt>
       <Faellt ab={BAU.schild} x={-40} y={-572}>
         <Ort dreh={-7 + 9 * stoss} y={0}>
@@ -140,25 +144,28 @@ const Unterbau = () => (
       <Element name="strohballen" x={-4} y={0} mass={0.98} />
     </Faellt>
     <Faellt ab={BAU.wanne} x={-178} y={4}>
-      <Element name="badewanne" x={0} y={0} mass={1.02} />
+      <Element name="badewanne" x={0} y={0} mass={1.02} spiegeln />
     </Faellt>
     <Faellt ab={BAU.reifen} x={182} y={6}>
       <Element name="treckerreifen" x={0} y={0} mass={0.98} />
     </Faellt>
     {[0, 1, 2].map((n) => (
       <Faellt key={n} ab={BAU.boden + n * 0.125} x={0} y={boden(0) + 8 + n * 11}>
-        <Flaeche>
-          <g transform={`rotate(${-5.7 + (n - 1) * 0.7})`}>
-            <Balken saat={`boden${n}`} x1={-292 + 9 * n} x2={296 - 7 * n} y={0} dicke={30} />
-          </g>
-        </Flaeche>
+        <Brett
+          name={n % 2 ? 'balken' : 'bohle'}
+          x={2 + n}
+          y={0}
+          lang={588 - 16 * n}
+          dicke={28}
+          dreh={-5.7 + (n - 1) * 0.7}
+        />
       </Faellt>
     ))}
   </>
 );
 
 /** Hämmert zweimal je Schlag mit dem, was in der Hand liegt. */
-function Hammerwerk({ name, x, y, nach, mit, ziel, versatz = 0 }) {
+function Hammerwerk({ name, x, y, nach, mit, ziel, versatz = 0, ab = 0 }) {
   const t = useSekunde();
   const u = (((t * 4 + versatz) % 1) + 1) % 1;
   // Ausholen langsam, Schlag schnell
@@ -187,7 +194,7 @@ function Hammerwerk({ name, x, y, nach, mit, ziel, versatz = 0 }) {
         }}
       />
       <Flaeche>
-        <Splitter x={ziel[0]} y={ziel[1]} alter={u / 4} />
+        <Splitter x={ziel[0]} y={ziel[1]} alter={t < ab ? -1 : u / 4} />
       </Flaeche>
     </>
   );
@@ -217,16 +224,13 @@ function Bote({ name, start, tempo, y = -40 }) {
           unterarm_fern: 18,
         })}
       />
-      <Flaeche>
-        <Latte
-          saat={`bote${name}`}
-          x={x}
-          y={y - hoehe * GRIFFHOEHE[name] - 16 + 170 - 6 * Math.abs(Math.sin(roh / 40))}
-          hoehe={340}
-          breite={46}
-          dreh={88}
-        />
-      </Flaeche>
+      <Brett
+        x={x}
+        y={y - hoehe * GRIFFHOEHE[name] - 14 - 6 * Math.abs(Math.sin(roh / 40))}
+        lang={340}
+        dicke={42}
+        dreh={-2}
+      />
     </>
   );
 }
@@ -241,18 +245,10 @@ function Kuh({ t }) {
   const wippen = 3 * Math.sin(t * 9) * (1 - u) + 1.5 * Math.sin(t * 3);
   return (
     <Ort y={18} mass={mass}>
+      {/* Das Brett liegt quer auf dem Rücken, der Rücken verdeckt seine Unterkante */}
+      <Element name="uhu" x={x + 130} y={-157 + 2.2 * wippen} mass={0.6} />
+      <Brett x={x + 44} y={-141} lang={330} dicke={42} dreh={wippen} />
       <Element name="kuh" x={x} y={26} mass={0.95} />
-      <Flaeche>
-        <Latte
-          saat="kuhbrett"
-          x={x + 20}
-          y={-196 + 230}
-          hoehe={460}
-          breite={48}
-          dreh={90 + wippen}
-        />
-      </Flaeche>
-      <Element name="uhu" x={x + 190} y={-218 + 4 * wippen} mass={0.6} />
     </Ort>
   );
 }
@@ -442,7 +438,7 @@ export function Baustelle() {
           <Faellt ab={BAU.flagge} x={-262} y={-550}>
             <Element name="fahne" x={0} y={0} mass={0.5} />
           </Faellt>
-          {chaos && t >= BAU.pfosten && (
+          {t >= BAU.pfosten && t < watt && (
             <Figur
               name="bassistin"
               ansicht="vorn"
@@ -503,6 +499,7 @@ export function Baustelle() {
                 mit="mikro"
                 ziel={[262, -168]}
                 versatz={0.5}
+                ab={BAU.boden + 0.25}
               />
             )}
           </>

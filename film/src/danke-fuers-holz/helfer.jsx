@@ -47,9 +47,10 @@ export const Ort = ({ x = 0, y = 0, dreh = 0, mass = 1, children }) => (
 );
 
 // Nullpunkt der Figuren ist der Platz des Muffs. Je Format liegt er woanders im Hintergrund.
+// halt: wo die Rollstuhlfahrerin stehen bleibt, zug: wie weit sie zurückrollt, bis das Seil sie hält.
 export const ORT = {
-  hoch: { breite: 1080, hoehe: 1920, x: 540, y: 1560, mass: 1.45, halt: 258 },
-  quer: { breite: 1920, hoehe: 1080, x: 960, y: 960, mass: 1.3, halt: 330 },
+  hoch: { breite: 1080, hoehe: 1920, x: 540, y: 1560, mass: 1.45, halt: 258, zug: 34 },
+  quer: { breite: 1920, hoehe: 1080, x: 960, y: 960, mass: 1.3, halt: 330, zug: 75 },
 };
 
 /** Wegpunkt der Kamera in Einheiten der Figuren: x/y Bildmitte, hoehe der Ausschnitt. */
@@ -78,7 +79,7 @@ export const Schild = ({ neu = 0 }) => (
       d="M-132 -46L-60 -51L134 -44L130 6L136 44L20 49L-134 45L-129 4Z"
       fill="#cfc8b0"
       stroke="#131211"
-      strokeWidth={6}
+      strokeWidth={3.4}
       strokeLinejoin="round"
     />
     <path d="M-120 36L40 41L126 37L124 28L-20 33L-122 28Z" fill="#a69d82" />
