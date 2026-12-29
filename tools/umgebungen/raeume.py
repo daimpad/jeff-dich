@@ -393,7 +393,7 @@ DACH = '<!--dach-->'
 
 
 def backhaus(p):
-    """Backhaus wie eine Schmiede: Glut hinter Gittern, im Schornstein brodelt es."""
+    """Backhaus wie eine Schmiede: Glut hinter Gittern, gemauerter Schornstein."""
     nacht = bool(p['stern'])
     o = land(p, 700, 2, (1610, 190, 84), 330)
     dorf = setze(kirche, 210, 742, 1.15, 0.9, p=p) + setze(haus, 420, 748, 0.9, 0.9, p=p) + setze(haus, 1560, 744, 1.0, 0.9, p=p, spiegeln=True) + setze(haus, 1800, 756, 1.15, 0.9, p=p) + setze(laubbaum, 60, 780, 1.5, 0.9, p=p, seed=8) + setze(laubbaum, 1690, 780, 1.4, 0.9, p=p, seed=5)
@@ -410,11 +410,11 @@ def backhaus(p):
         hof += pfad(rund([(x - w, y), (x - w * 0.5, y - w * 0.4), (x + w * 0.6, y - w * 0.36), (x + w, y + 2), (x + w * 0.4, y + w * 0.36), (x - w * 0.6, y + w * 0.34)], True), z.choice((p['basalt'], p['basalt'], p['schiefer'])), 0.6)
     hof += spiegelung(962, 862, 640, 200, GLUT, 80, 5, 0.5) + standschatten(962, 860, 900, 26, 6)
     o += gruppe('hof', hof)
-    # Schornstein als Krater
-    ks = setze(rauch, 1216, 96, 1, p=p, hoch=90, b=50, seed=2) + pfad(rund([(1120, 400), (1146, 260), (1168, 160), (1180, 108)]) + rund([(1180, 108), (1206, 98), (1230, 110), (1256, 100)]).replace('M', 'L', 1) + rund([(1256, 100), (1272, 170), (1290, 270), (1322, 400)]).replace('M', 'L', 1) + 'Z', p['basalt2'])
-    ks += pfad(strom([(1246, 130), (1254, 210), (1244, 260), (1262, 320)], [16, 14, 12, 3]), LAVA, 0.8)
-    ks += pfad(rund([(1178, 106), (1206, 98), (1230, 110), (1258, 100), (1268, 146), (1254, 170), (1240, 150), (1224, 206), (1206, 152), (1188, 184), (1170, 150)], True), LAVA, 0.9)
-    o += gruppe('schornstein', ks, funken(1216, 106, 150, 104, 22, 6))
+    # Gemauerter Schornstein mit Abdeckplatte
+    ks = setze(rauch, 1216, 134, 1, p=p, hoch=104, b=42, seed=2)
+    ks += bruchstein(eck_d([(1172, 156), (1262, 156), (1268, 410), (1166, 410)], 5), 1160, 156, 1275, 410, p, 5, 44)
+    ks += schatten([(1240, 170), (1236, 410)], [(1272, 410), (1272, 170)], (-1, 0), 26, 63) + kasten(1156, 134, 122, 26, p['basaltkopf'], 1.1, 6)
+    o += gruppe('schornstein', ks)
     # Haus
     wd = 'M566 470Q762 262 962 214Q1164 268 1356 470Q1364 660 1372 850Q960 866 550 850Q560 660 566 470Z'
     b = bruchstein(wd, 540, 210, 1390, 870, p)
@@ -496,7 +496,7 @@ def bushaltestelle(p):
     d = rund([(396, 402), (470, 318), (560, 236), (634, 186)]) + rund([(634, 186), (780, 176), (960, 184), (1120, 174), (1206, 186)]).replace('M', 'L', 1) + rund([(1206, 186), (1290, 250), (1370, 322), (1446, 404)]).replace('M', 'L', 1) + 'Q920 424 396 402Z'
     dach = schuppendach(d, [(222 + i * 38, 590 - i * 44, 1250 + i * 44) for i in range(5)], p['schiefer'], pfad('M1130 160Q1200 280 1240 430H1500V160Z', p['schiefer2'], 0) + schatten([(1190, 170), (1260, 280), (1330, 420)], [(1500, 420), (1500, 170)], (-1, 0.1), 110, 73), 58)
     dach += eck([(716, 226), (1130, 220), (1138, 316), (710, 322)], SCHWARZ, 1.2, 14) + schrift('Haltestelle', 924, 290, 62, GOLD)
-    h += gruppe('dach', dach, setze(berg, 1010, 184, 1, b=170, h=92, fels=p['basalt'], fels2=p['basalt2'], seed=3), funken(1008, 92, 70, 80, 16, 8))
+    h += gruppe('dach', dach, eck([(620, 172), (1218, 170), (1224, 196), (614, 198)], p['schiefer2'], 1.1, 7))
     o += gruppe('wartehaeuschen', h)
     if nacht:
         o += schein(700, 560, 170, GOLD, 0.1)
