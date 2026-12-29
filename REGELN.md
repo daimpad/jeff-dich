@@ -46,9 +46,16 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 ## 4. Figuren
 
 - Die ursprünglichen Gesichter der Band bleiben erhalten. Einfache, comicartige Vektorfiguren mit wenigen Farben und Schattierungen.
+- Kein Unterschied zwischen Band und Team: gleicher Aufbau, gleiche Sorgfalt, überall derselbe flächige Schattenton je Material.
+- Grundlage für alles sind vollständig bewegliche Figuren, so aufwendig wie möglich: alle Teamfiguren und alle Bandmitglieder,
+  diese ohne und mit Instrument, jeweils aus allen Perspektiven.
+- Jede Figur hat eigene Augen- und Mundbewegungen. Sie sind fast wichtiger als die Gesten.
+- Vor der Freigabe am Bild prüfen: Augen- und Mundpartie sitzen richtig, Bewegungen wirken natürlich, jedes bewegliche Teil ist
+  plausibel und sinnvoll eingesetzt.
 - Richtige Hände mit Fingern. Linien schließen sich und sind gleichförmig.
-- Teamfiguren so ausarbeiten wie die Band, Proportionen und Kleidung nach der Vorlage: Köpfe nicht verkleinern, Kleidung nicht glätten.
+- Proportionen und Kleidung der Teamfiguren nach der Vorlage: Köpfe nicht verkleinern, Kleidung nicht glätten.
 - Die Armform der Figur `elfe` ist gewollt.
+- Figuren im Rollstuhl gehören dazu, werden aber sparsam eingesetzt, damit kein falscher Eindruck vom Gelände entsteht.
 - `rapfigur` trägt vorerst ein Shirt ohne Schrift. Die Fassung mit Schrift bleibt als Variante erhalten.
 - Schultern und Arme locker, Hals und Kopf gehen weich ineinander über, keine starke Kieferlinie.
 - Figuren stehen immer im Licht ihrer Szene. Form, Gesicht und Farben bleiben dabei unverändert.
@@ -57,6 +64,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 ## 5. Bewegung
 
 - Jede Bandfigur hat ihren eigenen Gang: aufrecht, nicht nach hinten gekippt, Knie wenig gewinkelt, Kopf ruhig, Arme locker.
+- Bewegungen dürfen je Person leicht verschieden sein, natürliche Verschiedenheit ist erwünscht.
 - Stampfen und Grooven nur in bestimmten Szenen.
 - Beim Sprechen kleine, subtile Mundbewegungen.
 - Räume bewegen sich ruhig, so wie in der jetzigen Fassung.
@@ -69,6 +77,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   Extrem rechte Parteien gehören nicht dazu.
 - Natürliches Deutsch, keine Übersetzungen aus dem Englischen. Ab und zu Jugendsprache, Eifel und Rheinland dürfen klingen.
 - Nichts zeigen, was es beim Festival noch nicht gibt: kein Rollstuhl, der auf die Bühne fährt.
+- Rampen, Hublift und Rollstuhlpodest sind zurückgestellt und erscheinen in keinem Bild, bis neu entschieden wird.
+- In Clips keine Shirts mit politischen Parolen.
 - Vorspann: höchstens 10 Sekunden, schnelle, dichte Collage nach dem Aufbau des Simpsons-Intros.
 - Abspann: dunkelgrüner CI-Grund, Namen nacheinander, darüber klein die Funktion in der Fließtextschrift, leicht schwankend wie ein
   Comic-Strip. Links kommentiert der Muff argwöhnisch jeden Namen und wird am Ende weggeblasen. Ausblendung in ein Rohr, das Logo bleibt stehen.
@@ -84,6 +94,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 ## 8. Mundart und Stimmen
 
 - „Jeff dich“ ist Eifeler Platt für „hau ab“, gemeint ist das Gegenteil: eine Einladung an alle.
+- Gesagt wird „Jeff dich“ nur zum Muff, nie zu einem Menschen.
+- „Und ich?“ sagt der Muff nur noch im Abspann.
 - Aussprache „ieff disch“, [jɛf dɪʃ], mit deutschem J wie in „Jeden“. Geschrieben bleibt „Jeff dich“.
 - Festgelegte Sätze, Wortlaut nicht verändern:
   - „Jeff dich.“
@@ -96,10 +108,4 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 
 ## Noch nicht entschieden
 
-Bis zur Entscheidung nicht als Regel behandeln und nichts Neues darauf aufbauen:
-
-- Schattierung der Band: flächig oder mit einem Schattenton wie die Teamfiguren.
-- Welche bewegliche Fassung der Band gilt: `figuren/rigs/` oder `figuren/baukasten/`.
-- Ob „Jeff dich“ nur dem Muff gelten darf und ob sein alter Satz „Und ich?“ bleibt.
-- Ob Rampen, Hublift und Rollstuhlpodest in Szenenbildern stehen dürfen.
-- Ob Shirts mit politischen Parolen in Clips vorkommen.
+Zurzeit nichts. Offene Punkte hier sammeln; bis zur Entscheidung nicht als Regel behandeln und nichts Neues darauf aufbauen.
