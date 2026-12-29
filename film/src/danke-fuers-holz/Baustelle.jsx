@@ -3,6 +3,7 @@ import {
   poseFuerFrontal,
 } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { beinmasse, schreiten, GANGARTEN } from '../../../shared/brand/figuren/rigs/gangarten.js';
+import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Element } from '../Element.jsx';
 import { EINHEITEN, Figur } from '../Figur.jsx';
 import { Balken, Latte } from '../Holz.jsx';
@@ -27,6 +28,7 @@ import { SATZ, SCHLAG, SCHNITT } from './zeiten.js';
 
 /* Aus Latten, Badewanne, Strohballen und Treckerreifen wird die erste kleine Bühne */
 
+const BASIS = 400;
 const B = SCHNITT.bauen;
 // Wann welches Teil steht, auf den Schlag
 export const BAU = {
@@ -156,7 +158,7 @@ const Unterbau = () => (
 );
 
 /** Hämmert zweimal je Schlag mit dem, was in der Hand liegt. */
-function Hammerwerk({ name, x, y, nach, mit, hoehe = 440, ziel, versatz = 0 }) {
+function Hammerwerk({ name, x, y, nach, mit, ziel, versatz = 0 }) {
   const t = useSekunde();
   const u = (((t * 4 + versatz) % 1) + 1) % 1;
   // Ausholen langsam, Schlag schnell
@@ -168,7 +170,7 @@ function Hammerwerk({ name, x, y, nach, mit, hoehe = 440, ziel, versatz = 0 }) {
         nach={nach}
         x={x}
         y={y}
-        hoehe={hoehe}
+        hoehe={hoeheVon(name, BASIS)}
         pose={{
           oberkoerper: -9 + 6 * hub,
           kopf: -8 + 5 * hub,
@@ -192,7 +194,8 @@ function Hammerwerk({ name, x, y, nach, mit, hoehe = 440, ziel, versatz = 0 }) {
 }
 
 /** Läuft im Hintergrund mit einem Brett durchs Bild, immer wieder. */
-function Bote({ name, start, tempo, y = -40, hoehe = 400 }) {
+function Bote({ name, start, tempo, y = -40 }) {
+  const hoehe = hoeheVon(name, BASIS);
   const t = useSekunde();
   const breite = 1700;
   const roh = start + tempo * (t - B);
@@ -269,7 +272,7 @@ function Klettern({ t }) {
         ansicht="hinten"
         x={x}
         y={mische(46, boden(x) + 12, klemme(stand / 3))}
-        hoehe={400}
+        hoehe={hoeheVon('saengerin', BASIS)}
         pose={{
           oberkoerper: seite ? 5 * a : -5 * a,
           oberarm_links: seite ? 150 : 110,
@@ -291,7 +294,7 @@ function Klettern({ t }) {
       ansicht="vorn"
       x={x}
       y={boden(x) + 12 - huepf}
-      hoehe={400}
+      hoehe={hoeheVon('saengerin', BASIS)}
       pose={{
         ...poseFuerFrontal('saengerin', 'breit'),
         oberarm_links: mische(120, 42, da),
@@ -328,7 +331,7 @@ function Trommler({ t }) {
         ansicht="vorn"
         x={x}
         y={y}
-        hoehe={430}
+        hoehe={hoeheVon('schlagzeuger', BASIS)}
         pose={{
           ...(geht ? gehenFrontal((x / 110) % 1) : {}),
           oberarm_links: mische(30, 38, traegt),
@@ -445,7 +448,7 @@ export function Baustelle() {
               ansicht="vorn"
               x={150}
               y={boden(150) + 10 - 22 * Math.abs(Math.sin(t * 6.283))}
-              hoehe={400}
+              hoehe={hoeheVon('bassistin', BASIS)}
               pose={poseFuerFrontal('bassistin', 'jubel')}
             />
           )}
@@ -466,7 +469,7 @@ export function Baustelle() {
               nach="rechts"
               x={-140}
               y={boden(-140) + 10}
-              hoehe={400}
+              hoehe={hoeheVon('brillenfigur', BASIS)}
               pose={{
                 oberkoerper: -12,
                 kopf: -14 + 3 * Math.sin(t * 8),
@@ -494,11 +497,10 @@ export function Baustelle() {
             {t < kuh && (
               <Hammerwerk
                 name="saengerin"
-                x={330}
-                y={30}
+                x={322}
+                y={8}
                 nach="links"
                 mit="mikro"
-                hoehe={430}
                 ziel={[262, -168]}
                 versatz={0.5}
               />
@@ -511,7 +513,7 @@ export function Baustelle() {
             nach="rechts"
             x={-300}
             y={62}
-            hoehe={430}
+            hoehe={hoeheVon('elfe', BASIS)}
             pose={{
               kiefer: 9 * rede,
               kopf: -5 * stufe(t, SCHLAG + 0.1, SCHLAG + 0.4) + 2 * rede,

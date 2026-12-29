@@ -1,4 +1,5 @@
 import { beinmasse, schreiten, GANGARTEN } from '../../../shared/brand/figuren/rigs/gangarten.js';
+import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Element } from '../Element.jsx';
 import { EINHEITEN, Figur } from '../Figur.jsx';
 import { Latte } from '../Holz.jsx';
@@ -22,7 +23,10 @@ export const GRIFFHOEHE = {
   tollenfigur: 0.82,
   wuschelfigur: 0.73,
 };
-const LAST = 470;
+const BASIS = 540;
+const groesse = (name) => hoeheVon(name, BASIS);
+/** Höhe der hochgestreckten Hände über dem Boden. */
+const griff = (name) => groesse(name) * GRIFFHOEHE[name];
 const Brett = ({ saat, x, y, lang = 520, breite = 62, dreh = 0 }) => (
   <Flaeche>
     <Latte saat={saat} x={x} y={y + lang / 2} hoehe={lang} breite={breite} dreh={90 + dreh} />
@@ -31,8 +35,7 @@ const Brett = ({ saat, x, y, lang = 520, breite = 62, dreh = 0 }) => (
 
 /** Läuft schnell durchs Bild, beide Arme hoch. art: Gangart, nach: 1 = nach rechts. */
 function Laeufer({ name, x, nach, takt = 0 }) {
-  // So groß, dass alle die Last auf gleicher Höhe halten
-  const hoehe = LAST / GRIFFHOEHE[name];
+  const hoehe = groesse(name);
   const weite = GANGARTEN.fest.weite * (hoehe / EINHEITEN);
   const pose = (svg) => ({
     ...schreiten(beinmasse(svg), 'fest', (nach * x) / weite + takt),
@@ -49,12 +52,38 @@ function Laeufer({ name, x, nach, takt = 0 }) {
   );
 }
 
-/** Höhe der Last über dem Boden, sie hüpft im Schritt mit. */
-const last = (x) => -LAST - 22 - 6 * Math.abs(Math.sin(x / 45));
+/** Die Last hüpft im Schritt mit. */
+const huepf = (x) => -22 - 6 * Math.abs(Math.sin(x / 45));
+
+/** Drei Leute hintereinander und ihre Bretter. Weil sie verschieden groß sind, liegt die Last schräg auf den Händen. */
+function Zug({ x, nach, leute, bretter }) {
+  const [erste, letzte] = [leute[0], leute.at(-1)];
+  const steigung = (griff(letzte.name) - griff(erste.name)) / (letzte.x - erste.x);
+  const last = (dx) => -griff(erste.name) - steigung * (dx - erste.x) + huepf(x);
+  const neigung = (-Math.atan(steigung) * 180) / Math.PI;
+  return (
+    <>
+      {leute.map((l) => (
+        <Laeufer key={l.name} name={l.name} x={x + l.x} nach={nach} takt={l.takt} />
+      ))}
+      {bretter.map(({ saat, x: dx, hoch, lang, breite, dreh = 0 }) => (
+        <Brett
+          key={saat}
+          saat={saat}
+          x={x + dx}
+          y={last(dx) - hoch}
+          lang={lang}
+          breite={breite}
+          dreh={neigung + dreh}
+        />
+      ))}
+    </>
+  );
+}
 
 /** Treibt einen Treckerreifen vor sich her. */
 function Reifenlauf({ x }) {
-  const hoehe = 520;
+  const hoehe = groesse('fotofigur');
   const weite = GANGARTEN.fest.weite * (hoehe / EINHEITEN);
   const mass = 1.7;
   const radius = 74 * mass;
@@ -71,7 +100,7 @@ function Reifenlauf({ x }) {
   return (
     <>
       <Figur name="fotofigur" nach="rechts" x={x} y={0} hoehe={hoehe} pose={pose} />
-      <Ort x={x + 205} y={-radius} dreh={((x / radius) * 180) / Math.PI}>
+      <Ort x={x + 195} y={-radius} dreh={((x / radius) * 180) / Math.PI}>
         <Element name="treckerreifen" x={0} y={radius} mass={mass} />
       </Ort>
     </>
@@ -81,38 +110,44 @@ function Reifenlauf({ x }) {
 const EINSTELLUNGEN = [
   // Drei Leute, zwei lange Bretter
   {
-    hoch: [0, -340, 800],
-    quer: [0, -400, 400],
-    Bild: ({ u }) => {
-      const x = -230 + TEMPO * u;
-      return (
-        <>
-          <Laeufer name="wuschelfigur" x={x - 210} nach={1} takt={0.3} />
-          <Laeufer name="pinkfigur" x={x + 40} nach={1} />
-          <Laeufer name="gitarrist" x={x + 290} nach={1} takt={0.6} />
-          <Brett saat="lang1" x={x + 60} y={last(x)} lang={820} dreh={-2} />
-          <Brett saat="lang2" x={x + 20} y={last(x) - 58} lang={700} breite={54} dreh={1.5} />
-        </>
-      );
-    },
+    hoch: [0, -300, 800],
+    quer: [0, -350, 400],
+    Bild: ({ u }) => (
+      <Zug
+        x={-230 + TEMPO * u}
+        nach={1}
+        leute={[
+          { name: 'rapfigur', x: -210, takt: 0.3 },
+          { name: 'bassistin', x: 40, takt: 0 },
+          { name: 'tollenfigur', x: 290, takt: 0.6 },
+        ]}
+        bretter={[
+          { saat: 'lang1', x: 60, hoch: 0, lang: 820 },
+          { saat: 'lang2', x: 20, hoch: 58, lang: 700, breite: 54, dreh: 2 },
+        ]}
+      />
+    ),
   },
-  // Gegenrichtung
+  // Gegenrichtung, die Großen
   {
-    hoch: [0, -350, 780],
-    quer: [0, -420, 370],
-    Bild: ({ u }) => {
-      const x = 230 - TEMPO * u;
-      return (
-        <>
-          <Laeufer name="bassistin" x={x - 230} nach={-1} takt={0.4} />
-          <Laeufer name="schlagzeuger" x={x + 40} nach={-1} />
-          <Laeufer name="brillenfigur" x={x + 300} nach={-1} takt={0.2} />
-          <Brett saat="lang3" x={x - 90} y={last(x)} lang={560} dreh={3} />
-          <Brett saat="lang4" x={x + 250} y={last(x) - 8} lang={440} dreh={-4} />
-          <Brett saat="lang5" x={x + 60} y={last(x) - 62} lang={640} breite={50} />
-        </>
-      );
-    },
+    hoch: [0, -370, 880],
+    quer: [0, -480, 430],
+    Bild: ({ u }) => (
+      <Zug
+        x={230 - TEMPO * u}
+        nach={-1}
+        leute={[
+          { name: 'saengerin', x: -230, takt: 0.4 },
+          { name: 'schlagzeuger', x: 40, takt: 0 },
+          { name: 'gitarrist', x: 300, takt: 0.2 },
+        ]}
+        bretter={[
+          { saat: 'lang3', x: -90, hoch: 0, lang: 560, dreh: 1 },
+          { saat: 'lang4', x: 250, hoch: 8, lang: 440, dreh: -3 },
+          { saat: 'lang5', x: 60, hoch: 62, lang: 640, breite: 50 },
+        ]}
+      />
+    ),
   },
   // Ein Treckerreifen, immer der Bühne nach
   {
@@ -124,19 +159,24 @@ const EINSTELLUNGEN = [
       </>
     ),
   },
-  // Und dann geht es los mit dem Unsinn
+  // Und dann geht es los mit dem Unsinn, die Kleinste trägt die Banane
   {
-    hoch: [0, -370, 860],
-    quer: [0, -430, 430],
+    hoch: [0, -300, 860],
+    quer: [0, -330, 430],
     Bild: ({ u }) => {
       const x = 190 - TEMPO * u;
       return (
         <>
-          <Laeufer name="rapfigur" x={x - 250} nach={-1} takt={0.1} />
-          <Laeufer name="tollenfigur" x={x - 90} nach={-1} takt={0.5} />
-          <Element name="badewanne" x={x - 165} y={last(x) + 26} mass={1.25} />
-          <Laeufer name="saengerin" x={x + 190} nach={-1} />
-          <Element name="banane" x={x + 190} y={last(x) + 26} mass={1.5} />
+          <Laeufer name="wuschelfigur" x={x - 265} nach={-1} takt={0.1} />
+          <Laeufer name="brillenfigur" x={x - 80} nach={-1} takt={0.5} />
+          <Element
+            name="badewanne"
+            x={x - 165}
+            y={44 - griff('brillenfigur') + huepf(x)}
+            mass={1.25}
+          />
+          <Laeufer name="pinkfigur" x={x + 190} nach={-1} />
+          <Element name="banane" x={x + 190} y={26 - griff('pinkfigur') + huepf(x)} mass={1.5} />
         </>
       );
     },
