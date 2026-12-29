@@ -12,7 +12,7 @@ from rock import (
     ESSE, ESSE2, KRUSTE_L, OLIV, OLIV_L, LACKGRUEN, QUALM, ROST, PECH, PECH_L, SCHILD, STAHL, STAHL_L, TEER, TEER_L, TUCH, TUCH2, TUCH_L, VIOLETT, VIOLETT_L, balken, bogen, fl,
     grasbueschel, kratzer, niete, platt, rad_d, rau, rollizeichen, schn, stange, stueck, viereck, zug,
 )
-from tiere import kuh, traktor
+from tiere import kuh
 from zeichnen import LINIE, n, rund, strom, technik, wuerfel
 
 
@@ -237,6 +237,6 @@ OBJEKTE_FESTIVAL = dict(
     kuppelzelt=(kuppelzelt, (-122, -110, 248, 125)),
     rampe=(rampe, (-350, -135, 700, 145)), rollstuhlpodest=(rollstuhlpodest, (-200, -285, 515, 295)),
     rollstuhl=(rollstuhl, (-82, -122, 138, 134)), ruhezelt=(ruhezelt, (-160, -258, 320, 271)),
-    traktor=(traktor, (-160, -240, 325, 250)), strohballen=(strohballen, (-110, -128, 235, 145)),
+    strohballen=(strohballen, (-110, -128, 235, 145)),
     kuh=(kuh, (-155, -225, 310, 235)), lavabrocken=(lavabrocken, (-82, -134, 164, 146)),
 )
