@@ -42,6 +42,9 @@ CHUCK_VORN=dict(schaft='57,856! 58,880 60.5,905 60,928 60,952! 112,952! 109.5,92
  fuss='60,938 58,955 62,972 70,985! 71,997 84,1002 108,1004 128,1002 139.5,996! 139,984 134,966 124,950 112,934',linien=['64,876 66,900 65,926','103,876 103,900 106,926'])
 CHUCK_HINTEN=dict(schaft='57,856! 58,885 60,910 62,932 62,955! 110,955! 109,932 107,910 106.5,885 107,856!',
  fuss='61.5,936 61,955 59,984! 58.5,996 64,1001 76,1003.5 98,1003.5 110,1001 113.5,997! 125,995 137,990! 137,976 131,956 121,948 110.5,943',linien=['78,864 79,900 78,930','91,864 91,900 92,930'])
+# Schuhe ohne Schnuerung: glatter Schuh und Gummistiefel, gleiche Form wie der Stiefel
+OHNE_SCHNUR=dict(glatt=dict(vorn=['57,966 65,970 71,977 78,985 92,991 110,992.5 126,990.5 137,983','66,952 76,944 92,941 108,944 118,954'],hinten=['60.5,985 74,988.5 98,989 114,987','114,982 126,980 136,973','62,945 72,940 98,940 110,946']),
+ gummi=dict(vorn=['57,966 65,970 71,977 78,985 92,991 110,992.5 126,990.5 137,983','58,871 74,874.5 90,874.5 106,871','70,952 80,957 94,956 104,950','66,936 76,940 86,939'],hinten=['60.5,985 74,988.5 98,989 114,987','114,982 126,980 136,973','58,871 74,874.5 90,874.5 106,871','84,890 85,910 85,930']))
 def chuck_fuss(t,m,vorn,feld=None):
     """Leinenschuh: weisse Kappe und Sohle mit Zierlinie"""
     if feld and vorn: t.f(feld[0],m('59.5,950! 70,960 74,974! 70,983! 63,970 60,960')).f(feld[1],m('112,940! 124,954 134,968 138,980! 128,968 114,962!')).ls([m('59.5,948 70,960 74,974'),m('112,938 114,962! 128,969')],1.4)
@@ -181,7 +184,7 @@ def baue(fig,sicht,teile):
         fuss=str(chuck_fuss(N().fl(sf,FU),m,vorn,d.get('schuhfeld',('weiss','weiss') if 'socke' in d else None)) if chuck else N().fl(sf,FU)); sch=str(N().fl(sf,SC)); fl=flick(sf,innen(halb(halb(dicht(SC),kc,90,-(kr+4)),kc,270,-7*d['stiefel'][1])))
         oben,unten=[q for q in v.get('risse',{}).get(s,[]) if q[2]<kn[1]+30],[q for q in v.get('risse',{}).get(s,[]) if q[2]>=kn[1]+30]
         R=lambda l:''.join(str(N().fl('haut',lage(*q),2)) for q in l)
-        li=[m(q) for q in st['linien']]
+        li=[m(q) for q in (OHNE_SCHNUR[d['schuhart']]['vorn' if vorn else 'hinten'] if d.get('schuhart') in OHNE_SCHNUR else st['linien'])]
         schuh=sch+g('fuss_'+s,kc,fuss)+fl+g('fuss_'+s,kc,str(N().ls([q for q in li if min(p[1] for p in q)>kc[1]-1])))+str(N().ls([q for q in li if min(p[1] for p in q)<=kc[1]-1]))+(str(chuck_schaft(N(),m,vorn)) if chuck else '')
         q0,q1=pts(d['schiene'][0]),pts(d['schiene'][1]); saum=[(q0[-1][0]+1.5,q0[-1][1]-8),(q1[-1][0]-1.5,q1[-1][1]-8)]
         schuh_=schub('unterschenkel_'+s,kn,kc,schuh); so='socke' in d # eine Socke steckt im Schuh, eine Hose faellt darueber
