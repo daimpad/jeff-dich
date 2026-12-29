@@ -1,8 +1,12 @@
-"""Motive für den Stil „Metal-Plattencover“: Plektren, Geweih, Kerzen, Funken, Hopfen, Tourbus. Keine Waffen, nichts nach Halloween."""
+"""Motive für den Stil „Metal-Plattencover“: Plektren, Geweih, Kerzen, Funken, Hopfen, Tourbus sowie die Zeichen des Festivals.
+
+Zeichen: logo(), regenbogenflagge(), anarchie(). Keine Waffen, nichts nach Halloween, keine gezackten Blitze.
+"""
 
 import math
 
 from freihand import eck, eck_d, kasten, schrift, stab, strich
+from metal import monogramm
 from zeichnen import kreis, maske, pfad, rund, schraffur, setze, strom, wuerfel
 
 SCHWARZ, RUSS, EISEN, EISEN2 = '#131211', '#24272D', '#4A4F52', '#2E3236'
@@ -11,17 +15,42 @@ BLUT, BLUT2 = '#7E1A20', '#4C1014'
 GLUT, LAVA, GOLD = '#F7871D', '#E33E12', '#FFB92E'
 HORN, HORN2 = '#8A7A5A', '#5A4E39'
 DORN = '#3B2A1E'
+REGENBOGEN = ('#E42441', '#F7871D', '#FFD23E', '#3E9B4F', '#2F6FC4', '#8300E9')
 
 
 def spitz(pts, zu=True):
-    """Vieleck mit harten Ecken: für Blitze, Splitter, Nieten."""
+    """Vieleck mit harten Ecken: für Splitter und Nieten."""
     return 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in pts) + ('Z' if zu else '')
 
 
-def blitz_d(x, y, g, w=0.0):
-    c, s = math.cos(math.radians(w)), math.sin(math.radians(w))
-    q = [(0.12, -0.5), (-0.3, 0.06), (-0.04, 0.04), (-0.2, 0.52), (0.3, -0.12), (0.04, -0.08), (0.3, -0.5)]
-    return spitz([(x + g * (a * c - b * s), y + g * (a * s + b * c)) for a, b in q])
+def logo(b=100, farbe=KNOCHEN):
+    """Jeff-Dich-Monogramm, Mitte bei 0/0, Breite b."""
+    return monogramm(farbe, 0, 0, b)
+
+
+def regenbogenflagge(b=120, h=76, welle=5):
+    """Regenbogenflagge aus Stoff mit leicht ausgefranstem Rand, Mitte bei 0/0."""
+    def y(x, t):
+        return -h / 2 + h * t + math.sin((x / b + 0.5) * math.pi * 2) * welle
+
+    def kante(t, zurueck=False):
+        xs = [-b / 2 + b * i / 10 for i in range(11)]
+        return ' '.join(f'{x:.1f} {y(x, t):.1f}' for x in (xs[::-1] if zurueck else xs))
+    d = 'M' + kante(0) + 'L' + ' '.join(f'{b / 2 - (i % 2) * b * 0.035:.1f} {y(b / 2, i / 8):.1f}' for i in range(1, 8)) + 'L' + kante(1, True) + 'Z'
+    i = ''.join(f'<path fill="{f}" d="M{kante(j / 6)}L{kante((j + 1.15) / 6, True)}Z"/>' for j, f in enumerate(REGENBOGEN))
+    falten = ''.join(pfad(strom([(x, y(x, 0.04)), (x + b * 0.03, y(x, 0.5)), (x, y(x, 0.96))], [0.6, b * 0.022, 0.6]), SCHWARZ, 0) for x in (-b * 0.22, b * 0.26))
+    return maske(d, i + f'<g opacity=".35">{falten}</g>') + pfad(d, 'none', 1)
+
+
+def anarchie(g=100, farbe=KNOCHEN):
+    """Anarchiezeichen wie mit dem Pinsel gemalt, Mitte bei 0/0, Kreisdurchmesser g."""
+    r, w = g / 2, g * 0.085
+    kreisbahn = [(math.cos(math.radians(a)) * r * (1 + 0.02 * math.sin(a)), math.sin(math.radians(a)) * r) for a in range(-70, 301, 18)]
+    o = strom(kreisbahn, [w * (0.5 + 0.6 * min(1, k / 4, (len(kreisbahn) - 1 - k) / 3)) for k in range(len(kreisbahn))])
+    o += strom([(r * 0.06, -r * 1.12), (-r * 0.24, -r * 0.3), (-r * 0.72, r * 1.02)], [w * 0.9, w * 1.15, w * 0.5])
+    o += strom([(0, -r * 1.1), (r * 0.3, -r * 0.2), (r * 0.7, r * 1.04)], [w * 0.7, w * 1.2, w * 0.6])
+    o += strom([(-r * 1.02, r * 0.26), (0, r * 0.2), (r * 1.1, r * 0.24)], [w * 0.6, w * 1.1, w * 0.5])
+    return pfad(o, farbe, 0)
 
 
 def funken(x, y, b, h, anz=16, seed=1):
@@ -87,7 +116,7 @@ def geweih(hoerer=True):
     if hoerer:
         b = 'M-49 -62C-54 -128 54 -128 49 -62'
         o += pfad(b, 'none', 3.6) + pfad(b, 'none', 1.8, linie=BLUT)
-        o += ''.join(kasten(x, -78, 20, 42, BLUT, 1, 7, 2) + pfad(blitz_d(x + 10, -57, 22), GOLD, 0) for x in (-61, 41))
+        o += ''.join(kasten(x, -78, 20, 42, BLUT, 1, 7, 2) for x in (-61, 41))
     return o
 
 
@@ -98,10 +127,10 @@ def plektrum_d(x, y, g):
 
 
 def plektrum(farbe=EISEN, g=110):
-    """Plektrum mit Blitz als Wappen. Nullpunkt = Spitze unten."""
+    """Plektrum mit dem Jeff-Dich-Monogramm. Nullpunkt = Spitze unten."""
     d = plektrum_d(0, -g / 2, g)
     o = pfad(d, farbe, 0) + maske(d, pfad(f'M{g * 0.14} {-g}Q{g * 0.3} {-g * 0.5} 0 0H{g}V{-g}Z', EISEN2 if farbe == EISEN else BLUT2, 0) + schraffur(d, 0.7))
-    return o + pfad(d, 'none', 1.2) + pfad(blitz_d(0, -g * 0.56, g * 0.56), GOLD, 0.7)
+    return o + pfad(d, 'none', 1.2) + f'<g transform="translate(0 {-g * 0.6:.1f})">{logo(g * 0.52, GOLD)}</g>'
 
 
 def spiegelplektrum(g=132):
@@ -115,7 +144,8 @@ def spiegelplektrum(g=132):
             w, w2 = (math.sin((t / m - 0.5) * math.pi) * g * 0.48 for t in (s, s + 1))
             y = 58 + r * g / m
             i += eck([(w, y + 1), (w2, y + 1), (w2, y + g / m + 1), (w, y + g / m + 1)], z.choice(farben[:4] if s > 5 else farben), 0.45, 1, 2)
-    i += pfad(blitz_d(0, my - g * 0.06, g * 0.5), GOLD, 1)
+    for dx, f in ((2.5, SCHWARZ), (0, GOLD)):
+        i += f'<g transform="translate({dx} {my - g * 0.08 + dx:.1f})">{logo(g * 0.52, f)}</g>'
     kette = ''.join(kreis(0, 6 + j * 11, 4 if j % 2 else 6, 'none', 0.9, ry=7) for j in range(5))
     return kette + maske(d, i) + pfad(d, 'none', 1.2)
 
