@@ -13,6 +13,7 @@ import baustelle as bau
 import elemente as e
 import metal as m
 import steiningen as st
+import wildtiere as wild
 from bewegung import AUSSEN, BEWEGUNGEN, benutzt, css, teil
 from dorftiere_element import element as dorftier
 from landschaften import knorrbaum
@@ -47,12 +48,12 @@ def _mit(fn):
 # Name: (Titel, Thema, Zeichnung, Ausschnitt x/y/b/h). Startwert für Zufall in der Zeichnung ist der Name.
 ELEMENTE = {
     'ungeheuer': ('Ungeheuer aus dem Maar', 'tiere', _maarwesen, (-230, -422, 930, 452)),
-    'uhu': ('Uhu', 'tiere', e.uhu, (-60, -130, 120, 150)),
-    'steinkauz': ('Steinkauz', 'tiere', e.steinkauz, (-30, -50, 60, 58)),
-    'milan': ('Rotmilan', 'tiere', lambda p: m.milane(((0, 0, 1.6),)), (-108, -56, 300, 136)),
-    'bock': ('Eifelbock mit Irokese', 'tiere', lambda p: e.bock(p, 4), (-110, -190, 270, 200)),
-    'hirsch': ('Rothirsch', 'tiere', e.hirsch, (-104, -206, 180, 216)),
-    'biene': ('Biene', 'tiere', lambda p: e.biene(p, 0, 0, 1.4), (-88, -62, 162, 102)),
+    'uhu': ('Uhu', 'tiere', wild.uhu, (-60, -130, 120, 150)),
+    'steinkauz': ('Steinkauz', 'tiere', wild.steinkauz, (-30, -50, 60, 58)),
+    'milan': ('Rotmilan', 'tiere', wild.milan, (-116, -76, 316, 158)),
+    'bock': ('Eifelbock mit Irokese', 'tiere', lambda p: wild.bock(p, 4), (-110, -190, 270, 200)),
+    'hirsch': ('Rothirsch', 'tiere', wild.hirsch, (-104, -206, 180, 216)),
+    'biene': ('Biene', 'tiere', lambda p: wild.biene(p, 0, 0, 1.4), (-88, -62, 162, 102)),
     'dorfhund': ('Dorfhund mit Halstuch', 'tiere', dorftier('dorfhund'), (-290, -603, 570, 620)),
     'dorfkatze': ('Dorfkatze', 'tiere', dorftier('dorfkatze'), (-175, -353, 370, 370)),
     'dorfschrat': ('Dorfschrat, alte Dorfpumpe', 'tiere', dorftier('dorfschrat'), (-250, -740, 480, 760)),
@@ -97,7 +98,7 @@ ELEMENTE = {
     'hufeisen': ('Hufeisen', 'zeichen', st.hufeisen, (-36, -62, 72, 70)),
     'holzpolter': ('Brennholz am Dorfrand', 'bauten', lambda p: st.holzpolter(p, 300, 74, 3), (-12, -92, 326, 102)),
     'linde': ('Linde', 'pflanzen', lambda p: st.linde(p, 300, 6), (-140, -306, 280, 316)),
-    'pferd': ('Pferd mit Irokese', 'tiere', st.pferd, (-160, -262, 300, 274)),
+    'pferd': ('Pferd mit Irokese', 'tiere', wild.pferd, (-164, -264, 316, 276)),
     'aufsitzmaeher': ('Aufsitzmäher', 'technik', st.aufsitzmaeher, (-62, -90, 126, 96)),
     'handmaeher': ('Schiebemäher', 'technik', st.handmaeher, (-72, -70, 110, 76)),
 }

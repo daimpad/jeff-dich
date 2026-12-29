@@ -95,7 +95,8 @@ Fernsilhouette für den Hintergrund jeder Landschaft, `einsetzen(nacht, fn, x, y
 
 Stil „Metal-Plattencover“: ruhige Schatten im dunkleren Materialton, Licht als keilförmige Schnitte, wenige dunkle Farben, Glut sparsam.
 „Tag“ ist ein Gewitterabend. Palette (`MTAG`, `MNACHT`) und Bausteine liegen in `tools/umgebungen/metal.py`, die Szenen in
-`landschaften.py`, ihre Tiere, Pflanzen und Instrumente mit beweglichen Teilen in `elemente.py` (Katalog: `bibliothek.py`). Neue Formen dort mit `koerper()` (Fläche, Schatten, Schnitte), `keil()` und `strom()` zeichnen.
+`landschaften.py`, ihre Pflanzen und Instrumente mit beweglichen Teilen in `elemente.py`, die Tiere in `wildtiere.py` (Katalog: `bibliothek.py`).
+Maßstab für die Linie aller Tiere sind Kuh (`tiere.py`) und Maarungeheuer: Tuschekontur, wenige große Striche, kantige Flecken. Neue Formen dort mit `koerper()` (Fläche, Schatten, Schnitte), `keil()` und `strom()` zeichnen.
 
 Umsetzung der Halloween-Regel aus [`REGELN.md`](../../../REGELN.md) in den Landschaften: keine Fledermäuse, Schädel, Grabkreuze
 oder glühenden Augen im Dunkeln, kein Orange auf Schwarz als Grundstimmung.
