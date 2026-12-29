@@ -7,9 +7,11 @@ from pathlib import Path
 import objekte as o
 import raeume as r
 import szenen as s
+from kompakt import kompakt
 from landschaften import LANDSCHAFTEN
 from moebel import MOEBEL
 from objekte_festival import OBJEKTE_FESTIVAL
+from stimmung import faerben
 from zeichnen import gruppe, setze, svg, zurueck
 
 ZIEL = Path(sys.argv[1]) if len(sys.argv) > 1 else s.MARKE / 'umgebungen'
@@ -23,7 +25,10 @@ def schreibe(name, inhalt, **kw):
     text = svg(inhalt, **kw)
     text = re.sub(r'(id="|url\(#)clip-', rf'\1{praefix}-clip-', text)
     text = re.sub(r'(id="|href="#)baum-', rf'\1{praefix}-baum-', text)
-    ziel.write_text(text)
+    # Band und Landschaften (metal.py) bringen fertig abgestimmte Farben mit
+    if not name.endswith('band') and not name.startswith('landschaften/'):
+        text = faerben(text, 'nacht' if 'nacht' in name else 'tag')
+    ziel.write_text(kompakt(text))
 
 
 schreibe('ebenen/band', s.band_ebene(), titel='Band auf der Bühne')

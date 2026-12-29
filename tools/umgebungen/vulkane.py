@@ -7,7 +7,7 @@ Bergkoordinaten beschrieben: u = -1 … 1 von links nach rechts, t = 0 … 1 vom
 import math
 
 from bewegung import teil
-from zeichnen import ballung, herz_d, klecks, maske, pfad, poly, pt, rund, strom, wuerfel
+from zeichnen import ballung, herz_d, klecks, maske, pfad, poly, pt, rund, setze, strom, wuerfel
 
 LAVA, GLUT, GOLD = '#E33E12', '#F7871D', '#FFB92E'
 ROT, ROSA = '#E42441', '#F2607A'
@@ -69,9 +69,39 @@ class Berg:
     def umriss(self, rand):
         return rund(self.li[::-1]) + rund(rand).replace('M', 'L', 1) + rund(self.re).replace('M', 'L', 1) + 'Z'
 
+    def flanken(self):
+        """Kontur ohne Kraterrand: rechte Flanke, Fuß, linke Flanke. Vorn läuft die Lava ohne Kante über."""
+        return rund(self.re) + rund(self.li[::-1]).replace('M', 'L', 1)
+
     def linie(self, u0, u1, t0, t1, schritte=11, welle=0.05):
         r = rauschen(self.z, schritte, 4, welle)
         return [self.p(u0 + (u1 - u0) * i / (schritte - 1) + r[i], t0 + (t1 - t0) * i / (schritte - 1)) for i in range(schritte)]
+
+
+def ueberlauf(b, rand, tiefe):
+    """Goldene Glut, die ohne Kante aus dem Krater in ungleichen Zungen über den Rand fließt."""
+    m = 14
+    unten = []
+    for i in range(m + 1):
+        x, y = b.p(-0.93 + 1.86 * i / m, 0)
+        j = i / m * (len(rand) - 1)
+        q = min(len(rand) - 2, int(j))
+        y = rand[q][1] + (rand[q + 1][1] - rand[q][1]) * (j - q)
+        unten.append((x, y + tiefe * (b.z.uniform(0.75, 1.35) if i % 2 else b.z.uniform(0.12, 0.3)) * (1 if 0 < i < m else 0)))
+    kopf = [(x, y - 14) for x, y in (rand[-1], rand[0])]
+    return pfad(rund(unten) + 'L' + 'L'.join(pt(q) for q in kopf) + 'Z', GOLD, 0)
+
+
+def naht(rand):
+    """Schmaler goldener Streifen über der Kraterkante, damit zwischen Schlund und Überlauf keine Haarlinie bleibt."""
+    innen = rand[1:-1]
+    return pfad(rund([rand[0]] + [(x, y - 3) for x, y in innen] + [rand[-1]]) + rund([(x, y + 3) for x, y in innen[::-1]]).replace('M', 'L', 1) + 'Z', GOLD, 0)
+
+
+def schultern(hinten):
+    """Kraterrand nur links und rechts neben der Feuersäule."""
+    (a, b), (c, d) = hinten[:2], hinten[-2:]
+    return pfad(f'M{pt(a)}L{pt(b)}M{pt(c)}L{pt(d)}', 'none')
 
 
 def relief(b, p, grate, t1=1.02):
@@ -152,7 +182,7 @@ def lauf(b, u0, u1, t0, t1, w0, w1, welle=0.09, zunge=True):
     return pfad(strom(pts, w), LAVA, 0.8), pfad(strom(pts[:-2], [v * (0.42 if i % 3 else 0.3) for i, v in enumerate(w[:-3])] + [1]), GLUT, 0)
 
 
-def zeichne(b, p, grate, laeufe=(), scharten=(), gruen=0.74, krone=True, haupt=None, steine=22, farbe='wiese2'):
+def zeichne(b, p, grate, laeufe=(), scharten=(), gruen=0.74, krone=True, haupt=None, steine=22, farbe='wiese2', offen=False):
     rand = b.rand(scharten)
     form = b.umriss(rand)
     k = b.kr
@@ -160,10 +190,11 @@ def zeichne(b, p, grate, laeufe=(), scharten=(), gruen=0.74, krone=True, haupt=N
     r = rauschen(b.z, 9, 5, 4)
     hinten = [(b.li[0][0] + (b.re[0][0] - b.li[0][0]) * i / 8, b.li[0][1] + (b.re[0][1] - b.li[0][1]) * i / 8
                - math.sin(math.pi * i / 8) * k * 0.12 - abs(r[i])) for i in range(9)]
-    o = pfad(rund(hinten) + rund(rand[::-1]).replace('M', 'L', 1) + 'Z', p['fels2'])
+    schlund = rund(hinten) + rund(rand[::-1]).replace('M', 'L', 1) + 'Z'
+    o = (pfad(schlund, GOLD, 0) + schultern(hinten) if offen else pfad(schlund, p['fels2'], 0) + pfad(rund(hinten), 'none')) if krone else pfad(schlund, p['fels2'])
     if krone:
         glut = [(x, y + k * 0.1) for x, y in hinten[1:-1]]
-        o += pfad(rund(glut) + rund([(x, y + 3) for x, y in rand[-2:0:-1]]).replace('M', 'L', 1) + 'Z', GOLD, 0.7)
+        o += pfad(rund(glut) + rund([(x, y + 3) for x, y in rand[-2:0:-1]]).replace('M', 'L', 1) + 'Z', GOLD, 0)
     o += pfad(form, p['fels'], 0)
     innen = relief(b, p, grate) + geroell(b, steine) + risse(b, 10 + int(b.h / 9), 0.6)
     if gruen:
@@ -185,7 +216,9 @@ def zeichne(b, p, grate, laeufe=(), scharten=(), gruen=0.74, krone=True, haupt=N
         kr = rund([(b.li[0][0] - 30, b.li[0][1] - 40)] + unten + [(b.re[0][0] + 30, b.re[0][1] - 40)]) + 'Z'
         innen += pfad(kr, LAVA, 0.8)
     innen += kn
-    return o + maske(form, innen) + pfad(form)
+    if krone:
+        innen += ueberlauf(b, rand, k * 0.13)
+    return o + maske(form, innen) + (naht(rand) if krone else '') + pfad(b.flanken() if krone else form, 'none')
 
 
 # --- Vulkantypen ------------------------------------------------------------
@@ -258,7 +291,7 @@ def adern(b, plan):
     return o + glut
 
 
-def markenvulkan(p, seed, h, breit, krater, strang, fein, haupt=None):
+def markenvulkan(p, seed, h, breit, krater, strang, fein, haupt=None, offen=False):
     """Symmetrischer Kegel nach dem Vulkan der Marke (szenen/vulkan.svg): sanfte Flanken, verästelte Lavaadern."""
     b = Berg(seed, h, (breit - krater) / 2, (breit - krater) / 2, krater, steil=0.42, rau=3 + h / 130, potenz=2.05)
     z = b.z
@@ -267,7 +300,8 @@ def markenvulkan(p, seed, h, breit, krater, strang, fein, haupt=None):
     rand = [b.li[0]] + [(b.p(-1 + 2 * i / (m - 1), 0)[0], -h + math.sin(math.pi * i / (m - 1)) * krater * 0.09 + r[i]) for i in range(1, m - 1)] + [b.re[0]]
     form = b.umriss(rand)
     hinten = [(b.li[0][0] + krater * i / 8, -h - math.sin(math.pi * i / 8) * krater * 0.11 - abs(r[i])) for i in range(9)]
-    o = pfad(rund(hinten) + rund(rand[::-1]).replace('M', 'L', 1) + 'Z', GOLD)
+    # offen: Der Ausbruch steht im Krater, dann ist auch der hintere Rand verdeckt
+    o = pfad(rund(hinten) + rund(rand[::-1]).replace('M', 'L', 1) + 'Z', GOLD, 0) + (schultern(hinten) if offen else pfad(rund(hinten), 'none'))
     innen = ''
     # Farbflächen: unten wärmer, rechts und oben dunkler
     for _ in range(fein // 5):
@@ -298,7 +332,8 @@ def markenvulkan(p, seed, h, breit, krater, strang, fein, haupt=None):
         innen += adern(b, plan)
     saum = [b.p(-1.04 + 2.08 * i / 16, (0.035 if i % 2 else 0.012) * 430 / h + z.uniform(0, 0.012)) for i in range(17)]
     innen += pfad('M' + pt((saum[0][0] - 9, -h - 30)) + rund(saum).replace('M', 'L', 1) + 'L' + pt((saum[-1][0] + 9, -h - 30)) + 'Z', LAVA, 0)
-    return o + pfad(form, p['fels'], 0) + maske(form, innen) + pfad(form, 'none', 1.15)
+    innen += ueberlauf(b, rand, krater * 0.16)
+    return o + pfad(form, p['fels'], 0) + maske(form, innen) + naht(rand) + pfad(b.flanken(), 'none', 1.15)
 
 
 def _straenge(w, kopf, dicht=True):
@@ -314,9 +349,9 @@ def _straenge(w, kopf, dicht=True):
     return s
 
 
-def vulkan(p):
+def vulkan(p, offen=False):
     """Großer Marken-Vulkan mit Strom bis zum Fuß. Etwa 900 breit, 420 hoch."""
-    return markenvulkan(p, 17, 420, 900, 128, _straenge(17, 15), 90, dict(u=-0.2, w=30, kopf=14, du=-0.08))
+    return markenvulkan(p, 17, 420, 900, 128, _straenge(17, 15), 90, dict(u=-0.2, w=30, kopf=14, du=-0.08), offen)
 
 
 def vulkan_mittel(p):
@@ -445,9 +480,9 @@ def ausbruch(p):
             q = 1 if x > 0 else -1
             d += rund([(x, y + s), (x + q * s * 0.42, y + s * 0.3), (x + q * s * 0.2, y - s * 0.45), (x + q * s * 0.75, y - s * 0.9)])
         return pfad(d, 'none', 0.7)
-    o = teil('rauch', ballung(pilz(236, 62, -196, 13, 46), ROT, z, 1, None, 0.1) + wirbel(236, 62, -196, 9))
-    o += teil('rauch', ballung(pilz(166, 52, -164, 11, 40), '#F0542A', z, 0.9, None, 0.1) + wirbel(166, 52, -164, 7), 2)
-    o += teil('rauch', ballung(pilz(104, 44, -128, 9, 34), GLUT, z, 0.9, None, 0.1), 4)
+    o = teil('rauch', ballung(pilz(236, 62, -196, 13, 46), p['rauch'], z, 1, None, 0.1, LAVA) + wirbel(236, 62, -196, 9))
+    o += teil('rauch', ballung(pilz(166, 52, -164, 11, 40), p['rauch2'], z, 0.9, None, 0.1, GLUT) + wirbel(166, 52, -164, 7), 2)
+    o += teil('rauch', ballung(pilz(104, 44, -128, 9, 34), LAVA, z, 0.9, None, 0.1, GOLD), 4)
     d, linien = flamme(z, 52, 172, 48, 7, 0.8)
     strahl = pfad(d, GOLD) + pfad(linien, 'none', 0.8, linie=LAVA)
     d, linien = flamme(z, 34, 104, 34, 4)
@@ -457,6 +492,11 @@ def ausbruch(p):
         stein = pfad(klecks(x, y, g, z, 6, 0.28), LAVA, 0.7)
         o += teil('funke', stein, i * 0.37, x=-x * 0.8, w=x * 0.5)
     return o
+
+
+def vulkan_ausbruch(p):
+    """Großer Vulkan mitten im Ausbruch: Feuer und Lava gehen am Krater ohne Kante ineinander über."""
+    return setze(ausbruch, 0, -420, 0.95, p=p) + vulkan(p, offen=True)
 
 
 HERZEN = [(-196, -70, 56, -18, ROT), (-262, -160, 36, 14, GLUT), (-136, -10, 30, 12, ROSA), (-360, -100, 46, -24, ROSA),

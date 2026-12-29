@@ -2,7 +2,7 @@
 
 import math
 
-from zeichnen import ballung, kreis, maske, pfad, rund, schraffur, setze, wuerfel
+from zeichnen import ballung, kreis, maske, ohne_licht, pfad, rund, schraffur, setze, wuerfel
 
 FELL, FELL2, SCHWARZ, HAUT = '#DDD3BC', '#A99F8C', '#242128', '#B98078'
 STAHL, STAHL2, ROT, LILA, HORN = '#B4B6B4', '#77797C', '#B3283A', '#6B3A8C', '#C9B68E'
@@ -93,7 +93,7 @@ def _kuh(p, bein_v=0, bein_h=0):
 
 def kuh(p):
     """Schwarzbunte Kuh mit Irokese, Nietenhalsband und Kopfhörern, blickt nach links."""
-    return setze(_kuh, 20, 0, 0.5, 0.74, p=p)
+    return ohne_licht(setze, _kuh, 20, 0, 0.5, 0.74, p=p)
 
 
 LACK, LACK2, ROST, GLUT, LAVA, GOLD = '#55623F', '#39432C', '#7F4527', '#E0772A', '#C93A1B', '#D9A02B'
@@ -184,4 +184,4 @@ def _traktor(p):
 
 def traktor(p):
     """Alter, rostiger Traktor mit Flammenlack, Hörnern am Kühler und Feuer aus dem Auspuff; fährt nach links."""
-    return setze(_traktor, 8, 0, 0.5, 0.74, p=p)
+    return ohne_licht(setze, _traktor, 8, 0, 0.5, 0.74, p=p)
