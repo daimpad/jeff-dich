@@ -4,7 +4,7 @@ Gleiche Zeichenhilfen, Strichstaerken und Schattentoene wie die Figuren. Wagenty
 Bewegliche Teile: Gruppen mit data-teil und Drehpunkt (data-px, data-py). Augen und Mund haben schaltbare Zustaende (data-zustand).
 Reihenfolge: Innenraum, Insassen, Karosserie mit ausgesparten Fenstern, Arm. Standlinie 700, Fahrtrichtung links."""
 import os,sys
-from form import Teil,pts,kurve,bogen,dunkler,sichel
+from form import Teil,pts,kurve,bogen,dunkler,sichel,gedreht,zotte
 from figuren import ALLG
 KW=4.2 # Kontur der Karosserie
 def g(teil,x,y,inh): return f'<g data-teil="{teil}" data-px="{x}" data-py="{y}">{inh}</g>'
@@ -359,20 +359,31 @@ def wolke(N,x,y,q): return N().fl('qualm',f'{x-q},{y+q*.2:.0f} {x-q*.7:.0f},{y-q
 def mofakopf(N):
     """Kopf mit viel zu grossem Helm, fuer Seite und vorn"""
     k=N(); h=N()
-    k.f('dunkel','-70,-60! 80,-60! 76,30! -66,20!').fl('haut','-30,40! -34,80 -28,112! 34,112! 40,84 34,40!').f('haut_s','-32,66! 0,90 36,62! 38,100 0,108 -30,98!')
-    k.f('haar','-70,20! -78,52 -72,84! -58,70 -50,90! -44,60! 44,60! 54,92! 62,70 78,86! 80,50 72,16!').ls(['-70,20 -78,52 -72,84 -58,70 -50,90','54,92 62,70 78,86 80,50 72,16'],2.4)
-    k.fl('haut','-54,-40! -58,-6 -55,26 -46,52 -28,72 -6,82 14,80 36,66 51,42 57,10 56,-40!').sch('haut_s',('57,10 51,42 36,66 14,80 -6,82 -28,72',9))
+    k.fl('haut','-30,40! -34,80 -28,112! 34,112! 40,84 34,40!').f('haut_s','-32,66! 0,90 36,62! 38,100 0,108 -30,98!')
+    # Haare schauen unter dem Helm hervor, das Polster umschliesst den Kopf
+    k.fl('haar','-68,6! -76,44 -68,88! -58,72 -46,96! -38,60! 40,60! 50,98! 60,74 72,90! 78,44 70,6!',2.4).ls(['-62,40 -60,56 -64,70','62,42 60,58 66,72','-50,50 -48,72','50,52 50,74'],1.6)
+    k.f('dunkel','-70,-70! 74,-70! 80,0 70,38 60,52! -56,50! -68,34 -76,0!')
+    k.fl('haut','-54,-56! -58,-6 -55,26 -46,52 -28,72 -6,82 14,80 36,66 51,42 57,10 56,-56!').sch('haut_s',('57,10 51,42 36,66 14,80 -6,82 -28,72',9))
     A,M=gesicht('fahrer',N,dict(augen=((-30,0,14,12),(15,-1,15,12.5)),lid=.32,blick=(-3,1),braue=((-23,-27),5),mund=(-10,48,22),ruhe='lachen',luecke=False))
     n=nase(N(),-11,26,10,20)
-    k.roh(A+str(n)+M).f('haar','-52,-38! 54,-38! 40,-14 26,-26! 12,-6 0,-24! -16,-4 -26,-24! -40,-8!').l('54,-38 40,-14 26,-26! 12,-6 0,-24! -16,-4 -26,-24! -40,-8 -52,-38',2)
+    k.roh(A+str(n)+M).f('haar','-54,-58! 56,-58! 50,-20! 38,-10 24,-27! 14,-4 0,-25! -14,-3 -26,-25! -38,-9 -50,-20!').l('56,-34 50,-20! 38,-10 24,-27! 14,-4 0,-25! -14,-3 -26,-25! -38,-9 -50,-20! -54,-34',2)
     for x,y in((-42,24),(-36,30),(-44,33),(34,26),(40,32),(30,34)): k.k('haut_s',x,y,2,0)
-    # Helm wie eine Glocke
-    h.fl('helm','-62,30! -84,-10 -92,-60 -78,-112 -36,-146 10,-152 58,-140 92,-102 100,-50 92,0 70,40! 62,10 60,-34! 30,-46 0,-49 -30,-46 -58,-34!').sch('helm_s',('58,-140 92,-102 100,-50 92,0 70,38',15)).fl('flicken','-16,-150! 24,-152! 36,-100 38,-46! 0,-49 -14,-48! -18,-100!',2.2)
-    h.fl('kunst','-66,-36! -30,-50 0,-53 30,-50 66,-36! 58,-56! 28,-68 0,-71 -30,-68 -64,-56! -88,-46 -84,-34!',2.6).l('-56,28 -34,72 0,92 36,74 64,34',5.5).s('kunst_h',['-56,28 -34,72 0,92 36,74 64,34'],2.4)
+    # Offener Helm: Schale rund um den Kopf, Wangenteile ueber den Ohren, Gummikante an der Oeffnung; sitzt leicht schief
+    D=lambda v:gedreht(v,5,(0,-30))
+    oeffnung='-49,48! -56,22 -58,-8 -55,-34! -30,-45 0,-48 30,-45 55,-34! 57,-8 54,22 46,48!'
+    h.fl('helm',D('-58,58! -76,36 -87,-4 -86,-50 -70,-94 -38,-122 2,-131 44,-123 76,-95 91,-50 91,-4 80,38 58,60! 46,48! 54,22 57,-8 55,-34! 30,-45 0,-48 -30,-45 -55,-34! -58,-8 -56,22 -49,48!'))
+    h.sch('helm_s',(D('44,-123 76,-95 91,-50 91,-4 80,38 58,59'),15)).f('helm_s',D('-83,14! -76,36 -58,57! -50,47! -53,36 -62,28!'))
+    h.fl('flicken',D('-31,-124! -6,-131 22,-130! 27,-100 24,-47! 0,-48 -21,-47! -34,-84!'),2.2).f('flicken_s',D('12,-129! 21,-129! 26,-100 23,-48! 13,-48! 17,-90!'))
+    h.l(D(oeffnung),9.5).s('kunst_h',[D(oeffnung)],5)
+    # Schirm, Druckknoepfe, Kratzer, Kinnriemen
+    h.fl('kunst',D('55,-34! 30,-45 0,-48 -30,-45 -55,-34! -76,-28 -86,-16! -90,-34 -66,-56! -34,-67 0,-70 34,-67 60,-54!'),2.6).f('kunst_h',D('-74,-43! -34,-60 0,-63 32,-60! 0,-58 -34,-55 -66,-42!'))
+    for x,y in((-46,-68),(0,-77),(45,-67)): h.k('chrom',*[(q[0],q[1]) for q in pts(D(f'{x},{y}'))][0],4,1.6)
+    h.ls([D('-66,-72 -58,-86 -46,-96'),D('-72,-58 -66,-66'),D('58,-20 66,-6 64,6'),D('70,-34 76,-22')],1.6)
+    h.l(D('-53,46 -40,74 -6,90 28,78 50,46'),6).s('kunst_h',[D('-53,46 -40,74 -6,90 28,78 50,46')],2.8).fl('chrom',D('-46,60! -36,54! -28,70! -38,77!'),1.8)
     return g('fahrer-kopf',0,90,str(k)+g('fahrer-helm',0,-20,str(h)))
 def mofafahrer():
     """Schmaler Junge auf uraltem Mofa: viel zu grosser Helm, Lenker bis ueber den Kopf, hinten ein Huhn im Korb, ebenfalls mit Helm"""
-    pal=toene(dict(WAGEN,lack='#C9B98A',lack_h='#E4D9B4',rost='#8E4A28',band='#8D939B',qualm='#6F7678',korb='#A9743C',huhn='#EFE8DA',kamm='#D2303F',schnabel='#E8962B',haut='#4FA7A6',haar='#C8502C',jacke='#4A6A8C',shirt='#E9E4D8',hose='#34373F',schuh='#F0ECE2',sohle='#B9B2A2',helm='#E9B628',iris='#5A3A22',flicken='#8300E9'),lack=.72,haut=.76,haar=.74,jacke=.74,hose=.72,schuh=.84,helm=.78,kunst=.75,korb=.72,huhn=.82,qualm=.8); N=lambda:Teil(pal)
+    pal=toene(dict(WAGEN,lack='#C9B98A',lack_h='#E4D9B4',rost='#8E4A28',band='#8D939B',qualm='#6F7678',korb='#A9743C',huhn='#EFE8DA',kamm='#D2303F',schnabel='#E8962B',haut='#4FA7A6',haar='#C8502C',jacke='#4A6A8C',shirt='#E9E4D8',hose='#34373F',schuh='#F0ECE2',sohle='#B9B2A2',helm='#E9B628',iris='#5A3A22',flicken='#8300E9'),lack=.72,haut=.76,haar=.74,jacke=.74,hose=.72,schuh=.84,helm=.78,flicken=.72,kunst=.75,korb=.72,huhn=.82,qualm=.8); N=lambda:Teil(pal)
     G=(322,196); a,l,gr,r=mofa(N,G,'298,410 316,372 352,330 350,262 322,196')
     # Huhn im Korb
     hu=N().fl('huhn','716,404! 706,372 716,340 730,322! 762,318! 776,352 806,356 834,336! 838,366 826,404!').sch('huhn_s',('834,338 838,366 826,402',9)).ls(['760,372 776,386 798,380','772,362 790,372 810,364'],1.8)
@@ -439,34 +450,61 @@ def rollerriese():
     faust(ar,*G,'haut',1.75)
     kopf=riesenkopf(N)
     return pal,g('aufbau',400,634,wer('fahrer',fern)+str(stange)+str(blech)+str(gr)+wer('fahrer',nah+g('fahrer',480,250,str(ru)+kopfteil(setze(kopf,420,-190))+str(gr)+g('fahrer-arm',540,-20,str(ar))))+lichter(((334,612,'licht'),),.5)),r,''
-def winzling_pal(): return toene(dict(WAGEN,haut='#E77FA8',haar='#3BB6A0',jacke='#E9B628',hose='#3A3F6B',schuh='#E42441',sohle='#F1EEE6',schal='#8300E9',iris='#4E6B3A',brille='#5B4636'),haut=.78,haar=.74,jacke=.76,hose=.72,schuh=.74,schal=.7,kunst=.75)
+def winzling_pal(): return toene(dict(WAGEN,haut='#C25C86',haar='#23857A',jacke='#C4921F',hose='#2C2F4C',schuh='#B52A3B',sohle='#2A2528',schal='#6D12BE',iris='#D9A32B',brille='#4A382E',glas='#D8D2BC',zahn='#E6D9B0',flicken='#7A2A38',ring='#D9A32B',naht='#E6D9B0'),haut=.68,haar=.62,jacke=.66,hose=.62,schuh=.62,schal=.6,kunst=.7,zahn=.72)
+def straehne(N,p,b,w=2.2): return str(zotte(N(),'haar',p,b,w))
+def ohr_zerfetzt(N,r=1):
+    """langes Ohr mit Kerben und Ringen; r=-1 fuer die andere Seite"""
+    q=lambda p:[(x*r,y,e) for x,y,e in pts(p)]
+    t=N().fl('haut',q('48,-16! 78,-44 106,-56! 110,-42! 126,-58 158,-70 196,-68! 176,-50! 178,-40! 164,-38 142,-10! 132,-16! 112,8 84,20 52,26!')).f('haut_s',q('54,18! 86,14 112,2 130,-16! 114,6 84,20 53,25!')).f('haut_s',q('70,-6! 98,-30 140,-46 172,-56! 142,-34 108,-12 78,4!')).ls([q('68,-8 98,-32 140,-48 168,-56'),q('84,2 96,-6 104,-14')],1.8)
+    for x,y in((148,-14),(134,-3)): t.roh(f'<circle fill="none" stroke="{t.pal["linie"]}" stroke-width="6.4" cx="{x*r}" cy="{y}" r="7"/><circle data-farbe="ring" fill="none" stroke="{t.pal["ring"]}" stroke-width="3" cx="{x*r}" cy="{y}" r="7"/>')
+    return str(t)
 def winzlingkopf(N,vorn=False):
-    """vorn: auch das zweite Ohr ist zu sehen"""
-    k=N(); hh=N(); pal=k.pal
-    hh.fl('haar','-30,-70! 20,-92 70,-84 120,-104 178,-92! 150,-78 190,-66 214,-40! 160,-50 176,-22 206,10! 140,-10 110,10 62,20!').ls(['20,-70 80,-72 140,-88','50,-50 110,-58 170,-56','60,-24 110,-32 150,-24'],1.8)
-    for q,n_ in((1,'ohr-hinten'),): k.roh(g(n_,58,0,str(N().fl('haut','50,-18! 90,-50 140,-58 172,-46! 146,-14 104,14 52,22!').l('70,-8 110,-28 146,-38',1.8).f('haut_s','58,16! 104,10 140,-12! 100,4 58,8!'))))
-    k.fl('haut','-60,-32! -68,-4 -66,28 -52,58 -28,76 0,82 30,76 54,56 66,26 68,-6 60,-34! 0,-66').sch('haut_s',('68,-6 66,26 54,56 30,76 0,82 -28,76',9)).fl('haar','-62,-24! -66,-54 -44,-82 -8,-92 36,-86 64,-60 66,-22! 50,-40 20,-50! 4,-38 -14,-52! -34,-34 -50,-42!').ls(['-44,-54 -30,-74 -4,-82','20,-54 30,-70 44,-74'],1.7)
-    A,M=gesicht('fahrer',N,dict(augen=((-29,-4,20,19),(18,-5,21,20)),lid=.08,blick=(-4,0),braue=((-38,-40),5),brauenfarbe='haar_s',mund=(-8,42,27),ruhe='lachen'))
-    n=nase(N(),-9,20,8,12)
+    """Schmales, zerzaustes Gesicht mit gesprungener Schweisserbrille; vorn: auch das zweite Ohr ist zu sehen"""
+    k=N(); pal=k.pal
+    # verfilzte Straehnen, vom Fahrtwind nach hinten gerissen, jede anders lang
+    hh=''.join(straehne(N,p,b) for p,b in(('6,-62 70,-104 128,-98 184,-128',22),('20,-40 84,-52 130,-30 196,-44',24),('10,-20 66,-14 108,14 150,8',20),('-6,-66 40,-112 92,-128 128,-160',20),('16,-50 84,-82 150,-70 226,-92',26),('14,-30 74,-34 126,-4 178,-14',22),('0,-56 60,-84 108,-78 160,-104',22)))
+    k.roh(g('ohr-hinten',58,0,ohr_zerfetzt(N)))
+    k.fl('haut','-58,-36! -70,-8 -64,14 -66,28 -54,46 -40,70 -22,88 -4,94 16,88 40,66 56,44 62,22 69,-4 62,-36! 0,-66').sch('haut_s',('69,-4 62,22 56,44 40,66 16,88 -4,94 -22,88',13)).f('haut_s','-63,16! -50,26 -40,44! -36,60 -40,69! -54,46 -65,28!')
+    # Augenringe, Narbe, Schrammen
+    k.f('haut_s','-56,-6! -52,20 -36,30 -16,26 -6,8! -28,4!').f('haut_s','0,8! 8,28 28,34 48,24 54,-4! 24,4!').ls(['44,34 50,44 48,56','40,42 53,40','42,50 52,49','-54,34 -46,38','-50,42 -43,45'],1.6)
+    A,M=gesicht('fahrer',N,dict(augen=((-31,-6,16,15),(20,-7,23,23)),lid=.16,blick=(-3,1),braue=((-32,-42),7),brauenfarbe='haar_s',mund=(-6,50,35),ruhe='lachen',luecke=True))
+    n=N().fl('haut','-4,2! -14,14 -26,26 -28,34 -18,37 -6,36 4,30 5,20!',0).f('haut_s','-24,34! -14,31 2,31! -6,37 -18,38').l('-6,2 -13,14! -12,17 -26,27 -28,34 -19,37 -8,36 3,31 5,23',2.3).ls(['-15,20 -10,22'],1.5)
     k.roh(A)
-    for x,q in((-29,23.5),(18,24.5)): k.roh(f'<circle fill="none" stroke="{pal["linie"]}" stroke-width="9" cx="{x}" cy="-4" r="{q}"/><circle data-farbe="brille" fill="none" stroke="{pal["brille"]}" stroke-width="4.6" cx="{x}" cy="-4" r="{q}"/>')
-    k.l('42,-6 66,-14',8).s('brille',['43,-6 66,-14'],4).roh(str(n)+M)
-    if vorn: k.o.insert(0,g('ohr-hinten',-58,0,str(N().fl('haut','-46,-18! -84,-50 -128,-58 -156,-46! -132,-14 -96,14 -50,22!').l('-66,-8 -98,-28 -130,-38',1.8))))
-    return g('fahrer-kopf',30,60,g('haare',30,-40,str(hh))+str(k))
+    # Brille: zwei ungleiche, verbogene Fassungen, rechts mit Sprung, links mit Klebeband
+    links='-53,-8 -47,-25 -30,-30 -13,-23 -8,-6 -14,12 -31,17 -48,10'; rechts_='-7,-9 0,-29 19,-37 40,-30 49,-8 41,14 21,22 0,14'
+    d=''.join(kurve(q,True) for q in(links,rechts_))
+    k.l('48,-10 66,-20',11).s('brille',['49,-10 66,-20'],6).l('-51,-10 -64,-18',10).s('brille',['-52,-10 -63,-17'],5).roh(f'<path fill="none" stroke="{pal["linie"]}" stroke-width="11" d="{d}"/><path data-farbe="brille" fill="none" stroke="{pal["brille"]}" stroke-width="6" d="{d}"/>')
+    k.s('glas',['-46,-18 -38,-25 -30,-27','6,-26 16,-33 26,-33'],2).l('45,-22 33,-14 37,-6 25,2! 33,-14 26,-22! 37,-6 45,0',1.5).fl('glas','-15,-16! -1,-20! 1,-4! -13,-1!',2)
+    k.roh(str(n)+M)
+    for x,y,u in((-33,46,1),(19,43,1)): k.fl('zahn',f'{x-5},{y+9}! {x-2},{y-3} {x+2},{y-12}! {x+6},{y-1} {x+7},{y+8}! {x},{y+12}',2)
+    # Pony: schiefe Zacken ins Gesicht, oben verfilzt
+    k.fl('haar','-64,-12! -74,-40 -66,-66 -44,-86! -52,-100 -46,-112! -28,-98! -20,-108 -4,-112! 4,-98! 22,-108 40,-102! 40,-92! 60,-78 72,-52 72,-18! 60,-40 50,-46! 46,-30! 34,-50 18,-54! 12,-30 2,-22! 2,-42 -8,-54! -20,-40 -34,-34! -30,-46 -34,-56! -50,-44 -58,-28!')
+    k.f('haar_s','44,-88! 60,-76 71,-52 71,-20! 60,-42 50,-47! 46,-32! 36,-50 20,-55! 44,-62!').ls(['-52,-50 -48,-70 -34,-88','-30,-58 -26,-78 -14,-96','-6,-58 2,-76 6,-94','20,-58 28,-74 26,-92','42,-54 50,-66','-62,-34 -62,-48 -56,-60'],1.7)
+    if vorn: k.o.insert(0,g('ohr-hinten',-58,0,ohr_zerfetzt(N,-1)))
+    return g('fahrer-kopf',30,60,g('haare',30,-40,hh)+str(k))
 def rollerwinzling():
     """Viel zu kleine Frau: haengt oben am Lenker und weht hinterher"""
     pal=winzling_pal(); N=lambda:Teil(pal)
     G=(262,132); stange,blech,gr,r,b=stehroller(N,400,96,G)
-    def stiefel(x,y,w,f): return f'<g transform="translate({x} {y}) rotate({w})">'+str(N().fl(f,'-12,-19! 24,-19 34,-16 38,6 44,26 40,36 26,34! 20,20 -12,19!',2.8).fl('sohle','35,-17! 43,-16! 51,28! 42,37!',2).ls(['2,-19 2,19'],1.8))+'</g>'
+    def stiefel(x,y,w,f):
+        t=N().fl(f,'-16,-17! -4,-21 8,-17 24,-20! 36,-17 42,2 48,24 46,36 30,38! 20,24 4,21 -14,20!',2.8).f(f if f.endswith('_s') else f+'_s','-14,8! 4,12 22,14 32,28! 44,30! 45,36 30,37! 20,24 4,21 -13,19!')
+        t.fl('sohle','33,-20! 45,-19! 47,-10! 51,-9! 50,0! 55,2! 54,12! 58,14! 57,27! 60,29! 57,40! 45,40! 47,24 41,2!',2.2).ls(['-2,-19 0,20','6,-12 14,-4','5,-3 14,5','6,6 15,12'],1.7).s('naht',['6,-12 14,-4','5,-3 14,5'],1.6)
+        return f'<g transform="translate({x} {y}) rotate({w})">{t.l("-6,-14 -20,-26 -34,-20 -42,-30",2.2)}</g>'
     b1=g('bein-1',510,152,str(schlauch(N(),'hose_s','510,152 566,186 640,170',(44,40,34),schatten=0))+stiefel(646,168,-10,'schuh_s'))
-    b2=g('bein-2',512,136,str(schlauch(N(),'hose','512,138 570,108 640,122',(50,44,36),schatten=6).l('566,96 574,108 570,120',1.6))+stiefel(646,124,12,'schuh'))
-    k_=N().fl('jacke','392,100! 440,92 500,104 536,124! 540,150 528,172! 480,178 430,172 396,162!').sch('jacke_s',('528,172 480,178 430,172 396,162',9)).ls(['524,120 518,146 516,172','450,96 446,112'],1.7)
+    h2=schlauch(N(),'hose','512,138 570,108 640,122',(50,44,36),schatten=9)
+    h2.fl('haut_s','556,100! 566,94 580,97 590,102! 586,112 592,118! 576,124 562,120! 564,110!',2.2).s('naht',['560,104 574,107 588,106','563,113 576,115 588,113'],2).ls(['534,120 540,130 538,140','606,108 604,118'],1.6)
+    b2=g('bein-2',512,136,str(h2)+stiefel(646,124,12,'schuh'))
+    k_=N().fl('jacke','392,100! 440,92 500,104 532,118! 528,128! 546,134! 534,144! 548,156! 532,160! 536,178! 516,172! 500,184! 484,174! 430,172 396,162!').sch('jacke_s',('516,172 484,174 430,172 396,162',16)).ls(['520,122 514,146 512,170','450,96 446,112','470,150 482,156 490,152','500,112 494,124'],1.7)
+    k_.fl('flicken','456,116! 490,120! 486,150! 454,146!',2.2).ls(['452,124 460,125','451,136 459,137','484,130 494,131','483,142 492,143','466,113 465,121','478,114 477,122','464,143 463,151','476,145 475,153'],1.8)
+    for x,y in((408,108),(422,105),(436,103)): k_.fl('chrom',f'{x-6},{y+3}! {x},{y-10}! {x+6},{y+2}!',1.8) # Nieten auf der Schulter
     fern=str(schlauch(N(),'jacke_s','414,118 350,120 298,122',(40,36,30),schatten=0))+str(faust(N(),288,124,'haut_s',.86))
-    schal=g('schal',404,112,str(N().fl('schal','396,94! 440,74 490,86 540,56 600,70! 588,88 604,104! 548,96 500,122 444,110 400,124!',2.8).ls(['584,70 580,96','440,84 470,92 500,92'],1.7)))
-    ar=N(); schlauch(ar,'jacke','420,140 350,142 292,134',(46,40,34),schatten=6).l('352,128 346,140',1.6); faust(ar,*G,'haut',.95).fl('jacke_s','292,114! 304,115! 303,154! 290,153!',2.2)
+    schal=g('schal',404,112,str(N().fl('schal','396,92! 440,74 486,88 530,58 592,44! 576,60! 618,64! 590,76! 606,92! 574,88! 580,108! 544,98 500,124 444,112 398,126!',2.8).f('schal_s','400,116! 444,100 498,112 544,88 572,90! 578,106! 544,98 500,124 444,112 399,125!').f('dunkel','520,82! 532,76 540,80! 532,88 524,90!').ls(['560,64 552,82','440,82 470,96 500,98','412,96 422,106'],1.7)))
+    ar=N(); schlauch(ar,'jacke','420,140 350,142 296,134',(46,40,36),schatten=9).ls(['352,128 346,140','378,126 384,136 380,148'],1.6); faust(ar,*G,'haut',.95)
+    ar.fl('jacke_s','292,112! 306,114! 312,122! 304,128! 314,136! 303,142! 308,154! 290,154!',2.2).fl('kunst','279,113! 291,112! 291,154! 278,151!',2.2)
+    for y in(121,133,145): ar.fl('chrom',f'280,{y-4}! 273,{y}! 280,{y+4}!',1.6)
     kopf=winzlingkopf(N)
     return pal,g('aufbau',400,600,str(stange)+str(blech)+str(gr)+wer('fahrer',g('fahrer',262,130,fern+b1+b2+str(k_)+schal+kopfteil(setze(kopf,396,40,.92))+g('fahrer-arm',262,130,str(ar))))+lichter(((306,566,'licht'),),.5)),r,''
-AUTOS=dict(rollerriese=(rollerriese,'170 -350 540 1070'),rollerwinzling=(rollerwinzling,'210 -70 520 790'),mofafahrer=(mofafahrer,'120 -30 800 750'),kompaktwagen=(kompakt,'40 -20 1490 740'),limousine=(limousine,'20 90 1670 630'))
+AUTOS=dict(rollerriese=(rollerriese,'170 -350 540 1070'),rollerwinzling=(rollerwinzling,'210 -130 520 850'),mofafahrer=(mofafahrer,'120 -30 800 750'),kompaktwagen=(kompakt,'40 -20 1490 740'),limousine=(limousine,'20 90 1670 630'))
 def bau(name):
     fn,box=AUTOS[name]; pal,aufbau,raeder,kasten=fn()
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" data-figur="{name}" stroke-linejoin="round" stroke-linecap="round"><g data-teil="figur">{kasten}{raeder}{aufbau}</g></svg>'
