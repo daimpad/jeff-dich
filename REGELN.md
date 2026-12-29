@@ -99,7 +99,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 ## 7. Der Muff und de breide Muff
 
 - Sie sind ein Paar und stehen beide für rechte, ausländer- und schwulenfeindliche, rückwärtsgewandte Haltungen. Diese werden nie als einzelner Mensch gezeigt.
-- Gestalt: Wollmäuse, hellgrau, unauffällig, fast langweilig. Der gezeichnete Hintergrund (Nachtwiese) gehört dazu.
+- Gestalt: Wollmäuse. Der Muff ist hellgrau, unauffällig, fast langweilig. De breide Muff hat eine deutlich andere Fellfarbe, einzelne Sachen
+  hängen an ihm, und ihm läuft Sabber aus dem Mund. Der gezeichnete Hintergrund (Nachtwiese) gehört dazu.
 - Der Muff ist der kleinere: bissig, mit etwas mehr Verstand als der andere.
 - De breide Muff ist deutlich größer, breit und dick: träge, dümmlich, langsam. So heißt er, in dieser Schreibweise.
 - Beide sind selbstbezogen. Erst bedrohlich, dann lächerlich. Nie als psychische Krankheit lesbar.
@@ -115,10 +116,11 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Festgelegte Sätze, Wortlaut nicht verändern:
   - „Jeff dich.“
   - „Un ihr? Kommt rein!“
-  - „Ah, der joode Muff“ (Sängerin, ironisch, weiches D)
+  - „Ah, de biese Muff.“ (Sängerin, ironisch, weiches D, langes i; „biese“ heißt „böse“)
   - „Watt soll dat werden, wenn et fertisch is?“ (Muff, abschätzig verwundert)
 - Bezug ist die Mundart um Steiningen, nicht allgemein Rheinisch oder Kölsch. Formen Wort für Wort belegen, keine Lautregel übertragen.
-- Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich. Ausgangspunkt ist eSpeak NG, Stimme `de+m3`.
+- Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich: höher, bissig und ein bisschen knatschig.
+  Einstellungen: [`film/stimmen`](film/stimmen/README.md).
 - Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
 - Bestätigte Aufnahmen wiederverwenden. Neue Sätze zuerst mit kostenloser Leitspur planen.
 

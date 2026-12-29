@@ -1,0 +1,18 @@
+language variant
+name muff3
+gender male
+pitch 98 182
+flutter 2
+roughness 3
+formant 0 108 85 100
+formant 1 117 98 75
+formant 2 114 115 80
+formant 3 112 135 80
+formant 4 110 130 90
+formant 5 108 125 90
+formant 6 105 118 100
+formant 7 105 118 100
+formant 8 105 108 100
+consonants 130 125
+stressAdd 30 30 -10 -10 0 0 40 40
+stressLength 130 120 170 170 0 0 240 260
