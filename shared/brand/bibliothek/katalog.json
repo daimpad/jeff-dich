@@ -126,6 +126,6 @@
     {"box": null, "teile": [], "id": "rotfigur", "titel": "Rote Figur mit Kappe", "thema": "figuren", "datei": "figuren/rigs/rotfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "schlagzeuger", "titel": "Schlagzeuger", "thema": "figuren", "datei": "figuren/rigs/schlagzeuger_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "saengerin", "titel": "Sängerin", "thema": "figuren", "datei": "figuren/rigs/saengerin_front.svg", "steuerung": "figuren/rigs.html"},
-    {"box": null, "teile": [], "id": "rollstuhlfahrerin", "titel": "Türkise Rollstuhlfahrerin", "thema": "figuren", "datei": "figuren/rigs/rollstuhlfahrerin_front.svg", "steuerung": "figuren/rigs.html"}
+    {"box": null, "teile": [], "id": "tuerkisfigur", "titel": "Türkise Frau mit weißem Top", "thema": "figuren", "datei": "figuren/rigs/tuerkisfigur_front.svg", "steuerung": "figuren/rigs.html"}
   ]
 }
