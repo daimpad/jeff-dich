@@ -318,16 +318,12 @@ def sidewing(p):
     oesen += [(s * (b - 9), o + 9 + i * (u - o - 18) / 9, s, 0) for i in range(1, 9) for s in (-1, 1)]
     g += ''.join(stange([(x, y), (x + dx * 23, y + dy * 24)], 1.6, LEINEN, None, 0.7) for x, y, dx, dy in oesen)
     plane = rau(ecken, 1.6, 60)
-    druck = fl(plane, CI_GRUEN) + f'<circle cx="0" cy="-392" r="176" fill="{mische(CI_GRUEN, CI_GOLD, 0.16)}"/><circle cx="0" cy="-392" r="118" fill="{mische(CI_GRUEN, CI_GOLD, 0.33)}"/>'
+    druck = fl(plane, CI_GRUEN)
     # Der Druck steht still: bewegliche Teile des Ausbruchs ohne ihre Bewegung
     druck += re.sub(r' class="[a-z]+" style="[^"]*"', '', setze(vulkan_ausbruch, 0, -96, 0.6, p=p))
     druck += fl(viereck(-b, -100, 2 * b, 40), CI_GRUEN)
-    # Falten der gespannten Plane
-    falten = schn([((-b, o + 60), (-b + 74, o + 6), 5, 0.1), ((b, o + 84), (b - 90, o + 8), 5, -0.1), ((-b, u - 70), (-b + 60, u - 4), 4, -0.1), ((b, u - 90), (b - 70, u - 6), 5, 0.1),
-                   ((-70, o + 4), (-52, o + 130), 4, 0.05), ((64, u - 4), (50, u - 120), 4, 0.05)], '#FFFFFF', 0.14)
-    falten += schn([((-b, o + 72), (-b + 88, o + 6), 5, 0.1), ((b, o + 98), (b - 104, o + 8), 5, -0.1), ((-60, o + 4), (-42, o + 120), 5, 0.05), ((74, u - 4), (60, u - 110), 5, 0.05)], LINIE, 0.4)
     rahmen = f'<path fill="none" stroke="{LEINEN}" stroke-width="9" d="{plane}"/>'
-    return g + maske(plane, druck + falten + rahmen) + zug(plane, 1.1) + ''.join(niete(x, y, 2.6) for x, y, _, _ in oesen)
+    return g + maske(plane, druck + rahmen) + zug(plane, 1.1) + ''.join(niete(x, y, 2.6) for x, y, _, _ in oesen)
 
 
 def sidewings(p):
@@ -404,9 +400,10 @@ STAND = {'schlagzeuger': (1070, 0.02), 'gitarrist': (1290, -0.2), 'saengerin': (
 
 
 def bodenschatten(figur, licht):
+    """Schatten auf dem Bühnenboden, als fester dunkler Holzton."""
     name, lage = re.match(r'<g id="(\w+)" transform="([^"]+)"', figur).groups()
     y, schraeg = STAND[name]
-    return (f'<g transform="{lage}"><path fill="#080D12" opacity=".4" transform="matrix(1 0 {-schraeg} -.13 {n(schraeg * y)} {n(y * 1.13)})" '
+    return (f'<g transform="{lage}"><path fill="#251B13" transform="matrix(1 0 {-schraeg} -.13 {n(schraeg * y)} {n(y * 1.13)})" '
             f'd="{licht[name]["umriss"]}"/></g>')
 
 

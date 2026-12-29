@@ -119,7 +119,7 @@ export function Figur({
     bild.style.cssText = `position:absolute;overflow:visible;left:${(vx - mitte) * mass}px;top:${(vy - SOHLE) * mass}px;width:${vb * mass}px;height:${vh * mass}px`;
     const haltung = typeof pose === 'function' ? pose(bild) : (pose ?? {});
     setze(bild, haltung);
-    zeichneSchatten(schatten.current, haltung, mass);
+    zeichneSchatten(schatten.current.firstElementChild, haltung, mass);
     if (seil)
       zeichneSeil(
         leine.current,
@@ -145,8 +145,8 @@ export function Figur({
       const figur = beleuchte(bild, { richtung: [rx, ry], farbe }, id);
       // Der Schlagschatten ist die nach vorn geklappte Silhouette statt der Spindel unter dem Körper
       const [spindel, wurf] = [
-        schatten.current.firstElementChild,
-        schatten.current.lastElementChild,
+        schatten.current.firstElementChild.firstElementChild,
+        schatten.current.firstElementChild.lastElementChild,
       ];
       spindel.setAttribute('d', '');
       wurf.setAttribute('href', `#${figur}`);
@@ -173,10 +173,13 @@ export function Figur({
         width={1}
         height={1}
       >
-        {['koerper', 'fuss', 'fuss2'].map((teil) => (
-          <path key={teil} fill="#080D12" fillOpacity={teil === 'koerper' ? 0.28 : 0.45} />
-        ))}
-        {licht && <use style={{ filter: 'brightness(0)' }} opacity={0.4} />}
+        {/* Ein gemeinsamer Ton: Schwarz mit fester Deckung dunkelt jedes Material des Bodens gleich stark ab */}
+        <g opacity={0.46}>
+          {['koerper', 'fuss', 'fuss2'].map((teil) => (
+            <path key={teil} />
+          ))}
+          {licht && <use style={{ filter: 'brightness(0)' }} />}
+        </g>
       </svg>
       {seil && (
         <svg

@@ -50,21 +50,25 @@ export function Rohr({ x, y, r, breite, hoehe, fahrt, licht = 0 }) {
         <rect width={breite} height={hoehe} fill={WAND[0]} />
         {ringe.toReversed().map(({ radius, nummer }) => {
           const nah = klemme(1 - Math.log(radius / enge) / Math.log(aussen / enge));
+          // Licht vom Ende des Rohrs auf der Wand, als fester Ton
+          const wand = ton(FARBE.gold, licht * 0.5 * nah ** 3, WAND[((nummer % 2) + 2) % 2]);
           return (
             <g key={nummer}>
               <path
                 d={pfad(ring(x, y, radius, nummer))}
-                fill={WAND[((nummer % 2) + 2) % 2]}
+                fill={wand}
                 stroke="#000"
                 strokeWidth={mische(9, 3, nah)}
               />
-              {/* Licht vom Ende des Rohrs auf der Wand */}
-              <path
-                d={pfad(ring(x, y, radius, nummer))}
-                fill={FARBE.gold}
-                fillOpacity={licht * 0.5 * nah ** 3}
+              <Schnitte
+                x={x}
+                y={y}
+                r={radius}
+                faktor={FAKTOR}
+                nummer={nummer}
+                licht={licht}
+                wand={wand}
               />
-              <Schnitte x={x} y={y} r={radius} faktor={FAKTOR} nummer={nummer} licht={licht} />
             </g>
           );
         })}
@@ -85,8 +89,12 @@ export function Rohr({ x, y, r, breite, hoehe, fahrt, licht = 0 }) {
   );
 }
 
+/** Deckender Mischton: anteil der Farbe auf dem Grund */
+const ton = (farbe, anteil, grund) =>
+  `color-mix(in srgb, ${farbe} ${(anteil * 100).toFixed(1)}%, ${grund})`;
+
 /** Schraffur auf einem Segment, wie in den Umgebungen: kurze, spitze Keile, die in die Tiefe zeigen. */
-function Schnitte({ x, y, r, faktor, nummer, licht }) {
+function Schnitte({ x, y, r, faktor, nummer, licht, wand }) {
   const anzahl = 46;
   let hell = '';
   let dunkel = '';
@@ -106,8 +114,8 @@ function Schnitte({ x, y, r, faktor, nummer, licht }) {
   }
   return (
     <>
-      <path d={dunkel} fill="#000" fillOpacity={0.6} />
-      <path d={hell} fill={FARBE.gold} fillOpacity={0.22 + 0.4 * licht} />
+      <path d={dunkel} fill={ton('#000', 0.6, wand)} />
+      <path d={hell} fill={ton(FARBE.gold, 0.22 + 0.4 * licht, wand)} />
     </>
   );
 }
