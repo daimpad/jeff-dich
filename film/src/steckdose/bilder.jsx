@@ -101,12 +101,13 @@ const Gross = ({ davor, x = 960, y = 470, hoehe = 440, mitte = x, ...figur }) =>
   </Blick>
 );
 /** Nur die Hand am Stecker */
-const Handgriff = ({ n, x, y, blick = 'rechts', mitte = 960, leiste }) => (
-  <Blick x={mitte} y={590} hoehe={420}>
+const Handgriff = ({ n, x, y, blick = 'rechts', mitte = 960, leiste, hoehe = 420, children }) => (
+  <Blick x={mitte} y={590} hoehe={hoehe}>
     <Saal>
       <R.Tisch x={960} y={960} mass={1.2} />
       <R.Leiste x={960} y={690} mass={1.5} hinten={10} {...leiste} />
       <P n={n} blick={blick} x={x} y={y} basis={1250} pose={seite(greift(), MIES)} />
+      {children}
     </Saal>
   </Blick>
 );
@@ -231,21 +232,6 @@ const Bim = () => (
   </Glockenstube>
 );
 const Zieht = () => <Handgriff n="saengerin" x={465} y={1240} leiste={{ hoch: { 3: 40 } }} />;
-const Ohren = () => (
-  <Blick x={960} y={560} hoehe={560}>
-    <Kirchplatz>
-      <Kopf
-        n="buergermeister"
-        licht={DORF}
-        x={760}
-        y={520}
-        gross={1300}
-        pose={tut(GESTE.spaehen, { ...STAUNEN, blick_y: -0.9, auf: 0.15 }, 0.4, 5)}
-      />
-      <Element name="dorfhund" zeit="nacht" x={1180} y={970} mass={0.9} spiegeln />
-    </Kirchplatz>
-  </Blick>
-);
 const Lauschen = () => (
   <Blick x={1000} y={650} hoehe={860}>
     <Kirchplatz>
@@ -316,8 +302,10 @@ const Wettziehen = () => (
         pose={tut(HAELT, { ...TROCKEN, lid: 0.35 })}
         haelt={[BRETT(0.8)]}
       />
-      <Tisch hoch={{ 0: 26, 11: 26 }} ohne={[3, 6]} />
+      <Tisch hoch={{ 0: 26, 11: 26 }} ohneKabel={[3, 8]} />
       <Schminkplatz x={1740} />
+      <R.Lampenkette von={[810, 574]} ueber={[1120, 330]} bis={[1560, 480]} zahl={13} mass={0.6} />
+      <R.Lampenkette von={[1110, 574]} ueber={[1300, 420]} bis={[1580, 560]} zahl={8} mass={0.6} />
       <P
         n="saengerin"
         blick="rechts"
@@ -336,14 +324,30 @@ const Wettziehen = () => (
     </Saal>
   </Blick>
 );
+const War = () => (
+  <Handgriff
+    n="sickelzahn"
+    blick="links"
+    x={955}
+    y={1205}
+    mitte={830}
+    hoehe={380}
+    leiste={{ hoch: { 3: 40 }, ohneKabel: [3] }}
+  >
+    <R.Lampenkette von={[735, 474]} ueber={[640, 300]} bis={[330, 520]} mass={1.1} zahl={7} />
+  </Handgriff>
+);
 const ZiehtAuch = () => (
   <Handgriff
     n="sickelzahn"
     blick="links"
     x={1405}
     y={1205}
-    leiste={{ hoch: { 8: 40 }, ohne: [3, 6] }}
-  />
+    leiste={{ hoch: { 8: 40 }, ohneKabel: [3, 8] }}
+  >
+    <R.Lampenkette von={[735, 534]} ueber={[640, 340]} bis={[420, 470]} mass={1.1} zahl={5} />
+    <R.Lampenkette von={[1185, 474]} ueber={[1060, 330]} bis={[830, 440]} mass={1.1} zahl={7} />
+  </Handgriff>
 );
 /* Krake, Blume und Schnecke in Paris: nur ihre Augen leuchten noch */
 const PARISER_AUGEN = [
@@ -786,7 +790,11 @@ export const SZENEN = [
       [
         'Totale',
         Saalbild,
-        'Bürgerhaus Steiningen, abends. Die Oma leitet die Steckdose der Welt. Die Band braucht Strom für den Verstärker.',
+        'Bürgerhaus Steiningen, abends. Die Oma leitet die Steckdose der Welt.',
+        [
+          ['Gitarrist', 'Wir brauchen einen Platz. Nur für den Verstärker.'],
+          ['Oma', 'Alles voll.'],
+        ],
       ],
       [
         'Nah',
@@ -804,9 +812,9 @@ export const SZENEN = [
         Gebrumm,
         'Unter dem Tisch, hinter der Steckdose: Zwischen den Kabeln wohnen die Muffs. Sie wollen ihre Ruhe.',
         [
-          ['Der böse Muff', 'Dieses Gebrumm.'],
+          ['De biese Muff', 'Dieses Gebrumm.'],
           ['De breide Muff', 'Welches?'],
-          ['Der böse Muff', 'Alles.'],
+          ['De biese Muff', 'Alles.'],
         ],
       ],
     ],
@@ -824,7 +832,12 @@ export const SZENEN = [
         'Halbnah, von hinten',
         Links,
         'Der Spiegel belegt einen Platz. Sickelzahn will noch einen zweiten.',
-        [['Sickelzahn', 'Rechts bin ich noch gar nicht angekommen.']],
+        [
+          [
+            'Sickelzahn',
+            'Rechts bin ich noch gar nicht angekommen. Dafür brauch ich noch einen Platz.',
+          ],
+        ],
       ],
       [
         'Nah',
@@ -847,19 +860,35 @@ export const SZENEN = [
   {
     titel: '3. Bim',
     bilder: [
-      ['Detail', Zieht, 'Also ziehen sie auf Verdacht. Erster Stecker.'],
+      [
+        'Detail',
+        Zieht,
+        'Nichts ist beschriftet, also zieht sie auf Verdacht. Erster Stecker.',
+        [
+          ['Sängerin', 'Welcher ist deiner?'],
+          ['Sickelzahn', 'Der schönste.'],
+        ],
+      ],
       ['Im Turm', Bim, 'St. Mauritius: Die Glocke bleibt mitten im Schlag stehen. Stille.'],
-      ['Nah', Ohren, 'Bürgermeister und Hund warten auf das Bam.'],
       ['Totale', Lauschen, 'Das ganze Dorf wartet auf das Bam.'],
       ['Groß', BamFehlt, 'Protokoll.', [['Oma', 'Bam fehlt.']]],
       [
         'Nah',
         Hoerst,
-        'Hinter der Steckdose hängen zwei Kabel weniger.',
+        'Hinter der Steckdose hängt ein Kabel weniger.',
         [
-          ['Der böse Muff', 'Hörst du das?'],
+          ['De biese Muff', 'Hörst du das?'],
           ['De breide Muff', 'Nee.'],
-          ['Der böse Muff', 'Schön, ne?'],
+          ['De biese Muff', 'Schön, ne?'],
+        ],
+      ],
+      [
+        'Detail',
+        War,
+        'Sofort steckt Sickelzahn seine nächste Lampenkette hinein.',
+        [
+          ['Sängerin', 'Da ist ein Platz frei!'],
+          ['Sickelzahn', 'War.'],
         ],
       ],
     ],
@@ -878,10 +907,15 @@ export const SZENEN = [
     ],
   },
   {
-    titel: '5. Wettziehen',
+    titel: '5. Sie zieht, er steckt',
     bilder: [
-      ['Detail', ZiehtAuch, 'Sickelzahn zieht mit.'],
-      ['Halbtotale', Wettziehen, 'Es wird ein Wettbewerb.'],
+      ['Detail', ZiehtAuch, 'Auch diesen Platz nimmt sich Sickelzahn.'],
+      [
+        'Halbtotale',
+        Wettziehen,
+        'Es wird ein Wettbewerb. Sie zieht, er steckt Lampen nach.',
+        [['Sickelzahn', 'Einer für links. Einer für rechts. Einer für oben.']],
+      ],
       ['Totale', ParisAus, 'Paris geht aus.'],
       ['Groß', Wichtig, 'Kurzes Innehalten.', [['Gitarrist', 'War das wichtig?']]],
       ['Nah', WarIchDrauf, 'Gegenschuss.', [['Sickelzahn', 'War ich drauf?']]],
@@ -912,7 +946,7 @@ export const SZENEN = [
         'Hinter der Steckdose wird es leer.',
         [
           ['De breide Muff', 'War Dienstag net Nudeltag?'],
-          ['Der böse Muff', 'Weg damit.'],
+          ['De biese Muff', 'Weg damit.'],
         ],
       ],
     ],
@@ -951,9 +985,9 @@ export const SZENEN = [
         Verheddert,
         'Dahinter brummt es wieder, lauter als vorher. Die Muffs hängen fest.',
         [
-          ['Der böse Muff', 'Wer hat das wieder angemacht?'],
+          ['De biese Muff', 'Wer hat das wieder angemacht?'],
           ['De breide Muff', 'Ich bin gefesselt.'],
-          ['Der böse Muff', 'Das ist ein Kabel!'],
+          ['De biese Muff', 'Das ist ein Kabel!'],
         ],
       ],
       ['Halbnah', Navi, 'Der Schlagzeuger ist wieder an.', [['Schlagzeuger', 'Bitte wenden.']]],
@@ -969,7 +1003,12 @@ export const SZENEN = [
   {
     titel: '8. Der Rest',
     bilder: [
-      ['Ganz groß', Reicht, 'Der Sängerin reicht es.'],
+      [
+        'Ganz groß',
+        Reicht,
+        'Der Sängerin reicht es.',
+        [['Sängerin', 'Schluss. Der Spiegel geht jetzt aus.']],
+      ],
       ['Detail', Letzter, 'Sie zieht Sickelzahns Stecker. Glaubt sie.'],
       [
         'Finsternis',
@@ -986,9 +1025,9 @@ export const SZENEN = [
         Geschafft,
         'Hinter der Steckdose: zwei Paar Augen, hochzufrieden.',
         [
-          ['Der böse Muff', 'Geschafft.'],
+          ['De biese Muff', 'Geschafft.'],
           ['De breide Muff', 'Ich seh nix.'],
-          ['Der böse Muff', 'Eben.'],
+          ['De biese Muff', 'Eben.'],
         ],
       ],
     ],
@@ -999,7 +1038,11 @@ export const SZENEN = [
       [
         'Totale',
         Konzert,
-        'Ein Platz ist frei. Der Verstärker brummt, sein Lämpchen leuchtet. Die Band spielt.',
+        'Der Verstärker brummt, sein Lämpchen leuchtet. Die Band spielt.',
+        [
+          ['Gitarrist', 'Jetzt ist ein Platz frei.'],
+          ['Sängerin', 'Dann spielen wir.'],
+        ],
       ],
       ['Totale', Kommen, 'Das ganze Dorf kommt dazu. Sonst läuft ja nirgends mehr was.'],
       [
@@ -1007,7 +1050,7 @@ export const SZENEN = [
         Toben,
         'Die Muffs toben. Im Dunkeln sieht es keiner.',
         [
-          ['Der böse Muff', 'Die spielen einfach weiter!'],
+          ['De biese Muff', 'Die spielen einfach weiter!'],
           ['De breide Muff', 'Mach doch die Augen zu.'],
         ],
       ],
@@ -1027,10 +1070,10 @@ export const SZENEN = [
         'Das Lied ist aus.',
         [
           ['Gitarrist', 'Und der Mond?'],
-          ['Oma', 'Kommt Montag wieder.'],
+          ['Oma', 'Kommt Montag wieder. Erst kommt das Bam.'],
         ],
       ],
-      ['Nah', Ruhe, 'Lange Stille.', [['Der böse Muff', 'Na endlich. Ruhe.']]],
+      ['Nah', Ruhe, 'Lange Stille.', [['De biese Muff', 'Na endlich. Ruhe.']]],
       [
         'Totale',
         Bam,
