@@ -257,6 +257,55 @@ export const Vulkanwiese = ({
   </>
 );
 
+/** Feines Gestein für den Blick aus der Nähe: Schraffur, Klüfte und Brocken am oberen Hang */
+export const Gestein = ({ warm }) => {
+  const breite = (y) => 70 + (y + 400) * 0.42 + Math.max(0, y + 320) * 0.18;
+  const strichel = (von, anzahl, lang) =>
+    Array.from({ length: anzahl }, (_, i) => {
+      const y = -384 + 190 * z(`${von}y${i}`);
+      const s = z(`${von}x${i}`) * 2 - 1;
+      const x = s * (breite(y) - 9);
+      const l = lang * (0.5 + z(`${von}l${i}`));
+      const k = (z(`${von}k${i}`) - 0.5) * 3;
+      return `M${x} ${y}q${s * l * 0.16 + k} ${l * 0.5} ${s * l * 0.42} ${l}`;
+    }).join('');
+  const linie = { fill: 'none', strokeLinecap: 'round' };
+  return (
+    <Ort {...BERG}>
+      <Flaeche>
+        <path
+          d={strichel('a', 120, 13)}
+          stroke={warm ? '#2a1420' : '#120f1e'}
+          strokeWidth={1.3}
+          {...linie}
+        />
+        <path
+          d={strichel('b', 70, 9)}
+          stroke={warm ? '#7d3a34' : '#4a4468'}
+          strokeWidth={1.1}
+          {...linie}
+        />
+        <path d={strichel('c', 26, 24)} stroke={L} strokeWidth={1.7} {...linie} />
+        {Array.from({ length: 16 }, (_, i) => {
+          const y = -372 + 175 * z(`sy${i}`);
+          const x = (z(`sx${i}`) * 2 - 1) * (breite(y) - 14);
+          const g = 2.4 + 3 * z(`sg${i}`);
+          return (
+            <path
+              key={i}
+              d={`M${x - g} ${y + g * 0.5}L${x - g * 0.6} ${y - g * 0.6}L${x + g * 0.3} ${y - g * 0.8}L${x + g} ${y}L${x + g * 0.6} ${y + g * 0.7}Z`}
+              fill={warm ? '#4a2430' : '#35304f'}
+              stroke={L}
+              strokeWidth={1.1}
+              strokeLinejoin="round"
+            />
+          );
+        })}
+      </Flaeche>
+    </Ort>
+  );
+};
+
 /** Der Steindeckel bekommt Risse, darunter ist es noch heiß; Maße wie beim Deckel im Bewuchs */
 export const Risse = () => (
   <Ort {...BERG}>

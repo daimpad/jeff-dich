@@ -17,7 +17,7 @@ import {
 } from '../musikwettbewerb/bilder.jsx';
 import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
 import { Laut } from '../musikwettbewerb/requisiten.jsx';
-import { KRATER, Risse, Schlund, Vulkanwiese } from './kulissen.jsx';
+import { Gestein, KRATER, Risse, Schlund, Vulkanwiese } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 
 const LICHT = 'vulkaneifel_nacht';
@@ -283,6 +283,70 @@ const POSE = {
   hand_form_rechts: 'faust',
   kopf: 5,
 };
+/** Er erscheint aus dem Nichts wie eine Heiligenfigur: fester Strahlenkranz, Wölkchen unter den Füßen */
+const Erscheinung = () => (
+  <Blick x={960} y={600} hoehe={700}>
+    <Vulkanwiese>
+      <Flaeche>
+        <g transform="translate(960 610)" stroke="#0b1113" strokeWidth={5} strokeLinejoin="round">
+          {Array.from({ length: 22 }, (_, i) => {
+            const w = (i / 22) * Math.PI * 2 + 0.04 * Math.sin(i * 5);
+            const lang = (i % 2 ? 300 : 385) + 16 * Math.sin(i * 7);
+            const an = (d, l) => `${Math.cos(w + d) * l * 0.82} ${Math.sin(w + d) * l}`;
+            return (
+              <path
+                key={i}
+                d={`M${an(-0.11, 190)}L${an(0.015, lang)}L${an(0.11, 190)}Z`}
+                fill={i % 2 ? '#F6CF73' : '#E9B628'}
+              />
+            );
+          })}
+          <path
+            d="M-6 -262C96 -266 172 -148 170 -6C172 142 92 258 2 262C-98 260 -172 138 -170 -2C-170 -146 -98 -260 -6 -262Z"
+            fill="#243f86"
+          />
+          <path
+            d="M-4 -238C80 -240 148 -134 148 -4C148 128 82 236 2 238C-84 236 -150 126 -148 -4C-148 -134 -82 -238 -4 -238Z"
+            fill="none"
+            stroke="#E9B628"
+            strokeWidth={6}
+          />
+        </g>
+      </Flaeche>
+      <P
+        n="sickelzahn"
+        x={960}
+        y={850}
+        basis={490}
+        pose={{
+          oberarm_links: 22,
+          unterarm_links: 104,
+          oberarm_rechts: 22,
+          unterarm_rechts: 104,
+          kopf: 7,
+          gesicht: { strahlen: 1, lid: 0.25, blick_y: -1, braue: 0.8, winkel: 0.5 },
+        }}
+      />
+      <Flaeche>
+        <path
+          d="M806 872C784 868 780 840 804 834C808 812 842 808 854 824C872 806 904 812 910 830C930 814 962 818 970 834C988 816 1022 818 1030 834C1052 818 1084 826 1086 846C1112 846 1118 872 1096 880C1070 892 1040 882 1020 888C980 898 950 884 926 890C888 896 850 886 806 872Z"
+          fill="#d8dfe3"
+          stroke="#0b1113"
+          strokeWidth={5}
+          strokeLinejoin="round"
+        />
+        <path
+          d="M830 866Q850 852 872 862M930 872Q956 856 982 868M1030 866Q1050 854 1070 862"
+          fill="none"
+          stroke="#8b99a3"
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
+      </Flaeche>
+      <Laut text="aaaah" x={1240} y={420} groesse={74} dreh={-8} />
+    </Vulkanwiese>
+  </Blick>
+);
 const Auftritt = ({ children }) => (
   <Vulkanwiese>
     <P n="pfauenfigur" blick="rechts" x={400} y={900} pose={seite({}, MIES)} />
@@ -492,19 +556,19 @@ const Blicke = ({ x = 1130, y = 680, hoehe = 480 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="glut">
       {[
-        ['buergermeister', 790, 960, 0],
-        ['handwerkerin', 960, 960, 0.3],
-        ['bassistin', 1130, 965, 0],
-        ['saengerin', 1300, 960, 0.2],
-        ['schlagzeuger', 1470, 940, 0],
-      ].map(([n, x, y, kopf]) => (
+        ['buergermeister', 850, 960, 6, GESTE.haende_am_mund, 0.5],
+        ['handwerkerin', 990, 960, -5, GESTE.arme_zu, -0.4],
+        ['bassistin', 1140, 965, 4, GESTE.hand_am_mund, -0.8],
+        ['saengerin', 1285, 960, -6, GESTE.augen_zu, -0.8],
+        ['schlagzeuger', 1440, 940, 0, GESTE.arme_zu, -1],
+      ].map(([n, x, y, kopf, geste, blick]) => (
         <P
           key={n}
           n={n}
           x={x}
           y={y}
           basis={n === 'schlagzeuger' ? 420 : 470}
-          pose={tut({}, { ...STAUNEN, auf: 0.1 }, -1, kopf * 10)}
+          pose={tut(geste, { ...ANGST, lid: -0.5 }, blick, kopf)}
         />
       ))}
     </Vulkanwiese>
@@ -568,6 +632,7 @@ const Jubel = () => (
 const Rand = ({ x = KRATER.x, y = 90, hoehe = 250, darin, children }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand={darin ? 'wach' : 'schlaf'} rauch={false}>
+      <Gestein warm={!!darin} />
       {darin && <Schlund />}
       {children}
       {darin && (
@@ -718,7 +783,7 @@ const Angst = hinein(Forderung, 1012, 648, 128);
 const Rechnung = hinein(Forderung, 775, 755, 210);
 const Gabel = nah(Staebchen, 1100, 520, 210);
 const AmBoden = nah(Abgefallen, 800, 910, 230);
-const DreiGesichter = nah(Blicke, 1130, 645, 250);
+const DreiGesichter = nah(Blicke, 1145, 690, 410);
 const OmaAugen = nah(Uebersetzung, 1190, 610, 72);
 /* Reißschwenk vom Jubel hinauf zum Krater: alles verwischt in der Richtung des Schwenks */
 const Reissschwenk = () => (
@@ -901,6 +966,11 @@ export const SZENEN = [
     titel: '5. Warum fragt er nicht nach mir?',
     bilder: [
       [
+        'Halbtotale, plötzlich',
+        Erscheinung,
+        'Aus dem Nichts erscheint Sickelzahn, mit Strahlenkranz und Chor wie eine Heiligenfigur.',
+      ],
+      [
         'Detail',
         Laecheln,
         'Ein Lächeln, frisch poliert.',
@@ -1050,9 +1120,18 @@ export const SZENEN = [
     bilder: [
       ['Detail, am Boden', AmBoden, 'Etwas fällt ins Gras. Es ist der Rüssel.'],
       ['Halbtotale', Abgefallen, 'Der Gerd, ohne Rüssel. Der Vulkan sieht genau hin.'],
-      ['Nah', DreiGesichter, 'Keiner atmet. Auch die Musik hört auf.'],
+      [
+        'Halbnah',
+        DreiGesichter,
+        'Alle sind starr vor Schreck. Keiner atmet. Auch die Musik hört auf.',
+      ],
       ['Von unten', Stille, 'Der Vulkan. Lange nichts. Dann ein leises Grollen.'],
-      ['Ganz nah', OmaAugen, 'Omas Augen.', [['Oma', 'Er sagt, der Gerd ist alt geworden.']]],
+      [
+        'Ganz nah',
+        OmaAugen,
+        'Omas Augen.',
+        [['Oma', 'Er sagt, der Gerd ist alt geworden. So alt, dass sogar sein Rüssel abfällt.']],
+      ],
       ['Nah', Uebersetzung, 'Sie lässt sich Zeit.', [['Oma', 'Und ob er morgen wiederkommt.']]],
       [
         'Halbnah',
