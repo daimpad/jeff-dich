@@ -4,13 +4,13 @@ import math
 
 from objekte import hublift
 from rock import (
-    BLAU, BLAU2, BLAU_L, BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, EISEN, EISEN_L, FLAMME, FLAMME2, FLAMME3, KNOCHEN, KNOCHEN_L, MESSING, MESSING_L,
-    ESSE, ESSE2, KRUSTE_L, OLIV, OLIV2, OLIV_L, QUALM, ROST, RUSS, RUSS_L, SCHILD, SCHILD_L, STAHL, STAHL_L, STROH, STROH2, STROH3, STROH_L,
+    BLAU, BLAU2, BLAU_L, BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, GUSS, GUSS_L, FLAMME, FLAMME2, FLAMME3, LEINEN, LEINEN_L, MESSING, MESSING_L,
+    ESSE, ESSE2, KRUSTE_L, OLIV, OLIV2, OLIV_L, QUALM, ROST, PECH, PECH_L, SCHILD, SCHILD_L, STAHL, STAHL_L, STROH, STROH2, STROH3, STROH_L,
     TEER, TEER2, TEER_L, TUCH, TUCH2, TUCH_L, VIOLETT, VIOLETT_L, balken, bogen, fl,
     gluehen, grasbueschel, kratzer, niete, platt, rad_d, rau, rollizeichen, schn, stange, stueck, viereck, zug,
 )
 from tiere import kuh, traktor
-from zeichnen import LINIE, maske, n, rund, strom, technik, wuerfel
+from zeichnen import LINIE, n, rund, strom, technik, wuerfel
 
 
 def spiegel(inhalt, x=0):
@@ -23,7 +23,7 @@ def _krug(x, y, f, hell):
     o = stange([(x + 9, y - 19), (x + 18, y - 18), (x + 18, y - 7), (x + 9, y - 5)], 3, STAHL, STAHL_L, 0.9, True)
     o += stueck(rau([(x - 11, y), (x - 10, y - 24), (x + 10, y - 24), (x + 11, y)], 0.4, 12), f, None, 1, 2, 0.8, schn([((x - 6, y - 21), (x - 6, y - 4), 2.4, 0), ((x - 1, y - 20), (x - 1, y - 6), 1.4, 0)], hell) + schn([((x + 4, y - 22), (x + 4, y - 2), 1.6, 0)], LINIE))
     schaum = [(x - 13, y - 22), (x - 14, y - 29), (x - 8, y - 33), (x - 2, y - 31), (x + 3, y - 35), (x + 10, y - 32), (x + 13, y - 26), (x + 9, y - 21), (x + 6, y - 15), (x + 2, y - 21), (x - 6, y - 20), (x - 9, y - 16)]
-    return o + stueck(rund(schaum, True), KNOCHEN_L, None, 0.9, 1.8, 0.6)
+    return o + stueck(rund(schaum, True), LEINEN_L, None, 0.9, 1.8, 0.6)
 
 
 def biergarnitur(p):
@@ -50,9 +50,9 @@ def biergarnitur(p):
 
 
 def _reifen(x, y, r):
-    o = platt(rad_d(x, y, r, m=30, a=0.02), RUSS, 1.3)
+    o = platt(rad_d(x, y, r, m=30, a=0.02), PECH, 1.3)
     o += schn([((x + math.cos(a) * r * 0.99, y + math.sin(a) * r * 0.99), (x + math.cos(a + 0.12) * r * 0.76, y + math.sin(a + 0.12) * r * 0.76), 2.6, 0) for a in (i * math.pi / 13 for i in range(26))], LINIE)
-    o += fl(bogen(x, y, r * 0.86, 190, 290, r * 0.09), RUSS_L) + platt(rad_d(x, y, r * 0.58), EISEN, 0.9) + fl(bogen(x, y, r * 0.46, 185, 290, r * 0.12), STAHL_L) + fl(bogen(x, y, r * 0.44, 0, 110, r * 0.2), LINIE)
+    o += fl(bogen(x, y, r * 0.86, 190, 290, r * 0.09), PECH_L) + platt(rad_d(x, y, r * 0.58), GUSS, 0.9) + fl(bogen(x, y, r * 0.46, 185, 290, r * 0.12), STAHL_L) + fl(bogen(x, y, r * 0.44, 0, 110, r * 0.2), LINIE)
     o += ''.join(f'<circle cx="{n(x + math.cos(a) * r * 0.34)}" cy="{n(y + math.sin(a) * r * 0.34)}" r="{n(r * 0.08)}" fill="{LINIE}"/>' for a in (i * math.pi / 2.5 for i in range(5)))
     return o + niete(x, y, r * 0.15)
 
@@ -78,29 +78,29 @@ def foodtruck(p):
     o += stueck(d, TEER, None, 1.3, 5, 1.1, innen)
     # Fahrerfenster mit Riss
     o += platt(rau([(-155, -92), (-145, -118), (-132, -131), (-106, -133), (-105, -92)], 0.7, 16), p['fenster'] if p['stern'] else '#2B3B40', 1.1)
-    o += schn([((-142, -100), (-124, -126), 3, 0), ((-133, -98), (-117, -122), 1.6, 0)], KNOCHEN_L) + schn([((-108, -128), (-118, -112), 1.4), ((-118, -112), (-110, -100), 1.2), ((-118, -112), (-128, -114), 1)], LINIE)
+    o += schn([((-142, -100), (-124, -126), 3, 0), ((-133, -98), (-117, -122), 1.6, 0)], LEINEN_L) + schn([((-108, -128), (-118, -112), 1.4), ((-118, -112), (-110, -100), 1.2), ((-118, -112), (-128, -114), 1)], LINIE)
     o += stange([(-124, -82), (-111, -83)], 3.4, STAHL, STAHL_L)
     # Ausgabe: Luke, Zapfhahn, Flaschen, Theke
     o += fl(viereck(-75, -161, 180, 76, 1.2, 20), LINIE) + (fl(viereck(-69, -155, 168, 66, 1, 20), p['fenster']) if p['stern'] else fl(viereck(-69, -155, 168, 66, 1, 20), '#3A261A'))
-    o += gluehen(16, -132, 30, FLAMME2, 0.22) + schn([((16, -168), (16, -146), 1.8, 0)], LINIE) + platt('M4 -138L10 -147H22L28 -138Z', EISEN, 0.8) + fl('M9 -137H23L19 -132H13Z', FLAMME3)
-    o += stueck(viereck(-63, -121, 38, 34, 0.7), EISEN, EISEN_L, 1, 2.4) + _knopf(-44, -106, 8)
+    o += gluehen(16, -132, 30, FLAMME2, 0.22) + schn([((16, -168), (16, -146), 1.8, 0)], LINIE) + platt('M4 -138L10 -147H22L28 -138Z', GUSS, 0.8) + fl('M9 -137H23L19 -132H13Z', FLAMME3)
+    o += stueck(viereck(-63, -121, 38, 34, 0.7), GUSS, GUSS_L, 1, 2.4) + _knopf(-44, -106, 8)
     for x, f, h in ((-10, BLUTROT, 24), (4, MESSING, 28), (40, OLIV, 25)):
-        o += stueck(rau([(x - 5.5, -87), (x - 5, -87 - h * 0.6), (x - 2, -87 - h * 0.78), (x - 2, -87 - h), (x + 2, -87 - h), (x + 2, -87 - h * 0.78), (x + 5, -87 - h * 0.6), (x + 5.5, -87)], 0.3, 14), f, None, 0.8, 1.6, 0.6, schn([((x - 3, -87 - h * 0.6), (x - 3, -91), 1.6, 0)], KNOCHEN_L))
-    o += stueck('M58 -87L57 -93Q76 -89 97 -93L96 -87Z', BRETT, None, 0.8, 1.4) + schn([((54, -95), (100, -95), 4.4, 0.02)], OLIV_L) + stueck('M57 -97Q58 -114 77 -115Q96 -113 97 -97Q76 -93 57 -97Z', BRETT, BRETT_L, 1, 2.4) + schn([((68, -109), (72, -107), 1.4), ((78, -111), (82, -109), 1.4), ((86, -106), (89, -103), 1.4)], KNOCHEN)
+        o += stueck(rau([(x - 5.5, -87), (x - 5, -87 - h * 0.6), (x - 2, -87 - h * 0.78), (x - 2, -87 - h), (x + 2, -87 - h), (x + 2, -87 - h * 0.78), (x + 5, -87 - h * 0.6), (x + 5.5, -87)], 0.3, 14), f, None, 0.8, 1.6, 0.6, schn([((x - 3, -87 - h * 0.6), (x - 3, -91), 1.6, 0)], LEINEN_L))
+    o += stueck('M58 -87L57 -93Q76 -89 97 -93L96 -87Z', BRETT, None, 0.8, 1.4) + schn([((54, -95), (100, -95), 4.4, 0.02)], OLIV_L) + stueck('M57 -97Q58 -114 77 -115Q96 -113 97 -97Q76 -93 57 -97Z', BRETT, BRETT_L, 1, 2.4) + schn([((68, -109), (72, -107), 1.4), ((78, -111), (82, -109), 1.4), ((86, -106), (89, -103), 1.4)], LEINEN)
     streifen, faeden = '', []
     for i in range(8):
         a, b, a2, b2 = -85 + i * 25.3, -85 + (i + 1) * 25.3, -97 + i * 28, -97 + (i + 1) * 28
         t = z.uniform(-3, 5)
         q = rau([(a, -169), (b, -169), (b2, -141 + z.uniform(-2, 1)), ((b2 + a2) / 2 + 4, -133 + t), ((b2 + a2) / 2 - 3, -138 + t), (a2 + 4, -132 + t), (a2, -140)], 0.6, 16)
-        streifen += stueck(q, KNOCHEN if i % 2 else BLUTROT, None, 1, 2.4, 0.9)
+        streifen += stueck(q, LEINEN if i % 2 else BLUTROT, None, 1, 2.4, 0.9)
         faeden += [((a + 6, -166), (a2 + 8, -146), 2)]
-    o += streifen + schn(faeden, KNOCHEN_L, 0.7)
+    o += streifen + schn(faeden, LEINEN_L, 0.7)
     o += balken((-90, -84), (118, -85), 11, 11, BRETT, BRETT_L, 1.1, 4, 10)
     # Lampen am Dachrand
     kette = [(-94, -192), (-40, -180), (14, -191), (80, -179), (158, -192)]
     o += zug(rund(kette), 0.9) + ''.join(gluehen(x, y, 9, FLAMME2, 0.2) + platt(rad_d(x, y, 3.6, 4.4, 9), FLAMME3, 0.7) for x, y in ((-68, -181), (-40, -175), (-12, -181), (48, -179), (80, -174), (118, -178)))
     # Stoßstange, Scheinwerfer, Räder
-    o += stueck(rau([(-178, -36), (0, -30), (170, -36), (169, -22), (0, -17), (-178, -23)], 0.8, 20), EISEN, STAHL_L, 1.1, 2.4) + ''.join(niete(x, -26, 1.8) for x in (-160, -60, -20, 30, 150))
+    o += stueck(rau([(-178, -36), (0, -30), (170, -36), (169, -22), (0, -17), (-178, -23)], 0.8, 20), GUSS, STAHL_L, 1.1, 2.4) + ''.join(niete(x, -26, 1.8) for x in (-160, -60, -20, 30, 150))
     o += platt(rad_d(-165, -62, 9.5, 11), STAHL, 1.1) + fl(rad_d(-166, -62, 6, 7.5), FLAMME3)
     for x in (-112, 104):
         o += fl(rau([(x - 34, -20), (x - 30, -48), (x - 14, -62), (x + 14, -62), (x + 30, -48), (x + 34, -20)], 0.8, 12), LINIE) + _reifen(x, -24, 26)
@@ -108,7 +108,7 @@ def foodtruck(p):
 
 
 def _knopf(x, y, r):
-    return platt(rad_d(x, y, r), RUSS, 0.9) + schn([((x, y), (x + r * 0.5, y - r * 0.7), 2, 0)], KNOCHEN) + fl(bogen(x, y, r * 0.75, 190, 280, 1.4), RUSS_L)
+    return platt(rad_d(x, y, r), PECH, 0.9) + schn([((x, y), (x + r * 0.5, y - r * 0.7), 2, 0)], LEINEN) + fl(bogen(x, y, r * 0.75, 190, 280, 1.4), PECH_L)
 
 
 def wimpelkette(p, b=420):
@@ -120,7 +120,7 @@ def wimpelkette(p, b=420):
 
     def seil(t):
         return (-b / 2 + b * t, -181 + 58 * 4 * t * (1 - t))
-    farben = ((BLUTROT, BLUTROT_L), (KNOCHEN, None), (TEER, TEER_L), (VIOLETT, VIOLETT_L), (MESSING, MESSING_L), (OLIV, OLIV_L))
+    farben = ((BLUTROT, BLUTROT_L), (LEINEN, None), (TEER, TEER_L), (VIOLETT, VIOLETT_L), (MESSING, MESSING_L), (OLIV, OLIV_L))
     m = 13
     for i in range(m):
         t1, t2 = 0.035 + i * 0.93 / m, 0.035 + (i + 0.84) * 0.93 / m
@@ -131,7 +131,7 @@ def wimpelkette(p, b=420):
             q = [a, c, (c[0] - 5 + w * 0.5, c[1] + l * 0.6), (mx + 4, my + l * 0.55), (mx + 2, my + l), (mx - 3, my + l * 0.62), (a[0] + 5 + w * 0.5, a[1] + l * 0.72)]
         else:
             q = [a, c, (c[0] - 4 + w * 0.6, c[1] + l * 0.48), (mx, my + l), (a[0] + 4 + w * 0.6, a[1] + l * 0.45)]
-        falte = schn([((a[0] + 7, a[1] + 3), (mx - 2, my + l * 0.7), 2.6, 0.06)], hell or KNOCHEN_L) + schn([((c[0] - 7, c[1] + 2), (mx + 2, my + l * 0.75), 3, -0.06)], LINIE)
+        falte = schn([((a[0] + 7, a[1] + 3), (mx - 2, my + l * 0.7), 2.6, 0.06)], hell or LEINEN_L) + schn([((c[0] - 7, c[1] + 2), (mx + 2, my + l * 0.75), 3, -0.06)], LINIE)
         o += stueck(rau(q, 0.7, 12), f, None, 1, 3, 0.9, falte)
         if i % 4 == 2:
             o += schn([((mx - 5 + k * 5, my + 9), (mx - 6 + k * 5, my + 16), 1.6, 0) for k in range(3)], LINIE)
@@ -146,7 +146,7 @@ def wegweiser(p):
         q = [(-s * 26, y - 17), (s * (l - 6), y - 19), (s * (l + 21), y), (s * (l - 3), y + 17), (-s * 23, y + 17), (-s * 19, y + 6), (-s * 28, y - 2)]
         maser = kratzer((min(-s * 26, s * l), y - 15, l + 26, 28), 10, hell, 0, (14, 34), (0.8, 1.6), int(-y)) + kratzer((min(-s * 26, s * l), y - 15, l + 26, 28), 9, LINIE, 2, (12, 30), (0.8, 1.8), int(-y) + 1)
         return f'<g transform="rotate({w} 0 {y})">' + stueck(rau(q, 1.1, 14), f, None, 1.2, 3.2, 1, maser) + niete(-4, y - 9, 2) + niete(4, y + 9, 2) + zeichen + '</g>'
-    k = KNOCHEN_L
+    k = LEINEN_L
     noten = fl(viereck(34, -221, 3, 23, 0.2) + viereck(54, -224, 3, 23, 0.2) + rau([(34, -221), (57, -225), (57, -218), (34, -214)], 0.3) + rad_d(31, -198, 5.6, 4.4, 9) + rad_d(51, -201, 5.6, 4.4, 9), k)
     zelt_ = fl('M-70 -152L-49 -175L-28 -152H-42L-49 -166L-56 -152Z', k) + schn([((-49, -174), (-45, -180), 2, 0), ((-49, -174), (-54, -180), 2, 0)], k)
     essen = fl(viereck(29, -128, 3, 18, 0.2) + 'M23 -135V-127Q24 -122 30.500 -122Q37 -122 38 -127V-135H35.500V-127H32V-135H29V-127H25.500V-135Z'.replace('500', '5') + viereck(49, -122, 3, 12, 0.2) + rad_d(50.5, -128, 5, 7.5, 9), k)
@@ -186,7 +186,7 @@ def rampe(p):
     for x in range(-314, 330, 80):
         o += stange([(x, y(x) - 7), (x, y(x) - 80)], 4.4) + niete(x, y(x) - 9, 2.4)
     for dy, k in ((-54, 4), (-82, 6)):
-        o += stange([(x0 + 4, dy), (x0 + l / 2, dy - h / 2), (x1, -h + dy), (327, -h + dy)], k, EISEN, STAHL_L)
+        o += stange([(x0 + 4, dy), (x0 + l / 2, dy - h / 2), (x1, -h + dy), (327, -h + dy)], k, GUSS, STAHL_L)
     # Leuchtstreifen an der Kante, damit der Verlauf im Dunkeln sichtbar bleibt
     o += ''.join(fl(viereck(x, y(x + 7) - 7, 14, 3, 0.2), MESSING) for x in range(-306, 320, 40))
     return o + rollizeichen(274, -h - 58, 42) + grasbueschel((-150, -20, 120, 300), 13)
@@ -197,7 +197,7 @@ def rollstuhlpodest(p):
     """Podest mit freier Sicht zur Bühne: Geländer, Sonnendach, Sitzbank für Begleitpersonen, Hublift."""
     o = ''
     for a, b in ((-160, -96), (-96, -32), (32, 96), (96, 160)):
-        o += stange([(a, -58), (b, -6)], 3, EISEN, EISEN_L)
+        o += stange([(a, -58), (b, -6)], 3, GUSS, GUSS_L)
     for x in range(-160, 161, 64):
         o += stange([(x, -62), (x, -2)], 5) + fl(viereck(x - 7, -4, 14, 6, 0.4), LINIE)
     o += balken((-175, -69), (175, -70), 15, 15, seed=3, maser=16) + schn([((x, -76), (x + 1, -63), 2, 0) for x in range(-150, 170, 27)], LINIE)
@@ -207,13 +207,13 @@ def rollstuhlpodest(p):
     for x in (-83, 0, 83):
         o += stange([(x, -76), (x, -138)], 4.4)
     o += stange([(112, -78), (112, -98)], 3.4) + stange([(150, -78), (150, -98)], 3.4) + balken((100, -101), (162, -101), 9, 9, seed=5, maser=4)
-    o += stange([(-168, -108), (168, -108)], 3.6) + stange([(-170, -138), (170, -138)], 6, EISEN, STAHL_L)
+    o += stange([(-168, -108), (168, -108)], 3.6) + stange([(-170, -138), (170, -138)], 6, GUSS, STAHL_L)
     # Banner
     o += stueck(rau([(-126, -137), (-82, -132), (-38, -137), (-40, -101), (-52, -94), (-60, -101), (-82, -97), (-104, -92), (-110, -101), (-123, -99)], 0.8, 12), VIOLETT, VIOLETT_L, 1.1, 2.6)
     # Sonnendach aus geflickter Plane
     dach = [(-190, -226), (-120, -246), (0, -270), (120, -246), (190, -226), (172, -212), (152, -224), (128, -210), (102, -224), (76, -209), (50, -224), (26, -208), (0, -223), (-26, -210), (-50, -224), (-76, -208), (-102, -224), (-128, -211), (-152, -224), (-172, -211)]
-    bahn = ''.join(fl(rau([(0, -272), (a, -224), (a + 52, -224)], 0.6, 20), KNOCHEN) for a in (-154, -50, 50, 154))
-    o += stueck(rau(dach, 1, 14), BLUTROT, None, 1.2, 0, 1.1, bahn + schn([((0, -270), (a, -218), 2, 0.02) for a in (-154, -102, -50, 2, 50, 102, 154)], LINIE) + schn([((-8, -262), (a, -230), 1.8, 0.02) for a in (-140, -118, -84, -64)], KNOCHEN_L))
+    bahn = ''.join(fl(rau([(0, -272), (a, -224), (a + 52, -224)], 0.6, 20), LEINEN) for a in (-154, -50, 50, 154))
+    o += stueck(rau(dach, 1, 14), BLUTROT, None, 1.2, 0, 1.1, bahn + schn([((0, -270), (a, -218), 2, 0.02) for a in (-154, -102, -50, 2, 50, 102, 154)], LINIE) + schn([((-8, -262), (a, -230), 1.8, 0.02) for a in (-140, -118, -84, -64)], LEINEN_L))
     o += rollizeichen(0, -34, 42) + grasbueschel((-150, -60, 70, 150), 13)
     # Zugang ohne steile Rampe: Hublift bis auf Podesthöhe
     return o + f'<g transform="translate(238 0)">{hublift()}</g>'
@@ -221,22 +221,24 @@ def rollstuhlpodest(p):
 
 @technik
 def rollstuhl(p):
-    """Sportrollstuhl: schräges Rad, Rahmen in Lackrot, Nieten auf der Lehne, Flammen auf dem Speichenschutz."""
-    o = stange([(-6, -58), (-40, -58), (-54, -14), (-70, -13)], 5.4, BLUTROT, BLUTROT_L) + stueck(rau([(-74, -13), (-52, -14), (-50, -9), (-74, -7)], 0.4), EISEN, EISEN_L, 0.9, 1.4)
-    o += stange([(-36, -54), (-32, -14)], 4, EISEN, EISEN_L) + platt(rad_d(-33, -10, 10), RUSS, 1.1) + fl(bogen(-33, -10, 7.6, 190, 290, 2), RUSS_L) + niete(-33, -10, 3)
-    o += stange([(20, -52), (31, -108), (46, -109)], 4.6, EISEN, STAHL_L) + stange([(33, -109), (47, -110)], 5.6, RUSS, RUSS_L)
+    """Sportrollstuhl: schräges Rad, Rahmen in Lackrot, Nieten auf der Lehne, Speichenschutz in Regenbogenfarben."""
+    o = stange([(-6, -58), (-40, -58), (-54, -14), (-70, -13)], 5.4, BLUTROT, BLUTROT_L) + stueck(rau([(-74, -13), (-52, -14), (-50, -9), (-74, -7)], 0.4), GUSS, GUSS_L, 0.9, 1.4)
+    o += stange([(-36, -54), (-32, -14)], 4, GUSS, GUSS_L) + platt(rad_d(-33, -10, 10), PECH, 1.1) + fl(bogen(-33, -10, 7.6, 190, 290, 2), PECH_L) + niete(-33, -10, 3)
+    o += stange([(20, -52), (31, -108), (46, -109)], 4.6, GUSS, STAHL_L) + stange([(33, -109), (47, -110)], 5.6, PECH, PECH_L)
     lehne = rau([(13, -62), (22, -92), (26, -107), (38, -104), (35, -84), (27, -58)], 0.6, 12)
-    o += stueck(lehne, RUSS, None, 1.1, 2.4, 0.8, schn([((18, -68), (27, -100), 2.4, 0)], VIOLETT_L)) + ''.join(niete(x, y, 1.6, STAHL_L) for x, y in ((21, -65), (24.5, -75), (28, -86), (31, -97)))
+    o += stueck(lehne, PECH, None, 1.1, 2.4, 0.8, schn([((18, -68), (27, -100), 2.4, 0)], VIOLETT_L)) + ''.join(niete(x, y, 1.6, STAHL_L) for x, y in ((21, -65), (24.5, -75), (28, -86), (31, -97)))
     o += stueck(rau([(-42, -66), (24, -64), (24, -53), (-42, -55)], 0.6, 16), VIOLETT, VIOLETT_L, 1.1, 2.4)
-    o += stange([(-10, -64), (-9, -82), (16, -83)], 4, EISEN, STAHL_L, 1, True)
+    o += stange([(-10, -64), (-9, -82), (16, -83)], 4, GUSS, STAHL_L, 1, True)
     # Greifrad: Reifen, Speichen, Speichenschutz
     cx, cy = 8, -33
     o += fl(rad_d(cx, cy, 36, m=30) + rad_d(cx, cy, 26.5, m=30)[::1], LINIE).replace('<path ', '<path fill-rule="evenodd" ')
     o += schn([((cx, cy), (cx + math.cos(a) * 29, cy + math.sin(a) * 29), 1.7, 0) for a in (i * math.pi / 10 for i in range(20))], LINIE)
-    o += f'<g fill="none"><circle cx="{cx}" cy="{cy}" r="27.4" stroke="{STAHL}" stroke-width="2"/></g>' + fl(bogen(cx, cy, 32.4, 185, 290, 3.4), RUSS_L) + fl(bogen(cx, cy, 32.4, 20, 80, 2), RUSS_L)
+    o += f'<g fill="none"><circle cx="{cx}" cy="{cy}" r="27.4" stroke="{STAHL}" stroke-width="2"/></g>' + fl(bogen(cx, cy, 32.4, 185, 290, 3.4), PECH_L) + fl(bogen(cx, cy, 32.4, 20, 80, 2), PECH_L)
     schutz = rad_d(cx, cy, 19)
-    zacken = 'M' + 'L'.join(f'{n(cx + math.cos(a) * r)} {n(cy + math.sin(a) * r)}' for a, r in ((i * math.pi / 9 - 0.2 * (i % 2), 17.5 if i % 2 else 9.5) for i in range(18))) + 'Z'
-    o += stueck(schutz, RUSS, None, 1, 0, 0.4, fl(zacken, FLAMME) + fl(rad_d(cx, cy, 10.5), FLAMME2))
+    farben = (BLUTROT, FLAMME2, FLAMME3, OLIV_L, SCHILD, VIOLETT_L)
+    felder = ''.join(fl('M' + 'L'.join(f'{n(cx + math.cos(w) * r)} {n(cy + math.sin(w) * r)}' for w, r in ((a, 4), (a, 24), (a + math.pi / 6, 26), (a + math.pi / 3, 24), (a + math.pi / 3, 4))) + 'Z', f) for f, a in ((f, i * math.pi / 3 - 1.7) for i, f in enumerate(farben)))
+    naehte = schn([((cx, cy), (cx + math.cos(a) * 19, cy + math.sin(a) * 19), 2, 0) for a in (i * math.pi / 3 - 1.7 for i in range(6))], LINIE)
+    o += stueck(schutz, PECH, None, 1.1, 0, 0.9, felder + naehte + fl(bogen(cx, cy, 14, 190, 280, 2.2), LEINEN_L))
     return o + niete(cx, cy, 5.4, STAHL_L)
 
 
@@ -245,7 +247,7 @@ def ruhezelt(p):
     nacht = p['stern']
     o = schn([((-112, -112), (-150, 1), 2, 0.01), ((112, -112), (150, 1), 2, 0.01)], LINIE) + schn([((-154, 5), (-146, -8), 3.4, 0), ((154, 5), (146, -8), 3.4, 0)], LINIE)
     o += stange([(0, -196), (0, -242)], 3.4, BOHLE, BOHLE_L)
-    o += stueck(rau([(2, -243), (22, -248), (46, -240), (38, -230), (45, -219), (22, -226), (2, -218)], 0.8, 12), BLAU, BLAU_L, 1, 2.4) + fl('M23 -241A8.500 8.500 0 1 0 30 -228A9 9 0 0 1 23 -241Z'.replace('500', '5'), KNOCHEN_L)
+    o += stueck(rau([(2, -243), (22, -248), (46, -240), (38, -230), (45, -219), (22, -226), (2, -218)], 0.8, 12), BLAU, BLAU_L, 1, 2.4) + fl('M23 -241A8.500 8.500 0 1 0 30 -228A9 9 0 0 1 23 -241Z'.replace('500', '5'), LEINEN_L)
     wand = rau([(-114, 2), (-110, -60), (-114, -114), (114, -114), (110, -60), (114, 2)], 1, 22)
     falten = schn([((x, -114), (x + s * 3, 0), 3, s * 0.04) for x, s in ((-92, 1), (-70, -1), (70, 1), (90, -1))], LINIE) + schn([((x, -106), (x + 1, -6), 2.4, 0.02) for x in (-100, -80, -60, 60)], TUCH_L)
     o += stueck(wand, TUCH, None, 1.2, 4, 1.1, fl(rau([(62, -120), (70, -70), (62, -30), (70, 6), (130, 6), (130, -120)], 2, 16), TUCH2) + falten)
@@ -254,13 +256,13 @@ def ruhezelt(p):
         o += fl('M-30 2Q-32 -52 0 -84Q32 -52 30 2Z', FLAMME3, 0.6)
     o += stueck(rau([(-32, -4), (-35, -24), (-16, -31), (12, -30), (19, -16), (12, 0)], 0.8, 12), VIOLETT, VIOLETT_L, 1, 3) + stueck(rau([(-4, 0), (-3, -20), (14, -23), (34, -20), (37, -4), (24, 2)], 0.8, 12), TEER, TEER_L, 1, 3)
     vor = rau([(-52, 3), (-54, -52), (-32, -92), (0, -114), (-16, -80), (-36, -56), (-31, -28), (-34, 3)], 0.8, 16)
-    vorhang = stueck(vor, KNOCHEN, None, 1.1, 3, 1.1, schn([((-4, -108), (-40, -58), 2.4, 0.06), ((-42, -50), (-44, 0), 2.4), ((-37, -48), (-38, 0), 1.6)], KNOCHEN_L)) + stange([(-52, -52), (-34, -56)], 4, MESSING, MESSING_L)
+    vorhang = stueck(vor, LEINEN, None, 1.1, 3, 1.1, schn([((-4, -108), (-40, -58), 2.4, 0.06), ((-42, -50), (-44, 0), 2.4), ((-37, -48), (-38, 0), 1.6)], LEINEN_L)) + stange([(-52, -52), (-34, -56)], 4, MESSING, MESSING_L)
     o += vorhang + spiegel(vorhang)
     traufe = [(-134, -106), (-68, -130), (-30, -164), (0, -204), (30, -164), (68, -130), (134, -106), (114, -94), (98, -106), (80, -92), (65, -105), (48, -91), (33, -105), (16, -91), (0, -105), (-16, -92), (-33, -106), (-48, -91), (-65, -106), (-80, -92), (-98, -106), (-114, -94)]
     o += stueck(rau(traufe, 0.9, 16), BLAU, None, 1.2, 0, 1, fl(rau([(4, -210), (14, -168), (40, -134), (50, -90), (140, -90), (140, -210)], 2, 12), BLAU2) + schn([((0, -202), (a, -106), 2.2, 0.1 if a > 0 else -0.1) for a in (-65, -33, 33, 65)] + [((-28, -164), (-98, -108), 2.2, -0.06), ((28, -164), (98, -108), 2.2, 0.06)], LINIE)
                 + schn([((-5, -192), (-44, -112), 2.4, -0.08), ((-24, -162), (-84, -112), 2.6, -0.06), ((-3, -188), (-16, -112), 1.6, -0.06), ((8, -186), (22, -112), 1.2, 0.06)], BLAU_L))
     # Sturmlaterne
-    o += gluehen(90, -16, 26, FLAMME2, 0.12) + zug('M81 -30Q90 -46 99 -30', 1) + stueck(viereck(80, -29, 20, 29, 0.6), FLAMME2, None, 1, 0, 0, fl('M90 -8Q82 -14 90 -25Q98 -14 90 -8Z', FLAMME3)) + platt(viereck(77, -33, 26, 6, 0.5), EISEN, 0.9) + platt(viereck(76, -4, 28, 6, 0.5), EISEN, 0.9) + fl(viereck(89, -28, 2, 25, 0.2), LINIE)
+    o += gluehen(90, -16, 26, FLAMME2, 0.12) + zug('M81 -30Q90 -46 99 -30', 1) + stueck(viereck(80, -29, 20, 29, 0.6), FLAMME2, None, 1, 0, 0, fl('M90 -8Q82 -14 90 -25Q98 -14 90 -8Z', FLAMME3)) + platt(viereck(77, -33, 26, 6, 0.5), GUSS, 0.9) + platt(viereck(76, -4, 28, 6, 0.5), GUSS, 0.9) + fl(viereck(89, -28, 2, 25, 0.2), LINIE)
     return o + grasbueschel((-104, -76, 66, 112), 14)
 
 

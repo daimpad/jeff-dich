@@ -59,7 +59,7 @@ kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt 
 - **Teilhabe:** `rampe` (sechs Prozent Steigung), `rollstuhlpodest` mit Hublift, `rollstuhl`, `ruhezelt`
 - **Eifel:** `traktor`, `strohballen`, `kuh` mit Kopfhörern, `lavabrocken`
 
-Gezeichnet in `tools/umgebungen/objekte_festival.py`; Kuh und Traktor in `tiere.py`, als Maßstab für den raueren Rock-Stil
+Gezeichnet in `tools/umgebungen/objekte_festival.py` mit den Bausteinen aus `rock.py` (`stueck`, `stange`, `balken`, `schn`); Kuh und Traktor in `tiere.py`, als Maßstab für den raueren Rock-Stil
 (schwarze Flächen, `schraffur()` an den Schattenkanten, gedämpfte Farben).
 
 ## Landschaften (`landschaften/<name>_<zeit>.svg`)
@@ -92,7 +92,9 @@ farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `ris
 - **Feste Farben** im Code rechnet `stimmung.py` beim Schreiben in diese Stimmung um. Lava, Gold und Weiß bleiben Akzent.
 - **Licht und Schatten:** `pfad()` setzt an größere gefüllte Formen rechts unten schwarze Keile und links oben Lichtschnitte.
   `ohne_licht(fn, …)` schaltet das für von Hand schraffierte Motive ab.
-- **Eigene Schnitte:** `schnitte()` und `schraffur()` in `zeichnen.py`; `halme()`, `gestirn()`, `milane()` und
+- **Neue Gegenstände:** mit `rock.py` zeichnen. `stueck()` legt das Material zum Licht versetzt auf eine schwarze Form; Materialfarben
+  stehen dort paarweise (Grundton, Lichtschnitt). Keine gezackten Blitze, keine Kreuze im Kreis, keine Zackenräder (Nähe zu NS-Symbolen).
+- **Eigene Schnitte:** `schnitte()` und `schraffur()` in `zeichnen.py`; `halme()`, `gestirn()`, `milane()` (aus `metal.py`) und
   `himmel(p, mond=(x, y, r))` in `szenen.py`.
 - `kompakt.py` verkleinert die Pfade beim Schreiben, ohne das Bild zu ändern.
 

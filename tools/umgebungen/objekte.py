@@ -3,7 +3,7 @@
 import math
 
 from rock import (
-    BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, EISEN, EISEN_L, KNOCHEN, KNOCHEN_L, MESSING, MESSING_L, NADEL_L, OLIV_L, RUSS, RUSS_L,
+    BLUTROT, BLUTROT_L, BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, GUSS, GUSS_L, LEINEN, LEINEN_L, MESSING, MESSING_L, NADEL_L, OLIV_L, PECH, PECH_L,
     SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, balken, bogen, bruchstein, ein, fensterlicht, fl, gluehen, grasbueschel, kratzer, niete, platt,
     rad_d, rau, rollizeichen, schieferdach, schn, stange, stueck, viereck, zug,
 )
@@ -174,7 +174,7 @@ def basaltsaeulen(p, hoehen=(150, 215, 270, 330, 300, 240, 180, 120), glut=True,
         for _ in range(int(h // 40)):
             t = z.uniform(0.04, 0.85)
             dunkel.append(((x + b * f + nei * t, -h * t), (x + b * (f - z.uniform(0.12, 0.26)) + nei * t, -h * t + z.uniform(4, 12)), 1.9, 0.05))
-        innen += schn(dunkel, LINIE) + schn(hell, mische(p['basaltkopf'], KNOCHEN, 0.28))
+        innen += schn(dunkel, LINIE) + schn(hell, mische(p['basaltkopf'], LEINEN, 0.28))
         i_ = d
         o += fl(d, p['basalt']) + maske(i_, innen) + zug(d, 1.15)
         if glut and i < len(hoehen) - 1 and i in (0, 2, 4, 5):
@@ -283,7 +283,7 @@ def kirche(p):
     o += stueck(helm, SCHIEFER, None, 1.1, 0, 1, fl(rau([(2, -280), (5, -226), (8, -184), (12, -138), (60, -138), (60, -280)], 1.4, 14), SCHWARZ) + schn(reihen, LINIE) + schn([((0, -262), (-14, -186), 2.2), ((-13, -192), (-35, -148), 2.4), ((2, -240), (-2, -160), 1.2)] + [((a[0] + 1, a[1] - 3), (c[0], c[1] - 3), 1) for a, c, _, _ in reihen[::3]], SCHIEFER_L))
     o += _wetterhahn(2, -300)
     # Turmuhr, Schallfenster, Portal
-    o += platt(rad_d(0, -122, 15), BOHLE, 1) + fl(rad_d(0, -122, 12), KNOCHEN) + schn([((math.cos(a) * 11.5, -122 + math.sin(a) * 11.5), (math.cos(a) * 8, -122 + math.sin(a) * 8), 1.6, 0) for a in (i * math.pi / 6 for i in range(12))], LINIE) + schn([((0, -121), (-2, -132), 2.2, 0), ((-1, -122), (7, -117), 2.4, 0)], LINIE)
+    o += platt(rad_d(0, -122, 15), BOHLE, 1) + fl(rad_d(0, -122, 12), LEINEN) + schn([((math.cos(a) * 11.5, -122 + math.sin(a) * 11.5), (math.cos(a) * 8, -122 + math.sin(a) * 8), 1.6, 0) for a in (i * math.pi / 6 for i in range(12))], LINIE) + schn([((0, -121), (-2, -132), 2.2, 0), ((-1, -122), (7, -117), 2.4, 0)], LINIE)
     o += fensterlicht(-7, -96, 14, 32, p['fenster'], True) + _tuer(0, 24, 45, p)
     return o + grasbueschel((-34, 50, 88, 150), 14)
 
@@ -304,7 +304,7 @@ def kapelle(p):
     o += stueck(rau([(-80, 0), (-78, -58), (-46, -118), (-13, -58), (-12, 0)], 0.9), p['putz'], None, 1.1, 0, 1.1, fl(rau([(-30, 4), (-26, -30), (-32, -60), (-28, -100), (0, -100), (0, 4)], 2, 12), p['putz2']) + kratzer((-74, -80, 44, 70), 16, p['putz2'], 84, (6, 16), (0.7, 1.6), 5) + kratzer((-32, -84, 18, 74), 18, LINIE, 84, (5, 14), (0.7, 1.4), 6))
     o += bruchstein(-81, -11, 12, 3)
     o += fl(rau([(-46, -133), (-92, -54), (-79, -49), (-46, -108), (-13, -49), (0, -54)], 1.2, 14), LINIE) + schn([((-47, -128), (-87, -57), 2), ((-42, -124), (-7, -60), 1)], SCHIEFER_L)
-    o += platt(rad_d(-46, -72, 11), BRUCH, 1) + gluehen(-46, -72, 18, p['fenster'], 0.14) + fl(rad_d(-46, -72, 7.5), p['fenster']) + schn([((-46, -81), (-46, -63), 1.8, 0), ((-55, -72), (-37, -72), 1.8, 0)], LINIE)
+    o += platt(rad_d(-46, -72, 11), BRUCH, 1) + gluehen(-46, -72, 18, p['fenster'], 0.14) + fl(rad_d(-46, -72, 7.5), p['fenster']) + schn([((-46 + math.cos(a) * 2, -72 + math.sin(a) * 2), (-46 + math.cos(a) * 9, -72 + math.sin(a) * 9), 1.7, 0) for a in (math.pi / 2 + i * math.tau / 5 for i in range(5))], LINIE) + fl(rad_d(-46, -72, 2.6), LINIE)
     o += _tuer(-46, 25, 44, p)
     for x in (10, 43, 77):
         o += fensterlicht(x, -48, 13, 32, p['fenster'], True)
@@ -317,7 +317,7 @@ def aussichtsturm(p):
     for i in range(9):
         y = -8 - i * 25
         a, b = (-18, 18) if i % 2 == 0 else (18, -18)
-        o += stange([(a, y), (b, y - 21)], 4.4, EISEN, EISEN_L) + schn([((a, y - 12), (b, y - 33), 1.6, 0)], LINIE)
+        o += stange([(a, y), (b, y - 21)], 4.4, GUSS, GUSS_L) + schn([((a, y - 12), (b, y - 33), 1.6, 0)], LINIE)
         o += schn([((a + (b - a) * t, y - 21 * t), (a + (b - a) * t, y - 21 * t - 12), 1.2, 0) for t in (0.2, 0.5, 0.8)], LINIE) + platt(viereck(b - 7, y - 25, 14, 4, 0.4), STAHL, 0.6)
     for y, w in ((-66, 46), (-146, 41)):
         o += balken((-w, y), (w * 0.94, y + 62), 4.6, 4, BOHLE, BOHLE_L, 0.7, 2, 2) + balken((w, y), (-w * 0.94, y + 62), 4.6, 4, BOHLE, BOHLE_L, 0.7, 4, 2)
@@ -346,9 +346,9 @@ def scheinwerfer(farbe=GOLD, w=0):
     o = platt(viereck(-8, -18, 16, 12, 0.6), STAHL, 0.8) + niete(0, -12, 2)
     o += stange([(-19, 14), (-20, -4), (-10, -9), (10, -9), (20, -4), (19, 14)], 3.4)
     for s in (-1, 1):
-        o += stueck(rau([(s * 18, 40), (s * 34, 52), (s * 31, 63), (s * 14, 47)], 0.6), RUSS, RUSS_L, 1, 2.5)
+        o += stueck(rau([(s * 18, 40), (s * 34, 52), (s * 31, 63), (s * 14, 47)], 0.6), PECH, PECH_L, 1, 2.5)
     topf = rau([(-12, 0), (-16, 5), (-15, 16), (-18, 24), (-21, 43), (-10, 47), (10, 47), (21, 43), (18, 24), (15, 16), (16, 5), (12, 0)], 0.5, 14)
-    o += stueck(topf, EISEN, None, 1.1, 0, 1, fl(rau([(5, -4), (4, 14), (8, 30), (7, 50), (30, 50), (30, -4)], 1, 8), RUSS) + schn([((-11, 4), (-10, 14), 2), ((-12, 22), (-16, 41), 3), ((-7, 24), (-8, 42), 1.6), ((-1, 26), (0, 40), 1)], EISEN_L) + schn([((-17, 15), (17, 16), 2.4, 0.02), ((-18, 22), (18, 23), 2.4, 0.02)] + [((x, 3), (x, 13), 1.8, 0) for x in (-6, 0, 6, 11)], LINIE))
+    o += stueck(topf, GUSS, None, 1.1, 0, 1, fl(rau([(5, -4), (4, 14), (8, 30), (7, 50), (30, 50), (30, -4)], 1, 8), PECH) + schn([((-11, 4), (-10, 14), 2), ((-12, 22), (-16, 41), 3), ((-7, 24), (-8, 42), 1.6), ((-1, 26), (0, 40), 1)], GUSS_L) + schn([((-17, 15), (17, 16), 2.4, 0.02), ((-18, 22), (18, 23), 2.4, 0.02)] + [((x, 3), (x, 13), 1.8, 0) for x in (-6, 0, 6, 11)], LINIE))
     o += platt(rad_d(0, 44, 20, 6.4), farbe, 1.1) + schn([((-15, 44), (-2, 40.5), 2.4, -0.1), ((-10, 47), (2, 47), 1.2, 0.05)], '#FBF6E9')
     return f'<g transform="rotate({w})">{o + niete(-18.5, 13, 3) + niete(18.5, 13, 3)}</g>'
 
@@ -358,18 +358,18 @@ def traverse(x1, x2, y, h=30, feld=32):
     m = round((x2 - x1) / feld)
     f = (x2 - x1) / m
     zz = [(x1 + i * f, y + (h - 4 if i % 2 else 4)) for i in range(m + 1)]
-    o = stange(zz, 3.6, EISEN, EISEN_L)
-    return o + stange([(x1, y + 1), (x2, y + 1)], 6, EISEN, STAHL_L) + stange([(x1, y + h - 1), (x2, y + h - 1)], 6, EISEN, EISEN_L) + ''.join(niete(a, b, 2) for a, b in zz[::2])
+    o = stange(zz, 3.6, GUSS, GUSS_L)
+    return o + stange([(x1, y + 1), (x2, y + 1)], 6, GUSS, STAHL_L) + stange([(x1, y + h - 1), (x2, y + h - 1)], 6, GUSS, GUSS_L) + ''.join(niete(a, b, 2) for a, b in zz[::2])
 
 
 def _membran(x, y, r, staub=None):
     """Lautsprecher: Sicke, Trichter, Staubkappe."""
-    o = platt(rad_d(x, y, r), RUSS, 1.0) + fl(rad_d(x, y, r * 0.82), LINIE) + fl(rad_d(x - r * 0.04, y - r * 0.05, r * 0.74), EISEN)
+    o = platt(rad_d(x, y, r), PECH, 1.0) + fl(rad_d(x, y, r * 0.82), LINIE) + fl(rad_d(x - r * 0.04, y - r * 0.05, r * 0.74), GUSS)
     m = int(max(10, r * 0.9))
     if r > 9:
         o += schn([((x + math.cos(a) * r * 0.36, y + math.sin(a) * r * 0.36), (x + math.cos(a) * r * 0.72, y + math.sin(a) * r * 0.72), r * 0.05, 0) for a in (i * 2 * math.pi / m for i in range(m))], LINIE)
-    o += fl(bogen(x, y, r * 0.62, 190, 285, r * 0.09) + bogen(x, y, r * 0.93, 185, 300, r * 0.06) + bogen(x, y, r * 0.48, 200, 270, r * 0.06), EISEN_L) + fl(bogen(x, y, r * 0.66, -10, 95, r * 0.22), LINIE)
-    return o + platt(rad_d(x, y, r * 0.3), staub or STAHL, 0.7) + fl(bogen(x, y, r * 0.17, 185, 290, r * 0.1), KNOCHEN)
+    o += fl(bogen(x, y, r * 0.62, 190, 285, r * 0.09) + bogen(x, y, r * 0.93, 185, 300, r * 0.06) + bogen(x, y, r * 0.48, 200, 270, r * 0.06), GUSS_L) + fl(bogen(x, y, r * 0.66, -10, 95, r * 0.22), LINIE)
+    return o + platt(rad_d(x, y, r * 0.3), staub or STAHL, 0.7) + fl(bogen(x, y, r * 0.17, 185, 290, r * 0.1), LEINEN)
 
 
 @technik
@@ -378,13 +378,13 @@ def linearray(anz=7):
     o = ''
     for x in (-15, 15):
         o += ''.join(f'<ellipse cx="{x}" cy="{n(-36 + i * 7.2)}" rx="{2.6 if i % 2 else 1}" ry="4.4" fill="none" stroke="{LINIE}" stroke-width="4.2"/><ellipse cx="{x}" cy="{n(-36 + i * 7.2)}" rx="{2.6 if i % 2 else 1}" ry="4.4" fill="none" stroke="{STAHL}" stroke-width="1.7"/>' for i in range(5))
-    o += stueck(viereck(-42, -5, 84, 11, 0.6), EISEN, EISEN_L, 1, 2.5) + niete(-34, 0) + niete(34, 0)
+    o += stueck(viereck(-42, -5, 84, 11, 0.6), GUSS, GUSS_L, 1, 2.5) + niete(-34, 0) + niete(34, 0)
     y = 6
     for i in range(anz):
         s = 0.075 * i * i
-        o += stueck(rau([(-47 + s, y), (47 - s, y), (43 - s, y + 28), (-43 + s, y + 28)], 0.6, 20), RUSS, None, 1.1, 2.5, 0.7)
+        o += stueck(rau([(-47 + s, y), (47 - s, y), (43 - s, y + 28), (-43 + s, y + 28)], 0.6, 20), PECH, None, 1.1, 2.5, 0.7)
         o += fl(viereck(-37 + s, y + 5, 74 - 2 * s, 19, 0.6), LINIE) + _membran(-22, y + 14, 8) + _membran(22, y + 14, 8)
-        o += schn([((-9, y + 7 + j * 4), (9, y + 7 + j * 4), 2, 0) for j in range(4)], EISEN) + schn([((-44 + s, y + 2.5), (18, y + 2.5), 1.6, 0), ((-43 + s, y + 4), (-41 + s, y + 25), 1.6, 0)], RUSS_L)
+        o += schn([((-9, y + 7 + j * 4), (9, y + 7 + j * 4), 2, 0) for j in range(4)], GUSS) + schn([((-44 + s, y + 2.5), (18, y + 2.5), 1.6, 0), ((-43 + s, y + 4), (-41 + s, y + 25), 1.6, 0)], PECH_L)
         o += niete(-41 + s, y + 14, 1.6) + niete(41 - s, y + 14, 1.6)
         y += 29.5
     return o
@@ -393,15 +393,15 @@ def linearray(anz=7):
 @technik
 def bassbox():
     """Bassbox mit Tourschäden: Stahlecken, gerissene Bespannung, Klebeband, Aufkleber."""
-    o = stueck(viereck(-53, -85, 106, 85, 0.9, 18), RUSS, None, 1.2, 4, 0.9, kratzer((-50, -84, 100, 6), 14, RUSS_L, 4, (6, 18), (0.7, 1.5), 3))
+    o = stueck(viereck(-53, -85, 106, 85, 0.9, 18), PECH, None, 1.2, 4, 0.9, kratzer((-50, -84, 100, 6), 14, PECH_L, 4, (6, 18), (0.7, 1.5), 3))
     o += fl(rau([(-45, -77), (45, -77), (45, -8), (-45, -8)], 1.2, 12), LINIE)
     o += _membran(-1, -42, 32)
     # Bespannung hängt in Fetzen an den Rändern
     netz = rau([(-46, -78), (46, -78), (46, -62), (34, -58), (37, -70), (22, -66), (8, -74), (-10, -72), (-22, -66), (-33, -56), (-31, -40), (-38, -30), (-32, -18), (-22, -14), (-26, -7), (-46, -7)], 0.9, 9)
-    o += maske(netz, fl(netz, '#24292A') + fl(''.join(f'M{x} {y}h1.7v1.7h-1.7Z' for y in range(-77, -6, 4) for x in range(-45 + y % 8 // 4 * 2, 46, 4)), RUSS_L)) + zug(netz, 0.6)
+    o += maske(netz, fl(netz, '#24292A') + fl(''.join(f'M{x} {y}h1.7v1.7h-1.7Z' for y in range(-77, -6, 4) for x in range(-45 + y % 8 // 4 * 2, 46, 4)), PECH_L)) + zug(netz, 0.6)
     for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         x, y = a * 53, -42.5 + b * 42.5
-        o += platt(rau([(x + a, y + b), (x - a * 17, y + b), (x - a * 12, y - b * 5), (x - a * 5, y - b * 12), (x + a, y - b * 17)], 0.5), STAHL, 0.9) + niete(x - a * 5, y - b * 5, 1.5, KNOCHEN)
+        o += platt(rau([(x + a, y + b), (x - a * 17, y + b), (x - a * 12, y - b * 5), (x - a * 5, y - b * 12), (x + a, y - b * 17)], 0.5), STAHL, 0.9) + niete(x - a * 5, y - b * 5, 1.5, LEINEN)
     o += platt(rau([(22, -30), (46, -34), (47, -14), (24, -11)], 0.6), BLUTROT, 0.8)
     o += platt(rau([(-46, -20), (-16, -9), (-18, -3), (-48, -13)], 0.7, 8), STAHL_L, 0.6) + kratzer((-42, -16, 22, 8), 5, LINIE, 20, (5, 10), (0.5, 0.9), 2)
     for x in (-42, 28):
@@ -412,8 +412,8 @@ def bassbox():
 @technik
 def monitorbox():
     """Bühnenmonitor: Keil mit Stahlgitter, Klebeband und Kabel."""
-    o = stange([(42, -5), (58, -9), (58, 3), (72, 1), (84, -4), (92, 0)], 2.4, RUSS, RUSS_L, 1, True)
-    o += stueck(rau([(-48, 1), (-40, -31), (37, -32), (48, 1)], 0.7, 16), RUSS, None, 1.1, 2, 0.8, schn([((-39, -29), (34, -30), 2.2, 0), ((-40, -28), (-46, -3), 2, 0)], RUSS_L))
+    o = stange([(42, -5), (58, -9), (58, 3), (72, 1), (84, -4), (92, 0)], 2.4, PECH, PECH_L, 1, True)
+    o += stueck(rau([(-48, 1), (-40, -31), (37, -32), (48, 1)], 0.7, 16), PECH, None, 1.1, 2, 0.8, schn([((-39, -29), (34, -30), 2.2, 0), ((-40, -28), (-46, -3), 2, 0)], PECH_L))
     gitter_ = rau([(-39, -5), (-33, -26), (30, -27), (38, -5)], 0.5, 14)
     o += maske(gitter_, fl(gitter_, LINIE) + _membran(-13, -15, 12) + _membran(18, -15, 7) + fl(''.join(f'M{x} -30L{x + 1.2} -30L{x + 7} 0L{x + 5.8} 0Z' for x in range(-44, 44, 5)), LINIE)) + zug(gitter_, 0.8)
     o += platt(rau([(28, -34), (41, -31), (45, -14), (37, -13), (33, -25), (27, -27)], 0.5), STAHL_L, 0.6)
@@ -423,10 +423,10 @@ def monitorbox():
 @technik
 def hublift():
     """Hublift neben der Bühne: barrierefreier Zugang ohne steile Rampe. 120 breit."""
-    o = stueck(viereck(-61, -11, 122, 12, 0.7), RUSS, RUSS_L, 1.1, 2.5) + kratzer((-54, -8, 108, 6), 12, RUSS_L, 3, (8, 20), (0.7, 1.3), 2)
+    o = stueck(viereck(-61, -11, 122, 12, 0.7), PECH, PECH_L, 1.1, 2.5) + kratzer((-54, -8, 108, 6), 12, PECH_L, 3, (8, 20), (0.7, 1.3), 2)
     o += stange([(-46, -12), (46, -44)], 6.4) + stange([(46, -12), (-46, -44)], 6.4) + niete(0, -28, 4.4, MESSING) + ''.join(niete(x, y, 2.6) for x in (-46, 46) for y in (-12, -44))
     platte = viereck(-62, -58, 124, 14, 0.8, 16)
-    o += stueck(platte, RUSS, None, 1.2, 2, 0.6, fl(''.join(f'M{x} -60L{x + 11} -60L{x + 1} -42L{x - 10} -42Z' for x in range(-60, 70, 22)), MESSING) + kratzer((-58, -56, 116, 9), 12, LINIE, 8, (4, 10), (0.8, 1.6), 5))
+    o += stueck(platte, PECH, None, 1.2, 2, 0.6, fl(''.join(f'M{x} -60L{x + 11} -60L{x + 1} -42L{x - 10} -42Z' for x in range(-60, 70, 22)), MESSING) + kratzer((-58, -56, 116, 9), 12, LINIE, 8, (4, 10), (0.8, 1.6), 5))
     for x in (-55, 55):
         o += stange([(x, -58), (x, -128)], 5)
     o += stange([(-55, -94), (55, -94)], 4.2) + stange([(-56, -128), (56, -128)], 6) + niete(-55, -128, 2.4) + niete(55, -128, 2.4)
@@ -434,19 +434,21 @@ def hublift():
 
 
 @technik
-def absperrung(b=150):
+def absperrung(b=150, tuch=True):
     """Absperrgitter nach drei Tagen Festival: Stäbe verbogen, Rost, ein Bandana."""
     o = ''
     for i in range(1, 10):
         x, v = -b / 2 + i * b / 10, (0, 1, -1.5, 6, -4, 0, -1, 1.5, 0)[i - 1]
-        o += stange([(x, -72), (x + v * 0.6, -54), (x + v, -38), (x + v * 0.4, -20), (x, -8)], 2.2, EISEN, STAHL_L, 0.8, True)
+        o += stange([(x, -72), (x + v * 0.6, -54), (x + v, -38), (x + v * 0.4, -20), (x, -8)], 2.2, GUSS, STAHL_L, 0.8, True)
     r = [(-b / 2 + 2, -7), (-b / 2, -68), (-b / 2 + 6, -75), (b / 2 - 6, -74), (b / 2, -68), (b / 2 - 1, -7)]
-    o += stange(r, 4.6, EISEN, STAHL_L) + stange([(-b / 2, -8), (b / 2, -8)], 4.4, EISEN, EISEN_L)
+    o += stange(r, 4.6, GUSS, STAHL_L) + stange([(-b / 2, -8), (b / 2, -8)], 4.4, GUSS, GUSS_L)
     for x in (-b / 2 + 27, b / 2 - 27):
-        o += stueck(rau([(x - 19, 3), (x - 15, -5), (x + 16, -5), (x + 20, 3)], 0.5), RUSS, RUSS_L, 1, 1.6)
-    q = b * 0.31
-    o += stueck(rau([(q - 7, -78), (q + 7, -78), (q + 6, -68), (q + 16, -50), (q + 7, -53), (q + 4, -42), (q - 1, -56), (q - 9, -46), (q - 7, -62), (q - 5, -68)], 0.5, 12), BLUTROT, BLUTROT_L, 0.9, 2)
-    return o + ''.join(niete(q + a, c, 0.6, KNOCHEN) for a, c in ((1, -62), (6, -56), (-3, -56))) + grasbueschel((-b * 0.12, b * 0.14), 17)
+        o += stueck(rau([(x - 19, 3), (x - 15, -5), (x + 16, -5), (x + 20, 3)], 0.5), PECH, PECH_L, 1, 1.6)
+    if tuch:
+        q = b * 0.31
+        o += stueck(rau([(q - 7, -78), (q + 7, -78), (q + 6, -68), (q + 16, -50), (q + 7, -53), (q + 4, -42), (q - 1, -56), (q - 9, -46), (q - 7, -62), (q - 5, -68)], 0.5, 12), BLUTROT, BLUTROT_L, 0.9, 2)
+        o += ''.join(niete(q + a, c, 0.6, LEINEN) for a, c in ((1, -62), (6, -56), (-3, -56)))
+    return o + grasbueschel((-b * 0.12, b * 0.14), 17)
 
 
 def _plane(d, f, hell, innen='', s=4):
@@ -458,12 +460,12 @@ def _flicken(x, y, g, f, w=0):
     q = g / 2
     o = platt(viereck(-q, -q, g, g, 0.8, 9), f, 0.7)
     st = [((-q + g * t, s * (q - 2.4)), (-q + g * t, s * (q + 2.6)), 1.3, 0) for t in (0.15, 0.5, 0.85) for s in (-1, 1)] + [((s * (q - 2.4), -q + g * t), (s * (q + 2.6), -q + g * t), 1.3, 0) for t in (0.3, 0.7) for s in (-1, 1)]
-    return f'<g transform="translate({n(x)} {n(y)}) rotate({w})">{o}{schn(st, KNOCHEN)}</g>'
+    return f'<g transform="translate({n(x)} {n(y)}) rotate({w})">{o}{schn(st, LEINEN)}</g>'
 
 
 def zelt(p, farbe='#A39A58', dunkel='#5F5A36'):
     """Altes Baumwollzelt: durchhängende Plane, Flicken, Abspannleinen mit Heringen, Stiefel davor."""
-    hell = mische(farbe, KNOCHEN_L, 0.45)
+    hell = mische(farbe, LEINEN_L, 0.45)
     o = schn([((-14, -68), (-92, 1), 2.2, 0.01), ((57, -51), (106, 1), 2.2, 0.01), ((-14, -64), (-15, -80), 3.4, 0), ((57, -48), (57, -58), 3, 0)], LINIE) + schn([((-96, 5), (-88, -8), 3.4, 0), ((111, 5), (102, -8), 3.4, 0)], LINIE)
     o += _plane(rau([(33, 2), (16, -30), (-15, -68), (6, -58), (30, -55), (58, -52), (64, -34), (74, -18), (90, 1)], 1, 14), dunkel, None, kratzer((14, -46, 60, 40), 12, farbe, 66, (12, 30), (0.8, 2), 4) + schn([((57, -51), (62, 0), 2, 0.06), ((26, -54), (50, 0), 1.6, 0.05)], LINIE))
     o += _plane(rau([(-70, 2), (-44, -24), (-15, -69), (8, -34), (36, 2)], 1, 14), farbe, hell, kratzer((-54, -26, 34, 24), 8, hell, 128, (10, 24), (0.8, 1.8), 5) + kratzer((-8, -30, 30, 26), 8, LINIE, 58, (8, 22), (0.8, 1.6), 6))
@@ -471,7 +473,7 @@ def zelt(p, farbe='#A39A58', dunkel='#5F5A36'):
     if p['stern']:
         o += fl(rau([(-24, 3), (-18, -14), (-15, -40), (-9, -14), (3, 3)], 0.6, 10), GLUT, 0.85)
     o += _plane(rau([(8, 3), (-6, -22), (-15, -54), (2, -34), (20, -6), (14, -2)], 0.7, 9), farbe, hell, s=2)
-    o += _flicken(-42, -13, 13, BLUTROT, -34) + _flicken(60, -26, 11, KNOCHEN, 12)
+    o += _flicken(-42, -13, 13, BLUTROT, -34) + _flicken(60, -26, 11, LEINEN, 12)
     return o + grasbueschel((-66, 32, 84), 13)
 
 

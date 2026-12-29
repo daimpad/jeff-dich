@@ -148,7 +148,7 @@ def _traktor(p, fahrt=False):
         o += pfad(a, 'none', 5.2) + pfad(a, 'none', 2.8, linie=STAHL2)
     sitz = 'M92 -208Q86 -232 108 -232L160 -234Q164 -300 180 -306Q198 -304 194 -262L188 -206Z'
     o += pfad(sitz, SCHWARZ) + pfad('M112 -222L154 -224M174 -284L170 -240M182 -288L180 -236', 'none', 1.2, linie='#6A656E')
-    o += pfad('M172 -270L186 -262L178 -252L190 -240', 'none', 1.3, linie=FELL)
+    o += pfad('M174 -272Q182 -258 180 -242M170 -264L184 -266M172 -255L187 -257M173 -246L187 -247', 'none', 1.1, linie=FELL)
     for a in ('M34 -212L62 -276',):
         o += pfad(a, 'none', 5) + pfad(a, 'none', 2.6, linie=STAHL2)
     o += pfad('M38 -296Q46 -284 66 -274Q88 -264 92 -270', 'none', 5) + pfad('M38 -296Q46 -284 66 -274Q88 -264 92 -270', 'none', 2, linie='#4A464E')

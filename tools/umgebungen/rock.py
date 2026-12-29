@@ -12,8 +12,8 @@ from tusche import federn, keile, tusche
 from zeichnen import GRUND, LINIE, _lw, _unruhe, lw, n, neue_id, pt, rund, strom
 
 # Material: (Grundton, Lichtschnitt)
-EISEN, EISEN_L = '#363D40', '#95A19F'
-RUSS, RUSS_L = '#1D2122', '#66716F'
+GUSS, GUSS_L = '#363D40', '#95A19F'
+PECH, PECH_L = '#1D2122', '#66716F'
 STAHL, STAHL_L = '#7A8583', '#CDD2C2'
 BRETT, BRETT_L = '#65432A', '#BF8B57'
 BOHLE, BOHLE_L = '#3F2A1D', '#8C6240'
@@ -23,7 +23,7 @@ BLUTROT, BLUTROT_L = '#97261F', '#E0694A'
 TEER, TEER_L = '#1F5558', '#6FAEA6'
 MESSING, MESSING_L = '#B98A35', '#F0D287'
 VIOLETT, VIOLETT_L = '#4B3170', '#9C7BCB'
-KNOCHEN, KNOCHEN_L = '#CFC29C', '#F1E8CB'
+LEINEN, LEINEN_L = '#CFC29C', '#F1E8CB'
 OLIV, OLIV_L = '#4B5730', '#99A45C'
 NADEL_L = '#7C9468'
 SCHILD, SCHILD_L = '#24528C', '#7FA6CF'
@@ -111,7 +111,7 @@ def platt(d, f, k=0.8):
     return fl(d, f) + (zug(d, k) if k else '')
 
 
-def stange(pts, b, f=EISEN, hell=EISEN_L, rand=1.0, bogen=False):
+def stange(pts, b, f=GUSS, hell=GUSS_L, rand=1.0, bogen=False):
     """Rohr, Balken oder Seil: schwarzer Rand, Material, abgerissener Lichtstreifen."""
     d = rund(pts) if bogen else rau(pts, 0.6, 40, False)
     z = _z(*[round(c) for p in pts for c in p])
