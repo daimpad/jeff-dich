@@ -18,19 +18,12 @@ import {
   tut,
 } from '../musikwettbewerb/bilder.jsx';
 import { Fahrtwind, Laut, Sabberspur } from '../musikwettbewerb/requisiten.jsx';
-import {
-  Fahrerplatz,
-  Handtuch,
-  Innenraum,
-  Kofferraum,
-  Maar,
-  Stadt,
-  Strasse,
-  StrasseTief,
-} from './kulissen.jsx';
+import { Handtuch, Innenraum, Kofferraum, Maar, Stadt, Strasse, StrasseTief } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 import { L } from './strich.js';
-import { Fahrwesen, Luftcroissant, Riesentaube } from './unsinn.jsx';
+import { Fahrerplatz } from './ausstattung.jsx';
+import { Fahrwesen } from './fahrwesen.jsx';
+import { Luftcroissant, Riesentaube } from './unsinn.jsx';
 
 const TAG = 'steiningen_tag';
 const P = ({ basis = 420, ...mehr }) => <F licht={TAG} basis={basis} {...mehr} />;

@@ -2,6 +2,7 @@ import { Img, random, staticFile } from 'remotion';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Element } from '../Element.jsx';
 import { Wiesenblick } from '../klo-vier/kulissen.jsx';
+import { Bank } from './ausstattung.jsx';
 import { Rau } from './requisiten.jsx';
 import { L, duenn, strich, ton } from './strich.js';
 import { Hauskrake, Hausschnecke, Luftcroissant, Riesentaube, Schnappblume } from './unsinn.jsx';
@@ -744,49 +745,11 @@ export const Innenraum = ({ buehne, children }) => (
         strokeWidth={6}
       />
       {[250, 640, 1030, 1420].map((x) => (
-        <g key={x}>
-          <path
-            d={`M${x - 84} 850L${x - 88} 900M${x + 92} 850L${x + 96} 900`}
-            {...strich}
-            strokeWidth={14}
-          />
-          <path
-            d={`M${x - 96} 780Q${x - 104} 650 ${x - 82} 632Q${x} 612 ${x + 88} 630Q${x + 108} 652 ${x + 102} 780Z`}
-            fill="#6a2f86"
-            {...strich}
-          />
-          <path d={`M${x + 4} 622L${x + 4} 780`} {...duenn} />
-          <path
-            d={`M${x - 60} 700L${x - 44} 680L${x - 28} 700L${x - 44} 720ZM${x + 34} 700L${x + 50} 680L${x + 66} 700L${x + 50} 720Z`}
-            fill="#E9B628"
-          />
-          <path
-            d={`M${x - 112} 778Q${x} 760 ${x + 118} 776Q${x + 128} 830 ${x + 116} 856Q${x} 868 ${x - 110} 858Q${x - 124} 830 ${x - 112} 778Z`}
-            fill="#7d3b9c"
-            {...strich}
-          />
-          <path
-            d={`M${x - 116} 832Q${x} 846 ${x + 122} 830L${x + 116} 856Q${x} 868 ${x - 110} 858Z`}
-            fill="#4a1f60"
-          />
-        </g>
+        <Bank key={x} x={x} />
       ))}
     </Flaeche>
     {children}
   </>
-);
-
-/** Platz am Steuer, verdeckt die Beine der Fahrerin; fährt nach rechts */
-export const Fahrerplatz = ({ x }) => (
-  <Flaeche>
-    <g transform={`translate(${x} 0)`}>
-      <path d="M118 760L196 690" {...strich} strokeWidth={20} />
-      <path d="M154 610L226 722" stroke={L} strokeWidth={26} strokeLinecap="round" />
-      <path d="M154 610L226 722" stroke="#4c5254" strokeWidth={14} strokeLinecap="round" />
-      <path d="M-150 742Q30 728 300 738V1100H-154Q-140 900 -150 742Z" fill="#8f845f" {...strich} />
-      <path d="M-150 742Q30 728 300 738V772Q30 762 -150 776Z" fill="#b5a97f" {...duenn} />
-    </g>
-  </Flaeche>
 );
 
 /** Im Kofferraum: Teppich, Deckel, ein Spalt Licht */

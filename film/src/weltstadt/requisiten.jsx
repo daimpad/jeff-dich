@@ -2,8 +2,9 @@ import { useId } from 'react';
 import { Element } from '../Element.jsx';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
+export { Koffer, Tomaten } from './ausstattung.jsx';
 import { L, duenn, strich, ton } from './strich.js';
-import { Fahrwesen } from './unsinn.jsx';
+import { Fahrwesen } from './fahrwesen.jsx';
 
 /* Fahrzeuge und Dinge der Geschichte „Weltstadt“: Linienbusse, reisende Haltestellen, Netzplan */
 
@@ -78,27 +79,6 @@ const Brille = () => (
     <path d="M-33 -8L-24 -11M15 -7L24 -10" stroke="#8fa3a8" strokeWidth={4} />
   </g>
 );
-/** Reisekoffer, steht auf 0/0 */
-export const Koffer = ({ farbe = '#a5472f', ...ort }) => (
-  <Teil {...ort}>
-    <path d="M-17 -72Q-18 -92 0 -92Q20 -93 18 -71" fill="none" {...strich} strokeWidth={9} />
-    <path
-      d="M-52 -70Q-2 -76 53 -69Q57 -34 52 -2Q0 3 -53 -1Q-57 -36 -52 -70Z"
-      fill={farbe}
-      {...strich}
-    />
-    <path d="M26 -72L52 -69Q57 -34 52 -2L30 0Q37 -36 26 -72Z" fill={dunkler(farbe)} />
-    <path d="M-30 -73L-28 0M22 -73L25 0" stroke="#e2c58a" strokeWidth={9} fill="none" />
-    <path d="M-18 -52L6 -56L9 -36L-15 -31Z" fill="#E9B628" {...duenn} />
-    <path d="M-10 -22L14 -20L13 -6L-11 -7Z" fill="#8300E9" {...duenn} />
-    <path
-      d="M-52 -70Q-2 -76 53 -69Q57 -34 52 -2Q0 3 -53 -1Q-57 -36 -52 -70Z"
-      fill="none"
-      {...strich}
-    />
-  </Teil>
-);
-
 const Mast = ({ farbe = '#5c6764', oben = -395 }) => (
   <g>
     <path d={`M-7 -4Q-10 -190 -6 ${oben}L7 ${oben}Q4 -200 8 -4Z`} fill={farbe} {...strich} />
@@ -742,60 +722,6 @@ export const BusSeite = ({
     </Ort>
   );
 };
-
-/** Tomatenpflanze im Topf, steht auf 0/0 */
-export const Tomaten = (ort) => (
-  <Teil {...ort}>
-    <path d="M-34 -58L34 -59L26 0Q0 5 -26 1Z" fill="#a5562f" {...strich} />
-    <path d="M10 -58L34 -59L26 0L8 2Z" fill="#74381f" />
-    <path d="M-40 -74L40 -75L38 -54L-39 -53Z" fill="#b86339" {...strich} />
-    <path d="M2 -72Q-6 -160 4 -268" fill="none" stroke="#c9a468" strokeWidth={8} />
-    <path
-      d="M-4 -72Q18 -130 -8 -176Q-22 -220 6 -264"
-      fill="none"
-      stroke="#2f6a35"
-      strokeWidth={9}
-      strokeLinecap="round"
-    />
-    {[
-      [-6, -140, -1, 1],
-      [6, -176, 1, 1.05],
-      [-12, -214, -1, 0.9],
-      [6, -250, 1, 0.8],
-      [2, -106, 1, 0.8],
-    ].map(([x, y, s, g]) => (
-      <path
-        key={y}
-        transform={`translate(${x} ${y}) scale(${s * g} ${g})`}
-        d="M0 0Q14 -28 34 -22Q40 -38 58 -30Q56 -16 70 -8Q58 6 46 2Q42 18 26 12Q12 16 0 0Z"
-        fill="#3E7A46"
-        {...duenn}
-      />
-    ))}
-    {[
-      [-34, -116, 17],
-      [38, -146, 19],
-      [-40, -186, 15],
-      [34, -220, 14],
-      [18, -92, 15],
-    ].map(([x, y, r]) => (
-      <g key={y}>
-        <path
-          d={`M${x - r} ${y}Q${x - r} ${y - r} ${x} ${y - r * 0.9}Q${x + r * 1.1} ${y - r} ${x + r} ${y + 1}Q${x + r * 0.8} ${y + r} ${x} ${y + r}Q${x - r} ${y + r * 0.9} ${x - r} ${y}Z`}
-          fill="#d2352b"
-          {...duenn}
-        />
-        <path
-          d={`M${x - r * 0.5} ${y - r * 0.9}L${x} ${y - r * 0.5}L${x + r * 0.5} ${y - r * 0.9}`}
-          fill="none"
-          stroke="#2f6a35"
-          strokeWidth={5}
-          strokeLinecap="round"
-        />
-      </g>
-    ))}
-  </Teil>
-);
 
 /** Wahlplakat im Bus, frei erfundene Parteien */
 export const Wahlzettel = ({ zeilen, farbe = '#E9B628', schrift = '#002808', ...ort }) => (
