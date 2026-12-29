@@ -5,8 +5,10 @@ import sys
 from pathlib import Path
 
 import objekte as o
+import raeume as r
 import szenen as s
 from landschaften import LANDSCHAFTEN
+from moebel import MOEBEL
 from objekte_festival import OBJEKTE_FESTIVAL
 from zeichnen import gruppe, setze, svg, zurueck
 
@@ -36,6 +38,13 @@ for v, p in VARIANTEN.items():
     for name, (fn, titel) in LANDSCHAFTEN.items():
         zurueck()
         schreibe(f'landschaften/{name}_{v}', fn(p), titel=f'{titel}, {v}')
-    for name, (fn, box) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL}.items():
+    for name, (fn, box) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL, **MOEBEL}.items():
         zurueck()
         schreibe(f'objekte/{name}_{v}', setze(fn, 0, 0, 1, p=p, name=name), box=box, titel=name)
+    for name, (fn, titel) in r.RAEUME.items():
+        zurueck()
+        hinten, vorn = fn(p)
+        schreibe(f'raeume/{name}_{v}', gruppe('hinten', hinten) + gruppe('vorn', vorn), titel=f'{titel}, {v}')
+        # Dieselbe Szene in zwei Teilen: Die Figuren stehen dazwischen
+        schreibe(f'raeume/teile/{name}_hinten_{v}', hinten, titel=f'{titel}, Hintergrund, {v}')
+        schreibe(f'raeume/teile/{name}_vorn_{v}', vorn, titel=f'{titel}, Vordergrund, {v}')
