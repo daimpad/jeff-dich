@@ -894,7 +894,7 @@ function Buehne() {
   const { b, h, hoch } = useBild();
   const s = useSchlag();
   const bodenY = h * (hoch ? 0.82 : 0.985);
-  const titel = feder((s - AUFSCHLAG) * SCHLAG, 11, 21);
+  const titel = feder((s - AUFSCHLAG) * SCHLAG, 19, 21);
   const rums = Math.exp(-Math.max(0, s - AUFSCHLAG) * 3.2) * (s > AUFSCHLAG ? 1 : 0);
   const hoehe = hoch ? 600 : 560;
   const sitzer = (vorn) =>
