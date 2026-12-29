@@ -8,7 +8,7 @@ feine Lichtschnitte, Glut als einziger leuchtender Akzent. Konturen in `#0D0E0E`
 | `vulkaneifel_<zeit>.svg`     | Vulkan, Herz-Maar mit Kapelle, Dorf, Aussichtsturm, Basalt, Ginster     |
 | `buehne_<zeit>.svg`          | Festivalbühne mit Vulkandach auf der Wiese, ohne Band                   |
 | `buehne-teile/hinten_…svg`   | Rückwand, Vorhang, Boden, Licht – liegt hinter der Band                 |
-| `buehne-teile/vorn_…svg`     | Dach, Pfeiler, Boxen, Treppe, Hublift – liegt vor der Band              |
+| `buehne-teile/vorn_…svg`     | Dach, Pfeiler, Boxen, Treppe – liegt vor der Band                       |
 | `ebenen/<szene>_<zeit>/…svg` | Szenen in Ebenen, bewegte Teile mit Animation (siehe unten)             |
 | `objekte/<name>_….svg`       | 67 Einzelobjekte zum freien Kombinieren (Haus, Fichte, Bassbox, Zelt …) |
 

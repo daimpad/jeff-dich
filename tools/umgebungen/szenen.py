@@ -355,8 +355,7 @@ def buehne_vorn(p, bewegt=True):
     for i in range(5):
         tp += rechteck(268, 858 + i * 20, 104, 20, HOLZ if i % 2 == 0 else HOLZ2)
     tp += ''.join(poly([(x, 960), (x, 890), (x, 792)], 'none', 2.4, zu=False) + poly([(x, 960), (x, 792)], 'none', 1.1, zu=False, linie=METALL) for x in (264, 376))
-    lift = setze(hublift, 1580, 964, 1)
-    return ''.join([saeulen, au, d, gruppe('traverse', tr, lampen), gruppe('lautsprecher', boxen, subs), gruppe('front', front, mon), gruppe('treppe', tp), gruppe('hublift', lift)])
+    return ''.join([saeulen, au, d, gruppe('traverse', tr, lampen), gruppe('lautsprecher', boxen, subs), gruppe('front', front, mon), gruppe('treppe', tp)])
 
 
 def band_bild(x, y, b):
