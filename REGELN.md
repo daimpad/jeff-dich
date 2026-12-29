@@ -97,6 +97,9 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Rampen, Hublift und Rollstuhlpodest sind zurückgestellt und erscheinen in keinem Bild, bis neu entschieden wird.
   Die Rollstuhlplätze im Kino und das Rollstuhlzeichen an der Bushaltestelle bleiben.
 - In Clips keine Shirts mit politischen Parolen.
+- Kamera: Einstellungen wechseln oft. Nahaufnahme, hinaus in die Totale, wieder nah, Schuss und Gegenschuss, Blick von der Seite
+  oder von hinten, Zoom hinein und hinaus, Schnitte aufs Licht. Nicht durchgehend Halbtotale. Das gilt für alle Clips.
+- Wer miteinander spricht, ist einander zugewandt und spielt nicht zum Publikum.
 - Vorspann: höchstens 10 Sekunden, schnelle, dichte Collage nach dem Aufbau des Simpsons-Intros.
   Nur hier dürfen Figuren auch auf reinen Farbflächen erscheinen, ohne Szenenlicht und Standfläche, und die Band darf springen.
   Personen, Teile von Personen und Dinge dürfen hineinfliegen. Der Muff kommt vor, schlecht gelaunt wie immer.

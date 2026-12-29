@@ -16,14 +16,6 @@
     "bewegt": true
   },
   {
-    "datei": "5-ruhend.svg",
-    "bewegt": false
-  },
-  {
-    "datei": "6-bewegt.svg",
-    "bewegt": true
-  },
-  {
     "datei": "vorn-1-ruhend.svg",
     "bewegt": false,
     "vorn": true
