@@ -364,44 +364,61 @@ def _lack(p):
     return ('#A5301B', '#D9694A', '#74200F') if p['zeit'] == 'tag' else ('#6B2116', '#A34A34', '#47140C')
 
 
+def _halme(x0, x1, y, h, dicht=2.6):
+    """Grasbüschel zwischen x0 und x1, h = Funktion der Höhe über x."""
+    o, x = '', x0
+    while x < x1:
+        g = h(x) * U(0.7, 1.15)
+        o += keil((x, y + 1), (x + U(-0.35, 0.35) * g, y - g), U(0.9, 1.6), U(-0.12, 0.12))
+        x += dicht * U(0.6, 1.3)
+    return o
+
+
 def aufsitzmaeher(p):
-    """Rasentraktor mit Haube in CI-Rot, Kotflügel, Mähwerk und Lenkrad; Blick nach rechts, 120 breit."""
+    """Rasentraktor in CI-Rot, überzeichnet: riesiges Hinterrad, lange Haube mit Schmollmund, wehender Auspuff; Blick nach rechts, 130 breit."""
     rot, hell, tief = _lack(p)
     leder, naht = '#1F2425', p['metall']
-    # Mähwerk zwischen den Rädern, Trittbrett
-    o = form('M-16 -5L-13 -13Q2 -16 22 -13L25 -5Q4 -2 -16 -5Z', tief, 1.8) + P(keil((-10, -11.6), (19, -11.4), 0.8), hell)
-    o += form('M-10 -17L8 -17L9 -21L-10 -21Z', '#1B1F20', 1.6)
-    # Lenksäule und Lenkrad, dahinter der Sitz
-    o += _rohr([(11, -44), (7, -55), (2, -65)], 3.6, naht) + form('M-9 -71Q-7 -74 2 -70Q12 -66 13 -62Q11 -60 2 -64Q-8 -68 -9 -71Z', leder, 1.6)
-    o += form('M-37 -50Q-44 -66 -43 -79Q-40 -86 -32 -83Q-27 -80 -27 -70L-23 -57Q-12 -59 -7 -55Q-5 -50 -9 -48L-33 -47Z', leder, 2)
-    o += P(keil((-38, -77), (-33, -57), 1.1, 0.06) + keil((-24, -54), (-11, -53.6), 0.9), naht, 0.7)
-    # Rahmen, Kotflügel, Haube mit Lüftung und Kühler
-    o += form('M-14 -20L-12 -31L16 -33L16 -20Z', '#1B1F20', 1.6)
-    o += form('M-58 -25Q-59 -44 -40 -47L-12 -47Q-6 -46 -6 -40L-9 -28L-14 -26Q-16 -42 -34 -43Q-51 -42 -53 -25Z', rot, 2) + P(keil((-50, -40), (-14, -45), 1.5, 0.12), hell)
-    o += form('M6 -20L8 -45Q24 -51 44 -47Q55 -44 57 -34L57 -20Z', rot, 2.2) + P(L([(7, -20), (7.6, -27), (56, -26), (56, -20)]), tief) + P(keil((12, -44.5), (47, -43), 1.5, -0.05), hell)
-    o += P(''.join(keil((x, -39), (x - 1.5, -30), 1) for x in (17, 22, 27, 32)), K) + P(L([(53, -29), (57, -29), (57, -21), (53, -21)]), K)
-    o += form(rund([(51, -40), (55, -36), (52, -32), (47, -35)], True), p['auge'], 1.4)
-    return o + _rad(p, -34, 20.5, p['messing'], 13) + _rad(p, 38, 14, p['messing'], 11)
+    # Mähwerk mit Zähnen zwischen den Rädern
+    o = form('M-12 -5L-9 -15Q6 -19 24 -15L27 -5Q6 -2 -12 -5Z', tief, 1.8) + P(keil((-6, -13.4), (21, -13.2), 0.9), hell) + P(''.join(L([(x, -5.6), (x + 4.6, -5.4), (x + 2, 0.4)]) for x in (-9, -3.4, 2.2, 7.8, 13.4, 19)), p['horn'])
+    # Lenksäule und Lenkrad, dahinter der hohe Sitz
+    o += _rohr([(12, -50), (9, -62), (1, -75)], 3.6, naht) + form('M-11 -82Q-8 -86 2 -80Q13 -74 14 -69Q11 -67 1 -73Q-9 -78 -11 -82Z', leder, 1.6)
+    o += form('M-37 -56Q-49 -74 -49 -92Q-46 -101 -36 -98Q-30 -94 -30 -80L-24 -64Q-11 -66 -5 -61Q-3 -55 -8 -53L-33 -52Z', leder, 2)
+    o += P(keil((-43, -89), (-34, -63), 1.3, 0.08) + keil((-24, -60), (-10, -59.4), 1), naht, 0.7)
+    o += form('M-15 -22L-13 -36L16 -38L16 -22Z', '#1B1F20', 1.6)
+    # Auspuff
+    o += _rohr([(28, -50), (27, -63), (31, -72), (37, -76)], 4.4, naht)
+    # Kotflügel und lange, vorn hochgezogene Haube
+    o += form('M-67 -28Q-69 -56 -43 -58L-12 -54Q-6 -52 -6 -45L-9 -31L-13 -29Q-17 -50 -38 -52Q-59 -50 -61 -28Z', rot, 2) + P(keil((-58, -47), (-15, -52), 1.7, 0.14), hell)
+    o += form('M6 -20L8 -48Q26 -56 48 -53Q64 -52 66 -40L63 -20Q34 -16 6 -20Z', rot, 2.2) + P('M7 -20L7.5 -26Q36 -22 63.6 -27L63 -20Q34 -16 7 -20Z', tief) + P(keil((12, -48.6), (54, -50), 1.8, -0.06), hell)
+    o += P(''.join(keil((x, -43), (x - 2.4, -31), 1.2) for x in (16, 21.5, 27, 32.5)), K)
+    # Scheinwerfer als müder Blick, Kühler als Mund
+    o += form(rund([(52, -47), (59, -43.5), (57, -37), (50, -37), (47, -42)], True), p['auge'], 1.5) + form('M46 -44Q53 -52 61 -44Q54 -45.6 46 -44Z', tief, 1.2) + P(rund([(55, -42.4), (57, -40.6), (55.4, -38.8), (53.6, -40.4)], True), K)
+    o += form('M47 -31Q56 -34 64 -30L63 -24Q55 -27 48 -25Z', K, 0) + P(''.join(L([(x, -31.4), (x + 3, -31.4), (x + 2.7, -26.6), (x + 0.2, -26.8)]) for x in (49.4, 53.6, 57.8)), p['horn'])
+    return o + _rad(p, -38, 25, p['messing'], 13) + _rad(p, 43, 13, p['messing'], 10)
 
 
 def handmaeher(p):
-    """Schiebemäher mit Motor, Fangkorb und Holm nach links oben."""
+    """Schiebemäher, überzeichnet: dicker Motor, geschwungener Holm nach links oben, Zähne am Gehäuse."""
     rot, hell, tief = _lack(p)
     grau = p['metall']
     # Fangkorb hinter dem Gehäuse, Holm mit Griff und Bügel
-    o = form('M-50 -10Q-54 -27 -45 -31L-24 -27L-20 -10Q-36 -6 -50 -10Z', '#2A3230', 1.8) + P(''.join(keil((x, -27), (x - 1, -11), 0.6) for x in (-43, -36, -29)), grau, 0.6)
-    o += _rohr([(-15, -15), (-34, -41), (-51, -62), (-66, -64)], 3.2, grau) + _rohr([(-46, -56), (-56, -59), (-64, -59)], 1.5, grau)
-    # Gehäuse
-    o += form('M-27 -8L-25 -19Q-12 -23 14 -21Q27 -19 32 -8Q4 -4 -27 -8Z', rot, 2) + P('M-26 -8L-25.5 -11Q4 -8 30.6 -11L32 -8Q4 -4 -26 -8Z', tief) + P(keil((-20, -18.6), (20, -18.4), 1.1, -0.04), hell)
+    o = form('M-50 -9Q-58 -28 -47 -35L-24 -30L-20 -10Q-36 -3 -50 -9Z', '#2A3230', 1.8) + P(''.join(keil((x, -30), (x - 1.5, -9), 0.8, 0.06) for x in (-44, -37, -30)), grau, 0.6)
+    o += _rohr([(-15, -15), (-31, -34), (-41, -56), (-53, -68), (-67, -64)], 3.4, grau) + _rohr([(-44, -58), (-54, -62), (-64, -59)], 1.6, grau)
+    # Gehäuse mit Zähnen
+    o += P(''.join(L([(x, -8.4), (x + 4.4, -8), (x + 2.2, -2.6)]) for x in (-10, -5, 0, 5, 10)), p['horn'])
+    o += form('M-28 -8L-25 -21Q-12 -26 14 -23Q30 -21 34 -8Q4 -5 -28 -8Z', rot, 2) + P('M-27 -8L-26.4 -11.6Q4 -8.6 32.6 -11.6L34 -8Q4 -5 -27 -8Z', tief) + P(keil((-20, -20.6), (22, -20), 1.3, -0.05), hell)
     # Motor mit Haube, Lüftung, Tankdeckel und Auspuff
-    o += form('M-9 -21L-8 -28L12 -28L13 -21Z', '#4A5254' if p['zeit'] == 'tag' else '#2E393B', 1.5) + form('M-11 -28Q-10 -37 1 -38Q14 -38 16 -28Z', '#1B1F20', 1.8) + form('M-6 -36L-6 -41L1 -41L1 -37Z', p['messing'], 1.2)
-    o += P(''.join(keil((x, -35), (x + 1.5, -30), 0.6) for x in (3, 6.5, 10)), grau) + form('M13 -26L20 -26L20 -22L13 -22Z', grau, 1.1)
-    return o + _rad(p, -20, 8, grau) + _rad(p, 24, 7.4, grau)
+    o += form('M-11 -23L-10 -31L15 -31L16 -23Z', '#4A5254' if p['zeit'] == 'tag' else '#2E393B', 1.5) + form('M-14 -31Q-15 -46 1 -47Q18 -46 20 -31Z', '#1B1F20', 1.8) + form('M-8 -45L-9 -52L0 -53L1 -47Z', p['messing'], 1.2)
+    o += P(''.join(keil((x, -42), (x + 2, -34), 0.9) for x in (3, 7.5, 12)), grau) + _rohr([(15, -27), (22, -28), (25, -34)], 3, grau)
+    return o + _rad(p, -20, 9.5, grau, 9) + _rad(p, 26, 7, grau, 8)
 
 
-@schief(380, 140, 0.8, 0.012)
+@schief(380, 140, 1.9, 0.06)
 def maeherladen(p):
-    """Fachhandel für Rasenmäher: Halle mit Blechdach, Schaufenster mit Regal, Glastür, Rolltor, davor die Ware. 330 breit (freie Darstellung)."""
+    """Fachhandel für Rasenmäher: Halle mit Blechdach, Schaufenster mit Regal, Glastür, Rolltor, davor die Ware.
+
+    Auf dem Dach wächst Gras, ein Mäher hat es zur Hälfte geschnitten. 330 breit (freie Darstellung).
+    """
     bl, bh = _t(BLECH, p)
     dunkel = _t(PUTZ, p)[1]
     warm = '#8A4A14' if p['zeit'] == 'tag' else '#7A4012'
@@ -427,10 +444,17 @@ def maeherladen(p):
     # Rolltor mit Kasten und breiten Lamellen
     o += form(L([(22, -1), (22, -58), (120, -58), (120, -1)]), bl, 2.4) + P(''.join(L([(24, y), (118, y), (118, y + 1.6), (24, y + 1.6)]) for y in range(-44, -4, 8)), K, 0.4) + P(''.join(L([(24, y - 1), (118, y - 1), (118, y), (24, y)]) for y in range(-44, -4, 8)), bh, 0.7)
     o += form(L([(20, -51), (122, -51), (122, -59), (20, -59)]), bh, 1.7)
-    # Ladenschild
-    o += form(L([(-134, -62), (134, -62), (134, -80), (-134, -80)]), CI_GRUEN, 2)
-    o += malschrift('Rasenmäher', [(-134, -62), (134, -62), (134, -80), (-134, -80)], CI_GOLD, 0.13)
-    return o + bei(70, 8, aufsitzmaeher(p), 0.84) + bei(-42, 8, handmaeher(p), 0.82) + bei(-104, 10, handmaeher(p), 0.82)
+    # Grasdach: rechts noch hoch, links schon gemäht
+    o = P(_halme(-176, 132, -125, lambda x: 5 if x < -52 else 19 + 4 * math.sin(x / 13)), p['wald'][0]) + o + P(_halme(-178, 133, -124, lambda x: 4.5 if x < -52 else 12 + 4 * math.sin(x / 9)), p['wiesel'])
+    o += bei(-72, -124, handmaeher(p), 0.62, -3) + P(''.join(keil((x, y), (x - U(3, 7), y + U(-5, 4)), 1.2) for x, y in [(-108 - 5 * i + U(-2, 2), -132 - 13 * math.sin(i / 2.6) + U(-6, 6)) for i in range(11)]), p['wiesel'])
+    # Ladenschild: schiefes Brett vor der Traufe, Schrift mit Schatten
+    brett = [(-140, -58), (128, -64), (133, -96), (-136, -91)]
+    o += form(L(brett), CI_GRUEN, 2.6) + P(''.join(keil(a, b, 0.8) for a, b in (((-130, -62), (-64, -63.6)), ((60, -65.6), (122, -67)), ((-128, -88), (-88, -88.6)), ((94, -91.4), (126, -92)))), CI_GOLD, 0.5)
+    wort = [(-122, -60.4), (116, -65.4), (119, -93.4), (-119, -89)]
+    o += malschrift('Rasenmäher', [(x + 1.7, y + 1.7) for x, y in wort], K, 0.12, 1.7, 0.05, 1.8) + malschrift('Rasenmäher', wort, CI_GOLD, 0.12, 1.7, 0.05, 0.9)
+    # Ware: der Traktor bäumt sich auf und wirft Gras hoch
+    gras = P(''.join(keil((x, y), (x - U(3, 7), y - U(2, 7)), 1.2) for x, y in [(8 + U(-12, 10), -2 - U(0, 24)) for _ in range(12)]), p['wiesel'])
+    return o + gras + bei(72, 8, aufsitzmaeher(p), 0.86, -9) + bei(-44, 8, handmaeher(p), 0.86) + bei(-108, 11, handmaeher(p), 0.9, -7)
 
 
 def linde(p, h=200, seed=3):

@@ -95,11 +95,11 @@ def schrift(text, x, y, g, fuell, w=0.0, weite=0.02):
     return f'<g fill="{fuell}" transform="translate({n(x)} {n(y)}){dreh} scale({s:.4f} {-s:.4f})">{o}</g>'
 
 
-def malschrift(text, ecken, fuell, rand=0.12, wild=1.0, weite=0.03):
+def malschrift(text, ecken, fuell, rand=0.12, wild=1.0, weite=0.03, dick=0.0):
     """Von Hand gemalte Schrift, in ein Viereck eingepasst (ecken: links unten, rechts unten, rechts oben, links oben).
 
     Die Buchstaben tanzen leicht und folgen der Neigung des Schildes. Ein einziger Pfad ohne `transform`,
-    damit `krumm.py` Schild und Schrift gemeinsam biegt.
+    damit `krumm.py` Schild und Schrift gemeinsam biegt; `data-fein` hält dort mehr Nachkommastellen. `dick` verstärkt die Striche.
     """
     upm = GLYPHEN['_upm']
     zug = weite * upm
@@ -122,7 +122,7 @@ def malschrift(text, ecken, fuell, rand=0.12, wild=1.0, weite=0.03):
         x = y = 0.0
 
         def punkt(px, py):
-            wx, wy = (_rauschen(px, py, k + j) * 0.012 * wild * upm for k in (5, 9))
+            wx, wy = (math.sin(q / upm * 5.5 + r[k] * 3) * 0.014 * wild * upm for q, k in ((py, 0), (px, 1)))
             qx, qy = (px - w / 2) * eng * gr + wx, py * gr + wy
             q = lage(cx + w / 2 + qx - qy * dreh, qy + qx * dreh + auf)
             return f'{q[0]:.2f} {q[1]:.2f}'
@@ -142,4 +142,5 @@ def malschrift(text, ecken, fuell, rand=0.12, wild=1.0, weite=0.03):
                     d += ('L' if b_ == 'M' and i else b_) + ' '.join(punkt(*q[k:k + 2]) for k in range(0, len(q), 2))
                     x, y = q[-2:]
         cx += w + zug
-    return f'<path fill="{fuell}" d="{d}"/>'
+    strich_ = f' stroke="{fuell}" stroke-width="{n(dick * 10)}" stroke-linejoin="round"' if dick else ''
+    return f'<path data-fein="1" fill="{fuell}"{strich_} d="{d}"/>'
