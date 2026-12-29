@@ -252,10 +252,33 @@ const AUFKLEBER = [
 
 const TUER = 'M-82 -390H82V-22H-82Z';
 
-/** Klohäuschen ohne Marke, Standpunkt unten in der Mitte. rot: verriegelt. innen: Tür offen, dahinter liegt dieser Ort. */
-export function Kabine({ n, x = 0, y = 0, mass = 1, rot = false, innen, dreh = 0 }) {
+/**
+ * Klohäuschen ohne Marke, Standpunkt unten in der Mitte. rot: verriegelt. innen: dahinter liegt dieser Ort,
+ * auf: wie weit die Tür offen steht (0 bis 1). darin: Zeichnung, die in der Türöffnung zu sehen ist.
+ */
+export function Kabine({
+  n,
+  x = 0,
+  y = 0,
+  mass = 1,
+  rot = false,
+  innen,
+  auf = 1,
+  darin,
+  dreh = 0,
+}) {
   const id = `kabine${useId().replace(/\W/g, '')}`;
-  const Innen = innen && INNEN[innen];
+  const Innen = auf > 0.02 && innen && INNEN[innen];
+  // Türblatt um die linke Kante gedreht: vorn ist es bis zum rechten Winkel zu sehen, dann die Rückseite
+  const winkel = auf * 1.985;
+  const kante = -82 + 164 * Math.cos(winkel);
+  const vor = 19.7 * Math.sin(winkel);
+  const blatt = (u, v) => {
+    const oben = -390 - vor * u;
+    return `${(-82 + (kante + 82) * u).toFixed(1)} ${(oben + (-22 + 1.1 * vor * u - oben) * v).toFixed(1)}`;
+  };
+  const feld = (v1, v2) =>
+    `M${blatt(0.14, v1)}L${blatt(0.86, v1)}L${blatt(0.86, v2)}L${blatt(0.14, v2)}Z`;
   const schild = (
     <g>
       <path d="M-26 -372H26V-318H-26Z" fill="#002808" {...duenn} />
@@ -293,18 +316,31 @@ export function Kabine({ n, x = 0, y = 0, mass = 1, rot = false, innen, dreh = 0
           </clipPath>
           <g clipPath={`url(#${id})`}>
             <Innen />
+            {darin}
             <path d="M-82 -390H82V-376H-68V-22H-82Z" fill="#10201d" />
           </g>
           <path d={TUER} fill="none" {...strich} />
           {/* Türblatt, nach außen aufgeklappt */}
-          <path d="M-82 -390L-148 -408V-2L-82 -22Z" fill="#2c6f64" {...strich} />
           <path
-            d="M-92 -292L-138 -300V-206L-92 -204ZM-92 -190L-138 -192V-26L-92 -40Z"
-            fill="#225850"
+            d={`M-82 -390L${kante} ${-390 - vor}V${-22 + 1.1 * vor}L-82 -22Z`}
+            fill="#2c6f64"
+            {...strich}
+          />
+          <path
+            d={`${feld(0.25, 0.51)}${feld(0.55, 0.95)}`}
+            fill={kante < -82 ? '#225850' : '#286459'}
             {...duenn}
           />
-          <circle cx={-134} cy={-200} r={6} fill="#c8cfc4" {...duenn} />
-          <g transform="matrix(.62 .1 0 .9 -115 38)">{schild}</g>
+          {kante < -100 && (
+            <>
+              <circle cx={kante + 14} cy={-200} r={6} fill="#c8cfc4" {...duenn} />
+              <g
+                transform={`matrix(${((-82 - kante) / 66) * 0.62} .1 0 .9 ${(-82 + kante) / 2} 38)`}
+              >
+                {schild}
+              </g>
+            </>
+          )}
         </>
       ) : (
         <>
@@ -348,8 +384,18 @@ const Dorf = ({ zeit }) => (
   </Ort>
 );
 
-/** Festivalwiese mit den sechs Klohäuschen. offen: { nummer: ort }, rot: verriegelte Nummern. */
-export const Kloplatz = ({ zeit = 'tag', offen = {}, rot = [5], ohne = [], children }) => (
+/**
+ * Festivalwiese mit den sechs Klohäuschen. offen: { nummer: ort } oder { nummer: [ort, wie weit offen, was darin steht] },
+ * rot: verriegelte Nummern, wackelt: { nummer: Grad }.
+ */
+export const Kloplatz = ({
+  zeit = 'tag',
+  offen = {},
+  rot = [5],
+  ohne = [],
+  wackelt = {},
+  children,
+}) => (
   <>
     <Dorf zeit={zeit} />
     <Flaeche>
@@ -364,9 +410,11 @@ export const Kloplatz = ({ zeit = 'tag', offen = {}, rot = [5], ohne = [], child
             n={n}
             x={KX(n)}
             y={KY + (n % 2) * 5}
-            dreh={[0, -0.8, 0.6, -0.4, 0.5, -0.6, 0.9][n]}
+            dreh={[0, -0.8, 0.6, -0.4, 0.5, -0.6, 0.9][n] + (wackelt[n] ?? 0)}
             rot={rot.includes(n)}
-            innen={offen[n]}
+            innen={[offen[n]].flat()[0]}
+            auf={[offen[n]].flat()[1]}
+            darin={[offen[n]].flat()[2]}
           />
         ))}
     </Flaeche>
