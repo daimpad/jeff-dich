@@ -182,6 +182,8 @@
     {"box": null, "teile": [], "id": "handwerkerin", "titel": "Handwerkerin", "thema": "figuren", "datei": "figuren/rigs/handwerkerin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "kind-1", "titel": "Kind mit Latzhose", "thema": "figuren", "datei": "figuren/rigs/kind-1_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "kind-2", "titel": "Kind mit welligem Haar", "thema": "figuren", "datei": "figuren/rigs/kind-2_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
+    {"box": null, "teile": [], "id": "kommissar", "titel": "Kommissar", "thema": "figuren", "datei": "figuren/rigs/kommissar_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
+    {"box": null, "teile": [], "id": "kommissarin", "titel": "Kommissarin", "thema": "figuren", "datei": "figuren/rigs/kommissarin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "lehrer", "titel": "Lehrer", "thema": "figuren", "datei": "figuren/rigs/lehrer_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "festivalfigur", "titel": "Lila Figur im Festival-Shirt", "thema": "figuren", "datei": "figuren/rigs/festivalfigur_front.svg", "steuerung": "figuren/rigs.html"},
     {"box": null, "teile": [], "id": "baerenfigur", "titel": "Lila Figur mit Bärenohren", "thema": "figuren", "datei": "figuren/rigs/baerenfigur_front.svg", "steuerung": "figuren/rigs.html"},
@@ -209,6 +211,9 @@
     {"box": null, "teile": [], "id": "kompaktwagen", "titel": "Tiefergelegter Kompaktwagen mit zwei Leuten", "thema": "figuren", "datei": "figuren/autoprolls/kompaktwagen.svg"},
     {"box": null, "teile": [], "id": "tierforscherin", "titel": "Tierforscherin", "thema": "figuren", "datei": "figuren/rigs/tierforscherin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "tuerkisfigur", "titel": "Türkise Frau mit weißem Top", "thema": "figuren", "datei": "figuren/rigs/tuerkisfigur_front.svg", "steuerung": "figuren/rigs.html"},
+    {"box": null, "teile": [], "id": "ufokind", "titel": "Ufo-Kind mit Fühlern", "thema": "figuren", "datei": "figuren/rigs/ufokind_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
+    {"box": null, "teile": [], "id": "ufomutter", "titel": "Ufo-Mutter, drei Arme", "thema": "figuren", "datei": "figuren/rigs/ufomutter_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
+    {"box": null, "teile": [], "id": "ufovater", "titel": "Ufo-Vater, drei Augen", "thema": "figuren", "datei": "figuren/rigs/ufovater_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "rollerwinzling", "titel": "Winzige Frau am Lenker eines Stehrollers", "thema": "figuren", "datei": "figuren/autoprolls/rollerwinzling.svg"},
     {"box": null, "teile": [], "id": "wirtin", "titel": "Wirtin", "thema": "figuren", "datei": "figuren/rigs/wirtin_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"}
   ]

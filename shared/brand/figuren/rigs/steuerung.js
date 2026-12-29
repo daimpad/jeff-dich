@@ -213,6 +213,11 @@ export const DORF = [
   'zahnputzer',
   'braut',
   'braut-2',
+  'ufomutter',
+  'ufovater',
+  'ufokind',
+  'kommissarin',
+  'kommissar',
 ];
 const JE_FIGUR = {
   ...Object.fromEntries(DORF.map((figur) => [figur, HAND_FREI])),

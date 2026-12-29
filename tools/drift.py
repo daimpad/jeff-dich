@@ -17,7 +17,7 @@ RIGS = 'shared/brand/figuren/rigs'
 BAUEN = [
     [['tools/umgebungen/bauen.py']],
     [['tools/figuren/rig/rig.py', RIGS], ['tools/figuren/rig/bau_frontal.py', RIGS]],
-    [['tools/figuren/rig/historisch.py'], ['tools/figuren/rig/autoprolls.py'], ['tools/figuren/muff.py'], ['tools/figuren/breider_muff.py'], ['tools/umgebungen/nachtwiese.py']],
+    [['tools/figuren/rig/historisch.py'], ['tools/figuren/rig/autoprolls.py'], ['tools/figuren/rig/ufofamilie.py'], ['tools/figuren/muff.py'], ['tools/figuren/breider_muff.py'], ['tools/umgebungen/nachtwiese.py']],
 ]
 
 
