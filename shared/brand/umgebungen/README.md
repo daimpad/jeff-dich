@@ -24,6 +24,17 @@ kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt 
 
 Gezeichnet in `tools/umgebungen/objekte_festival.py`.
 
+## Landschaften (`landschaften/<name>_<zeit>.svg`)
+
+- `steinbruch`: Basaltsteinbruch als Amphitheater, Säulenrund als Bühne, Grubenkran mit Spiegelkugel, Uhu
+- `maar`: Maar im Morgennebel mit Kapelle, freundlichem Wesen, Steg und Boot
+- `streuobstwiese`: Apfelbäume, an denen Instrumente wachsen, Schafe, Bienenkästen als Verstärker
+- `buchenwald`: Buchen mit leuchtenden Pilzen, Lichterketten und bewohntem Baum
+
+Gut zu animierende Ebenen: `glutherz`, `lichterkette`, `maarwesen`, `mofetten`, `nebel-hinten`/`-mitte`/`-vorn`,
+`bluetenblaetter`, `gluehwuermchen` (nur Nacht), `pilze-vorn`, `leuchtsporen`. Einzelne Instrumente tragen die Klasse `frucht`.
+Gezeichnet in `tools/umgebungen/landschaften.py`, Pflanzen und Licht in `natur.py`.
+
 ## Zeichenstil für neue Szenen
 
 - Bausteine aus `tools/umgebungen/zeichnen.py`: `poly`/`rechteck` ziehen Kanten wie von Hand, `ballung` zeichnet Laub,

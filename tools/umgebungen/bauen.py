@@ -6,6 +6,7 @@ from pathlib import Path
 
 import objekte as o
 import szenen as s
+from landschaften import LANDSCHAFTEN
 from objekte_festival import OBJEKTE_FESTIVAL
 from zeichnen import gruppe, setze, svg, zurueck
 
@@ -32,6 +33,9 @@ for v, p in VARIANTEN.items():
     for teil, fn in (('hinten', s.buehne_hinten), ('vorn', s.buehne_vorn)):
         zurueck()
         schreibe(f'buehne-teile/{teil}_{v}', gruppe(teil, fn(p)), box=(0, -260, 1920, 1340), titel=f'Bühne {teil}, {v}')
+    for name, (fn, titel) in LANDSCHAFTEN.items():
+        zurueck()
+        schreibe(f'landschaften/{name}_{v}', fn(p), titel=f'{titel}, {v}')
     for name, (fn, box) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL}.items():
         zurueck()
         schreibe(f'objekte/{name}_{v}', setze(fn, 0, 0, 1, p=p, name=name), box=box, titel=name)
