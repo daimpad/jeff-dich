@@ -61,7 +61,7 @@ def zeichne(fig):
         unteres(t,'schwarz',kn,kr,kz,*d['schiene']); fl_(t,'schiene').fl('umschlag',d['socke'],WK).fl('umschlag',d['umschlag'][0],2.4).ls(d['umschlag'][1],1.3); rollstuhl.sneaker_schaft(t,B,kc,r2); t.l(B('118.5,862! 177,862!'),WK)
     elif turn: rollstuhl.sneaker_schaft(t,B,kc,r2)
     else:
-        t.fl('schwarz',B('172,866! 179,845! 189,849! 182,868!'),2)
+        if d.get('lasche',True): t.fl('schwarz',B('172,866! 179,845! 189,849! 182,868!'),2)
         ks=bogen(*kc,r2-WK/2+.2,180,0); t.f('schwarz',B('118.5,850! 120,872 116,890')+[e(ks[0]),*ks[1:-1],e(ks[-1])]+B('174,888 175.5,870 177,850!'))
         t.ls([B(s) for s in('137,862 138.5,882 134,905 120,926.5','119,875 137.5,879','116.5,887.5 137,892','112,900 135,905','113,912 127,918','119.5,866 148,869 175,866')])
         t.l(B('118.5,850 120,872 116,890')+[(kc[0]-r2,kc[1])],WK).l(B('177,850 175.5,870 174,888')+[(kc[0]+r2,kc[1])],WK)

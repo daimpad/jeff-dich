@@ -89,5 +89,12 @@
     "thema": "figuren",
     "datei": "figuren/rigs/tollenfigur_front.svg",
     "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "rotfigur",
+    "titel": "Rote Figur mit Kappe",
+    "thema": "figuren",
+    "datei": "figuren/rigs/rotfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
   }
 ]
