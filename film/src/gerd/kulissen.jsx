@@ -341,3 +341,37 @@ export const Schlund = () => (
     <path d="M528 103Q560 98 594 103Q562 109 528 103Z" fill="#F6CF73" />
   </Flaeche>
 );
+
+/** Die Lavaträne: ein praller, ruhiger Tropfen mit Glanz und dünner Spur, sie läuft einzeln den Hang herunter */
+export const Traene = ({ x, y, mass = 1, dreh = 0 }) => (
+  <Flaeche>
+    <g transform={`translate(${x} ${y}) rotate(${dreh}) scale(${mass})`} strokeLinejoin="round">
+      <path
+        d="M-5 -176Q1 -140 -4 -104Q-7 -78 -2 -44L5 -46Q3 -80 5 -104Q8 -142 1 -177Z"
+        fill="#D8431A"
+        stroke={L}
+        strokeWidth={3}
+      />
+      <path d="M-2 -160Q2 -132 0 -102Q-2 -78 1 -52" fill="none" stroke="#F6CF73" strokeWidth={2} />
+      <path
+        d="M1 -62C6 -38 34 -10 35 20C36 43 20 57 0 57C-21 57 -36 42 -35 19C-34 -10 -5 -36 1 -62Z"
+        fill="#F28A22"
+        stroke={L}
+        strokeWidth={5}
+      />
+      <path d="M30 6C38 34 22 53 0 53C-14 53 -25 47 -30 36C-12 48 24 42 30 6Z" fill="#D8431A" />
+      <path
+        d="M0 -36C3 -18 17 -4 17 14C17 27 8 33 -2 32C-14 31 -20 22 -18 10C-16 -6 -4 -18 0 -36Z"
+        fill="#F6CF73"
+      />
+      <path d="M-20 4C-25 12 -26 22 -21 30C-17 24 -18 12 -20 4Z" fill="#FFF3D0" />
+      <path
+        d="M-15 36Q-12 39 -9 40"
+        fill="none"
+        stroke="#FFF3D0"
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+    </g>
+  </Flaeche>
+);
