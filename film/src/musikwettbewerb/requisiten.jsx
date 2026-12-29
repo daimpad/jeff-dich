@@ -766,19 +766,11 @@ export const Pokalglocke = ({ pendel = 0, ...ort }) => (
       <g transform="translate(0 150)">
         <Laecheln />
       </g>
-      {/* Der Fuß sitzt in einer Lederlasche, vernietet am Halsband */}
-      <path d="M-26 -14L26 -14L36 62L-36 62Z" fill="#4b2f1b" {...strich} />
-      <path d="M12 -14L26 -14L36 62L16 62Z" fill="#33200f" />
-      <path
-        d="M-20 -4L-27 54M20 -4L27 54"
-        fill="none"
-        stroke="#b08d55"
-        strokeWidth={3}
-        strokeDasharray="7 6"
-      />
-      {[8, 44].map((y) => (
-        <circle key={y} cy={y} r={6.5} fill="#8c979c" {...strich} strokeWidth={3} />
-      ))}
+      {/* Ein Stahlring hält den Fuß an einer Lasche aus dem Leder des Halsbands */}
+      <circle cy={34} r={17} fill="none" stroke={L} strokeWidth={15} />
+      <circle cy={34} r={17} fill="none" stroke="#8c979c" strokeWidth={7} />
+      <path d="M-20 -34L20 -34L17 26Q0 36 -17 26Z" fill="#24212a" {...strich} />
+      <circle cy={4} r={7} fill="#b9bfc2" {...strich} strokeWidth={3} />
     </g>
   </Teil>
 );

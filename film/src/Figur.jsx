@@ -62,6 +62,7 @@ const STAND = [
  * pose: Winkel oder eine Funktion (svg) => Winkel, wie in shared/brand/figuren/rigs/steuerung.js (Seite) und steuerung-frontal.js.
  * frei: ohne Bodenschatten, etwa für ausgeschnittene Figuren in einer Collage.
  * licht: Name der Umgebung, etwa "vulkaneifel_nacht". Setzt die Figur ins Licht dieser Szene.
+ * fein: Licht für Großaufnahmen, mit scharfen Kanten bis in die Haarspitzen.
  * fotografie: historische Figuren wie eine alte Fotografie mit goldenem Schein, so erscheinen sie beim Festival.
  * seil: { hand, nach: [x, y], durchhang } spannt ein Seil aus der geschlossenen Hand (etwa hand_fern) zu einem Punkt der Szene;
  * nur für nach="links" und die Ansichten vorn und hinten.
@@ -81,6 +82,7 @@ export function Figur({
   hoehe = hoeheVon(name, 560),
   pose,
   licht,
+  fein,
   frei,
   fotografie,
   seil,
@@ -155,7 +157,7 @@ export function Figur({
     if (licht) {
       const { richtung, farbe } = lichtFuer(licht, x, y - hoehe * 0.65);
       const [rx, ry] = [gespiegelt ? -richtung[0] : richtung[0], richtung[1]];
-      const figur = beleuchte(bild, { richtung: [rx, ry], farbe }, id);
+      const figur = beleuchte(bild, { richtung: [rx, ry], farbe }, id, { fein });
       // Der Schlagschatten ist die nach vorn geklappte Silhouette statt der Spindel unter dem Körper
       const [spindel, wurf] = [
         schatten.current.firstElementChild.firstElementChild,

@@ -79,15 +79,24 @@ const RAND_GESICHT = 4;
 
 /**
  * SVG-Filter für ein Figurenteil. kopf: Rechteck [x, y, breite, hoehe], in dem Schatten und Rand schmal bleiben.
+ * fein: für Großaufnahmen, mit scharfen Kanten und schmalerem Licht, das bis in die Haarspitzen läuft.
  * nur: 'schatten' oder 'rand' liefert die Ebene einzeln und deckend (zum Nachzeichnen als Pfad).
  */
-export function lichtfilter(id, { richtung: [x, y], farbe }, { teil = 'figur', kopf, nur } = {}) {
-  const { rand, schatten, dicke } = TEILE[teil];
+export function lichtfilter(
+  id,
+  { richtung: [x, y], farbe },
+  { teil = 'figur', kopf, nur, fein } = {},
+) {
+  const { schatten } = TEILE[teil];
+  const [rand, dicke] = fein
+    ? [TEILE[teil].rand * 0.7, TEILE[teil].dicke * 0.45]
+    : [TEILE[teil].rand, TEILE[teil].dicke];
+  const steil = fein ? 40 : 12;
   const zahl = (v) => Number(v.toFixed(2));
   // Schrumpfen, Wachsen und Runden über Weichzeichnen und Schwelle, rund zehnmal so schnell wie feMorphology
   const weich = (von, breite, schwelle, ziel) =>
     `<feGaussianBlur in="${von}" stdDeviation="${zahl(breite)}"/>` +
-    `<feComponentTransfer result="${ziel}"><feFuncA type="linear" slope="12" intercept="${zahl(0.5 - 12 * schwelle)}"/></feComponentTransfer>`;
+    `<feComponentTransfer result="${ziel}"><feFuncA type="linear" slope="${steil}" intercept="${zahl(0.5 - steil * schwelle)}"/></feComponentTransfer>`;
   // Fläche minus verschobene, gerundete Fläche ergibt einen gleichmäßigen Streifen
   const streifen = (von, form, weg, ziel) =>
     `<feOffset in="${form}" dx="${zahl(x * weg)}" dy="${zahl(y * weg)}" result="${ziel}1"/>` +
@@ -142,8 +151,10 @@ export function lichtfilter(id, { richtung: [x, y], farbe }, { teil = 'figur', k
     `<feComposite in="flaeche" in2="streif" operator="in" result="schattenflaeche"/>` +
     `${schattenton}<feComposite in2="schattenflaeche" operator="in" result="dunkel"/>` +
     streifen('flaeche', 'flaeche', -rand, 'kante') +
-    (kopf ? streifen('flaeche', 'flaeche', -RAND_GESICHT, 'fein') : '') +
-    mitKopf('kante', 'fein', 'saumRoh') +
+    (kopf
+      ? streifen('flaeche', 'flaeche', fein ? -RAND_GESICHT * 0.5 : -RAND_GESICHT, 'zart')
+      : '') +
+    mitKopf('kante', 'zart', 'saumRoh') +
     // Schwarze Linien bleiben vor dem Lichtrand stehen
     `<feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 8 2 0 -1.3" result="hell"/>` +
     `<feComposite in="saumRoh" in2="hell" operator="in" result="saum"/>` +
@@ -156,7 +167,7 @@ export function lichtfilter(id, { richtung: [x, y], farbe }, { teil = 'figur', k
  * Beleuchtet ein geladenes Rig (shared/brand/figuren/rigs). Nach jeder neuen Pose erneut aufrufen.
  * Liefert die id der unbeleuchteten Figur, für den Bodenschatten per <use>.
  */
-export function beleuchte(svg, licht, id = `licht-${svg.dataset.figur}`) {
+export function beleuchte(svg, licht, id = `licht-${svg.dataset.figur}`, { fein } = {}) {
   const NS = 'http://www.w3.org/2000/svg';
   let huelle = svg.querySelector('[data-licht]');
   if (!huelle) {
@@ -173,7 +184,7 @@ export function beleuchte(svg, licht, id = `licht-${svg.dataset.figur}`) {
   const kopf = svg.querySelector('[data-teil="kopf"]');
   // Fahrzeuge ohne Leute haben keinen sichtbaren Kopf
   if (!kopf?.getCTM() || !kopf.getBBox().width) {
-    huelle.previousElementSibling.innerHTML = lichtfilter(id, licht);
+    huelle.previousElementSibling.innerHTML = lichtfilter(id, licht, { fein });
     huelle.setAttribute('filter', `url(#${id})`);
     return huelle.firstElementChild.id;
   }
@@ -188,7 +199,7 @@ export function beleuchte(svg, licht, id = `licht-${svg.dataset.figur}`) {
   const [xs, ys] = [ecken.map((p) => p.x), ecken.map((p) => p.y)];
   const [links, oben] = [Math.min(...xs), Math.min(...ys)];
   const feld = [links - 20, oben - 20, Math.max(...xs) - links + 40, Math.max(...ys) - oben + 20];
-  huelle.previousElementSibling.innerHTML = lichtfilter(id, licht, { kopf: feld });
+  huelle.previousElementSibling.innerHTML = lichtfilter(id, licht, { kopf: feld, fein });
   huelle.setAttribute('filter', `url(#${id})`);
   return huelle.firstElementChild.id;
 }

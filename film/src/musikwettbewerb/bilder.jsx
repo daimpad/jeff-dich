@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { createContext, useContext, useId } from 'react';
 import {
   poseFuerFrontal,
   nickenFrontal,
@@ -13,6 +13,7 @@ import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Gegenblick, Hinterbuehne, Seitblick } from './kulissen.jsx';
+import { FEIN } from './nah.js';
 import * as R from './requisiten.jsx';
 import { VertragAmBoden, VertragVonDerBuehne } from './papier.jsx';
 import { PflanzeHinten, PflanzeVorn } from './pflanze.jsx';
@@ -22,10 +23,14 @@ const KNEIPE = 'kneipe_nacht';
 const HALTESTELLE = 'bushaltestelle_nacht';
 const GRILLHUETTE = 'grillhuette_nacht';
 
+/** Ab dieser sichtbaren Höhe gilt ein Bild als Großaufnahme, die Band bekommt dann die Feinzeichnung. */
+const NAH = 340;
+const Grossaufnahme = createContext(false);
+
 /** Einstellung: Bildmitte und sichtbare Höhe, für beide Formate gleich (Storyboard). */
 export const Blick = ({ x, y, hoehe, children }) => (
   <Kamera hoch={[{ sek: 0, x, y, hoehe }]} quer={[{ sek: 0, x, y, hoehe }]}>
-    {children}
+    <Grossaufnahme.Provider value={hoehe <= NAH}>{children}</Grossaufnahme.Provider>
   </Kamera>
 );
 /** Der Saal; children stehen hinter Stühlen und Kuchentafel. leer: ohne beides, für Bilder im vorderen Saal. */
@@ -40,6 +45,7 @@ export const Dunkel = ({ deckung = 0.62 }) => (
 
 /** Figur; blick: vorn, hinten, links oder rechts (von der Seite) */
 export const F = ({ n, x, y, basis = 330, pose, blick = 'vorn', licht = SAAL, ...mehr }) => {
+  const nah = useContext(Grossaufnahme);
   const seite = blick === 'links' || blick === 'rechts';
   const haltung =
     typeof pose === 'string' ? (seite ? poseFuer(n, pose) : poseFuerFrontal(n, pose)) : pose;
@@ -53,6 +59,8 @@ export const F = ({ n, x, y, basis = 330, pose, blick = 'vorn', licht = SAAL, ..
       hoehe={hoeheVon(n, basis)}
       pose={haltung}
       licht={licht}
+      fein={nah}
+      kleide={nah && blick === 'vorn' ? FEIN[n] : undefined}
       {...mehr}
     />
   );
@@ -778,6 +786,16 @@ const StreitTrommel = () => (
 
 const StreitGitarrist = () => (
   <Blick x={668} y={468} hoehe={165}>
+    <StreitSzene />
+  </Blick>
+);
+const StreitLampe = () => (
+  <Blick x={775} y={452} hoehe={175}>
+    <StreitSzene />
+  </Blick>
+);
+const StreitPflanze = () => (
+  <Blick x={412} y={572} hoehe={190}>
     <StreitSzene />
   </Blick>
 );
@@ -1831,8 +1849,12 @@ const RundeFuenfSatz = () => (
 
 const Pokalkuh = ({ x, y, mass = 0.98 }) => (
   <>
-    <Kuh x={x} y={y} mass={mass} />
-    <R.Pokalglocke x={x - 77 * mass} y={y - 100 * mass} mass={0.31 * mass} pendel={7} />
+    {/* Der Pokal ersetzt die eigene Glocke der Kuh und hängt an derselben Stelle des Halsbands */}
+    <style>{'.pokalkuh .glocke { display: none; }'}</style>
+    <div className="pokalkuh">
+      <Kuh x={x} y={y} mass={mass} />
+    </div>
+    <R.Pokalglocke x={x - 75 * mass} y={y - 101 * mass} mass={0.29 * mass} pendel={5} />
   </>
 );
 const PreisBuehne = ({ nah }) => (
@@ -1893,8 +1915,8 @@ const PreisFall = () => (
     </Saal>
   </Blick>
 );
-/** Er liegt da wie auf dem Theater: Handrücken an der Stirn, ein Knie angezogen, ein Auge prüft, ob jemand hinsieht. */
-const PlumpsSzene = () => (
+/** Er liegt da, winkt und strahlt, als läge ihm der Saal zu Füßen. `merkt`: Das Lächeln bleibt stehen, die Augen wissen es besser. */
+const PlumpsSzene = ({ merkt }) => (
   <Saal leer>
     <Leute
       basis={430}
@@ -1918,14 +1940,16 @@ const PlumpsSzene = () => (
         hoehe={hoeheVon('sickelzahn', 440)}
         pose={{
           kopf: -8,
-          oberarm_nah: 72,
-          unterarm_nah: 22,
+          oberarm_nah: 84,
+          unterarm_nah: 10,
           oberarm_fern: 122,
           unterarm_fern: 78,
           hand: 'offen',
           oberschenkel_nah: 62,
           unterschenkel_nah: 108,
-          gesicht: { lid: 0.35, braue: 1, winkel: -0.6, auf: 0.35, rund: 0.4, blick_y: 0.6 },
+          gesicht: merkt
+            ? { braue: 1, zorn: -0.6, lid: 0.15, blick_x: -1, auf: 0.12, zaehne: 1, winkel: 0.35 }
+            : { braue: 0.7, lid: 0.1, blick_y: -0.6, auf: 0.45, zaehne: 1, winkel: 1 },
         }}
         frei
       />
@@ -1940,7 +1964,7 @@ const PreisPlumps = () => (
 
 const PreisAuge = () => (
   <Blick x={1105} y={945} hoehe={110}>
-    <PlumpsSzene />
+    <PlumpsSzene merkt />
   </Blick>
 );
 /** Beide Bands stecken die Köpfe zusammen. */
@@ -2326,7 +2350,13 @@ export const SZENEN = [
         'Zoom heraus, Halbtotale',
         KlebenTotale,
         'Die Kuh hält still.',
-        [['Böser Muff', 'Egal. Hauptsache groß.']],
+        [
+          ['Böser Muff', 'Egal. Hauptsache groß.'],
+          [
+            'Böser Muff',
+            'Wir sorgen dafür, dass es für alle richtig cringe wird. Die werden sich zu Boden schämen.',
+          ],
+        ],
       ],
       ['Totale, in der Dämmerung', KlebenMorgen, 'Alles ist bunt und sieht besser aus als vorher.'],
     ],
@@ -2338,6 +2368,23 @@ export const SZENEN = [
         'Totale, hinter dem Vorhang',
         StreitTotale,
         'Topfpflanze, Stehlampe, Garderobe, Besen. Beide Bands sind verkleidet und sehr höflich.',
+      ],
+      [
+        'Großaufnahme',
+        StreitLampe,
+        'Der Schlagzeuger unter dem Lampenschirm.',
+        [
+          [
+            'Schlagzeuger',
+            'So könnte ich mir vielleicht vorstellen, dass es ein gutes Konzert wird. Ich sehe nichts.',
+          ],
+        ],
+      ],
+      [
+        'Nah',
+        StreitPflanze,
+        'Die Bassistin im Blumentopf, ganz in Grün.',
+        [['Bassistin', 'Ich darf nur nicht rot werden. Sonst erkennt man mich.']],
       ],
       [
         'Halbnah',
@@ -2441,7 +2488,8 @@ export const SZENEN = [
         [
           ['Sängerin', 'Die sind ja noch schlechter als wir!'],
           ['Türkise Frau, singt im Off', '… zuzüglich Mehrwertsteuer.'],
-          ['Gitarrist', 'Profis.'],
+          ['Gitarrist', 'Fuck. Um sich so zu blamieren, muss man richtig gut sein.'],
+          ['Sängerin', 'Profis.'],
         ],
       ],
     ],
@@ -2470,6 +2518,12 @@ export const SZENEN = [
         'Totale',
         RundeVierTotale,
         'Schlagzeug, Gitarre, zwei Stimmen. Die Stimmen essen Butterbrote.',
+        [
+          [
+            'Pinke Haare',
+            'Butterbrot essen. Ist wahrscheinlich die niceste Aktion, die man hier bringen kann. Damit werden wir auf jeden Fall Letzte.',
+          ],
+        ],
       ],
       ['Nah', RundeVierNah, 'Direkt ins Mikrofon.'],
       ['Über die Schulter der Band', RundeVierVerdutzt, 'Der Saal wundert sich. Lange.'],
@@ -2518,14 +2572,34 @@ export const SZENEN = [
   {
     titel: 'Der Preis',
     bilder: [
-      ['Halbnah', PreisKuh, 'Die Kuh trägt den Pokal als Glocke.'],
+      [
+        'Halbnah',
+        PreisKuh,
+        'Die Kuh trägt den Pokal als Glocke.',
+        [
+          [
+            'Sickelzahn, im Off',
+            'Kommen wir zur Preisverleihung! Und gewonnen hat … Wieso trägt die Kuh meinen Pokal?',
+          ],
+        ],
+      ],
       [
         'Totale',
         PreisFall,
         'Eben trugen sie Sickelzahn noch auf Händen. Dann schauen alle zur Kuh.',
       ],
-      ['Halbnah, am Boden', PreisPlumps, 'Er leidet formvollendet.'],
-      ['Detail', PreisAuge, 'Ein Auge prüft, wer hinsieht. Niemand.'],
+      [
+        'Halbnah, am Boden',
+        PreisPlumps,
+        'Er strahlt und winkt, als würde er gefeiert. Alle stehen mit dem Rücken zu ihm.',
+        [['Sickelzahn', 'Danke! Danke! Bitte nicht alle auf einmal.']],
+      ],
+      [
+        'Detail',
+        PreisAuge,
+        'Das Lächeln bleibt stehen, der Blick geht zur Seite. Er weiß, dass niemand Lust auf ihn hat.',
+        [['Sickelzahn, leise', 'Einer reicht auch.']],
+      ],
       [
         'Halbnah',
         PreisBande,
@@ -2533,10 +2607,12 @@ export const SZENEN = [
         [
           ['Sängerin', 'Haben wir verloren?'],
           ['Türkise Frau', 'Keine Ahnung.'],
+          ['Schlagzeuger', 'Das ist vollkommen egal.'],
           ['Bassistin', 'Super.'],
           ['Gitarrist', 'Nächstes Jahr wieder?'],
           ['Alle', 'Auf keinen Fall!'],
           ['Schlagzeuger', 'Also ja.'],
+          ['Bassistin', 'Abflug jetzt.'],
         ],
       ],
     ],
