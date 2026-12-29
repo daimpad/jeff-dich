@@ -76,12 +76,14 @@ export function Zerstieben({ x, y, mass = 1, alter, dauer = 1.1, richtung = [500
         transform: `scale(${mass})`,
       }}
     >
-      {flocken.map((f, i) => f.r > 1 && <path key={i} d={form(f, 5)} fill="#0b1113" />)}
+      {flocken.map(
+        (f, i) => f.r > 1 && <path key={i} d={form(f, Math.min(5, f.r * 0.35))} fill="#0b1113" />,
+      )}
       {flocken.map((f, i) => f.r > 1 && <path key={`f${i}`} d={form(f, 0)} fill={f.farbe} />)}
       {/* Abstehende Haare */}
       {flocken.map(
         (f, i) =>
-          f.r > 3 && (
+          f.r > 9 && (
             <path
               key={`h${i}`}
               d={[0, 1, 2]
