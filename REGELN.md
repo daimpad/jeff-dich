@@ -67,6 +67,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Die türkise Frau (`tuerkisfigur`) steht und geht, sie sitzt nicht im Rollstuhl.
 - `rapfigur` trägt vorerst ein Shirt ohne Schrift. Die Fassung mit Schrift bleibt als Variante erhalten.
 - Schultern und Arme locker, Hals und Kopf gehen weich ineinander über, keine starke Kieferlinie.
+- Historische Figuren sind historisch korrekt und immer behutsam dargestellt.
+  Beim Festival erscheinen sie wie eine alte Fotografie: Braun- und Cremetöne mit goldenem Schein, fest auf dem Boden, kein Spuk.
 - Figuren stehen immer im Licht ihrer Szene. Form, Gesicht und Farben bleiben dabei unverändert.
 - Figuren stehen auf einer sichtbaren Fläche: auf dem Weg, auf dem Boden, auf der Bühne. Niemand schwebt.
 
@@ -91,6 +93,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - In Clips keine Shirts mit politischen Parolen.
 - Vorspann: höchstens 10 Sekunden, schnelle, dichte Collage nach dem Aufbau des Simpsons-Intros.
   Nur hier dürfen Figuren auch auf reinen Farbflächen erscheinen, ohne Szenenlicht und Standfläche, und die Band darf springen.
+  Personen, Teile von Personen und Dinge dürfen hineinfliegen. Der Muff kommt vor, schlecht gelaunt wie immer.
 - Der Termin am Ende eines Clips erscheint immer als lebendige Überschrift wie die Namen im Abspann: groß, leicht vibrierend, etwas
   trashig, klar vom Hintergrund abgehoben, ohne Farbkasten.
 - Abspann: dunkelgrüner CI-Grund, Namen nacheinander, darüber klein die Funktion in der Fließtextschrift, leicht schwankend wie ein

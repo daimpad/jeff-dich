@@ -790,5 +790,6 @@ def bahn(*q): return [' '.join([f'{x+o},{y}'+('!' if i in(0,len(q)-1) else '') f
 f['streifen_huefte']=bahn((146,512),(146.6,530),(147,576)); f['streifen_oben']=bahn((147,541),(147,600),(145.6,650),(145,700),(145.6,745),(147.6,773))
 f['streifen']=bahn((145.4,756),(151,800),(155.6,840),(156,890))
 
-import teamgesicht
-teamgesicht.anmelden(F)
+import teamgesicht,sickelzahn,truppe
+sickelzahn.anmelden(K,F,PAL); truppe.anmelden(K,F,PAL); teamgesicht.anmelden(F)
+import dorf

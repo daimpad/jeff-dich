@@ -13,6 +13,7 @@ import baustelle as bau
 import elemente as e
 import metal as m
 from bewegung import AUSSEN, BEWEGUNGEN, benutzt, css, teil
+from dorftiere_element import element as dorftier
 from landschaften import knorrbaum
 
 THEMEN = {
@@ -51,6 +52,9 @@ ELEMENTE = {
     'bock': ('Eifelbock mit Irokese', 'tiere', lambda p: e.bock(p, 4), (-110, -190, 270, 200)),
     'hirsch': ('Rothirsch', 'tiere', e.hirsch, (-104, -206, 180, 216)),
     'biene': ('Biene', 'tiere', lambda p: e.biene(p, 0, 0, 1.4), (-88, -62, 162, 102)),
+    'dorfhund': ('Dorfhund mit Halstuch', 'tiere', dorftier('dorfhund'), (-290, -603, 570, 620)),
+    'dorfkatze': ('Dorfkatze', 'tiere', dorftier('dorfkatze'), (-175, -353, 370, 370)),
+    'dorfschrat': ('Dorfschrat, alte Dorfpumpe', 'tiere', dorftier('dorfschrat'), (-250, -740, 480, 760)),
     'leuchtpilz-rot': ('Leuchtpilz, rot', 'pflanzen', _pilz('#7A2A2E', '#E07A54', 2, 220), (-182, -368, 364, 382)),
     'leuchtpilz-violett': ('Leuchtpilz, violett', 'pflanzen', _pilz('#4A3470', '#A98AD8', 5, 190), (-157, -319, 314, 332)),
     'leuchtpilz-petrol': ('Leuchtpilz, petrol', 'pflanzen', _pilz('#2E6B66', '#7FD0BE', 7, 140), (-116, -236, 232, 248)),

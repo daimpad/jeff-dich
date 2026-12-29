@@ -138,5 +138,282 @@
     "thema": "figuren",
     "datei": "figuren/rigs/dreadfigur_front.svg",
     "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "sickelzahn",
+    "titel": "Sickelzahn, Porzellanfigur",
+    "thema": "figuren",
+    "datei": "figuren/rigs/sickelzahn_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "pfauenfigur",
+    "titel": "Pfauenmensch mit Spiegelrad",
+    "thema": "figuren",
+    "datei": "figuren/rigs/pfauenfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "spiegelfigur",
+    "titel": "Schöne mit Handspiegel",
+    "thema": "figuren",
+    "datei": "figuren/rigs/spiegelfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "buergermeister",
+    "titel": "Oberbürgermeister",
+    "thema": "figuren",
+    "datei": "figuren/rigs/buergermeister_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "sparkassenleitung",
+    "titel": "Sparkassenleitung",
+    "thema": "figuren",
+    "datei": "figuren/rigs/sparkassenleitung_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "baecker",
+    "titel": "Bäcker",
+    "thema": "figuren",
+    "datei": "figuren/rigs/baecker_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "handwerkerin",
+    "titel": "Handwerkerin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/handwerkerin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "lehrer",
+    "titel": "Lehrer",
+    "thema": "figuren",
+    "datei": "figuren/rigs/lehrer_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "altenpfleger",
+    "titel": "Altenpfleger",
+    "thema": "figuren",
+    "datei": "figuren/rigs/altenpfleger_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "oma",
+    "titel": "Alte Oma",
+    "thema": "figuren",
+    "datei": "figuren/rigs/oma_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "wirtin",
+    "titel": "Wirtin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/wirtin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "baeuerin",
+    "titel": "Bäuerin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/baeuerin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "bauer",
+    "titel": "Bauer",
+    "thema": "figuren",
+    "datei": "figuren/rigs/bauer_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "foersterin",
+    "titel": "Försterin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/foersterin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "steinbrucharbeiter",
+    "titel": "Steinbrucharbeiter",
+    "thema": "figuren",
+    "datei": "figuren/rigs/steinbrucharbeiter_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "polizist-1",
+    "titel": "Polizist mit Bart",
+    "thema": "figuren",
+    "datei": "figuren/rigs/polizist-1_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "polizist-2",
+    "titel": "Polizist mit Sommersprossen",
+    "thema": "figuren",
+    "datei": "figuren/rigs/polizist-2_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "polizistin",
+    "titel": "Polizistin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/polizistin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "feuerwehrfrau",
+    "titel": "Feuerwehrfrau",
+    "thema": "figuren",
+    "datei": "figuren/rigs/feuerwehrfrau_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "feuerwehrmann",
+    "titel": "Feuerwehrmann",
+    "thema": "figuren",
+    "datei": "figuren/rigs/feuerwehrmann_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "sanitaeter",
+    "titel": "Sanitäter",
+    "thema": "figuren",
+    "datei": "figuren/rigs/sanitaeter_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "sanitaeterin",
+    "titel": "Sanitäterin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/sanitaeterin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "buerger-1",
+    "titel": "Bürger mit Streifenpulli",
+    "thema": "figuren",
+    "datei": "figuren/rigs/buerger-1_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "buerger-2",
+    "titel": "Bürgerin mit langem Haar",
+    "thema": "figuren",
+    "datei": "figuren/rigs/buerger-2_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "buerger-3",
+    "titel": "Bürgerin mit Kopftuch",
+    "thema": "figuren",
+    "datei": "figuren/rigs/buerger-3_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "buerger-4",
+    "titel": "Bürger mit Schirmmütze",
+    "thema": "figuren",
+    "datei": "figuren/rigs/buerger-4_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "buerger-5",
+    "titel": "Bürger mit Kapuzenpulli",
+    "thema": "figuren",
+    "datei": "figuren/rigs/buerger-5_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "buerger-6",
+    "titel": "Bürgerin mit Strickjacke",
+    "thema": "figuren",
+    "datei": "figuren/rigs/buerger-6_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "kind-1",
+    "titel": "Kind mit Latzhose",
+    "thema": "figuren",
+    "datei": "figuren/rigs/kind-1_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "kind-2",
+    "titel": "Kind mit Locken",
+    "thema": "figuren",
+    "datei": "figuren/rigs/kind-2_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "crew-1",
+    "titel": "Crew: gelbe Mütze",
+    "thema": "figuren",
+    "datei": "figuren/rigs/crew-1_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "crew-2",
+    "titel": "Crew: Kopfhörer",
+    "thema": "figuren",
+    "datei": "figuren/rigs/crew-2_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "crew-3",
+    "titel": "Crew: Steppjacke",
+    "thema": "figuren",
+    "datei": "figuren/rigs/crew-3_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "crew-4",
+    "titel": "Crew: Trikot",
+    "thema": "figuren",
+    "datei": "figuren/rigs/crew-4_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "crew-5",
+    "titel": "Crew: Kapuze",
+    "thema": "figuren",
+    "datei": "figuren/rigs/crew-5_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
   }
 ]

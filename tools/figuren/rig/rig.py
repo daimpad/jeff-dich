@@ -1,5 +1,6 @@
 """Setzt die gezeichneten Teile zu einer beweglichen Figur (SVG mit Gelenken) zusammen."""
 import math,pathlib,sys
+import statur
 from form import zotte,Teil,pts,kurve,abtasten,bogen,innen,WK,WI
 from figuren import F,PAL,ALLG
 import haende,rumpf,rollstuhl,grundpose,team,gesicht,instrument,schlagzeug
@@ -28,7 +29,7 @@ def zeichne(fig):
     hx,hy,hr=d['huefte']; kx,ky,kr=d['knie']; hu,kn=(hx,hy),(kx,ky)
     bx=d['boot']; sx,sy=(bx[1]-bx[0])/(BOOT_REF[1]-BOOT_REF[0]),(bx[3]-bx[2])/(BOOT_REF[3]-BOOT_REF[2])
     B=lambda s:[(bx[0]+(x-BOOT_REF[0])*sx,bx[2]+(y-BOOT_REF[2])*sy,c) for x,y,c in pts(s)]
-    turn='turnschuh' in d; kc=B('141.5,906')[0][:2]; r2=30.2*(sx+sy)/2; d['knoechel']=(*kc,r2)
+    turn='turnschuh' in d; eigen=d.get('schuh'); stiefel=not turn and not eigen; kc=B('141.5,906')[0][:2]; r2=30.2*(sx+sy)/2; d['knoechel']=(*kc,r2)
     # Becken: Seiten laufen in den Hueftkreis
     hz=achse((hx,hy-100),hu,kn); a,b,w=rand(hu,hz,hr); t=N(); bo=bogen(hx,hy,hr,w+90,w-90,13)
     kh=d.get('kurzhose'); bund='shorts' if kh else 'schwarz'; t.fl(bund,pts(d['becken'][0])+bo+pts(d['becken'][1])); [t.f('weiss',q) for q in d.get('streifen_huefte',[])]; T['becken']=t
@@ -50,17 +51,18 @@ def zeichne(fig):
         T[name]=t
     # Unterschenkel mit Stiefelschaft
     f=N(); arc=bogen(*kc,r2,0,-180); sf='stiefel' if 'stiefel' in pal else 'schwarz'; glatt=d.get('schuhart') in('glatt','gummi')
-    if turn: rollstuhl.sneaker_seite(f,B,kc,r2)
+    if eigen: eigen(f,B,kc,r2) # eigener Schuh, die Hose reicht bis auf den Spann
+    elif turn: rollstuhl.sneaker_seite(f,B,kc,r2)
     else: f.fl(sf,arc+B('106,919 95,931 81,942 63,949 47,955 38.5,964 35,972! 60,980 90,981 120,975.5 150,966.5 181,959! 179,944 175,929'))
-    if not turn: f.ls([B(s) for s in(('176,934 160,943 152,966','84,941 98,951 122,956 146,955') if glatt else ('77,944 86,957 88,981','176,934 160,943 152,966','119.5,927 110,938 95,946','95,946 101,957 120,957 141,969','101,925 115,932.5','92,934 106,941'))])
-    if not turn: f.fl(sf,B('35,972! 60,980 90,981 120,975.5 150,966.5 181,959! 182,980! 166,985 148,988! 134,982! 112,990 90,994 62,992 42,988 33,982!'))
+    if stiefel: f.ls([B(s) for s in(('176,934 160,943 152,966','84,941 98,951 122,956 146,955') if glatt else ('77,944 86,957 88,981','176,934 160,943 152,966','119.5,927 110,938 95,946','95,946 101,957 120,957 141,969','101,925 115,932.5','92,934 106,941'))])
+    if stiefel: f.fl(sf,B('35,972! 60,980 90,981 120,975.5 150,966.5 181,959! 182,980! 166,985 148,988! 134,982! 112,990 90,994 62,992 42,988 33,982!'))
     if 'socke' in d: f.fl('umschlag',B('106,972! 113,952 118,943! 134,947 146,945! 141,960 142,977! 124,979'),1.6)
     T['fuss']=f
     t=N()
     if 'socke' in d: # Socke steckt im Schuh
         unteres(t,'schwarz',kn,kr,kz,*d['schiene']); fl_(t,'schiene').fl('umschlag',d['socke'],WK).fl('umschlag',d['umschlag'][0],2.4).ls(d['umschlag'][1],1.3); rollstuhl.sneaker_schaft(t,B,kc,r2); t.l(B('118.5,862! 177,862!'),WK)
-    elif turn: rollstuhl.sneaker_schaft(t,B,kc,r2)
-    else:
+    elif turn: rollstuhl.sneaker_schaft(t,B,kc,r2) if d.get('schaft',True) else None # unter sehr weiten Hosen verdeckt
+    elif stiefel:
         if d.get('lasche',True): t.fl(sf,B('172,866! 179,845! 189,849! 182,868!'),2)
         ks=bogen(*kc,r2-WK/2+.2,180,0); t.f(sf,B('118.5,850! 120,872 116,890')+[e(ks[0]),*ks[1:-1],e(ks[-1])]+B('174,888 175.5,870 177,850!'))
         t.ls([B(s) for s in((('119.5,866 148,869 175,866',) if d['schuhart']=='gummi' else ()) if glatt else ('137,862 138.5,882 134,905 120,926.5','119,875 137.5,879','116.5,887.5 137,892','112,900 135,905','113,912 127,918','119.5,866 148,869 175,866'))])
@@ -97,7 +99,7 @@ def zeichne(fig):
     H=lambda fern=False:haende.Hand(pal,hd[:2],hd[2],hd[3],hd[4])
     for s,fe in(('nah',False),('fern',True)): T['hand_'+s]=(haende.offen_fein if fein else haende.offen)(H(),fe).T; T['faust_'+s]=(haende.faust_fein if fein else haende.faust)(H(),fe).T; T['gesten_'+s]={n:haende.geste(H(),n,fe,fein).T for n in haende.STRECK}
     T['deckel']={'offen':haende.deckel(H(),haende.OFFEN),haende.GEBALLT:haende.deckel(H(),haende.FAUST_NAH)} if fein and arm_u=='haut' else ''
-    T['mikro']=haende.mikro(H()).T; T['stick']=haende.stick(H()).T
+    T['mikro']=haende.mikro(H()).T; T['stick']=haende.stick(H()).T; T.update({n:z(H()).T for n,z in d.get('haelt',{}).items()})
     # Guertel
     if 'guertel' in d:
         g=d['guertel']; t=N(); t.fl('schwarz',g['form'])
@@ -137,7 +139,7 @@ def zeichne(fig):
     if 'lidschatten' in d: T['kopf'].f('linie',d['lidschatten'])
     if 'auge' in d: t=N(); d['auge'](t); T['auge']=t
     T['auge_zu']=N().l(d['zu'],3).l(pts(d['lid'])[:3],1.5)
-    T['braue']=N().f('linie',d['braue'])
+    T['braue']=N().f(d.get('brauenton','linie'),d['braue'])
     if 'brille' in d: t=N(); [t.l(q,3.4,zu) for q,zu in d['brille']]; T['brille']=t
     if 'gestell' in d: t=N(); [t.l(q,4.8,zu) for q,zu in d['gestell'][1]]; [t.roh(str(N().l(q,2.4,zu)).replace(f'stroke="{pal["linie"]}"',f'data-farbe="{d["gestell"][0]}" stroke="{pal[d["gestell"][0]]}"')) for q,zu in d['gestell'][1]]; T['brille']=t
     t=N(); getattr(rumpf,fig)(t); T['oberkoerper']=t
@@ -194,7 +196,7 @@ def baue(fig):
     d=F[fig]; N=lambda:Teil({**ALLG,**PAL[fig]}); T=zeichne(fig); hu,kn,el=d['huefte'][:2],d['knie'][:2],d['ellbogen'][:2]; ho=d['hand'][:2]; kc=tuple(round(v,1) for v in d['knoechel'][:2])
     v=lambda n,t,an=True:f'<g data-variante="{n}"{"" if an else " display=\"none\""}>{t}</g>'
     ins=lambda n:f'<g data-instrument="{n}" display="none">{T[n]}</g>'
-    hand=lambda s:g('hand_'+s,ho,v('offen',T['hand_'+s])+v('faust',ins('mikro')+ins('stick')+str(T['faust_'+s]),False)+''.join(v(n,t,False) for n,t in T['gesten_'+s].items()))
+    hand=lambda s:g('hand_'+s,ho,v('offen',T['hand_'+s])+v('faust',ins('mikro')+ins('stick')+''.join(ins(n) for n in d.get('haelt',{}))+str(T['faust_'+s]),False)+''.join(v(n,t,False) for n,t in T['gesten_'+s].items()))
     arm=lambda s:g('oberarm_'+s,d['schulter'],g('unterarm_'+s,el,str(T['unterarm_'+s]) if 'unterarm_'+s in T else hand(s)+str(T['unterarm'])+(g('hand_'+s,ho,''.join(v(n,t,n=='offen') for n,t in T['deckel'].items())) if T['deckel'] else ''))+str(T['oberarm']))
     bein=lambda s:g('oberschenkel_'+s,hu,g('unterschenkel_'+s,kn,g('fuss_'+s,kc,T['fuss'] if s=='nah' else f'<g transform="rotate({-SCHRITT} {kc[0]} {kc[1]})">{T["fuss"]}</g>')+str(T['unterschenkel']))+str(T['oberschenkel' if s=='nah' else 'oberschenkel_fern']))
     taille=(hu[0],hu[1]-60); br=pts(d['braue']); bx=max(p[0] for p in br); by=sum(p[1] for p in br)/len(br)
@@ -203,13 +205,13 @@ def baue(fig):
     ver=lambda q,i,n:f'<g data-ebene="{n}" transform="translate({q[0]} {q[1]})">{i}</g>'
     J=am_instrument(d,T,{**ALLG,**instrument.FARBEN,**PAL[fig]},lambda x:g('oberkoerper',taille,x)) if 'spielt' in d else dict(hinten='',rumpf='',vorn='')
     J={**dict(ganz='',mitte=''),**(im_raum(d,{**ALLG,**(schlagzeug.FARBEN if d['raum']['name']=='schlagzeug' else {}),**PAL[fig]},taille) if 'raum' in d else J)}; J.setdefault('rumpf','')
-    korp=(J['ganz']+ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+J['hinten']+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+J['mitte']+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+str(T.get('guertel',''))+g('oberkoerper',taille,str(T['oberkoerper'])+J['rumpf']+kopf+(str(d['ueberkopf'](N())) if 'ueberkopf' in d else '')+arm('nah')+('' if 'raum' in d else J['vorn']))+(J['vorn'] if 'raum' in d else ''))
+    korp=((g('oberkoerper',taille,d['dahinter']({**ALLG,**PAL[fig]})) if 'dahinter' in d else '')+J['ganz']+ver(FERN['arm'],g('oberkoerper',taille,arm('fern')),'arm_fern')+J['hinten']+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+J['mitte']+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+str(T.get('guertel',''))+g('oberkoerper',taille,str(T['oberkoerper'])+J['rumpf']+kopf+(str(d['ueberkopf'](N())) if 'ueberkopf' in d else '')+arm('nah')+('' if 'raum' in d else J['vorn']))+(J['vorn'] if 'raum' in d else ''))
     if 'oberschenkel_nah' in d.get('grund',{}):
         hinter,lehne,vor=rollstuhl.seite(lambda:Teil({**ALLG,**PAL[fig]})); ok=lambda x:g('oberkoerper',taille,x)
         korp=(hinter+ver(FERN['arm'],ok(arm('fern')),'arm_fern')+ver(FERN['bein'],f'<g transform="rotate({SCHRITT} {hu[0]} {hu[1]})">'+bein('fern')+'</g>','bein_fern')+lehne+str(T['becken'])+bein('nah')+str(T['becken_hinten'])+ok(str(T['oberkoerper'])+kopf)+vor+ok(arm('nah')))
         return grundpose.svg(fig,'','-190 -120 640 1160',d['grund'],g('figur',hu,korp),'seite')
     if 'grund' in d: return grundpose.svg(fig,'','-190 -120 640 1160',d['grund'],g('figur',hu,korp),'seite',0)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-190 -120 640 1160" data-figur="{fig}" stroke-linejoin="round" stroke-linecap="round">{g("figur",hu,korp)}</svg>'
+    return statur.seitlich(fig,f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-190 -120 640 1160" data-figur="{fig}" stroke-linejoin="round" stroke-linecap="round">{g("figur",hu,korp)}</svg>',d)
 if __name__=='__main__':
     ziel=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else '.')
     for f in F: (ziel/f'{f}.svg').write_text(baue(f))
