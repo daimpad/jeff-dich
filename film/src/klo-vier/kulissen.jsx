@@ -4,8 +4,9 @@ import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Element } from '../Element.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import * as R from './requisiten.jsx';
+import { CockpitTuer } from './cockpit.jsx';
 
-/* Orte der Geschichte „Klo vier ist Lissabon“: Festivalwiese mit sechs Klohäuschen, der Blick unter die Erde, das Cockpit */
+/* Orte der Geschichte „Klo vier ist Lissabon“: Festivalwiese mit sechs Klohäuschen, der Blick unter die Erde */
 
 const L = '#0b1113';
 const strich = { stroke: L, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' };
@@ -175,40 +176,6 @@ const Fest = () => (
       {...duenn}
     />
     <path d="M-90 -60H90V-10H-90Z" fill="#4c2a1c" />
-  </g>
-);
-
-/** Cockpit durch die Türöffnung: Wolken, Instrumente, leerer Sitz */
-const CockpitTuer = () => (
-  <g>
-    <rect x={-90} y={-400} width={180} height={390} fill="#39424b" />
-    <path
-      d="M-78 -352L-6 -366V-236L-78 -226ZM6 -366L78 -352V-226L6 -236Z"
-      fill="#8fc0d6"
-      {...duenn}
-    />
-    <path
-      d="M-78 -270Q-60 -292 -44 -276Q-28 -296 -6 -272V-238L-78 -228ZM6 -300Q26 -318 40 -298Q60 -306 78 -290V-262Q50 -254 6 -270Z"
-      fill="#f3f0e4"
-    />
-    <path d="M-90 -224L0 -234L90 -224V-150H-90Z" fill="#20272d" {...duenn} />
-    {[
-      [-66, -200, '#7fd08a'],
-      [-34, -204, '#E9B628'],
-      [0, -206, '#7fd08a'],
-      [34, -204, '#E42441'],
-      [66, -200, '#E9B628'],
-    ].map(([x, y, f]) => (
-      <g key={x}>
-        <circle cx={x} cy={y} r={12} fill="#0f1518" stroke="#8b959b" strokeWidth={2.5} />
-        <path d={`M${x} ${y}l6 -7`} stroke={f} strokeWidth={3} strokeLinecap="round" />
-        <circle cx={x} cy={y + 24} r={4} fill={f} />
-      </g>
-    ))}
-    <path d="M-90 -150H90V-10H-90Z" fill="#2b3339" />
-    <path d="M-34 -60V-176Q-34 -196 0 -196Q34 -196 34 -176V-60Z" fill="#5c4a3a" {...strich} />
-    <path d="M-42 -76H42V-44H-42Z" fill="#6d5846" {...strich} />
-    <path d="M-20 -176V-90M20 -176V-90" stroke={L} strokeWidth={2.5} />
   </g>
 );
 
@@ -646,7 +613,7 @@ export const Unterwelt = ({
   </>
 );
 
-/* ---------- Bühne, Cockpit ---------- */
+/* ---------- Bühne ---------- */
 
 export const Buehne = ({ band = true, children }) => (
   <Umgebung name="buehne_tag" bewegt={band} band={band}>
@@ -678,108 +645,4 @@ const Wolke = ({ x, y, g = 1 }) => (
     fill="#efe9d8"
     {...strich}
   />
-);
-/** Leeres Cockpit von innen; schraeg: das Flugzeug neigt sich */
-export const Cockpit = ({ schraeg = 0, children }) => (
-  <>
-    <Flaeche>
-      <rect width={1920} height={1080} fill="#7eb0c6" />
-      <g transform={`rotate(${schraeg} 960 420)`}>
-        <path d="M-400 520H2400V1300H-400Z" fill="#e3dcc6" />
-        <path
-          d="M-400 520Q-200 450 0 500T500 490T1000 500T1500 480T2400 510V600H-400Z"
-          fill="#f4efdf"
-          {...strich}
-        />
-        <Wolke x={420} y={250} g={1.2} />
-        <Wolke x={1290} y={330} g={1.6} />
-        <Wolke x={1720} y={150} g={0.8} />
-      </g>
-      {/* Rahmen der Scheiben */}
-      <path
-        fillRule="evenodd"
-        d="M-20 -20H1940V1100H-20ZM150 610L230 150Q240 120 280 116L900 84V560ZM1020 84L1640 116Q1680 120 1690 150L1770 610L1020 560Z"
-        fill="#46515a"
-        {...strich}
-        strokeWidth={6}
-      />
-      <path
-        d="M190 90Q960 10 1730 90"
-        fill="none"
-        stroke="#6b7882"
-        strokeWidth={10}
-        strokeLinecap="round"
-      />
-      {/* Instrumente */}
-      <path
-        d="M-20 640L300 590Q960 540 1620 590L1940 640V1100H-20Z"
-        fill="#20282e"
-        {...strich}
-        strokeWidth={6}
-      />
-      <path
-        d="M-20 660L300 610Q960 562 1620 610L1940 660"
-        fill="none"
-        stroke="#3b464e"
-        strokeWidth={10}
-      />
-      {[260, 450, 640, 1280, 1470, 1660].map((x, i) => {
-        const y = 716 + Math.abs(x - 960) * 0.035;
-        return (
-          <g key={x}>
-            <circle cx={x} cy={y} r={66} fill="#0e1417" stroke="#8b959b" strokeWidth={8} />
-            <circle cx={x} cy={y} r={70} fill="none" {...strich} />
-            {Array.from({ length: 9 }, (_, k) => {
-              const w = ((k * 30 - 210) / 180) * Math.PI;
-              return (
-                <path
-                  key={k}
-                  d={`M${x + Math.cos(w) * 44} ${y + Math.sin(w) * 44}L${x + Math.cos(w) * 55} ${y + Math.sin(w) * 55}`}
-                  stroke="#dfe5dc"
-                  strokeWidth={4}
-                />
-              );
-            })}
-            <path
-              d={`M${x} ${y}L${x + 40 * Math.cos(i * 1.3 - 1)} ${y + 40 * Math.sin(i * 1.3 - 1)}`}
-              stroke={['#E9B628', '#7fd08a', '#E42441'][i % 3]}
-              strokeWidth={7}
-              strokeLinecap="round"
-            />
-          </g>
-        );
-      })}
-      <rect
-        x={820}
-        y={640}
-        width={280}
-        height={150}
-        rx={12}
-        fill="#0e1417"
-        stroke="#8b959b"
-        strokeWidth={8}
-      />
-      <g transform={`rotate(${schraeg} 960 715)`}>
-        <path d="M850 722H1070" stroke="#7fd08a" strokeWidth={6} />
-        <path
-          d="M900 700H940L960 722L980 700H1020"
-          fill="none"
-          stroke="#E9B628"
-          strokeWidth={7}
-          strokeLinejoin="round"
-        />
-      </g>
-      {Array.from({ length: 14 }, (_, i) => (
-        <circle
-          key={i}
-          cx={795 + i * 26}
-          cy={836}
-          r={8}
-          fill={['#E42441', '#E9B628', '#7fd08a', '#39454c'][(i * 7) % 4]}
-          {...duenn}
-        />
-      ))}
-    </Flaeche>
-    {children}
-  </>
 );

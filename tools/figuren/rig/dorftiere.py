@@ -59,7 +59,7 @@ def hund():
     return svg('dorfhund','20 400 570 620',inh)
 # ---------------------------------------------------------------- Katze: Glueckskatze mit Kerbe im Ohr, wenig beeindruckt
 KATZE=toene(dict(fell='#EFE7DA',rot='#C9762F',dunkel='#3A3336',nase='#C9747A',iris='#A9B83A',weiss='#FFFFFF',ohr='#D79A92'),fell=.83,rot=.76,dunkel=.66)|dict(strich=.72)
-def katze():
+def katze(sitzt=False):
     N=lambda:Teil(KATZE)
     def bein(vorn,fern):
         f='fell_s' if fern else 'fell'; t=N()
@@ -78,6 +78,17 @@ def katze():
     def auge(x,b): return N().f('iris',f'{x-b},768! {x-b*.4},760 {x+b*.4},760 {x+b},766! {x+b*.5},778 {x-b*.5},779').k('linie',x-1,769,2.6,0,8).k('weiss',x-3,765,1.6,0).l(f'{x-b-2},769! {x-b*.4},760.5 {x+b*.4},760 {x+b+2},765',3).l(f'{x-b},770 {x-b*.4},779 {x+b*.5},778 {x+b},768',1.6)
     auf=str(auge(92,12))+str(auge(140,12)); zu=str(N().ls(['79,770 92,776 105,769','127,769 140,776 153,768'],3)); halb=auf+str(N().f('dunkel','78,772! 80,758 92,756 105,760! 105,769!').f('rot','127,769! 128,759 140,756 153,758! 153,768!').ls(['79,772 105,769','127,769 153,768'],3))
     kopf_=g('kopf',138,824,g('ohren',118,724,str(ohren))+str(kopf)+zustand('auge_offen',auf)+zustand('auge_halb',halb,True)+zustand('auge_zu',zu))
+    if sitzt:
+        # Sitzend von schraeg vorn: eine Pfote schiebt etwas an, der Schwanz haengt ueber die Kante unter der Standlinie
+        haengt=N().fl('dunkel','250,956! 292,954 322,982 322,1030 306,1078 308,1112 328,1124 344,1108! 354,1122 340,1148 308,1148 284,1122 282,1076 296,1030 290,1004 252,1002!').sch('dunkel_s',('322,984 322,1030 306,1078 308,1110',8)).ls(['290,1046 300,1052 312,1048','283,1086 294,1090 304,1086','292,1126 302,1122 310,1114'],1.5)
+        S='106,826! 96,872 100,920 112,966 126,1000! 268,1000! 294,980 300,938 284,894 252,860 214,834 172,812!'
+        leib=N().fl('fell',S).f('rot','194,824! 236,848 268,876 285,896! 262,914 226,896 198,864').sch('fell_s',('160,840 172,900 176,960 172,1000',-10)).fell('fell_s',('118,850 120,872','130,858 132,882','144,852 146,874','124,888 126,908','138,894 140,912'),2.4).fell('rot_s',('222,850 226,866','240,862 246,878','256,880 260,894'),2.2).l(S,3,True)
+        keule=N().fl('fell','194,1001! 184,958 198,920 236,906 270,924 284,964 270,1001!').f('dunkel','238,908! 270,925 283,964 270,999! 250,990 242,960 250,934').sch('fell_s',('198,922 186,958 194,998',-7)).l('194,1001 184,958 198,920 236,906 270,924 284,964 270,1001',3)
+        fuss=N().fl('fell','172,1003! 168,988 186,979 220,983 232,1003!').ls(['182,1002 183,992','194,1002 195,991'],1.4)
+        stuetze=N().fl('fell','122,892! 128,940 126,974! 114,982 108,994 114,1003! 150,1003! 158,994 156,968 164,892!').ls(['122,1002 123,992','133,1002 134,991'],1.4).sch('fell_s',('163,900 157,966 156,992',7)).f('fell','120,880! 166,880! 164,906 122,906')
+        pfote=N().fl('fell','108,858! 84,884 56,898 32,902! 14,900 2,912 6,928 22,936 42,932! 76,928 112,918 136,900!').ls(['6,918 18,919','9,928 21,926'],1.4).sch('fell_s',('136,900 112,918 76,928 42,932',6)).f('fell','106,850! 142,850! 142,896 116,898')
+        inh=g('schwanz',268,980,str(haengt))+g('rumpf',215,1000,str(leib)+str(keule)+str(fuss)+str(stuetze))+g('pfote',122,880,str(pfote))+kopf_
+        return svg('dorfkatze-sitzt','-10 690 370 470',inh)
     inh=g('schwanz',312,850,str(schwanz))+g('bein_vorn_fern',140,880,f'<g transform="translate(26 -4)">{bein(True,True)}</g>')+g('bein_hinten_fern',290,880,f'<g transform="translate(-30 -4)">{bein(False,True)}</g>')
     naht=lambda x,y,a,b:str(N().k('fell',x,y,a,0,b))
     inh+=g('rumpf',215,866,str(rumpf))+g('bein_vorn_nah',138,880,bein(True,False)+naht(138,878,22,15))+g('bein_hinten_nah',290,880,bein(False,False)+naht(288,872,28,17))+kopf_
@@ -126,4 +137,4 @@ def schrat():
     inh=str(fuss)+g('stamm',0,950,g('ast',-78,566,str(ast)+g('zweige',-149,656,str(hand)))+g('arm_schwengel',130,490,str(schwengel))+str(stamm)
      +str(ges)+zustand('augen_offen',str(auge(-38))+str(auge(38)),True)+zustand('augen_zu',str(zu(-38))+str(zu(38)))+str(falten)+str(bart)+zustand('mund_zu',str(mund(0)),True)+zustand('mund_offen',str(mund(16)))+str(rohr)+g('tropfen',91,650,str(tropfen))+str(nase)+g('brauen',0,484,str(brauen))+g('hut',0,440,str(hut)+'<g transform="translate(-20 12)">'+g('pilz',72,370,str(pilz))+'</g>'))
     return svg('dorfschrat','-330 -140 660 1180',inh)
-TIERE=dict(dorfhund=hund,dorfkatze=katze,dorfschrat=schrat)
+TIERE=dict(dorfhund=hund,dorfkatze=katze,dorfschrat=schrat)|{'dorfkatze-sitzt':lambda:katze(True)}

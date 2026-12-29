@@ -243,6 +243,106 @@ export const Haufen = ({ fliege, ...ort }) => (
   </Teil>
 );
 
+/** Haufen, der auf einem runden Kopf liegt: sackt der Wölbung nach und steckt im Fell. Nullpunkt = Scheitel des Kopfes. */
+export const Kronhaufen = (ort) => (
+  <Teil {...ort}>
+    {/* Schatten im Fell */}
+    <path
+      d="M-140 38Q-120 76 -62 88Q-44 100 -26 92Q30 100 74 86Q128 72 146 36Q80 10 0 10T-140 38Z"
+      fill="#4e5150"
+    />
+    <path
+      d="M-136 30Q-146 4 -112 -10Q-94 -22 -92 -32Q-92 -58 -62 -66Q-60 -98 -26 -106Q-6 -120 -10 -144Q26 -128 28 -102Q58 -98 62 -70Q92 -62 94 -34Q104 -18 118 -10Q148 8 138 30Q126 54 92 60Q84 78 70 66Q36 74 4 72Q-6 98 -26 92Q-42 88 -40 68Q-108 62 -136 30Z"
+      fill="#9a6230"
+      {...strich}
+      strokeWidth={6}
+    />
+    <path
+      d="M28 -102Q58 -98 62 -70Q92 -62 94 -34Q104 -18 118 -10Q148 8 138 30Q126 54 92 60Q84 78 70 66Q48 71 28 72Q84 50 84 14Q74 -4 58 -10Q70 -34 38 -48Q44 -78 14 -88Q24 -94 28 -102Z"
+      fill="#5e3818"
+    />
+    {/* Die Windungen wölben sich wie der Kopf darunter */}
+    <path
+      d="M-112 -10Q-50 26 24 22Q88 18 118 -10M-92 -32Q-48 -6 10 -10Q66 -14 94 -34M-62 -66Q-30 -46 8 -49Q44 -52 62 -70M-26 -106Q-6 -92 28 -102"
+      fill="none"
+      stroke={L}
+      strokeWidth={5}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-116 24Q-112 34 -98 40M-104 8Q-88 18 -70 22M-74 -40Q-70 -30 -56 -24M-46 -76Q-40 -68 -28 -64M-24 66Q-26 76 -22 80"
+      fill="none"
+      stroke="#d69a58"
+      strokeWidth={8}
+      strokeLinecap="round"
+    />
+    {/* Fell, das über den Rand steht */}
+    <path
+      d="M-150 60Q-140 36 -122 22L-118 62ZM-96 84Q-94 58 -84 44L-70 86ZM30 92Q34 66 44 54L58 90ZM104 78Q108 52 122 36L134 66ZM-4 92Q2 78 8 70L18 94Z"
+      fill="#a3a7a5"
+    />
+    <path
+      d="M-142 60Q-136 40 -122 22M-130 64Q-126 44 -114 32M-92 84Q-92 62 -84 44M-80 86Q-80 66 -70 52M34 92Q36 70 44 54M48 92Q50 74 60 62M108 76Q110 54 122 36M122 70Q126 52 138 42M0 94Q2 80 8 70"
+      fill="none"
+      stroke="#3b3f3e"
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-136 62Q-131 42 -118 27M-86 85Q-86 64 -77 48M41 92Q43 72 52 58M115 73Q118 53 130 39"
+      fill="none"
+      stroke="#d5d9d6"
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
+  </Teil>
+);
+
+/** Tasse, die gerade über die Kante geschoben wird, der Kaffee ist schon draußen */
+export const Kippt = (ort) => (
+  <Teil {...ort}>
+    <g transform="rotate(-38)">
+      <path d="M26 -40Q58 -44 56 -16Q52 10 22 4" fill="none" stroke={L} strokeWidth={15} />
+      <path d="M26 -40Q58 -44 56 -16Q52 10 22 4" fill="none" stroke="#efe6cc" strokeWidth={7} />
+      <path d="M-34 -56L-26 22Q0 32 26 22L34 -56Z" fill="#efe6cc" {...strich} />
+      <path d="M14 -52H34L26 22Q18 27 8 28Z" fill="#b9ae90" />
+      <text x={-3} y={2} fontFamily="Blaka" fontSize={32} fill="#002808" textAnchor="middle">
+        JD
+      </text>
+      <ellipse cx={0} cy={-56} rx={34} ry={11} fill="#3b2213" {...strich} />
+    </g>
+    <path
+      d="M-62 -30Q-40 -42 -14 -62Q-30 -34 -44 -14Q-50 12 -46 40Q-42 66 -56 72Q-72 70 -68 46Q-64 22 -74 4Q-84 -14 -62 -30Z"
+      fill="#5c3a22"
+      {...strich}
+    />
+    <path
+      d="M-60 -18Q-66 0 -58 18"
+      fill="none"
+      stroke="#a8703c"
+      strokeWidth={5}
+      strokeLinecap="round"
+    />
+    <path
+      d="M-86 58Q-98 76 -86 82Q-74 80 -86 58ZM-40 84Q-50 102 -40 108Q-28 104 -40 84Z"
+      fill="#5c3a22"
+      {...strich}
+    />
+  </Teil>
+);
+
+/** Kopfhörer mit Sprechbügel für die Katze, Nullpunkt = Scheitel */
+export const Kopfhoerer = (ort) => (
+  <Teil {...ort}>
+    <path d="M-52 52Q-50 -4 4 -6Q58 -4 56 50" fill="none" stroke={L} strokeWidth={17} />
+    <path d="M-52 52Q-50 -4 4 -6Q58 -4 56 50" fill="none" stroke="#E9B628" strokeWidth={10} />
+    <path d="M-66 38Q-50 30 -42 42V74Q-50 86 -66 78Q-74 58 -66 38Z" fill="#E42441" {...strich} />
+    <path d="M46 40Q58 30 70 38Q78 58 70 78Q56 86 46 74Z" fill="#E42441" {...strich} />
+    <path d="M-60 80Q-58 104 -26 102" fill="none" stroke={L} strokeWidth={6} />
+    <ellipse cx={-22} cy={101} rx={10} ry={7} fill={L} />
+  </Teil>
+);
+
 /** Aufgerollte Klorolle, das Papier läuft davon */
 export const Klorolle = (ort) => (
   <Teil {...ort}>
