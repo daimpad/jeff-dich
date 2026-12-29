@@ -115,6 +115,16 @@ export function Film() {
             </Sequence>
           );
         }
+        if (name === 'Flug') {
+          const Flug = NACH_NAME.Flug;
+          return (
+            <Sequence key={name} from={f(beginn)} durationInFrames={f(beginn + dauer) - f(beginn)}>
+              <Lauf.Provider value={{ dauer, saetze }}>
+                <Flug />
+              </Lauf.Provider>
+            </Sequence>
+          );
+        }
         const daten = { dauer, saetze };
         const kamera = {
           quer: wegpunkte(SCHNITT[name], dauer, 1),

@@ -697,8 +697,8 @@ export const Unterwelt = ({
 
 /* ---------- Bühne ---------- */
 
-export const Buehne = ({ band = true, children }) => (
-  <Umgebung name="buehne_tag" bewegt={band} band={band}>
+export const Buehne = ({ band = true, ohne, children }) => (
+  <Umgebung name="buehne_tag" bewegt={band} band={band} ohne={ohne}>
     {children}
   </Umgebung>
 );

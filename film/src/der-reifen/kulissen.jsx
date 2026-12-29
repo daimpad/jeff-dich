@@ -607,7 +607,14 @@ const FELD =
   'M250 -30L1960 -30L1960 780Q1780 800 1690 870Q1590 950 1560 1110L330 1110Q250 900 190 700Q240 380 250 -30Z';
 
 /** Feld von oben: kreis 0 bis 1 ist der Anteil der gefahrenen Runde. buehne steht in der Mitte 960/540. */
-export const FeldOben = ({ zeit = 'tag', kreis = 1, buehne = true, zweiter, children }) => {
+export const FeldOben = ({
+  zeit = 'tag',
+  kreis = 1,
+  buehne = true,
+  dach = 1,
+  zweiter,
+  children,
+}) => {
   const f = KORN[zeit];
   const nacht = zeit === 'nacht';
   const g = (farbe) => (nacht ? ton(farbe, '#0b1a1c', 0.5) : farbe);
@@ -780,8 +787,8 @@ export const FeldOben = ({ zeit = 'tag', kreis = 1, buehne = true, zweiter, chil
           )}
           {zweiter}
         </Rau>
-        {buehne && (
-          <g transform="translate(960 540)">
+        {buehne && dach > 0 && (
+          <g transform={`translate(960 540) translate(0 84) scale(1 ${dach}) translate(0 -84)`}>
             <BuehneOben zeit={zeit} />
           </g>
         )}
@@ -792,8 +799,8 @@ export const FeldOben = ({ zeit = 'tag', kreis = 1, buehne = true, zweiter, chil
   );
 };
 /** Der nächste Kreis, Mitte x/y; u: gefahrener Anteil */
-export const KleinerKreis = ({ x = 1500, y = 250, r = 150 }) => {
-  const f = KORN.tag;
+export const KleinerKreis = ({ x = 1500, y = 250, r = 150, zeit = 'tag' }) => {
+  const f = KORN[zeit];
   const k = r / 310;
   return (
     <g transform={`translate(${x} ${y}) scale(${k}) translate(-960 -540)`}>

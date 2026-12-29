@@ -1,5 +1,5 @@
 {
-  "dauer": 178.467,
+  "dauer": 179.767,
   "bilder": [
     {
       "name": "Schraube",
@@ -139,11 +139,16 @@
     {
       "name": "Schluss",
       "ab": 169.467,
-      "dauer": 4.5
+      "dauer": 2.2
+    },
+    {
+      "name": "Flug",
+      "ab": 171.667,
+      "dauer": 3.6
     },
     {
       "name": "Termin",
-      "ab": 173.967,
+      "ab": 175.267,
       "dauer": 4.5
     }
   ],
@@ -363,7 +368,7 @@
       "wer": "ufokind",
       "text": "Jeff dich.",
       "von": 2.2,
-      "bis": 2.73
+      "bis": 2.72
     },
     {
       "bild": "Verweigert",

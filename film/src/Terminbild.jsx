@@ -16,7 +16,7 @@ const NACHT = '#0b1113';
 /** Lage der Wortmarke auf dem Bühnendach, in Einheiten der Szene: Mitte und Breite. */
 const DACH = { x: 961, y: 370, breite: 328 };
 /** buehne: Größe der Szene und ihre linke obere Ecke im Bild. logo, datum, ort: Mitte und Größe im Bild. */
-const LAGE = {
+export const LAGE = {
   quer: {
     buehne: { mass: 1, x: 0, y: 0 },
     logo: { x: 555, y: 226, breite: 690 },

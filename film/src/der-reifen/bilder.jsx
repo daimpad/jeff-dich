@@ -1,9 +1,11 @@
+import { useVideoConfig } from 'remotion';
 import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { nickenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../Element.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { huschen, kriechen } from '../muffgang.js';
-import { Terminbild } from '../Terminbild.jsx';
+import { LAGE, Terminbild } from '../Terminbild.jsx';
+import { useFormat } from '../format.js';
 import { Umgebung } from '../Umgebung.jsx';
 import { Flaeche, Ort as FesterOrt } from '../danke-fuers-holz/helfer.jsx';
 import { Buehne, BuehneFern, Grasrand, Wiesenblick } from '../klo-vier/kulissen.jsx';
@@ -33,6 +35,7 @@ const { BuehneHinten, FeldOben, Huegel, KleinerKreis, Kornfeld, Kornrand, Trecke
   lebendig(K);
 const { Fahrtwind, Laut, Staub } = lebendig(M);
 const Ort = lebt(FesterOrt);
+const { Klappstuhl } = lebendig({ Klappstuhl: Requisiten.Klappstuhl });
 const Verpufft = lebt(Zerstieben);
 
 /** Im Storyboard der Bildausschnitt, im Film führt film.jsx die Kamera */
@@ -113,6 +116,20 @@ const R = {
     );
   }),
 };
+R.Paket = lebt(function MitGesichtern({
+  breit = 'gelangweilt_vorn',
+  klein = 'meckert_vorn',
+  ...mehr
+}) {
+  const lauf = useLauf();
+  return (
+    <Requisiten.Paket
+      breit={muffbild(breit, 'breit', lauf)}
+      klein={muffbild(klein, 'klein', lauf)}
+      {...mehr}
+    />
+  );
+});
 /** Rollwinkel in Grad nach dem Weg, damit der Reifen nicht rutscht */
 const rollwinkel = (weg, mass) => ((weg / (152 * mass)) * 180) / Math.PI;
 /** Reifen auf gerader Strecke: x und dreh im Film, von a mit tempo Einheiten je Sekunde ab der Sekunde ab */
@@ -605,24 +622,71 @@ const Parkplatz = () => (
     </Kornfeld>
   </Blick>
 );
-const Einladung = () => (
-  <Blick x={990} y={570} hoehe={370}>
-    <Buehne band={false}>
-      <F
-        n="saengerin"
-        licht="buehne_tag"
-        blick="rechts"
-        x={860}
-        y={935}
-        basis={600}
-        pose={seite(
-          { kopf: 2, oberarm_fern: 76, unterarm_fern: 20 },
-          { braue: 0.6, winkel: 1, auf: 0.35 },
-        )}
-      />
-    </Buehne>
-  </Blick>
+/** Gegenschuss der Einladung: von der Bühne aus gesehen steht die Familie vor ihrem Ufo */
+const GEGENSCHUSS = [1.55, 2.75];
+const Eingeladen = () => (
+  <Kornfeld buehne={false}>
+    <R.Ufo x={1180} y={850} mass={0.86} vorzelt />
+    <R.Klappstuhl x={690} y={950} mass={0.9} />
+    <P
+      n="ufomutter"
+      x={840}
+      y={1060}
+      basis={600}
+      pose={tut(GESTE.huefte('rechts'), { ...STAUNEN, auf: 0.15 }, 0.7, 4)}
+    />
+    <P
+      n="ufovater"
+      x={1110}
+      y={1062}
+      basis={600}
+      pose={von(tut(GESTE.klatschen, FREUDE, -0.5, -3), (z) =>
+        tut(z < 1.95 ? GESTE.frei : GESTE.klatschen, z < 1.95 ? STAUNEN : FREUDE, -0.5, -3),
+      )}
+    />
+    <P n="ufokind" x={1370} y={1062} basis={600} pose={tut(GESTE.jubel, FREUDE, -0.3, 4)} />
+  </Kornfeld>
 );
+const Einladung = () => {
+  const { film, t } = useLauf();
+  if (film && t >= GEGENSCHUSS[0] && t < GEGENSCHUSS[1]) return <Eingeladen />;
+  const los = film && t >= GEGENSCHUSS[1];
+  return (
+    <Blick x={1130} y={760} hoehe={640}>
+      <Buehne ohne="saengerin">
+        <F
+          n="saengerin"
+          licht="buehne_tag"
+          blick="rechts"
+          x={850}
+          y={778}
+          basis={305}
+          pose={seite(
+            { kopf: 5, oberarm_fern: 62, unterarm_fern: 16 },
+            { braue: 0.6, winkel: 1, auf: 0.35 },
+          )}
+        />
+        <Klappstuhl x={1560} y={1062} mass={0.72} />
+        {[
+          ['ufokind', 1080, 1040, GESTE.jubel, GESTE.frei],
+          ['ufomutter', 1235, 1062, GESTE.hoch('links'), GESTE.huefte('rechts')],
+          ['ufovater', 1420, 1066, GESTE.jubel, GESTE.frei],
+        ].map(([n, x, y, danach, zuerst]) => (
+          <Tanz
+            key={n}
+            n={n}
+            blick="hinten"
+            licht="buehne_tag"
+            x={x}
+            y={y}
+            basis={440}
+            pose={los ? danach : zuerst}
+          />
+        ))}
+      </Buehne>
+    </Blick>
+  );
+};
 
 /* ---------- 6. Konzert ---------- */
 
@@ -991,6 +1055,138 @@ const Schluss = () => (
   />
 );
 
+/**
+ * Flug vom zweiten Kreis hinüber zur Bühne und hinunter ins Schlussbild, ohne Schnitt. Erst liegt das Feld flach vor der Kamera,
+ * dabei wird es Nacht. Dann kippt der Boden nach hinten weg (rotateX), und die Bühne richtet sich auf dem Feld auf.
+ * film.jsx setzt das Bild ohne Kamera. Am Ende steht die Bühne genau dort, wo Terminbild sie zeigt.
+ */
+const FerneBuehne = () => (
+  <Umgebung name="buehne_nacht" bewegt ohne="buehne-hinten licht buehne-vorn" />
+);
+const BuehneFrei = ({ schrift }) => (
+  <Umgebung
+    name="buehne_nacht"
+    bewegt
+    band
+    ohne={`himmel gestirn milane wolken huegel-fern wald acker feld${schrift ? '' : ' wortmarke'}`}
+  />
+);
+const RUEBER = [0, 1.7];
+const RUNTER = [1.35, 3.1];
+const ANKUNFT = [3.05, 3.4];
+const Flug = () => {
+  const { t } = useLauf();
+  const { width, height } = useVideoConfig();
+  const hoch = useFormat() === 'hoch';
+  const { x, y, mass } = LAGE[hoch ? 'hoch' : 'quer'].buehne;
+  const [ziel_x, ziel_y] = [x + 960 * mass, y + 905 * mass];
+  const weich = (a, b, ab, bis) => zug(t, ab, bis, a, b);
+  const kipp = weich(0, 1, ...RUNTER);
+  const winkel = 86 * kipp;
+  // Von oben sieht man das Dach; je flacher der Blick, desto schmaler wird es über der Bühnenfront
+  const dach = Math.max(0, 1 - kipp / 0.3);
+  // Maßstab des Felds: am Ende ist die Bühne von oben so breit wie die aufgerichtete
+  const start = height / (hoch ? 1080 : 1000);
+  const gross = start * ((4.1 * mass) / start) ** weich(0, 1, 0.5, RUNTER[1]);
+  // Punkt des Felds unter dem Fußpunkt der Bühne
+  const fx = weich(hoch ? 1230 : 1180, 960, ...RUEBER);
+  const fy = weich(hoch ? 540 : 520, 626, ...RUEBER);
+  const px = weich(width / 2, ziel_x, ...RUEBER);
+  const py = weich(height / 2, ziel_y, ...RUNTER);
+  const boden = (inhalt, sicht) => (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: 1920,
+        height: 1080,
+        opacity: sicht,
+        transformOrigin: '0 0',
+        transform: `translate(${px}px, ${py}px) rotateX(${winkel}deg) scale(${gross}) rotate(${6 * kipp}deg) translate(${-fx}px, ${-fy}px)`,
+      }}
+    >
+      {inhalt}
+    </div>
+  );
+  const nacht = gerade(t, 0.2, 1.3, 0, 1);
+  const zweiter = (zeit) => (
+    <>
+      <KleinerKreis zeit={zeit} />
+      <TreckerOben
+        rad
+        zeit={zeit}
+        x={1500 + 150 * Math.sin(3.6 + t * 0.8)}
+        y={250 - 150 * Math.cos(3.6 + t * 0.8)}
+        dreh={((3.6 + t * 0.8) * 180) / Math.PI}
+        mass={0.95}
+      />
+    </>
+  );
+  const buehne = (kinder) => (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: 1920,
+        height: 1080,
+        transformOrigin: '0 0',
+        transform: `translate(${x}px, ${y}px) scale(${mass})`,
+      }}
+    >
+      {kinder}
+    </div>
+  );
+  return (
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#16291f' }}>
+      {/* Himmel und Hügel kommen von oben ins Bild, sobald die Kamera sich senkt */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: '#0b1113',
+          transform: `translateY(${-height * 1.02 * (1 - weich(0, 1, RUNTER[0] + 0.35, RUNTER[1]))}px)`,
+        }}
+      >
+        {buehne(<FerneBuehne />)}
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          perspective: 1500,
+          perspectiveOrigin: `50% ${hoch ? 60 : 50}%`,
+        }}
+      >
+        {nacht < 1 && boden(<FeldOben zweiter={zweiter('tag')} />, 1)}
+        {nacht > 0 &&
+          boden(<FeldOben zeit="nacht" dach={dach} zweiter={zweiter('nacht')} />, nacht)}
+        {kipp > 0.02 && (
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              width: 1920,
+              height: 1080,
+              transformOrigin: '0 0',
+              transform: `translate(${px}px, ${py}px) rotateX(${winkel - 86}deg) scale(${gross / 4.1}) translate(-960px, -905px)`,
+            }}
+          >
+            <BuehneFrei schrift={t < ANKUNFT[0] + 0.15} />
+          </div>
+        )}
+      </div>
+      {/* Zuletzt kommt das Publikum des Schlussbilds dazu, damit der Übergang ohne Sprung läuft */}
+      {t > ANKUNFT[0] && (
+        <div style={{ position: 'absolute', inset: 0, opacity: gerade(t, ...ANKUNFT, 0, 1) }}>
+          <Terminbild ab={99} />
+        </div>
+      )}
+    </div>
+  );
+};
 /** Standbild des gemeinsamen Schlussbilds, im Film setzt film.jsx es ohne Kamera */
 const Termin = () => <Terminbild ab={-6} />;
 
@@ -1210,6 +1406,11 @@ export const SZENEN = [
         [[BM, 'Gern geschehen.']],
       ],
       ['Von oben', Schluss, 'Der nächste Kreis.'],
+      [
+        'Flug',
+        Flug,
+        'Von oben hinüber zum Festival, es wird Nacht. Dann kippt die Kamera und fliegt hinunter ins Schlussbild.',
+      ],
       ['Totale', Termin, 'Der Termin: Bühne, Band und Publikum, davor Logo, Datum und Ort.'],
     ],
   },
@@ -1245,5 +1446,6 @@ export const NACH_NAME = {
   ImSchlepp,
   Geplatzt,
   Schluss,
+  Flug,
   Termin,
 };
