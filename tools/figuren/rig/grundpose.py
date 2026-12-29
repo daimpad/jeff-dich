@@ -1,9 +1,10 @@
-"""Ruhehaltung im Rollstuhl: steht als data-grund im SVG (die Steuerung geht davon aus) und ist schon eingerechnet,
+"""Ruhehaltung im Rollstuhl oder mit einem Instrument: steht als data-grund im SVG (die Steuerung geht davon aus) und ist schon eingerechnet,
 damit die Datei auch ohne Steuerung richtig aussieht."""
 import json,re
 from rollstuhl import BODEN
 UNTEN=1007 # hier stehen die Sohlen der stehenden Figuren
-def svg(fig,mehr,box,grund,inhalt,sicht):
+def svg(fig,mehr,box,grund,inhalt,sicht,hub=UNTEN-BODEN):
+    """hub: Versatz nach unten; stehende Figuren mit eigener Ruhehaltung der Arme brauchen keinen (0)"""
     seite=sicht=='seite'
     def drehe(m):
         t,x,y=m[1],m[2],m[3]; w=grund.get(t,0)
@@ -18,4 +19,9 @@ def svg(fig,mehr,box,grund,inhalt,sicht):
     i=re.sub(r'<g data-kurz="(\w+)" data-px="([-\d.]+)" data-py="([-\d.]+)" data-achse="([-\d.]+)">',kurz,i)
     i=re.sub(r'<g data-schub="(\w+)" data-dx="([-\d.]+)" data-dy="([-\d.]+)">',schub,i)
     i=re.sub(r'<g data-flicken="(\w+)">',lambda m:m[0] if grund.get('kurz_'+m[1],1)>.72 else m[0][:-1]+' display="none">',i)
-    return f"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"{box}\" data-figur=\"{fig}\"{mehr} data-grund='{json.dumps(grund,separators=(',',':'))}' stroke-linejoin=\"round\" stroke-linecap=\"round\"><g transform=\"translate(0 {UNTEN-BODEN})\">{i}</g></svg>"
+    def hand(m):
+        q=m[2]; an,aus='data-variante="faust" data-seite="a"','data-variante="offen" data-seite="a"'
+        return m[1]+q.replace(an+' display="none"','#an').replace(aus,aus+' display="none"').replace('#an',an)
+    for s_ in('links','rechts'):
+        if grund.get('hand_form_'+s_)=='faust': i=re.sub(r'(<g data-teil="hand_'+s_+r'"[^>]*>)(.*?)(?=<g data-teil=|$)',hand,i,flags=re.S)
+    return f"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"{box}\" data-figur=\"{fig}\"{mehr} data-grund='{json.dumps(grund,separators=(',',':'))}' stroke-linejoin=\"round\" stroke-linecap=\"round\"><g transform=\"translate(0 {hub})\">{i}</g></svg>"

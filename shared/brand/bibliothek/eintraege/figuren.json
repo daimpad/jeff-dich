@@ -61,5 +61,12 @@
     "thema": "figuren",
     "datei": "figuren/rigs/brillenfigur_front.svg",
     "steuerung": "figuren/rigs.html"
+  },
+  {
+    "id": "pinkfigur",
+    "titel": "Figur mit Ukulele",
+    "thema": "figuren",
+    "datei": "figuren/rigs/pinkfigur_front.svg",
+    "steuerung": "figuren/rigs.html"
   }
 ]
