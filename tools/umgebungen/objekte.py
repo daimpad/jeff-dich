@@ -2,6 +2,7 @@
 
 import math
 
+from bewegung import lebt, nur_bewegt, rege
 from motive import anarchie, logo, regenbogenflagge
 from rock import (
     BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, CI_GOLD, CI_GRUEN, CI_LILA, CI_LILA_L, GUSS, GUSS_L, LEINEN, LEINEN_L, MESSING, MESSING_L, NADEL_L, OLIV_L, PECH, PECH_L,
@@ -103,7 +104,7 @@ def laubbaum(p, h=130, seed=1):
     hell, dunkel = [], []
     for i, (x, y, r) in enumerate(kr):
         d = 'M' + 'L'.join(pt(c) for c in _laub(x, y - r * 0.08, r * 0.96, wuerfel(i + 50), 15)) + 'Z'
-        o += fl('M' + 'L'.join(pt(c) for c in _laub(x + r * 0.07, y + r * 0.1, r * 1.04, wuerfel(i + 50), 15)) + 'Z', LINIE) + fl(d, p['laub'] if i % 3 else p['laub2'])
+        bueschel = fl('M' + 'L'.join(pt(c) for c in _laub(x + r * 0.07, y + r * 0.1, r * 1.04, wuerfel(i + 50), 15)) + 'Z', LINIE) + fl(d, p['laub'] if i % 3 else p['laub2'])
         k = max(5, int(r / (1.9 * e)))
         hell, dunkel = [], []
         for _ in range(k):
@@ -116,7 +117,7 @@ def laubbaum(p, h=130, seed=1):
             a = (x + math.cos(w) * r * g, y + math.sin(w) * r * g)
             l, v = r * z.uniform(0.3, 0.55), w + math.pi + z.uniform(-0.7, 0.7)
             dunkel.append((a, (a[0] + math.cos(v) * l, a[1] + math.sin(v) * l), max(1.4 * e, r * 0.11), 0.14))
-        o += schn(dunkel, LINIE) + schn(hell, OLIV_L)
+        o += rege('schaukeln', bueschel + schn(dunkel, LINIE) + schn(hell, OLIV_L), i * 0.83, um=(q, -h * 0.4), grad=1.3, name='laub')
     return o
 
 
@@ -188,7 +189,7 @@ def basaltsaeulen(p, hoehen=(150, 215, 270, 330, 300, 240, 180, 120), glut=True,
             lauf = [(x + b + nei * 0.5 + z.uniform(-1, 1), -t * 0.82), (x + b - 2.5, -t * 0.62), (x + b + 2, -t * 0.42), (x + b - 1.5, -t * 0.22), (x + b, -t * 0.04)]
             glutfugen += fl(strom(lauf, [0.6, 7, 5, 8.5, 2]), LAVA) + fl(strom(lauf, [0.2, 2.8, 1.6, 3.6, 0.6]), GOLD)
         x += b
-    o += glutfugen
+    o += rege('glimmen', glutfugen, name='glut')
     if schutt:
         w = sum(breiten) / 2
         for xx, g in ((-w + 6, 17), (-w + 44, 11), (-w * 0.35, 14), (w * 0.1, 11), (w * 0.52, 18), (w - 24, 12), (w + 8, 15)):
@@ -227,8 +228,8 @@ def haus(p, b=120, tuer=True, rauch=False):
     s = b / 120
     o = ''
     if rauch:
-        for x, y, r in ((36, -146, 6), (42, -158, 9), (53, -170, 12), (69, -178, 9)):
-            o += stueck(rad_d(x, y, r, a=0.07, m=11), p['dampf'], None, 0.7, 2.5, 0.8)
+        for i, (x, y, r) in enumerate(((36, -146, 6), (42, -158, 9), (53, -170, 12), (69, -178, 9))):
+            o += rege('rauch', stueck(rad_d(x, y, r, a=0.07, m=11), p['dampf'], None, 0.7, 2.5, 0.8), i * 1.3, name='rauch')
     # Schornstein
     o += stueck(rau([(26, -96), (25, -138), (40, -139), (41, -90)]), BRUCH, BRUCH_L, 0.9, 3) + kratzer((27, -132, 11, 34), 6, LINIE, 2, (5, 10), (1, 1.5), 3) + stueck(viereck(22, -143, 22, 6), BRUCH, BRUCH_L, 0.8, 1.5)
     # Längswand im Schatten
@@ -348,14 +349,16 @@ def aussichtsturm(p):
 @technik
 def scheinwerfer(farbe=GOLD, w=0):
     """PAR-Scheinwerfer: verbeulter Topf, Bügel mit Schelle, Torblenden."""
-    o = platt(viereck(-8, -18, 16, 12, 0.6), STAHL, 0.8) + niete(0, -12, 2)
+    klemme = platt(viereck(-8, -18, 16, 12, 0.6), STAHL, 0.8) + niete(0, -12, 2)
+    o = nur_bewegt(rege('glimmen', gluehen(0, 48, 24, farbe, 0.2), name='schein'))
     o += stange([(-19, 14), (-20, -4), (-10, -9), (10, -9), (20, -4), (19, 14)], 3.4)
     for s in (-1, 1):
         o += stueck(rau([(s * 18, 40), (s * 34, 52), (s * 31, 63), (s * 14, 47)], 0.6), PECH, PECH_L, 1, 2.5)
     topf = rau([(-12, 0), (-16, 5), (-15, 16), (-18, 24), (-21, 43), (-10, 47), (10, 47), (21, 43), (18, 24), (15, 16), (16, 5), (12, 0)], 0.5, 14)
     o += stueck(topf, GUSS, None, 1.1, 0, 1, fl(rau([(5, -4), (4, 14), (8, 30), (7, 50), (30, 50), (30, -4)], 1, 8), PECH) + schn([((-11, 4), (-10, 14), 2), ((-12, 22), (-16, 41), 3), ((-7, 24), (-8, 42), 1.6), ((-1, 26), (0, 40), 1)], GUSS_L) + schn([((-17, 15), (17, 16), 2.4, 0.02), ((-18, 22), (18, 23), 2.4, 0.02)] + [((x, 3), (x, 13), 1.8, 0) for x in (-6, 0, 6, 11)], LINIE))
     o += platt(rad_d(0, 44, 20, 6.4), farbe, 1.1) + schn([((-15, 44), (-2, 40.5), 2.4, -0.1), ((-10, 47), (2, 47), 1.2, 0.05)], '#FBF6E9')
-    return f'<g transform="rotate({w})">{o + niete(-18.5, 13, 3) + niete(18.5, 13, 3)}</g>'
+    o += niete(-18.5, 13, 3) + niete(18.5, 13, 3)
+    return f'<g transform="rotate({w})">{klemme}{rege("schaukeln", o, um=(0, -8), d=6, grad=9, name="lampe")}</g>'
 
 
 @technik
@@ -369,12 +372,14 @@ def traverse(x1, x2, y, h=30, feld=32):
 
 def _membran(x, y, r, staub=None):
     """Lautsprecher: Sicke, Trichter, Staubkappe."""
-    o = platt(rad_d(x, y, r), PECH, 1.0) + fl(rad_d(x, y, r * 0.82), LINIE) + fl(rad_d(x - r * 0.04, y - r * 0.05, r * 0.74), GUSS)
+    korb = platt(rad_d(x, y, r), PECH, 1.0) + fl(rad_d(x, y, r * 0.82), LINIE)
+    o = fl(rad_d(x - r * 0.04, y - r * 0.05, r * 0.74), GUSS)
     m = int(max(10, r * 0.9))
     if r > 9:
         o += schn([((x + math.cos(a) * r * 0.36, y + math.sin(a) * r * 0.36), (x + math.cos(a) * r * 0.72, y + math.sin(a) * r * 0.72), r * 0.05, 0) for a in (i * 2 * math.pi / m for i in range(m))], LINIE)
     o += fl(bogen(x, y, r * 0.62, 190, 285, r * 0.09) + bogen(x, y, r * 0.93, 185, 300, r * 0.06) + bogen(x, y, r * 0.48, 200, 270, r * 0.06), GUSS_L) + fl(bogen(x, y, r * 0.66, -10, 95, r * 0.22), LINIE)
-    return o + platt(rad_d(x, y, r * 0.3), staub or STAHL, 0.7) + fl(bogen(x, y, r * 0.17, 185, 290, r * 0.1), LEINEN)
+    o += platt(rad_d(x, y, r * 0.3), staub or STAHL, 0.7) + fl(bogen(x, y, r * 0.17, 185, 290, r * 0.1), LEINEN)
+    return korb + rege('puls', o, um=(x, y), s=1.07, name='membran')
 
 
 @technik
@@ -429,13 +434,14 @@ def monitorbox():
 def hublift():
     """Hublift neben der Bühne: barrierefreier Zugang ohne steile Rampe. 120 breit."""
     o = stueck(viereck(-61, -11, 122, 12, 0.7), PECH, PECH_L, 1.1, 2.5) + kratzer((-54, -8, 108, 6), 12, PECH_L, 3, (8, 20), (0.7, 1.3), 2)
-    o += stange([(-46, -12), (46, -44)], 6.4) + stange([(46, -12), (-46, -44)], 6.4) + niete(0, -28, 4.4, MESSING) + ''.join(niete(x, y, 2.6) for x in (-46, 46) for y in (-12, -44))
+    schere = stange([(-46, -12), (46, -44)], 6.4) + stange([(46, -12), (-46, -44)], 6.4) + niete(0, -28, 4.4, MESSING) + ''.join(niete(x, y, 2.6) for x in (-46, 46) for y in (-12, -44))
+    boden, o = o + rege('schere', schere, um=(0, -12), s=0.5, name='schere'), ''
     platte = viereck(-62, -58, 124, 14, 0.8, 16)
     o += stueck(platte, PECH, None, 1.2, 2, 0.6, fl(''.join(f'M{x} -60L{x + 11} -60L{x + 1} -42L{x - 10} -42Z' for x in range(-60, 70, 22)), MESSING) + kratzer((-58, -56, 116, 9), 12, LINIE, 8, (4, 10), (0.8, 1.6), 5))
     for x in (-55, 55):
         o += stange([(x, -58), (x, -128)], 5)
     o += stange([(-55, -94), (55, -94)], 4.2) + stange([(-56, -128), (56, -128)], 6) + niete(-55, -128, 2.4) + niete(55, -128, 2.4)
-    return o + rollizeichen(0, -97, 50)
+    return boden + rege('hub', o + rollizeichen(0, -97, 50), h=16, name='plattform')
 
 
 @technik
@@ -451,8 +457,8 @@ def absperrung(b=150, tuch=True):
         o += stueck(rau([(x - 19, 3), (x - 15, -5), (x + 16, -5), (x + 20, 3)], 0.5), PECH, PECH_L, 1, 1.6)
     if tuch:
         q = b * 0.31
-        o += stueck(rau([(q - 7, -78), (q + 7, -78), (q + 6, -68), (q + 16, -50), (q + 7, -53), (q + 4, -42), (q - 1, -56), (q - 9, -46), (q - 7, -62), (q - 5, -68)], 0.5, 12), CI_LILA, CI_LILA_L, 0.9, 2)
-        o += ''.join(niete(q + a, c, 0.6, LEINEN) for a, c in ((1, -62), (6, -56), (-3, -56)))
+        t = stueck(rau([(q - 7, -78), (q + 7, -78), (q + 6, -68), (q + 16, -50), (q + 7, -53), (q + 4, -42), (q - 1, -56), (q - 9, -46), (q - 7, -62), (q - 5, -68)], 0.5, 12), CI_LILA, CI_LILA_L, 0.9, 2)
+        o += rege('wiegen', t + ''.join(niete(q + a, c, 0.6, LEINEN) for a, c in ((1, -62), (6, -56), (-3, -56))), um=(q, -74), d=3, grad=14, name='tuch')
     return o + grasbueschel((-b * 0.12, b * 0.14), 17)
 
 
@@ -476,8 +482,8 @@ def zelt(p, farbe='#A39A58', dunkel='#5F5A36', zeichen=False):
     o += _plane(rau([(-70, 2), (-44, -24), (-15, -69), (8, -34), (36, 2)], 1, 14), farbe, hell, kratzer((-54, -26, 34, 24), 8, hell, 128, (10, 24), (0.8, 1.8), 5) + kratzer((-8, -30, 30, 26), 8, LINIE, 58, (8, 22), (0.8, 1.6), 6))
     o += fl(rau([(-30, 3), (-22, -20), (-15, -52), (-6, -22), (8, 3)], 0.8, 10), LINIE)
     if p['stern']:
-        o += fl(rau([(-24, 3), (-18, -14), (-15, -40), (-9, -14), (3, 3)], 0.6, 10), GLUT, 0.85)
-    o += _plane(rau([(8, 3), (-6, -22), (-15, -54), (2, -34), (20, -6), (14, -2)], 0.7, 9), farbe, hell, s=2)
+        o += rege('glimmen', fl(rau([(-24, 3), (-18, -14), (-15, -40), (-9, -14), (3, 3)], 0.6, 10), GLUT, 0.85), name='licht')
+    o += rege('wiegen', _plane(rau([(8, 3), (-6, -22), (-15, -54), (2, -34), (20, -6), (14, -2)], 0.7, 9), farbe, hell, s=2), um=(-15, -54), grad=5, name='eingang')
     o += (_flicken(52, -24, 21, PECH, 8) + gesetzt(52, -24, anarchie(14, LEINEN_L), 8) if zeichen else _flicken(54, -23, 13, CI_GOLD, 8))
     return o + grasbueschel((-66, 32, 84), 13)
 
@@ -486,11 +492,11 @@ OBJEKTE = dict(
     vulkan=(vulkan, (-470, -450, 940, 470)), vulkan_mittel=(vulkan_mittel, (-295, -285, 590, 300)), vulkan_klein=(vulkan_klein, (-175, -170, 350, 180)), schlackenkegel=(schlackenkegel, (-330, -300, 690, 315)),
     zwillingsvulkan=(zwillingsvulkan, (-490, -450, 980, 465)), caldera=(caldera, (-490, -300, 1010, 315)),
     basaltkuppe=(basaltkuppe, (-350, -255, 730, 275)), ausbruch=(ausbruch, (-310, -320, 620, 360)), vulkan_ausbruch=(vulkan_ausbruch, (-470, -720, 940, 740)),
-    fichte=(fichte, (-50, -130, 100, 140)), laubbaum=(laubbaum, (-70, -150, 140, 160)), ginster=(ginster, (-150, -145, 300, 160)),
+    fichte=(lambda p: rege('wiegen', fichte(p), grad=1.6, name='baum'), (-50, -130, 100, 140)), laubbaum=(laubbaum, (-70, -150, 140, 160)), ginster=(lambda p: rege('wiegen', ginster(p), grad=2.5, name='busch'), (-150, -145, 300, 160)),
     basaltsaeulen=(basaltsaeulen, (-225, -355, 450, 370)), felsbrocken=(felsbrocken, (-80, -80, 160, 90)),
-    haus=(haus, (-80, -150, 180, 160)), kirche=(kirche, (-60, -325, 240, 335)), kapelle=(kapelle, (-105, -240, 240, 250)),
+    haus=(lambda p: haus(p, rauch=lebt()), (-80, -150, 180, 160), (-80, -198, 180, 208)), kirche=(kirche, (-60, -325, 240, 335)), kapelle=(kapelle, (-105, -240, 240, 250)),
     aussichtsturm=(aussichtsturm, (-85, -390, 170, 400)), zelt=(zelt, (-100, -85, 215, 100)),
-    scheinwerfer=(lambda p: scheinwerfer(), (-42, -25, 84, 95)), linearray=(lambda p: linearray(), (-60, -45, 120, 270)),
+    scheinwerfer=(lambda p: scheinwerfer(), (-42, -25, 84, 95), (-48, -25, 96, 104)), linearray=(lambda p: rege('pendeln', linearray(), um=(0, -40), d=6, grad=0.7, name='kette'), (-60, -45, 120, 270)),
     bassbox=(lambda p: bassbox(), (-65, -95, 130, 108)), monitorbox=(lambda p: monitorbox(), (-60, -45, 160, 58)),
     hublift=(lambda p: hublift(), (-75, -140, 150, 150)),
     absperrung=(lambda p: absperrung(), (-90, -90, 180, 105)),

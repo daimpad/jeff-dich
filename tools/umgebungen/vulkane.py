@@ -6,7 +6,7 @@ Bergkoordinaten beschrieben: u = -1 … 1 von links nach rechts, t = 0 … 1 vom
 
 import math
 
-from bewegung import teil
+from bewegung import glutfluss, nur_bewegt, rege, teil
 from zeichnen import ballung, herz_d, klecks, maske, pfad, poly, pt, rund, setze, strom, wuerfel
 
 LAVA, GLUT, GOLD = '#E33E12', '#F7871D', '#FFB92E'
@@ -183,6 +183,7 @@ def lauf(b, u0, u1, t0, t1, w0, w1, welle=0.09, zunge=True):
 
 
 def zeichne(b, p, grate, laeufe=(), scharten=(), gruen=0.74, krone=True, haupt=None, steine=22, farbe='wiese2', offen=False):
+    ab = len(LINIEN)
     rand = b.rand(scharten)
     form = b.umriss(rand)
     k = b.kr
@@ -218,6 +219,7 @@ def zeichne(b, p, grate, laeufe=(), scharten=(), gruen=0.74, krone=True, haupt=N
     innen += kn
     if krone:
         innen += ueberlauf(b, rand, k * 0.13)
+    innen += nur_bewegt(glutfluss(LINIEN[ab:], 0.4 + b.h / 400))
     return o + maske(form, innen) + (naht(rand) if krone else '') + pfad(b.flanken() if krone else form, 'none')
 
 
@@ -278,7 +280,7 @@ def adern(b, plan):
             alle.append(ader(b, (x - l) / (r - l) * 2 - 1, t, t1, w, du=du, welle=0.02, astende=True))
             LINIEN.append(alle[-1][0])
     formen = [strom(*x) for x in alle]
-    o = ''.join(pfad(d, 'none', 1.5) for d in formen) + ''.join(pfad(d, LAVA, 0) for d in formen)
+    o = ''.join(pfad(d, 'none', 1.5) for d in formen) + ''.join(rege('glimmen', pfad(d, LAVA, 0), i * 0.7, d=6, name='adern') for i, d in enumerate(formen))
     glut = ''
     for pts, ws in alle:
         i = 0
@@ -293,6 +295,7 @@ def adern(b, plan):
 
 def markenvulkan(p, seed, h, breit, krater, strang, fein, haupt=None, offen=False):
     """Symmetrischer Kegel nach dem Vulkan der Marke (szenen/vulkan.svg): sanfte Flanken, verästelte Lavaadern."""
+    ab = len(LINIEN)
     b = Berg(seed, h, (breit - krater) / 2, (breit - krater) / 2, krater, steil=0.42, rau=3 + h / 130, potenz=2.05)
     z = b.z
     m = 11
@@ -332,7 +335,7 @@ def markenvulkan(p, seed, h, breit, krater, strang, fein, haupt=None, offen=Fals
         innen += adern(b, plan)
     saum = [b.p(-1.04 + 2.08 * i / 16, (0.035 if i % 2 else 0.012) * 430 / h + z.uniform(0, 0.012)) for i in range(17)]
     innen += pfad('M' + pt((saum[0][0] - 9, -h - 30)) + rund(saum).replace('M', 'L', 1) + 'L' + pt((saum[-1][0] + 9, -h - 30)) + 'Z', LAVA, 0)
-    innen += ueberlauf(b, rand, krater * 0.16)
+    innen += ueberlauf(b, rand, krater * 0.16) + nur_bewegt(glutfluss(LINIEN[ab:], 0.4 + h / 560))
     return o + pfad(form, p['fels'], 0) + maske(form, innen) + naht(rand) + pfad(b.flanken(), 'none', 1.15)
 
 

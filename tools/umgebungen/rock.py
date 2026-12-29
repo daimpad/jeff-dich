@@ -8,6 +8,7 @@ import math
 import random
 import zlib
 
+from bewegung import nur_bewegt, teil
 from tusche import federn, keile, tusche
 from zeichnen import GRUND, LINIE, _lw, _unruhe, lw, n, neue_id, pt, rund, strom
 
@@ -175,6 +176,7 @@ def fensterlicht(x, y, b, h, f, bogig=False, hof=False):
     o = f'<ellipse cx="{n(x + b / 2)}" cy="{n(y + h / 2)}" rx="{n(b * 1.15)}" ry="{n(h * 0.85)}" fill="{f}" fill-opacity=".14"/>' if hof else ''
     o += platt(d, f, 1.0) + fl(f'M{n(x + b * 0.1)} {n(y + h * 0.95)}L{n(x + b * 0.1)} {n(y + h * 0.6)}L{n(x + b * 0.9)} {n(y + h * 0.95)}Z', FLAMME3, 0.55)
     w = max(1.4, lw(0.5))
+    o += nur_bewegt(teil('falte', fl(d, '#2A1C10'), abs(x) % 6, d=6, name='licht'))
     return o + fl(viereck(x + b / 2 - w / 2, y, w, h, 0.3) + viereck(x, y + h * 0.46, b, w, 0.3), LINIE)
 
 

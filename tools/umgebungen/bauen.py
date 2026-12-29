@@ -10,7 +10,7 @@ import bibliothek
 import objekte as o
 import raeume as r
 import szenen as s
-from bewegung import benutzt, mit_stil, stil
+from bewegung import benutzt, lebendig, mit_stil, stil
 from ebenen import schichten
 from kompakt import kompakt
 from landschaften import LANDSCHAFTEN
@@ -98,14 +98,17 @@ def objekte(v):
     """Gegenstände als Standbild; wer bewegliche Teile hat, kommt zusätzlich mit Bewegung in die Bibliothek."""
     p, katalog = VARIANTEN[v], []
     bewegt = {'kuh': (lambda p: kuh(p), (-175, -240, 345, 250)), 'traktor': (lambda p: traktor(p, fahrt=True), (-172, -256, 372, 266))}
-    for name, (fn, box) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL, **MOEBEL}.items():
+    for name, (fn, box, *box_bewegt) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL, **MOEBEL}.items():
         zurueck()
         text = schreibe(f'objekte/{name}_{v}', setze(fn, 0, 0, 1, p=p, name=name), box=box, titel=name)
         datei = f'umgebungen/objekte/{name}_{{zeit}}.svg'
-        if benutzt(text):
-            fn, box = bewegt.get(name, (fn, box))
-            zurueck()
-            text = schreibe(f'{name}_{v}', stil() + setze(fn, 0, 0, 1, p=p), BIBLIOTHEK, box=box, titel=name)
+        fn, weiter = bewegt.get(name, (fn, *(box_bewegt or [box])))
+        zurueck()
+        with lebendig():
+            bild = setze(fn, 0, 0, 1, p=p)
+        if benutzt(bild) and name not in bibliothek.ELEMENTE:
+            box = weiter
+            text = schreibe(f'{name}_{v}', stil() + bild, BIBLIOTHEK, box=box, titel=name)
             datei = f'bibliothek/{name}_{{zeit}}.svg'
         katalog.append(bibliothek.objekt_eintrag(name, box, text, datei))
     return katalog
