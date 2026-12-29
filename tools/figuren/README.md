@@ -20,3 +20,23 @@ Voraussetzungen: Python 3 mit OpenCV, NumPy, Pillow, potracer und PyTorch, dazu 
 `RealESRGAN_x4plus_anime_6B` (nicht im Repo). In `vorlage/` liegen Hilfen für Bildquellen und Passung.
 
 [`Gemini-Prompts.md`](Gemini-Prompts.md): Anleitung für neue Körperposen.
+
+## Rigs (`rig/`)
+
+**Seite:** Die Profile sind als Vektoren gezeichnet, nicht nachverfolgt. `figuren.py` enthält je Figur Umrisse, Gelenke und
+Gesichtszüge, `rumpf.py` die Oberkörper, `haende.py` die Hände (offen, Faust, Griff um Mikrofon und Stick), `form.py`
+die Zeichenhilfen. `rig.py` setzt daraus die SVGs zusammen: `python3 tools/figuren/rig/rig.py shared/brand/figuren/rigs`
+(nur Python-Standardbibliothek).
+
+- Jede Fläche ist eine geschlossene Kurve. Strichstärken: 3 für Konturen, 2 für Innenlinien, 1,5 für sehr kleine
+  Details wie Zähne, Mikrofonkorb und Kette.
+- An jedem Gelenk teilen sich beide Glieder denselben Kreis, die Konturen treffen sich auf ihm. Deshalb bleibt der Umriss
+  auch beim Beugen geschlossen.
+
+**Vorn und hinten:** `frontal.py` enthält Körpermaße, Kleidung und Details, `rueckseite.py` Haar und Ohren von hinten.
+`bau_frontal.py` setzt beides mit den Händen und den Originalköpfen zusammen:
+`python3 tools/figuren/rig/bau_frontal.py shared/brand/figuren/rigs`.
+
+- Gezeichnet ist eine Körperhälfte, die andere entsteht durch Spiegeln. Risse und Kette sind je Seite verschieden.
+- Zwei Glieder teilen sich am Gelenk einen Kreis und sind ringsum geschlossen. Danach deckt ein Flicken ohne Linie die
+  Konturen zu, die innen liegen. Zeigt ein Glied stark verkürzt nach vorn, blendet die Steuerung den Flicken aus.
