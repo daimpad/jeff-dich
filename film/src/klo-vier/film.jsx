@@ -1,5 +1,4 @@
 import { AbsoluteFill, Sequence } from 'remotion';
-import { Termin } from '../Termin.jsx';
 import { Untertitel } from '../Untertitel.jsx';
 import { SZENEN, TEILE } from './bilder.jsx';
 import { Spiel } from './spiel.jsx';
@@ -51,7 +50,6 @@ export const Film = () => (
         <Spiel.Provider value={{ saetze, mal }}>
           <Bild />
         </Spiel.Provider>
-        {bild === 'Totale' && <Termin zeilen={['27. bis 29.', 'August 2027']} ab={0.6} />}
         <Untertitel zeilen={stehen(saetze, dauer / FPS)} />
       </Sequence>
     ))}
