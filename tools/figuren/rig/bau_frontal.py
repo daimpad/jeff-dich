@@ -168,7 +168,7 @@ def baue(fig,sicht,teile):
     # ---------- Beine
     kz=achse(hu,kn,(*[(a[0]+b[0])/2 for a,b in[(pts(d['schiene'][0])[-1],pts(d['schiene'][1])[-1])]],pts(d['schiene'][0])[-1][1]))
     OS=glied(hu,kn,' '.join(d['schenkel'][0].split()[1:]),d['schenkel'][1],kn,kz); US=glied(kn,kz,*d['schiene']); wk=rand(kn[:2],kz,kn[2])[2]
-    m=stiefel(d,None); chuck=d.get('schuhart')=='chuck'; st=(CHUCK_VORN if vorn else CHUCK_HINTEN) if chuck else STIEFEL_VORN if vorn else STIEFEL_HINTEN; sf='schuh1' if chuck else 'schwarz'; bs=d.get('beinschatten',{}); kc=m('86,936')[0][:2]; kr=25*d['stiefel'][1]
+    m=stiefel(d,None); chuck=d.get('schuhart')=='chuck'; st=(CHUCK_VORN if vorn else CHUCK_HINTEN) if chuck else STIEFEL_VORN if vorn else STIEFEL_HINTEN; sf='schuh1' if chuck else 'stiefel' if 'stiefel' in pal else 'schwarz'; bs=d.get('beinschatten',{}); kc=m('86,936')[0][:2]; kr=25*d['stiefel'][1]
     SC=m(st['schaft']); i_=next(i for i,q in enumerate(SC) if q[1]>kc[1]+5); SC=SC[:i_]+bogen(*kc,kr,180,0,11)+SC[i_+2:]; fu=m(st['fuss']); FU=bogen(*kc,kr,180,360,11)[1:-1]+fu[::-1]
     def schatten(t,n):
         if n in bs: t.sch('hose_s',*bs[n])
