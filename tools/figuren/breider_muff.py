@@ -157,11 +157,12 @@ MUND = {
     'grinst': lambda: haengt(tiefe=-22, breit=100),
     'schief': lambda: P(tusche(rund([(-60, 8), (-24, 0), (18, 0), (62, 12)]), 5.6, 1), K) + P(keil((-22, 14), (30, 17), 3.4, 0.14), F['tief']),
     'gaehnt': lambda: lippe([(-46, -14), (-24, -34), (24, -34), (46, -14)], [(-50, 18), (-28, 40), (28, 40), (50, 18)], 4.4),
+    'schrei': lambda: lippe([(-50, -8), (-34, -34), (0, -42), (34, -34), (50, -8)], [(-58, 26), (-38, 50), (0, 58), (38, 50), (58, 26)], 4.6),
 }
 # Wo der Sabber austritt und wie lang er hängt; bei offenem Mund von der Unterlippe
 SABBER_AN = {
     'zu': (70, 3, 62), 'm': (54, 4, 48), 'schief': (52, 9, 58), 'grinst': (78, -12, 64), 'schmollt': (66, 15, 46), 'e': (56, 12, 56),
-    'a': (42, 28, 50), 'o': (15, 20, 48), 'u': (9, 11, 44), 'gaehnt': (28, 38, 52),
+    'a': (42, 28, 50), 'o': (15, 20, 48), 'u': (9, 11, 44), 'gaehnt': (28, 38, 52), 'schrei': (44, 42, 50),
 }
 
 
@@ -189,6 +190,7 @@ AUSDRUCK = {  # linkes Auge, rechtes Auge, Mund
     'ertappt': (dict(offen=0.95), dict(offen=0.7), 'u'),
     'ratlos': (dict(offen=0.62, blick=(5, -5)), dict(offen=0.36, blick=(5, 0)), 'schief'),
     'eingenickt': (dict(zu=True), dict(zu=True), 'zu'),
+    'panik': (dict(offen=1.4, b=50, schraeg=-0.16), dict(offen=1.3, b=46, schraeg=-0.16), 'schrei'),
 }
 
 
@@ -196,7 +198,7 @@ def gesicht(b, ausdruck, mund=None):
     li, re, mu = AUSDRUCK[ausdruck]
     mu = mund or mu
     gross = lambda a, s: f'<g transform="scale(1.35)">{auge(**a, seite=s)}</g>'
-    hoch = 16 if mu == 'gaehnt' else 0
+    hoch = {'gaehnt': 16, 'schrei': 18}.get(mu, 0)
     o = b.auf(-52, -196 - hoch, f'<g data-teil="auge-links">{gross(li, -1)}</g>') + b.auf(52, -194 - hoch, f'<g data-teil="auge-rechts">{gross(re, 1)}</g>')
     o += b.auf(2, -124 - hoch * 0.6, f'<g data-teil="mund" data-mund="{mu}">{MUND[mu]()}</g>')
     x, y, _ = SABBER_AN[mu]
@@ -230,8 +232,10 @@ def breider_muff(ansicht='vorn', ausdruck='gelangweilt', mund=None):
 
 
 def bilder():
-    alle = {f'{a}_{v}': (v, a) for a in AUSDRUCK for v in ANSICHT if v != 'hinten'} | {'hinten': ('hinten',)}
-    return alle | {f'mund_{k}': ('vorn', 'gelangweilt', k) for k in ('zu', 'a', 'e', 'o', 'u', 'm')}
+    von = lambda namen: {f'{a}_{v}': (v, a) for a in namen for v in ANSICHT if v != 'hinten'}
+    alle = von([a for a in AUSDRUCK if a != 'panik']) | {'hinten': ('hinten',)}
+    # Panik kam später dazu und steht am Ende, damit die übrigen Bilder ihren Startwert behalten
+    return alle | {f'mund_{k}': ('vorn', 'gelangweilt', k) for k in ('zu', 'a', 'e', 'o', 'u', 'm')} | von(['panik'])
 
 
 def baue():
