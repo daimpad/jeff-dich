@@ -13,7 +13,7 @@
  */
 import { setzeSpiel } from './instrument.js';
 import { setzeGesicht } from './mimik.js';
-import { IM_ROLLSTUHL, grundpose, ohneBeine } from './steuerung.js';
+import { IM_ROLLSTUHL, armeBewegen, grundpose, ohneBeine } from './steuerung.js';
 
 export const GELENKE_FRONTAL = {
   kopf: ['Kopf neigen', -18, 18],
@@ -39,6 +39,15 @@ const beide = (werte) =>
       [`${k}_rechts`, v],
     ]),
   );
+
+const stand = { ...beide({ oberschenkel: 9, fuss: -3 }), y: 7 };
+// Linke Hand in der Hüfte, die rechte bleibt frei
+const HUEFTE = {
+  oberarm_links: 42,
+  unterarm_links: -96,
+  hand_links: -14,
+  hand_form_links: 'faust',
+};
 
 export const POSEN_FRONTAL = {
   stehen: {},
@@ -75,6 +84,65 @@ export const POSEN_FRONTAL = {
     mimik: 'lachen',
     ...beide({ oberarm: 128, unterarm: 24, hand: 6, oberschenkel: 7, fuss: -3 }),
     y: 5,
+  },
+  rock: {
+    mimik: 'grinsen',
+    kopf: -4,
+    ...stand,
+    oberarm_rechts: 118,
+    unterarm_rechts: 46,
+    hand_form_rechts: 'rock',
+    ...HUEFTE,
+  },
+  winken: { mimik: 'lachen', kopf: 3, oberarm_rechts: 92, unterarm_rechts: 66, hand_rechts: 6 },
+  peace: {
+    mimik: 'zwinkern',
+    kopf: 3,
+    ...stand,
+    oberarm_rechts: 58,
+    unterarm_rechts: 88,
+    hand_form_rechts: 'peace',
+  },
+  zeigen: {
+    kopf: -3,
+    ...stand,
+    oberarm_rechts: 82,
+    unterarm_rechts: 10,
+    hand_form_rechts: 'zeigen',
+    ...HUEFTE,
+  },
+  daumen: {
+    mimik: 'grinsen',
+    kopf: 3,
+    oberarm_rechts: 30,
+    unterarm_rechts: 60,
+    hand_form_rechts: 'daumen',
+    flaeche_rechts: 'b', // Daumen nach oben
+  },
+  tanzen: {
+    mimik: 'lachen',
+    oberkoerper: 6,
+    kopf: -5,
+    oberarm_links: 92,
+    unterarm_links: 66,
+    oberarm_rechts: 46,
+    unterarm_rechts: -84,
+    oberschenkel_links: 28,
+    unterschenkel_links: -44,
+    fuss_links: 6,
+    oberschenkel_rechts: 8,
+    fuss_rechts: -3,
+    y: 5,
+    hand_form: 'faust',
+  },
+  mikro_hoch: {
+    mimik: 'schreien',
+    kopf: -3,
+    ...stand,
+    oberarm_rechts: 126,
+    unterarm_rechts: 34,
+    instrument: 'mikro',
+    ...HUEFTE,
   },
   huefte: {
     ...beide({ oberarm: 42, unterarm: -96, hand: -14, oberschenkel: 6, fuss: -2 }),
@@ -140,7 +208,11 @@ const JE_FIGUR = {
     singen: { ...mikro(12, 0.7, -155, 0).singen, oberarm_links: 14, unterarm_links: 8 },
   },
   // Kurzer rechter Arm: Das Mikrofon steht schräg vor dem Kinn
-  elfe: mikro(34, 0.9, -172, 0),
+  elfe: {
+    ...mikro(34, 0.9, -172, 0),
+    rock: { oberarm_rechts: 84, unterarm_rechts: 36 },
+    mikro_hoch: { oberarm_rechts: 84, unterarm_rechts: 36 },
+  },
 };
 
 // Im Rollstuhl liegen die Hände in Ruhe auf den Beinen; jede andere Pose beginnt mit ausgestreckten Armen
@@ -207,7 +279,7 @@ export function setzePoseFrontal(svg, winkelwerte = {}) {
     const gedreht = Math.abs(summe(pose, seite)) > 115;
     const flaeche = pose[`flaeche_${seite}`] ?? (gedreht ? 'b' : 'a');
     for (const e of svg.querySelectorAll(`[data-teil="hand_${seite}"] [data-variante]`))
-      zeige(e, e.dataset.variante === form && e.dataset.seite === flaeche);
+      zeige(e, e.dataset.variante.split(' ').includes(form) && e.dataset.seite === flaeche);
     for (const e of svg.querySelectorAll(`[data-teil="hand_${seite}"] [data-instrument]`))
       zeige(e, haelt && e.dataset.instrument === instrument);
   }
@@ -273,3 +345,16 @@ export function nickenFrontal(t, pose = {}) {
     }
   return neu;
 }
+
+/** Kräftiges Kopfschwingen im Takt über einer beliebigen Pose, t von 0 bis 1 (zwei Schläge). */
+export function headbangenFrontal(t, pose = {}) {
+  const neu = nickenFrontal((2 * t) % 1, pose);
+  const seitlich = Math.sin(t * 2 * Math.PI);
+  neu.kopf = (pose.kopf ?? 0) + 11 * seitlich;
+  neu.kopf_y *= 1.6;
+  neu.oberkoerper = (pose.oberkoerper ?? 0) + 3 * seitlich;
+  return neu;
+}
+
+/** Arme wiegen, siehe `armeBewegen()` in steuerung.js. */
+export const armeBewegenFrontal = (t, pose) => armeBewegen(t, pose, ['links', 'rechts']);

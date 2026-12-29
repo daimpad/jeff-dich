@@ -5,8 +5,8 @@ Material eine Farbe und einen flächigen Schattenton, ohne Verläufe. Das gilt f
 ebenso wie für die fertigen Motive. Vorlage ist das gemeinsame Bandbild. Zum Durchsehen:
 [`uebersicht.html`](https://daimpad.github.io/jeff-dich/brand/figuren/uebersicht.html) (nach dem Deploy).
 
-Eigene Posen: Im [Figuren-Baukasten](https://daimpad.github.io/jeff-dich/brand/figuren/baukasten/baukasten.html) lassen sich
-alle vier Figuren bewegen und als SVG oder PNG speichern. Technik dazu in [`baukasten/`](baukasten/README.md).
+Eigene Posen: Auf der Seite [Bewegliche Figuren](https://daimpad.github.io/jeff-dich/brand/figuren/rigs.html) lassen sich alle Figuren
+von Band und Team bewegen und als SVG oder PNG speichern.
 
 | Figur        | Posen | Mimik                               | Motive |
 | ------------ | ----: | ----------------------------------- | -----: |
@@ -29,29 +29,20 @@ Rückansichten (`ruecken`, `ruecken_jubel`) gibt es mit je einem Gesicht. Alle M
 | `teile/<figur>/`    | Köpfe und Körper getrennt, dazu `posen.json` mit der Lage des Kopfes je Pose |
 | `instrumente/`      | Gitarre, Bass, Mikrofon, Schlagzeug, Sticks                                  |
 | `band/`             | alle vier zusammen: stehend, auf der Bühne und unterwegs (Seitenansicht)     |
-| `baukasten/`        | bewegliche Figuren in der gezeichneten Fassung, mit Instrumenten und Posen   |
-| `rigs/`             | bewegliche Figuren in der geometrischen Fassung, je Ansicht ein SVG          |
+| `rigs/`             | bewegliche Figuren von Band und Team, je Ansicht ein SVG                     |
 
 ## Bewegliche Figuren
-
-`rigs/` ist die Fassung, die weiter ausgebaut wird. `baukasten/` ist der ältere Stand und bleibt, bis dort alles übernommen ist:
-
-|             | `baukasten/`                                          | `rigs/`                                              |
-| ----------- | ----------------------------------------------------- | ---------------------------------------------------- |
-| Zeichnung   | aus den gezeichneten Motiven zerlegt, gleicher Strich | neu konstruiert, glatte Formen, einheitlicher Strich |
-| Ansichten   | vorn, Seite links und rechts, hinten                  | vorn, Seite, hinten                                  |
-| Instrumente | Gitarre, Bass, Schlagzeug, Mikrofon, Sticks           | Gitarre, Bass, Schlagzeug, Mikrofon, Sticks          |
-| Gesicht     | feste Köpfe, im Profil eines je Figur                 | Augen, Lider, Brauen, Mund (Band und Team)           |
-| Dateien     | JSON und JavaScript                                   | SVG mit Gruppen je Gelenk                            |
-
-### Fassung `rigs/`
 
 In `rigs/` liegt jede Figur in drei Ansichten mit Gelenken: `<figur>_front.svg` (vorn), `<figur>.svg` (Seite) und
 `<figur>_ruecken.svg` (hinten). Ausprobieren, Posen einstellen und als SVG oder PNG speichern:
 [`rigs.html`](https://daimpad.github.io/jeff-dich/brand/figuren/rigs.html) (nach dem Deploy).
 
-- Beweglich sind Kopf, Oberkörper, Schultern, Ellbogen, Handgelenke, Hüften, Knie und Füße. Hände wechseln zwischen
-  offen und Faust, in die Faust passen Mikrofon und Sticks.
+- Auf der Seite an den Punkten ziehen: Hände, Füße, Kopf und Oberkörper ([`rigs/griffe.js`](rigs/griffe.js)). Dazu Rückgängig, Spiegeln,
+  gewürfelte Variationen, helle Kontur für dunkle Flächen und ein Link, der genau diese Pose öffnet.
+- Beweglich sind Kopf, Oberkörper, Schultern, Ellbogen, Handgelenke, Hüften, Knie und Füße.
+- Handformen (`HANDFORMEN`): `offen`, `faust`, `rock`, `peace`, `zeigen`, `daumen`. `hand_form` (vorn, hinten) und `hand` (Seite) gelten für
+  beide Hände, `hand_form_links`/`_rechts` und `hand_form_nah`/`_fern` für eine. In die Faust passen Mikrofon und Sticks.
+- Bewegungen über jeder Pose: `nicken()`, `headbangen()`, `armeBewegen()`, für vorn und hinten mit der Endung `Frontal`.
 - Jedes Gelenk ist eine Gruppe mit `data-teil` und Drehpunkt `data-px`/`data-py`.
 - Alle Flächen sind geschlossen und haben eine einheitliche Strichstärke: 3 außen, 2 innen, 1,5 für sehr kleine Details.
   Ausnahme sind die Köpfe von vorn, sie sind unverändert die Originale.
@@ -116,10 +107,6 @@ setzePose(svg, spielen('gitarrist', sekunde, { von: 'rechts' })); // Seite, Schl
 - Schlagzeug: je Hand `{ von: 'snare', nach: 'tom', weg: 0…1, hoch }`, Ziele `snare`, `tom`, `stand`, `hihat`, `ride`, `crash`, `crash2`.
   Sitzhaltung, Füße und Becken kommen aus `trommeln()`. Bildausschnitt: vorn und hinten `-440 -30 880 1130`, Seite `-380 -30 880 1130`.
 - Schläge, Laute und Gesten stehen als Listen in [`rigs/auftritt.js`](rigs/auftritt.js). Im Profil `von` immer angeben, vorn und hinten weglassen.
-
-### Fassung `baukasten/`
-
-Posen, Bewegungen und Einbindung stehen in [`baukasten/README.md`](baukasten/README.md).
 
 ## Farben
 

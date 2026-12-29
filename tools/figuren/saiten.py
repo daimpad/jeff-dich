@@ -2,10 +2,10 @@
 
     python3 tools/figuren/saiten.py
 
-Ersetzt den Saitensatz in allen Motiven, Teilen, Bandbildern, Instrumenten und im Baukasten. Mehrfach anwendbar. Danach
+Ersetzt den Saitensatz in allen Motiven, Teilen, Bandbildern und Instrumenten. Mehrfach anwendbar. Danach
 band-licht.mjs und tools/umgebungen/bauen.py ausfuehren. Die Zahl steht hier in ZAHL und fuer die beweglichen Figuren
 als "saiten" in rig/instrument.py; Wirbel und Saiten muessen gleich viele sein."""
-import json,pathlib,re
+import pathlib,re
 ZAHL=dict(gitarre=6,bass=4)
 TINTE,METALL='#131211','#C9CED2'
 uG=lambda x,y:(170+x*.5776,400+y*.5776); uB=lambda x,y:(20+x*.5998,470+y*.6)
@@ -33,10 +33,9 @@ def ersetze(text):
     return ALT.sub(neu,text)
 if __name__=='__main__':
     o=pathlib.Path(__file__).resolve().parents[2]/'shared/brand/figuren'; zahl=0
-    for f in [*o.glob('*/svg/*.svg'),*o.glob('*/hell/*.svg'),*o.glob('*/animiert/*.svg'),*o.glob('teile/*/*.svg'),*o.glob('band/*.svg'),*o.glob('instrumente/*.svg'),*o.glob('baukasten/*.json')]:
+    for f in [*o.glob('*/svg/*.svg'),*o.glob('*/hell/*.svg'),*o.glob('*/animiert/*.svg'),*o.glob('teile/*/*.svg'),*o.glob('band/*.svg'),*o.glob('instrumente/*.svg')]:
         alt=f.read_text()
-        if f.suffix=='.json': n=re.sub(r'"(?:[^"\\]|\\.)*"',lambda m:json.dumps(ersetze(json.loads(m[0])),ensure_ascii=False) if 'stroke-linecap' in m[0] else m[0],alt)
-        else: n=ersetze(alt)
+        n=ersetze(alt)
         if n==alt: continue
         f.write_text(n); zahl+=1
     print(zahl,'Dateien')

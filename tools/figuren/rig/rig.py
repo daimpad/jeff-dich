@@ -95,8 +95,8 @@ def zeichne(fig):
     for s_,k1 in d.get('arme',{}).items():
         u=N(); w0=rand(el,ez,er)[2]; q=bogen(ex,ey,er,w0+90,w0+270,11)+bogen(*k1,w0-90,w0+90,11); u.fl('haut',q); T['unterarm_'+s_]=u.sch('haut_s',(q[9:13],6)) if fein else u
     H=lambda fern=False:haende.Hand(pal,hd[:2],hd[2],hd[3],hd[4])
-    for s,fe in(('nah',False),('fern',True)): T['hand_'+s]=(haende.offen_fein if fein else haende.offen)(H(),fe).T; T['faust_'+s]=(haende.faust_fein if fein else haende.faust)(H(),fe).T
-    T['deckel']=[haende.deckel(H(),u) for u in(haende.OFFEN,haende.FAUST_NAH)] if fein and arm_u=='haut' else ''
+    for s,fe in(('nah',False),('fern',True)): T['hand_'+s]=(haende.offen_fein if fein else haende.offen)(H(),fe).T; T['faust_'+s]=(haende.faust_fein if fein else haende.faust)(H(),fe).T; T['gesten_'+s]={n:haende.geste(H(),n,fe,fein).T for n in haende.STRECK}
+    T['deckel']={'offen':haende.deckel(H(),haende.OFFEN),haende.GEBALLT:haende.deckel(H(),haende.FAUST_NAH)} if fein and arm_u=='haut' else ''
     T['mikro']=haende.mikro(H()).T; T['stick']=haende.stick(H()).T
     # Guertel
     if 'guertel' in d:
@@ -193,8 +193,8 @@ def baue(fig):
     d=F[fig]; N=lambda:Teil({**ALLG,**PAL[fig]}); T=zeichne(fig); hu,kn,el=d['huefte'][:2],d['knie'][:2],d['ellbogen'][:2]; ho=d['hand'][:2]; kc=tuple(round(v,1) for v in d['knoechel'][:2])
     v=lambda n,t,an=True:f'<g data-variante="{n}"{"" if an else " display=\"none\""}>{t}</g>'
     ins=lambda n:f'<g data-instrument="{n}" display="none">{T[n]}</g>'
-    hand=lambda s:g('hand_'+s,ho,v('offen',T['hand_'+s])+v('faust',ins('mikro')+ins('stick')+str(T['faust_'+s]),False))
-    arm=lambda s:g('oberarm_'+s,d['schulter'],g('unterarm_'+s,el,str(T['unterarm_'+s]) if 'unterarm_'+s in T else hand(s)+str(T['unterarm'])+(g('hand_'+s,ho,v('offen',T['deckel'][0])+v('faust',T['deckel'][1],False)) if T['deckel'] else ''))+str(T['oberarm']))
+    hand=lambda s:g('hand_'+s,ho,v('offen',T['hand_'+s])+v('faust',ins('mikro')+ins('stick')+str(T['faust_'+s]),False)+''.join(v(n,t,False) for n,t in T['gesten_'+s].items()))
+    arm=lambda s:g('oberarm_'+s,d['schulter'],g('unterarm_'+s,el,str(T['unterarm_'+s]) if 'unterarm_'+s in T else hand(s)+str(T['unterarm'])+(g('hand_'+s,ho,''.join(v(n,t,n=='offen') for n,t in T['deckel'].items())) if T['deckel'] else ''))+str(T['oberarm']))
     bein=lambda s:g('oberschenkel_'+s,hu,g('unterschenkel_'+s,kn,g('fuss_'+s,kc,T['fuss'] if s=='nah' else f'<g transform="rotate({-SCHRITT} {kc[0]} {kc[1]})">{T["fuss"]}</g>')+str(T['unterschenkel']))+str(T['oberschenkel' if s=='nah' else 'oberschenkel_fern']))
     taille=(hu[0],hu[1]-60); br=pts(d['braue']); bx=max(p[0] for p in br); by=sum(p[1] for p in br)/len(br)
     kf=g('kiefer',d['kieferpunkt'],T['kiefer'])+str(T['kopf'])+T['creole']; au=v('auge_offen',T['auge'])+v('auge_zu',T['auge_zu'],False); bu=str(T.get('brille',''))+g('braue',(bx,round(by,1)),T['braue'])

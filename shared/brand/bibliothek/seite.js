@@ -428,7 +428,7 @@ function verweise(e) {
   if (e.gruppe === 'motive')
     return [
       link('../figuren/uebersicht.html', 'Alle Motive im Überblick'),
-      link('../figuren/baukasten/baukasten.html', 'Baukasten dieser Fassung'),
+      link('../figuren/rigs.html', 'Eigene Pose stellen und speichern'),
     ];
   if (e.artefakt)
     return [link(`../../artifacts/${e.artefakt}/`, 'Als bewegte Szene für die Webseite')];

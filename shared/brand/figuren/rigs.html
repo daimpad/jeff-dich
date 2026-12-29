@@ -31,6 +31,10 @@
         margin: auto;
         padding: 20px 24px;
       }
+      .hinweis {
+        grid-column: 1 / -1;
+        margin: -12px 0 0;
+      }
       h1 {
         grid-column: 1 / -1;
         margin: 0;
@@ -38,19 +42,87 @@
         font-size: 28px;
         font-weight: 400;
       }
-      #buehne {
+      .spalte {
         position: sticky;
         top: 16px;
-        height: calc(100dvh - 110px);
+        align-self: start;
+      }
+      #buehne {
+        position: relative;
+        height: calc(100dvh - 170px);
         min-height: 420px;
         border-radius: 8px;
         background: #fff;
         overflow: hidden;
       }
-      #buehne svg {
+      #figur,
+      #figur > svg {
         display: block;
         width: 100%;
         height: 100%;
+      }
+      .griffe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .griffe g {
+        cursor: grab;
+        outline: none;
+        pointer-events: auto;
+        touch-action: none;
+      }
+      .griffe .flaeche {
+        fill: transparent;
+      }
+      .griffe .punkt {
+        fill: var(--gold);
+        stroke: var(--gruen);
+        stroke-width: 2.5;
+      }
+      .griffe g:is(:hover, :focus-visible) .punkt {
+        fill: #fff;
+        stroke-width: 4;
+      }
+      .leiste {
+        display: flex;
+        margin-top: 8px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .leiste button {
+        background: var(--gruen);
+      }
+      .leiste button[aria-pressed='true'] {
+        background: var(--gold);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      #meldung {
+        width: 100%;
+        min-height: 1.4em;
+        font-size: 15px;
+      }
+      #variationen {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        width: 100%;
+      }
+      #variationen button {
+        padding: 4px;
+        border-radius: 8px;
+        background: #e4e6d8;
+      }
+      #variationen img {
+        display: block;
+        width: 100%;
+        height: 104px;
+        object-fit: contain;
       }
       fieldset {
         display: flex;
@@ -102,10 +174,15 @@
           grid-template-columns: minmax(0, 1fr);
           padding: 14px;
         }
-        #buehne {
+        .spalte {
           top: 0;
           z-index: 1;
-          height: 52dvh;
+          margin: 0 -14px;
+          padding: 8px 14px;
+          background: var(--gruen);
+        }
+        #buehne {
+          height: 48dvh;
           min-height: 300px;
         }
       }
@@ -114,15 +191,32 @@
   <body>
     <div class="seite">
       <h1>Bewegliche Figuren</h1>
-      <div id="buehne" role="img" aria-label="Figur in der gewählten Pose"></div>
+      <p class="hinweis">
+        An den Punkten ziehen oder eine Pose wählen und als SVG oder PNG speichern. Doppelt auf eine
+        Hand oder einen Fuß tippen beugt Ellbogen oder Knie andersherum.
+      </p>
+      <div class="spalte">
+        <div id="buehne">
+          <div id="figur" role="img" aria-label="Figur in der gewählten Pose"></div>
+        </div>
+        <div class="leiste">
+          <button id="zurueck" type="button" disabled>Rückgängig</button>
+          <button id="spiegeln" type="button">Spiegeln</button>
+          <button id="punkte" type="button" aria-pressed="true">Punkte</button>
+          <button id="kontur" type="button" aria-pressed="false">Helle Kontur</button>
+        </div>
+      </div>
       <div id="regler"></div>
     </div>
     <script type="module">
       import {
         GELENKE,
+        HANDFORMEN,
         IM_ROLLSTUHL,
+        armeBewegen,
         gehen,
         grundpose,
+        headbangen,
         nicken,
         poseFuer,
         rollen,
@@ -130,12 +224,15 @@
       } from './rigs/steuerung.js';
       import {
         GELENKE_FRONTAL,
+        armeBewegenFrontal,
         gehenFrontal,
+        headbangenFrontal,
         nickenFrontal,
         poseFuerFrontal,
         rollenFrontal,
         setzePoseFrontal,
       } from './rigs/steuerung-frontal.js';
+      import { mountGriffe } from './rigs/griffe.js';
       import { spielen } from './rigs/instrument.js';
       import { gesichtBei, kopfBeimSprechen, lautspur } from './rigs/mimik.js';
 
@@ -147,8 +244,15 @@
           breit: 'Breit stehen',
           singen: 'Singen',
           sticks: 'Sticks hoch',
+          mikro_hoch: 'Mikrofon hoch',
           faust: 'Faust hoch',
+          rock: 'Rockhand',
           jubel: 'Jubel',
+          winken: 'Winken',
+          peace: 'Peace',
+          zeigen: 'Zeigen',
+          daumen: 'Daumen hoch',
+          tanzen: 'Tanzen',
           huefte: 'Hände an der Hüfte',
           sprung: 'Sprung',
           sitzen: 'Sitzen',
@@ -156,7 +260,11 @@
         handform: 'hand_form',
         gehen: gehenFrontal,
         rollen: rollenFrontal,
-        nicken: nickenFrontal,
+        ueber: {
+          nicken: [600, nickenFrontal],
+          headbangen: [1100, headbangenFrontal],
+          arme: [1000, armeBewegenFrontal],
+        },
         poseFuer: poseFuerFrontal,
         setzePose: setzePoseFrontal,
       };
@@ -169,16 +277,26 @@
           posen: {
             stehen: 'Stehen',
             schritt: 'Schritt',
+            rennen: 'Rennen',
             singen: 'Singen',
             sticks: 'Sticks hoch',
             faust: 'Faust hoch',
+            rock: 'Rockhand',
+            winken: 'Winken',
+            peace: 'Peace',
+            zeigen: 'Zeigen',
+            daumen: 'Daumen hoch',
             sprung: 'Sprung',
             sitzen: 'Sitzen',
           },
           handform: 'hand',
           gehen,
           rollen,
-          nicken,
+          ueber: {
+            nicken: [600, nicken],
+            headbangen: [560, headbangen],
+            arme: [1000, armeBewegen],
+          },
           poseFuer,
           setzePose,
         },
@@ -215,7 +333,11 @@
         bewegung: 'aus',
         blick: 'links',
         grund: '#ffffff',
+        punkte: true,
+        kontur: false,
       };
+      const CREME = '#F1E3C6';
+      const KONTUR = 14; // Breite der hellen Kontur in Einheiten der Figur
       const ansicht = () => ANSICHTEN[wahl.ansicht];
       const sitzt = () => IM_ROLLSTUHL.has(wahl.figur);
       // Im Rollstuhl entfallen die Posen, die nur aus Beinarbeit bestehen
@@ -223,10 +345,31 @@
         sitzt()
           ? Object.fromEntries(
               Object.entries(ansicht().posen)
-                .filter(([p]) => !['breit', 'schritt', 'sprung', 'sitzen', 'huefte'].includes(p))
+                .filter(
+                  ([p]) =>
+                    ![
+                      'breit',
+                      'schritt',
+                      'rennen',
+                      'tanzen',
+                      'sprung',
+                      'sitzen',
+                      'huefte',
+                    ].includes(p),
+                )
                 .map(([p, text]) => [p, p === 'stehen' ? 'Ruhe' : text]),
             )
           : ansicht().posen;
+      const SEITEN = {
+        frontal: [
+          ['rechts', 'Rechte Hand'],
+          ['links', 'Linke Hand'],
+        ],
+        profil: [
+          ['nah', 'Vordere Hand'],
+          ['fern', 'Hintere Hand'],
+        ],
+      };
       const gruppen = () => [
         ['ansicht', 'Ansicht', { front: 'Vorn', profil: 'Seite', ruecken: 'Hinten' }],
         [
@@ -263,6 +406,8 @@
             aus: 'Aus',
             gehen: sitzt() ? 'Fahren' : 'Gehen',
             nicken: 'Kopfnicken',
+            headbangen: 'Headbangen',
+            ...(!pose.spiel && { arme: 'Arme bewegen' }),
             ...(svg.querySelector('[data-spiel]') && { spielen: 'Spielen' }),
             ...(svg.querySelector('[data-gesicht]') && { sprechen: 'Sprechen' }),
           },
@@ -289,7 +434,9 @@
             ...(svg.querySelector('[data-spiel]') && { eigenes: INSTRUMENT[wahl.figur] }),
           },
         ],
-        [ansicht().handform, 'Hände', { offen: 'Offen', faust: 'Faust' }],
+        ...SEITEN[wahl.ansicht === 'profil' ? 'profil' : 'frontal']
+          .filter(([s]) => svg.querySelector(`[data-teil="hand_${s}"] [data-variante]`))
+          .map(([s, titel]) => [`hand_form_${s}`, titel, HANDFORMEN]),
         ...(wahl.ansicht === 'profil'
           ? [
               ['auge', 'Augen', { offen: 'Offen', zu: 'Geschlossen' }],
@@ -307,6 +454,7 @@
       let eng;
       let laden = 0;
       const buehne = document.querySelector('#buehne');
+      const figurfeld = document.querySelector('#figur');
       const regler = document.querySelector('#regler');
       const el = (name, eigenschaften, ...kinder) => {
         const e = Object.assign(document.createElement(name), eigenschaften);
@@ -320,6 +468,10 @@
         if (gruppe === 'druck')
           return svg.querySelector('[data-druck]:not([display="none"])') ? 'an' : 'aus';
         if (gruppe === 'instrument' && pose.spiel) return 'eigenes';
+        if (gruppe.startsWith('hand_form_')) {
+          if ((pose.instrument ?? 'ohne') !== 'ohne') return '';
+          return pose[gruppe] ?? pose[ansicht().handform] ?? 'offen';
+        }
         return wahl[gruppe] ?? pose[gruppe] ?? (gruppe === 'instrument' ? 'ohne' : 'offen');
       }
       const gespiegelt = () => wahl.ansicht === 'profil' && wahl.blick === 'rechts';
@@ -334,7 +486,47 @@
         svg.setAttribute('viewBox', breit ? weit : eng);
         svg.style.transform = gespiegelt() ? 'scaleX(-1)' : '';
         buehne.style.background = wahl.grund;
+        const rand = `0 0 ${KONTUR / 4}px ${CREME}`;
+        svg.style.filter = wahl.kontur
+          ? Array.from({ length: 4 }, () => `drop-shadow(${rand})`).join(' ')
+          : '';
+        // Am Instrument führt das Spiel die Arme, bei laufender Bewegung ruhen die Punkte
+        griffe.ordne(
+          svg,
+          ansicht().gelenke,
+          wahl.punkte && wahl.bewegung === 'aus',
+          (name) => (name.startsWith('hand') && p.spiel) || (name.startsWith('fuss') && sitzt()),
+        );
       }
+
+      // Punkte zum Ziehen, Verlauf und Link
+      const verlauf = [];
+      const sichern = () => JSON.stringify({ wahl, pose });
+      function merke() {
+        if (verlauf.at(-1) !== sichern()) verlauf.push(sichern());
+        if (verlauf.length > 80) verlauf.shift();
+        document.querySelector('#zurueck').disabled = !verlauf.length;
+      }
+      async function stelle({ wahl: w, pose: p }) {
+        Object.assign(wahl, w);
+        pose = structuredClone(p);
+        await wechsle(true, true);
+      }
+      const griffe = mountGriffe(buehne, {
+        lies: () => pose,
+        setze(neu) {
+          Object.assign(pose, neu);
+          zeichne();
+        },
+        merke,
+        fertig() {
+          wahl.pose = 'eigene';
+          aktualisiere();
+        },
+        gespiegelt: () => gespiegelt(),
+      });
+      figurfeld.after(griffe.ebene);
+      new ResizeObserver(() => zeichne()).observe(buehne);
       function aktualisiere() {
         zeichne();
         for (const b of regler.querySelectorAll('button[data-gruppe]'))
@@ -344,7 +536,7 @@
           i.nextElementSibling.value = `${i.value}°`;
         }
       }
-      async function wechsle(behalten = false) {
+      async function wechsle(behalten = false, genau = false) {
         const nummer = ++laden;
         const text = await lade(wahl.figur + ansicht().endung);
         if (nummer !== laden) return;
@@ -356,14 +548,15 @@
           if (spielt && AUFTRITT.has(wahl.figur)) pose = auftritt();
         }
         svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
-        pose = { ...grundpose(svg), ...pose };
+        if (!genau) pose = { ...grundpose(svg), ...pose };
         // Das Schlagzeug braucht mehr Platz als die Figur allein
         eng = svg.getAttribute('viewBox');
-        buehne.replaceChildren(svg);
+        figurfeld.replaceChildren(svg);
         baueRegler();
         aktualisiere();
       }
       function waehle(gruppe, wert) {
+        merke();
         const { handform, poseFuer: hole } = ansicht();
         if (gruppe === 'druck') {
           for (const e of svg.querySelectorAll('[data-druck]'))
@@ -377,6 +570,7 @@
           if (wert === 'eigenes') wert = 'ohne';
           else if (wahl.bewegung === 'spielen') wahl.bewegung = 'aus';
         }
+        if (pose.spiel && wahl.bewegung === 'arme') wahl.bewegung = 'aus';
         if (gruppe === 'bewegung' && wert === 'spielen')
           pose = AUFTRITT.has(wahl.figur) ? auftritt() : { ...pose, spiel: {}, instrument: 'ohne' };
         if (gruppe in wahl) wahl[gruppe] = wert;
@@ -392,7 +586,10 @@
         // Ein Instrument braucht die Faust, eine offene Hand hält nichts
         if (gruppe === 'instrument') pose[handform] = wert === 'stick' ? 'faust' : 'offen';
         if (gruppe === 'instrument' && wert === 'mikro' && handform === 'hand') pose.hand = 'faust';
-        if (gruppe === handform && wert === 'offen') pose.instrument = 'ohne';
+        if (gruppe === 'instrument')
+          for (const name of Object.keys(pose))
+            if (name.startsWith('hand_form_')) delete pose[name];
+        if (gruppe.startsWith('hand_form_')) pose.instrument = 'ohne';
         aktualisiere();
       }
 
@@ -414,6 +611,7 @@
         for (const [name, [titel, min, max]] of Object.entries(ansicht().gelenke)) {
           if (!svg.querySelector(`[data-teil="${name}"]`)) continue;
           const i = el('input', { type: 'range', name, min, max, step: 1, value: 0 });
+          i.addEventListener('pointerdown', merke);
           i.addEventListener('input', () => {
             pose[name] = Number(i.value);
             i.nextElementSibling.value = `${i.value}°`;
@@ -423,9 +621,25 @@
           });
           gelenke.append(el('label', {}, titel, i, el('output', { textContent: '0°' })));
         }
-        regler.append(gelenke, ausgabe);
+        regler.append(gelenke, variationen, ausgabe);
         // Der Tastaturfokus bleibt auf dem gewählten Knopf
         if (gruppe) regler.querySelector(`[data-gruppe="${gruppe}"][data-wert="${wert}"]`)?.focus();
+      }
+
+      /** Verbreiterter, einfarbiger Umriss, der hinter der Figur liegt; für dunkle Untergründe. */
+      function helleKontur(g) {
+        const rand = g.cloneNode(true);
+        for (const e of rand.querySelectorAll(
+          'path, circle, ellipse, rect, line, polyline, polygon',
+        )) {
+          const strich = e.closest('[stroke-width]')?.getAttribute('stroke-width');
+          const linie = (e.closest('[stroke]')?.getAttribute('stroke') ?? 'none') !== 'none';
+          e.setAttribute('stroke', CREME);
+          e.setAttribute('stroke-width', (linie ? Number(strich ?? 1) : 0) + KONTUR);
+          if (e.closest('[fill]')?.getAttribute('fill') !== 'none') e.setAttribute('fill', CREME);
+          e.setAttribute('stroke-linejoin', 'round');
+        }
+        return rand;
       }
 
       // Export: aktueller Bildstand, auf die Figur zugeschnitten
@@ -434,13 +648,14 @@
         for (const e of kopie.querySelectorAll('[display="none"]')) e.remove();
         kopie.removeAttribute('style');
         const b = svg.firstElementChild.getBBox();
-        const rand = 8;
+        const rand = wahl.kontur ? 8 + KONTUR / 2 : 8;
         const [x, y, w, h] = [b.x - rand, b.y - rand, b.width + 2 * rand, b.height + 2 * rand].map(
           Math.round,
         );
         // getBBox kennt die eigene Verschiebung der Gruppe nicht
         const g = kopie.firstElementChild;
         g.setAttribute('transform', gespiegelt() ? `translate(${2 * x + w} 0) scale(-1 1)` : '');
+        if (wahl.kontur) g.before(helleKontur(g));
         kopie.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
         kopie.setAttribute('width', w);
         kopie.setAttribute('height', h);
@@ -472,10 +687,93 @@
         c.toBlob((blob) => speichere(blob, 'png'));
       });
 
+      knopf('Link zur Pose kopieren', async () => {
+        const stand = btoa(String.fromCharCode(...new TextEncoder().encode(sichern())));
+        const ziel = new URL(location.href);
+        ziel.search = '';
+        ziel.hash = `pose=${encodeURIComponent(stand)}`;
+        history.replaceState(null, '', ziel);
+        try {
+          await navigator.clipboard.writeText(ziel.href);
+          melde('Link kopiert.');
+        } catch {
+          melde('Der Link steht jetzt in der Adresszeile.');
+        }
+      });
+      const meldung = el('span', { id: 'meldung' });
+      meldung.setAttribute('role', 'status');
+      ausgabe.append(meldung);
+      const melde = (text) => (meldung.textContent = text);
+
+      // Variationen: zufällig abgewandelte Posen zum Anklicken
+      const variationen = el('fieldset', {}, el('legend', { textContent: 'Variationen' }));
+      const auswahl = el('div', { id: 'variationen' });
+      const zufall = (liste) => liste[Math.floor(Math.random() * liste.length)];
+      const wuerfeln = el('button', { type: 'button', textContent: 'Würfeln' });
+      variationen.append(wuerfeln, auswahl);
+      wuerfeln.addEventListener('click', () => {
+        const { gelenke, poseFuer: hole } = ansicht();
+        const vorher = pose;
+        const mimiken = [...svg.querySelectorAll('[data-mimik]')].map((e) => e.dataset.mimik);
+        const bilder = Array.from({ length: 8 }, () => {
+          const neu = { ...grundpose(svg), ...hole(wahl.figur, zufall(Object.keys(posen()))) };
+          for (const [name, [, min, max]] of Object.entries(gelenke)) {
+            // Hüfte, Knie und Fuß bleiben, damit die Figur sicher auf dem Boden steht
+            if (/schenkel|fuss|kiefer|braue/.test(name)) continue;
+            const wert = (neu[name] ?? 0) + (Math.random() - 0.5) * 0.16 * (max - min);
+            neu[name] = Math.round(Math.min(max, Math.max(min, wert)));
+          }
+          if (mimiken.length) neu.mimik = zufall(mimiken);
+          pose = neu;
+          zeichne();
+          const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(exportSvg().text)}`;
+          const b = el('button', { type: 'button' }, el('img', { src, alt: '' }));
+          b.setAttribute('aria-label', 'Diese Variation übernehmen');
+          b.addEventListener('click', () => {
+            merke();
+            pose = { ...neu };
+            wahl.pose = 'eigene';
+            aktualisiere();
+          });
+          return b;
+        });
+        pose = vorher;
+        zeichne();
+        auswahl.replaceChildren(...bilder);
+      });
+
+      // Leiste unter der Figur
+      document.querySelector('#zurueck').addEventListener('click', ({ currentTarget }) => {
+        const letzter = verlauf.pop();
+        currentTarget.disabled = !verlauf.length;
+        if (letzter) stelle(JSON.parse(letzter));
+      });
+      document.querySelector('#spiegeln').addEventListener('click', () => {
+        if (wahl.ansicht === 'profil') return waehle('blick', gespiegelt() ? 'links' : 'rechts');
+        merke();
+        pose = Object.fromEntries(
+          Object.entries(pose).map(([name, wert]) => {
+            if (/^(kopf|oberkoerper|x)$/.test(name)) return [name, -wert];
+            return [
+              name.replace(/_(links|rechts)$/, (s) => (s === '_links' ? '_rechts' : '_links')),
+              wert,
+            ];
+          }),
+        );
+        wahl.pose = 'eigene';
+        aktualisiere();
+      });
+      for (const name of ['punkte', 'kontur'])
+        document.querySelector(`#${name}`).addEventListener('click', ({ currentTarget }) => {
+          wahl[name] = !wahl[name];
+          currentTarget.setAttribute('aria-pressed', String(wahl[name]));
+          zeichne();
+        });
+
       const SATZ = [...lautspur('Un ihr?', 0.8, 1.35), ...lautspur('Kommt rein!', 1.7, 2.6)];
       const versetzt = (um) => (l) => ({ ...l, von: l.von + um, bis: l.bis + um });
       function takt(zeit) {
-        const { gehen: laufe, rollen: rolle, nicken: nicke, handform } = ansicht();
+        const { gehen: laufe, rollen: rolle, ueber, handform } = ansicht();
         const { auge, mimik, [handform]: hand } = pose;
         if (svg && wahl.bewegung === 'gehen' && sitzt()) {
           const fahrt = rolle((zeit / 1500) % 1, wahl.figur !== 'elfe');
@@ -488,7 +786,8 @@
             [handform]: hand,
             spiel: pose.spiel,
           });
-        if (svg && wahl.bewegung === 'nicken') zeichne(nicke((zeit / 600) % 1, pose));
+        const [dauer, bewege] = ueber[wahl.bewegung] ?? [];
+        if (svg && bewege) zeichne(bewege((zeit / dauer) % 1, pose));
         const sekunde = zeit / 1000;
         if (svg && wahl.bewegung === 'spielen')
           zeichne({
@@ -507,7 +806,21 @@
         requestAnimationFrame(takt);
       }
       requestAnimationFrame(takt);
-      wechsle();
+
+      // Ein Link mit #pose=… stellt genau diese Pose wieder her
+      const geteilt = new URLSearchParams(location.hash.slice(1)).get('pose');
+      let stand0 = null;
+      try {
+        const bytes = geteilt && Uint8Array.from(atob(geteilt), (z) => z.charCodeAt(0));
+        stand0 = bytes && JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        melde('Der Link zur Pose ist unvollständig.');
+      }
+      if (stand0?.pose && /^[a-z]+$/.test(stand0.wahl?.figur) && stand0.wahl.ansicht in ANSICHTEN)
+        stelle(stand0);
+      else wechsle();
+      for (const name of ['punkte', 'kontur'])
+        document.querySelector(`#${name}`).setAttribute('aria-pressed', String(wahl[name]));
     </script>
   </body>
 </html>
