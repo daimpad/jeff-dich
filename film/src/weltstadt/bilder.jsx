@@ -215,6 +215,7 @@ const Leerstelle = () => {
         <R.Loch x={960} y={872} mass={1.3} />
         <P
           n="buerger-3"
+          kleide={bandshirt}
           blick="rechts"
           x={700}
           y={885}
@@ -782,6 +783,7 @@ const LeereBuehne = () => (
           key={n}
           n={n}
           wer={n === 'crew-2' ? 'Crew' : undefined}
+          kleide={n === 'buerger-3' ? bandshirt : undefined}
           blick="hinten"
           licht="buehne_tag"
           x={x}
@@ -974,7 +976,7 @@ const Konzert = () => {
 /* ---------- 8. Umsteigen ---------- */
 
 const Plan2 = () => (
-  <Blick bis={{ x: 1000, y: 540, hoehe: 860 }}>
+  <Blick bis={{ x: 965, y: 545, hoehe: 960 }}>
     <Wiesenblick>
       <R.Netzplan x={960} y={545} mass={1.22} dreh={-1} />
     </Wiesenblick>
