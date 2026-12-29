@@ -11,7 +11,7 @@ from raumlicht import *  # noqa: F403
 from raumlicht import K, schatten, kerben
 from szenen import gestirn, himmel, strahl, zwischen
 from zeichnen import *  # noqa: F403
-from vulkane import basaltkuppe, vulkan
+from vulkane import basaltkuppe, vulkan, vulkan_mittel
 
 
 def dielen(p1, p2, y1, y2, fuell, anz, flucht=960, linie=0.6):
@@ -97,18 +97,19 @@ def kino(p):
         x = 836 + i * 22.6
         schild += kreis(x, 61 - i * 0.2, 5, GOLD, 0.7) + kreis(x, 145, 5, GOLD, 0.7)
     o += gruppe('buehnenloch', buehne) + gruppe('vorhang', vh) + gruppe('portal', pf, lava) + gruppe('schild', schild)
-    podest = dielen((400, 1520), (330, 1590), 640, 706, HOLZ, 15) + kasten(326, 704, 1268, 40, SCHWARZ)
+    podest = dielen((424, 1496), (330, 1590), 602, 706, HOLZ, 15) + kasten(326, 704, 1268, 40, SCHWARZ)
     podest += ''.join(kreis(380 + i * 84, 724, 11, GOLD if nacht else CREME, 0.8, ry=8) for i in range(11))
     podest += eck([(1270, 706), (1560, 706), (1760, 792), (1400, 792)], HOLZ2, 1, 3) + strich([(1318, 726), (1600, 728)], 0.6) + strich([(1360, 756), (1668, 758)], 0.6)
     podest += stab([(1564, 704), (1566, 652), (1764, 734), (1764, 792)], 6, METALL, 0.8)
     boden = eck([(-20, 744), (1940, 744), (1940, 1100), (-20, 1100)], teppich, 1, 2)
-    gang = rund([(886, 742), (872, 800), (846, 850), (832, 910), (786, 980), (770, 1040), (728, 1100)]) + 'L' + rund([(1188, 1100), (1156, 1030), (1130, 980), (1092, 910), (1078, 850), (1046, 800), (1036, 742)])[1:] + 'Z'
-    gang = glutkruste(gang, 742, 1100, zwischen([(700, 961), (742, 961), (850, 962), (1000, 962), (1100, 958)][::1]), zwischen([(700, 150), (742, 150), (850, 232), (1000, 366), (1110, 470)]), p, 4) + pfad(gang)
+    # Schlichter Teppichläufer mit abgesetzter Borte
+    gang = pfad('M886 742H1036Q1100 900 1190 1100H728Q822 900 886 742Z', SCHWARZ) + pfad('M900 742H1022Q1080 900 1160 1100H758Q842 900 900 742Z', p['schlacke2'], 0.7)
+    gang += pfad('M908 742H1014Q1068 900 1143 1100H775Q854 900 908 742Z', SCHWARZ, 0.5) + kerben((880, 760, 1040, 1080), p['strich'], 46, 0, (24, 90), (0.8, 2.2), 4, None, 0.45)
     boden += kerben((60, 760, 1860, 1080), p['schlacke3'], 160, 0, (30, 120), (0.8, 2.4), 8, None, 0.5)
     boden += schatten([(-20, 800), (330, 792), (960, 770), (1590, 792), (1940, 800)], [(1940, 744), (-20, 744)], (0, 1), 60, 12)
-    o += gruppe('boden', boden, gang) + gruppe('podest', podest, spiegelung(960, 648, 1000, 50, CREME, 40, 4, 0.35))
+    o += gruppe('boden', boden, gang) + gruppe('podest', podest, spiegelung(960, 612, 1000, 86, CREME, 60, 4, 0.35))
     if nacht:
-        o += gruppe('leinwandlicht', '<path fill="#FFB92E" fill-opacity=".1" d="M500 640H1420L1640 1080H280Z"/>')
+        o += gruppe('leinwandlicht', '<path fill="#FFB92E" fill-opacity=".1" d="M500 602H1420L1640 1080H280Z"/>')
     # Vorn: Sitzreihen, jede Reihe einzeln
     v = ''
     for r, (y, s, m) in enumerate(((872, 0.66, 6), (972, 0.86, 5), (1096, 1.12, 4))):
@@ -166,14 +167,14 @@ def dorfgemeinschaftshaus(p):
     bd = eck_d([(650, 700), (650, 330), (720, 290), (960, 268), (1200, 290), (1270, 330), (1270, 700)], 10)
     kulisse = kerben((640, 280, 1240, 560), BLUT, 70, 0, (50, 160), (0.8, 2.4), 3) + gestirn(NACHT, 1040, 404, 62)
     metal.wuerfeln(8)
-    kulisse += metal.vulkan_fern(stil(NACHT), 900, 600, 0.72)
+    kulisse += metal.waldsaum(stil(NACHT), lambda x: 580, 640, 1290, 1040, ((-14, 70, 130, 26), (6, 50, 96, 30)))
     bu += gruppe('kulisse', maske(bd, kulisse))
-    bu += dielen((650, 1270), (610, 1310), 584, 640, HOLZ, 11) + vorhangbahn(650, 768, 288, 622, 54, BLUT, BLUT2, 3) + vorhangbahn(1270, 1152, 288, 622, -54, BLUT, BLUT2, 3)
+    bu += dielen((650, 1270), (606, 1314), 572, 658, HOLZ, 11) + vorhangbahn(650, 768, 288, 622, 54, BLUT, BLUT2, 3) + vorhangbahn(1270, 1152, 288, 622, -54, BLUT, BLUT2, 3)
     borte = 'M640 334C700 270 860 252 960 252C1064 252 1222 272 1280 334' + ''.join(f'q{-20 - i % 2 * 3} {34 - i % 3 * 5} {-42.6} {(-9, -7, -5, -3, -2, -1, 0, 0, 1, 2, 3, 5, 7, 9, 0)[i]}' for i in range(15)) + 'Z'
-    bu += pfad(borte, BLUT) + kasten(604, 640, 712, 78, HOLZ2, 1, 4) + ''.join(strich([(604 + i * 71, 644), (606 + i * 71, 716)], 0.6) for i in range(1, 10))
-    bu += setze(plektrum, 960, 708, 0.52, farbe=BLUT)
-    ramp = eck([(1314, 640), (1580, 716), (1700, 760), (1330, 760), (1306, 716)], HOLZ, 1, 3) + strich([(1318, 716), (1590, 720)], 0.7)
-    ramp += stab([(1318, 640), (1320, 586), (1586, 664), (1588, 716)], 6, METALL, 0.8) + strich([(1450, 624), (1452, 680)], 1.2)
+    bu += pfad(borte, BLUT) + kasten(600, 656, 720, 62, HOLZ2, 1, 4) + ''.join(strich([(604 + i * 71, 660), (606 + i * 71, 716)], 0.6) for i in range(1, 10))
+    bu += setze(plektrum, 960, 714, 0.48, farbe=BLUT)
+    ramp = eck([(1318, 656), (1580, 718), (1700, 760), (1330, 760), (1308, 718)], HOLZ, 1, 3) + strich([(1318, 716), (1590, 720)], 0.7)
+    ramp += stab([(1320, 656), (1322, 598), (1586, 664), (1588, 716)], 6, METALL, 0.8) + strich([(1450, 624), (1452, 680)], 1.2)
     o += gruppe('buehne', bu, ramp)
     # Durchreiche zur Küche
     kue = kasten(384, 430, 216, 150, '#F2C46A', 1.2) + stab([(398, 482), (590, 480)], 7, HOLZ, 0.8)
@@ -251,8 +252,8 @@ def kneipe(p):
     o += gruppe('geweih', setze(geweih, 960, 398, 0.92))
     # Tresen, rechts abgesenkt
     tr = eck([(500, 590), (1400, 590), (1420, 846), (484, 846)], HOLZ, 1.2, 6) + ''.join(kasten(520 + i * 126, 624, 106, 190, HOLZ2, 0.9, 12) for i in range(7))
-    tr += ''.join(pfad(blitz_d(573 + i * 126, 716, 74, (-4, 3, 0, 5, -3, 2, -5)[i]), HOLZ, 0.8) for i in range(7))
-    tr += eck([(1404, 690), (1650, 690), (1664, 846), (1414, 846)], HOLZ, 1.2, 6) + kasten(1440, 726, 190, 120, SCHWARZ, 0.9, 8)
+    tr += setze(logo, 951, 718, 1, b=88, farbe=TEIG) + ''.join(setze(anarchie, x, 718, 1, g=66, farbe=TEIG) for x in (699, 1203))
+    tr += eck([(1404, 690), (1650, 690), (1664, 846), (1414, 846)], HOLZ, 1.2, 6) + kasten(1440, 726, 190, 120, SCHWARZ, 0.9, 8) + setze(regenbogenflagge, 1535, 784, 1, b=136, h=78)
     tr += MARKE + eck([(470, 566), (1424, 566), (1430, 600), (462, 600)], HOLZ, 1.2, 12) + eck([(1396, 668), (1682, 668), (1686, 698), (1396, 698)], HOLZ, 1.2, 10)
     tr += stab([(490, 822), (1410, 822)], 8, GOLD, 0.9)
     tr += setze(zapfanlage, 960, 568, 1, p=p) + ''.join(setze(bierkrug, x, 568, s) for x, s in ((590, 1.0), (648, 1.08), (1150, 1.05), (1352, 1.0)))
@@ -261,7 +262,7 @@ def kneipe(p):
     o += gruppe('tresen', standschatten(1070, 850, 900, 30, 5), tr[:tr.index(MARKE)], dkl, tr[tr.index(MARKE) + len(MARKE):])
     o += gruppe('ofen', setze(vulkanofen, 238, 760, 1.12))
     tf = eck([(98, 118), (404, 112), (408, 242), (96, 246)], HOLZ2, 1.2, 6) + eck([(112, 130), (392, 126), (394, 230), (110, 232)], '#2B3530', 0.8, 4)
-    tf += schrift('Live-Musik', 252, 196, 48, CREME, -1.5) + pfad(blitz_d(252, 215, 22), LAVA, 0)
+    tf += schrift('Live-Musik', 252, 196, 48, CREME, -1.5)
     o += gruppe('tafel', tf)
     # Balkendecke
     bd = eck([(-20, -20), (1940, -20), (1940, 78), (-20, 78)], decke, 1, 2) + kasten(-20, 66, 1960, 34, HOLZ2, 1.1, 3, 7)
@@ -281,12 +282,12 @@ def kneipe(p):
 # --- Draußen --------------------------------------------------------------
 
 def land(p, kante=690, seed=1, mond=(1640, 220, 84), vulkan_x=1700, licht=None):
-    """Gemeinsamer Hintergrund: Himmel mit Mond oder fahler Sonne, rauchender Vulkan, Fichtensaum, Wiese."""
+    """Gemeinsamer Hintergrund: Himmel mit Mond oder fahler Sonne, der Vulkan der Marke, Fichtensaum, Wiese."""
     m = stil(p)
     metal.wuerfeln(40 + seed)
     o = himmel(p, mond=mond)
     o += gruppe('huegel-fern', metal.gelaende([(-20, 590), (260, 540), (620, 580), (1000, 548), (1420, 584), (1700, 536), (1940, 570)], 1080, p['fern'], p['strich'], 120, op=0.5))
-    o += metal.vulkan_fern(m, vulkan_x, 640, 0.86)
+    o += gruppe('vulkan-fern', setze(vulkan_mittel, vulkan_x, 660, 0.92, 0.8, p=p))
     k = [(-20, kante - 34), (300, kante - 8), (800, kante - 24), (1300, kante - 4), (1940, kante - 38)]
     o += gruppe('wald', metal.waldsaum(m, zwischen(k), -10, 1935, mond[0], ((-6, 90, 170, 26), (10, 70, 130, 30), (28, 50, 96, 34))))
     o += metal.nebel(p | dict(nebel=p['dampf']), 'nebel', ((500, kante - 18, 1300, 16, 0.3, 34), (1500, kante - 10, 1100, 14, 0.3, 30)))
@@ -327,7 +328,7 @@ def schuppendach(d, reihen, fuell, dunkel, breite=54):
 
 
 def grillhuette(p):
-    """Offene Schutzhütte mit Schwenkgrill; das Dach ist ein kleiner Vulkan mit Rauchabzug."""
+    """Offene Schutzhütte mit Schwenkgrill; mit Walmdach aus Schiefer."""
     nacht = bool(p['stern'])
     o = land(p, 700, 1, (1640, 200, 84), 210)
     platz = pfad(rund([(330, 868), (460, 800), (760, 772), (1160, 772), (1460, 800), (1600, 866), (1480, 940), (1160, 972), (760, 974), (440, 940)], True), p['acker2'])
@@ -354,20 +355,16 @@ def grillhuette(p):
     f += ''.join(setze(wurst, x, y, 1, w=w) for x, y, w in ((880, 660, -6), (936, 670, 5), (996, 656, -4), (1044, 668, 8)))
     o += gruppe('schwenkgrill', f)
     # Dach
-    d = rund([(356, 470), (480, 424), (600, 366), (706, 286), (786, 204), (838, 116), (862, 84)]) + rund([(862, 84), (902, 94), (950, 82), (1010, 96), (1058, 82)]).replace('M', 'L', 1)
-    d += rund([(1058, 82), (1086, 124), (1140, 210), (1222, 294), (1330, 370), (1450, 430), (1566, 474)]).replace('M', 'L', 1) + rund([(1566, 474), (1360, 494), (960, 502), (560, 496), (356, 470)]).replace('M', 'L', 1) + 'Z'
-    reihen = [(150 + i * 54, 960 - (120 + i * 78 + i * i * 5), 960 + (130 + i * 76 + i * i * 5)) for i in range(7)]
-    schatt = pfad(rund([(1000, 60), (1040, 200), (1130, 330), (1190, 520), (1640, 520), (1600, 60)]) + 'Z', p['schiefer2'], 0) + schatten([(1120, 90), (1180, 230), (1290, 350), (1420, 520)], [(1640, 520), (1600, 60)], (-1, 0.2), 130, 53)
-    lava = ''.join(pfad(strom(a, b), LAVA, 0.8) + pfad(strom(a[:-1], [w * 0.36 for w in b[:-1]]), GLUT, 0) for a, b in (
-        ([(890, 90), (850, 180), (786, 250), (760, 330), (670, 392), (640, 440)], [22, 17, 13, 11, 7, 2]), ([(950, 90), (968, 180), (940, 260), (956, 330)], [20, 13, 9, 2]),
-        ([(1030, 90), (1068, 170), (1130, 240), (1150, 320), (1240, 380), (1270, 430)], [22, 17, 13, 10, 7, 2])))
-    lava += pfad(rund([(830, 60), (838, 130), (866, 158), (890, 134), (924, 166), (956, 138), (990, 168), (1024, 134), (1052, 156), (1086, 128), (1090, 60)]) + 'Z', LAVA, 0.8)
-    dach = setze(rauch, 960, 92, 1, p=p, hoch=84, b=46) + schuppendach(d, reihen, p['schiefer'], schatt, 62) + maske(d, lava) + pfad(d, 'none', 1.2)
+    d = rund([(356, 470), (470, 410), (600, 332), (720, 246), (806, 176)]) + rund([(806, 176), (900, 170), (1020, 173), (1116, 176)]).replace('M', 'L', 1)
+    d += rund([(1116, 176), (1204, 248), (1322, 334), (1452, 412), (1566, 474)]).replace('M', 'L', 1) + rund([(1566, 474), (1360, 494), (960, 502), (560, 496), (356, 470)]).replace('M', 'L', 1) + 'Z'
+    reihen = [(212 + i * 48, 960 - (200 + i * 76), 960 + (200 + i * 76)) for i in range(6)]
+    schatt = pfad(rund([(1096, 150), (1150, 260), (1220, 380), (1280, 520), (1640, 520), (1600, 150)]) + 'Z', p['schiefer2'], 0) + schatten([(1170, 170), (1260, 290), (1380, 390), (1470, 520)], [(1640, 520), (1600, 150)], (-1, 0.2), 110, 53)
+    dach = schuppendach(d, reihen, p['schiefer'], schatt, 62) + eck([(790, 162), (1132, 160), (1138, 186), (784, 188)], p['schiefer2'], 1.1, 7)
     dach += eck([(790, 432), (1130, 428), (1138, 516), (784, 520)], HOLZ, 1.2, 9) + schrift('Grillhütte', 961, 490, 54, CREME)
     pf = ''.join(eck([(x - 22, 480), (x + 22, 480), (x + 25, 868), (x - 25, 868)], HOLZ, 1.1, 5, 8, schatten=[([(x + 7, 470), (x + 40, 470), (x + 40, 880), (x + 9, 880)], HOLZ2)]) for x in (468, 1450))
     pf += ''.join(stab([(x + s * 6, 590), (x + s * 86, 492)], 15, HOLZ2, 1) for x, s in ((468, 1), (1450, -1)))
     pf += ''.join(setze(basaltsaeulen, x, 896, 0.62, p=p, hoehen=(70, 104, 84), glut=False) for x in (468, 1450))
-    o += gruppe('dach', pf, dach, funken(960, 92, 230, 90, 24, 3), setze(plektrum, 960, 430, 0.9, farbe=BLUT))
+    o += gruppe('dach', pf, dach, setze(plektrum, 960, 420, 1.35, farbe=BLUT))
     o += gruppe('lichterkette', lichterkette([(-20, 430), (380, 472)], nacht) + lichterkette([(1546, 476), (1940, 410)], nacht))
     v = vorn(p, [(-20, 950), (400, 984), (960, 1004), (1500, 982), (1940, 946)]) + halme(p, 4, y=(1010, 1070), anz=26)
     v = gruppe('wiese-vorn', v)
@@ -456,8 +453,8 @@ def backhaus(p):
 def plakat(x, y, w, farbe, motiv):
     """Verwittertes Konzertplakat, 92 × 124, mit abgerissener Ecke."""
     o = pfad(spitz([(-46, -62), (46, -60), (45, 30), (30, 40), (34, 50), (14, 63), (-45, 61)]), farbe, 0.9)
-    if motiv == 'blitz':
-        o += pfad(blitz_d(0, -8, 74), SCHWARZ, 0) + strich([(-34, 46), (6, 47)], 1.2)
+    if motiv == 'flagge':
+        o += setze(regenbogenflagge, 0, -12, 1, b=74, h=50, welle=3) + strich([(-34, 46), (6, 47)], 1.2)
     else:
         o += f'<g transform="translate(0 26)">{setze(plektrum, 0, 6, 0.62)}</g>' + strich([(-34, 46), (10, 46)], 1.2)
     return f'<g transform="translate({x} {y}) rotate({w})">{o}</g>'
@@ -476,14 +473,14 @@ def bushaltestelle(p):
     innen = eck_d([(560, 400), (1280, 400), (1284, 800), (554, 800)], 6)
     metal.wuerfeln(9)
     bild = pfad(innen, NACHT['schlacke2'], 0)
-    bild += kerben((880, 420, 1240, 700), BLUT, 60, 0, (40, 130), (0.8, 2.4), 5) + gestirn(NACHT, 1160, 520, 44) + metal.vulkan_fern(stil(NACHT), 1060, 790, 0.7)
+    bild += kerben((880, 420, 1240, 700), BLUT, 60, 0, (40, 130), (0.8, 2.4), 5) + gestirn(NACHT, 1160, 520, 44) + metal.waldsaum(stil(NACHT), lambda x: 780, 890, 1290, 1160, ((-14, 60, 120, 26), (6, 46, 86, 30)))
     bild += kasten(540, 390, 380, 420, p['wald'], 1) + kerben((560, 400, 900, 800), p['strich'], 90, 90, (14, 60), (0.8, 2.2), 4, None, 0.7)
-    bild += schatten([(554, 430), (900, 424), (1284, 430)], [(1284, 396), (554, 396)], (0, 1), 60, 71) + plakat(708, 530, -4, SAMT, 'plektrum') + plakat(824, 524, 3, KNOCHEN2, 'blitz')
+    bild += schatten([(554, 430), (900, 424), (1284, 430)], [(1284, 396), (554, 396)], (0, 1), 60, 71) + plakat(708, 530, -4, SAMT, 'plektrum') + plakat(824, 524, 3, KNOCHEN2, 'flagge')
     bild += schatten([(596, 400), (590, 800)], [(550, 800), (550, 400)], (1, 0), 60, 72)
     h += gruppe('wandbild', maske(innen, bild)) + pfad(innen)
     h += eck([(462, 860), (1372, 860), (1284, 798), (554, 798)], p['basaltkopf'], 1, 2)
     # Bühne rechts
-    b = dielen((900, 1276), (872, 1330), 752, 800, HOLZ, 8) + kasten(870, 800, 462, 40, HOLZ2, 1.1, 4) + pfad(blitz_d(1101, 820, 34), LAVA, 0.8)
+    b = dielen((900, 1276), (872, 1330), 752, 800, HOLZ, 8) + kasten(870, 800, 462, 40, HOLZ2, 1.1, 4) + setze(anarchie, 1101, 820, 1, g=28, farbe=KNOCHEN)
     b += vorhangbahn(900, 968, 404, 776, 30, falten=2) + vorhangbahn(1284, 1214, 404, 776, -30, falten=2)
     borte = 'M888 408H1292' + ''.join(f'q-22 {40 if i % 2 else 32} -40.4 {4 if i in (0, 9) else 0}' for i in range(10)) + 'Z'
     b += pfad(borte, SAMT) + setze(mikrofon, 1092, 780, 1.15) + setze(bassbox, 948, 800, 0.62) + setze(bassbox, 1236, 800, 0.62)

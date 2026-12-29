@@ -3,7 +3,7 @@
 import math
 
 from freihand import bogen_d, eck, eck_d, kasten, schrift, stab, strich
-from motive import BLUT, BLUT2, EISEN, KNOCHEN, blitz_d, bus, distel, funken, geweih, kerze, plektrum, riss, spiegelplektrum, spitz
+from motive import BLUT, BLUT2, EISEN, KNOCHEN, anarchie, bus, distel, funken, geweih, kerze, plektrum, regenbogenflagge, riss, spiegelplektrum, spitz
 from objekte import DUNKEL, GLUT, GOLD, HOLZ, HOLZ2, LAVA, METALL, METALL2, ROSA, ROT, SCHWARZ, fichte, laubbaum
 from vulkane import vulkan as schichtvulkan
 from zeichnen import ballen, flaeche, herz_d, kreis, maske, pfad, rund, setze, strom, wolke_d, wuerfel
@@ -104,8 +104,6 @@ def wimpelkette(pts, farben=FAHNEN, schritt=58, g=46):
             v = (j * 7) % 5 - 2
             w += pfad(spitz([(x1, y1), (x2, y2), (x2 - 6, y2 + g * 0.42), (x2 - 12, y2 + g * 0.36), (mx + 5, my + g * 0.74), (mx + 2, my + g * 0.66),
                              (mx - 2, my + g + v * 3), (mx - 8, my + g * 0.6), (x1 + 11, y1 + g * 0.55 + v), (x1 + 6, y1 + g * 0.3)]), f, 0.8)
-            if j % 4 == 2:
-                w += pfad(blitz_d(mx, my + g * 0.32, 19), '#C9BE9F', 0)
     return w + o
 
 
@@ -251,7 +249,7 @@ def pinnwand():
         o += f'<g transform="rotate({w} {x + b / 2} {y + h / 2})">' + kasten(x, y, b, h, f, 0.8, 2, 2)
         o += ''.join(strich([(x + 8, y + h * t), (x + b - 9 - 8 * j % 13, y + h * t)], 0.6) for j, t in enumerate((0.5, 0.66, 0.82)))
         o += kreis(x + b / 2, y + 7, 3.5, ROT, 0.6) + '</g>'
-    return o + pfad(blitz_d(8, 14, 24, 8), ROT, 0.6)
+    return o + setze(regenbogenflagge, -50, 26, 1, b=38, h=22, welle=1.5) + setze(anarchie, 58, -36, 1, g=24, farbe=CREME)
 
 
 # --- Bäume als Bauteile ---------------------------------------------------
@@ -431,6 +429,7 @@ MOEBEL = dict(
     kinosessel=(lambda p: kinosessel(), (-75, -178, 150, 193)), lavalampe=(lambda p: lavalampe(bool(p['stern'])), (-100, -180, 200, 200)),
     popcornwagen=(lambda p: popcornwagen(), (-130, -395, 260, 410)), stuhl=(lambda p: stuhl(), (-55, -135, 110, 150)),
     stuhlstapel=(lambda p: stuhlstapel(), (-60, -205, 120, 220)), kuchentafel=(lambda p: tafel(), (-230, -105, 460, 120)),
+    regenbogenflagge=(lambda p: regenbogenflagge(), (-70, -50, 140, 100)), anarchie=(lambda p: anarchie(), (-65, -65, 130, 130)),
     vulkankuchen=(lambda p: vulkankuchen(), (-80, -180, 160, 195)), kuchen=(lambda p: kuchen(), (-65, -90, 130, 105)),
     kaffeekanne=(lambda p: kaffeekanne(), (-65, -100, 130, 115)), tasse=(lambda p: tasse(), (-25, -38, 60, 50)),
     spiegelplektrum=(lambda p: spiegelplektrum(), (-80, -10, 160, 215)), pinnwand=(lambda p: pinnwand(), (-110, -85, 220, 170)),
