@@ -82,48 +82,6 @@ export const Glockenstube = ({ children }) => (
     {children}
   </>
 );
-/** Glocke am Joch, hängt bei x/y; dreh: Ausschlag, kloeppel: eigener Ausschlag */
-export const Glocke = ({ x, y, dreh = 0, kloeppel = 0, mass = 1 }) => (
-  <Flaeche>
-    <g transform={`translate(${x} ${y}) rotate(${dreh}) scale(${mass})`}>
-      <g transform={`translate(0 120) rotate(${kloeppel})`}>
-        <path d="M-9 0L-13 330H13L9 0Z" fill="#3c464b" {...strich} />
-        <path
-          d="M-40 356Q-42 316 0 314Q42 316 40 356Q36 396 0 398Q-38 396 -40 356Z"
-          fill="#59666d"
-          {...strich}
-          strokeWidth={6}
-        />
-        <path d="M12 316Q42 320 40 356Q36 396 0 398Q28 370 12 316Z" fill="#333d42" />
-      </g>
-      <path d="M-34 -14H34L40 40H-40Z" fill="#3c464b" {...strich} strokeWidth={6} />
-      <path
-        d="M-60 34Q0 4 60 34Q104 70 114 180Q126 300 214 372Q222 400 204 404Q0 430 -204 404Q-222 400 -214 372Q-126 300 -114 180Q-104 70 -60 34Z"
-        fill="#b8862f"
-        {...strich}
-        strokeWidth={8}
-      />
-      <path
-        d="M36 22Q104 60 114 180Q126 300 214 372Q222 400 204 404Q150 412 96 414Q104 380 70 320Q40 250 48 150Q50 70 36 22Z"
-        fill="#7c561f"
-      />
-      <path
-        d="M-112 196Q0 222 114 194M-120 232Q0 260 122 230M-200 366Q0 398 202 364"
-        fill="none"
-        {...strich}
-        strokeWidth={6}
-      />
-      <path
-        d="M-72 80Q-88 130 -88 176M-100 262Q-116 304 -146 340"
-        fill="none"
-        stroke="#e8c15c"
-        strokeWidth={12}
-        strokeLinecap="round"
-      />
-    </g>
-  </Flaeche>
-);
-
 /** Das Maar ohne Wasser: Schlammbecken mit Abfluss. ebbe: Wattboden mit Muscheln statt frischem Abfluss */
 export const LeeresMaar = ({ ebbe, children }) => (
   <>
@@ -192,81 +150,6 @@ export const LeeresMaar = ({ ebbe, children }) => (
     </Flaeche>
     {children}
   </>
-);
-
-/** Abfluss mit Strudelrest und Stöpsel an der Kette, Mitte auf x/y */
-export const Abfluss = ({ x, y, mass = 1 }) => (
-  <Flaeche>
-    <g transform={`translate(${x} ${y}) scale(${mass})`}>
-      <path
-        d="M-230 0Q-200 -62 0 -64Q210 -60 232 2Q200 60 0 62Q-206 60 -230 0Z"
-        fill="#23474f"
-        {...strich}
-      />
-      <path
-        d="M-190 4Q-150 -44 10 -44Q170 -40 176 4Q160 44 0 44Q-120 42 -130 6Q-110 -26 0 -28"
-        fill="none"
-        stroke="#6d9aa0"
-        strokeWidth={8}
-        strokeLinecap="round"
-      />
-      <path
-        d="M-92 2Q-84 -30 0 -32Q88 -30 92 2Q84 32 0 34Q-84 32 -92 2Z"
-        fill="#aab3b1"
-        {...strich}
-      />
-      <path d="M-70 2Q-62 -20 0 -21Q66 -20 70 2Q62 22 0 23Q-64 22 -70 2Z" fill="#0b1113" />
-      <path
-        d="M-68 2H68M-4 -21L-4 23M-44 -14L-40 18M40 -15L38 18"
-        stroke="#8b9593"
-        strokeWidth={9}
-      />
-      <path
-        d="M96 6Q170 60 250 40T370 74"
-        fill="none"
-        stroke={L}
-        strokeWidth={15}
-        strokeLinecap="round"
-      />
-      <path
-        d="M96 6Q170 60 250 40T370 74"
-        fill="none"
-        stroke="#c9c2ab"
-        strokeWidth={8}
-        strokeDasharray="3 13"
-        strokeLinecap="round"
-      />
-      <path
-        d="M350 66Q352 40 402 38Q452 42 454 68L444 100Q402 116 360 98Z"
-        fill="#26292c"
-        {...strich}
-      />
-      <path
-        d="M350 66Q352 40 402 38Q452 42 454 68Q440 88 402 88Q362 86 350 66Z"
-        fill="#454c50"
-        {...strich}
-      />
-    </g>
-  </Flaeche>
-);
-
-/** Kleiner Leuchtturm fürs Watt, Fuß auf x/y */
-export const Leuchtturm = ({ x, y, mass = 1 }) => (
-  <Flaeche>
-    <g transform={`translate(${x} ${y}) scale(${mass})`}>
-      <path d="M-48 0L-30 -260H32L50 2Z" fill="#e6ddc4" {...strich} />
-      <path
-        d="M-44 -56L-40 -116L41 -118L46 -58ZM-36 -170L-33 -224L34 -226L38 -172Z"
-        fill="#b8303f"
-        {...duenn}
-      />
-      <path d="M12 -260H32L50 2H18Z" fill={ton('#b8303f', L, 0.45)} />
-      <path d="M-44 -258H46L42 -276H-40Z" fill="#2f373d" {...strich} />
-      <path d="M-26 -276V-322H28V-276Z" fill="#E9B628" {...strich} />
-      <path d="M-38 -320Q0 -372 40 -320Z" fill="#8e2431" {...strich} />
-      <path d="M-10 0V-34Q0 -46 11 -34V0Z" fill="#33251a" {...duenn} />
-    </g>
-  </Flaeche>
 );
 
 /** Dorfstraße bei Nacht: St. Mauritius groß, Häuser daneben, Platz ab 760 */

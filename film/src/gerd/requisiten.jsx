@@ -256,78 +256,6 @@ export const Kind = ({ art, x, y, mass = 1 }) => {
   );
 };
 
-/** Felsen mit altem Bild: Vulkan und Mammut nebeneinander. Standpunkt unten Mitte, 760 breit */
-export const Felsbild = (ort) => (
-  <Teil {...ort}>
-    <path
-      d="M-380 10L-352 -190L-300 -330L-190 -430L-20 -468L150 -446L290 -372L352 -230L388 12Q0 34 -380 10Z"
-      fill="#4a5250"
-      {...strich}
-      strokeWidth={6}
-    />
-    <path d="M150 -446L290 -372L352 -230L388 12L300 16L282 -200L230 -330Z" fill="#363d3d" />
-    <path
-      d="M-290 -90L-238 -128M-330 -40L-262 -30M190 -60L262 -92M-120 -420L-60 -436"
-      fill="none"
-      {...strich}
-    />
-    {/* Moos, frisch zur Seite gewischt */}
-    <path
-      d="M-352 -190L-300 -330L-190 -430L-20 -468L150 -446L236 -400L196 -384L170 -412L120 -396L60 -420L0 -404L-70 -420L-120 -388L-180 -376L-210 -322L-262 -290L-280 -222L-318 -204Z"
-      fill="#3b6a3c"
-      {...strich}
-    />
-    <g fill="none" stroke="#c2683a" strokeWidth={15} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M-268 -84L-196 -196L-164 -280L-112 -282L-82 -200L-18 -86" />
-      <path d="M-138 -300C-160 -330 -120 -340 -134 -366" strokeWidth={10} />
-    </g>
-    <path
-      d="M44 -96L50 -180Q42 -236 86 -262Q112 -290 144 -262Q196 -256 226 -216L236 -96L210 -96L204 -146L112 -142L106 -96L80 -96L74 -146Q46 -144 36 -170Q22 -140 30 -110Q14 -100 10 -124Q8 -190 48 -214Q58 -258 100 -262L96 -96Z"
-      fill="#c2683a"
-    />
-    <path
-      d="M58 -168Q20 -150 6 -182"
-      fill="none"
-      stroke="#e8d9b0"
-      strokeWidth={9}
-      strokeLinecap="round"
-    />
-    <circle cx={72} cy={-212} r={6} fill="#3a2018" />
-  </Teil>
-);
-
-/** Weißer Gartenstuhl mit Lavaloch in der Sitzfläche; Standpunkt unten Mitte */
-export const Gartenstuhl = (ort) => (
-  <Teil {...ort}>
-    <path
-      d="M-92 0L-78 -150L-60 -150L-66 0ZM66 0L62 -150L80 -150L94 0Z"
-      fill="#a9a897"
-      {...strich}
-    />
-    <path d="M-86 -150L-104 -372Q0 -404 104 -372L86 -150Z" fill="#cfcdb9" {...strich} />
-    <path
-      d="M-62 -178L-72 -344M-22 -178L-26 -356M20 -178L24 -356M60 -178L70 -344"
-      stroke={L}
-      strokeWidth={9}
-      strokeLinecap="round"
-    />
-    <path
-      d="M-112 -262L-126 -250L-116 -140L-100 -140ZM112 -262L126 -250L116 -140L100 -140Z"
-      fill="#cfcdb9"
-      {...strich}
-    />
-    <path d="M-104 -160Q0 -186 104 -160L118 -116Q0 -92 -118 -116Z" fill="#dedcc8" {...strich} />
-    <path
-      d="M-34 -140Q-20 -158 6 -152Q38 -152 36 -134Q28 -118 -2 -120Q-34 -120 -34 -140Z"
-      fill="#17110f"
-      stroke="#F28A1D"
-      strokeWidth={6}
-    />
-    <path d="M-14 -122Q-4 -106 -8 -84Q0 -64 8 -84Q6 -108 16 -122Z" fill="#F28A1D" {...strich} />
-    <ellipse cx={0} cy={4} rx={44} ry={12} fill="#D8431A" {...strich} />
-    <ellipse cx={-2} cy={2} rx={24} ry={6} fill="#F6CF73" />
-  </Teil>
-);
 /** Ein einzelner Lavatropfen auf dem Weg den Hang hinunter; Spitze oben */
 export const Lavatropfen = (ort) => (
   <Teil {...ort}>
@@ -468,3 +396,29 @@ export function Beute({ x, y, hoehe }) {
     </Flaeche>
   );
 }
+
+/** Regenwurm, aufgerichtet, sieht aufs Wasser; Nullpunkt am Boden */
+export const Regenwurm = (ort) => (
+  <Teil {...ort}>
+    <path d="M-70 6Q-10 -4 66 5Q30 15 -20 14Q-60 14 -70 6Z" fill="#08110d" />
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path
+        d="M-62 0C-44 -16 -30 4 -12 -2C8 -8 10 -22 14 -40C18 -58 32 -62 42 -54"
+        stroke={L}
+        strokeWidth={20}
+      />
+      <path
+        d="M-62 0C-44 -16 -30 4 -12 -2C8 -8 10 -22 14 -40C18 -58 32 -62 42 -54"
+        stroke="#a8566a"
+        strokeWidth={14}
+      />
+      <path d="M9 -24L23 -20M6 -16L18 -9" stroke="#d58c98" strokeWidth={5} />
+      <path
+        d="M-52 -12L-50 1M-38 -8L-42 5M-26 -5L-26 8M-10 -8L-8 5M12 -48L25 -44"
+        stroke="#77384c"
+        strokeWidth={2.4}
+      />
+    </g>
+    <circle cx={38} cy={-60} r={3} fill={L} />
+  </Teil>
+);

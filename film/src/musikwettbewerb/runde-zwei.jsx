@@ -259,12 +259,12 @@ const feuer = (t, ab, seite, farbe, i) => ({
     />
   ),
 });
-/** Name, x, y, Seite des Arms, Farbe, wann das Feuerzeug angeht */
+/** Name, x (als Paar: quer, hoch), y, Seite des Arms, Farbe, wann das Feuerzeug angeht */
 const SCHUNKEL = [
   ['handwerkerin', 560, 850, 'links', '#8300E9', 1.1],
   ['tollenfigur', 662, 888, 'links', '#E42441', 0.3],
   ['oma', 868, 866, 'rechts', '#1f6f63', 0],
-  ['brillenfigur', 1095, 862, 'links', '#3563b0', 1.7],
+  ['brillenfigur', [1095, 1050], 862, 'links', '#3563b0', 1.7],
   ['festivalfigur', 1205, 890, 'links', '#E9B628', 0.8],
   ['buergermeister', 1330, 858, 'rechts', '#c9c2ae', 2.3],
 ];
@@ -274,37 +274,40 @@ const lauscht = (t, i) => ({
   gesicht: gesichtBei(i ? 'buerger-3' : 'baeuerin', t, { blick: [0.6, -0.4], grund: FREUDE }),
 });
 
-const Totale = ({ t }) => (
-  <Kamera
-    quer={[
-      { sek: 0, x: 960, y: 580, hoehe: 610 },
-      { sek: SCHNITT.kelle + 0.6, x: 890, y: 568, hoehe: 520 },
-    ]}
-    hoch={[
-      { sek: 0, x: 850, y: 580, hoehe: 860 },
-      { sek: SCHNITT.kelle + 0.6, x: 790, y: 575, hoehe: 680 },
-    ]}
-  >
-    <Saal leer>
-      <Dunkel deckung={0.28 * weich(t / 1.5)} />
-      <Buehne t={t} />
-      <Leute
-        liste={[
-          ['baeuerin', 480, 795, lauscht(t, 0), 'rechts'],
-          ...SCHUNKEL.map(([n, x, y, seite, farbe, ab], i) => [
-            n,
-            x,
-            y,
-            wiegt(t, ab, seite, 0.05 * (i % 3)),
-            'hinten',
-            feuer(t, ab, seite, farbe, i),
-          ]),
-          ['buerger-3', 1440, 800, lauscht(t, 1), 'links'],
-        ]}
-      />
-    </Saal>
-  </Kamera>
-);
+const Totale = ({ t }) => {
+  const hoch = useFormat() === 'hoch';
+  return (
+    <Kamera
+      quer={[
+        { sek: 0, x: 960, y: 580, hoehe: 610 },
+        { sek: SCHNITT.kelle + 0.6, x: 890, y: 568, hoehe: 520 },
+      ]}
+      hoch={[
+        { sek: 0, x: 868, y: 590, hoehe: 950 },
+        { sek: SCHNITT.kelle + 0.6, x: 846, y: 585, hoehe: 880 },
+      ]}
+    >
+      <Saal leer>
+        <Dunkel deckung={0.28 * weich(t / 1.5)} />
+        <Buehne t={t} />
+        <Leute
+          liste={[
+            ['baeuerin', 480, 795, lauscht(t, 0), 'rechts'],
+            ...SCHUNKEL.map(([n, x, y, seite, farbe, ab], i) => [
+              n,
+              Array.isArray(x) ? x[hoch ? 1 : 0] : x,
+              y,
+              wiegt(t, ab, seite, 0.05 * (i % 3)),
+              'hinten',
+              feuer(t, ab, seite, farbe, i),
+            ]),
+            ['buerger-3', 1440, 800, lauscht(t, 1), 'links'],
+          ]}
+        />
+      </Saal>
+    </Kamera>
+  );
+};
 
 const Kelle = ({ t }) => (
   <Kamera

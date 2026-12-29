@@ -34,28 +34,52 @@ export const Kabel = ({ d, farbe, dicke = 9 }) => (
   </g>
 );
 
-/** Stecker von der Seite, Kabel nach oben, Stifte nach unten; Ansatz (Unterkante des Gehäuses) auf 0/0 */
-const Gehaeuse = ({ stifte }) => (
-  <g>
-    {stifte && <path d="M-9 -2V17M9 -2V17" stroke={L} strokeWidth={10} strokeLinecap="round" />}
-    {stifte && <path d="M-9 0V16M9 0V16" stroke="#c9c2ab" strokeWidth={5} strokeLinecap="round" />}
-    <path
-      d="M-20 1Q-23 -20 -18 -27Q-10 -33 -7 -50H7Q10 -34 18 -27Q23 -19 20 1Q0 4 -20 1Z"
-      fill="#2a3238"
-      {...strich}
-      strokeWidth={4}
-    />
-    <path d="M8 -44Q11 -33 18 -27Q22 -18 19 0L9 1Q12 -18 5 -30Z" fill="#171d21" />
-    <path
-      d="M-13 -20Q-14 -12 -13 -6"
-      fill="none"
-      stroke="#59666d"
-      strokeWidth={4}
-      strokeLinecap="round"
-    />
-    <path d="M-7 -41H7M-7 -36H7" {...duenn} strokeWidth={2.5} />
-  </g>
-);
+/* Drei Gehäuse aus verschiedenen Jahrzehnten: glatt, geriffelt, Netzteil */
+const FORMEN = [
+  {
+    d: 'M-20 1C-24 -14 -22 -24 -15 -31C-9 -37 -9 -44 -7 -51L7 -50C9 -43 11 -36 16 -30C23 -23 23 -12 20 1C8 5 -8 5 -20 1Z',
+    schatten:
+      'M7 -50C9 -43 11 -36 16 -30C23 -23 23 -12 20 1C16 3 12 3 8 3C13 -12 9 -24 4 -32C2 -38 3 -45 2 -50Z',
+    linie: 'M-8 -42Q0 -39 9 -42M-9 -37Q0 -34 10 -37',
+    glanz: 'M-15 -8C-17 -18 -15 -24 -10 -27C-11 -20 -12 -14 -11 -7C-12 -5 -14 -5 -15 -8Z',
+  },
+  {
+    d: 'M-22 1C-26 -8 -24 -16 -19 -22C-22 -30 -14 -40 -7 -41L-6 -52L7 -51L7 -41C15 -39 21 -30 18 -22C24 -16 25 -7 21 2C8 6 -9 5 -22 1Z',
+    schatten:
+      'M7 -41C15 -39 21 -30 18 -22C24 -16 25 -7 21 2C17 4 13 4 9 4C14 -6 12 -14 7 -20C11 -28 7 -36 2 -41Z',
+    linie: 'M-19 -22Q-2 -17 18 -22M-13 -14L-14 -3M-6 -13L-6 -1M2 -13L2 -1',
+    glanz: 'M-15 -25C-15 -31 -11 -35 -6 -36C-8 -32 -9 -28 -9 -24C-11 -22 -14 -23 -15 -25Z',
+  },
+  {
+    d: 'M-25 2C-27 -10 -26 -24 -25 -36C-24 -41 -16 -42 -7 -42L-6 -52L6 -51L7 -42C16 -42 25 -41 25 -35C27 -22 26 -9 24 2C10 5 -10 5 -25 2Z',
+    schatten:
+      'M7 -42C16 -42 25 -41 25 -35C27 -22 26 -9 24 2C20 4 16 4 12 4C14 -10 14 -24 12 -36C10 -39 6 -40 3 -42Z',
+    linie: 'M-25 -10Q0 -6 25 -11M-14 -29L3 -30M-14 -23L-3 -23',
+    glanz:
+      'M-20 -14C-21 -22 -21 -28 -19 -35C-16 -37 -15 -35 -16 -32C-17 -26 -17 -20 -16 -14C-17 -12 -19 -12 -20 -14Z',
+  },
+];
+const MATERIAL = ['#2f383e', '#6a4634', '#2f383e', '#b9ae92', '#3b4a46'];
+/** Stecker von der Seite, Kabel nach oben, Stifte nach unten; Ansatz (Unterkante des Gehäuses) auf 0/0. art: Bauform und Material */
+const Gehaeuse = ({ stifte, art = 0 }) => {
+  const f = FORMEN[(art * 2) % 3];
+  const farbe = MATERIAL[art % 5];
+  return (
+    <g>
+      {stifte && (
+        <path
+          d="M-13 0L-13 15C-12 20 -6 20 -5 15L-5 0ZM5 0L5 15C6 20 12 20 13 15L13 0Z"
+          fill="#c9c2ab"
+          {...duenn}
+        />
+      )}
+      <path d={f.d} fill={farbe} {...strich} strokeWidth={4} />
+      <path d={f.schatten} fill={ton(farbe, L, 0.45)} />
+      <path d={f.linie} fill="none" {...duenn} strokeWidth={2.4} />
+      <path d={f.glanz} fill={ton(farbe, '#f1e8cf', 0.35)} />
+    </g>
+  );
+};
 
 /** Loser Stecker mit einem Stück Kabel; kabel: Verlauf ab 0/-48 */
 export const Stecker = ({ farbe = '#E9B628', kabel, dicke = 8, ...ort }) => (
@@ -91,23 +115,67 @@ export const Leiste = ({ ohne = [], hoch = {}, tausch, hinten = 60, ...ort }) =>
       );
     })}
     <path
-      d="M-388 -44Q-392 -52 -380 -54L374 -56Q392 -56 391 -44L388 -4Q388 4 372 3L-374 4Q-390 4 -389 -8Z"
+      d="M-390 -40C-394 -50 -386 -56 -374 -55C-200 -51 120 -58 372 -57C388 -58 395 -52 392 -42C388 -28 393 -16 389 -4C386 5 378 4 366 4C120 9 -190 1 -372 5C-388 6 -393 0 -390 -10C-388 -20 -393 -30 -390 -40Z"
       fill="#d8cfb4"
       {...strich}
     />
-    <path d="M-386 -18Q0 -12 389 -20L387 -4Q386 2 372 2L-374 3Q-388 2 -387 -8Z" fill="#a89f84" />
-    {KABEL.map((_, i) => (
-      <path
-        key={i}
-        d={`M${PLATZ(i) - 24} -53Q${PLATZ(i)} -45 ${PLATZ(i) + 24} -54L${PLATZ(i) + 20} -46Q${PLATZ(i)} -39 ${PLATZ(i) - 20} -46Z`}
-        fill={ohne.includes(i) || hoch[i] ? '#0b1113' : '#8c8369'}
-        {...duenn}
-      />
-    ))}
-    <path d="M352 -40L378 -41L377 -21L353 -20Z" fill="#E42441" {...duenn} />
-    <path d="M357 -36L373 -37" stroke="#ff8a7a" strokeWidth={4} strokeLinecap="round" />
     <path
-      d="M-370 -34q14 -3 30 0M-250 -30q20 -3 34 1M-80 -32q16 -2 28 0M150 -31q18 -3 32 1"
+      d="M-389 -16C-250 -10 -90 -17 40 -13C170 -10 300 -19 391 -18C391 -12 391 -8 389 -4C386 5 378 4 366 4C120 9 -190 1 -372 5C-388 6 -393 0 -389 -16Z"
+      fill="#a89f84"
+    />
+    {/* runde Mulden, vorn hell gekantet */}
+    {KABEL.map((_, i) => {
+      const x = PLATZ(i);
+      return (
+        <g key={i}>
+          <path
+            d={`M${x - 27} -51C${x - 24} -60 ${x + 22} -61 ${x + 27} -52C${x + 25} -40 ${x - 23} -39 ${x - 27} -51Z`}
+            fill={ohne.includes(i) || hoch[i] ? '#0b1113' : '#7d745b'}
+            {...duenn}
+          />
+          <path
+            d={`M${x - 22} -44Q${x} -36 ${x + 21} -45`}
+            fill="none"
+            stroke="#f1ead2"
+            strokeWidth={3}
+            strokeLinecap="round"
+          />
+        </g>
+      );
+    })}
+    {/* Schalter, Klebeband, Risse: Die Leiste ist älter als die Welt */}
+    <path
+      d="M350 -40C358 -44 372 -44 380 -41C383 -34 382 -26 379 -20C370 -17 358 -17 352 -20C348 -26 348 -34 350 -40Z"
+      fill="#a3202f"
+      {...duenn}
+    />
+    <path
+      d="M354 -38C362 -41 371 -41 377 -38C378 -34 377 -31 376 -29C369 -31 360 -31 354 -29C352 -32 353 -35 354 -38Z"
+      fill="#E42441"
+    />
+    <path
+      d="M-214 -37L-168 -39L-164 -30L-170 -20L-165 -8L-171 6L-212 5L-207 -8L-214 -20L-209 -29Z"
+      fill="#5f7d86"
+      {...duenn}
+    />
+    <path
+      d="M-204 -30L-176 -31M-201 -4L-178 -5"
+      stroke="#8fa9ae"
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
+    <path
+      d="M64 -36L72 -27L66 -20L76 -10L73 -2M72 -27L82 -25"
+      fill="none"
+      {...duenn}
+      strokeWidth={2.6}
+    />
+    <path
+      d="M250 -28C262 -36 284 -34 290 -26C296 -14 270 -8 256 -13C246 -16 244 -22 250 -28Z"
+      fill="#8c7a52"
+    />
+    <path
+      d="M-366 -32q18 -3 40 0M-118 -30q20 -3 40 1M136 -30q22 -3 48 0"
       fill="none"
       stroke="#f1ead2"
       strokeWidth={4}
@@ -120,7 +188,7 @@ export const Leiste = ({ ohne = [], hoch = {}, tausch, hinten = 60, ...ort }) =>
             key={i}
             transform={`translate(${PLATZ(i)} ${-50 - (hoch[i] ?? 0)}) rotate(${((i * 53) % 9) - 4})`}
           >
-            <Gehaeuse stifte={!!hoch[i]} />
+            <Gehaeuse stifte={!!hoch[i]} art={(tausch?.[i] ?? i) + 1} />
           </g>
         ),
     )}
@@ -240,63 +308,58 @@ export const Spiegel = ({ x, y, b = 430, h = 560, mass = 1, fuss = 0, dreh = 0, 
         </Ort>
       </div>
       <Flaeche>
-        {lampen.map(([lx, ly], i) => (
-          <g key={i} transform={`translate(${lx} ${ly})`}>
-            <path
-              d="M-17 1Q-18 -16 0 -18Q18 -17 17 1Q16 17 0 17Q-17 17 -17 1Z"
-              fill="#ffe9a8"
-              {...duenn}
-            />
-            <path d="M4 14Q15 10 15 -4Q17 12 4 14Z" fill="#e3ae3c" />
-            <path
-              d="M-8 -6q3 -5 8 -5"
-              stroke="#fff"
-              strokeWidth={4}
-              fill="none"
-              strokeLinecap="round"
-            />
-          </g>
-        ))}
+        {[-1, 1].map((s) =>
+          [-h - rand + 2, rand - 6].map((ey) => (
+            <g
+              key={`${s}${ey}`}
+              transform={`translate(${s * (r + rand + 2)} ${ey}) scale(${s} ${ey < 0 ? 1 : -1})`}
+            >
+              <path
+                d="M10 -8C-8 -22 -30 -14 -30 0C-46 -4 -58 8 -52 20C-42 14 -32 14 -26 20C-20 26 -18 36 -22 48C-8 54 4 42 0 28C14 26 22 6 10 -8Z"
+                fill="#dcb452"
+                {...duenn}
+                strokeWidth={4}
+              />
+              <path
+                d="M10 -8C22 6 14 26 0 28C4 42 -8 54 -22 48C-10 40 -12 26 -16 18C-4 18 8 8 10 -8Z"
+                fill="#94701f"
+              />
+              <path d="M-40 8C-28 2 -16 6 -8 16M-22 -4C-14 -6 -6 -2 -2 6" fill="none" {...duenn} />
+            </g>
+          )),
+        )}
+        {lampen.map(([lx, ly], i) => {
+          const aus = i % 17 === 9;
+          return (
+            <g
+              key={i}
+              transform={`translate(${lx + ((i * 37) % 7) - 3} ${ly + ((i * 23) % 7) - 3}) rotate(${(i * 41) % 60}) scale(${0.94 + ((i * 13) % 5) * 0.045})`}
+            >
+              <path
+                d="M-21 3C-23 -12 -10 -22 3 -21C16 -20 23 -8 20 6C16 18 4 23 -7 20C-15 18 -20 12 -21 3Z"
+                fill="#5c4311"
+                {...duenn}
+              />
+              <path
+                d="M-16 2C-18 -9 -8 -17 2 -16C12 -15 18 -6 15 4C12 14 3 17 -5 15C-12 13 -15 8 -16 2Z"
+                fill={aus ? '#5f6a6b' : '#ffe9a8'}
+                {...duenn}
+              />
+              <path
+                d="M15 4C12 14 3 17 -5 15C4 13 10 6 11 -10C16 -6 17 -2 15 4Z"
+                fill={aus ? '#3c464b' : '#e3ae3c'}
+              />
+              <path
+                d="M-9 -4C-8 -9 -4 -11 0 -11C-2 -8 -5 -5 -6 -1C-8 0 -9 -2 -9 -4Z"
+                fill={aus ? '#8f9da2' : '#fff'}
+              />
+            </g>
+          );
+        })}
       </Flaeche>
     </Ort>
   );
 };
-
-/** Duschhaube mit Gummizug und Tupfen, Mitte des Gummis auf x/y */
-export const Duschhaube = (ort) => (
-  <Teil {...ort}>
-    <path
-      d="M-92 4Q-122 -22 -104 -58Q-104 -96 -62 -104Q-30 -136 8 -118Q56 -128 74 -92Q108 -76 100 -36Q112 -10 88 6Q0 26 -92 4Z"
-      fill="#e58fb0"
-      {...strich}
-    />
-    <path
-      d="M44 -112Q64 -108 74 -92Q108 -76 100 -36Q112 -10 88 6L52 12Q82 -30 62 -62Q64 -92 44 -112Z"
-      fill="#b3627f"
-    />
-    {[
-      [-66, -66],
-      [-20, -92],
-      [-34, -38],
-      [22, -56],
-      [40, -92],
-      [70, -30],
-      [-76, -20],
-    ].map(([a, b]) => (
-      <path
-        key={a}
-        d={`M${a - 9} ${b}q1 -9 10 -9q9 1 9 10q-2 9 -10 8q-9 0 -9 -9Z`}
-        fill="#f4ead0"
-        {...duenn}
-      />
-    ))}
-    <path
-      d="M-98 2Q-88 -6 -78 4Q-66 -4 -56 8Q-44 0 -32 10Q-20 2 -8 12Q4 2 16 11Q28 2 40 9Q52 0 64 7Q76 -3 94 4Q98 18 84 20Q0 38 -88 20Q-104 16 -98 2Z"
-      fill="#f0a9c3"
-      {...strich}
-    />
-  </Teil>
-);
 
 const TAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'];
 /** Wochenkalender an der Wand, Mitte 0; weg: ein Tag fehlt, dahinter sieht man die Wand */
