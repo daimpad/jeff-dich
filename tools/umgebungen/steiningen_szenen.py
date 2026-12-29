@@ -1,9 +1,12 @@
 """Szenen in Steiningen: Blick auf das Dorf, die Kapelle bei Allscheid und ihr Inneres. Bauten: steiningen.py."""
 
+import math
+
 from bewegung import teil
 from metal import K, L, P, U, bei, form, gelaende, gras, himmel, kante, keil, linie, milane, n, nebel, rau, rund, schein, strom, vulkan_fern, waldsaum, wuerfeln
 from steiningen import (PUTZ, SANDSTEIN, _t, allscheid, buergerhaus, dorf, fachwerkhaus, friedhof, haltestelle, holzpolter, linde, maeherladen, ortsschild, pferd, ruhig, scheune,
                         wappen)
+from krumm import feld as verzug, krumm
 from zeichnen import gruppe
 
 
@@ -23,7 +26,7 @@ def feldweg(p, mitte, breite, spuren=True):
     """Weg mit zwei Fahrspuren und Grasnarbe."""
     o = form(rau(strom(mitte, breite), 2, 22), p['weg'], 3.6)
     if spuren:
-        o += P(strom(mitte, [b * 0.24 for b in breite]), p['wiese'], 0.75)
+        o += P(strom(mitte[1:], [1, *(b * U(0.18, 0.28) for b in breite[2:])]), p['wiese'], 0.75)
     fx, fb = linie(sorted((b, a) for a, b in mitte)), linie(sorted((y, b) for (_, y), b in zip(mitte, breite)))
     y0, y1 = min(b for _, b in mitte), max(b for _, b in mitte)
     return o + P(''.join(keil((fx(y) + U(-0.42, 0.3) * fb(y), y), (fx(y) + U(-0.2, 0.42) * fb(y), y + U(-2, 2)), U(0.8, 2.2)) for y in [U(y0 + 8, min(1080, y1)) for _ in range(60)]), K, 0.45)
@@ -51,14 +54,14 @@ def steiningen(p):
     # Das Dorf; die Bauten ruhen, damit die Szene mit wenigen Ebenen auskommt
     h2 = [(-20, 616), (500, 600), (900, 604), (1400, 600), (1940, 622)]
     bau = gelaende(h2, 800, p['wiese'], p['wiesel'], 120)
-    bau += bei(900, 604, dorf(p, 1.0)) + bei(212, 622, friedhof(p), 0.62) + bei(1520, 628, buergerhaus(p), 0.68)
+    bau += bei(900, 604, dorf(p, 1.0)) + bei(212, 622, friedhof(p), 0.62) + bei(1514, 632, buergerhaus(p), 0.56)
     str_ = [(-30, 676), (300, 664), (700, 652), (1100, 652), (1500, 664), (1950, 690)]
     bau += form(strom(str_, [34, 30, 26, 26, 32, 42]), p['stein'], 3.4) + P(''.join(keil((x, linie(str_)(x) - 1), (x + 34, linie(str_)(x + 34) - 1), 1.6) for x in range(0, 1920, 74)), p['horn'], 0.7)
-    bau += bei(560, 646, fachwerkhaus(p), 0.7) + bei(1235, 640, haltestelle(p), 0.62) + bei(1772, 668, maeherladen(p), 0.76)
+    bau += bei(560, 637, fachwerkhaus(p), 0.7) + bei(1235, 640, haltestelle(p), 0.62) + bei(1792, 656, maeherladen(p), 0.74)
     o += gruppe('dorf', ruhig(bau))
     h3 = [(-20, 728), (380, 712), (800, 690), (1200, 700), (1600, 716), (1940, 730)]
     ws = gelaende(h3, 1100, p['wiese'], p['wiesel'], 400, w=1.15)
-    ws += feldweg(p, [(1100, 664), (1086, 700), (1030, 752), (1000, 830), (990, 930), (940, 1100)], [22, 32, 48, 74, 112, 190])
+    ws += feldweg(p, [(1112, 667), (1098, 688), (1058, 726), (1016, 800), (1002, 910), (930, 1100)], [44, 30, 38, 62, 108, 200])
     bach, glanz = altbach(p, [(1950, 800), (1800, 836), (1660, 826), (1530, 880), (1420, 940), (1330, 948), (1250, 1010), (1210, 1100)], [30, 38, 44, 54, 66, 76, 96, 130])
     ws += ''.join(ruhig(bei(x, y, fn(p), g)) for x, y, fn, g in ((790, 818, scheune, 1.28),)) + bei(1180, 772, holzpolter(p, 300, 66, 3), 0.9) + bei(1490, 780, holzpolter(p, 330, 74, 5), 1)
     ws += ruhig(bei(596, 802, linde(p, 190, 6)))
@@ -84,9 +87,10 @@ def allscheid_aussen(p):
     feld = P(L(kante([(-20, 640), (300, 622), (620, 616), (700, 660), (300, 720), (-20, 748)], 3, 24)), korn) + P(''.join(keil((x, y), (x + U(-4, 6), y - U(10, 24)), U(1, 2)) for x, y in [(U(-10, 640), U(640, 722)) for _ in range(260)]), p['messing'], 0.6)
     h2 = [(-20, 742), (400, 716), (800, 668), (1200, 640), (1940, 650)]
     ws = gelaende(h2, 1100, p['wiese'], p['wiesel'], 420, w=1.15)
-    st = [(1272, 556), (1262, 594), (1284, 664), (1420, 760), (1660, 880), (2010, 1050)]
-    ws += form(rau(strom(st, [9, 16, 40, 84, 140, 220]), 1.6, 24), p['stein'], 4) + P(''.join(keil(a, b, w) for a, b, w in (((1276, 676), (1330, 706), 2), ((1368, 728), (1440, 770), 3), ((1492, 800), (1580, 844), 4), ((1652, 878), (1770, 934), 5), ((1850, 976), (1960, 1030), 6))), p['horn'], 0.8)
-    for x, y, g in ((1190, 640, 0.5), (1300, 760, 0.8), (1500, 890, 1.1)):
+    st = [(1300, 554), (1284, 582), (1284, 622), (1336, 690), (1490, 784), (1712, 900), (2030, 1070)]
+    fst = linie(st[2:])
+    ws += form(rau(strom(st, [6, 12, 22, 46, 88, 146, 230]), 1.6, 24), p['stein'], 4) + P(''.join(keil((x0, fst(x0)), (x1, fst(x1)), w, 0.02) for x0, x1, w in ((1304, 1328, 1.4), (1356, 1398, 2.2), (1444, 1508, 3), (1572, 1658, 4), (1740, 1850, 5.4))), p['horn'], 0.8)
+    for x, y, g in ((1252, 640, 0.42), (1296, 722, 0.68), (1460, 846, 1.05)):
         ws += bei(x, y, form(L([(-6, 0), (-6, -52), (6, -56), (6, 0)]), p['horn'], 2.6) + P(L([(-6, -34), (6, -37), (6, -47), (-6, -44)]), K), g)
     # Steinplatten bis zur Schwelle
     pl = ''
@@ -96,10 +100,10 @@ def allscheid_aussen(p):
     o += nebel(p, 'nebel', ((1300, 610, 900, 14, 0.25, 26),))
     o += gruppe('kapelle', bei(450, 838, allscheid(p), 2.05))
     # Linde mit Hinweistafel und Bank
-    bk = ''.join(form(L([(x - 7, 0), (x + 7, 0), (x + 7, -34), (x - 7, -34)]), p['stein'], 3) for x in (-84, 84)) + ''.join(form(L([(-112, y), (112, y - 2), (112, y - 13), (-112, y - 11)]), p['holz'], 3) + P(keil((-104, y - 7), (104, y - 8), 1.8), p['holzl']) for y in (-32, -56, -74))
+    bk = ''.join(form(L([(x - 5, 0), (x + 5, 0), (x + 9, -82), (x, -82)]), p['stein'], 2.6) for x in (-78, 80)) + ''.join(form(L([(x - 7, 0), (x + 7, 0), (x + 7, -34), (x - 7, -34)]), p['stein'], 3) for x in (-84, 84)) + ''.join(form(L([(-112, y), (112, y - 2), (112, y - 13), (-112, y - 11)]), p['holz'], 3) + P(keil((-104, y - 7), (104, y - 8), 1.8), p['holzl']) for y in (-32, -56, -74))
     ta = form(L([(-7, 2), (-6, -176), (6, -176), (7, 2)]), p['holz'], 3) + form(L([(-50, -96), (50, -96), (50, -168), (-50, -168)]), p['holz'], 3.4) + form(L([(-62, -164), (0, -196), (62, -164), (58, -156), (0, -184), (-58, -156)]), p['dach'], 3)
     ta += bei(-24, -132, wappen(p, 40)) + P(''.join(keil((4, -152 + i * 9), (42 - i % 3 * 7, -152 + i * 9), 1.6) for i in range(6)), p['horn'], 0.8)
-    o += gruppe('linde', bei(1044, 806, linde(p, 470, 12), name='baum'), ruhig(bei(960, 850, ta, 1.05) + bei(1190, 872, bk, 0.92)))
+    o += gruppe('linde', bei(1044, 806, linde(p, 470, 12), name='baum'), ruhig(bei(960, 850, krumm(ta, verzug(130, 200, 1.2, -0.03), 12), 1.05) + bei(1190, 872, krumm(bk, verzug(240, 90, 1.6, 0.02), 14), 0.92)))
     vg = gras(p, 160, (-10, 700), (1010, 1085), (18, 54)) + gras(p, 60, (980, 1500), (1040, 1085), (18, 50))
     vg += P(''.join(keil((x, 1090), (x + U(-18, 18), 1090 - U(26, 80)), U(3, 6), U(-0.1, 0.1)) for x in [z for z in (U(-10, 1500) for _ in range(190)) if not 720 < z < 960]), p['vorn'])
     vg += ''.join(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(U(2, 3.8))}" fill="{c}"/>' for x, y, c in [(U(20, 640), U(900, 1050), (p['horn'], p['tierl'], p['auge'])[i % 3]) for i in range(34)])
@@ -188,7 +192,10 @@ def allscheid_innen(p):
         v += form(L([f(-30, 1100), f(-30, -30), f(74, -30), f(74, 60), f(116, 60), f(116, 330), f(74, 330), f(74, 470), f(116, 470), f(116, 740), f(74, 740), f(74, 900), f(116, 900), f(116, 1100)]), stein, 7)
         v += P(''.join(L([f(-30, y), f(116 if (60 < y < 330 or 470 <= y < 740 or y >= 900) else 74, y), f(116 if (60 < y < 330 or 470 <= y < 740 or y >= 900) else 74, y + 4), f(-30, y + 4)]) for y in (60, 330, 470, 740, 900)) + ''.join(keil(f(x, y), f(x + U(-3, 3), y + U(16, 50)), U(1.2, 2.6)) for x, y in [(U(-8, 58), U(0, 1040)) for _ in range(34)]), K, 0.7)
         v += P(''.join(keil(f(x, y0), f(x, y1), 3) for x, y0, y1 in ((106, 70, 320), (64, 340, 462), (106, 480, 730), (64, 750, 890), (106, 910, 1080))), hell)
-    return o + gruppe('staub', staub), gruppe('gewaende', v)
+    # Alles läuft durch dasselbe Feld: Wände, Nische und Borde biegen sich gemeinsam, nichts bleibt spiegelgleich
+    def schief(x, y):
+        return x + 9 * math.sin(y / 230 + 0.6) + 4 * math.sin(x / 210), y + 9 * math.sin(x / 300 + 1) + 4 * math.sin(y / 170 + x / 500)
+    return krumm(o + gruppe('staub', staub), schief, 60), krumm(gruppe('gewaende', v), schief, 60)
 
 
 SZENEN = dict(steiningen=(steiningen, 'Blick auf Steiningen'), allscheid=(allscheid_aussen, 'Kapelle bei Allscheid'))
