@@ -6,9 +6,9 @@ import speisen
 from bewegung import lebt, rege
 import einrichtung as ein
 from fein import einzeln, inszene
-from freihand import eck_d, kasten, stab
-from motive import BLUT, KNOCHEN, anarchie, bus, dampffahne, distel, geweih, kerze, plektrum, regenbogenflagge, spiegelplektrum, spitz
-from objekte import DUNKEL, GLUT, GOLD, HOLZ2, LAVA, SCHWARZ, fichte, laubbaum
+from freihand import eck, eck_d, kasten, stab
+from motive import BLUT, BLUT2, KNOCHEN, anarchie, bus, dampffahne, distel, geweih, kerze, plektrum, regenbogenflagge, spiegelplektrum, spitz
+from objekte import DUNKEL, GLUT, GOLD, HOLZ2, LAVA, METALL, SCHWARZ, fichte, laubbaum
 from vulkane import vulkan as schichtvulkan
 from zeichnen import ballen, flaeche, kreis, maske, pfad, rund, setze, strom, wolke_d, wuerfel
 
@@ -156,14 +156,25 @@ def popcornwagen(setzer=inszene):
 
 # --- Dorfgemeinschaftshaus ------------------------------------------------
 
-def stuhl(farbe=TUERKIS, setzer=inszene):
+def stuhl(farbe=TUERKIS, dunkel=TUERKIS2):
     """Stapelstuhl von vorn, 74 breit, 120 hoch."""
-    return setzer(ein.stapelstuhl, 0.25, f=STOFF[farbe])
+    o = ''.join(stab([(x, -56), (x * 1.18, 0)], 5, METALL, 0.8, 2) for x in (-27, 27))
+    o += ''.join(stab([(x, -58), (x * 0.94, -118)], 5, METALL, 0.8, 2) for x in (-27, 27))
+    o += eck([(-30, -118), (30, -120), (32, -80), (-31, -79)], farbe, 1, 9)
+    return o + eck([(-29, -64), (29, -64), (37, -46), (-37, -46)], dunkel, 1, 7)
 
 
-def stuhlstapel(anz=5, setzer=inszene):
+def stuhlstapel(anz=5):
     """Gestapelte Stühle, wie sie in jedem Gemeinschaftssaal am Rand stehen."""
-    return setzer(ein.stapel, 0.25, anz=anz)
+    o = ''.join(stab([(x, -56), (x * 1.18, 0)], 5, METALL, 0.8, 2) for x in (-27, 27))
+    for i in range(anz):
+        f, d = ((TUERKIS, TUERKIS2), (BLUT, BLUT2), (DUNKEL, SCHWARZ))[i % 3]
+        y, x = -i * 17, (i % 2) * 3 - 1
+        if i == anz - 1:
+            o += ''.join(stab([(x + q, y - 58), (x + q * 0.94, y - 116)], 5, METALL, 0.8, 2) for q in (-27, 27))
+            o += eck([(x - 30, y - 118), (x + 30, y - 120), (x + 32, y - 80), (x - 31, y - 79)], f, 1, 9)
+        o += eck([(x - 29, y - 64), (x + 29, y - 64), (x + 37, y - 46), (x - 37, y - 46)], d, 1, 7)
+    return o
 
 
 def tafel(b=420, setzer=inszene):
@@ -325,8 +336,8 @@ def mikrofon(setzer=inszene):
 # name: (Funktion, viewBox[, viewBox der bewegten Fassung]); alle auch einzeln als Datei
 MOEBEL = dict(
     kinosessel=(lambda p: kinosessel(setzer=einzeln), (-75, -178, 150, 193)), lavalampe=(lambda p: lavalampe(p['stern'] or lebt(), einzeln), (-100, -180, 200, 200)),
-    popcornwagen=(lambda p: popcornwagen(einzeln), (-130, -395, 260, 410)), stuhl=(lambda p: stuhl(setzer=einzeln), (-55, -135, 110, 150)),
-    stuhlstapel=(lambda p: rege('schaukeln', stuhlstapel(setzer=einzeln), grad=0.8, name='stapel'), (-60, -205, 120, 220)), kuchentafel=(lambda p: kuchentafel(), (-230, -262, 460, 277)),
+    popcornwagen=(lambda p: popcornwagen(einzeln), (-130, -395, 260, 410)), stuhl=(lambda p: stuhl(), (-55, -135, 110, 150)),
+    stuhlstapel=(lambda p: rege('schaukeln', stuhlstapel(), grad=0.8, name='stapel'), (-60, -205, 120, 220)), kuchentafel=(lambda p: kuchentafel(), (-230, -262, 460, 277)),
     regenbogenflagge=(lambda p: regenbogenflagge(), (-70, -50, 140, 100)), anarchie=(lambda p: anarchie(), (-65, -65, 130, 130)),
     vulkankuchen=(lambda p: vulkankuchen(einzeln), (-80, -180, 160, 195)), kuchen=(lambda p: kuchen(setzer=einzeln), (-65, -90, 130, 105)),
     kaffeekanne=(lambda p: kaffeekanne(einzeln), (-65, -100, 130, 115), (-68, -126, 133, 141)), tasse=(lambda p: tasse(setzer=einzeln), (-25, -38, 60, 50), (-30, -78, 65, 90)),
