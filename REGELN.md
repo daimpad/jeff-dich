@@ -118,6 +118,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   hängen an ihm, und ihm läuft Sabber aus dem Mund. Der gezeichnete Hintergrund (Nachtwiese) gehört dazu.
 - Der Muff ist der kleinere: bissig, mit etwas mehr Verstand als der andere.
 - De breide Muff ist deutlich größer, breit und dick: träge, dümmlich, langsam. So heißt er, in dieser Schreibweise.
+- Fortbewegung: Beide haben keine Beine. De breide Muff kriecht wie eine Schnecke und hinterlässt eine Sabberspur, der kleine huscht in schnellen
+  Rucken voraus, hält an und sieht sich um. Sie gleiten nicht wie Gespenster (`film/src/muffgang.js`).
 - Beide sind selbstbezogen. Erst bedrohlich, dann lächerlich. Nie als psychische Krankheit lesbar.
 - Nur dort, wo es politischer wird und eine Gegenposition braucht. Nicht glorifizieren, nicht mystifizieren, nicht an ihnen abarbeiten;
   niemand soll ihre Position einnehmen können.

@@ -48,9 +48,3 @@ export function huschen(
     ruhe: klemme((inRunde - rucke * ruck) / pause),
   };
 }
-
-/** Zum Vergleich: gleiten wie ein Gespenst, gleichmäßig und mit leichtem Wabern. */
-export const gleiten = (t, tempo, phase = 0) => ({
-  x: t * tempo,
-  quetsch: 1 + 0.07 * Math.sin(t * 4.2 + phase),
-});
