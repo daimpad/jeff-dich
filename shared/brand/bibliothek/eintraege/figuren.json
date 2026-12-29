@@ -418,5 +418,37 @@
     "datei": "figuren/rigs/crew-5_front.svg",
     "steuerung": "figuren/rigs.html",
     "gruppe": "dorf"
+  },
+  {
+    "id": "pilotin",
+    "titel": "Pilotin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/pilotin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "zahnputzer",
+    "titel": "Mann im Schlafanzug",
+    "thema": "figuren",
+    "datei": "figuren/rigs/zahnputzer_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "braut",
+    "titel": "Braut mit Blumenkranz",
+    "thema": "figuren",
+    "datei": "figuren/rigs/braut_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "braut-2",
+    "titel": "Braut im Anzug",
+    "thema": "figuren",
+    "datei": "figuren/rigs/braut-2_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
   }
 ]

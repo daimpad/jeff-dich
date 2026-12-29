@@ -207,6 +207,10 @@ export const DORF = [
   'crew-3',
   'crew-4',
   'crew-5',
+  'pilotin',
+  'zahnputzer',
+  'braut',
+  'braut-2',
 ];
 const JE_FIGUR = {
   ...Object.fromEntries(DORF.map((figur) => [figur, HAND_FREI])),

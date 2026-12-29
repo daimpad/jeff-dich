@@ -62,6 +62,11 @@ export const GROESSE = {
   // die Kleinen
   brillenfigur: 0.83,
   pinkfigur: 0.74,
+  // Reisende
+  pilotin: 0.94,
+  zahnputzer: 0.99,
+  braut: 0.93,
+  'braut-2': 0.96,
   // historische Figuren
   mausefallenkraemer: 0.97,
   auswanderer: 0.96,
