@@ -50,8 +50,7 @@ In einem Clip jeweils in eine `<Sequence>` setzen. Die vorläufigen Tonspuren li
 `Figur` und `Geher` stehen immer im Licht der Szene: `licht="vulkaneifel_nacht"` (Name der Umgebung) setzt Schatten,
 Lichtrand und Bodenschatten passend zu deren Lichtquelle.
 
-In keinem Clip kommen Waffen vor, außer eine Geschichte verlangt es ausdrücklich. Keine gezackten
-Blitze, sie erinnern an Sigrunen. Stattdessen das Jeff-Dich-Logo, Anarchiezeichen oder Regenbogenflagge.
+Was in Clips gezeigt und gesagt wird, regelt [`REGELN.md`](../REGELN.md).
 
 Fertige Filme gehören nicht ins Repository (`dist/` wird ignoriert), sondern in die WordPress-Mediathek oder
 auf die jeweilige Plattform.
@@ -71,4 +70,4 @@ anzupassen. Die Stimmen liegen nicht im Repo, weil es öffentlich ist. `--ton` m
 npm run film -- danke-fuers-holz --ton=/pfad/zu/Stimmen.wav   # dist/danke-fuers-holz-hoch-ton.mp4 und -quer-ton.mp4
 ```
 
-Regeln für den Muff: Sein einziger Satz ist „Und ich?“, er spricht keine Parolen und ist nie im letzten Bild. „Jeff dich“ gilt nur ihm.
+Regeln für den Muff und die festgelegten Sätze: [`REGELN.md`](../REGELN.md), Abschnitte 7 und 8.
