@@ -35,6 +35,40 @@ def offen(h,fern=False):
     if fern: h.li('-21,42.5 -13,33 -5,24 -3,14')
     else: h.li('-21,42.5 -19.5,34 -15,26')
     return h
+RUND=15.3 # Halbmesser des Handgelenks im Handmass
+def rund(o):
+    """ersetzt das gerade Ende am Handgelenk durch den Gelenkkreis"""
+    q=o.split()[1:-1]; k=' '.join(f'{RUND*math.cos(math.radians(a)):.2f},{RUND*math.sin(math.radians(a)):.2f}' for a in range(0,-181,-20)); return k+' '+' '.join(q)
+def deckel(h,o):
+    """Flicken ohne Linie ueber dem Gelenkkreis: die Kappe des Unterarms verschwindet bei jedem Winkel"""
+    from form import abtasten
+    q=h.pp(rund(o)); p=abtasten(q+[q[0]],6)[:-1]; m=h.m; ux,uy=-h.s,h.c; g=RUND*h.l*max(1,abs(h.d))+2.6; z=lambda q:(q[0]-m[0])*ux+(q[1]-m[1])*uy; mx=sum(a[0] for a in p)/len(p)
+    rein=[]
+    for x,y in p:
+        t=z((x,y)); ax,ay=m[0]+ux*t,m[1]+uy*t; d=math.dist((x,y),(ax,ay)); k=max(0,1-1.6/d) if d>.01 else 1; rein.append((ax+(x-ax)*k,ay+(y-ay)*k,z((x,y))))
+    o=[]
+    for a,b in zip(rein,rein[1:]+rein[:1]):
+        if a[2]<=g: o.append(a[:2])
+        if (a[2]<=g)!=(b[2]<=g): t=(g-a[2])/(b[2]-a[2]); o.append((a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))
+    r=(RUND*h.l-1.6)
+    return f'<path data-farbe="haut" fill="{h.T.pal["haut"]}" d="M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in o)+'Z"/>'
+def offen_fein(h,fern=False):
+    """offene Hand der Teamfiguren: Schatten an der Aussenseite, Fingernaegel oder Handlinien"""
+    h.fl(rund(OFFEN)); g=1 if h.d>0 else -1
+    h.T.sch('haut_s',(h.pp('26.6,66 25.8,42 21.5,21'),-6*h.l*g),(h.pp('-22.5,60 -23.8,78 -22,88'),-3.4*h.l*g))
+    h.li('-11.4,81 -11,66 -9.5,53','2.2,82 2.3,66 1.5,53','14.6,72 13.8,60 11.8,49',w=2.4)
+    if fern: h.li('-21,42.5 -14,35 -9,28.5'); h.li('-19,49 -9,45 4,44.5 15,40','10,36 14,30 15,23',w=1.3)
+    else:
+        h.li('-21,42.5 -19.5,34 -15,26'); h.li('-21.5,91 -20.6,86.5 -16.6,86 -14.8,90','-8.6,97 -7.8,92 -2.6,92 -1,96.5','5.8,91.5 6.6,87 11,86.6 12.6,90','18,79 18.4,75 22,74 24.4,76.6',w=1.2)
+        h.li('-14.5,55 -12.5,52.6 -10.5,53.6','-5.6,52 -3.6,50 -1.4,51','6,50 8,48 10,49',w=1.2)
+    return h
+def faust_fein(h,fern=False):
+    global FAUST_FERN,FAUST_NAH
+    a,b=FAUST_FERN,FAUST_NAH; FAUST_FERN,FAUST_NAH=rund(a),rund(b)
+    try: faust(h,fern)
+    finally: FAUST_FERN,FAUST_NAH=a,b
+    if not fern: h.T.sch('haut_s',(h.pp('27.8,46 26,30 22,20'),-6*h.l*(1 if h.d>0 else -1)))
+    return h
 def faust(h,fern=False):
     if fern: # vier eingerollte Finger, der Daumen liegt quer darueber
         h.fl(FAUST_FERN)

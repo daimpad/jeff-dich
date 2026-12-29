@@ -63,3 +63,8 @@ und hinten. Beide Skripte oben bauen sie mit.
 - `rollstuhl.py` zeichnet Rollstuhl, sitzende Beine und Turnschuhe für alle Ansichten. `breite` passt den Stuhl an die Figur an.
 - `grundpose.py` schreibt die Ruhehaltung ins SVG (`data-grund`). Die Steuerung geht davon aus und lässt die Beine sitzen;
   `rollen()` und `rollenFrontal()` lassen den Rollstuhl fahren.
+
+**Feinheitsgrad der Teamfiguren:** Anders als die Band haben sie je Material einen zweiten, flächigen Ton für Schatten
+(`toene()` in `team.py`, Farbnamen auf `_s`, Lichtkanten auf `_h`). `Teil.sch()` legt ihn als Sichel an eine Konturlinie,
+`straehnen()` und `locken()` in `form.py` zeichnen Haar mit festem Startwert. Mit `fein` in den Maßen teilen sich Unterarm
+und Hand am Handgelenk einen Kreis, sodass die Kontur bei jedem Winkel geschlossen bleibt.
