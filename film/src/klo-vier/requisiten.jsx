@@ -191,46 +191,171 @@ export const ZahnbuersteSeite = () => (
 );
 
 /** Hochzeitstorte, dreistöckig, 210 hoch. Mitte unten. */
+const TROPFEN = [22, 34, 16, 40, 24, 30, 14, 36];
+/** Hochzeitstorte: Buttercreme, Beerenguss mit ungleichen Nasen, gespritzte Tupfen, oben die beiden Bräute */
 export const Torte = (ort) => (
   <Teil {...ort}>
-    <path d="M-92 0L92 0L84 12H-84Z" fill="#aab3b1" {...strich} />
-    {[
-      [0, 78, 66],
-      [-62, 56, 58],
-      [-116, 34, 50],
-    ].map(([y, b, h]) => (
-      <g key={y} transform={`translate(0 ${y})`}>
-        <path
-          d={`M${-b} 0V${-h}Q0 ${-h - 14} ${b} ${-h}V0Q0 10 ${-b} 0Z`}
-          fill="#f3ead6"
-          {...strich}
-        />
-        <path
-          d={`M${-b} ${-h}Q0 ${-h - 14} ${b} ${-h}${Array.from({ length: 4 }, () => `q${-b / 4} 26 ${-b / 2} 2`).join('')}Z`}
-          fill="#d9566d"
-          stroke={L}
-          strokeWidth={2.5}
-        />
-        <path
-          d={`M${b * 0.62} -4V${-h + 20}`}
-          stroke="#cfc3a6"
-          strokeWidth={7}
-          strokeLinecap="round"
-        />
-      </g>
-    ))}
-    {[-14, 14].map((x) => (
-      <g key={x}>
-        <circle cx={x} cy={-178} r={12} fill="#E9B628" {...strich} strokeWidth={3} />
-        <path d={`M${x} -190V-202`} stroke={L} strokeWidth={3} />
-      </g>
-    ))}
+    {/* Platte mit Spitzendeckchen */}
     <path
-      d="M0 -206q-13 -16 -20 -3q-3 11 20 24q23 -13 20 -24q-7 -13 -20 3Z"
-      fill="#E42441"
+      d="M-104 2Q0 -14 105 1Q99 16 80 19Q0 26 -82 19Q-100 15 -104 2Z"
+      fill="#aab3b1"
       {...strich}
-      strokeWidth={3}
     />
+    <path d="M40 -4Q80 -4 105 1Q99 16 80 19Q62 21 40 22Q74 12 40 -4Z" fill="#7c8785" />
+    <path
+      d={`M-94 0${Array.from({ length: 13 }, (_, i) => `q7 ${11 + (i % 3)} 14.4 ${i % 2 ? 1 : -1}`).join('')}Q0 -14 -94 0Z`}
+      fill="#fffaf0"
+      stroke={L}
+      strokeWidth={2.4}
+      strokeLinejoin="round"
+    />
+    {[
+      [0, 80, 60, 0],
+      [-58, 57, 55, 3],
+      [-111, 35, 46, 5],
+    ].map(([y, b, h, n]) => {
+      const nasen = 6 - Math.floor(n / 2);
+      const s = (2 * b) / nasen;
+      return (
+        <g key={y} transform={`translate(0 ${y})`}>
+          <path
+            d={`M${-b + 2} 1Q${-b - 3} ${-h * 0.5} ${-b + 1} ${-h}Q0 ${-h - 15} ${b - 1} ${-h + 1}Q${b + 3} ${-h * 0.45} ${b - 1} 0Q0 13 ${-b + 2} 1Z`}
+            fill="#f6ecd6"
+            {...strich}
+          />
+          <path
+            d={`M${b * 0.5} ${-h - 4}L${b - 1} ${-h + 1}Q${b + 3} ${-h * 0.45} ${b - 1} 0Q${b * 0.75} 6 ${b * 0.42} 7Q${b * 0.68} ${-h * 0.4} ${b * 0.5} ${-h - 4}Z`}
+            fill="#d3c29c"
+          />
+          {/* Spuren vom Messer in der Creme */}
+          <path
+            d={`M${-b * 0.8} ${-h * 0.3}q${b * 0.3} 7 ${b * 0.62} 5M${-b * 0.1} ${-h * 0.2}q${b * 0.2} 3 ${b * 0.4} -1`}
+            fill="none"
+            stroke="#dccba6"
+            strokeWidth={3.4}
+            strokeLinecap="round"
+          />
+          {/* Guss */}
+          <path
+            d={`M${-b - 1} ${-h + 2}Q0 ${-h - 17} ${b + 1} ${-h + 2}${Array.from(
+              { length: nasen },
+              (_, i) => {
+                const t = TROPFEN[(i + n) % 8] * (h / 60);
+                return `c1 ${t} ${-s * 0.62} ${t + 3} ${-s * 0.6} ${t * 0.25}q${-s * 0.1} ${-t * 0.3} ${-s * 0.4} ${-t * 0.25}`;
+              },
+            ).join('')}Z`}
+            fill="#c93a58"
+            stroke={L}
+            strokeWidth={3}
+            strokeLinejoin="round"
+          />
+          <path
+            d={`M${b * 0.44} ${-h - 7}Q${b * 0.8} ${-h - 5} ${b - 1} ${-h + 3}q0 ${h * 0.16} ${-b * 0.13} ${h * 0.2}Q${b * 0.72} ${-h} ${b * 0.44} ${-h - 7}Z`}
+            fill="#8d1f3b"
+          />
+          <path
+            d={`M${-b * 0.84} ${-h + 1}Q${-b * 0.5} ${-h - 7} ${-b * 0.12} ${-h - 7}`}
+            fill="none"
+            stroke="#f3a0ae"
+            strokeWidth={4.4}
+            strokeLinecap="round"
+          />
+          {/* Gespritzte Tupfen am Fuß, jeder ein wenig anders */}
+          {Array.from({ length: Math.round(b / 6.4) }, (_, i, r = Math.round(b / 6.4)) => {
+            const u = (i + 0.5) / r;
+            const x = -b + 2 * b * u;
+            const g = 1 + 0.16 * Math.sin(i * 2.7 + n);
+            return (
+              <g
+                key={i}
+                transform={`translate(${x} ${5 + 7 * Math.sin(Math.PI * u) - 1}) rotate(${8 * Math.sin(i * 1.9)}) scale(${g})`}
+              >
+                <path
+                  d="M-8 1Q-10 -8 -3 -10Q-2 -15 3 -17Q3 -12 6 -9Q10 -6 8 1Q0 5 -8 1Z"
+                  fill={u > 0.72 ? '#e2d3b0' : '#fffaf0'}
+                  stroke={L}
+                  strokeWidth={2.4}
+                  strokeLinejoin="round"
+                />
+                <path d="M-5 -3Q0 0 6 -4" fill="none" stroke="#c9b88f" strokeWidth={1.8} />
+              </g>
+            );
+          })}
+        </g>
+      );
+    })}
+    {/* Erdbeeren auf den Absätzen */}
+    {[
+      [-67, -62, -16, 1],
+      [66, -61, 20, 0.92],
+      [-45, -115, -10, 0.8],
+      [47, -114, 24, 0.84],
+    ].map(([x, y, w, g]) => (
+      <g key={x} transform={`translate(${x} ${y}) rotate(${w}) scale(${g})`}>
+        <path
+          d="M-11 -8Q-12 6 0 13Q13 5 11 -8Q0 -15 -11 -8Z"
+          fill="#E42441"
+          {...strich}
+          strokeWidth={3}
+        />
+        <path d="M4 -11Q12 -9 11 -6Q12 5 0 13Q7 3 4 -11Z" fill="#96182c" />
+        <path
+          d="M-12 -9L-5 -16L-1 -10L5 -17L12 -9Q0 -3 -12 -9Z"
+          fill="#4f8f4a"
+          stroke={L}
+          strokeWidth={2.2}
+          strokeLinejoin="round"
+        />
+        <path d="M-6 -1v2M-2 5v2M2 -2v2" stroke="#ffd9a0" strokeWidth={2} strokeLinecap="round" />
+      </g>
+    ))}
+    {/* Die Bräute aus Zucker, Arm in Arm, leicht schief */}
+    <g transform="translate(0 -160) rotate(-3)">
+      <path
+        d="M-3 -2Q-8 -20 -13 -24Q-19 -24 -22 -16Q-27 -6 -29 3Q-15 9 -3 4Z"
+        fill="#fffaf0"
+        {...strich}
+        strokeWidth={2.8}
+      />
+      <path d="M-10 -22Q-4 -10 -4 4L-11 6Q-8 -8 -10 -22Z" fill="#d9ccb0" />
+      <path
+        d="M4 4V-22Q11 -27 18 -22L20 3Q12 7 4 4Z"
+        fill="#fffaf0"
+        {...strich}
+        strokeWidth={2.8}
+      />
+      <path d="M12 5V-8M8 -22L11 -14L15 -23" fill="none" stroke={L} strokeWidth={2} />
+      <path
+        d="M-14 -18Q-2 -12 8 -16"
+        fill="none"
+        stroke={L}
+        strokeWidth={6}
+        strokeLinecap="round"
+      />
+      <path
+        d="M-14 -18Q-2 -12 8 -16"
+        fill="none"
+        stroke="#5fae9b"
+        strokeWidth={2.6}
+        strokeLinecap="round"
+      />
+      <circle cx={-15} cy={-31} r={7.6} fill="#5fae9b" {...strich} strokeWidth={2.6} />
+      <path
+        d="M-24 -20Q-28 -42 -14 -41Q-5 -41 -7 -31Q-13 -37 -19 -31Q-18 -24 -24 -20Z"
+        fill="#c8482e"
+        stroke={L}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <circle cx={11} cy={-31} r={7.6} fill="#8a5636" {...strich} strokeWidth={2.6} />
+      <path
+        d="M3 -31Q1 -43 12 -42Q21 -41 19 -30Q14 -38 3 -31Z"
+        fill="#1c1512"
+        stroke={L}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+    </g>
   </Teil>
 );
 

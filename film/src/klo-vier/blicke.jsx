@@ -409,11 +409,11 @@ export const TorteNah = () => (
       <P
         n="kind-2"
         x={860}
-        y={1560}
+        y={1290}
         basis={1500}
         pose={tut(TRAEGT_VOR, { ...STAUNEN, rund: 0.3 }, 0.4, 5)}
       />
-      <Teil x={868} y={1330} mass={2.5} dreh={-4}>
+      <Teil x={868} y={1048} mass={1.7} dreh={-3}>
         <R.Torte />
       </Teil>
     </Wiesenblick>

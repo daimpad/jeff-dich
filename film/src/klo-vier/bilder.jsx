@@ -39,6 +39,8 @@ const ROLLE = {
   braut: 'Braut',
   pilotin: 'Pilotin',
   [GAST]: 'Gast',
+  lehrer: 'Mann an der Fünf',
+  baerenfigur: 'Bär',
 };
 
 // Das Maß der Figuren hat oben Luft, daher der Zuschlag: So reichen Erwachsene bis über den Riegel der Tür
@@ -687,11 +689,11 @@ const Toertchen = () => {
     <Fahrt
       quer={[
         [0, KX(4) + 20, 600, 500],
-        [1.5, KX(4) + 40, 595, 440],
+        [3.5, KX(4) + 40, 595, 440],
       ]}
       hoch={[
         [0, KX(4) + 20, 590, 640],
-        [1.5, KX(4) + 50, 590, 580],
+        [3.5, KX(4) + 50, 590, 580],
       ]}
     >
       <Kloplatz offen={{ 4: ['lissabon', 0.7 + 0.3 * tuer(t, 0, 0.2)] }}>
@@ -715,58 +717,39 @@ const Toertchen = () => {
 const Katze = () => {
   const { t } = useSpiel();
   const rein = stufe(t, 0, 0.75);
-  const raus = stufe(t, 0.95, 1.6);
   return (
     <Fahrt
       quer={[
-        [0, (KX(1) + KX(3)) / 2, 640, 540],
-        [2, (KX(1) + KX(3)) / 2, 640, 510],
+        [0, KX(3), 640, 540],
+        [1.2, KX(3), 640, 500],
       ]}
       hoch={[
-        [0, KX(1) + 30, 640, 520],
-        [0.7, KX(1) + 30, 640, 520],
-        [1, KX(3) + 10, 640, 520],
-        [2, KX(3) + 20, 640, 500],
+        [0, KX(3) + 30, 640, 560],
+        [1.2, KX(3) + 30, 640, 520],
       ]}
     >
       <Kloplatz
         offen={{
-          1: [
-            'leer',
-            1,
-            // Kopfüber: Zuletzt schauen nur noch Hinterteil, Pfoten und Schwanz heraus
-            rein < 1 && <R.Katzenpo tief={mische(-34, 90, rein)} t={t} />,
-          ],
-          3: 'leer',
+          // Kopfüber: Zuletzt schauen nur noch Hinterteil, Pfoten und Schwanz heraus
+          3: ['leer', 1, rein < 1 && <R.Katzenpo tief={mische(-34, 90, rein)} t={t} />],
         }}
-      >
-        {t > 0.95 && (
-          <Element
-            name="dorfkatze"
-            zeit="tag"
-            x={KX(3) - 6 + 46 * raus}
-            y={mische(764, 822, raus) - 5 * Math.abs(Math.sin(raus * 9))}
-            mass={mische(0.36, 0.46, raus)}
-            spiegeln
-          />
-        )}
-      </Kloplatz>
+      />
     </Fahrt>
   );
 };
 const Besetzt = () => {
   const { t, satz } = useSpiel();
   const klopft = t < 0.62 ? Math.max(0, Math.sin((t * Math.PI) / 0.155)) : 0;
-  const schreck = stufe(t, satz(0), satz(0) + 0.12);
+  const schreck = stufe(t, satz(1), satz(1) + 0.12);
   return (
     <Fahrt
       quer={[
         [0, KX(5) - 50, 590, 480],
-        [2, KX(5) - 50, 590, 450],
+        [5, KX(5) - 50, 590, 450],
       ]}
       hoch={[
         [0, KX(5) - 60, 570, 620],
-        [2, KX(5) - 60, 570, 590],
+        [5, KX(5) - 60, 570, 590],
       ]}
     >
       <Kloplatz>
@@ -781,12 +764,12 @@ const Besetzt = () => {
               unterarm_fern: 40 + 16 * klopft + 40 * schreck,
               hand: 'faust',
               kopf: 3 - 8 * schreck,
-              oberkoerper: -5 * schreck,
+              oberkoerper: 6 - 11 * schreck,
             },
             schreck > 0.5 ? STAUNEN : NEUGIER,
           )}
         />
-        <Knall ab={satz(0)} bis={9} text="Besetzt!" x={KX(5) - 74} y={512} dreh={-5} groesse={34} />
+        <Knall ab={satz(1)} bis={9} text="Besetzt!" x={KX(5) - 74} y={512} dreh={-5} groesse={34} />
       </Kloplatz>
     </Fahrt>
   );
@@ -802,17 +785,17 @@ const Hochzeit = () => {
       quer={[
         [0, KX(2) + 80, 640, 620],
         [satz(0) - 0.1, KX(2) + 170, 655, 700],
-        [satz(1) - 0.1, KX(2) + 170, 655, 690],
-        [satz(1), KX(2) + 430, 620, 460, true],
-        [6, KX(2) + 430, 620, 430],
+        [satz(2) - 0.1, KX(2) + 170, 655, 690],
+        [satz(2), KX(2) + 430, 620, 460, true],
+        [13, KX(2) + 430, 620, 430],
       ]}
       hoch={[
         [0, KX(2) + 60, 620, 720],
         [satz(0) - 0.15, KX(2) + 90, 620, 720],
         [satz(0) - 0.1, KX(2) + 320, 620, 700, true],
-        [satz(1) - 0.05, KX(2) + 330, 620, 690],
-        [satz(1), KX(2) + 500, 610, 600, true],
-        [6, KX(2) + 500, 610, 570],
+        [satz(2) - 0.05, KX(2) + 330, 620, 690],
+        [satz(2), KX(2) + 500, 610, 600, true],
+        [13, KX(2) + 500, 610, 570],
       ]}
     >
       <Kloplatz offen={{ 2: 'fest' }}>
@@ -866,7 +849,7 @@ const Hochzeit = () => {
           basis={440}
           pose={seite(
             {
-              oberarm_fern: 74 * stufe(t, satz(1) - 0.2, satz(1) + 0.1),
+              oberarm_fern: 74 * stufe(t, satz(2) - 0.2, satz(2) + 0.1),
               unterarm_fern: 14,
               hand_form_fern: 'zeigen',
               kopf: 5,
@@ -885,19 +868,19 @@ const PilotinTuer = () => {
     <Fahrt
       quer={[
         [0, KX(3) + 60, 600, 560],
-        [satz(1) - 0.1, KX(3) + 90, 600, 520],
-        [satz(1), KX(3) + 250, 560, 360, true],
-        [satz(2) - 0.15, KX(3) + 250, 560, 350],
-        [satz(2) - 0.1, KX(3) + 90, 560, 380, true],
-        [7, KX(3) + 80, 560, 340],
+        [satz(2) - 0.1, KX(3) + 90, 600, 520],
+        [satz(2), KX(3) + 250, 560, 360, true],
+        [satz(3) - 0.15, KX(3) + 250, 560, 350],
+        [satz(3) - 0.1, KX(3) + 90, 560, 380, true],
+        [10, KX(3) + 80, 560, 340],
       ]}
       hoch={[
         [0, KX(3) + 60, 600, 700],
-        [satz(1) - 0.1, KX(3) + 100, 600, 660],
-        [satz(1), KX(3) + 260, 580, 580, true],
-        [satz(2) - 0.15, KX(3) + 260, 580, 570],
-        [satz(2) - 0.1, KX(3) + 80, 580, 560, true],
-        [7, KX(3) + 80, 580, 530],
+        [satz(2) - 0.1, KX(3) + 100, 600, 660],
+        [satz(2), KX(3) + 260, 580, 580, true],
+        [satz(3) - 0.15, KX(3) + 260, 580, 570],
+        [satz(3) - 0.1, KX(3) + 80, 580, 560, true],
+        [10, KX(3) + 80, 580, 530],
       ]}
     >
       <Kloplatz offen={{ 3: ['cockpit', tuer(t, 0, 0.3)] }}>
@@ -937,19 +920,27 @@ const Verstopfen = () => {
     <Fahrt
       quer={[
         [0, KX(3) + 40, 650, 600],
-        [satz(1) - 0.1, KX(3) + 40, 680, 520],
-        [satz(1), KX(3), 660, 330, true],
-        [satz(2) - 0.05, KX(3), 660, 310],
-        [satz(2), KX(3) + 20, 760, 420, true],
-        [6, KX(3) + 20, 760, 390],
+        [satz(2) - 0.1, KX(3) + 40, 680, 520],
+        [satz(2), KX(3), 660, 330, true],
+        [satz(3) - 0.05, KX(3), 660, 310],
+        [satz(3), KX(3) + 20, 760, 420, true],
+        [satz(4) - 0.05, KX(3) + 20, 760, 400],
+        [satz(4), KX(3), 660, 330, true],
+        [satz(5) - 0.05, KX(3), 660, 310],
+        [satz(5), KX(3) + 20, 760, 420, true],
+        [15, KX(3) + 20, 760, 390],
       ]}
       hoch={[
         [0, KX(3), 640, 780],
-        [satz(1) - 0.1, KX(3), 660, 700],
-        [satz(1), KX(3), 660, 480, true],
-        [satz(2) - 0.05, KX(3), 660, 460],
-        [satz(2), KX(3), 740, 560, true],
-        [6, KX(3), 740, 530],
+        [satz(2) - 0.1, KX(3), 660, 700],
+        [satz(2), KX(3), 660, 480, true],
+        [satz(3) - 0.05, KX(3), 660, 460],
+        [satz(3), KX(3), 740, 560, true],
+        [satz(4) - 0.05, KX(3), 740, 540],
+        [satz(4), KX(3), 660, 480, true],
+        [satz(5) - 0.05, KX(3), 660, 460],
+        [satz(5), KX(3), 740, 560, true],
+        [15, KX(3), 740, 530],
       ]}
     >
       <Unterwelt zeit="tag" kante={330} vertauscht rot={[3, 5]}>
@@ -1341,29 +1332,35 @@ export const VOLL = [
   ['baerenfigur', 420, 870, tut(GESTE.daumen, FREUDE, 0.6, -3), 'vorn'],
 ];
 /** Jede Person in ihrem eigenen Takt */
-export const lebendig = (liste, t) =>
-  liste.map(([n, x, y, pose, ...rest]) => [n, x, y, lebt(n, pose, t), ...rest]);
+export const lebendig = (liste, t, mund = () => 0, spricht = () => false) =>
+  liste.map(([n, x, y, pose, ...rest]) => [
+    n,
+    x,
+    y,
+    lebt(n, pose, t, mund(ROLLE[n]), spricht(ROLLE[n])),
+    ...rest,
+  ]);
 const WieseVoll = () => {
-  const { t, satz } = useSpiel();
+  const { t, satz, mund, spricht } = useSpiel();
   return (
     <Fahrt
       quer={[
         [0, 940, 900, 330],
         [1.7, 960, 540, 1080],
         [satz(0) - 0.2, 960, 545, 1050],
-        [satz(0) - 0.15, 950, 900, 380, true],
-        [5, 950, 900, 350],
+        [satz(0) - 0.1, 500, 610, 440, true],
+        [6, 500, 610, 420],
       ]}
       hoch={[
         [0, 920, 860, 420],
         [1.3, 940, 540, 1080],
-        [2.2, 1500, 540, 1080],
-        [2.25, 960, 720, 700, true],
-        [5, 960, 730, 640],
+        [satz(0) - 0.2, 1500, 540, 1080],
+        [satz(0) - 0.1, 500, 640, 620, true],
+        [6, 500, 640, 580],
       ]}
     >
       <Kloplatz offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
-        <Leute liste={lebendig(VOLL, t)} licht={TAG} basis={435} bezug={880} />
+        <Leute liste={lebendig(VOLL, t, mund, spricht)} licht={TAG} basis={435} bezug={880} />
         <Tisch x={300} y={985} mass={1.2} />
         <Breit bild="gelangweilt_halb_links" x={1010} y={1030} mass={0.4} />
         <Klein bild={t < 2 ? 'ertappt_vorn' : 'meckert_vorn'} x={840} y={1035} mass={0.36} />
@@ -1445,7 +1442,7 @@ const VorDerBuehne = () => {
           ? [
               [0, 1000, 640, 880],
               [1.5, 1040, 800, 540],
-              [4, 1060, 830, 480],
+              [6, 1060, 830, 480],
             ]
           : [
               [0, 960, 540, 1080],
@@ -1458,7 +1455,7 @@ const VorDerBuehne = () => {
               [0, 1095, 540, 1080],
               [1.9, 1095, 560, 1040],
               [1.95, 1220, 740, 700, true],
-              [4, 1230, 750, 640],
+              [6, 1230, 750, 640],
             ]
           : [
               [0, 1095, 540, 1080],
@@ -2201,13 +2198,16 @@ export const SZENEN = [
             'Dann is die Drei die Vier, die Vier is die Sechs, un die Sechs is die Drei von vorher!',
           ],
           [KM, 'Wer hinten reingeht, kommt vorne raus, nur hinten!'],
-          [KM, 'Zwei links, zwei rechts, eine fallen lassen!'],
+          [
+            KM,
+            'Eins un Zwei verstrick ich gleich mit! Zwei links, zwei rechts, eine fallen lassen!',
+          ],
         ],
       ],
       [
         'Umgesteckt',
         TauschEnde,
-        'Plötzlich ist Ruhe. Drei, Vier und Sechs liegen über Kreuz, die Fünf ist geblieben.',
+        'Plötzlich ist Ruhe. Alles liegt über Kreuz, nur die Fünf ist geblieben.',
         [
           [BM, 'Un die Fünf?'],
           [KM, 'Die bleibt. Die is immer besetzt.'],
@@ -2300,9 +2300,22 @@ export const SZENEN = [
         'Eine Stunde später ist alles geregelt.',
         [['Oma', 'Vier ist Lissabon, fünf ist besetzt, nach sechs fragen Sie bitte nicht.']],
       ],
-      ['Schneller Schnitt', Toertchen, 'Der Gast vom Morgen kommt zurück, mit Puddingtörtchen.'],
-      ['Schneller Schnitt', Katze, 'Die Katze geht in die Eins und kommt aus der Drei.'],
-      ['Schneller Schnitt', Besetzt, 'Jemand klopft an die Fünf.', [['Aus der Fünf', 'Besetzt!']]],
+      [
+        'Schneller Schnitt',
+        Toertchen,
+        'Der Gast vom Morgen kommt zurück, mit Puddingtörtchen.',
+        [['Gast', 'Baustelle geräumt. Abnahme ohne Mängel.']],
+      ],
+      ['Schneller Schnitt', Katze, 'Die Katze verschwindet kopfüber in der Drei.'],
+      [
+        'Schneller Schnitt',
+        Besetzt,
+        'Jemand klopft an die Fünf.',
+        [
+          ['Mann an der Fünf', 'Lassen Sie mich rein. Der Biber braucht Freigang.'],
+          ['Aus der Fünf', 'Besetzt! Hier wird noch betoniert.'],
+        ],
+      ],
     ],
   },
   {
@@ -2313,8 +2326,11 @@ export const SZENEN = [
         Hochzeit,
         'Aus der Zwei steigt eine Hochzeitsgesellschaft, zuletzt die Torte.',
         [
-          ['Braut', 'Nach Neroth?'],
+          ['Braut', 'Wir wollten nur kurz aufs Klo. Da drin feiern sie schon!'],
+          ['Braut', 'Aber getraut werden wir in Neroth!'],
           ['Oma', 'Die Eins. In Daun umsteigen.'],
+          ['Braut', 'Mit der Torte?'],
+          ['Oma', 'Die Torte fährt umsonst.'],
         ],
       ],
       [
@@ -2322,6 +2338,7 @@ export const SZENEN = [
         PilotinTuer,
         'Die Drei geht auf: eine Pilotin, hinter ihr das leere Cockpit.',
         [
+          ['Pilotin', 'Hab den dicken Stift sorgfältig gelandet.'],
           ['Pilotin', 'Ich muss dringend zurück.'],
           ['Oma', 'Wer fliegt denn jetzt?'],
           ['Pilotin', 'Deshalb ja.'],
@@ -2338,9 +2355,12 @@ export const SZENEN = [
         Verstopfen,
         'Der kleine Muff stopft den breiten ins Rohr der Drei.',
         [
-          [KM, 'Da kommt keiner mehr durch!'],
-          [BM, 'Ich auch net.'],
-          [KM, 'Du sollst auch net durch!'],
+          [KM, 'Weg sollen die! Un hier kommt eine wieder raus. Das Rohr is undicht!'],
+          [KM, 'Also stopf ich es zu. Mit dir.'],
+          [BM, 'Ich bin der Stöpsel?'],
+          [KM, 'Keiner rein, keiner raus. Dann fällt das Festival aus!'],
+          [BM, 'Ich komm auch net raus.'],
+          [KM, 'Du sollst auch net raus!'],
         ],
       ],
       [
@@ -2383,7 +2403,7 @@ export const SZENEN = [
         'Zoom hinaus',
         WieseVoll,
         'Die Wiese ist voll, jeder ist aus eigenem Grund da.',
-        [[BM, 'Lissabon.']],
+        [['Bär', 'Ich muss nur schnell das Fundament gießen.']],
       ],
       [
         'Nah, Bodenhöhe',
@@ -2402,7 +2422,10 @@ export const SZENEN = [
         'Totale',
         VorDerBuehne,
         'Jedes Mal landen sie vor der Bühne. Beim dritten Mal mit Törtchen.',
-        [[BM, 'Noch mal?']],
+        [
+          [KM, 'Wieso landen wir immer hier?'],
+          [BM, 'Is doch jetzt alles Eingang. Noch mal?'],
+        ],
       ],
     ],
   },

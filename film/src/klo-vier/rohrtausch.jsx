@@ -235,7 +235,7 @@ export const Wirbel = () => {
   const hoch = useHoch();
   const mass = hoch ? 0.6 : 1;
   const strickt = t >= satz(3) - 0.05;
-  const klonk = satz(3) + 2.7;
+  const klonk = satz(3) + 4.7;
   // Es wird mit jedem Satz wilder
   const wild = mische(0.35, 1, stufe(t, 0, satz(2)));
   const [bx, by, bm] = hoch ? [1110, 1035, 0.38] : [1600, 1050, 0.62];
