@@ -12,25 +12,48 @@ export const Teil = ({ x = 0, y = 0, dreh = 0, mass = 1, children }) => (
   </Flaeche>
 );
 
+/** wort bleibt lesbar, von rest sind nur die ersten Buchstaben übrig */
 const PLAKATE = [
-  { grund: '#E9B628', schrift: '#002808', text: 'KOM', dx: -58, streifen: ['#8300E9'] },
-  { grund: '#8300E9', schrift: '#f2ead2', text: 'ALLE', dx: -40, streifen: ['#E9B628'] },
+  {
+    grund: '#E9B628',
+    schrift: '#002808',
+    wort: 'KOMMT',
+    gross: 29,
+    rest: 'VORB',
+    streifen: ['#8300E9'],
+  },
+  {
+    grund: '#8300E9',
+    schrift: '#f2ead2',
+    wort: 'ALLE',
+    gross: 46,
+    rest: 'ZUSA',
+    streifen: ['#E9B628'],
+  },
   {
     grund: '#efe6cc',
     schrift: '#E42441',
-    text: 'BUN',
-    dx: -70,
+    wort: 'BUNT',
+    gross: 43,
+    rest: 'STAT',
     streifen: ['#e4402f', '#ef8b2c', '#f0c93a', '#3f9b56', '#3563b0', '#7a3f9d'],
   },
-  { grund: '#E42441', schrift: '#f2ead2', text: 'IEB', dx: -66, streifen: ['#0b1113'] },
-  { grund: '#1f6f63', schrift: '#E9B628', text: 'OFF', dx: -48, streifen: ['#efe6cc'] },
+  {
+    grund: '#E42441',
+    schrift: '#f2ead2',
+    wort: 'LIEBE',
+    gross: 41,
+    rest: 'IST',
+    streifen: ['#E9B628'],
+  },
 ];
+const RISS = 'L46 6L41 -2L30 14L18 12L13 29L0 33L4 48L-9 58L-6 72L-15 84';
 
-/** Plakat, 120 × 168. Die Schrift ist absichtlich angeschnitten: Parolen bleiben nur angedeutet. */
+/** Plakat, 120 × 168. Ein Wort ist lesbar, der Rest der Parole ist abgerissen: Parolen bleiben nur angedeutet. */
 export function Plakat({ art = 0, ...ort }) {
   const id = `plakat${useId().replace(/\W/g, '')}`;
   const p = PLAKATE[art % PLAKATE.length];
-  const form = 'M-61 -83L-20 -86L58 -82L62 -10L59 84L10 81L-58 85L-62 20Z';
+  const form = `M-61 -83L-20 -86L58 -82L62 -10L58 2${RISS}L-58 85L-62 20Z`;
   return (
     <Teil {...ort}>
       <path d={form} fill={L} opacity={0.35} transform="translate(5 7)" />
@@ -39,27 +62,26 @@ export function Plakat({ art = 0, ...ort }) {
       </clipPath>
       <g clipPath={`url(#${id})`}>
         <rect x={-70} y={-95} width={140} height={190} fill={p.grund} />
-        <text
-          x={p.dx}
-          y={-2}
-          fontFamily="Alata"
-          fontSize={104}
-          fill={p.schrift}
-          transform="rotate(-7)"
-        >
-          {p.text}
-        </text>
+        <g fontFamily="Alata" fill={p.schrift} transform="rotate(-4)">
+          <text x={0} y={-26} fontSize={p.gross} textAnchor="middle">
+            {p.wort}
+          </text>
+          <text x={-53} y={16} fontSize={36}>
+            {p.rest}
+          </text>
+        </g>
         {p.streifen.map((f, i) => {
-          const h = 58 / p.streifen.length;
+          const h = 46 / p.streifen.length;
           return (
             <path
               key={f}
-              d={`M-70 ${24 + i * h}L70 ${14 + i * h}V${15 + (i + 1) * h}L-70 ${25 + (i + 1) * h}Z`}
+              d={`M-70 ${36 + i * h}L70 ${26 + i * h}V${27 + (i + 1) * h}L-70 ${37 + (i + 1) * h}Z`}
               fill={f}
             />
           );
         })}
-        <path d="M-70 95L70 95L70 62L20 74L-70 70Z" fill={L} opacity={0.22} />
+        {/* Risskante: das helle Papier unter der Farbe */}
+        <path d={`M58 2${RISS}`} fill="none" stroke="#f7f1df" strokeWidth={9} />
       </g>
       <path d={form} fill="none" {...strich} strokeWidth={4 / Math.max(1, ort.mass ?? 1)} />
     </Teil>
@@ -807,30 +829,43 @@ export const Papierrolle = (ort) => (
   </Teil>
 );
 
-/** Wollfussel: lose Flocke aus verfilzten Fasern */
+/** Haare des Wollfussels, bei jedem Bau dieselben: außen abstehend, innen kurze Striche wie im Fell des Muffs */
+const FASERN = Array.from({ length: 118 }, (_, i) => {
+  const zufall = (k) => {
+    const v = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const z = (v) => v.toFixed(1);
+  const aussen = i < 62;
+  const winkel = i * 2.39996;
+  const r = aussen ? 13 + zufall(1) * 3 : 13.5 * Math.sqrt(zufall(1));
+  const [x, y] = [Math.cos(winkel) * r * 1.3, Math.sin(winkel) * r * 0.92];
+  const dreh = winkel + (aussen ? 0.5 : 1.2) * (zufall(2) > 0.35 ? 1 : -1) * (0.4 + zufall(3));
+  const lang = aussen ? 5 + zufall(4) * 7 : 4 + zufall(4) * 4;
+  const [c, d] = [Math.cos(dreh) * lang, Math.sin(dreh) * lang];
+  return {
+    d: `M${z(x)} ${z(y)}q${z(c * 0.6 - d * 0.25)} ${z(d * 0.6 + c * 0.25)} ${z(c)} ${z(d)}`,
+    farbe: aussen ? '#b4b6ae' : ['#d5d6cf', '#7d7f78', '#c3c5bd'][i % 3],
+  };
+});
+/** Wollfussel: kleine, luftige Flocke aus feinen Haaren, ohne dicken Umriss */
 export const Fussel = (ort) => (
   <Teil {...ort}>
     <path
-      d="M-24 -4Q-36 -8 -38 -20M-10 -18Q-16 -30 -8 -36M12 -17Q14 -30 26 -30M23 3Q34 0 40 8M8 17Q12 28 4 34M-18 13Q-30 18 -32 28"
-      fill="none"
-      stroke="#c3c5bd"
-      strokeWidth={2.2}
-      strokeLinecap="round"
-    />
-    <path
-      d="M-22 6L-29 0L-22 -5Q-24 -14 -14 -14L-13 -22L-6 -17Q2 -25 9 -16L18 -20L17 -10Q26 -6 21 2L29 7L19 10Q16 19 7 15L3 23L-4 16Q-14 20 -17 11L-26 14Z"
+      d="M-19 2Q-22 -8 -13 -11Q-6 -17 3 -14Q14 -16 18 -7Q23 1 16 8Q8 15 -2 12Q-14 14 -19 2Z"
       fill="#a0a29a"
-      {...strich}
-      strokeWidth={3}
     />
-    <path d="M-20 6Q-4 13 18 10Q16 18 7 14L3 21L-4 15Q-14 18 -17 10Z" fill="#7d7f78" />
-    <path
-      d="M-17 1Q-8 -10 3 -9M-10 4Q2 -4 14 -3M-14 -6Q-6 -13 1 -14M-6 10Q6 9 13 4M9 -13Q15 -10 16 -5"
-      fill="none"
-      stroke="#d5d6cf"
-      strokeWidth={2.4}
-      strokeLinecap="round"
-    />
+    <path d="M-19 3Q-4 10 18 2Q18 7 14 9Q6 14 -2 12Q-14 13 -19 3Z" fill="#7d7f78" opacity={0.6} />
+    <g fill="none" strokeLinecap="round" strokeWidth={0.8}>
+      {FASERN.map(({ d, farbe }) => (
+        <path key={d} d={d} stroke={farbe} />
+      ))}
+      <path
+        d="M15 -9Q26 -20 31 -11Q33 -4 27 -5M-17 -7Q-28 -14 -30 -5M4 12Q10 22 19 18"
+        stroke="#c3c5bd"
+        strokeWidth={0.9}
+      />
+    </g>
   </Teil>
 );
 
@@ -1024,19 +1059,54 @@ export const Sabberspur = ({ x1, x2, y, dicke = 9 }) => (
   </Flaeche>
 );
 
-/** Aufprall: Staubwölkchen links und rechts */
+/** Eine Seite des aufgewirbelten Staubs: Schwaden [x, y, Radius], nach außen kleiner und höher */
+const SCHWADEN = [
+  [58, -9, 15],
+  [80, -17, 19],
+  [104, -13, 15],
+  [124, -20, 11],
+  [139, -11, 7],
+  [153, -17, 4.5],
+];
+const STAUBKORN = [
+  [66, -44, 2],
+  [92, -50, 3],
+  [118, -43, 1.8],
+  [140, -36, 2.4],
+  [160, -30, 1.6],
+  [168, -8, 2],
+];
+/** Aufprall: Staub, der links und rechts aufwirbelt. Durchscheinend, Kontur nur als Wirbel oben an jedem Schwaden. */
 export const Staub = (ort) => (
   <Teil {...ort}>
     {[-1, 1].map((s) => (
-      <path
-        key={s}
-        transform={`scale(${s} 1)`}
-        d="M40 0Q46 -22 68 -18Q82 -38 102 -22Q126 -26 126 -6Q138 4 120 8Q80 14 40 0Z"
-        fill="#8f8468"
-        opacity={0.75}
-        {...strich}
-        strokeWidth={3}
-      />
+      <g key={s} transform={`scale(${s} 1)`}>
+        <g opacity={0.3} fill="#e6dcc0">
+          {SCHWADEN.map(([x, y, r]) => (
+            <circle key={x} cx={x + 3} cy={y - 3} r={r * 1.28} />
+          ))}
+        </g>
+        <g opacity={0.62} fill="#e6dcc0">
+          {SCHWADEN.map(([x, y, r]) => (
+            <circle key={x} cx={x} cy={y} r={r} />
+          ))}
+          <ellipse cx={96} cy={-3} rx={54} ry={4} />
+        </g>
+        {SCHWADEN.slice(0, 5).map(([x, y, r]) => (
+          <path
+            key={x}
+            d={`M${x - r * 0.55} ${y - r * 0.82}A${r} ${r} 0 0 1 ${x + r * 0.98} ${y - r * 0.1}M${x - r * 0.3} ${y + r * 0.3}Q${x + r * 0.2} ${y + r * 0.1} ${x + r * 0.35} ${y - r * 0.35}`}
+            fill="none"
+            stroke="#5b5140"
+            strokeWidth={1.4}
+            strokeLinecap="round"
+            opacity={0.8}
+          />
+        ))}
+        {STAUBKORN.map(([x, y, r]) => (
+          <circle key={x} cx={x} cy={y} r={r} fill="#e6dcc0" opacity={0.8} />
+        ))}
+      </g>
     ))}
   </Teil>
 );
