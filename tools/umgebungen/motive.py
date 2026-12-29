@@ -5,7 +5,9 @@ Zeichen: logo(), regenbogenflagge(), anarchie(). Keine Waffen, nichts nach Hallo
 
 import math
 
+import einrichtung
 from bewegung import lebt, nur_bewegt, rege, teil
+from fein import inszene
 from freihand import eck, eck_d, kasten, schrift, stab, strich
 from metal import monogramm
 from rock import CI_GOLD, CI_GRUEN
@@ -110,40 +112,15 @@ def glanz(x, y, r=10, v=0.0, farbe='#FBF6E9'):
     return nur_bewegt(f'<g transform="translate({x:g} {y:g})">' + teil('funkeln', f'<path fill="{farbe}" d="{d}"/>', v, name='glanz') + '</g>')
 
 
-def kerze(h=46, an=True, b=14, v=0.0):
+def kerze(h=46, an=True, b=14, v=0.0, setzer=inszene):
     """Tropfkerze mit Wachsnasen; Nullpunkt = Fuß. v = Versatz der Flamme in Sekunden."""
-    o = ''
-    if an:
-        o += rege('glimmen', ''.join(f'<circle cx="0" cy="{-h - 14}" r="{r}" fill="{GLUT}" fill-opacity=".14"/>' for r in (40, 24)), v, name='schein')
-    r = b / 2
-    d = f'M{-r} 0L{-r - 1} {-h * 0.45}Q{-r - 5} {-h * 0.6} {-r} {-h * 0.72}L{-r + 1} {-h}Q0 {-h - 4} {r} {-h + 2}L{r + 1} {-h * 0.62}Q{r + 6} {-h * 0.44} {r} {-h * 0.3}L{r + 1} 0Z'
-    o += pfad(d, KNOCHEN) + pfad(f'M{-r * 0.2} {-h + 4}Q{-r * 0.6} {-h * 0.7} {-r * 0.1} {-h * 0.55}M{r * 0.5} {-h * 0.3}V-3', 'none', 0.6) + strich([(0, -h - 1), (1, -h - 7)], 0.9)
-    if an:
-        o += rege('flackern', pfad(f'M-5 {-h - 7}Q-8 {-h - 17} 2 {-h - 32}Q2 {-h - 22} 7 {-h - 15}Q8 {-h - 7} 1 {-h - 5}Q-3 {-h - 5} -5 {-h - 7}Z', GOLD, 0.8), v, name='flamme')
-    return o
+    o = rege('glimmen', ''.join(f'<circle cx="0" cy="{-h - 14}" r="{r}" fill="{GLUT}" fill-opacity=".14"/>' for r in (40, 24)), v, name='schein') if an else ''
+    return o + setzer(einrichtung.tropfkerze, 0.2, h=h * 5, an=an, b=b * 5, v=v)
 
 
-def _geweihstange(s):
-    haupt = [(s * 17, -96), (s * 44, -122), (s * 84, -134), (s * 122, -160), (s * 142, -208)]
-    o = ''
-    for q, b in (([(s * 48, -122), (s * 46, -150), (s * 60, -182)], [11, 9, 1.5]), ([(s * 88, -134), (s * 86, -166), (s * 100, -200)], [11, 9, 1.5]),
-                 ([(s * 120, -158), (s * 146, -164), (s * 170, -188)], [10, 7, 1.5]), ([(s * 26, -104), (s * 22, -124), (s * 34, -146)], [9, 6, 1.5])):
-        o += pfad(strom(q, b), HORN)
-    d = strom(haupt, [15, 14, 13, 10, 1.5])
-    return o + pfad(d, HORN, 0) + maske(d, pfad(strom([(a, b + 6) for a, b in haupt], [9, 8, 7, 5, 1]), HORN2, 0)) + pfad(d)
-
-
-def geweih(hoerer=True):
+def geweih(hoerer=True, setzer=inszene):
     """Geweih auf einem Holzschild, daran hängen Kopfhörer. Nullpunkt = Schildspitze unten."""
-    o = _geweihstange(-1) + _geweihstange(1)
-    d = 'M0 0C-24 -14 -44 -40 -44 -78L-38 -104C-24 -98 -12 -100 0 -110C12 -100 24 -98 38 -104L44 -78C44 -40 24 -14 0 0Z'
-    o += pfad(d, '#7A4E2B', 0) + maske(d, pfad('M14 -112C10 -70 12 -30 0 4H60V-112Z', '#5B3719', 0)) + pfad(d, 'none', 1.2)
-    o += strich([(-26, -84), (-14, -34)], 0.6) + strich([(24, -86), (13, -36)], 0.6)
-    if hoerer:
-        b = 'M-49 -62C-54 -128 54 -128 49 -62'
-        k = pfad(b, 'none', 3.6) + pfad(b, 'none', 1.8, linie=BLUT)
-        o += rege('pendeln', k + ''.join(kasten(x, -78, 20, 42, BLUT, 1, 7, 2) for x in (-61, 41)), um=(0, -108), grad=2, name='kopfhörer')
-    return o
+    return setzer(einrichtung.geweihschild, 0.25, hoerer=hoerer)
 
 
 def plektrum_d(x, y, g):

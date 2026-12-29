@@ -2,10 +2,12 @@
 
 import math
 
+import festplatz
 from bewegung import lebt, nur_bewegt, rege
-from motive import anarchie, logo, regenbogenflagge
+from fein import einzeln, inszene
+from motive import regenbogenflagge
 from rock import (
-    BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, CI_GOLD, CI_GRUEN, CI_LILA, CI_LILA_L, GUSS, GUSS_L, LEINEN, LEINEN_L, MESSING, MESSING_L, NADEL_L, OLIV_L, PECH, PECH_L,
+    BOHLE, BOHLE_L, BRETT, BRETT_L, BRUCH, BRUCH_L, GUSS, GUSS_L, LEINEN, MESSING, MESSING_L, NADEL_L, OLIV_L, PECH, PECH_L,
     SCHIEFER, SCHIEFER_L, STAHL, STAHL_L, STROH_L, balken, bogen, bruchstein, ein, fensterlicht, fl, gluehen, grasbueschel, kratzer, niete, platt,
     rad_d, rau, rollizeichen, schieferdach, schn, stange, stueck, viereck, zug,
 )
@@ -400,34 +402,14 @@ def linearray(anz=7):
     return o
 
 
-@technik
-def bassbox():
-    """Bassbox mit Tourschäden: Stahlecken, gerissene Bespannung, Klebeband, Aufkleber."""
-    o = stueck(viereck(-53, -85, 106, 85, 0.9, 18), PECH, None, 1.2, 4, 0.9, kratzer((-50, -84, 100, 6), 14, PECH_L, 4, (6, 18), (0.7, 1.5), 3))
-    o += fl(rau([(-45, -77), (45, -77), (45, -8), (-45, -8)], 1.2, 12), LINIE)
-    o += _membran(-1, -42, 32)
-    # Bespannung hängt in Fetzen an den Rändern
-    netz = rau([(-46, -78), (46, -78), (46, -62), (34, -58), (37, -70), (22, -66), (8, -74), (-10, -72), (-22, -66), (-33, -56), (-31, -40), (-38, -30), (-32, -18), (-22, -14), (-26, -7), (-46, -7)], 0.9, 9)
-    o += maske(netz, fl(netz, '#24292A') + fl(''.join(f'M{x} {y}h1.7v1.7h-1.7Z' for y in range(-77, -6, 4) for x in range(-45 + y % 8 // 4 * 2, 46, 4)), PECH_L)) + zug(netz, 0.6)
-    for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-        x, y = a * 53, -42.5 + b * 42.5
-        o += platt(rau([(x + a, y + b), (x - a * 17, y + b), (x - a * 12, y - b * 5), (x - a * 5, y - b * 12), (x + a, y - b * 17)], 0.5), STAHL, 0.9) + niete(x - a * 5, y - b * 5, 1.5, LEINEN)
-    o += platt(rau([(17, -33), (47, -37), (48, -11), (19, -8)], 0.6), CI_GRUEN, 0.8) + gesetzt(33, -22, logo(23, CI_GOLD), -6)
-    o += platt(rau([(-46, -20), (-16, -9), (-18, -3), (-48, -13)], 0.7, 8), STAHL_L, 0.6) + kratzer((-42, -16, 22, 8), 5, LINIE, 20, (5, 10), (0.5, 0.9), 2)
-    for x in (-42, 28):
-        o += fl(viereck(x, -1.5, 15, 5, 0.4), LINIE)
-    return o
+def bassbox(setzer=inszene):
+    """Bassbox mit Stahlecken und Logo, 106 breit, 85 hoch."""
+    return setzer(festplatz.bass, 0.25)
 
 
-@technik
-def monitorbox():
-    """Bühnenmonitor: Keil mit Stahlgitter, Klebeband und Kabel."""
-    o = stange([(42, -5), (58, -9), (58, 3), (72, 1), (84, -4), (92, 0)], 2.4, PECH, PECH_L, 1, True)
-    o += stueck(rau([(-48, 1), (-40, -31), (37, -32), (48, 1)], 0.7, 16), PECH, None, 1.1, 2, 0.8, schn([((-39, -29), (34, -30), 2.2, 0), ((-40, -28), (-46, -3), 2, 0)], PECH_L))
-    gitter_ = rau([(-39, -5), (-33, -26), (30, -27), (38, -5)], 0.5, 14)
-    o += maske(gitter_, fl(gitter_, LINIE) + _membran(-13, -15, 12) + _membran(18, -15, 7) + fl(''.join(f'M{x} -30L{x + 1.2} -30L{x + 7} 0L{x + 5.8} 0Z' for x in range(-44, 44, 5)), LINIE)) + zug(gitter_, 0.8)
-    o += platt(rau([(28, -34), (41, -31), (45, -14), (37, -13), (33, -25), (27, -27)], 0.5), STAHL_L, 0.6)
-    return o + platt(viereck(-9, -36, 18, 6, 0.5), STAHL, 0.8) + niete(-42, -5, 1.4) + niete(42, -5, 1.4)
+def monitorbox(setzer=inszene):
+    """Bühnenmonitor mit Gitter, Griff und Kabel, 97 breit."""
+    return setzer(festplatz.monitor, 0.25)
 
 
 @technik
@@ -444,48 +426,14 @@ def hublift():
     return boden + rege('hub', o + rollizeichen(0, -97, 50), h=16, name='plattform')
 
 
-@technik
-def absperrung(b=150, tuch=True):
-    """Absperrgitter nach drei Tagen Festival: Stäbe verbogen, Rost, ein Bandana."""
-    o = ''
-    for i in range(1, 10):
-        x, v = -b / 2 + i * b / 10, (0, 1, -1.5, 6, -4, 0, -1, 1.5, 0)[i - 1]
-        o += stange([(x, -72), (x + v * 0.6, -54), (x + v, -38), (x + v * 0.4, -20), (x, -8)], 2.2, GUSS, STAHL_L, 0.8, True)
-    r = [(-b / 2 + 2, -7), (-b / 2, -68), (-b / 2 + 6, -75), (b / 2 - 6, -74), (b / 2, -68), (b / 2 - 1, -7)]
-    o += stange(r, 4.6, GUSS, STAHL_L) + stange([(-b / 2, -8), (b / 2, -8)], 4.4, GUSS, GUSS_L)
-    for x in (-b / 2 + 27, b / 2 - 27):
-        o += stueck(rau([(x - 19, 3), (x - 15, -5), (x + 16, -5), (x + 20, 3)], 0.5), PECH, PECH_L, 1, 1.6)
-    if tuch:
-        q = b * 0.31
-        t = stueck(rau([(q - 7, -78), (q + 7, -78), (q + 6, -68), (q + 16, -50), (q + 7, -53), (q + 4, -42), (q - 1, -56), (q - 9, -46), (q - 7, -62), (q - 5, -68)], 0.5, 12), CI_LILA, CI_LILA_L, 0.9, 2)
-        o += rege('wiegen', t + ''.join(niete(q + a, c, 0.6, LEINEN) for a, c in ((1, -62), (6, -56), (-3, -56))), um=(q, -74), d=3, grad=14, name='tuch')
-    return o + grasbueschel((-b * 0.12, b * 0.14), 17)
+def absperrung(p):
+    """Absperrgitter nach drei Tagen Festival, 150 breit."""
+    return einzeln(festplatz.gitter, 0.25)
 
 
-def _plane(d, f, hell, innen='', s=4):
-    return stueck(d, f, hell, 1.1, s, 1.1, innen)
-
-
-def _flicken(x, y, g, f, w=0):
-    """Aufgenähter Flicken mit groben Stichen."""
-    q = g / 2
-    o = platt(viereck(-q, -q, g, g, 0.8, 9), f, 0.7)
-    st = [((-q + g * t, s * (q - 2.4)), (-q + g * t, s * (q + 2.6)), 1.3, 0) for t in (0.15, 0.5, 0.85) for s in (-1, 1)] + [((s * (q - 2.4), -q + g * t), (s * (q + 2.6), -q + g * t), 1.3, 0) for t in (0.3, 0.7) for s in (-1, 1)]
-    return f'<g transform="translate({n(x)} {n(y)}) rotate({w})">{o}{schn(st, LEINEN)}</g>'
-
-
-def zelt(p, farbe='#A39A58', dunkel='#5F5A36', zeichen=False):
-    """Altes Baumwollzelt: durchhängende Plane, Flicken, Abspannleinen mit Heringen, Stiefel davor."""
-    hell = mische(farbe, LEINEN_L, 0.45)
-    o = schn([((-14, -68), (-92, 1), 2.2, 0.01), ((57, -51), (106, 1), 2.2, 0.01), ((-14, -64), (-15, -80), 3.4, 0), ((57, -48), (57, -58), 3, 0)], LINIE) + schn([((-96, 5), (-88, -8), 3.4, 0), ((111, 5), (102, -8), 3.4, 0)], LINIE)
-    o += _plane(rau([(33, 2), (16, -30), (-15, -68), (6, -58), (30, -55), (58, -52), (64, -34), (74, -18), (90, 1)], 1, 14), dunkel, None, kratzer((14, -46, 60, 40), 12, farbe, 66, (12, 30), (0.8, 2), 4) + schn([((57, -51), (62, 0), 2, 0.06), ((26, -54), (50, 0), 1.6, 0.05)], LINIE))
-    o += _plane(rau([(-70, 2), (-44, -24), (-15, -69), (8, -34), (36, 2)], 1, 14), farbe, hell, kratzer((-54, -26, 34, 24), 8, hell, 128, (10, 24), (0.8, 1.8), 5) + kratzer((-8, -30, 30, 26), 8, LINIE, 58, (8, 22), (0.8, 1.6), 6))
-    o += fl(rau([(-30, 3), (-22, -20), (-15, -52), (-6, -22), (8, 3)], 0.8, 10), LINIE)
-    if p['stern']:
-        o += rege('glimmen', fl(rau([(-24, 3), (-18, -14), (-15, -40), (-9, -14), (3, 3)], 0.6, 10), GLUT, 0.85), name='licht')
-    o += rege('wiegen', _plane(rau([(8, 3), (-6, -22), (-15, -54), (2, -34), (20, -6), (14, -2)], 0.7, 9), farbe, hell, s=2), um=(-15, -54), grad=5, name='eingang')
-    o += (_flicken(52, -24, 21, PECH, 8) + gesetzt(52, -24, anarchie(14, LEINEN_L), 8) if zeichen else _flicken(54, -23, 13, CI_GOLD, 8))
-    return o + grasbueschel((-66, 32, 84), 13)
+def zelt(p):
+    """Altes Baumwollzelt mit Flicken, nachts mit Licht."""
+    return einzeln(festplatz.hauszelt, 0.25, licht=bool(p['stern']))
 
 
 OBJEKTE = dict(
@@ -497,7 +445,7 @@ OBJEKTE = dict(
     haus=(lambda p: haus(p, rauch=lebt()), (-80, -150, 180, 160), (-80, -198, 180, 208)), kirche=(kirche, (-60, -325, 240, 335)), kapelle=(kapelle, (-105, -240, 240, 250)),
     aussichtsturm=(aussichtsturm, (-85, -390, 170, 400)), zelt=(zelt, (-100, -85, 215, 100)),
     scheinwerfer=(lambda p: scheinwerfer(), (-42, -25, 84, 95), (-48, -25, 96, 104)), linearray=(lambda p: rege('pendeln', linearray(), um=(0, -40), d=6, grad=0.7, name='kette'), (-60, -45, 120, 270)),
-    bassbox=(lambda p: bassbox(), (-65, -95, 130, 108)), monitorbox=(lambda p: monitorbox(), (-60, -45, 160, 58)),
+    bassbox=(lambda p: bassbox(einzeln), (-65, -95, 130, 108)), monitorbox=(lambda p: monitorbox(einzeln), (-60, -45, 160, 58)),
     hublift=(lambda p: hublift(), (-75, -140, 150, 150)),
-    absperrung=(lambda p: absperrung(), (-90, -90, 180, 105)),
+    absperrung=(absperrung, (-90, -90, 180, 105)),
 )

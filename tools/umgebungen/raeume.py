@@ -9,6 +9,7 @@ from moebel import *  # noqa: F403
 from objekte import *  # noqa: F403
 from objekte import NACHT, TAG
 from raumlicht import *  # noqa: F403
+from rock import CI_GOLD, CI_GRUEN, CI_LILA
 from raumlicht import K, flaeche_schwarz, schatten, kerben
 from szenen import gestirn, himmel, strahl, zwischen
 from zeichnen import *  # noqa: F403
@@ -205,7 +206,7 @@ def dorfgemeinschaftshaus(p):
         dh = ''.join(rege('licht', strahl(960, 214, w, 1300, 70, f, 0.1), (w + 58) / 10, d=12, name='strahl') for w, f in ((-58, ROT), (-36, CI_GOLD), (-13, CI_LILA), (13, CI_GOLD), (36, CI_LILA), (58, ROT))) + dh
     o += gruppe('spiegelplektrum', dh)
     # Vorn: Tafel und Stuhlstapel am Rand, Mitte bleibt frei
-    t = setze(stuhl, 120, 960, 1.15) + setze(stuhl, 262, 960, 1.15, farbe=BLUT, dunkel=BLUT2) + setze(stuhl, 404, 960, 1.15, farbe=DUNKEL, dunkel=SCHWARZ)
+    t = setze(stuhl, 120, 960, 1.15) + setze(stuhl, 262, 960, 1.15, farbe=BLUT) + setze(stuhl, 404, 960, 1.15, farbe=DUNKEL)
     t += setze(tafel, 262, 1058, 1.3, b=430) + setze(vulkankuchen, 262, 946, 1.35) + setze(kaffeekanne, 92, 950, 1.15) + setze(kuchen, 440, 948, 1.0, farbe=CREME)
     t += ''.join(setze(tasse, x, y, 1.15, farbe=f) for x, y, f in ((154, 958, CREME), (366, 960, BLUT), (22, 956, CREME)))
     t = standschatten(262, 1058, 480, 26, 3) + t
@@ -240,7 +241,7 @@ def kneipe(p):
     reg = kasten(560, 176, 800, 470, HOLZ2, 1.3, 14) + kasten(584, 200, 752, 420, SCHWARZ, 1, 8)
     spiegel = bogen_d(824, 226, 272, 330)
     reg += pfad(spiegel, p['acker2'], 0) + maske(spiegel, pfad('M850 560L1010 200H1070L910 560Z', CREME, 0, extra=' fill-opacity=".45"')) + pfad(spiegel, 'none', 1.2)
-    fl = (TUERKIS2, '#7A4E2B', '#3F6B33', BLUT, KNOCHEN, SCHWARZ, GLUT, '#5B3719')
+    fl = ('petrol', 'braun', 'gruen', 'rot', 'klar', 'schwarz', 'bernstein', 'rum')
     for zeile, y in enumerate((330, 446, 560)):
         for a in (600, 1112):
             for i in range(5):

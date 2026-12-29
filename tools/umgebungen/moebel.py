@@ -3,13 +3,14 @@
 import math
 
 import speisen
-from bewegung import lebt, nur_bewegt, rege
+from bewegung import lebt, rege
+import einrichtung as ein
 from fein import einzeln, inszene
-from freihand import bogen_d, eck, eck_d, kasten, schrift, stab, strich
-from motive import BLUT, BLUT2, EISEN, CI_GOLD, CI_GRUEN, KNOCHEN, anarchie, bus, dampffahne, distel, funken, geweih, kerze, logo, plektrum, regenbogenflagge, riss, spiegelplektrum, spitz
-from objekte import DUNKEL, GLUT, GOLD, HOLZ, HOLZ2, LAVA, METALL, METALL2, ROSA, ROT, SCHWARZ, fichte, laubbaum
+from freihand import eck_d, kasten, stab
+from motive import BLUT, KNOCHEN, anarchie, bus, dampffahne, distel, geweih, kerze, plektrum, regenbogenflagge, spiegelplektrum, spitz
+from objekte import DUNKEL, GLUT, GOLD, HOLZ2, LAVA, SCHWARZ, fichte, laubbaum
 from vulkane import vulkan as schichtvulkan
-from zeichnen import ballen, flaeche, herz_d, kreis, maske, pfad, rund, setze, strom, wolke_d, wuerfel
+from zeichnen import ballen, flaeche, kreis, maske, pfad, rund, setze, strom, wolke_d, wuerfel
 
 CREME, CREME2 = '#FBF6E9', '#E0D6BE'
 SAMT, SAMT2 = '#A01F30', '#5E1220'
@@ -135,32 +136,17 @@ def rauch(p, seed=3, hoch=170, b=46):
 
 # --- Kino -----------------------------------------------------------------
 
-def kinosessel(farbe=SAMT, dunkel=SAMT2, nr=None):
-    """Sessel von hinten, Lehne mit zwei Hornspitzen und Nietenrand. 120 breit, 160 hoch."""
-    o = kasten(-58, -72, 18, 60, HOLZ2, 1, 5) + kasten(40, -72, 18, 60, HOLZ2, 1, 5)
-    o += kasten(-34, -16, 14, 16, SCHWARZ) + kasten(20, -16, 14, 16, SCHWARZ)
-    d = ('M-41 -12C-47 -50 -52 -84 -50 -112C-49 -132 -53 -146 -61 -161C-44 -155 -33 -146 -22 -134'
-         'C-8 -139 10 -139 23 -134C33 -146 45 -155 61 -162C53 -146 49 -132 50 -112C52 -84 46 -48 42 -12C16 -7 -16 -7 -41 -12Z')
-    i = pfad('M30 -170C36 -120 32 -50 20 0H72V-170Z', dunkel, 0) + pfad('M-50 -34C-20 -27 20 -27 50 -34', 'none', 0.7)
-    i += pfad('M-26 -128L-31 -40M0 -132L0 -34M27 -128L30 -40', 'none', 0.6)
-    o += pfad(d, farbe, 0) + maske(d, i) + pfad(d)
-    o += ''.join(kreis(x, -123 + abs(x) * 0.06, 3.2, METALL2, 0.6) for x in (-36, -24, -12, 0, 12, 24, 36))
-    if nr:
-        o += eck([(-13, -99), (13, -99), (13, -76), (-13, -76)], '#A98432', 0.8, 3, 1) + schrift(str(nr), 0, -82, 15, SCHWARZ)
-    return o
+STOFF = {SAMT: 'rot', BLUT: 'rot', SAMT2: 'wein', TUERKIS: 'petrol', DUNKEL: 'schwarz'}
 
 
-def lavalampe(an=True):
+def kinosessel(farbe=SAMT, nr=None, setzer=inszene):
+    """Sessel von hinten, Lehne mit zwei Spitzen und Nieten. 120 breit, 160 hoch."""
+    return setzer(ein.sessel, 0.25, stoff_=STOFF[farbe], nr=nr)
+
+
+def lavalampe(an=True, setzer=inszene):
     """Wandleuchte: Glaskolben mit steigender Lava. 60 breit, 150 hoch, Nullpunkt = Wandhalter unten."""
-    o = rege('glimmen', schein(0, -78, 92, GLUT, 0.13), d=6, name='schein') if an else ''
-    glas = 'M-22 -28C-31 -66 -21 -104 -13 -128H13C22 -104 31 -64 22 -28Z'
-    i = nur_bewegt(rege('schweben', kreis(17, -40, 4.5, LAVA, 0.6), 1, d=6, h=42, name='tropfen'))
-    i += pfad('M-34 -22C-27 -48 -13 -43 -8 -56C-3 -68 10 -64 12 -50C15 -40 26 -44 34 -22Z', LAVA, 0.6)
-    i += rege('schweben', pfad(rund([(-4, -90), (8, -84), (10, -72), (-2, -70), (-11, -78)], True), LAVA, 0.6), d=12, h=9, name='lava')
-    i += rege('tauchen', kreis(3, -110, 6, GLUT, 0.6), 2, h=13, name='tropfen')
-    o += pfad(glas, GOLD if an else CREME2, 0) + maske(glas, i) + pfad(glas)
-    o += eck([(-15, -128), (15, -128), (10, -148), (-11, -147)], METALL2) + eck([(-24, -28), (24, -28), (16, 0), (-15, 0)], METALL2)
-    return o
+    return (rege('glimmen', schein(0, -78, 92, GLUT, 0.13), d=6, name='schein') if an else '') + setzer(ein.lampe, 0.25, an=an)
 
 
 def popcornwagen(setzer=inszene):
@@ -170,25 +156,14 @@ def popcornwagen(setzer=inszene):
 
 # --- Dorfgemeinschaftshaus ------------------------------------------------
 
-def stuhl(farbe=TUERKIS, dunkel=TUERKIS2):
+def stuhl(farbe=TUERKIS, setzer=inszene):
     """Stapelstuhl von vorn, 74 breit, 120 hoch."""
-    o = ''.join(stab([(x, -56), (x * 1.18, 0)], 5, METALL, 0.8, 2) for x in (-27, 27))
-    o += ''.join(stab([(x, -58), (x * 0.94, -118)], 5, METALL, 0.8, 2) for x in (-27, 27))
-    o += eck([(-30, -118), (30, -120), (32, -80), (-31, -79)], farbe, 1, 9)
-    return o + eck([(-29, -64), (29, -64), (37, -46), (-37, -46)], dunkel, 1, 7)
+    return setzer(ein.stapelstuhl, 0.25, f=STOFF[farbe])
 
 
-def stuhlstapel(anz=5):
+def stuhlstapel(anz=5, setzer=inszene):
     """Gestapelte Stühle, wie sie in jedem Gemeinschaftssaal am Rand stehen."""
-    o = ''.join(stab([(x, -56), (x * 1.18, 0)], 5, METALL, 0.8, 2) for x in (-27, 27))
-    for i in range(anz):
-        f, d = ((TUERKIS, TUERKIS2), (BLUT, BLUT2), (DUNKEL, SCHWARZ))[i % 3]
-        y, x = -i * 17, (i % 2) * 3 - 1
-        if i == anz - 1:
-            o += ''.join(stab([(x + q, y - 58), (x + q * 0.94, y - 116)], 5, METALL, 0.8, 2) for q in (-27, 27))
-            o += eck([(x - 30, y - 118), (x + 30, y - 120), (x + 32, y - 80), (x - 31, y - 79)], f, 1, 9)
-        o += eck([(x - 29, y - 64), (x + 29, y - 64), (x + 37, y - 46), (x - 37, y - 46)], d, 1, 7)
-    return o
+    return setzer(ein.stapel, 0.25, anz=anz)
 
 
 def tafel(b=420, setzer=inszene):
@@ -207,7 +182,7 @@ def kuchentafel():
 
 def vulkankuchen(setzer=inszene):
     """Schokokuchen als Vulkan mit Beerenguss auf Tortenplatte. 140 breit."""
-    return setzer(speisen.vulkantorte, 0.2) + setze(kerze, -1, -100, 1, 0.45 if setzer is einzeln else 0.8, h=20, b=8)
+    return setzer(speisen.vulkantorte, 0.2) + setze(kerze, -1, -100, h=20, b=8, setzer=setzer)
 
 
 def kuchen(farbe=BLUT, setzer=inszene):
@@ -224,17 +199,9 @@ def tasse(farbe=CREME, heiss=True, setzer=inszene):
     return setzer(speisen.emaillebecher, 0.1, farbe=f, zeichen=zeichen) + (dampffahne(0, -28, 38) if heiss else '')
 
 
-def pinnwand():
+def pinnwand(setzer=inszene):
     """Schwarzes Brett mit Aushängen, 190 × 140, Nullpunkt = Mitte."""
-    o = kasten(-95, -70, 190, 140, TEIG2, 1.6, 6)
-    zettel = [(-80, -58, 46, 58, CREME, -3), (-24, -54, 50, 38, KNOCHEN, 3), (36, -58, 44, 56, BLUT, 2), (-76, 12, 54, 42, CREME2, 2),
-              (-12, -4, 40, 58, CREME, -2), (38, 10, 44, 44, KNOCHEN, -4)]
-    for k, (x, y, b, h, f, w) in enumerate(zettel):
-        blatt = kasten(x, y, b, h, f, 0.8, 2, 2)
-        blatt += ''.join(strich([(x + 8, y + h * t), (x + b - 9 - 8 * j % 13, y + h * t)], 0.6) for j, t in enumerate((0.5, 0.66, 0.82)))
-        blatt += kreis(x + b / 2, y + 7, 3.5, ROT, 0.6) + (nur_bewegt(setze(logo, 58, -34, 1, b=28, farbe=CREME)) if k == 2 else '')
-        o += f'<g transform="rotate({w} {x + b / 2} {y + h / 2})">' + rege('pendeln', blatt, k * 1.7, um=(x + b / 2, y + 7), grad=1.4, name='zettel') + '</g>'
-    return o + ('' if lebt() else setze(logo, 58, -34, 1, b=28, farbe=CREME))
+    return setzer(ein.brettwand, 0.25)
 
 
 # --- Bäume als Bauteile ---------------------------------------------------
@@ -259,15 +226,9 @@ def vorhangbahn(x1, x2, y1, y2, innen, farbe=SAMT, dunkel=SAMT2, falten=4):
 
 # --- Kneipe ---------------------------------------------------------------
 
-def flasche(farbe=TUERKIS, form=0):
-    if form == 0:
-        d = 'M-12 0C-14 -20 -13 -36 -11 -44C-9 -52 -5 -52 -5 -60V-76H5V-60C5 -52 9 -52 11 -44C13 -34 13 -18 12 0Z'
-    elif form == 1:
-        d = 'M-13 0C-18 -12 -18 -30 -9 -40C-5 -45 -5 -50 -5 -68H5C5 -50 5 -45 9 -40C18 -30 17 -12 13 0Z'
-    else:
-        d = 'M-10 0L-11 -56C-10 -64 -4 -62 -4 -70V-86H4V-70C4 -62 10 -64 11 -56L10 0Z'
-    oben = {0: -76, 1: -68, 2: -86}[form]
-    return pfad(d, farbe, 0.8) + kasten(-9, -32, 18, 16, CREME, 0.5, 2, 1) + kasten(-6, oben - 5, 12, 7, GOLD, 0.6, 2, 1)
+def flasche(farbe='petrol', form=0, setzer=inszene):
+    """Flasche, Farben siehe einrichtung.GLAS, drei Formen (0 bis 2)."""
+    return setzer(ein.glasflasche, 0.25, f=farbe, form=form)
 
 
 def bierkrug(setzer=inszene):
@@ -283,58 +244,36 @@ def brezel(setzer=inszene):
     return setzer(speisen.laugenbrezel, 0.25)
 
 
-def brezelstaender():
-    o = kasten(-34, -8, 68, 9, HOLZ2, 1, 4) + stab([(0, -8), (0, -140)], 6, HOLZ2, 0.9) + stab([(-32, -130), (32, -131)], 5, HOLZ2, 0.9)
-    return o + setze(brezel, -24, -76, 0.72) + setze(brezel, 26, -74, 0.72) + kreis(0, -146, 6, GOLD, 0.8)
+def brezelstaender(setzer=inszene):
+    return setzer(ein.staender, 0.25) + ''.join(setze(brezel, x, y, 0.72, setzer=setzer) for x, y in ((-24, -76), (26, -74)))
 
 
-def barhocker(farbe=BLUT):
-    o = ''.join(stab([(x * 0.6, -120), (x, 0)], 8, HOLZ2, 1) for x in (-32, 32)) + stab([(-26, -44), (26, -45)], 6, HOLZ2, 0.9) + stab([(0, -120), (1, -6)], 8, HOLZ, 1)
-    return o + pfad('M-37 -128C-38 -112 38 -112 37 -128Z', farbe) + kreis(0, -128, 37, farbe, 1, ry=10)
+def barhocker(farbe=SAMT2, setzer=inszene):
+    """Barhocker mit Lederpolster, 74 breit, 140 hoch."""
+    return setzer(ein.hocker, 0.25, f=STOFF[farbe])
 
 
-def geweihleuchter(an=True):
+def geweihleuchter(an=True, setzer=inszene):
     """Kronleuchter aus Geweihstangen mit Tropfkerzen, Nullpunkt = Aufhängung."""
-    o = ''.join(kreis(0, 7 + j * 12, 4 if j % 2 else 6, 'none', 0.9, ry=8) for j in range(8))
-    for s in (-1, 1):
-        for q, b in (([(0, 106), (s * 52, 122), (s * 98, 106), (s * 128, 58)], [15, 14, 12, 2]), ([(s * 50, 122), (s * 66, 96), (s * 62, 66)], [11, 9, 2]),
-                     ([(s * 92, 110), (s * 122, 108), (s * 150, 88)], [10, 7, 2]), ([(s * 24, 114), (s * 40, 134), (s * 64, 146)], [10, 7, 2])):
-            o += pfad(strom(q, b), '#8A7A5A')
-        for x, y in ((36, 112), (100, 100)):
-            o += f'<g transform="translate({s * x} {y})">{kerze(30, an, 12, x * 0.013 + s * 0.31)}</g>'
-    return rege('pendeln', o + kreis(0, 108, 10, EISEN, 1), um=(0, 0), d=6, grad=1.5, name='leuchter')
+    o = setzer(ein.leuchter, 0.25)
+    for x, y in ((-100, 106), (-36, 121), (36, 121), (100, 106)):
+        o += f'<g transform="translate({x} {y})">{kerze(30, an, 12, abs(x) * 0.013 + (x > 0) * 0.31, setzer)}</g>'
+    return rege('pendeln', o, um=(0, 0), d=6, grad=1.5, name='leuchter')
 
 
-def feuer():
+def feuer(setzer=inszene):
     """Lagerfeuer ohne Holz, 110 breit, 110 hoch."""
-    o = rege('flackern', pfad('M-46 0C-66 -28 -44 -50 -40 -78C-24 -66 -22 -56 -20 -48C-14 -70 -6 -92 8 -112C16 -88 22 -74 24 -56C32 -62 34 -72 36 -82C54 -56 62 -26 44 0Z', LAVA), name='flammen')
-    o += rege('flackern', pfad('M-32 0C-42 -20 -28 -34 -24 -50C-14 -42 -12 -32 -8 -28C-4 -44 2 -58 10 -70C18 -50 20 -40 20 -30C26 -34 27 -40 29 -46C40 -28 40 -14 30 0Z', GLUT, 0), 0.6, name='flammen')
-    o += rege('flackern', pfad('M-16 0C-22 -14 -10 -22 -4 -36C4 -26 8 -20 10 -14C14 -16 15 -20 16 -24C22 -14 20 -6 14 0Z', GOLD, 0), 1.1, d=1, name='flammen')
-    f = ((-30, -84, 0), (4, -96, 1.2), (30, -80, 2.1), (-12, -74, 2.9), (18, -100, 3.4))
-    return o + nur_bewegt(''.join(rege('steigen', pfad(spitz([(x, y), (x + 1.7, y + 5), (x + 1, y + 13), (x - 1.2, y + 6)]), GOLD, 0.3), v, d=4, h=54, x=9, name='funken') for x, y, v in f))
+    return setzer(ein.flammen, 0.25)
 
 
-def vulkanofen():
-    """Kachelofen in Vulkanform mit Feuerklappe und Ofenbank. 300 breit, 400 hoch."""
-    d = rund([(-128, -70), (-116, -180), (-86, -270), (-58, -340), (-48, -384)]) + rund([(-48, -384), (-16, -394), (18, -382), (46, -392)]).replace('M', 'L', 1) + rund([(46, -392), (62, -330), (92, -262), (118, -170), (130, -70)]).replace('M', 'L', 1) + 'Z'
-    i = pfad(rund([(30, -400), (44, -300), (72, -200), (70, -60), (160, -60), (160, -400)]) + 'Z', TUERKIS2, 0)
-    for r, y in enumerate((-120, -170, -220, -270, -318)):
-        i += strich([(-140, y), (0, y + 4), (140, y)], 0.7)
-        i += ''.join(strich([(x + (r % 2) * 26, y), (x + (r % 2) * 25, y - 50)], 0.7) for x in range(-130, 140, 52))
-    i += pfad(rund([(-70, -410), (-60, -350), (-42, -322), (-24, -350), (-4, -304), (16, -350), (36, -326), (58, -352), (70, -410)]) + 'Z', LAVA)
-    i += nur_bewegt(rege('glimmen', pfad(rund([(-60, -410), (-52, -362), (-40, -338), (-24, -368), (-5, -322), (15, -368), (34, -342), (50, -366), (60, -410)]) + 'Z', GLUT, 0), name='glut'))
-    o = stab([(0, -386), (0, -670)], 44, METALL2, 1) + pfad(d, TUERKIS, 0) + maske(d, i) + pfad(d)
-    t = bogen_d(-50, -206, 100, 106)
-    o += pfad(bogen_d(-64, -222, 128, 124), METALL2) + pfad(t, '#4A140C', 0) + maske(t, setze(feuer, 0, -100, 0.95)) + pfad(t)
-    o += eck([(-168, -74), (170, -74), (174, -48), (-172, -48)], HOLZ, 1.1, 8) + eck([(-150, -48), (152, -48), (148, 0), (-146, 0)], TUERKIS2, 1, 5)
-    return o + ''.join(strich([(x, -46), (x + 1, -2)], 0.7) for x in (-90, -30, 30, 92))
+def vulkanofen(setzer=inszene):
+    """Kachelofen in Vulkanform mit Feuerklappe und Ofenbank. 300 breit, 400 hoch, mit Rohr 670."""
+    return setzer(ein.ofen, 0.25)
 
 
-def stammtisch():
-    """Runder Tisch mit gedrechseltem Fuß und Schild. 330 breit, 125 hoch."""
-    o = pfad(rund([(-26, -110), (-18, -78), (-30, -54), (-22, -28), (-78, 0)]) + 'L' + rund([(78, 0), (24, -28), (30, -54), (18, -78), (26, -110)])[1:] + 'Z', HOLZ2)
-    o += pfad('M-165 -124C-166 -88 166 -88 165 -124Z', HOLZ2) + kreis(0, -124, 165, HOLZ, 1.1, ry=27)
-    return o + strich([(-120, -128), (-20, -140)], 0.6) + strich([(10, -108), (120, -118)], 0.6)
+def stammtisch(setzer=inszene):
+    """Runder Tisch mit gedrechseltem Fuß. 330 breit, 125 hoch."""
+    return setzer(ein.tischrund, 0.25)
 
 
 # --- Draußen --------------------------------------------------------------
@@ -348,27 +287,14 @@ def banane(setzer=inszene):
     return setzer(speisen.banane, 0.4)
 
 
-def baumbank():
-    """Bank aus halbiertem Stamm. 300 breit, 80 hoch."""
-    o = ''
-    for x in (-96, 96):
-        o += eck([(x - 30, -46), (x + 30, -46), (x + 34, 0), (x - 34, 0)], '#7A4E2B', 1.1, 9) + kreis(x, -20, 14, TEIG, 0.8, ry=13) + kreis(x, -20, 6, 'none', 0.6)
-    d = 'M-150 -72C-158 -40 -140 -34 -120 -36C-40 -30 60 -32 128 -36C152 -36 154 -58 148 -74Z'
-    o += pfad(d, '#7A4E2B') + eck([(-156, -84), (152, -86), (150, -66), (-152, -66)], TEIG, 1.1, 8)
-    return o + strich([(-120, -76), (-10, -74)], 0.6) + strich([(30, -78), (110, -76)], 0.6)
+def baumbank(setzer=inszene):
+    """Bank aus halbiertem Stamm. 300 breit, 85 hoch."""
+    return setzer(ein.bank, 0.25)
 
 
-def holzstapel():
-    """Gestapelte Scheite, 230 breit, 150 hoch."""
-    z = wuerfel(5)
-    o = ''
-    for r, m in enumerate((5, 5, 4)):
-        for i in range(m):
-            x, y = -92 + i * 46 + (r % 2) * 10 + (24 if r == 2 else 0) + z.uniform(-3, 3), -24 - r * 41
-            q = 22 + z.uniform(-1, 2)
-            o += pfad(rund([(x + math.cos(w) * q * z.uniform(0.9, 1.08), y + math.sin(w) * q * z.uniform(0.9, 1.06)) for w in [j * math.pi / 4 for j in range(8)]], True), '#7A4E2B')
-            o += pfad(rund([(x + math.cos(w) * q * 0.72 * z.uniform(0.92, 1.06), y + math.sin(w) * q * 0.72) for w in [j * math.pi / 3 for j in range(6)]], True), TEIG, 0.7) + kreis(x + 1, y, 6, 'none', 0.6)
-    return o
+def holzstapel(setzer=inszene):
+    """Gestapelte Scheite, 230 breit, 140 hoch."""
+    return setzer(ein.scheite, 0.25)
 
 
 def brot(art=0, setzer=inszene):
@@ -376,46 +302,44 @@ def brot(art=0, setzer=inszene):
     return setzer(speisen.kastenbrot if art else speisen.landbrot, 0.2)
 
 
-def brottisch():
+def badewanne(setzer=inszene):
+    """Freistehende Wanne mit Löwenfüßen, Emaille mit abgeplatzten Stellen. 245 breit."""
+    return setzer(ein.wanne, 0.25)
+
+
+def brottisch(setzer=inszene):
     """Langer Holztisch für Brote, 400 breit; Platte bei -86."""
-    o = ''.join(stab([(x, -80), (x * 1.03, 0)], 13, HOLZ2, 1) for x in (-176, 176)) + stab([(-172, -28), (172, -30)], 9, HOLZ2, 1)
-    return o + eck([(-204, -88), (204, -90), (206, -66), (-206, -64)], HOLZ, 1.1, 7)
+    return setzer(ein.werktisch, 0.25)
 
 
-def haltestellenschild():
+def haltestellenschild(setzer=inszene):
     """Haltestellenmast mit H-Zeichen und Notenfahrplan. 90 breit, 400 hoch."""
-    o = stab([(0, 0), (1, -330)], 9, METALL, 1.1) + kreis(0, -352, 46, CI_GRUEN, 1.2) + kreis(0, -352, 38, CI_GOLD, 0) + schrift('H', 0, -331, 60, CI_GRUEN)
-    o += kasten(-36, -270, 72, 104, CREME, 1.1, 5, 2) + kasten(-36, -270, 72, 20, '#2F7A3E', 0.9, 4, 1)
-    for i in range(5):
-        o += strich([(-28, -238 + i * 9), (28, -238 + i * 9)], 0.45, amp=1)
-    for x, y in ((-18, -210), (2, -222), (20, -214)):
-        o += kreis(x, y, 5.5, SCHWARZ, 0, ry=4.5) + strich([(x + 5, y), (x + 5, y - 20)], 0.8, amp=0)
-    return o + strich([(-22, -186), (20, -186)], 0.6) + strich([(-22, -178), (8, -178)], 0.6) + eck([(-26, 0), (26, 0), (18, -14), (-18, -14)], METALL2, 1, 4)
+    return setzer(ein.haltestelle, 0.25)
 
 
-def mikrofon():
-    o = kreis(0, -4, 26, SCHWARZ, 1, ry=7) + stab([(0, -6), (0, -150)], 5, METALL, 0.9)
-    return o + stab([(0, -150), (-12, -164)], 5, SCHWARZ, 0.9) + kreis(-18, -172, 13, METALL2) + strich([(-28, -178), (-10, -164)], 0.6) + strich([(-27, -166), (-12, -182)], 0.6)
+def mikrofon(setzer=inszene):
+    """Mikrofon auf Stativ, 65 breit, 190 hoch."""
+    return setzer(ein.mikro, 0.25)
 
 
 # name: (Funktion, viewBox[, viewBox der bewegten Fassung]); alle auch einzeln als Datei
 MOEBEL = dict(
-    kinosessel=(lambda p: kinosessel(), (-75, -178, 150, 193)), lavalampe=(lambda p: lavalampe(p['stern'] or lebt()), (-100, -180, 200, 200)),
-    popcornwagen=(lambda p: popcornwagen(einzeln), (-130, -395, 260, 410)), stuhl=(lambda p: stuhl(), (-55, -135, 110, 150)),
-    stuhlstapel=(lambda p: rege('schaukeln', stuhlstapel(), grad=0.8, name='stapel'), (-60, -205, 120, 220)), kuchentafel=(lambda p: kuchentafel(), (-230, -262, 460, 277)),
+    kinosessel=(lambda p: kinosessel(setzer=einzeln), (-75, -178, 150, 193)), lavalampe=(lambda p: lavalampe(p['stern'] or lebt(), einzeln), (-100, -180, 200, 200)),
+    popcornwagen=(lambda p: popcornwagen(einzeln), (-130, -395, 260, 410)), stuhl=(lambda p: stuhl(setzer=einzeln), (-55, -135, 110, 150)),
+    stuhlstapel=(lambda p: rege('schaukeln', stuhlstapel(setzer=einzeln), grad=0.8, name='stapel'), (-60, -205, 120, 220)), kuchentafel=(lambda p: kuchentafel(), (-230, -262, 460, 277)),
     regenbogenflagge=(lambda p: regenbogenflagge(), (-70, -50, 140, 100)), anarchie=(lambda p: anarchie(), (-65, -65, 130, 130)),
     vulkankuchen=(lambda p: vulkankuchen(einzeln), (-80, -180, 160, 195)), kuchen=(lambda p: kuchen(setzer=einzeln), (-65, -90, 130, 105)),
     kaffeekanne=(lambda p: kaffeekanne(einzeln), (-65, -100, 130, 115), (-68, -126, 133, 141)), tasse=(lambda p: tasse(setzer=einzeln), (-25, -38, 60, 50), (-30, -78, 65, 90)),
-    spiegelplektrum=(lambda p: spiegelplektrum(), (-80, -10, 160, 215)), pinnwand=(lambda p: pinnwand(), (-110, -85, 220, 170)),
+    spiegelplektrum=(lambda p: spiegelplektrum(), (-80, -10, 160, 215)), pinnwand=(lambda p: pinnwand(einzeln), (-110, -85, 220, 170)),
     bierkrug=(lambda p: bierkrug(einzeln), (-35, -80, 85, 95)), zapfanlage=(lambda p: zapfanlage(p, einzeln), (-130, -185, 260, 205)), brezel=(lambda p: brezel(einzeln), (-60, -75, 120, 90)),
-    barhocker=(lambda p: barhocker(), (-55, -155, 110, 170)), geweih=(lambda p: geweih(), (-190, -235, 380, 250)),
-    plektrum=(lambda p: plektrum(), (-65, -122, 130, 135)), kerze=(lambda p: kerze(46, p['stern'] or lebt()), (-45, -105, 90, 115)),
-    geweihleuchter=(lambda p: geweihleuchter(p['stern'] or lebt()), (-175, -10, 350, 175)), feuer=(lambda p: feuer(), (-75, -128, 150, 143), (-75, -140, 150, 155)),
-    vulkanofen=(lambda p: vulkanofen(), (-195, -706, 390, 726)), stammtisch=(lambda p: stammtisch(), (-185, -170, 370, 185)),
-    distel=(lambda p: distel(), (-65, -180, 130, 195)), baumbank=(lambda p: baumbank(), (-175, -105, 350, 120)),
-    holzstapel=(lambda p: holzstapel(), (-135, -150, 270, 165)), wurst=(lambda p: wurst(setzer=einzeln), (-38, -24, 76, 44)), brot=(lambda p: brot(setzer=einzeln), (-68, -66, 136, 82)),
-    banane=(lambda p: banane(einzeln), (-100, -95, 215, 105)), haltestellenschild=(lambda p: haltestellenschild(), (-65, -415, 130, 430)), bus=(lambda p: bus(bool(p['stern'])), (-120, -225, 240, 242)),
-    mikrofon=(lambda p: mikrofon(), (-50, -200, 100, 215)),
+    barhocker=(lambda p: barhocker(setzer=einzeln), (-55, -155, 110, 170)), geweih=(lambda p: geweih(setzer=einzeln), (-190, -235, 380, 250)),
+    plektrum=(lambda p: plektrum(), (-65, -122, 130, 135)), kerze=(lambda p: kerze(46, p['stern'] or lebt(), setzer=einzeln), (-45, -105, 90, 115)),
+    geweihleuchter=(lambda p: geweihleuchter(p['stern'] or lebt(), einzeln), (-175, -10, 350, 175)), feuer=(lambda p: feuer(einzeln), (-75, -128, 150, 143), (-75, -140, 150, 155)),
+    vulkanofen=(lambda p: vulkanofen(einzeln), (-195, -706, 390, 726)), stammtisch=(lambda p: stammtisch(einzeln), (-185, -170, 370, 185)),
+    distel=(lambda p: distel(), (-65, -180, 130, 195)), baumbank=(lambda p: baumbank(einzeln), (-175, -105, 350, 120)),
+    holzstapel=(lambda p: holzstapel(einzeln), (-135, -150, 270, 165)), wurst=(lambda p: wurst(setzer=einzeln), (-38, -24, 76, 44)), brot=(lambda p: brot(setzer=einzeln), (-68, -66, 136, 82)),
+    banane=(lambda p: banane(einzeln), (-100, -95, 215, 105)), haltestellenschild=(lambda p: haltestellenschild(einzeln), (-65, -415, 130, 430)), bus=(lambda p: bus(bool(p['stern'])), (-120, -225, 240, 242)),
+    badewanne=(lambda p: badewanne(einzeln), (-130, -162, 260, 172)), mikrofon=(lambda p: mikrofon(einzeln), (-50, -200, 100, 215)),
 )
 
 __all__ = [k for k in dir() if not k.startswith('_')]

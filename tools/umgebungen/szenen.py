@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from objekte import *  # noqa: F403
+from rock import CI_GOLD, CI_GRUEN
 from bewegung import glutfluss, stil, teil
 from metal import milane
 from vulkane import HAUPTLAUF, LINIEN, vulkan_klein, vulkan_mittel

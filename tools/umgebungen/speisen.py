@@ -6,7 +6,7 @@ from pathlib import Path
 
 import metal as m
 from bewegung import nur_bewegt, rege
-from fein import band, eckig, ellipse, fl, glatt, kontur, maske, punkte, schnitte, sichtbar, spalt, stoff, weich, zitter, zufall, zug
+from fein import band, eckig, ellipse, fl, glatt, kontur, maske, punkte, schnitte, sichtbar, spalt, stoff, strang, weich, zitter, zufall, zug
 from freihand import schrift
 from zeichnen import LINIE, n, pt, rund
 
@@ -54,7 +54,7 @@ def landbrot():
 def kastenbrot():
     """Kastenbrot mit längs aufgerissener Kruste. 470 breit."""
     leib = weich([(-206, -4), (-216, -60), (-214, -130), (-190, -158), (0, -166), (192, -158), (216, -130), (218, -60), (208, -4), (120, 5), (0, 8), (-120, 5)], 3)
-    rillen = [((x, -128 + x % 7), (x + 3, -20 - x % 11), 2.2, 0.02) for x in range(-180, 200, 27)]
+    rillen = [((x, -128 + x % 7), (x + 3, -20 - x % 11), 2.2, 0.02) for x in range(-172, 200, 62)]
     o = stoff(leib, KRUSTE, KRUSTE2, None, 16, tief=KRUSTE3, innen=schnitte(rillen, KRUSTE2) + punkte('', (-200, -120, 400, 110), 40, (1.5, 3.4), KRUSTE3, 3))
     kopf = weich([(-226, -128), (-238, -168), (-214, -210), (-142, -240), (-40, -254), (70, -252), (166, -234), (226, -204), (240, -162), (226, -128), (150, -138), (40, -130), (-70, -138), (-160, -130)], 3, 2)
     auf = weich(spalt((-186, -184), (188, -188), 27, 24, 11, 4, 3))
@@ -66,16 +66,10 @@ def kastenbrot():
     return o + stoff(kopf, KRUSTE, KRUSTE2, KRUSTE_L, 15, tief=KRUSTE3, innen=i)
 
 
-def _strang(pts, breiten, m=7, **kw):
-    q = glatt(pts, m)
-    b = [breiten[min(len(breiten) - 1, int(i / m))] + (breiten[min(len(breiten) - 1, int(i / m) + 1)] - breiten[min(len(breiten) - 1, int(i / m))]) * (i % m) / m for i in range(len(q))]
-    return q, band(q, b, **kw)
-
-
 def laugenbrezel():
     """Brezel mit dünnen Armen, dickem, aufgeplatztem Bauch und grobem Salz. 440 breit."""
     # großer Bogen: von der Schlinge links außen herum über den Bauch bis zur Schlinge rechts
-    mitte, d = _strang([(2, -150), (-42, -196), (-104, -226), (-168, -204), (-198, -140), (-182, -74), (-116, -32), (0, -20), (116, -32), (184, -76), (198, -142), (166, -206), (102, -226), (42, -196), (-2, -150)],
+    mitte, d = strang([(2, -150), (-42, -196), (-104, -226), (-168, -204), (-198, -140), (-182, -74), (-116, -32), (0, -20), (116, -32), (184, -76), (198, -142), (166, -206), (102, -226), (42, -196), (-2, -150)],
                        [25, 30, 35, 40, 44, 52, 68, 80, 68, 52, 44, 40, 35, 30, 25])
     d = eckig(d)
     bauch = weich(spalt((-108, -26), (110, -28), 15, 13, 9, 3, 2))
@@ -87,23 +81,23 @@ def laugenbrezel():
     def arm(s, ab=0):
         weg = [(s * 50, -202), (s * 12, -176), (-s * 16, -150), (s * 1, -124), (s * 26, -100), (s * 74, -64), (s * 108, -46), (s * 122, -42)]
         breit = [30, 26, 25, 25, 26, 31, 30, 13]
-        q, a = _strang(weg[ab:], breit[ab:])
+        q, a = strang(weg[ab:], breit[ab:])
         g = [((s * 34, -100), (s * 62, -78), 2.6, 0.05), ((s * 72, -72), (s * 98, -56), 3, 0.05)]
         # Der Anfang schließt ohne Querstrich an die Schlinge an
         naht = band(q[:7], [breit[ab] - 7] * 7) if ab else band([(s * 66, -211), (s * 50, -202), (s * 30, -190)], [22, 22, 20])
         return stoff(rund(a, True), LAUGE, LAUGE2, None, 8, 0, tief=LAUGE3, innen=schnitte(g, LAUGE_L), dicht=0.6) + fl(eckig(naht), LAUGE) + zug(rund(a), 0.86)
     o += arm(-1) + arm(1) + arm(-1, 2)
     z = zufall(12)
-    for x, y in ((-176, -176), (-150, -212), (-196, -128), (-168, -96), (-120, -226), (92, -228), (130, -214), (172, -186), (194, -152), (188, -104), (150, -66), (-140, -56), (-74, -198), (70, -204), (-52, -88), (40, -96), (88, -60), (190, -126), (-184, -150), (108, -210)):
-        q, w = z.uniform(4.6, 7.4), z.random() * 1.5
+    for x, y in ((-180, -172), (-126, -218), (-188, -104), (104, -220), (168, -186), (190, -132), (152, -66), (-136, -56), (-66, -196), (-52, -88), (62, -80)):
+        q, w = z.uniform(7.2, 10.5), z.random() * 1.5
         k = [(x + math.cos(w + j * math.pi / 2) * q * z.uniform(0.8, 1.15), y + math.sin(w + j * math.pi / 2) * q * z.uniform(0.75, 1.05)) for j in range(4)]
-        o += fl(eckig([(a + 2, b + 3) for a, b in k]), LAUGE3) + fl(eckig(k), '#F0E8D2') + fl(eckig([k[0], k[1], ((k[0][0] + k[2][0]) / 2, (k[0][1] + k[2][1]) / 2)]), '#C9BC9C')
+        o += fl(eckig([(a + 3, b + 4) for a, b in k]), LAUGE3) + fl(eckig(k), '#F0E8D2') + fl(eckig([k[0], k[1], ((k[0][0] + k[2][0]) / 2, (k[0][1] + k[2][1]) / 2)]), '#C9BC9C')
     return o
 
 
 def bratwurst():
     """Bratwurst vom Rost: gebogen, mit Zipfeln, Rostspuren und geplatzter Haut. 500 breit."""
-    mitte, d = _strang([(-226, 8), (-196, -8), (-120, -34), (-20, -44), (80, -34), (170, -4), (214, 26), (232, 44)], [26, 78, 98, 102, 101, 96, 70, 24], m=6)
+    mitte, d = strang([(-226, 8), (-196, -8), (-120, -34), (-20, -44), (80, -34), (170, -4), (214, 26), (232, 44)], [26, 78, 98, 102, 101, 96, 70, 24], m=6)
     enden = ''
     for (x, y), w in (((-232, 10), 2.75), ((238, 48), 0.72)):
         c, s = math.cos(w), math.sin(w)
@@ -154,8 +148,8 @@ def masskrug():
     """Glaskrug mit Augen im Glas, dickem Boden und überlaufendem Schaum. 330 breit, 350 hoch."""
     # Henkel aus dickem Glas
     griff = [(82, -226), (128, -240), (172, -222), (186, -168), (180, -104), (152, -62), (112, -46), (80, -50)]
-    _, h = _strang(griff, [34, 31, 29, 28, 28, 28, 30, 34])
-    _, licht = _strang([(108, -243), (150, -240), (186, -210), (193, -160)], [3, 7, 7, 3])
+    _, h = strang(griff, [34, 31, 29, 28, 28, 28, 30, 34])
+    _, licht = strang([(108, -243), (150, -240), (186, -210), (193, -160)], [3, 7, 7, 3])
     o = stoff(rund(h, True), GLAS, GLAS2, None, 9, tief='#56645E', innen=fl(rund(licht, True), GLAS_L) + schnitte([((168, -106), (150, -74), 3, 0.1), ((174, -148), (174, -118), 2.4)], '#56645E'), dicht=0.7)
     # Körper: Glaswand, darin das Bier
     d = weich([(-98, -262), (-101, -190), (-97, -110), (-92, -36), (-88, -8), (-60, 3), (0, 6), (60, 3), (88, -8), (92, -36), (97, -110), (101, -190), (98, -262), (0, -270)], 0.8)
@@ -186,7 +180,7 @@ def emaillebecher(farbe=(EMAILLE, EMAILLE2, EMAILLE3, '#F6F0DC'), zeichen='#0028
     """Emaillebecher mit Monogramm, abgeplatztem Rand und Kaffee. 340 breit, 240 hoch."""
     f, f2, f3, f4 = farbe
     griff = [(112, -186), (160, -192), (194, -160), (190, -108), (152, -76), (110, -72)]
-    _, h = _strang(griff, [22, 21, 20, 20, 21, 24])
+    _, h = strang(griff, [22, 21, 20, 20, 21, 24])
     o = stoff(rund(h, True), RAND_, '#14181B', None, 6, innen=schnitte([((138, -198), (180, -182), 3, 0.12), ((190, -160), (192, -124), 2.6, 0.06)], RAND_L), dicht=0.4)
     d = weich([(-130, -214), (-128, -140), (-120, -60), (-108, -14), (-80, 0), (0, 6), (80, 0), (108, -14), (120, -60), (128, -140), (130, -214), (0, -190)], 0.8)
     i = fl(weich([(62, -230), (74, -130), (60, -40), (30, 20), (140, 20), (150, -230)], 2), f2) + m.monogramm(zeichen, -14, -92, 104)
@@ -207,10 +201,10 @@ def emaillebecher(farbe=(EMAILLE, EMAILLE2, EMAILLE3, '#F6F0DC'), zeichen='#0028
 def emaillekanne():
     """Kaffeekanne aus gesprenkelter Emaille mit Schwanenhals. 500 breit, 440 hoch."""
     griff = [(104, -318), (160, -340), (214, -316), (232, -250), (216, -172), (166, -118), (122, -104)]
-    _, h = _strang(griff, [24, 24, 23, 23, 23, 24, 28])
+    _, h = strang(griff, [24, 24, 23, 23, 23, 24, 28])
     o = stoff(rund(h, True), RAND_, '#14181B', None, 7, innen=schnitte([((150, -346), (206, -326), 3.2, 0.08), ((232, -272), (226, -206), 3, 0.05)], RAND_L), dicht=0.4)
     # Tülle
-    _, t = _strang([(-96, -104), (-138, -132), (-160, -190), (-178, -262), (-206, -306), (-236, -330)], [74, 62, 46, 36, 30, 27])
+    _, t = strang([(-96, -104), (-138, -132), (-160, -190), (-178, -262), (-206, -306), (-236, -330)], [74, 62, 46, 36, 30, 27])
     o += stoff(rund(t, True), PETROL, PETROL2, None, 10, tief=PETROL3, innen=schnitte([((-150, -140), (-176, -220), 4, 0.06), ((-184, -244), (-206, -288), 3, 0.05)], PETROL_L) + punkte('', (-230, -320, 140, 220), 26, (1.8, 3.6), '#CFDACB', 8), dicht=0.7)
     muendung = weich(ellipse(-236, -331, 18, 9, m=12, a=0.5))
     o += fl(muendung, '#0F1A1B') + zug(muendung, 0.7)
@@ -256,7 +250,7 @@ def basaltzapfe(p):
         # Hahn: Rosette, Rohr, Griff
         m0, y = x + 50, -h + 104
         o += stoff(weich(ellipse(m0, y, 19, 19, m=12, a=0.6)), MESSING, MESSING2, None, 5, 0.8, dicht=0.3)
-        _, rohr = _strang([(m0, y - 2), (m0 + 1, y + 12), (m0, y + 30), (m0 - 1, y + 46)], [17, 19, 17, 14])
+        _, rohr = strang([(m0, y - 2), (m0 + 1, y + 12), (m0, y + 30), (m0 - 1, y + 46)], [17, 19, 17, 14])
         o += stoff(rund(rohr, True), MESSING, MESSING2, None, 6, 0.8, innen=schnitte([((m0 - 5, y + 2), (m0 - 5, y + 34), 2.2)], MESSING_L), dicht=0.4)
         g, g2, gl = (('#8E2A24', '#5E1614', '#D9795F'), ('#D9CFB4', '#A3987A', '#F6F0DC'), ('#2B6468', '#1B4548', '#7FB5AE'), ('#2A2D30', '#15181B', '#7C8688'), ('#5A3A86', '#38225A', '#A98AD9'))[nr]
         griff = weich([(m0 - 7, y - 12), (m0 - 11, y - 36), (m0 - 17, y - 64), (m0 - 12, y - 78), (m0, y - 82), (m0 + 12, y - 78), (m0 + 17, y - 64), (m0 + 11, y - 36), (m0 + 7, y - 12)], 0.8)
@@ -385,9 +379,9 @@ def vulkantorte():
     i += schnitte([((-78, -440), (-98, -380), 5, 0.04), ((-50, -470), (-52, -390), 6, -0.03), ((-58, -230), (-66, -168), 4.4, 0.03), ((40, -300), (44, -214), 5, -0.03), ((6, -440), (4, -372), 4.4), ((74, -420), (92, -372), 4, -0.05), ((-116, -330), (-124, -302), 3.4)], f3)
     o += stoff(d, f, f2, None, 11, 0.95, innen=i, dicht=0.7)
     # Zuckerstreusel in CI-Farben auf dem Guss
-    for x, y in ((-20, -470), (24, -444), (-28, -416), (30, -402), (-36, -352), (10, -350), (44, -262), (-44, -270), (50, -190), (-56, -200), (90, -396), (-84, -404)):
+    for x, y in ((-24, -466), (28, -430), (-34, -378), (44, -262), (-46, -240), (90, -390), (-90, -376)):
         w = z.random() * 3
-        q = [(x + math.cos(w) * a - math.sin(w) * b, y + math.sin(w) * a + math.cos(w) * b) for a, b in ((-11, -3.4), (11, -3.4), (12, 3.4), (-10, 3.4))]
+        q = [(x + math.cos(w) * a - math.sin(w) * b, y + math.sin(w) * a + math.cos(w) * b) for a, b in ((-14, -5), (14, -5), (15, 5), (-13, 5))]
         o += fl(weich(q, 0.6), ('#E9B628', '#F0E6CE', '#8300E9')[(x + y) % 3])
     for x in (-272, -212, -148, -82, -14, 54, 122, 188, 250):
         y = -60 - (abs(x) / 272) ** 2 * 34
@@ -431,7 +425,7 @@ def tischtuch(b=1050):
     wege = [0.0]
     for a, c in zip(kurve, kurve[1:]):
         wege.append(wege[-1] + math.hypot(c[0] - a[0], c[1] - a[1]))
-    anz = round(wege[-1] / 27)
+    anz = round(wege[-1] / 44)
     bogen = []
     for j in range(anz + 1):
         w = wege[-1] * j / anz
@@ -440,8 +434,8 @@ def tischtuch(b=1050):
         bogen.append((kurve[i1][0] + (kurve[i1 + 1][0] - kurve[i1][0]) * t, kurve[i1][1] + (kurve[i1 + 1][1] - kurve[i1][1]) * t))
     for a, c in zip(bogen, bogen[1:]):
         for t in (0.0, 0.12, 0.3, 0.5, 0.7, 0.88):
-            zacken.append((a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t + 17 * math.sin(math.pi * t) ** 0.55))
-        loecher += eckig(ellipse((a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 5, 4.2, 4.6, m=6))
+            zacken.append((a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t + 22 * math.sin(math.pi * t) ** 0.55))
+        loecher += eckig(ellipse((a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 7, 6, 6.6, m=6))
     spitze = eckig(zacken + [bogen[-1]] + [(x, y - 5) for x, y in bogen[::-1]])
     o += fl(spitze, '#DDD2B4') + zug(spitze, 0.42) + (fl(loecher, LEINEN3) if sichtbar(4.2) else '')
     # Aufsicht: Das Tuch liegt glatt auf der Platte, die vordere Kante ist nur eine weiche Falte
@@ -496,7 +490,7 @@ def popcornkarren():
     z = zufall(77)
     o = ''
     # Schiebegriff
-    _, g = _strang([(228, -300), (276, -318), (300, -352), (296, -386)], [17, 16, 15, 17])
+    _, g = strang([(228, -300), (276, -318), (300, -352), (296, -386)], [17, 16, 15, 17])
     o += stoff(rund(g, True), MESSING, MESSING2, None, 5, 0.8, innen=schnitte([((250, -314), (284, -334), 2.4, -0.05)], MESSING_L), dicht=0.3)
     # Kasten
     d = eckig(zitter([(-232, -322), (232, -320), (218, -96), (-218, -98)], 1.5, 3))
@@ -523,14 +517,14 @@ def popcornkarren():
     i += stoff(berg, FELS, FELS2, None, 16, 0.9, innen=b, dicht=0.8)
     lava = weich([(-32, -564), (-8, -574), (22, -573), (38, -562), (44, -520), (60, -474), (56, -446), (38, -458), (28, -496), (18, -474), (16, -426), (2, -400), (-12, -424), (-8, -478), (-18, -506), (-34, -470), (-46, -462), (-46, -490), (-34, -526)], 1.4)
     i += stoff(lava, '#D8431A', '#A22A12', None, 8, 0.7, innen=schnitte([((-20, -548), (-26, -506), 5), ((4, -540), (2, -450), 6), ((26, -544), (40, -486), 5)], '#F6B84A'), dicht=0.3)
-    fliegt = ((-8, -640), (-72, -676), (62, -668), (-134, -606), (128, -612), (-24, -712), (168, -540), (-176, -530), (34, -604))
+    fliegt = ((-14, -628), (-82, -668), (72, -664), (-146, -590), (140, -600), (-6, -706), (-176, -500))
     for j, (x, y) in enumerate(fliegt):
-        i += rege('schweben', _popcorn(x, y, 17, j), j * 0.37, d=(1.5, 2, 3)[j % 3], h=-(42 + j * 17 % 52), name='popcorn')
+        i += rege('schweben', _popcorn(x, y, 23, j), j * 0.37, d=(1.5, 2, 3)[j % 3], h=-(42 + j * 17 % 52), name='popcorn')
     # Haufen, hinten dunkler
     haufen = weich([(-240, -300), (-236, -392), (-190, -404), (-130, -386), (-60, -374), (10, -370), (80, -378), (150, -390), (210, -402), (240, -388), (240, -300)], 5, 3)
     i += fl(haufen, MAIS2)
-    for y, r, versatz in ((-392, 19, 0), (-368, 20, 17), (-340, 21, 2)):
-        for x in range(-212 + versatz, 226, 36):
+    for y, r, versatz in ((-390, 25, 0), (-352, 28, 22)):
+        for x in range(-208 + versatz, 226, 45):
             if y > -385 or abs(x) > 120:
                 i += _popcorn(x + z.uniform(-6, 6), y + z.uniform(-6, 6) + (14 if y < -380 and abs(x) < 160 else 0), r, x)
     # Spiegelung im Glas
