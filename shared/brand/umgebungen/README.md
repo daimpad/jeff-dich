@@ -99,6 +99,8 @@ farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `ris
   `ohne_licht(fn, …)` schaltet das für von Hand schraffierte Motive ab.
 - **Neue Gegenstände:** mit `rock.py` zeichnen. `stueck()` legt das Material zum Licht versetzt auf eine schwarze Form; Materialfarben
   stehen dort paarweise (Grundton, Lichtschnitt). Keine gezackten Blitze, keine Kreuze im Kreis, keine Zackenräder (Nähe zu NS-Symbolen).
+- **CI-Farben:** `CI_GRUEN`, `CI_GOLD`, `CI_LILA`, `CI_ROT` in `rock.py` für Stoffe, Lack, Aufkleber und Schilder verwenden, wo es passt.
+- **Zeichen sparsam:** Regenbogenflagge und Anarchiezeichen nicht in jedem Bild; das Logo steht in Gold auf Dunkelgrün.
 - **Eigene Schnitte:** `schnitte()` und `schraffur()` in `zeichnen.py`; `halme()`, `gestirn()`, `milane()` (aus `metal.py`) und
   `himmel(p, mond=(x, y, r))` in `szenen.py`.
 - `kompakt.py` verkleinert die Pfade beim Schreiben, ohne das Bild zu ändern.

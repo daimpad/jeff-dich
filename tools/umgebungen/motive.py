@@ -7,6 +7,7 @@ import math
 
 from freihand import eck, eck_d, kasten, schrift, stab, strich
 from metal import monogramm
+from rock import CI_GOLD, CI_GRUEN
 from zeichnen import kreis, maske, pfad, rund, schraffur, setze, strom, wuerfel
 
 SCHWARZ, RUSS, EISEN, EISEN2 = '#131211', '#24272D', '#4A4F52', '#2E3236'
@@ -15,8 +16,8 @@ BLUT, BLUT2 = '#7E1A20', '#4C1014'
 GLUT, LAVA, GOLD = '#F7871D', '#E33E12', '#FFB92E'
 HORN, HORN2 = '#8A7A5A', '#5A4E39'
 DORN = '#3B2A1E'
-# Farben der Marke, unverändert in allen Stimmungen (siehe stimmung.FEST); CI_LILA nur für Licht
-CI_GRUEN, CI_GOLD, CI_LILA = '#002808', '#E9B628', 'rgb(131,0,233)'
+# Lila nur als Licht: rgb() bleibt beim Umfärben unverändert
+CI_LILA = 'rgb(131,0,233)'
 REGENBOGEN = ('#E42441', '#F7871D', '#FFD23E', '#3E9B4F', '#2F6FC4', '#8300E9')
 
 

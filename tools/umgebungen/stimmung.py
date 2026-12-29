@@ -8,7 +8,7 @@ import tiere
 from objekte import NACHT, TAG
 
 # Glut und Marke bleiben, sie sind der Akzent
-FEST = {'#002808': '#002808', '#E9B628': '#E9B628', '#131211': '#0D0E0E', '#E33E12': '#D8431A', '#F7871D': '#F28A1D', '#FFB92E': '#EDAA2C', '#FFD774': '#F6CF73', '#E42441': '#B9253A',
+FEST = {'#131211': '#0D0E0E', '#E33E12': '#D8431A', '#F7871D': '#F28A1D', '#FFB92E': '#EDAA2C', '#FFD774': '#F6CF73', '#E42441': '#E42441',
         '#F2607A': '#A8455A', '#FBF6E9': '#E4DCC4', '#2C5FA8': '#2F5F98', '#A45BFF': '#8450BE', '#FFFFFF': '#FFFFFF', '#FFF': '#FFF'}
 # Fertig abgestimmte Farben: am Tag unverändert, nachts nur dunkler
 HANDFARBEN = {w for w in vars(tiere).values() if isinstance(w, str) and w.startswith('#')} | rock.FARBEN
