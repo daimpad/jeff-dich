@@ -8,7 +8,7 @@ import metal as m
 from bewegung import nur_bewegt, rege
 from fein import band, eckig, ellipse, fl, glatt, maske, punkte, schnitte, sichtbar, stoff, strang, weich, zitter, zufall, zug
 from freihand import schrift
-from zeichnen import LINIE, n, rund
+from zeichnen import LINIE, mischton, n, rund
 
 FARBEN = set(re.findall(r"#[0-9A-F]{6}", Path(__file__).read_text()))  # fertig abgestimmt, siehe stimmung.py
 LEUCHTET = {'#D9431B', '#F08A20', '#F5C04C', '#E9A92F', '#FBE3A0', '#A92C14'}  # Feuer und Licht, nachts gleich hell
@@ -259,7 +259,7 @@ def lampe(an=True):
     innen += stoff(sockel, GLUT, GLUT2, None, 11, 0.7, dicht=0, roh=0)
     innen += rege('schweben', stoff(weich([(-18, -364), (30, -340), (42, -296), (-4, -280), (-46, -310)], 2), GLUT, GLUT2, None, 9, 0.7, dicht=0, roh=0), d=12, h=36, name='lava')
     innen += rege('tauchen', stoff(weich(ellipse(12, -442, 25, 27, m=10, a=2)), FEUER, GLUT, None, 6, 0.6, dicht=0, roh=0), 2, h=52, name='tropfen')
-    innen += fl(weich([(-82, -200), (-70, -330), (-46, -470), (-36, -470), (-54, -330), (-64, -200)], 1), GELB, 0.75)
+    innen += fl(weich([(-82, -200), (-70, -330), (-46, -470), (-36, -470), (-54, -330), (-64, -200)], 1), mischton('#E9A92F' if an else '#8D7B4A', GELB, 0.75))
     o = maske(glas, innen) + zug(glas)
     for d in (weich([(-60, -512), (60, -512), (42, -592), (0, -600), (-44, -590)], 1), eckig([(-98, -112), (98, -112), (66, 0), (-62, 0)])):
         o += stoff(d, STAHL, STAHL2, None, 12, tief='#38403F', innen=schnitte([((-44, -580), (-52, -526), 5), ((-78, -100), (-54, -14), 6)], STAHL_L), dicht=0.4)

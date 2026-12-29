@@ -29,6 +29,8 @@ import {
   StrasseTief,
 } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
+import { L } from './strich.js';
+import { Fahrwesen, Luftcroissant, Riesentaube } from './unsinn.jsx';
 
 const TAG = 'steiningen_tag';
 const P = ({ basis = 420, ...mehr }) => <F licht={TAG} basis={basis} {...mehr} />;
@@ -56,9 +58,8 @@ const HAELT_BRETT = { oberarm_links: 24, unterarm_links: -72, hand_form_links: '
 const Abreise = () => (
   <Stadt>
     <R.BusSeite ziel="Paris" x={560} y={1010} mass={0.92} offen>
-      <P n="buerger-2" blick="links" x={128} y={-100} basis={420} />
-      <P n="buerger-6" x={860} y={-100} basis={400} pose={{ gesicht: STAUNEN }} />
-      <P n="buerger-1" x={1060} y={-100} basis={400} pose={{ gesicht: STAUNEN }} />
+      <P n="buerger-6" x={860} y={-172} basis={400} pose={{ gesicht: STAUNEN }} />
+      <P n="buerger-1" x={1060} y={-172} basis={400} pose={{ gesicht: STAUNEN }} />
     </R.BusSeite>
     <R.Schild ort="Paris" x={420} y={900} mass={0.95} dreh={9} brille />
     <R.Koffer x={320} y={906} mass={1.05} />
@@ -68,16 +69,7 @@ const Abreise = () => (
 const Einstieg = () => (
   <Blick x={690} y={650} hoehe={560}>
     <Stadt>
-      <R.BusSeite ziel="Paris" x={620} y={1010} mass={1.05} offen>
-        <P
-          n="buerger-2"
-          blick="links"
-          x={128}
-          y={-96}
-          basis={430}
-          pose={seite({ oberarm_fern: 40, unterarm_fern: 74 }, NEUGIER)}
-        />
-      </R.BusSeite>
+      <R.BusSeite ziel="Paris" x={620} y={1010} mass={1.05} offen rede hand="hoch" />
       <R.Schild ort="Paris" x={520} y={925} mass={1.1} dreh={7} brille />
       <R.Koffer x={396} y={930} mass={1.15} farbe="#a5472f" />
     </Stadt>
@@ -85,7 +77,7 @@ const Einstieg = () => (
 );
 const Leerstelle = () => (
   <Blick x={960} y={690} hoehe={620}>
-    <Stadt>
+    <Stadt blume={770}>
       <R.Loch x={960} y={872} mass={1.3} />
       <P
         n="buerger-3"
@@ -128,6 +120,9 @@ const AmMaar = () => (
 
 const Horizont = () => (
   <StrasseTief>
+    <Flaeche>
+      <Luftcroissant x={1290} y={130} mass={0.46} dreh={5} />
+    </Flaeche>
     <R.BusVorn ziel="Oslo" x={962} y={545} mass={0.1} />
     <R.BusVorn ziel="Lima" x={925} y={585} mass={0.16} />
     <R.BusVorn ziel="Lagos" x={1015} y={640} mass={0.25} />
@@ -184,8 +179,8 @@ const Crew = () => (
   <Blick x={940} y={690} hoehe={620}>
     <Strasse>
       <R.BusSeite ziel="Lima" x={330} y={930} mass={0.82} offen>
-        <P n="buerger-4" x={870} y={-100} pose={{ gesicht: FREUDE }} />
-        <P n="buerger-6" x={1050} y={-100} pose={{ gesicht: NEUGIER }} />
+        <P n="buerger-4" x={870} y={-172} pose={{ gesicht: FREUDE }} />
+        <P n="buerger-6" x={1050} y={-172} pose={{ gesicht: NEUGIER }} />
       </R.BusSeite>
       <P
         n="crew-3"
@@ -302,17 +297,9 @@ const Band = () => (
       pose={seite({ oberarm_fern: 40, unterarm_fern: 78, kopf: -3 }, { ...NEUGIER, auf: 0.35 })}
     />
     <P n="gitarrist" blick="rechts" x={820} y={985} basis={680} pose={seite({}, STAUNEN)} />
-    <P
-      n="buerger-2"
-      blick="rechts"
-      x={1580}
-      y={1010}
-      basis={680}
-      pose={seite(
-        { oberarm_fern: 44, unterarm_fern: 34, hand_form_fern: 'faust' },
-        { ...NEUGIER, winkel: -0.2, auf: 0.25 },
-      )}
-    />
+    <Flaeche>
+      <Fahrwesen farbe={R.FELL.Paris} ansicht="rechts" rede x={1580} y={925} mass={1.4} />
+    </Flaeche>
     <Fahrerplatz x={1580} />
   </Innenraum>
 );
@@ -364,12 +351,14 @@ const Verfolgung = () => (
   <Strasse>
     <R.BusSeite ziel="Tokio" x={1570} y={905} mass={0.56} />
     <R.BusSeite ziel="Paris" x={800} y={935} mass={0.64}>
-      <P n="buerger-2" blick="links" x={128} y={-100} />
       <P n="saengerin" blick="links" x={300} y={-100} pose={seite({}, STAUNEN)} />
       <P n="gitarrist" blick="links" x={500} y={-100} pose={seite({}, STAUNEN)} />
-      <P n="buerger-4" blick="links" x={860} y={-100} />
-      <P n="buerger-6" blick="links" x={1050} y={-100} />
+      <P n="buerger-4" blick="links" x={860} y={-172} />
+      <P n="buerger-6" blick="links" x={1050} y={-172} />
     </R.BusSeite>
+    <Flaeche>
+      <Riesentaube x={1330} y={568} mass={0.62} />
+    </Flaeche>
     <Fahrtwind x={770} y={930} mass={0.42} />
     <Autoproll name="limousine" x={390} y={962} hoehe={480} licht={TAG} />
   </Strasse>
@@ -415,9 +404,11 @@ const ImKofferraum = ({ klein = 'meckert_halb_rechts', breit = 'ratlos_halb_link
 const NichtsSehen = () => <ImKofferraum />;
 const DritteRunde = () => (
   <Strasse>
+    <Flaeche>
+      <Luftcroissant x={1120} y={120} mass={0.46} dreh={-4} />
+    </Flaeche>
     <Autoproll name="limousine" x={300} y={880} hoehe={400} licht={TAG} />
     <R.BusSeite ziel="Paris" x={600} y={878} mass={0.6}>
-      <P n="buerger-2" blick="links" x={128} y={-100} />
       <P n="saengerin" x={290} y={-100} pose={{ gesicht: STAUNEN }} />
       <P n="bassistin" x={490} y={-100} pose={{ gesicht: STAUNEN }} />
     </R.BusSeite>
@@ -500,12 +491,14 @@ const Gesagt = () => (
 
 const Halt = () => (
   <Strasse>
+    <Flaeche>
+      <Luftcroissant x={760} y={118} mass={0.46} dreh={4} />
+    </Flaeche>
     <R.BusSeite ziel="Tokio" x={1330} y={890} mass={0.7} offen>
-      <P n="buerger-1" x={860} y={-100} pose={{ gesicht: FREUDE }} />
+      <P n="buerger-1" x={860} y={-172} pose={{ gesicht: FREUDE }} />
     </R.BusSeite>
-    <R.BusSeite ziel="Paris" x={560} y={920} mass={0.8} offen>
-      <P n="buerger-2" x={118} y={-96} pose={{ gesicht: FREUDE }} />
-      <P n="buerger-4" x={860} y={-100} pose={{ gesicht: FREUDE }} />
+    <R.BusSeite ziel="Paris" x={560} y={920} mass={0.8} offen fahrer="vorn" rede hand="hoch">
+      <P n="buerger-4" x={860} y={-172} pose={{ gesicht: FREUDE }} />
     </R.BusSeite>
     <Autoproll name="limousine" x={250} y={925} hoehe={440} licht={TAG} stimmung="staunt" />
     <P n="saengerin" blick="links" x={760} y={1020} basis={440} pose="gehen" />
@@ -590,7 +583,7 @@ const Umsteigen = () => (
       <Flaeche>
         <path
           d="M670 740L666 990M1294 746L1300 992"
-          stroke={R.L}
+          stroke={L}
           strokeWidth={20}
           strokeLinecap="round"
         />
@@ -638,18 +631,18 @@ export const SZENEN = [
       [
         'Totale',
         Abreise,
-        'Eine Großstadt am Morgen. Eine Haltestelle steht mit Koffer an der Bordsteinkante. Der Bus hält, wie immer.',
+        'Paris am Morgen. Eine Haltestelle steht mit Koffer an der Bordsteinkante. Der Bus hält, wie immer. Am Steuer sitzt ein Fabelwesen, wie immer.',
       ],
       [
         'Halbnah',
         Einstieg,
         'Sie steigt ein.',
-        [['Busfahrerin', 'Moment. Sie sind doch die Haltestelle.']],
+        [['Busfahrer', 'Moment. Sie sind doch die Haltestelle.']],
       ],
       [
         'Halbnah',
         Leerstelle,
-        'Zurück bleibt ein Loch im Gehweg.',
+        'Zurück bleibt ein Loch im Gehweg. Den Kraken in der Fassade beachtet niemand.',
         [['Crew', 'Haltestelle hat uns einfach geghostet.']],
       ],
       [
@@ -788,9 +781,9 @@ export const SZENEN = [
         'Die Band wollte am Dienstag nur zur Probe. Ohne Haltestelle darf der Bus nicht halten.',
         [
           ['Sängerin', 'Wir spielen heute um acht. Da vorne, auf der Bühne.'],
-          ['Busfahrerin', 'Steht da ein Schild?'],
+          ['Busfahrer', 'Steht da ein Schild?'],
           ['Sängerin', 'Ein sehr großes.'],
-          ['Busfahrerin', 'Mit H?'],
+          ['Busfahrer', 'Mit H?'],
         ],
       ],
       [
@@ -847,7 +840,7 @@ export const SZENEN = [
         'Totale',
         Halt,
         'Er hält an, genau vor dem Festival. Alle Busse halten, alle Türen gehen auf.',
-        [['Busfahrerin', 'Steiningen. Bitte alle aussteigen.']],
+        [['Busfahrer', 'Steiningen. Bitte alle aussteigen.']],
       ],
       [
         'Halbnah',

@@ -57,12 +57,22 @@ def mische(a, b, t):
     return '#' + ''.join(f'{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}' for i in (1, 3, 5))
 
 
+def mischton(a, b, t):
+    """Deckender Mischton, den stimmung.py erst nach dem Abstimmen beider Farben ausrechnet."""
+    return f'misch:{a}:{b}:{t}'
+
+
+def schattenton(f):
+    """Schatten auf einem Material: deckender, dunklerer Ton derselben Farbe."""
+    return mischton(f, LINIE, SCHATTEN)
+
+
 def modellierung(d, fuell):
     """Schwarze Schattenkeile rechts unten, feine Lichtschnitte links oben."""
     e = _lw[-1] / GRUND
     hell = federn(d, lw(0.5), e, 0.55, (0.62, 0.78))
     dunkel = federn(d, lw(1.0), e, 0.4)
-    return (f'<path fill="{mische(fuell, "#D8CC9E", 0.38)}" d="{hell}"/>' if hell else '') + (f'<path fill="{LINIE}" fill-opacity="{SCHATTEN}" d="{dunkel}"/>' if dunkel else '')
+    return (f'<path fill="{mische(fuell, "#D8CC9E", 0.38)}" d="{hell}"/>' if hell else '') + (f'<path fill="{schattenton(fuell)}" d="{dunkel}"/>' if dunkel else '')
 
 
 def ohne_licht(fn, *a, **kw):

@@ -78,7 +78,7 @@ kleinem Kegel), `basaltkuppe` (erloschen, mit Basaltwand). Der `ausbruch` liegt 
 - **Eifel:** `traktor`, `strohballen`, `kuh` mit Kopfhörern, `lavabrocken`
 
 Gezeichnet in `tools/umgebungen/objekte_festival.py` mit den Bausteinen aus `rock.py` (`stueck`, `stange`, `balken`, `schn`); Kuh und Traktor in `tiere.py`, als Maßstab für den raueren Rock-Stil
-(durchscheinende Schatten, `schraffur()` an den Schattenkanten, gedämpfte Farben).
+(abgesetzte Schatten, `schraffur()` an den Schattenkanten, gedämpfte Farben).
 
 ## Landschaften (`landschaften/<name>_<zeit>.svg`)
 
@@ -114,7 +114,9 @@ farbige Rohre bleiben gleichmäßig. Texturen wie Risse und Pinselflächen: `ris
 
 - **Palette:** `TAG` (glühender Abend) und `NACHT` (Mondnacht) in `objekte.py` sind die einzige Quelle für Farben.
 - **Feste Farben** im Code rechnet `stimmung.py` beim Schreiben in diese Stimmung um. Lava, Gold und Weiß bleiben Akzent.
-- **Licht und Schatten:** `pfad()` setzt an größere gefüllte Formen rechts unten durchscheinende Schatten und links oben Lichtschnitte.
+- **Licht und Schatten:** `pfad()` setzt an größere gefüllte Formen rechts unten Schatten und links oben Lichtschnitte.
+- **Deckende Flächen:** `deckend.py` ersetzt beim Schreiben jede durchscheinende Fläche durch feste Mischtöne, je Material einen.
+  Ausgenommen sind Bühnenlicht (Klasse `licht`, id `lichtkegel`) und bewegte Falten. Licht möglichst nur auf einem Material zeigen.
   Wie dunkel, steht an einer Stelle: `SCHATTEN` in `zeichnen.py`. Große Schatten in Räumen: `schatten()` in `raumlicht.py`, zwei ruhige Stufen.
   `ohne_licht(fn, …)` schaltet das für von Hand schraffierte Motive ab.
 - **Neue Gegenstände:** mit `fein.py` zeichnen, siehe nächster Punkt. Ältere stehen in `rock.py`: `stueck()` legt das Material zum Licht
