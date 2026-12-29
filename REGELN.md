@@ -100,6 +100,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Haltung: gegen Rassismus, inklusiv, demokratisch. Die Eifel ist weltoffene Heimat, die ganze Dorfgemeinschaft kommt vor.
   Extrem rechte Parteien gehören nicht dazu.
 - Die Landgegend wird nicht verspottet und nicht mit den üblichen Klischees erzählt. Auf den Arm nehmen ist erlaubt.
+- Jede Geschichte baut Spannung auf, auch mit Antagonisten wie den Muffs, der Narzissten-Crew (Sickelzahn und seine Truppe) oder den Autoprolls.
+  Dazu gehören bescheuerte Dialoge, die Teil der Handlung sind.
 - Natürliches Deutsch, keine Übersetzungen aus dem Englischen. Ab und zu Jugendsprache, Eifel und Rheinland dürfen klingen.
 - Nichts zeigen, was es beim Festival noch nicht gibt: kein Rollstuhl, der auf die Bühne fährt.
 - Rampen, Hublift und Rollstuhlpodest sind zurückgestellt und erscheinen in keinem Bild, bis neu entschieden wird.
