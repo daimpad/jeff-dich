@@ -1,38 +1,58 @@
 import { AbsoluteFill, Sequence } from 'remotion';
 import { poseFuer } from '../../shared/brand/figuren/rigs/steuerung.js';
-import { Geher, gangort, gangplan } from '../src/Geher.jsx';
+import { Geher, gangVon, gangort, gangplan } from '../src/Geher.jsx';
 import { Kamera } from '../src/Kamera.jsx';
 import { Umgebung } from '../src/Umgebung.jsx';
 import { Untertitel } from '../src/Untertitel.jsx';
 import { Weg } from '../src/Weg.jsx';
 import { useSekunde } from '../src/format.js';
 
-// Vergleich der Gangarten, zum Auswählen. Kein Clip zum Veröffentlichen.
+// Die vier Gangarten einzeln und zusammen. Kein Clip zum Veröffentlichen.
 const Y = 1022;
 const TEILE = [
   {
-    titel: 'A: Stolzieren',
+    titel: 'Sängerin: stolziert',
     name: 'saengerin',
     danach: poseFuer('saengerin', 'singen'),
-    gang: { art: 'stolz', von: 1480, bis: 640, bpm: 112, hoehe: 480 },
+    gang: { von: 1480, bis: 640, bpm: 112, hoehe: 480 },
   },
   {
-    titel: 'B: Stampfen',
+    titel: 'Schlagzeuger: stampft',
     name: 'schlagzeuger',
     danach: poseFuer('schlagzeuger', 'faust'),
-    gang: { art: 'stampfen', von: 1330, bis: 700, bpm: 100, hoehe: 480 },
+    gang: { von: 1330, bis: 700, bpm: 100, hoehe: 480 },
   },
   {
-    titel: 'C: Latschen',
+    titel: 'Gitarrist: latscht',
     name: 'gitarrist',
     danach: poseFuer('gitarrist', 'faust'),
-    gang: { art: 'latschen', von: 1540, bis: 600, bpm: 104, hoehe: 480 },
+    gang: { von: 1540, bis: 600, bpm: 104, hoehe: 480 },
   },
-];
+  {
+    titel: 'Bassistin: groovt',
+    name: 'bassistin',
+    danach: poseFuer('bassistin', 'faust'),
+    gang: { von: 1320, bis: 740, bpm: 112, hoehe: 480 },
+  },
+].map((teil) => ({ ...teil, gang: gangVon({ name: teil.name, ...teil.gang }) }));
+
+// Alle im selben Takt mit acht Schritten: Wer weiter ausschreitet, startet weiter hinten und holt auf
+const BAND = [
+  { name: 'schlagzeuger', y: 1000, von: 1577, bis: 760, danach: 'faust' },
+  { name: 'gitarrist', y: 1010, von: 2161, bis: 910, danach: 'faust' },
+  { name: 'saengerin', y: 1026, von: 1658, bis: 615, danach: 'singen' },
+  { name: 'bassistin', y: 1036, von: 1165, bis: 470, danach: 'stehen' },
+].map(({ name, y, danach, ...weg }) => ({
+  name,
+  y,
+  danach: poseFuer(name, danach),
+  gang: gangVon({ name, ...weg, bpm: 112, hoehe: 480 }),
+}));
+const BAND_DAUER = Math.max(...BAND.map((f) => gangplan(f.gang).ende)) + 1.6;
 const NACHKLANG = 0.7;
 const laenge = (teil) => gangplan(teil.gang).ende + NACHKLANG;
 
-export const dauer = TEILE.reduce((summe, teil) => summe + laenge(teil), 0);
+export const dauer = TEILE.reduce((summe, teil) => summe + laenge(teil), BAND_DAUER);
 
 /** Kurzer Ruck der Kamera bei jedem schweren Tritt. */
 const ruck = (tritte, t) => {
@@ -59,15 +79,38 @@ function Teil({ titel, gang, ...figur }) {
   );
 }
 
+function Zusammen() {
+  const t = useSekunde();
+  const wackeln = ruck(gangplan(BAND[0].gang).tritte, t);
+  const fahrt = (start, hoehe, amEnde) => [
+    { sek: 0, x: start, y: 700 + wackeln, hoehe },
+    { sek: 4.9, x: 690, y: 640 + wackeln, hoehe: amEnde },
+  ];
+  return (
+    <AbsoluteFill>
+      <Kamera hoch={fahrt(1250, 760, 1080)} quer={fahrt(1300, 700, 900)}>
+        <Umgebung name="vulkaneifel_nacht" />
+        <Weg />
+        {BAND.map((figur) => (
+          <Geher key={figur.name} {...figur} />
+        ))}
+      </Kamera>
+    </AbsoluteFill>
+  );
+}
+
 export function Clip() {
+  const abschnitte = [
+    ...TEILE.map((teil) => ({ name: teil.titel, lang: laenge(teil), inhalt: <Teil {...teil} /> })),
+    { name: 'Alle zusammen', lang: BAND_DAUER, inhalt: <Zusammen /> },
+  ];
   let ab = 0;
-  return TEILE.map((teil) => {
-    const von = ab;
-    ab += laenge(teil);
-    const [a, b] = [Math.round(von * 30), Math.round(ab * 30)];
+  return abschnitte.map(({ name, lang, inhalt }) => {
+    const [a, b] = [Math.round(ab * 30), Math.round((ab + lang) * 30)];
+    ab += lang;
     return (
-      <Sequence key={teil.titel} name={teil.titel} from={a} durationInFrames={b - a}>
-        <Teil {...teil} />
+      <Sequence key={name} name={name} from={a} durationInFrames={b - a}>
+        {inhalt}
       </Sequence>
     );
   });
