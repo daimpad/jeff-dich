@@ -260,3 +260,78 @@ export const Seitblick = ({ kante = 1130 }) => {
     </Flaeche>
   );
 };
+
+/** Hinter dem Vorhang: Rückseite des Stoffs, ein Spalt zum hellen Saal bei x = spalt, Seilzug und Kisten. Boden ab y 700. */
+export const Hinterbuehne = ({ spalt = 1000, breite = 34 }) => {
+  const falten = Array.from({ length: 25 }, (_, i) => i * 80);
+  return (
+    <Flaeche>
+      <path d="M0 0L1920 0L1920 720L0 720Z" fill="#4a1722" />
+      {falten.map((x, i) => (
+        <g key={x}>
+          <path
+            d={`M${x} 0Q${x + 16} 350 ${x + (i % 2 ? 6 : -4)} 706L${x + 34} 712Q${x + 48} 350 ${x + 36} 0Z`}
+            fill="#320e17"
+          />
+          <path
+            d={`M${x} 0Q${x + 16} 350 ${x + (i % 2 ? 6 : -4)} 706`}
+            fill="none"
+            {...strich}
+            strokeWidth={i % 3 ? 2.5 : 4}
+          />
+        </g>
+      ))}
+      <path d="M0 96L1920 88M0 112L1920 104" stroke="#250a11" strokeWidth={5} />
+      <Dielen oben={700} farbe="#2c2018" />
+      {/* Licht aus dem Saal: unter dem Saum und durch den Spalt */}
+      <path d="M0 694L1920 694L1920 708L0 708Z" fill="#E9B628" opacity={0.55} />
+      <path d="M0 704L1920 704L1920 764L0 764Z" fill="#E9B628" opacity={0.08} />
+      <path
+        d={`M${spalt - 6} 0L${spalt + 6} 0Q${spalt + breite * 0.6} 380 ${spalt + breite} 706L${spalt - breite} 706Q${spalt - breite * 0.6} 380 ${spalt - 6} 0Z`}
+        fill="#f3d683"
+        {...strich}
+      />
+      <path
+        d={`M${spalt - breite} 706L${spalt + breite} 706L${spalt + breite * 7} 1080L${spalt - breite * 7} 1080Z`}
+        fill="#FFE9A8"
+        opacity={0.17}
+      />
+      {/* Seilzug mit Sandsack */}
+      {[1748, 1782].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 0L${x} ${x === 1748 ? 420 : 640}`} stroke={L} strokeWidth={12} />
+          <path
+            d={`M${x} 0L${x} ${x === 1748 ? 420 : 640}`}
+            stroke="#a5834e"
+            strokeWidth={6}
+            strokeDasharray="9 4"
+          />
+        </g>
+      ))}
+      <path
+        d="M1734 416Q1748 404 1762 416Q1800 470 1788 520Q1748 540 1708 520Q1698 470 1734 416Z"
+        fill="#7d6a48"
+        {...strich}
+      />
+      <path d="M1764 430Q1794 476 1784 520Q1770 528 1758 530Q1778 470 1764 430Z" fill="#574930" />
+      {/* Kisten am linken Rand */}
+      {[
+        [60, 610, 250, 180],
+        [96, 480, 170, 130],
+      ].map(([x, y, b, h]) => (
+        <g key={x}>
+          <path
+            d={`M${x} ${y}L${x + b} ${y + 3}L${x + b - 3} ${y + h}L${x + 2} ${y + h}Z`}
+            fill="#5d432a"
+            {...strich}
+          />
+          <path
+            d={`M${x + 4} ${y + h * 0.33}L${x + b - 4} ${y + h * 0.33}M${x + 4} ${y + h * 0.66}L${x + b - 4} ${y + h * 0.66}M${x + 22} ${y + 3}L${x + 22} ${y + h}M${x + b - 24} ${y + 3}L${x + b - 24} ${y + h}`}
+            {...strich}
+            strokeWidth={3}
+          />
+        </g>
+      ))}
+    </Flaeche>
+  );
+};

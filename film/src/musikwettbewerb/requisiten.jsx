@@ -1125,3 +1125,48 @@ export const Gnadenlicht = ({ x, y, breite = 90 }) => (
     })}
   </Flaeche>
 );
+
+/** Suppenkelle, gehalten am Stiel, Schöpfer unten */
+export const Suppenkelle = (ort) => (
+  <Teil {...ort}>
+    <path d="M-5 -96Q-2 -112 8 -104Q12 -96 4 -92L5 44L-5 44Z" fill="#8b979f" {...strich} />
+    <path d="M-34 40Q0 32 34 40Q32 80 0 82Q-32 80 -34 40Z" fill="#8b979f" {...strich} />
+    <path d="M10 38L34 40Q32 80 0 82Q18 68 10 38Z" fill="#59636b" />
+    <path d="M-34 40Q0 32 34 40Q0 50 -34 40Z" fill="#37424a" {...strich} strokeWidth={3} />
+  </Teil>
+);
+
+/** Feuerzeug mit ruhiger Flamme, gehalten am Gehäuse */
+export const Feuerzeug = ({ farbe = '#8300E9', ...ort }) => (
+  <Teil {...ort}>
+    <circle cx={0} cy={-50} r={46} fill="#FFE9A8" opacity={0.16} />
+    <path
+      d="M0 -84Q18 -58 12 -42Q8 -30 0 -30Q-8 -30 -12 -42Q-16 -56 0 -84Z"
+      fill="#ef8b2c"
+      {...strich}
+      strokeWidth={3}
+    />
+    <path d="M0 -62Q8 -48 5 -40Q3 -34 0 -34Q-3 -34 -5 -40Q-7 -48 0 -62Z" fill="#FFE9A8" />
+    <path d="M-10 -30L10 -30L10 -18L-10 -18Z" fill="#8b979f" {...strich} strokeWidth={3} />
+    <path d="M-13 -18L13 -18L13 22L-13 22Z" fill={farbe} {...strich} strokeWidth={3} />
+  </Teil>
+);
+
+/** Ein Laut als tanzender Schriftzug, Anfang bei x */
+export const Laut = ({ text, groesse = 40, farbe = '#E9B628', ...ort }) => (
+  <Teil {...ort}>
+    <g fontFamily="Alata" fill={farbe} stroke={L} strokeWidth={6} paintOrder="stroke">
+      {[...text].map((b, i) => (
+        <text
+          key={i}
+          x={i ? groesse * (0.3 + i * 0.68) : 0}
+          y={-Math.sin(i * 1.2) * groesse * 0.24}
+          fontSize={groesse * (1 + i * 0.06)}
+          strokeLinejoin="round"
+        >
+          {b}
+        </text>
+      ))}
+    </g>
+  </Teil>
+);
