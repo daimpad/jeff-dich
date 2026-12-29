@@ -128,8 +128,9 @@
   <body>
     <header>
       <h1>Band-Figuren</h1>
+      <p><a href="./baukasten/baukasten.html">Eigene Pose bauen: zum Figuren-Baukasten</a></p>
       <p id="anzahl" aria-live="polite">Lädt …</p>
-      <p><a href="rigs.html">Bewegliche Figuren (vorn, Seite, hinten)</a></p>
+      <p><a href="rigs.html">Bewegliche Figuren in der geometrischen Fassung</a></p>
     </header>
     <div class="leiste"><div id="filter"></div></div>
     <main id="motive"></main>
@@ -143,6 +144,7 @@
       const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const wahl = {
         figur: 'alle',
+        ansicht: 'alle',
         motiv: 'alle',
         mimik: 'neutral',
         bewegung: ruhig ? 'aus' : 'an',
@@ -151,6 +153,16 @@
       };
       const FILTER = [
         ['figur', 'Figur', [['alle', 'Alle'], ...Object.entries(NAMEN)]],
+        [
+          'ansicht',
+          'Ansicht',
+          [
+            ['alle', 'Alle'],
+            ['vorn', 'Von vorn'],
+            ['seite', 'Von der Seite'],
+            ['hinten', 'Von hinten'],
+          ],
+        ],
         [
           'motiv',
           'Motiv',
@@ -229,6 +241,8 @@
       }
 
       const art = (d) => (d.Instrument === 'ohne' ? 'ohne' : 'mit');
+      const BLICK = { 'von der Seite': 'seite', 'von hinten': 'hinten' };
+      const ansicht = (d) => BLICK[d.Ansicht] ?? 'vorn';
       const GRUPPE = {
         '–': 'neutral',
         lachen: 'froh',
@@ -264,11 +278,14 @@
         for (const k of filter.querySelectorAll('button'))
           k.setAttribute('aria-pressed', String(wahl[k.dataset.schluessel] === k.dataset.wert));
         document.documentElement.style.setProperty('--flaeche', wahl.grund);
+        // Seiten- und Rückansichten gibt es mit je einem Gesicht
+        const ohneMimik = ['seite', 'hinten'].includes(wahl.ansicht);
         const treffer = daten.filter(
           (d) =>
             (wahl.figur === 'alle' || wahl.figur === d.Figur) &&
+            (wahl.ansicht === 'alle' || wahl.ansicht === ansicht(d)) &&
             (wahl.motiv === 'alle' || wahl.motiv === art(d)) &&
-            (wahl.mimik === 'alle' || wahl.mimik === mimik(d)),
+            (wahl.mimik === 'alle' || wahl.mimik === mimik(d) || ohneMimik),
         );
         document.getElementById('anzahl').textContent =
           `${treffer.length} von ${daten.length} Motiven`;

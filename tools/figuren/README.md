@@ -16,6 +16,19 @@ nicht im Repo.
 5. **Ausgabe:** `paket.py` schreibt SVG, PNG, helle Kontur, Animation und Einzelteile und prüft, dass nur Farben der
    Palette vorkommen. `blaetter.py` erzeugt Bandbilder, Übersicht, Farbpalette und Inventar.
 
+## Rig und Seitenansichten
+
+1. **Quellen:** `profil.py` (Regeln in `profilregeln.py`) bringt die gezeichneten Seitenansichten in Stil und Farben des
+   Sets, `rigquelle.py` liefert Vorder- und Rückansicht als Materialkarten.
+2. **Zerlegen:** `rigplan.py` enthält je Figur und Ansicht Schnitte und Gelenke, `rigbau.py` schneidet die Teile und
+   ergänzt verdeckte Flächen.
+3. **Hände und Dinge:** `rigteile.py` zeichnet Handformen und legt fest, wie Instrumente gehalten werden.
+4. **Ausgabe:** `rigdaten.py` schreibt die JSON-Dateien für `shared/brand/figuren/baukasten`, `bogen.mjs` einen Prüfbogen mit
+   allen Posen, `rigmotive.py` (mit `einzel.mjs`) Rig-Posen als fertige Motive mit einem Pfad je Farbe.
+5. **Baukasten als Einzeldatei:** `node tools/figuren/baukasten-einzeln.mjs <ausgabe.html>`.
+
+`bogen.mjs` und `einzel.mjs` gehören neben `figur-rig.js`.
+
 Voraussetzungen: Python 3 mit OpenCV, NumPy, Pillow, potracer und PyTorch, dazu `rsvg-convert`, SVGO und das Modell
 `RealESRGAN_x4plus_anime_6B` (nicht im Repo). In `vorlage/` liegen Hilfen für Bildquellen und Passung.
 
@@ -25,7 +38,7 @@ Voraussetzungen: Python 3 mit OpenCV, NumPy, Pillow, potracer und PyTorch, dazu 
 
 **Seite:** Die Profile sind als Vektoren gezeichnet, nicht nachverfolgt. `figuren.py` enthält je Figur Umrisse, Gelenke und
 Gesichtszüge, `rumpf.py` die Oberkörper, `haende.py` die Hände (offen, Faust, Griff um Mikrofon und Stick), `form.py`
-die Zeichenhilfen. `rig.py` setzt daraus die SVGs zusammen: `python3 tools/figuren/rig/rig.py shared/brand/figuren/rigs`
+die Zeichenhilfen. `rig.py` setzt daraus die SVGs zusammen: `python3 tools/figuren/baukasten/rig.py shared/brand/figuren/rigs`
 (nur Python-Standardbibliothek).
 
 - Jede Fläche ist eine geschlossene Kurve. Strichstärken: 3 für Konturen, 2 für Innenlinien, 1,5 für sehr kleine
@@ -35,7 +48,7 @@ die Zeichenhilfen. `rig.py` setzt daraus die SVGs zusammen: `python3 tools/figur
 
 **Vorn und hinten:** `frontal.py` enthält Körpermaße, Kleidung und Details, `rueckseite.py` Haar und Ohren von hinten.
 `bau_frontal.py` setzt beides mit den Händen und den Originalköpfen zusammen:
-`python3 tools/figuren/rig/bau_frontal.py shared/brand/figuren/rigs`.
+`python3 tools/figuren/baukasten/bau_frontal.py shared/brand/figuren/rigs`.
 
 - Gezeichnet ist eine Körperhälfte, die andere entsteht durch Spiegeln. Risse und Kette sind je Seite verschieden.
 - Zwei Glieder teilen sich am Gelenk einen Kreis und sind ringsum geschlossen. Danach deckt ein Flicken ohne Linie die
