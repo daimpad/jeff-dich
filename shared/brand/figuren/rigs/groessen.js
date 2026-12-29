@@ -69,6 +69,12 @@ export const GROESSE = {
   zahnputzer: 0.99,
   braut: 0.93,
   'braut-2': 0.96,
+  // „Der Reifen“: Ufo-Familie und Sonderkommission
+  ufomutter: 0.97,
+  ufovater: 0.98,
+  ufokind: 0.7,
+  kommissarin: 0.95,
+  kommissar: 1.05,
   // historische Figuren
   mausefallenkraemer: 0.97,
   auswanderer: 0.96,

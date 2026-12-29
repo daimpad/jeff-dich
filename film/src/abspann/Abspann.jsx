@@ -248,8 +248,7 @@ export function Abspann({ besetzung }) {
                 cy={platz.muff.y - 2}
                 rx={225 * platz.muff.mass}
                 ry={20 * platz.muff.mass}
-                fill="#000"
-                fillOpacity={0.45}
+                fill={`color-mix(in srgb, #000 45%, ${FARBE.gruen})`}
               />
             </svg>
           )}
