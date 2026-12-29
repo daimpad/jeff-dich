@@ -147,7 +147,6 @@ export const Gegenblick = () => (
     <Wimpel von={[-20, 120]} nach={[960, 110]} />
     <Wimpel von={[960, 110]} nach={[1940, 120]} />
     <Dielen oben={640} />
-    <path d="M700 640L1220 640L1700 1080L220 1080Z" fill="#E9B628" opacity={0.07} />
   </Flaeche>
 );
 
@@ -188,7 +187,7 @@ export const Seitblick = ({ kante = 1130 }) => {
       ))}
       {/* Rückwand der Bühne mit Nachthimmel, Mond und Tannen, stark verkürzt */}
       <path d={`M${wand[0]} 0L1960 0L${wandVorn}L${wand}Z`} fill="#2b1534" {...strich} />
-      <ellipse cx={1745} cy={300} rx={48} ry={92} fill="#d8cc9c" opacity={0.9} />
+      <ellipse cx={1745} cy={300} rx={48} ry={92} fill="#c5b992" />
       {[0, 1, 2, 3, 4, 5].map((i) => {
         const x = wand[0] + 26 + i * 54 + i * i * 4;
         const u = wand[1] + ((x - wand[0]) / (1960 - wand[0])) * (wandVorn[1] - wand[1]);
@@ -239,8 +238,7 @@ export const Seitblick = ({ kante = 1130 }) => {
       <path d={`M${kante} 780L1960 780`} stroke="#7a5a38" strokeWidth={4} />
       <path
         d={`M${hu}L${kante} 870L1960 870L1960 900L${kante - 10} 892L${hu[0] - 26} 652Z`}
-        fill={L}
-        opacity={0.4}
+        fill="#1d140f"
       />
       {/* Hauptvorhang, zur Wand gerafft */}
       <path
@@ -284,8 +282,7 @@ export const Hinterbuehne = ({ spalt = 1000, breite = 34 }) => {
       <path d="M0 96L1920 88M0 112L1920 104" stroke="#250a11" strokeWidth={5} />
       <Dielen oben={700} farbe="#2c2018" />
       {/* Licht aus dem Saal: unter dem Saum und durch den Spalt */}
-      <path d="M0 694L1920 694L1920 708L0 708Z" fill="#E9B628" opacity={0.55} />
-      <path d="M0 704L1920 704L1920 764L0 764Z" fill="#E9B628" opacity={0.08} />
+      <path d="M0 694L1920 694L1920 708L0 708Z" fill="#8a6c1f" />
       <path
         d={`M${spalt - 6} 0L${spalt + 6} 0Q${spalt + breite * 0.6} 380 ${spalt + breite} 706L${spalt - breite} 706Q${spalt - breite * 0.6} 380 ${spalt - 6} 0Z`}
         fill="#f3d683"

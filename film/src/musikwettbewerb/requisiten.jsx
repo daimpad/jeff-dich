@@ -56,7 +56,7 @@ export function Plakat({ art = 0, ...ort }) {
   const form = `M-61 -83L-20 -86L58 -82L62 -10L58 2${RISS}L-58 85L-62 20Z`;
   return (
     <Teil {...ort}>
-      <path d={form} fill={L} opacity={0.35} transform="translate(5 7)" />
+      <path d={form} fill="#101613" transform="translate(5 7)" />
       <clipPath id={id}>
         <path d={form} />
       </clipPath>
@@ -232,20 +232,20 @@ export function Scheinwerferwesen({
       {stecker && (
         <g fill="none" strokeLinecap="round">
           <path d={stecker} stroke={L} strokeWidth={13} />
-          <path d={stecker} stroke="#59636b" strokeWidth={6} />
+          <path d={stecker} stroke="#363f45" strokeWidth={6} />
         </g>
       )}
       {/* Dreibein mit Gummifüßen, Schelle und Flügelschraube */}
-      <path d="M-7 -40L7 -40L10 2L-10 2Z" fill="#232a2f" {...strich} />
+      <path d="M-7 -40L7 -40L10 2L-10 2Z" fill="#151a1d" {...strich} />
       {[-1, 1].map((s) => (
         <g key={s} transform={`scale(${s} 1)`}>
-          <path d="M4 -62L22 -60L98 -8L88 2L6 -40Z" fill="#454f56" {...strich} />
-          <path d="M12 -52L88 -3" stroke="#6f7b83" strokeWidth={3} strokeLinecap="round" />
-          <path d="M82 -14Q98 -18 104 -6L104 5L80 5Z" fill="#1b2024" {...strich} />
+          <path d="M4 -62L22 -60L98 -8L88 2L6 -40Z" fill="#2a3237" {...strich} />
+          <path d="M12 -52L88 -3" stroke="#434e55" strokeWidth={3} strokeLinecap="round" />
+          <path d="M82 -14Q98 -18 104 -6L104 5L80 5Z" fill="#111518" {...strich} />
         </g>
       ))}
-      <path d="M-20 -104L20 -104L24 -46Q0 -38 -24 -46Z" fill="#37424a" {...strich} />
-      <path d="M8 -102L20 -104L24 -46Q16 -43 9 -42Z" fill="#232a2f" />
+      <path d="M-20 -104L20 -104L24 -46Q0 -38 -24 -46Z" fill="#232b30" {...strich} />
+      <path d="M8 -102L20 -104L24 -46Q16 -43 9 -42Z" fill="#151a1d" />
       <path
         d="M-22 -84Q0 -76 22 -84M-23 -62Q0 -54 23 -62"
         fill="none"
@@ -256,11 +256,11 @@ export function Scheinwerferwesen({
       <path d="M36 -92Q50 -94 48 -80Q50 -62 36 -64Z" fill="#c23b2a" {...strich} strokeWidth={3} />
       {/* Schwanenhals aus einzelnen Ringen, eine Seite im Licht */}
       <path d={hals} fill="none" stroke={L} strokeWidth={38} strokeLinecap="round" />
-      <path d={hals} fill="none" stroke="#454f56" strokeWidth={30} strokeLinecap="round" />
+      <path d={hals} fill="none" stroke="#2a3237" strokeWidth={30} strokeLinecap="round" />
       <path
         d={hals}
         fill="none"
-        stroke="#6f7b83"
+        stroke="#434e55"
         strokeWidth={6}
         strokeDasharray="8 6"
         transform="translate(-7 0)"
@@ -268,14 +268,14 @@ export function Scheinwerferwesen({
       <path
         d={hals}
         fill="none"
-        stroke="#2a3238"
+        stroke="#1a2024"
         strokeWidth={9}
         strokeDasharray="8 6"
         transform="translate(9 0)"
       />
       <path d={hals} fill="none" stroke={L} strokeWidth={30} strokeDasharray="2.5 11.5" />
       <g transform={`translate(${kx} ${ky})`}>
-        <path d="M-19 104L19 104L24 134Q0 142 -24 134Z" fill="#37424a" {...strich} />
+        <path d="M-19 104L19 104L24 134Q0 142 -24 134Z" fill="#232b30" {...strich} />
         <g transform={drehung}>
           {/* Kabel und Rückwand */}
           <path
@@ -288,25 +288,25 @@ export function Scheinwerferwesen({
           <path
             d="M-86 22Q-122 26 -118 64Q-112 96 -72 92"
             fill="none"
-            stroke="#59636b"
+            stroke="#363f45"
             strokeWidth={6}
             strokeLinecap="round"
           />
-          <path d="M-98 8L-78 6L-78 38L-96 36Z" fill="#1b2024" {...strich} />
+          <path d="M-98 8L-78 6L-78 38L-96 36Z" fill="#111518" {...strich} />
           {/* hintere Torblenden */}
-          <path d="M40 -84L74 -78L112 -126L46 -136Z" fill="#2a3238" {...strich} />
-          <path d="M50 -90L74 -84L100 -118" fill="none" stroke="#59636b" strokeWidth={3} />
+          <path d="M40 -84L74 -78L112 -126L46 -136Z" fill="#1a2024" {...strich} />
+          <path d="M50 -90L74 -84L100 -118" fill="none" stroke="#363f45" strokeWidth={3} />
           {/* Gehäuse mit Kühlrippen, Lüftungsschlitzen, Nieten */}
           <path
             d="M-66 -54Q-88 -44 -88 0Q-88 44 -66 54L48 82Q20 0 48 -82Z"
-            fill="#454f56"
+            fill="#2a3237"
             {...strich}
           />
-          <path d="M-86 14Q-84 46 -66 54L48 82Q36 46 34 12Q-30 26 -86 14Z" fill="#2f373d" />
+          <path d="M-86 14Q-84 46 -66 54L48 82Q36 46 34 12Q-30 26 -86 14Z" fill="#1d2327" />
           <path
             d="M-62 -50Q-20 -62 38 -76"
             fill="none"
-            stroke="#8b979f"
+            stroke="#5b666d"
             strokeWidth={4}
             strokeLinecap="round"
           />
@@ -314,7 +314,7 @@ export function Scheinwerferwesen({
             <path
               key={a}
               d={`M${a} ${-56 - k * 5}Q${a - 20} 0 ${a} ${56 + k * 5}L${a + 8} ${57 + k * 5}Q${a - 11} 0 ${a + 8} ${-57 - k * 5}Z`}
-              fill="#59636b"
+              fill="#363f45"
               {...strich}
               strokeWidth={3}
             />
@@ -327,7 +327,7 @@ export function Scheinwerferwesen({
             [28, 66],
             [16, 0],
           ].map(([a, b]) => (
-            <circle key={b} cx={a} cy={b} r={3.4} fill="#8b979f" stroke={L} strokeWidth={2} />
+            <circle key={b} cx={a} cy={b} r={3.4} fill="#5b666d" stroke={L} strokeWidth={2} />
           ))}
           <path
             d="M-66 -54Q-88 -44 -88 0Q-88 44 -66 54L48 82Q20 0 48 -82Z"
@@ -336,31 +336,31 @@ export function Scheinwerferwesen({
           />
         </g>
         {/* Bügel mit Drehknopf */}
-        <path d="M-11 0Q-13 60 -10 112L10 112Q13 60 11 0Z" fill="#59636b" {...strich} />
-        <path d="M-4 22L-3 100" stroke="#8b979f" strokeWidth={4} strokeLinecap="round" />
-        <circle r={20} fill="#37424a" {...strich} />
+        <path d="M-11 0Q-13 60 -10 112L10 112Q13 60 11 0Z" fill="#363f45" {...strich} />
+        <path d="M-4 22L-3 100" stroke="#5b666d" strokeWidth={4} strokeLinecap="round" />
+        <circle r={20} fill="#232b30" {...strich} />
         <circle r={11} fill="#c23b2a" {...strich} strokeWidth={3} />
         <path d="M-6 -4L6 4" {...strich} strokeWidth={3} />
         <g transform={drehung}>
           {/* untere Torblende: beim Gähnen klappt sie als Unterkiefer auf */}
           <path
             d={gaehnt ? 'M42 82L76 84L88 148L28 146Z' : 'M40 84L74 78L112 118L50 134Z'}
-            fill="#2a3238"
+            fill="#1a2024"
             {...strich}
           />
           <path
             d={gaehnt ? 'M46 90L72 91L80 138' : 'M50 90L74 85L100 114'}
             fill="none"
-            stroke="#59636b"
+            stroke="#363f45"
             strokeWidth={3}
           />
           {/* Stirnring mit Scharnieren */}
           <path
             d="M48 -88Q92 -92 100 0Q92 92 48 88Q20 60 20 0Q20 -60 48 -88Z"
-            fill="#6f7b83"
+            fill="#434e55"
             {...strich}
           />
-          <path d="M56 -74Q82 -72 88 0Q82 74 56 74Q32 52 32 0Q32 -52 56 -74Z" fill="#232a2f" />
+          <path d="M56 -74Q82 -72 88 0Q82 74 56 74Q32 52 32 0Q32 -52 56 -74Z" fill="#151a1d" />
           {[-1, 1].map((s) => (
             <path key={s} d={`M40 ${s * 80}L66 ${s * 86}`} stroke={L} strokeWidth={9} />
           ))}
@@ -386,16 +386,16 @@ export function Scheinwerferwesen({
             <circle cx={69} cy={-17} r={3.6} fill="#fff" />
             <path
               d={`M30 -70L92 -70L92 ${lider - 2}Q62 ${lider + 14} 30 ${lider}Z`}
-              fill="#59636b"
+              fill="#363f45"
               {...strich}
             />
             <path
               d={`M38 ${lider - 11}Q62 ${lider + 1} 84 ${lider - 12}`}
               fill="none"
-              stroke="#37424a"
+              stroke="#232b30"
               strokeWidth={3}
             />
-            <path d="M30 14Q62 2 92 14L92 30L30 30Z" fill="#454f56" {...strich} strokeWidth={3} />
+            <path d="M30 14Q62 2 92 14L92 30L30 30Z" fill="#2a3237" {...strich} strokeWidth={3} />
           </g>
           <ellipse cx={61} cy={-20} rx={25} ry={42} fill="none" {...strich} />
           {/* Mund */}
@@ -416,7 +416,7 @@ export function Scheinwerferwesen({
             <path
               d="M44 48Q60 58 78 46"
               fill="none"
-              stroke="#8b979f"
+              stroke="#5b666d"
               strokeWidth={5}
               strokeLinecap="round"
             />
@@ -427,11 +427,18 @@ export function Scheinwerferwesen({
   );
 }
 
-/** Lichtkegel vom Punkt von zum Bodenfleck bei nach. */
-export const Kegel = ({ von, nach, breite = 150, farbe = '#FFE9A8', deckung = 0.3 }) => (
+/** Lichtkegel vom Punkt von zum Bodenfleck bei nach. linse: halbe Öffnung der Lampe als Vektor. */
+export const Kegel = ({
+  von,
+  nach,
+  breite = 150,
+  linse = [8, 0],
+  farbe = '#FFE9A8',
+  deckung = 0.3,
+}) => (
   <Flaeche>
     <path
-      d={`M${von[0] - 8} ${von[1]}L${von[0] + 8} ${von[1]}L${nach[0] + breite} ${nach[1]}L${nach[0] - breite} ${nach[1]}Z`}
+      d={`M${von[0] - linse[0]} ${von[1] - linse[1]}L${von[0] + linse[0]} ${von[1] + linse[1]}L${nach[0] + breite} ${nach[1]}A${breite} ${breite * 0.16} 0 0 1 ${nach[0] - breite} ${nach[1]}Z`}
       fill={farbe}
       opacity={deckung}
     />
@@ -441,7 +448,7 @@ export const Kegel = ({ von, nach, breite = 150, farbe = '#FFE9A8', deckung = 0.
       rx={breite}
       ry={breite * 0.16}
       fill={farbe}
-      opacity={deckung * 1.1}
+      opacity={deckung}
     />
   </Flaeche>
 );
@@ -488,30 +495,6 @@ export const Lampenschirm = () => (
     <path d="M78 150Q82 190 79 222" fill="none" stroke="#f2ead2" strokeWidth={2.4} />
     <circle cx={79} cy={227} r={6} fill="#f2ead2" {...strich} strokeWidth={3} />
   </g>
-);
-
-export const Topf = (ort) => (
-  <Teil {...ort}>
-    <path d="M-78 -92L78 -92L58 2Q0 12 -58 2Z" fill="#a5502f" {...strich} />
-    <path d="M34 -92L78 -92L58 2Q42 6 28 6Z" fill="#743420" />
-    <path d="M-88 -122L88 -122L84 -88L-84 -88Z" fill="#bb6039" {...strich} />
-  </Teil>
-);
-
-/** Große Blätter hinter oder vor einer Figur, Mitte unten. */
-export const Blaetter = ({ winkel, laenge = 170, ...ort }) => (
-  <Teil {...ort}>
-    {winkel.map((w, i) => (
-      <g key={w} transform={`rotate(${w}) scale(${1 - (i % 3) * 0.12})`}>
-        <path
-          d={`M0 0Q-44 ${-laenge * 0.5} 0 ${-laenge}Q46 ${-laenge * 0.5} 0 0Z`}
-          fill={i % 2 ? '#1f6b45' : '#2f8554'}
-          {...strich}
-        />
-        <path d={`M0 -6L0 ${-laenge * 0.86}`} fill="none" stroke="#0f4029" strokeWidth={4} />
-      </g>
-    ))}
-  </Teil>
 );
 
 /** Hut für `traegt` an der Sängerin: sitzt über der Stirn auf dem Haar, oben sticht eine Strähne durch. */
@@ -582,9 +565,8 @@ export const Rueckkopplung = (ort) => {
           key={r}
           d={welle(r, k)}
           fill="none"
-          stroke="#E9B628"
+          stroke={['#E9B628', '#cf9f1f', '#a87f17', '#7f6011'][k]}
           strokeWidth={5 - k}
-          opacity={0.95 - k * 0.2}
         />
       ))}
       <g fontFamily="Alata" fill="#E9B628" stroke={L} strokeWidth={5} paintOrder="stroke">
@@ -776,18 +758,15 @@ export const Kleister = ({ breite = 300, hoehe = 90, ...ort }) => (
   <Teil {...ort}>
     <path
       d={`M0 0Q${breite * 0.3} -14 ${breite * 0.55} 2T${breite} -4L${breite + 8} ${hoehe * 0.8}Q${breite * 0.86} ${hoehe * 0.9} ${breite * 0.84} ${hoehe * 1.35}Q${breite * 0.8} ${hoehe * 1.45} ${breite * 0.77} ${hoehe * 0.95}L${breite * 0.45} ${hoehe}Q${breite * 0.42} ${hoehe * 1.7} ${breite * 0.37} ${hoehe}L${breite * 0.16} ${hoehe * 0.94}Q${breite * 0.13} ${hoehe * 1.3} ${breite * 0.09} ${hoehe * 0.92}L-6 ${hoehe * 0.86}Z`}
-      fill="#dfe6b4"
-      opacity={0.62}
+      fill="#a9b287"
       stroke={L}
       strokeWidth={3}
-      strokeOpacity={0.5}
     />
     <path
       d={`M${breite * 0.08} ${hoehe * 0.2}L${breite * 0.5} ${hoehe * 0.24}M${breite * 0.3} ${hoehe * 0.5}L${breite * 0.9} ${hoehe * 0.46}`}
       stroke="#f7f9e2"
       strokeWidth={6}
       strokeLinecap="round"
-      opacity={0.7}
     />
   </Teil>
 );
@@ -801,31 +780,10 @@ export const Pappherz = ({ farbe = '#E42441', ...ort }) => (
       fill={farbe}
       {...strich}
     />
-    <path d="M0 46Q62 6 52 -30Q46 -42 36 -44Q42 -4 0 46Z" fill={L} opacity={0.28} />
-  </Teil>
-);
-
-/** Vertrag als endlose Papierbahn entlang der Punkte (glatte Kurve als Pfad). */
-export const Papierbahn = ({ pfad, breite = 58 }) => (
-  <Flaeche>
-    <path d={pfad} fill="none" stroke={L} strokeWidth={breite + 8} strokeLinejoin="round" />
-    <path d={pfad} fill="none" stroke="#efe6cc" strokeWidth={breite} strokeLinejoin="round" />
     <path
-      d={pfad}
-      fill="none"
-      stroke="#8d8570"
-      strokeWidth={breite * 0.62}
-      strokeDasharray="3 13"
+      d="M0 46Q62 6 52 -30Q46 -42 36 -44Q42 -4 0 46Z"
+      style={{ fill: `color-mix(in srgb, ${farbe} 72%, ${L})` }}
     />
-    <path d={pfad} fill="none" stroke="#efe6cc" strokeWidth={breite * 0.1} />
-  </Flaeche>
-);
-
-export const Papierrolle = (ort) => (
-  <Teil {...ort}>
-    <path d="M-34 -26L30 -30Q48 0 30 30L-34 26Z" fill="#efe6cc" {...strich} />
-    <ellipse cx={-34} cy={0} rx={15} ry={27} fill="#cfc4a2" {...strich} />
-    <path d="M-34 -14Q-26 0 -34 12Q-42 2 -36 -4" fill="none" {...strich} strokeWidth={3} />
   </Teil>
 );
 
@@ -855,7 +813,7 @@ export const Fussel = (ort) => (
       d="M-19 2Q-22 -8 -13 -11Q-6 -17 3 -14Q14 -16 18 -7Q23 1 16 8Q8 15 -2 12Q-14 14 -19 2Z"
       fill="#a0a29a"
     />
-    <path d="M-19 3Q-4 10 18 2Q18 7 14 9Q6 14 -2 12Q-14 13 -19 3Z" fill="#7d7f78" opacity={0.6} />
+    <path d="M-19 3Q-4 10 18 2Q18 7 14 9Q6 14 -2 12Q-14 13 -19 3Z" fill="#8d8f87" />
     <g fill="none" strokeLinecap="round" strokeWidth={0.8}>
       {FASERN.map(({ d, farbe }) => (
         <path key={d} d={d} stroke={farbe} />
@@ -869,18 +827,29 @@ export const Fussel = (ort) => (
   </Teil>
 );
 
-/** Aufgeklappter Brief mit strahlendem Bildnis; Strahlen als breite Bänder. */
+/** Zackenkranz um den Brief; unten schließt er mit der Kante ab, auf der der Brief steht */
+const zacken = (aussen, innen) => {
+  const n = 23;
+  const punkte = Array.from({ length: n * 2 + 1 }, (_, i) => {
+    const w = Math.PI * (1.08 - (1.16 * i) / (n * 2));
+    const r = (i % 2 ? aussen * (1 - ((i * 5) % 3) * 0.09) : innen) * (1 + 0.12 * Math.sin(w));
+    return `${(Math.cos(w) * r).toFixed(1)} ${Math.min(108, 30 - Math.sin(w) * r).toFixed(1)}`;
+  });
+  return `M${punkte.join('L')}L70 108L-70 108Z`;
+};
+/** Aufgeklappter Brief mit strahlendem Bildnis: fester Zackenkranz, außen einzelne Strahlen */
 export const Strahlebrief = ({ children, ...ort }) => (
   <Teil {...ort}>
-    {Array.from({ length: 13 }, (_, i) => -96 + i * 16).map((w, i) => (
+    {Array.from({ length: 7 }, (_, i) => -51 + i * 17).map((w, i) => (
       <path
         key={w}
-        transform={`rotate(${w})`}
-        d={`M-9 -30L9 -30L${i % 2 ? 34 : 50} ${i % 2 ? -330 : -420}L${i % 2 ? -34 : -50} ${i % 2 ? -330 : -420}Z`}
-        fill="#FFE9A8"
-        opacity={i % 2 ? 0.16 : 0.26}
+        transform={`translate(0 30) rotate(${w})`}
+        d={`M-6 -268L6 -268L0 ${i % 2 ? -330 : -380}Z`}
+        fill="#E9B628"
       />
     ))}
+    <path d={zacken(236, 168)} fill="#E9B628" {...strich} />
+    <path d={zacken(190, 138)} fill="#FFF0BC" />
     <path d="M-70 -96L70 -100L74 64L-72 66Z" fill="#f7f1dc" {...strich} />
     <path d="M-72 66L74 64L66 108L-66 110Z" fill="#cfc4a2" {...strich} />
     <path d="M-52 40L50 38M-52 52L20 51" stroke="#8d8570" strokeWidth={5} strokeLinecap="round" />
@@ -925,14 +894,21 @@ export const Noten = ({ farbe = '#E9B628', ...ort }) => (
 );
 
 /** Blatt, das aus den Händen bis auf den Boden hängt; Nullpunkt oben in der Mitte */
-export const Haengebahn = ({ breite = 96, laenge = 330, ...ort }) => {
+export const Haengebahn = ({ breite = 96, laenge = 330, offen, ...ort }) => {
   const b = breite / 2;
+  // offen: Das Blatt läuft unten weiter, dort bleibt es gerade und ohne Kante
+  const unten = offen ? `L${-b} ${laenge}` : `Q0 ${laenge + 16} ${-b + 4} ${laenge - 4}`;
+  const form = offen
+    ? `M${-b} 4L${b} -2Q${b + 5} ${laenge * 0.4} ${b} ${laenge}${unten}Q${-b - 5} ${laenge * 0.6} ${-b} 4`
+    : `M${-b} 4L${b} -2Q${b + 5} ${laenge * 0.4} ${b - 2} ${laenge * 0.7}T${b + 8} ${laenge}${unten}Q${-b - 6} ${laenge * 0.6} ${-b} 4`;
   return (
     <Teil {...ort}>
+      <path d={`${form}Z`} fill="#efe6cc" />
       <path
-        d={`M${-b} 4L${b} -2Q${b + 5} ${laenge * 0.4} ${b - 2} ${laenge * 0.7}T${b + 8} ${laenge}Q0 ${laenge + 16} ${-b + 4} ${laenge - 4}Q${-b - 6} ${laenge * 0.6} ${-b} 4Z`}
-        fill="#efe6cc"
+        d={offen ? form.replace(unten, `M${-b} ${laenge}`) : `${form}Z`}
+        fill="none"
         {...strich}
+        strokeWidth={3}
       />
       {Array.from({ length: Math.floor((laenge - 30) / 15) }, (_, i) => (
         <path
@@ -1022,8 +998,7 @@ export const Standtrommel = ({ breite = 100, hoehe = 90, farbe = '#a5301f', ...o
       />
       <path
         d={`M${b * 0.4} ${-hoehe}L${b * 0.4} -9Q${b * 0.8} -12 ${b - 5} -18L${b} ${-hoehe}Z`}
-        fill={L}
-        opacity={0.35}
+        style={{ fill: `color-mix(in srgb, ${farbe} 66%, ${L})` }}
       />
       <ellipse cy={-hoehe} rx={b} ry={b * 0.24} fill="#e7dcc0" {...strich} />
       {[-0.7, 0, 0.7].map((u) => (
@@ -1043,18 +1018,15 @@ export const Sabberspur = ({ x1, x2, y, dicke = 9 }) => (
   <Flaeche>
     <path
       d={`M${x1} ${y}Q${(x1 + x2) / 2} ${y - dicke} ${x2} ${y - dicke * 0.6}L${x2} ${y + dicke * 0.7}Q${(x1 + x2) / 2} ${y + dicke * 1.3} ${x1} ${y}Z`}
-      fill="#cfe0c4"
-      opacity={0.55}
+      fill="#7f9384"
       stroke={L}
       strokeWidth={2}
-      strokeOpacity={0.4}
     />
     <path
       d={`M${x1 + (x2 - x1) * 0.35} ${y - 1}L${x1 + (x2 - x1) * 0.6} ${y - 2}M${x1 + (x2 - x1) * 0.72} ${y + 2}L${x1 + (x2 - x1) * 0.9} ${y + 1}`}
       stroke="#f7f9e2"
       strokeWidth={3}
       strokeLinecap="round"
-      opacity={0.7}
     />
   </Flaeche>
 );
@@ -1076,35 +1048,29 @@ const STAUBKORN = [
   [160, -30, 1.6],
   [168, -8, 2],
 ];
-/** Aufprall: Staub, der links und rechts aufwirbelt. Durchscheinend, Kontur nur als Wirbel oben an jedem Schwaden. */
+/** Aufprall: Staub, der links und rechts aufwirbelt. Drei feste Töne: Schatten, Schwaden, Licht oben. */
 export const Staub = (ort) => (
   <Teil {...ort}>
     {[-1, 1].map((s) => (
       <g key={s} transform={`scale(${s} 1)`}>
-        <g opacity={0.3} fill="#e6dcc0">
+        <g fill="#655a45">
           {SCHWADEN.map(([x, y, r]) => (
-            <circle key={x} cx={x + 3} cy={y - 3} r={r * 1.28} />
+            <circle key={x} cx={x + 4} cy={y - 4} r={r * 1.25} />
           ))}
         </g>
-        <g opacity={0.62} fill="#e6dcc0">
+        <g fill="#a3967a">
           {SCHWADEN.map(([x, y, r]) => (
             <circle key={x} cx={x} cy={y} r={r} />
           ))}
           <ellipse cx={96} cy={-3} rx={54} ry={4} />
         </g>
-        {SCHWADEN.slice(0, 5).map(([x, y, r]) => (
-          <path
-            key={x}
-            d={`M${x - r * 0.55} ${y - r * 0.82}A${r} ${r} 0 0 1 ${x + r * 0.98} ${y - r * 0.1}M${x - r * 0.3} ${y + r * 0.3}Q${x + r * 0.2} ${y + r * 0.1} ${x + r * 0.35} ${y - r * 0.35}`}
-            fill="none"
-            stroke="#5b5140"
-            strokeWidth={1.4}
-            strokeLinecap="round"
-            opacity={0.8}
-          />
-        ))}
+        <g fill="#d8ccac">
+          {SCHWADEN.map(([x, y, r]) => (
+            <circle key={x} cx={x - r * 0.06} cy={y - r * 0.2} r={r * 0.86} />
+          ))}
+        </g>
         {STAUBKORN.map(([x, y, r]) => (
-          <circle key={x} cx={x} cy={y} r={r} fill="#e6dcc0" opacity={0.8} />
+          <circle key={x} cx={x} cy={y} r={r} fill="#d8ccac" />
         ))}
       </g>
     ))}
@@ -1116,8 +1082,7 @@ export const Bodenschatten = ({ breite = 150, ...ort }) => (
   <Teil {...ort}>
     <path
       d={`M${-breite} 0Q${-breite * 0.5} -20 ${breite * 0.1} -18Q${breite * 0.8} -16 ${breite} 2Q${breite * 0.5} 20 ${-breite * 0.2} 16Q${-breite * 0.8} 14 ${-breite} 0Z`}
-      fill="#080D12"
-      opacity={0.5}
+      fill="#1a110c"
     />
   </Teil>
 );
@@ -1161,8 +1126,7 @@ export const Fahrtwind = (ort) => (
       <path
         key={y}
         d={`M${x} ${y}Q${x + 14} ${y + b} ${x - 6} ${y + b}Q${x - l * 0.5} ${y + b * 0.4} ${x - l} ${y + 12}Q${x - l * 0.5} ${y - 14} ${x} ${y}Z`}
-        fill="#f2ead2"
-        opacity={0.55}
+        fill="#8f8876"
       />
     ))}
   </Teil>
@@ -1196,20 +1160,76 @@ export const Gnadenlicht = ({ x, y, breite = 90 }) => (
   </Flaeche>
 );
 
-/** Suppenkelle, gehalten am Stiel, Schöpfer unten */
+/** Suppenkelle, liegt quer: Nullpunkt in der Hand, Stiel nach rechts, der Schöpfer öffnet sich zur Hand und etwas zur Kamera. */
 export const Suppenkelle = (ort) => (
   <Teil {...ort}>
-    <path d="M-5 -96Q-2 -112 8 -104Q12 -96 4 -92L5 44L-5 44Z" fill="#8b979f" {...strich} />
-    <path d="M-34 40Q0 32 34 40Q32 80 0 82Q-32 80 -34 40Z" fill="#8b979f" {...strich} />
-    <path d="M10 38L34 40Q32 80 0 82Q18 68 10 38Z" fill="#59636b" />
-    <path d="M-34 40Q0 32 34 40Q0 50 -34 40Z" fill="#37424a" {...strich} strokeWidth={3} />
+    {/* Schöpfer von außen, dahinter der Stielansatz */}
+    <path d="M168 -24Q204 -30 220 0Q232 34 212 60Q194 78 170 70Q186 24 168 -24Z" fill="#8b979f" />
+    <path
+      d="M196 -23Q212 -16 220 0Q232 34 212 60Q194 78 170 70L174 56Q204 44 196 -23Z"
+      fill="#59636b"
+    />
+    <path d="M218 30Q216 50 202 61Q192 68 182 68Q206 54 212 24Z" fill="#9a6442" />
+    <path
+      d="M184 -21Q198 -20 206 -8"
+      fill="none"
+      stroke="#e8edf0"
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
+    <path
+      d="M168 -24Q204 -30 220 0Q232 34 212 60Q194 78 170 70"
+      fill="none"
+      {...strich}
+      strokeWidth={2.3}
+    />
+    {/* Öffnung: Rand mit Materialstärke, innen dunkel mit Widerschein */}
+    <ellipse cx={168} cy={23} rx={17} ry={47.5} fill="#c3ccd1" {...strich} strokeWidth={2.2} />
+    <ellipse cx={169} cy={23} rx={13} ry={43} fill="#37424a" {...strich} strokeWidth={1.5} />
+    <path
+      d="M172 -18Q183 -4 181.500 26Q180 52 171 65Q176 44 175 22Q175 0 172 -18Z"
+      fill="#6f7b83"
+    />
+    <path
+      d="M160 4Q157 24 161 46"
+      fill="none"
+      stroke="#232a2f"
+      strokeWidth={3}
+      strokeLinecap="round"
+    />
+    {/* Stiel: flaches Blech, zur Hand hin breiter, am Schöpfer gekröpft und vernietet */}
+    <path
+      d="M-44 -7Q-56 -6 -56 1Q-55 8 -44 7L40 5L128 3Q142 2 150 -8L158 -17Q164 -14 171 -12L175 -24Q164 -30 154 -27Q144 -20 138 -12Q132 -5 122 -4.500L40 -5Z"
+      fill="#a3aeb5"
+      {...strich}
+      strokeWidth={2.2}
+    />
+    <path
+      d="M-42 4L40 2.500L126 0.500Q138 0 148 -11L155 -19"
+      fill="none"
+      stroke="#66727a"
+      strokeWidth={2.6}
+      strokeLinecap="round"
+    />
+    <path d="M52 -2.500L112 -2" stroke="#e8edf0" strokeWidth={1.6} strokeLinecap="round" />
+    <circle cx={-47} cy={0.5} r={3} fill="#1b2024" />
+    <circle cx={165} cy={-20} r={2} fill="#e8edf0" stroke={L} strokeWidth={1.2} />
   </Teil>
 );
 
 /** Feuerzeug mit ruhiger Flamme, gehalten am Gehäuse */
 export const Feuerzeug = ({ farbe = '#8300E9', ...ort }) => (
   <Teil {...ort}>
-    <circle cx={0} cy={-50} r={46} fill="#FFE9A8" opacity={0.16} />
+    {[-64, -32, 0, 32, 64].map((w) => (
+      <path
+        key={w}
+        transform={`translate(0 -52) rotate(${w})`}
+        d="M0 -44L0 -58"
+        stroke="#E9B628"
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+    ))}
     <path
       d="M0 -84Q18 -58 12 -42Q8 -30 0 -30Q-8 -30 -12 -42Q-16 -56 0 -84Z"
       fill="#ef8b2c"

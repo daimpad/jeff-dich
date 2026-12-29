@@ -14,6 +14,8 @@ import { Umgebung } from '../Umgebung.jsx';
 import { Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Gegenblick, Hinterbuehne, Seitblick } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
+import { VertragAmBoden, VertragVonDerBuehne } from './papier.jsx';
+import { PflanzeHinten, PflanzeVorn } from './pflanze.jsx';
 
 const SAAL = 'dorfgemeinschaftshaus_nacht';
 const KNEIPE = 'kneipe_nacht';
@@ -250,7 +252,7 @@ const Lesende = ({ x, y, basis }) => {
       haelt={[
         {
           hand: 'hand_rechts',
-          inhalt: <R.Haengebahn x={57 * m} y={-6 * m} breite={118} laenge={330} mass={m} />,
+          inhalt: <R.Haengebahn x={57 * m} y={-6 * m} breite={118} laenge={320} mass={m} offen />,
         },
         {
           hand: 'hand_rechts',
@@ -265,11 +267,7 @@ const Lesende = ({ x, y, basis }) => {
   );
 };
 const VertragSzene = () => (
-  <Umgebung name={`raeume/${KNEIPE}`}>
-    <R.Papierbahn
-      pfad="M1000 948C1090 985 1190 900 1300 946S1500 1030 1610 965S1780 960 1960 990"
-      breite={70}
-    />
+  <Umgebung name={`raeume/${KNEIPE}`} bewegt>
     <F
       n="schlagzeuger"
       blick="rechts"
@@ -286,6 +284,7 @@ const VertragSzene = () => (
       }}
     />
     <Lesende x={1000} y={945} basis={520} />
+    <VertragAmBoden x={953} y={976} />
     <F
       n="gitarrist"
       blick="links"
@@ -412,6 +411,16 @@ const BriefTotale = () => (
 const BriefBrille = () => (
   <Blick x={960} y={530} hoehe={330}>
     <Umgebung name={`raeume/${KNEIPE}`}>
+      <R.Teil x={720} y={760}>
+        {[-14, 8, 30, 52, 74].map((w, i) => (
+          <path
+            key={w}
+            transform={`rotate(${w})`}
+            d={`M-6 -40L6 -40L${i % 2 ? 62 : 86} -960L${i % 2 ? -62 : -86} -960Z`}
+            fill={i % 2 ? '#E9B628' : '#F3D683'}
+          />
+        ))}
+      </R.Teil>
       <F
         n="schlagzeuger"
         licht={KNEIPE}
@@ -428,17 +437,6 @@ const BriefBrille = () => (
         traegt={<R.Sonnenbrille figur="schlagzeuger" />}
       />
     </Umgebung>
-    <R.Teil x={720} y={760}>
-      {[8, 30, 52, 74].map((w, i) => (
-        <path
-          key={w}
-          transform={`rotate(${w})`}
-          d={`M-6 -40L6 -40L${i % 2 ? 40 : 56} -620L${i % 2 ? -40 : -56} -620Z`}
-          fill="#FFE9A8"
-          opacity={0.2}
-        />
-      ))}
-    </R.Teil>
   </Blick>
 );
 const BriefLauscher = () => (
@@ -479,7 +477,7 @@ const KlebenTotale = () => (
 
 const Verkleidete = ({ b = 300, y = 628 }) => (
   <>
-    <R.Blaetter x={690} y={545} winkel={[-75, -45, 75, 45, -15, 15]} laenge={135} />
+    <PflanzeHinten x={690} y={y + 8} mass={0.72} />
     <F
       n="bassistin"
       x={690}
@@ -487,7 +485,7 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
       basis={b}
       pose={{ oberarm_links: 24, unterarm_links: 112, oberarm_rechts: 24, unterarm_rechts: 112 }}
     />
-    <R.Topf x={690} y={y + 8} mass={0.72} />
+    <PflanzeVorn x={690} y={y + 8} mass={0.72} />
     <F n="schlagzeuger" x={798} y={y} basis={b} pose={{}} traegt={<R.Lampenschirm />} />
     <F
       n="saengerin"
@@ -533,7 +531,7 @@ const StreitSzene = () => {
   return (
     <>
       <Hinterbuehne spalt={1000} />
-      <R.Blaetter x={520} y={775} winkel={[-75, -45, 75, 45, -15, 15]} laenge={230} />
+      <PflanzeHinten x={520} y={930} mass={1.25} />
       <F
         n="gitarrist"
         x={655}
@@ -555,7 +553,7 @@ const StreitSzene = () => {
           ...HIN({}),
         }}
       />
-      <R.Topf x={520} y={930} mass={1.25} />
+      <PflanzeVorn x={520} y={930} mass={1.25} />
       <F n="schlagzeuger" x={775} y={915} basis={b} pose={HIN({})} traegt={<R.Lampenschirm />} />
       <F
         n="saengerin"
@@ -735,7 +733,7 @@ const AuftrittSzene = ({ gaehnt = true, spricht }) => (
       basis={370}
       pose={{ ...poseFuerFrontal('pfauenfigur', 'jubel'), rad: 1 }}
     />
-    <R.Kegel von={[700, 392]} nach={[930, 648]} breite={120} />
+    <R.Kegel von={[690, 372]} linse={[26, -33]} nach={[945, 622]} breite={205} deckung={0.34} />
     <F n="spiegelfigur" x={1120} y={640} pose="spiegel" />
     <F
       n="sickelzahn"
@@ -851,14 +849,14 @@ const RundeEinsBuehne = ({ hofft }) => {
         }}
         traegt={<R.Sonnenbrille figur="gitarrist" />}
       />
-      <R.Blaetter x={700} y={552} winkel={[-75, -45, 75, 45, -15, 15]} laenge={145} />
+      <PflanzeHinten x={700} y={640} mass={0.78} />
       <F
         n="bassistin"
         x={700}
         y={626}
         pose={{ spiel: { griff: 0.4, schlag: 0.2 }, gesicht: { ...miene, blick_x: 0.9 } }}
       />
-      <R.Topf x={700} y={640} mass={0.78} />
+      <PflanzeVorn x={700} y={640} mass={0.78} />
       <F
         n="saengerin"
         x={808}
@@ -971,17 +969,31 @@ const VertragsSaengerin = () => {
       }}
       haelt={{
         hand: 'hand_links',
-        inhalt: <R.Haengebahn x={0} y={-10 * m} breite={96} laenge={300} mass={m} />,
+        inhalt: <R.Haengebahn x={0} y={-10 * m} breite={96} laenge={296} mass={m} offen />,
       }}
     />
   );
 };
+/** Gitarrist der Dudus mit der Faust am Kellenstiel */
+const Kellner = () => (
+  <F
+    n="dreadfigur"
+    x={1225}
+    y={632}
+    pose={{
+      oberarm_rechts: 30,
+      unterarm_rechts: -58,
+      oberarm_links: 50,
+      unterarm_links: 70,
+      hand_form: 'faust',
+      kopf: -7,
+      gesicht: { lid: 0.55, winkel: 0.8 },
+    }}
+  />
+);
 const RundeZweiBuehne = () => (
   <>
-    <R.Papierbahn
-      pfad="M768 640C840 668 700 690 790 716S1010 742 1080 800S900 880 960 960"
-      breite={34}
-    />
+    <VertragVonDerBuehne x={756} y={640} />
     <F
       n="baerenfigur"
       x={985}
@@ -998,22 +1010,22 @@ const RundeZweiBuehne = () => (
     <R.Standtrommel x={900} y={640} mass={0.8} />
     <R.Standtrommel x={1070} y={640} mass={0.8} />
     <Element name="bassdrum" x={985} y={644} mass={0.72} />
-    <F
-      n="dreadfigur"
-      x={1225}
-      y={632}
-      pose={{
-        oberarm_rechts: 30,
-        unterarm_rechts: -58,
-        oberarm_links: 50,
-        unterarm_links: 70,
-        hand_form: 'faust',
-        kopf: -7,
-        gesicht: { lid: 0.55, winkel: 0.8 },
-      }}
-    />
+    <Kellner />
     <Gitarre x={1350} y={382} dreh={42} mass={0.52} />
-    <R.Suppenkelle x={1229} y={499} mass={0.6} dreh={-96} />
+    <R.Suppenkelle x={1184} y={499} mass={0.5} dreh={-5} />
+    {/* Die Faust noch einmal, damit sie den Stiel umschließt */}
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: 1920,
+        height: 1080,
+        clipPath: 'polygon(1171px 484px, 1193.6px 484px, 1193.6px 511px, 1171px 511px)',
+      }}
+    >
+      <Kellner />
+    </div>
     <VertragsSaengerin />
     <F
       n="pinkfigur"
@@ -1041,9 +1053,9 @@ const RundeZweiTotale = () => (
       <Leute
         liste={[
           ['baeuerin', 480, 795, { gesicht: FREUDE }, 'rechts'],
-          ['handwerkerin', 575, 850, wiegt('rechts', 7), 'hinten', FEUER('#8300E9')],
-          ['tollenfigur', 690, 888, wiegt('links', 8), 'hinten', FEUER('#E42441', 'hand_links')],
-          ['oma', 800, 860, wiegt('rechts', 7), 'hinten', FEUER('#1f6f63')],
+          ['handwerkerin', 560, 850, wiegt('rechts', 7), 'hinten', FEUER('#8300E9')],
+          ['tollenfigur', 662, 888, wiegt('links', 8), 'hinten', FEUER('#E42441', 'hand_links')],
+          ['oma', 868, 860, wiegt('rechts', 7), 'hinten', FEUER('#1f6f63')],
           ['brillenfigur', 1095, 862, wiegt('rechts', 8), 'hinten', FEUER('#3563b0')],
           ['festivalfigur', 1205, 890, wiegt('links', 7), 'hinten', FEUER('#E9B628', 'hand_links')],
           ['buergermeister', 1330, 858, wiegt('rechts', 6), 'hinten', FEUER('#c9c2ae')],
@@ -1583,15 +1595,13 @@ const Pokalkuh = ({ x, y, mass = 0.98 }) => (
 );
 const PreisBuehne = ({ nah }) => (
   <>
-    <R.Kegel von={[668, 330]} nach={[960, 640]} breite={170} deckung={0.36} />
+    <R.Kegel von={[668, 330]} linse={[26, -33]} nach={[960, 624]} breite={200} deckung={0.36} />
     {!nah && <F n="gitarrist" x={730} y={622} pose="jubel" />}
     <F n="tuerkisfigur" x={805} y={634} pose="tanzen" />
     <F n="schlagzeuger" x={1140} y={620} pose="jubel" />
     <F n="saengerin" x={1215} y={634} pose="tanzen" />
     <F n="pinkfigur" x={1070} y={640} pose="stehen" />
     <Pokalkuh x={960} y={644} />
-    {/* Der Lichtkegel fällt auch auf die Kuh und alle, die um sie stehen */}
-    <R.Kegel von={[668, 330]} nach={[960, 640]} breite={170} deckung={0.1} />
   </>
 );
 const PreisKuh = () => (
@@ -1734,12 +1744,12 @@ const EchoTotale = () => (
         pose={{ oberarm_links: 70, unterarm_links: 40, oberarm_rechts: 70, unterarm_rechts: 40 }}
       />
       {[
-        [1150, 440, 52, 1],
-        [1244, 398, 40, 0.75],
-        [1322, 364, 30, 0.5],
+        [1150, 440, 52, '#f2ead2'],
+        [1244, 398, 40, '#aaa493'],
+        [1322, 364, 30, '#716f65'],
       ].map(([x, y, g, o]) => (
         <R.Teil key={x} x={x} y={y}>
-          <text fontFamily="Alata" fontSize={g} fill="#f2ead2" opacity={o}>
+          <text fontFamily="Alata" fontSize={g} fill={o}>
             … bar
           </text>
         </R.Teil>
@@ -1890,7 +1900,7 @@ const SchlussTrommel = () => (
   <Blick x={960} y={560} hoehe={240}>
     <Saal leer>
       <Dunkel deckung={0.5} />
-      <R.Kegel von={[960, 200]} nach={[960, 640]} breite={150} deckung={0.22} />
+      <R.Kegel von={[960, 200]} nach={[960, 628]} breite={150} deckung={0.22} />
       <Element name="bassdrum" x={960} y={640} mass={0.95} />
     </Saal>
   </Blick>
