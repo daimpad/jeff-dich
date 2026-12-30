@@ -1236,13 +1236,93 @@ const Weinprobe = () => (
     </Backstage>
   </Blick>
 );
+/** Die Feuerwehrfrau hält den Schlauch, der Helfer zeigt nur knapp auf die Hülle */
+const WoIstDasVentil = () => (
+  <Blick x={960} y={715} hoehe={590}>
+    <Backstage>
+      <M.Helfer
+        x={1330}
+        y={930}
+        hoehe={490}
+        haltung={{ ar: [-12, 0], al: [34, -8] }}
+        mund={0}
+        seite={-0.7}
+      />
+      <F
+        n="saengerin"
+        blick="rechts"
+        licht={TAG}
+        x={620}
+        y={930}
+        basis={530}
+        pose={{ oberarm_nah: 24, unterarm_nah: 88, kopf: 6, gesicht: { braue: 0.8, auf: 0.3 } }}
+      />
+      <F
+        n="feuerwehrfrau"
+        blick="rechts"
+        licht={TAG}
+        x={900}
+        y={930}
+        basis={530}
+        pose={{
+          oberarm_nah: 26,
+          unterarm_nah: 62,
+          hand_form_nah: 'faust',
+          kopf: 4,
+          gesicht: { braue: 0.7, winkel: -0.3, auf: 0.1 },
+        }}
+      />
+      <R.Schlauch d="M380 1100Q640 1010 800 900T985 706" ende={[985, 706]} dreh={-24} b={34} />
+      <M.Huelle x={1130} y={985} wer="ricky" dreh={86} flach={0.4} mass={1.05} />
+    </Backstage>
+  </Blick>
+);
+/** Vorn schauen alle woandershin, hinten kniet der Helfer hinter der Hülle */
+const AlleSchauenWeg = () => (
+  <Blick x={960} y={650} hoehe={720}>
+    <Backstage>
+      <M.Helfer x={985} y={800} hoehe={400} haltung="knien" />
+      <R.Schlauch d="M1960 1000Q1500 960 1240 870T1010 800" b={26} />
+      <M.Huelle x={985} y={850} wer="ricky" dreh={86} flach={0.5} mass={0.85} />
+      <Leute
+        licht={TAG}
+        basis={680}
+        bezug={1190}
+        liste={[
+          [
+            'saengerin',
+            470,
+            1190,
+            { kopf: -6, gesicht: { braue: 0.9, blick_y: -0.7, rund: 0.6, auf: 0.12 } },
+            'links',
+          ],
+          [
+            'schlagzeuger',
+            735,
+            1220,
+            { kopf: -5, gesicht: { braue: 1, blick_x: -0.7, blick_y: -0.9, rund: 0.6, auf: 0.12 } },
+            'vorn',
+          ],
+          [
+            'feuerwehrfrau',
+            1400,
+            1190,
+            { kopf: -6, gesicht: { braue: 0.8, blick_y: -0.7, rund: 0.6, auf: 0.12 } },
+            'rechts',
+          ],
+        ]}
+      />
+    </Backstage>
+  </Blick>
+);
 const EinStiefel = () => (
   <Blick {...GANZ}>
     <Bretterboden />
+    {/* Der Schlauch verschwindet unter der Hülle */}
+    <R.Schlauch d="M1960 1010Q1640 960 1520 760T1340 400" b={50} />
     <M.Huelle x={1330} y={210} wer="ricky" dreh={22} mass={2.4} />
     {/* Stiefel, der sich aufgerichtet hat */}
     <Stiefel x={560} y={900} mass={2.4} />
-    <R.Schlauch d="M-20 980Q160 1040 300 960T470 880" ende={[466, 884]} dreh={-20} b={50} />
     <R.Laut text="Pffff" x={330} y={620} groesse={130} farbe="#f3f3f3" />
   </Blick>
 );
@@ -2408,6 +2488,17 @@ export const SZENEN = [
         'Ein Helfer riecht am Schlauch wie an einem Weinglas.',
         [['Helfer', 'Aus dem Tank. Endlich richtige Luft.', 'fast gerührt']],
       ],
+      [
+        'Halbnah',
+        WoIstDasVentil,
+        'Die Feuerwehrfrau steht mit dem Schlauch vor der Hülle und sucht den Anschluss.',
+        [
+          ['Sängerin', 'Wo ist das Ventil?', 'hilfsbereit'],
+          ['Helfer', 'Hinten.', 'eintönig'],
+          ['Feuerwehrfrau', 'Ich mach viel. Aber dat net.', 'trocken'],
+        ],
+      ],
+      ['Halbtotale', AlleSchauenWeg, 'Der Helfer schließt selbst an. Alle schauen weg.'],
       [
         'Detail',
         EinStiefel,

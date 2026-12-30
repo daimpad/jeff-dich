@@ -170,8 +170,9 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Bezug ist die Mundart um Steiningen, nicht allgemein Rheinisch oder Kölsch. Formen Wort für Wort belegen, keine Lautregel übertragen.
 - In der Mundart heißt „nicht“ immer „net“, auch nicht „nich“. Das gilt für alle Figuren, die Mundart sprechen, in allen Clips.
 - Der böse Muff heißt auf Platt überall „de biese Muff“. So steht er auch als Figurenname neben „de breide Muff“.
-- Der Muff spricht mit einer Computerstimme, roboterhaft und bewusst nicht menschlich: höher, bissig und ein bisschen knatschig.
-  Einstellungen: [`film/stimmen`](film/stimmen/README.md).
+- Beide Muffs sprechen in allen Clips mit überzeichneten Comicstimmen aus ElevenLabs, die nicht wie ein Mensch klingen.
+  De biese Muff: hoch, gepresst und bösartig. De breide Muff: wie ein kleiner Dicker, nicht wie ein großes Monster, sehr dümmlich,
+  träge und schlabberig, mit viel Sabber. Einstellungen: [`film/stimmen`](film/stimmen/README.md).
 - Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
 - Die Band klingt natürlich. Die anderen Figuren aus ElevenLabs, etwa Dorf, Autoprolls und Narzissten-Crew, bekommen witzige,
   comichafte und deutlich überzeichnete Stimmen. Das übrige Team klingt leicht überzeichnet, zahmer als diese Figuren.
@@ -185,5 +186,5 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 
 Offene Punkte hier sammeln; bis zur Entscheidung nicht als Regel behandeln und nichts Neues darauf aufbauen.
 
-- Spricht der Muff „Und ich?“ im Abspann ebenfalls mit der Computerstimme, oder bleibt dort die eingesprochene Aufnahme?
-  Vorläufig läuft dort die Computerstimme, die Aufnahme bleibt aufbewahrt.
+- Spricht der Muff „Und ich?“ im Abspann ebenfalls mit der neuen Comicstimme, oder bleibt dort die eingesprochene Aufnahme?
+  Vorläufig läuft dort die neue Comicstimme, die Aufnahme bleibt aufbewahrt.

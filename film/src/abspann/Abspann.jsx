@@ -11,7 +11,7 @@ export const AUFTAKT = 0.8;
 export const TAKT = 2.4;
 const FINALE = 8.6;
 /** Zeiten im Finale, gezählt ab dem letzten Namen. */
-export const ENDE = { satz: 0.35, satzBis: 1.06, wind: 2.1, ab: 2.45, zu: 3.95, auf: 4.25 };
+export const ENDE = { satz: 0.35, satzBis: 1.27, wind: 2.1, ab: 2.45, zu: 3.95, auf: 4.25 };
 
 export const abspannDauer = (besetzung) => AUFTAKT + besetzung.length * TAKT + FINALE;
 
