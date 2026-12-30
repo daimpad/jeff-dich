@@ -60,11 +60,6 @@ export const F = ({ pose, blick = 'vorn', ...mehr }) => (
 );
 export const Leute = ({ liste, blick = 'hinten', ...mehr }) => {
   const lage = useLage();
-  // Wer nur zuhört, bewegt sich in Achtelsekunden, jede Figur zu eigener Zeit: kaum zu sehen und viel schneller gerechnet
-  const ruhig = (n) =>
-    lage.saetze.some((s) => s[1] === NAME[n])
-      ? lage
-      : { ...lage, t: (Math.floor(lage.t * 8 + phase(n)) - phase(n)) / 8 };
   return (
     <BasisLeute
       blick={blick}
@@ -72,7 +67,7 @@ export const Leute = ({ liste, blick = 'hinten', ...mehr }) => {
         n,
         x,
         y,
-        haltung(ruhig(n), n, wohin ?? blick, pose),
+        haltung(lage, n, wohin ?? blick, pose),
         wohin,
         ...r,
       ])}
