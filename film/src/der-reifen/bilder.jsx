@@ -7,6 +7,7 @@ import { huschen, kriechen } from '../muffgang.js';
 import { Menge } from '../Menge.jsx';
 import { LAGE, Terminbild } from '../Terminbild.jsx';
 import { useFormat } from '../format.js';
+import { Fundstueck } from '../fundstuecke.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Flaeche, Ort as FesterOrt } from '../danke-fuers-holz/helfer.jsx';
 import { BuehneFern, Grasrand, Wiesenblick } from '../klo-vier/kulissen.jsx';
@@ -52,6 +53,12 @@ const { Fahrtwind, Laut, Staub } = lebendig(M);
 const Ort = lebt(FesterOrt);
 const { Klappstuhl } = lebendig({ Klappstuhl: Requisiten.Klappstuhl });
 const Verpufft = lebt(Zerstieben);
+
+/** Sinnlose Dinge auf leerem Boden, nur in Totalen: [Name, x, y, Drehung] */
+const Liegt = ({ was, hell = 0.86 }) =>
+  was.map(([name, x, y, dreh = 0]) => (
+    <Fundstueck key={name} name={name} x={x} y={y} dreh={dreh} mass={0.42} hell={hell} />
+  ));
 
 /** Im Storyboard der Bildausschnitt, im Film führt film.jsx die Kamera */
 const Blick = ({ children, ...ort }) =>
@@ -348,6 +355,13 @@ const zeigt = { oberarm_fern: 72, unterarm_fern: 12, hand_form_fern: 'zeigen' };
 const Gestrandet = () => (
   <Blick x={960} y={620} hoehe={900}>
     <Kornfeld band={false}>
+      <Liegt
+        was={[
+          ['fischgraete', 320, 940, -9],
+          ['ente', 890, 1000],
+          ['klopapier', 1440, 1030],
+        ]}
+      />
       <R.Plakatschild x={1690} y={1000} mass={1.05} />
       <P
         n="oma"
@@ -422,6 +436,13 @@ const Waesche = () => {
   const x = jagd(560, 260);
   return (
     <Wiesenblick>
+      <Liegt
+        hell={0.7}
+        was={[
+          ['badelatschen', 1010, 1045, 12],
+          ['gummihuhn', 1610, 930, -8],
+        ]}
+      />
       <Element name="laubbaum" zeit="tag" x={250} y={800} mass={1} />
       <Rollt {...strecke(900, 40, 1.1, 560, 260)} y={985} mass={1.1} leine />
       <Verfolger x={von(900, x)} wer={[['oma', 640, 1040, 560]]} />
@@ -581,6 +602,13 @@ const DORF = [
 const Gefunden = () => (
   <Kornfeld buehne={false}>
     <KonzertFern x={960} y={690} mass={0.36} ohne={['oma', 'bauer', ...DORF.map(([n]) => n)]} />
+    <Liegt
+      was={[
+        ['tampon', 290, 970, 14],
+        ['code-zettel', 960, 1010, -12],
+        ['kassette', 1620, 985, 8],
+      ]}
+    />
     {DORF.map(([n, x, y], i) => (
       <P
         key={n}
@@ -660,6 +688,12 @@ const PARKT = 1.8;
 const Einparken = () => (
   <Kornfeld buehne={false}>
     <KonzertFern x={420} y={740} mass={0.34} />
+    <Liegt
+      was={[
+        ['badelatschen', 990, 1040, -14],
+        ['fischgraete', 1800, 985, 10],
+      ]}
+    />
     <R.Ufo
       x={von(1130, (t) => 1130 + 26 * Math.sin(t * 3.4) * gerade(t, 0, 4.6 / PARKT, 1, 0))}
       y={von(930, (t) => zug(t, 0, 2.4 / PARKT, 330, 720) + zug(t, 1.6, 2.6, 0, 210))}
@@ -692,6 +726,12 @@ const Einparken = () => (
 const Parkplatz = () => (
   <Blick x={960} y={640} hoehe={860}>
     <Kornfeld buehne={false}>
+      <Liegt
+        was={[
+          ['ente', 700, 925],
+          ['gummihuhn', 1730, 975, -6],
+        ]}
+      />
       <R.Ufo x={1330} y={850} mass={0.86} offen vorzelt />
       <R.Klappstuhl x={1010} y={940} mass={0.9} />
       <R.Klappstuhl x={1150} y={950} mass={0.9} farbe="#8300E9" />
@@ -793,6 +833,13 @@ const Einladung = () => {
 
 const AufDemHuegel = () => (
   <Huegel>
+    <Liegt
+      hell={0.7}
+      was={[
+        ['fischgraete', 230, 900, -12],
+        ['klopapier', 680, 960],
+      ]}
+    />
     <R.Ufo x={1010} y={860} mass={0.24} />
     <R.Reifen
       breit="gelangweilt_vorn"
@@ -962,6 +1009,12 @@ const Beweisstueck = () => (
 
 const Rueckgabe = () => (
   <Kornfeld buehne={false}>
+    <Liegt
+      was={[
+        ['tampon', 1000, 1035, -10],
+        ['kassette', 1740, 985, 9],
+      ]}
+    />
     <R.Ufo x={1240} y={850} mass={0.84} offen>
       <Ort mass={1}>
         <P
@@ -1001,6 +1054,12 @@ const Traktor = lebt(Element);
 const NichtAmReifen = () => (
   <Blick x={960} y={620} hoehe={860}>
     <Kornfeld buehne={false}>
+      <Liegt
+        was={[
+          ['code-zettel', 610, 955, 10],
+          ['ente', 1660, 1010],
+        ]}
+      />
       {/* Der Bauer sitzt hinter der Motorhaube, zu Oma gedreht */}
       <P
         n="bauer"
