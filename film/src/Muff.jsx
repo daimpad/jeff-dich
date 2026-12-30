@@ -29,7 +29,7 @@ export function Muff({ bild, figur = 'muff', x = 0, y = 0, mass = 1, quetsch = 1
   );
 }
 
-const LIPPEN = ['u', 'n', 'n', 'zu', 'i', 'i', 'ch', 'ch'];
+const LIPPEN = ['u', 'n', 'zu', 'i', 'i', 'i', 'ch', 'ch'];
 /** Mundform für „Und ich?“, anteil 0 bis 1 über die Länge des Satzes. */
 export const undIch = (anteil) => `mund_${LIPPEN[Math.floor(anteil * LIPPEN.length)] ?? 'zu'}`;
 

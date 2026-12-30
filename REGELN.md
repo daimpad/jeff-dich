@@ -187,4 +187,4 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 Offene Punkte hier sammeln; bis zur Entscheidung nicht als Regel behandeln und nichts Neues darauf aufbauen.
 
 - Spricht der Muff „Und ich?“ im Abspann ebenfalls mit der neuen Comicstimme, oder bleibt dort die eingesprochene Aufnahme?
-  Vorläufig läuft dort noch die frühere Computerstimme, die Aufnahme bleibt aufbewahrt.
+  Vorläufig läuft dort die neue Comicstimme, die Aufnahme bleibt aufbewahrt.
