@@ -8,6 +8,7 @@ import { EINHEITEN } from '../Figur.jsx';
 import { Kamera } from '../Kamera.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { huschen, kriechen } from '../muffgang.js';
+import { Menge } from '../Menge.jsx';
 import { Terminbild } from '../Terminbild.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Flaeche, Ort, klemme, stufe } from '../danke-fuers-holz/helfer.jsx';
@@ -638,7 +639,7 @@ const Striche = () => {
   );
 };
 
-const DritteRunde = () => {
+const FalscherBus = () => {
   const { film, t, m } = useLage();
   const weg = 150 * m;
   return (
@@ -646,13 +647,12 @@ const DritteRunde = () => {
       <Flaeche>
         <Schwebt x={1120} y={120} mass={0.46} dreh={-4} />
       </Flaeche>
-      <LimoMitSchildern x={300 - weg} y={880} hoehe={400} />
-      <Bus weg={weg} ziel="Paris" x={600} y={878} mass={0.6}>
-        <P n="saengerin" x={290} y={-100} pose={{ gesicht: STAUNEN }} />
-        <P n="bassistin" x={490} y={-100} pose={{ gesicht: STAUNEN }} />
+      <Bus weg={weg} ziel="Lima" x={440} y={878} mass={0.6}>
+        <P n="buerger-4" x={290} y={-100} pose={{ gesicht: FREUDE }} />
+        <P n="buerger-6" x={490} y={-100} pose={{ gesicht: FREUDE }} />
       </Bus>
-      <Bus weg={weg} ziel="Tokio" x={1340} y={876} mass={0.6} />
-      <Bus weg={weg} ziel="Lagos" x={2080} y={877} mass={0.6} />
+      <Bus weg={weg} ziel="Tokio" x={1180} y={876} mass={0.6} />
+      <Bus weg={weg} ziel="Lagos" x={1920} y={877} mass={0.6} />
       <P
         n="oma"
         wer="Oma"
@@ -728,14 +728,15 @@ const Band = () => {
 const LeereBuehne = () => (
   <Blick bis={{ y: 620, hoehe: 900 }}>
     <Umgebung name="buehne_tag">
+      <Menge ruhig licht="buehne_tag" reihen={[0, 1, 2]} />
       {[
-        ['kind-2', 380, 1020],
-        ['handwerkerin', 560, 1050],
-        ['crew-2', 760, 1030],
-        ['baecker', 950, 1055],
-        ['kind-1', 1120, 1025],
-        ['buerger-3', 1290, 1050],
-        ['festivalfigur', 1490, 1040],
+        ['kind-2', 380, 1235],
+        ['handwerkerin', 560, 1265],
+        ['crew-2', 760, 1245],
+        ['baecker', 950, 1270],
+        ['kind-1', 1120, 1240],
+        ['buerger-3', 1290, 1265],
+        ['festivalfigur', 1490, 1255],
       ].map(([n, x, y], i) => (
         <P
           key={n}
@@ -750,6 +751,7 @@ const LeereBuehne = () => (
           pose={[GESTE.arme_zu, GESTE.frei, GESTE.huefte('rechts')][i % 3]}
         />
       ))}
+      <Menge ruhig licht="buehne_tag" reihen={[3, 4, 5]} />
     </Umgebung>
   </Blick>
 );
@@ -933,16 +935,18 @@ const Aufgeklappt = () => {
     </Blick>
   );
 };
-const Konzert = () => {
+/** Haltestellen und Dorf mitten in der Menge; termin: Logo, Datum und Ort springen nach vorn */
+const Buehnenbild = ({ termin }) => {
   const { film, t } = useLage();
   const huepf = (n, h) => (film ? h * Math.abs(Math.sin(t * Math.PI * 2 + n)) : 0);
   return (
-    <Terminbild ab={film ? 2.5 : -6}>
+    <Terminbild ab={!termin ? 99 : film ? 0.7 : -6}>
       {[
         ['Tokio', 300, 1050, -5],
         ['Paris', 520, 1070, 6],
         ['New York', 1420, 1065, 5],
         ['Lagos', 1640, 1050, -6],
+        ...(termin ? [[null, 960, 1060, 4]] : []),
       ].map(([ort, x, y, dreh], i) => (
         <Schild
           key={x}
@@ -980,6 +984,8 @@ const Konzert = () => {
     </Terminbild>
   );
 };
+const Konzert = () => <Buehnenbild />;
+const Termin = () => <Buehnenbild termin />;
 
 /* ---------- 8. Umsteigen ---------- */
 
@@ -1218,7 +1224,7 @@ export const SZENEN = [
           [KM, 'Viel zu viel Besuch.'],
           [KM, 'Kein Schild, kein Halt.'],
           [BM, 'Un wenn doch einer hält?'],
-          [KM, 'Woran denn?'],
+          [KM, 'Woran denn, du Flusensieb?'],
         ],
       ],
       [
@@ -1265,9 +1271,8 @@ export const SZENEN = [
         Blinken,
         'Der Fahrer blinkt. Alle Busse der Welt blinken auch.',
         [
-          [ER, 'Die wollen ein Rennen.'],
+          [ER, 'Die blinken. Die wollen ein Rennen.'],
           [SIE, 'Dann kriegen die ein Rennen.'],
-          [ER, 'Ich schwöre.'],
         ],
       ],
       [
@@ -1275,7 +1280,7 @@ export const SZENEN = [
         NichtsSehen,
         'Es rumpelt.',
         [
-          [KM, 'Ich seh das Problem net.'],
+          [KM, 'Ich seh das Problem net, Gurkenmatratze.'],
           [BM, 'Ich seh gar nix.'],
           [KM, 'Eben.'],
         ],
@@ -1293,12 +1298,12 @@ export const SZENEN = [
       ['Halbnah', Striche, 'Der Bürgermeister führt Buch.', [['Bürgermeister', 'Vierhundertelf.']]],
       [
         'Halbtotale',
-        DritteRunde,
-        'Keiner gibt nach. Es geht in die nächste Runde.',
+        FalscherBus,
+        'Der Strich galt dem falschen Bus. Die Oma sieht es sofort.',
         [
           ['Bürgermeister', 'War das Paris?'],
-          ['Oma', 'Das war Paris. Runde vierhundertzwölf.'],
-          ['Bürgermeister', 'Junge, Junge, Junge.'],
+          ['Oma', 'Das war Lima.'],
+          ['Bürgermeister', 'Dann fang ich noch mal an.'],
         ],
       ],
       [
@@ -1321,7 +1326,7 @@ export const SZENEN = [
       [
         'Von hinten',
         LeereBuehne,
-        'Das Festival ist bereit, die Bühne ist leer.',
+        'Das Festival ist bereit, der Platz ist voll, die Bühne ist leer.',
         [['Crew', 'Der Vibe ist da, aber die Band ist offline.']],
       ],
       [
@@ -1377,7 +1382,11 @@ export const SZENEN = [
         'Die Oma findet die Diebe. Beide purzeln heraus und machen sich davon. Dass dem breiden Muff das H im Fell steckt, merkt keiner.',
         [['Oma', 'Jeff dich.']],
       ],
-      ['Totale', Konzert, 'Acht Uhr. Die Band spielt, die Haltestellen tanzen mit. Der Termin.'],
+      [
+        'Totale',
+        Konzert,
+        'Acht Uhr. Die Band spielt, die Haltestellen tanzen mitten in der Menge.',
+      ],
     ],
   },
   {
@@ -1412,7 +1421,7 @@ export const SZENEN = [
         'Totale',
         AlleHalten,
         'Ein Bus hält. Dann noch einer. Dann alle. Lauter gut gelaunte Leute steigen aus.',
-        [[KM, 'Wieso halten die hier?']],
+        [[KM, 'Wieso halten die hier, du Pfützenknödel?']],
       ],
       [
         'Halbnah',
@@ -1421,6 +1430,16 @@ export const SZENEN = [
         [[BM, 'An uns. Hab ich doch gesagt.']],
       ],
       ['Totale', NaechsterHalt, 'Übrig bleibt eine Haltestelle. Es steht schon jemand an.'],
+    ],
+  },
+  {
+    titel: '10. Der Termin',
+    bilder: [
+      [
+        'Totale',
+        Termin,
+        'Noch einmal das Konzert. Jetzt tanzt auch die Steininger Haltestelle mit. Logo, Datum und Ort.',
+      ],
     ],
   },
 ];

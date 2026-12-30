@@ -31,6 +31,18 @@ const LEUTE = [
   ],
   ...['buerger-3', 'steinbrucharbeiter', 'sanitaeterin', 'buerger-4', 'sparkassenleitung'],
 ];
+/** Vor dem Konzert: Alle warten, niemand hüpft. Gleiche Länge wie POSEN. */
+const RUHIG = [
+  'stehen',
+  'breit',
+  'stehen',
+  'stehen',
+  'breit',
+  'stehen',
+  'stehen',
+  'winken',
+  'breit',
+];
 const POSEN = ['jubel', 'rock', 'faust', 'jubel', 'winken', 'stehen', 'jubel', 'peace', 'breit'];
 
 /**
@@ -65,7 +77,7 @@ const PLAETZE = (() => {
         x,
         y: scheitel + hoehe + (z('y') - 0.5) * 22,
         hoehe: hoeheVon(name, hoehe),
-        pose: POSEN[Math.floor(z('pose') * POSEN.length)],
+        pose: Math.floor(z('pose') * POSEN.length),
         takt: z('takt') * 0.35,
         sprung: 7 + 11 * z('sprung'),
       };
@@ -78,6 +90,7 @@ const PLAETZE = (() => {
  * reihen: welche Reihen, 0 steht direkt an der Bühne, 7 ganz vorn. schlag: Sekunden je Schlag, in dem alle hüpfen.
  * ansicht "vorn" mit gesicht: Blick von der Bühne ins Publikum. luecke [von, bis]: Hier macht die Menge Platz.
  * ohne: Figuren, die in der Szene schon groß vorkommen, an ihrer Stelle steht jemand anderes.
+ * ruhig: Das Publikum wartet noch und steht still.
  */
 export function Menge({
   reihen = [0, 1, 2, 3, 4, 5],
@@ -85,6 +98,7 @@ export function Menge({
   ansicht = 'hinten',
   licht = 'buehne_nacht',
   gesicht,
+  ruhig,
   luecke: [von, bis] = [0, 0],
   ohne = [],
 }) {
@@ -103,9 +117,12 @@ export function Menge({
           ansicht={ansicht}
           licht={licht}
           x={x}
-          y={y - sprung * Math.abs(Math.sin((t / schlag + takt) * Math.PI))}
+          y={y - (ruhig ? 0 : sprung) * Math.abs(Math.sin((t / schlag + takt) * Math.PI))}
           hoehe={hoehe}
-          pose={{ ...poseFuerFrontal(name, pose), ...(gesicht && { gesicht }) }}
+          pose={{
+            ...poseFuerFrontal(name, (ruhig ? RUHIG : POSEN)[pose]),
+            ...(gesicht && { gesicht }),
+          }}
         />
       );
     }),
