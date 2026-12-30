@@ -2,7 +2,7 @@
  * Schnitte und Stimmung je Einstellung im Film, Schlüssel ist die Nummer der Einstellung (ab 1).
  * quer, hoch: [ab Sekunde, x, y, Höhe, Endhöhe, End-x, End-y]; nur [ab] zeigt den Ausschnitt des Storyboards.
  * takt: Sekunden je Schlag, wenn Musik läuft. laune: 'jubel' oder 'starr'. kaut: wer isst. hieb: Zeitpunkt eines
- * einzelnen Trommelschlags. wut: Der kleine Muff bebt beim Sprechen.
+ * einzelnen Trommelschlags. zweier: bewegt sich auf Zweien, siehe film.jsx. wut: Der kleine Muff bebt beim Sprechen.
  */
 /** Sekunden je Schlag, dieselben Werte nutzt die Mischung */
 export const TAKT = {
@@ -27,7 +27,7 @@ export const EINSTELLUNG = {
       [0],
       [3.45, 830, 520, 200],
       [4.9, 1170, 505, 200],
-      [5.85, 985, 545, 190],
+      [5.85, 985, 592, 190],
       [7.7, 1170, 505, 170],
     ],
     hoch: [
@@ -59,17 +59,20 @@ export const EINSTELLUNG = {
     quer: [[0], [1.45, 925, 730, 260]],
     hoch: [[0], [1.45, 925, 740, 480]],
   },
+  29: { zweier: true },
   30: {
+    zweier: true,
     quer: [[0, 925, 420, 220, 680, 940, 530]],
     hoch: [[0, 925, 440, 360, 1080, 890, 540]],
   },
-  34: { takt: TAKT.eins },
+  34: { zweier: true, takt: TAKT.eins },
   37: {
+    zweier: true,
     laune: 'jubel',
     quer: [[0], [1.2, 1225, 745, 240], [3.95, 922, 715, 240], [5.55]],
     hoch: [[0], [1.2, 1225, 745, 430], [3.95, 922, 720, 430], [5.55]],
   },
-  38: { takt: TAKT.schnulze },
+  38: { zweier: true, takt: TAKT.schnulze },
   39: {
     takt: TAKT.schnulze,
     quer: [[0, 1235, 490, 130, 380, 1130, 480]],
@@ -91,14 +94,16 @@ export const EINSTELLUNG = {
       [11.7, 1085, 560, 350, 300],
     ],
   },
-  41: { kaut: ['tuerkisfigur', 'pinkfigur'] },
+  41: { zweier: true, kaut: ['tuerkisfigur', 'pinkfigur'] },
   42: { kaut: ['tuerkisfigur', 'pinkfigur'] },
+  43: { zweier: true },
   44: {
     kaut: ['tuerkisfigur'],
     quer: [[0], [2.9, 735, 440, 95], [5]],
     hoch: [[0], [2.9, 740, 427, 185], [5]],
   },
   45: {
+    zweier: true,
     laune: 'jubel',
     quer: [[0], [1.15, 1095, 620, 220], [3.25, 1340, 500, 330], [3.85, 1095, 620, 190]],
     hoch: [[0], [1.15, 1095, 620, 400], [3.25, 1340, 500, 560], [3.85, 1095, 620, 350]],
@@ -112,9 +117,9 @@ export const EINSTELLUNG = {
     quer: [[0, 1360, 775, 230, 165]],
     hoch: [[0, 1400, 760, 520, 380]],
   },
-  48: { takt: TAKT.drei },
+  48: { zweier: true, takt: TAKT.drei },
   49: { takt: TAKT.drei },
-  52: { takt: TAKT.solo },
+  52: { zweier: true, takt: TAKT.solo },
   53: { takt: TAKT.solo },
   54: {
     laune: 'jubel',
@@ -122,7 +127,7 @@ export const EINSTELLUNG = {
     hoch: [[0, 960, 480, 760], [4.3]],
   },
   55: { laune: 'jubel' },
-  56: { laune: 'jubel' },
+  56: { zweier: true, laune: 'jubel' },
   57: { laune: 'jubel' },
   58: {
     quer: [[0], [1.6, 1067, 425, 130], [4.35, 1165, 385, 140], [6.05, 848, 360, 150], [8.1]],
@@ -132,14 +137,14 @@ export const EINSTELLUNG = {
     quer: [[0, 1040, 430, 260, 800, 1180, 590]],
     hoch: [[0, 1080, 450, 640, 1080, 1160, 540]],
   },
-  63: { takt: TAKT.party },
+  63: { zweier: true, takt: TAKT.party },
   64: { takt: TAKT.party },
   65: {
     quer: [[0, 1110, 800, 230], [3.35, 1400, 790, 250], [4.7]],
     hoch: [[0, 1180, 800, 420], [3.35, 1400, 770, 480], [4.7]],
     wut: true,
   },
-  68: { laune: 'jubel', hieb: 0.7 },
+  68: { zweier: true, laune: 'jubel', hieb: 0.7 },
   70: {
     quer: [[0, 1403, 850, 150], [4.7]],
     hoch: [[0, 1403, 835, 420], [4.7]],
