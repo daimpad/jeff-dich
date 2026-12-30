@@ -1,5 +1,5 @@
 {
-  "themen": {"tiere": "Tiere und Wesen", "pflanzen": "Pflanzen und Pilze", "instrumente": "Musik", "buehne": "Bühne und Licht", "zeichen": "Zeichen", "vulkane": "Vulkane und Steine", "bauten": "Bauten", "technik": "Fahrzeuge und Geräte", "einrichtung": "Einrichtung", "essen": "Essen und Trinken", "festival": "Festivalplatz", "teilhabe": "Teilhabe", "figuren": "Figuren", "weitere": "Weitere"},
+  "themen": {"tiere": "Tiere und Wesen", "pflanzen": "Pflanzen und Pilze", "instrumente": "Musik", "buehne": "Bühne und Licht", "zeichen": "Zeichen", "vulkane": "Vulkane und Steine", "bauten": "Bauten", "technik": "Fahrzeuge und Geräte", "einrichtung": "Einrichtung", "essen": "Essen und Trinken", "festival": "Festivalplatz", "teilhabe": "Teilhabe", "fundstuecke": "Fundstücke", "figuren": "Figuren", "weitere": "Weitere"},
   "elemente": [
     {"id": "biene", "titel": "Biene", "thema": "tiere", "box": [-88, -62, 162, 102], "datei": "bibliothek/biene_{zeit}.svg", "teile": [{"name": "biene", "bewegung": "schwirren"}, {"name": "fluegel", "bewegung": "flattern"}]},
     {"id": "dorfhund", "titel": "Dorfhund mit Halstuch", "thema": "tiere", "box": [-290, -603, 570, 620], "datei": "bibliothek/dorfhund_{zeit}.svg", "teile": [{"name": "schwanz", "bewegung": "pendeln"}, {"name": "kopf", "bewegung": "wittern"}, {"name": "lid", "bewegung": "lid"}, {"name": "braue", "bewegung": "schweben"}, {"name": "ohr_vorn", "bewegung": "ohr"}]},
@@ -161,6 +161,13 @@
     {"id": "rollstuhlpodest", "titel": "Rollstuhlpodest", "thema": "teilhabe", "box": [-200, -285, 515, 295], "datei": "bibliothek/rollstuhlpodest_{zeit}.svg", "teile": [{"name": "banner", "bewegung": "wiegen"}, {"name": "schere", "bewegung": "schere"}, {"name": "plattform", "bewegung": "hub"}]},
     {"id": "ruhezelt", "titel": "Ruhezelt", "thema": "teilhabe", "box": [-160, -258, 320, 271], "datei": "bibliothek/ruhezelt_{zeit}.svg", "teile": [{"name": "fahne", "bewegung": "schaukeln"}, {"name": "flamme", "bewegung": "flackern"}]},
     {"id": "rampe", "titel": "Rampe", "thema": "teilhabe", "box": [-350, -135, 700, 145], "datei": "umgebungen/objekte/rampe_{zeit}.svg", "teile": []},
+    {"id": "code-zettel", "titel": "Ein Stück Code auf Endlospapier", "thema": "fundstuecke", "box": [-120, -82, 244, 168], "datei": "umgebungen/objekte/code-zettel_{zeit}.svg", "teile": []},
+    {"id": "badelatschen", "titel": "Einzelner Badelatschen", "thema": "fundstuecke", "box": [-122, -72, 244, 142], "datei": "umgebungen/objekte/badelatschen_{zeit}.svg", "teile": []},
+    {"id": "fischgraete", "titel": "Fischgräte", "thema": "fundstuecke", "box": [-128, -74, 260, 138], "datei": "umgebungen/objekte/fischgraete_{zeit}.svg", "teile": []},
+    {"id": "gummihuhn", "titel": "Gummihuhn", "thema": "fundstuecke", "box": [-170, -66, 342, 126], "datei": "umgebungen/objekte/gummihuhn_{zeit}.svg", "teile": []},
+    {"id": "kassette", "titel": "Kassette mit Bandsalat", "thema": "fundstuecke", "box": [-122, -74, 256, 188], "datei": "umgebungen/objekte/kassette_{zeit}.svg", "teile": []},
+    {"id": "klopapier", "titel": "Klopapierrolle, angerissen", "thema": "fundstuecke", "box": [-168, -62, 266, 124], "datei": "umgebungen/objekte/klopapier_{zeit}.svg", "teile": []},
+    {"id": "tampon", "titel": "Tampon, unbenutzt", "thema": "fundstuecke", "box": [-104, -44, 288, 86], "datei": "umgebungen/objekte/tampon_{zeit}.svg", "teile": []},
     {"box": null, "teile": [], "id": "limousine", "titel": "Alte Limousine mit zwei Leuten", "thema": "figuren", "datei": "figuren/autoprolls/limousine.svg"},
     {"box": null, "teile": [], "id": "altenpfleger", "titel": "Altenpfleger", "thema": "figuren", "datei": "figuren/rigs/altenpfleger_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "dorf"},
     {"box": null, "teile": [], "id": "auswanderer", "titel": "Auswanderer aus Allscheid, 1852", "thema": "figuren", "datei": "figuren/rigs/auswanderer_front.svg", "steuerung": "figuren/rigs.html", "gruppe": "historisch"},

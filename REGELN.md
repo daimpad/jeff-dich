@@ -58,6 +58,9 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   Kein ganz glatter Comic-Stil, sondern etwas dazwischen, wie anfangs ausprobiert.
 - Belebte Pilze sind gut, aber fein gezeichnet und nicht zu wild.
 - Eine Gitarre hat immer 6 Saiten, ein Bass immer 4.
+- Wo viel leere Fläche zu sehen ist, liegen vereinzelt sinnlose Dinge herum, etwa eine Fischgräte, eine Badewannenente, ein Stück Code
+  oder eine Klopapierrolle. Es sieht ein bisschen schmutzig und verrückt aus, ist aber wohl dosiert: zwei bis drei kleine Stücke je Totale,
+  im Licht der Szene ([`film/src/fundstuecke.jsx`](film/src/fundstuecke.jsx)).
 - Wiederkehrende Elemente kommen aus der [Bibliothek](shared/brand/bibliothek/README.md) und werden nicht neu gebaut.
 
 ## 4. Figuren

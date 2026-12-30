@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-170 -66 342 126">
+<path d="M66 -12C92 -20 110 -16 126 -24L140 -38L142 -26L158 -28L148 -18L160 -10L140 -10C120 -2 96 0 70 4Z" fill="#d98a2b" stroke="#0b1113" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58 14C84 16 100 26 120 24L138 14L136 26L152 30L138 34L144 46L126 38C104 42 78 34 56 30Z" fill="#b86c1c" stroke="#0b1113" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-96 -13C-74 -20 -56 -10 -38 -12C-20 -16 -8 -36 18 -40C50 -44 78 -28 80 0C80 26 54 42 22 39C-6 37 -18 20 -36 13C-56 8 -76 16 -96 9Z" fill="#dcbf62" stroke="#0b1113" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-96 9C-76 16 -56 8 -36 13C-18 20 -6 37 22 39C54 42 80 26 80 0C70 18 44 24 20 19C-4 14 -18 3 -38 1C-58 -1 -78 5 -96 1Z" fill="#9f7f2e"/>
+<path d="M-14 -20C-2 -32 16 -36 34 -33C20 -28 6 -20 -6 -10C-14 -6 -20 -12 -14 -20Z" fill="#f3e2a0"/>
+<path d="M-84 -10C-70 -12 -58 -6 -46 -6" fill="none" stroke="#f3e2a0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 -14C30 -24 54 -18 58 -4C50 -2 48 6 38 6C32 12 20 8 16 2C10 -2 8 -10 14 -14Z" fill="#dcbf62" stroke="#0b1113" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 6l4 2M10 22l4 1M34 20l4 0M54 14l4 -2M-10 -4l4 1M36 -28l4 1M62 -18l3 3" fill="none" stroke="#7d6122" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-112 -28C-120 -42 -110 -50 -102 -42C-102 -56 -88 -56 -88 -42C-80 -48 -72 -40 -80 -26Z" fill="#c23b2a" stroke="#0b1113" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-126 -10C-126 -26 -110 -34 -94 -30C-80 -26 -74 -14 -78 0C-82 14 -98 20 -112 14C-122 10 -126 0 -126 -10Z" fill="#dcbf62" stroke="#0b1113" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-124 0C-118 8 -92 10 -78 0C-82 14 -98 20 -112 14C-118 12 -122 6 -124 0Z" fill="#9f7f2e"/>
+<path d="M-122 -18C-136 -22 -148 -18 -158 -12L-132 -8L-154 4C-142 8 -130 6 -120 0Z" fill="#d98a2b" stroke="#0b1113" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-132 -8L-122 -12L-121 -4Z" fill="#6e1d18"/>
+<path d="M-116 12C-124 20 -122 34 -112 34C-104 32 -104 20 -108 13Z" fill="#c23b2a" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="-101" cy="-13" r="9" fill="#f8f2de" stroke="#0b1113" stroke-width="3.5"/>
+<circle cx="-104" cy="-15" r="3.4" fill="#0b1113"/>
+</svg>
