@@ -38,12 +38,17 @@ const GRILLHUETTE = 'grillhuette_nacht';
 const NAH = 340;
 const Grossaufnahme = createContext(false);
 
-/** Einstellung: Bildmitte und sichtbare Höhe im Querformat; hoch: [x, y, Höhe] im Hochformat. */
+/**
+ * Einstellung: Bildmitte und sichtbare Höhe im Querformat. hoch: [x, y, Höhe] im Hochformat, oder als Objekt nur die
+ * abweichenden Werte. Bei [x, y, Höhe] richtet sich auch die Feinzeichnung nach dem Hochformat.
+ */
 export const Blick = ({ x, y, hoehe, hoch, children }) => {
-  const [hx, hy, hh] = hoch ?? [x, y, Math.min(1080, hoehe * 1.6)];
-  const nah = useFormat() === 'hoch' ? (hh * 1080) / 1920 <= NAH : hoehe <= NAH;
+  const hochkant = useFormat() === 'hoch';
+  const eigen = Array.isArray(hoch);
+  const ziel = eigen ? { x: hoch[0], y: hoch[1], hoehe: hoch[2] } : { x, y, hoehe, ...hoch };
+  const nah = eigen && hochkant ? (ziel.hoehe * 1080) / 1920 <= NAH : hoehe <= NAH;
   return (
-    <Kamera hoch={[{ sek: 0, x: hx, y: hy, hoehe: hh }]} quer={[{ sek: 0, x, y, hoehe }]}>
+    <Kamera hoch={[{ sek: 0, ...ziel }]} quer={[{ sek: 0, x, y, hoehe }]}>
       <Grossaufnahme.Provider value={nah}>{children}</Grossaufnahme.Provider>
     </Kamera>
   );
@@ -1304,7 +1309,7 @@ const AuftrittNah = () => (
 );
 /** Nach dem Pfeifen: betretenes Schweigen, Verwunderung, miese Laune. Niemand hebt den Arm. */
 const AuftrittSchweigen = () => (
-  <Blick x={955} y={600} hoehe={530}>
+  <Blick x={955} y={600} hoehe={530} hoch={[955, 600, 848]}>
     <Gegenblick />
     <Dorf
       stimmung="mies"
@@ -1346,7 +1351,7 @@ const AuftrittTotale = () => (
   </Blick>
 );
 const AuftrittGaehnt = () => (
-  <Blick x={640} y={370} hoehe={270}>
+  <Blick x={640} y={370} hoehe={270} hoch={[640, 370, 432]}>
     <AuftrittSzene />
   </Blick>
 );
@@ -1379,7 +1384,7 @@ const AuftrittSpiegel = () => (
   </Blick>
 );
 const AuftrittPfau = () => (
-  <Blick x={960} y={380} hoehe={170}>
+  <Blick x={960} y={380} hoehe={170} hoch={[960, 380, 272]}>
     <Saal leer>
       <F
         n="pfauenfigur"
@@ -1413,7 +1418,7 @@ const AuftrittPfau = () => (
 );
 /** Nur sein Lächeln */
 const AuftrittLaecheln = () => (
-  <Blick x={960} y={540} hoehe={1080}>
+  <Blick x={960} y={540} hoehe={1080} hoch={[960, 540, 1080]}>
     <Laecheln />
   </Blick>
 );
@@ -1529,7 +1534,7 @@ const RundeEinsHoffnung = () => (
 );
 /** Der Schirm verrutscht: Darunter ist kein Stehlampenfuß, sondern der Schlagzeuger. */
 const RundeEinsSchirm = () => (
-  <Blick x={1000} y={330} hoehe={170}>
+  <Blick x={1000} y={330} hoehe={170} hoch={[1000, 330, 272]}>
     <Saal leer>
       <RundeEinsBuehne hofft rutscht />
     </Saal>
@@ -1905,7 +1910,7 @@ const ZugabeFluestern = () => (
   </Blick>
 );
 const ZugabeVerdutzt = () => (
-  <Blick x={955} y={600} hoehe={530}>
+  <Blick x={955} y={600} hoehe={530} hoch={[955, 600, 848]}>
     <Gegenblick />
     <Dorf
       stimmung="staunen"
@@ -2268,7 +2273,7 @@ const RundeDreiSolo = () => (
 );
 /** Alle halten ein Feuerzeug hoch, niemand geht. */
 const RundeDreiLichter = () => (
-  <Blick x={955} y={640} hoehe={620}>
+  <Blick x={955} y={640} hoehe={620} hoch={[955, 640, 992]}>
     <Gegenblick />
     <Dorf
       stimmung="jubel"
@@ -2283,7 +2288,7 @@ const RundeDreiLichter = () => (
   </Blick>
 );
 const RundeDreiMist = () => (
-  <Blick x={912} y={470} hoehe={180}>
+  <Blick x={912} y={470} hoehe={180} hoch={[912, 470, 288]}>
     <BassSolo mist />
     <Leute
       basis={490}
@@ -2482,7 +2487,7 @@ const PreisBande = () => (
 
 /** Feierlich: Der Mond steht genau hinter seinem Kopf, Licht fällt von oben. */
 const EchoNah = () => (
-  <Blick x={1040} y={420} hoehe={220}>
+  <Blick x={1040} y={420} hoehe={220} hoch={[1040, 420, 352]}>
     <Saal leer>
       <Dunkel deckung={0.45} />
       <R.Gnadenlicht x={1040} y={656} />
@@ -2598,7 +2603,7 @@ const EchoStecker = () => (
 );
 /** An der Rückwand, neben der Tür, hängt schon das nächste Plakat. */
 const EchoPlakat = () => (
-  <Blick x={1270} y={440} hoehe={300}>
+  <Blick x={1270} y={440} hoehe={300} hoch={[1270, 440, 480]}>
     <Gegenblick />
     <Dunkel deckung={0.34} />
     <Tourplakat x={1270} y={438} mass={0.74} dreh={-2} />
@@ -2713,7 +2718,7 @@ const Grillhuette = ({ schlag }) => (
   </Umgebung>
 );
 const EchoDraussen = () => (
-  <Blick x={960} y={650} hoehe={800}>
+  <Blick x={960} y={650} hoehe={800} hoch={[960, 650, 1080]}>
     <Grillhuette />
   </Blick>
 );
@@ -2876,7 +2881,7 @@ const SchlussGesicht = () => (
   </Blick>
 );
 const SchlussTrommel = () => (
-  <Blick x={640} y={820} hoehe={430}>
+  <Blick x={640} y={820} hoehe={430} hoch={[640, 820, 688]}>
     <Grillhuette schlag />
   </Blick>
 );
@@ -2901,7 +2906,7 @@ const SchlussAerger = () => (
 );
 /** Was übrig bleibt: zwei Flusen, auf die gerade ihr eigenes Plakat fällt. */
 const SchlussRest = () => (
-  <Blick x={1400} y={738} hoehe={330}>
+  <Blick x={1400} y={738} hoehe={330} hoch={[1400, 738, 528]}>
     <Saal leer>
       <Dunkel />
       <R.Plakat art={2} x={1405} y={712} mass={1.4} dreh={13} />
