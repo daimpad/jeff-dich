@@ -52,35 +52,82 @@ const Schatten = ({ mass = 1 }) => (
 const SchattenFaellt = () => (
   <Blick quer={[1250, 540, 700]} hoch={[1250, 560, 860]}>
     <K.Haus nacht licht={false}>
-      <Schatten />
+      <G.Regung
+        um={[1250, 1000]}
+        wie={(t) => ({
+          x: G.zug(t, 0.2, 1.9, 900),
+          y: -14 * Math.abs(Math.sin(t * 5)) * (t < 1.9),
+          mass: G.zug(t, 0.2, 2.6, 1.25, 1),
+        })}
+      >
+        <Schatten />
+      </G.Regung>
     </K.Haus>
   </Blick>
 );
+/** Erst zaghaft, dann mit Gewalt */
+const RUCK = (t) => (t > 0.4 && t < 1.1 ? 1 : t > 1.6 ? 1.6 + 2.4 * G.zug(t, 1.6, 3.2) : 0);
 const Ruckelt = () => (
   <Blick quer={[1290, 596, 200]} hoch={[1290, 596, 270]}>
-    <K.Haus nacht licht={false} />
-    <Teil>
-      <path
-        d="M1238 552q-14 44 0 88M1222 566q-10 30 0 60M1330 552q14 44 0 88M1346 566q10 30 0 60"
-        fill="none"
-        stroke="#E9B628"
-        strokeWidth={5}
-        strokeLinecap="round"
-      />
-    </Teil>
+    <K.Haus
+      nacht
+      licht={false}
+      ruettelt={(t) => ({
+        dreh: 1.6 * RUCK(t) * Math.sin(t * 37),
+        x: 1.8 * RUCK(t) * Math.sin(t * 51),
+      })}
+    />
+    <G.Regung wie={(t) => ({ weg: !RUCK(t) || Math.sin(t * 37) < -0.5 })}>
+      <Teil>
+        <path
+          d="M1238 552q-14 44 0 88M1222 566q-10 30 0 60M1330 552q14 44 0 88M1346 566q10 30 0 60"
+          fill="none"
+          stroke="#E9B628"
+          strokeWidth={5}
+          strokeLinecap="round"
+        />
+      </Teil>
+    </G.Regung>
   </Blick>
 );
 const Knack = () => (
   <Blick quer={[1290, 590, 240]} hoch={[1290, 590, 480]}>
     <K.Haus nacht licht={false} griff="weg" />
-    <R.Griff lose x={1352} y={612} mass={0.62} dreh={48} />
-    <G.Wort text="Knack" hoch={[1240, 720]} x={1172} y={650} groesse={46} dreh={-10} />
+    <G.Regung
+      um={[1352, 612]}
+      wie={(t) =>
+        t < 0.35
+          ? { x: -70 + 3 * Math.sin(t * 60), y: -16, dreh: -48 + 5 * Math.sin(t * 43) }
+          : {
+              x: -70 + 260 * (t - 0.35),
+              y: -16 - 260 * (t - 0.35) + 1500 * (t - 0.35) ** 2,
+              dreh: -48 + 420 * (t - 0.35),
+            }
+      }
+    >
+      <R.Griff lose x={1352} y={612} mass={0.62} dreh={48} />
+    </G.Regung>
+    <G.Wort
+      ab={0.35}
+      bis={1.5}
+      text="Knack"
+      hoch={[1240, 720]}
+      x={1172}
+      y={650}
+      groesse={46}
+      dreh={-10}
+    />
   </Blick>
 );
 const FensterQuietscht = () => (
   <Blick quer={[430, 560, 620]} hoch={[400, 560, 900]}>
-    <K.Haus nacht licht={false} griff="weg" fenster="offen">
-      <G.Wort text="quiiietsch" x={420} y={286} groesse={54} dreh={-5} />
+    <K.Haus
+      nacht
+      licht={false}
+      griff="weg"
+      fenster={G.useWert('offen', (t) => (t < 0.8 ? 'zu' : 'offen'))}
+    >
+      <G.Wort ab={0.7} bis={2.3} text="quiiietsch" x={420} y={316} groesse={54} dreh={-5} />
     </K.Haus>
   </Blick>
 );
@@ -303,20 +350,47 @@ const Samstagabend = () => (
         blick="rechts"
         pose={seite({ oberarm_nah: 24, unterarm_nah: 70 }, RUHIG)}
       />
-      <A n="buerger-3" x={830} y={1010} blick="rechts" pose={seite({}, ZWEIFEL)} />
-      <A n="oma" x={620} y={1030} blick="rechts" pose={seite({ kopf: 4 }, RUHIG)} />
-      <A n="handwerkerin" x={330} y={1040} blick="rechts" pose={seite({ kopf: -4 }, MIES)} />
+      <A
+        n="buerger-3"
+        wie={(t, s) => G.geht(t, -210, s.dauer + 1)}
+        x={830}
+        y={1010}
+        blick="rechts"
+        pose={seite({}, ZWEIFEL)}
+      />
+      <A
+        n="oma"
+        wie={(t, s) => G.geht(t, -170, s.dauer + 1)}
+        x={620}
+        y={1030}
+        blick="rechts"
+        pose={seite({ kopf: 4 }, RUHIG)}
+      />
+      <A
+        n="handwerkerin"
+        wie={(t, s) => G.geht(t, -240, s.dauer + 1)}
+        x={330}
+        y={1040}
+        blick="rechts"
+        pose={seite({ kopf: -4 }, MIES)}
+      />
     </K.Haus>
   </Blick>
 );
+/** Zweimal prallt sie ab, beim dritten Mal gibt die Tür nach */
+const STOSS = [0.8, 1.7, 2.6];
+const stoss = (t) =>
+  STOSS.reduce((x, ab) => x + 46 * G.zug(t, ab - 0.22, ab) * (1 - G.zug(t, ab, ab + 0.4)), 0) +
+  G.zug(t, 2.6, 3.4, 0, 60);
 const Huefte = () => (
   <Blick quer={[1260, 560, 460]} hoch={[1290, 560, 640]}>
-    <K.Haus nacht griff="weg">
+    <K.Haus nacht griff="weg" offen={G.useWert(false, (t) => t > STOSS[2])}>
       <PA
         n="baeuerin"
         x={1190}
         k={430}
         basis={900}
+        wie={(t) => ({ dx: stoss(t) })}
         pose={tut(
           { oberkoerper: -8, oberarm_links: 24, unterarm_links: 20, ...HAELT_VOR },
           { ...RUHIG, lid: 0.4 },
@@ -324,8 +398,13 @@ const Huefte = () => (
           8,
         )}
       />
-      <R.Schuessel frei x={1172} y={740} mass={0.95} farbe="#8c1f30" name="hu" />
-      <G.Wort text="bumm" x={1392} y={690} groesse={44} dreh={9} />
+      <G.Regung wie={(t) => ({ x: stoss(t) })}>
+        <R.Schuessel frei x={1172} y={740} mass={0.95} farbe="#8c1f30" name="hu" />
+      </G.Regung>
+      <G.Wort ab={0.8} bis={1.5} text="bumm" x={1392} y={690} groesse={44} dreh={9} />
+      <G.Erst ab={1.7} bis={2.4}>
+        <G.Wort ab={1.7} text="bumm" x={1392} y={690} groesse={44} dreh={9} />
+      </G.Erst>
     </K.Haus>
   </Blick>
 );
@@ -333,7 +412,15 @@ const Bleistiftspitzer = () => (
   <Blick quer={[960, 520, 720]} hoch={[960, 540, 1000]} eng={[0.7, 960]}>
     <K.Innen offen>
       <N n="buerger-5" x={1050} y={700} basis={450} pose={tut({ kopf: 2 }, RUHIG, 0)} />
-      <N n="baecker" x={1180} y={760} basis={480} blick="rechts" pose={seite({}, NEUGIER)} />
+      <N
+        n="baecker"
+        wie={(t) => G.geht(t, -190, 1.6, undefined, 480)}
+        x={1180}
+        y={760}
+        basis={480}
+        blick="rechts"
+        pose={seite({}, NEUGIER)}
+      />
       <N n="buerger-2" x={740} y={770} basis={480} blick="links" pose={seite({}, NEUGIER)} />
       <P
         n="lehrer"
@@ -342,7 +429,9 @@ const Bleistiftspitzer = () => (
         basis={860}
         pose={tut(HAELT_VOR, { ...STOLZ, blick_y: 0.8 }, 0, 5)}
       />
-      <R.Bleistift x={825} y={860} mass={0.44} dreh={-12} />
+      <G.Regung um={[825, 860]} wie={(t) => ({ dreh: 13 * Math.sin(t * 9) })}>
+        <R.Bleistift x={825} y={860} mass={0.44} dreh={-12} />
+      </G.Regung>
       <R.Spaene x={880} y={872} mass={0.5} />
     </K.Innen>
   </Blick>
@@ -434,7 +523,10 @@ const Einer = () => (
       <P n="lederfigur" x={860} k={500} basis={860} pose={tut(GESTE.arme_zu, MIES, 0)} />
       <P n="wirtin" x={1120} k={530} basis={860} pose={tut({}, { ...RUHIG, lid: 0.6 }, 0.3, 6)} />
       <P n="altenpfleger" x={1340} k={500} basis={860} pose={tut({}, BETRETEN, 0)} />
-      <G.Wort text="klatsch" x={960} y={350} groesse={50} dreh={-6} />
+      <G.Wort ab={0.35} bis={0.85} text="klatsch" x={960} y={350} groesse={50} dreh={-6} />
+      <G.Erst ab={1} bis={1.5}>
+        <G.Wort ab={1} text="klatsch" x={960} y={350} groesse={50} dreh={-6} />
+      </G.Erst>
     </K.Innen>
   </Blick>
 );
@@ -553,7 +645,14 @@ const DrehtSichUm = () => (
   <Blick quer={[960, 610, 300]} hoch={[960, 590, 460]}>
     <K.Saal kette={false}>
       <R.Tafel x={960} y={1140} b={1500} h={290} t={70} />
-      <R.Topf x={960} y={810} mass={1.2} offen />
+      <R.Topf
+        x={960}
+        y={810}
+        mass={1.2}
+        offen
+        auge={G.useWert(0, (t) => G.zug(t, 0.6, 1.9, 1.3, 0))}
+        lid={G.useWert(0, (t) => (t > 2.2 && t < 2.34 ? 1 : 0))}
+      />
     </K.Saal>
   </Blick>
 );
@@ -660,7 +759,7 @@ const Krank = () => (
   </Blick>
 );
 const Fruehdienst = () => (
-  <Blick quer={[960, 620, 860]} hoch={[960, 580, 1000]} eng={[0.44, 960]}>
+  <Blick quer={[960, 620, 860]} hoch={[960, 580, 1000]} eng={[0.66, 960]}>
     <K.Saal>
       <N n="buerger-5" x={420} y={860} basis={460} blick="rechts" pose={seite({}, RUHIG)} />
       <N n="direktorin" x={1500} y={870} basis={460} blick="links" pose={seite({}, RUHIG)} />
@@ -681,7 +780,12 @@ const Fruehdienst = () => (
         pose={seite({ oberarm_nah: 60, unterarm_nah: 50, hand_form_nah: 'zeigen' }, REDET)}
       />
       <K.Buffet y={1010} mass={0.86} hub={0} />
-      <R.Augen x={960} y={968} paare={[[-14, 0, 0.9]]} />
+      <G.Regung
+        um={[960, 968]}
+        wie={(t) => ({ sy: t % 2.7 < 0.13 ? 0.08 : 1, x: 5 * Math.sin(Math.floor(t * 0.9) * 2) })}
+      >
+        <R.Augen x={960} y={968} paare={[[-14, 0, 0.9]]} />
+      </G.Regung>
     </K.Saal>
   </Blick>
 );
@@ -725,23 +829,25 @@ const DahinZurueck = () => (
   <Blick quer={[960, 700, 460]} hoch={[960, 690, 640]}>
     <K.Saal kette={false}>
       <R.Tafel x={960} y={960} b={1500} h={560} t={70} mass={1.02} hub={undefined} />
-      <Teil x={960} y={968}>
-        <path
-          d="M-330 0Q-300 -330 -20 -366Q290 -330 340 0Z"
-          fill="#0b1512"
-          stroke="#0b1113"
-          strokeWidth={7}
-        />
-      </Teil>
-      <Klein x={960} y={950} bild="meckert_vorn" mass={1.05} />
-      <Teil x={960} y={968}>
-        <path
-          d="M-350 4Q-320 -350 -20 -390Q310 -350 362 4L322 4Q280 -300 -20 -340Q-280 -300 -306 4Z"
-          fill="#cbbf9c"
-          stroke="#0b1113"
-          strokeWidth={7}
-        />
-      </Teil>
+      <G.Regung um={[960, 968]} wie={(t) => ({ sy: G.zug(t, 0.15, 0.7, 0.02, 1), weg: t < 0.15 })}>
+        <Teil x={960} y={968}>
+          <path
+            d="M-330 0Q-300 -330 -20 -366Q290 -330 340 0Z"
+            fill="#0b1512"
+            stroke="#0b1113"
+            strokeWidth={7}
+          />
+        </Teil>
+        <Klein x={960} y={950} bild="meckert_vorn" mass={1.05} />
+        <Teil x={960} y={968}>
+          <path
+            d="M-350 4Q-320 -350 -20 -390Q310 -350 362 4L322 4Q280 -300 -20 -340Q-280 -300 -306 4Z"
+            fill="#cbbf9c"
+            stroke="#0b1113"
+            strokeWidth={7}
+          />
+        </Teil>
+      </G.Regung>
     </K.Saal>
   </Blick>
 );
@@ -777,9 +883,14 @@ const NurNetter = () => (
 const DeckeFaellt = () => (
   <Blick quer={[960, 800, 480]} hoch={[1090, 760, 880]}>
     <K.Saal kette={false}>
-      <R.Tafel x={960} y={990} b={1700} h={620} t={70} />
+      <G.Regung
+        um={[960, 990]}
+        wie={(t) => ({ sy: 1 - 0.05 * Math.exp(-t * 3) * Math.cos(t * 17) })}
+      >
+        <R.Tafel x={960} y={990} b={1700} h={620} t={70} />
+      </G.Regung>
       <R.Sandalen x={1090} y={1010} mass={0.8} />
-      <G.Wort text="flapp" hoch={[930, 780]} x={800} y={860} groesse={60} dreh={-8} />
+      <G.Wort ab={0.12} text="flapp" hoch={[930, 780]} x={800} y={860} groesse={60} dreh={-8} />
     </K.Saal>
   </Blick>
 );

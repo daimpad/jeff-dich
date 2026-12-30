@@ -78,9 +78,22 @@ das, bitte die Bedingungen erneut prüfen.
 
 ## Der Reifen
 
-`clips/der-reifen.jsx`, 3:37 Minuten, bewegte Fassung zur Leitspur, noch nicht zur Veröffentlichung. Bilder, Kulissen und Requisiten liegen in
+`clips/der-reifen.jsx`, 3:47 Minuten, Zeiten nach den aufgenommenen Stimmen. Bilder, Kulissen und Requisiten liegen in
 `src/der-reifen/`. `clips/der-reifen-storyboard.jsx` zeigt dieselben Bilder still: `von(bild, film)` aus `lauf.jsx` hält beide Werte nebeneinander.
-Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Folge vor der Stille in `film.jsx`. `zeiten.json` schreibt das Skript der Leitspur in der Projektablage, nicht von Hand ändern.
+Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Folge vor der Stille in `film.jsx`. `zeiten.json` und die Schnittzeiten rechnet
+`ton-final/plan.py` in der Projektablage aus den Längen der Aufnahmen, `zeiten.json` nicht von Hand ändern.
+
+## Lost in Translation
+
+`clips/lost-in-translation.jsx`, 6:53 Minuten. Die 121 Einstellungen stehen in `src/lost-in-translation/bilder.jsx` und dienen auch dem
+Storyboard: Ohne `MitLage` außen herum bleiben sie still, im Film bewegt sie `useSpiel()` aus `leben.jsx`. `zeiten.js` rechnet `ton/plan.py`
+in der Projektablage aus den Längen der Aufnahmen, nicht von Hand ändern.
+
+## Die große Integration
+
+`clips/grosse-integration.jsx`, 13:10 Minuten. Bilder, Kulissen und Requisiten liegen in `src/grosse-integration/`,
+`clips/grosse-integration-storyboard.jsx` zeigt dieselben Bilder still. `spiel.jsx` gibt jeder Einstellung ihre Sätze und Zeiten.
+`zeiten.js` und `schnitte.js` schreiben die Skripte in der Projektablage, nicht von Hand ändern.
 
 ## Danke fürs Holz
 

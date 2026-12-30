@@ -61,8 +61,9 @@ function ausschnitt({ t, dauer, schnitte }, hochkant, bild) {
 /**
  * Einstellung: Bildmitte und sichtbare Höhe im Querformat. hoch: [x, y, Höhe] im Hochformat, oder als Objekt nur die
  * abweichenden Werte. Bei [x, y, Höhe] richtet sich auch die Feinzeichnung nach dem Hochformat.
+ * fahrt: Wegpunkte einer Kamerafahrt statt des festen Ausschnitts, siehe Kamera.jsx.
  */
-export const Blick = ({ x, y, hoehe, hoch, children }) => {
+export const Blick = ({ x, y, hoehe, hoch, fahrt = [], children }) => {
   const hochkant = useFormat() === 'hoch';
   const film = useFilm();
   const eigen = Array.isArray(hoch);
@@ -79,7 +80,10 @@ export const Blick = ({ x, y, hoehe, hoch, children }) => {
   }
   const nah = eigen && hochkant ? (ziel.hoehe * 1080) / 1920 <= NAH : hoehe <= NAH;
   return (
-    <Kamera hoch={[{ sek: 0, ...ziel }]} quer={[{ sek: 0, x, y, hoehe }]}>
+    <Kamera
+      hoch={fahrt.length ? fahrt : [{ sek: 0, ...ziel }]}
+      quer={fahrt.length ? fahrt : [{ sek: 0, x, y, hoehe }]}
+    >
       <Grossaufnahme.Provider value={nah}>{children}</Grossaufnahme.Provider>
     </Kamera>
   );

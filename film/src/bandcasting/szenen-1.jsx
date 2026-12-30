@@ -1,14 +1,16 @@
 import { Fundstueck } from '../fundstuecke.jsx';
 import { Element } from '../Element.jsx';
 import { Umgebung } from '../Umgebung.jsx';
-import { Postbote } from '../lost-in-translation/leute.jsx';
+import { Postbote as Brieftraeger } from '../lost-in-translation/leute.jsx';
 import { BETRETEN, FREUDE, GESTE, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
 import { Sabberspur, Teil } from '../musikwettbewerb/requisiten.jsx';
 import { L } from '../weltstadt/strich.js';
 import {
+  Bewegt,
   Blick,
   Breit,
   Klein,
+  Lebt,
   N,
   REDET,
   RUHIG,
@@ -53,7 +55,9 @@ const Postsaal = ({ hinten, mitte, vorn, h = [430, 640, 850], ohne = [] }) => (
   </>
 );
 const Bote = ({ pose, ...mehr }) => (
-  <Postbote
+  <Lebt
+    Teil={Brieftraeger}
+    n="kommissar"
     licht={TAG}
     basis={560}
     pose={
@@ -266,7 +270,9 @@ const Platt = () => (
 const GuteIdee = () => (
   <Blick quer={[1210, 790, 400]} hoch={[1200, 770, 640]}>
     <Aussenwand drinnen={Drin}>
-      <P.Sendung art="paket" i={7} x={1190} y={1000} mass={1.5} dreh={-3} />
+      <Bewegt regie="paeckchen" um={[1190, 1060]}>
+        <P.Sendung art="paket" i={7} x={1190} y={1000} mass={1.5} dreh={-3} />
+      </Bewegt>
       <Breit tag x={1230} y={940} bild="stimmt_zu_halb_links" mass={1} />
       <Sabberspur x1={1120} x2={1240} y={948} dicke={11} />
     </Aussenwand>
@@ -393,7 +399,9 @@ const VonHier = () => (
 const TafelAuf = () => (
   <Blick quer={[960, 560, 900]} hoch={[1010, 560, 1000]} eng={[0.42, 1080]}>
     <Mulde>
-      <R.Systemtafel x={1080} y={990} mass={0.98} />
+      <Bewegt regie="tafel" um={[1080, 990]}>
+        <R.Systemtafel x={1080} y={990} mass={0.98} />
+      </Bewegt>
       <T
         n="lehrer"
         x={620}
@@ -810,14 +818,16 @@ const Traene = () => (
         basis={1080}
         pose={tut(GESTE.hand_am_mund, { braue: 0.9, lid: 0.5, winkel: 0.7 }, 0, 6)}
       />
-      <Teil x={946} y={582} mass={0.5}>
-        <path
-          d="M0 -22Q16 2 10 14Q0 24 -10 14Q-16 2 0 -22Z"
-          fill="#8fbcc0"
-          stroke={L}
-          strokeWidth={3}
-        />
-      </Teil>
+      <Bewegt regie="traene" um={[946, 582]}>
+        <Teil x={946} y={582} mass={0.5}>
+          <path
+            d="M0 -22Q16 2 10 14Q0 24 -10 14Q-16 2 0 -22Z"
+            fill="#8fbcc0"
+            stroke={L}
+            strokeWidth={3}
+          />
+        </Teil>
+      </Bewegt>
     </Showgegen>
   </Blick>
 );

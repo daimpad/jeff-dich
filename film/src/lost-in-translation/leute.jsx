@@ -1,4 +1,4 @@
-import { F } from '../musikwettbewerb/bilder.jsx';
+import { F } from './leben.jsx';
 import * as R from './requisiten.jsx';
 import { L } from '../weltstadt/strich.js';
 
@@ -88,7 +88,9 @@ const Bart = (
   />
 );
 /** Der Enkel: dieselbe Nase, dieselben Ohren, nur sechzig Jahre älter */
-export const Enkel = (props) => <Kostuem n="punkfan" kleide={ALT} traegt={Bart} {...props} />;
+export const Enkel = (props) => (
+  <Kostuem n="punkfan" wer="Alter Herr" kleide={ALT} traegt={Bart} {...props} />
+);
 
 /** Wie F, aber die Umkleide gilt auch in der Großaufnahme */
 function Kostuem({ kleide, ...props }) {

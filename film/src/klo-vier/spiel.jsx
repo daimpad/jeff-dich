@@ -5,13 +5,13 @@ import { klemme, stufe } from '../danke-fuers-holz/helfer.jsx';
 
 /* Bewegung in den Einstellungen: alles aus der Sekunde seit Beginn der Einstellung gerechnet */
 
-/** saetze: [{ wer, von, bis }] der laufenden Einstellung, mal: Durchgang bei wiederkehrenden Bildern */
+/** saetze: [{ wer, von, bis, echt }] der laufenden Einstellung, mal: Durchgang bei wiederkehrenden Bildern */
 export const Spiel = createContext({ saetze: [], mal: 3 });
 
 const SILBE = 0.19;
 
 /** Kennung der Figur, die als erster Gast in die Vier geht und in Lissabon landet */
-export const GAST = 'buerger-5';
+export const GAST = 'buerger-1';
 
 /** t: Sekunde, mal: Durchgang, spricht(wer): kommt zu Wort?, mund(wer): Öffnung 0 bis 1, satz(i): Beginn des Satzes i */
 export function useSpiel() {
@@ -24,7 +24,7 @@ export function useSpiel() {
     mund: (wer) => {
       const s = saetze.find((a) => a.wer === wer && t >= a.von && t < a.bis);
       if (!s) return 0;
-      const n = Math.max(1, Math.round((s.bis - s.von) / SILBE));
+      const n = Math.max(1, Math.round((s.echt ?? s.bis - s.von) / SILBE));
       const u = ((t - s.von) / (s.bis - s.von)) * n;
       // Silben sind verschieden stark, sonst klappert der Mund wie ein Metronom
       return Math.abs(Math.sin(u * Math.PI)) ** 0.7 * (0.72 + 0.28 * Math.sin(Math.floor(u) * 2.4));

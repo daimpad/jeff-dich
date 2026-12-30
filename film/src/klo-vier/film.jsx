@@ -1,57 +1,80 @@
-import { AbsoluteFill, Sequence } from 'remotion';
+import { AbsoluteFill, Freeze, Sequence } from 'remotion';
+import { useSekunde } from '../format.js';
 import { Untertitel } from '../Untertitel.jsx';
 import { SZENEN, TEILE } from './bilder.jsx';
-import { Spiel } from './spiel.jsx';
+import { EINSTELLUNGEN } from './einstellungen.jsx';
+import SCHNITT from './schnitt.json';
+import { Ausschnitt, Spiel } from './spiel.jsx';
 import ZEITEN from './zeiten.json';
+import { FPS, uhr, zeitlinie } from './zeitlinie.js';
 
-/* Ablauf aus zeiten.json (gemessen an den Leitstimmen), Bilder und Sätze aus bilder.jsx */
+/* Film aus der freigegebenen Schnittfolge (einstellungen.jsx), Sätze aus bilder.jsx, Zeiten nach den Aufnahmen */
 
-const FPS = 30;
 const TEXTE = new Map(
   SZENEN.flatMap(({ bilder }) => bilder.map(([, Bild, , saetze = []]) => [Bild, saetze])),
 );
-let ab = 0;
-/** [{ Bild, ab, dauer, mal, saetze: [{ wer, text, von, bis }] }], ab und dauer in Bildern des Films */
-export const ABLAUF = ZEITEN.map(({ bild, dauer, saetze }) => {
+/** [{ bild, Bild, mal, saetze: [{ wer, text, deutsch, von, bis, echt }] }], Zeiten auf der Uhr des Bildes */
+export const ABLAUF = ZEITEN.map(({ bild, saetze }) => {
   const [, name, mal] = bild.match(/^(\D+)(\d?)$/);
   const Bild = TEILE[name];
   const texte = TEXTE.get(Bild);
-  const teil = {
+  return {
     bild,
     Bild,
-    ab,
-    dauer: Math.round(dauer * FPS),
     mal: Number(mal) || undefined,
-    saetze: saetze.map(([von, bis], i) => ({
-      wer: texte[i][0],
-      text: texte[i][1],
-      deutsch: texte[i][2],
-      von,
-      bis,
-    })),
+    saetze: saetze.map(([von, bis, echt], i) => {
+      const [wer, text, deutsch] = texte[i];
+      return { wer, text, deutsch, von, bis, echt };
+    }),
   };
-  ab += teil.dauer;
-  return teil;
 });
-export const DAUER = ab / FPS;
 
-// Untertitel stehen etwas länger als der Satz, aber nie in den nächsten hinein
-const stehen = (saetze, ende) =>
-  saetze.map((s, i) => ({
-    text: s.deutsch ? `${s.text} (${s.deutsch})` : s.text,
-    von: s.von - 0.05,
-    bis: Math.min(s.bis + 0.55, saetze[i + 1]?.von - 0.05 || ende),
-  }));
+const LINIE = zeitlinie(ZEITEN, SCHNITT);
+if (LINIE.length !== EINSTELLUNGEN.length)
+  throw new Error('schnitt.json passt nicht zur Schnittfolge');
+const letzte = LINIE.at(-1);
+export const DAUER = (letzte.ab + letzte.dauer) / FPS;
+
+// Untertitel stehen etwas länger als der Satz, aber nie über den nächsten Schnitt oder Satz hinaus
+const ZEILEN = LINIE.flatMap(({ uhr: name, saetze }) =>
+  saetze.map(({ i, von }) => {
+    const { text, deutsch, echt } = ABLAUF.find((a) => a.bild === name).saetze[i];
+    const ende = von + echt;
+    const schnitt = LINIE.find((l) => (l.ab + l.dauer) / FPS >= ende);
+    return {
+      text: deutsch ? `${text} (${deutsch})` : text,
+      von: von - 0.05,
+      bis: Math.min(ende + 0.45, (schnitt.ab + schnitt.dauer) / FPS),
+    };
+  }),
+).map((z, i, alle) => ({ ...z, bis: Math.min(z.bis, alle[i + 1]?.von ?? z.bis) }));
+
+const NAH = 0.035;
+/** Eine Einstellung: Bild auf seiner Uhr, der Ausschnitt rückt langsam näher oder weiter weg */
+function Einstellung({ nr }) {
+  const s = useSekunde();
+  const { Bild, mal, quer, hoch } = EINSTELLUNGEN[nr];
+  const { uhr: name, dauer, teile } = LINIE[nr];
+  const u = (s * FPS) / dauer;
+  const fahrt = ([x, y, h]) => [x, y, h * (1 - NAH * (h < 1000 && nr % 3 === 2 ? 1 - u : u))];
+  return (
+    <Freeze frame={uhr(teile, s) * FPS}>
+      <Spiel.Provider value={{ saetze: ABLAUF.find((a) => a.bild === name)?.saetze ?? [], mal }}>
+        <Ausschnitt.Provider value={{ quer: fahrt(quer), hoch: fahrt(hoch) }}>
+          <Bild />
+        </Ausschnitt.Provider>
+      </Spiel.Provider>
+    </Freeze>
+  );
+}
 
 export const Film = () => (
   <AbsoluteFill style={{ background: '#0b1113' }}>
-    {ABLAUF.map(({ bild, Bild, ab: von, dauer, mal, saetze }) => (
-      <Sequence key={bild} from={von} durationInFrames={dauer} name={bild}>
-        <Spiel.Provider value={{ saetze, mal }}>
-          <Bild />
-        </Spiel.Provider>
-        <Untertitel zeilen={stehen(saetze, dauer / FPS)} />
+    {LINIE.map(({ ab, dauer }, nr) => (
+      <Sequence key={nr} from={ab} durationInFrames={dauer} name={EINSTELLUNGEN[nr].name}>
+        <Einstellung nr={nr} />
       </Sequence>
     ))}
+    <Untertitel zeilen={ZEILEN} />
   </AbsoluteFill>
 );

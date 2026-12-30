@@ -26,40 +26,64 @@ const sitzt = (n, miene, blick = 0, kopf = 0, mehr) => ({
 
 /* ---------- 11. Alle schuld ---------- */
 
-const Platsch = () => (
-  <Blick quer={[830, 640, 560]} hoch={[820, 620, 860]}>
-    <K.Saal>
-      <Gaeste
-        von={420}
-        bis={1500}
-        y={800}
-        zahl={6}
-        blick="vorn"
-        ab={3}
-        pose={tut({}, STAUNEN, 0)}
-      />
-      <K.Buffet kuhle />
-      <Klein x={814} y={782} bild="meckert_vorn" mass={0.62} />
-      {[
-        [640, 560, 20],
-        [710, 480, -30],
-        [930, 470, 60],
-        [1010, 560, 10],
-        [590, 660, -50],
-        [1050, 680, 40],
-      ].map(([x, y, dreh]) => (
-        <R.Nudel key={x} x={x} y={y} dreh={dreh} mass={1.3} />
-      ))}
-      <G.Wort text="platsch" hoch={[840, 400]} x={1060} y={450} groesse={76} dreh={8} />
-    </K.Saal>
-  </Blick>
-);
+const Platsch = () => {
+  const { film, t } = G.useSpiel();
+  return (
+    <Blick quer={[830, 640, 560]} hoch={[820, 620, 860]}>
+      <K.Saal>
+        <Gaeste
+          von={420}
+          bis={1500}
+          y={800}
+          zahl={6}
+          blick="vorn"
+          ab={3}
+          pose={tut({}, STAUNEN, 0)}
+        />
+        <K.Buffet kuhle={!film || t > 0.62} />
+        <Klein
+          wie={() => ({ dy: -720 * (1 - G.fall(t, 0.2, 0.42)) })}
+          x={814}
+          y={782}
+          bild="meckert_vorn"
+          mass={0.62}
+        />
+        {[
+          [640, 560, 20],
+          [710, 480, -30],
+          [930, 470, 60],
+          [1010, 560, 10],
+          [590, 660, -50],
+          [1050, 680, 40],
+        ].map(([x, y, dreh]) => (
+          <G.Regung
+            key={x}
+            wie={() => {
+              const u = (t - 0.62) / 0.45;
+              return {
+                weg: u < 0,
+                x: (u - 1) * (x - 814),
+                y: (u - 1) * (y - 700) + 260 * (u - 1) * u,
+                dreh: 0,
+              };
+            }}
+          >
+            <R.Nudel x={x} y={y} dreh={dreh} mass={1.3} />
+          </G.Regung>
+        ))}
+        <G.Wort ab={0.62} text="platsch" hoch={[840, 400]} x={1060} y={450} groesse={76} dreh={8} />
+      </K.Saal>
+    </Blick>
+  );
+};
 const JederFuerSich = () => (
   <Blick quer={[960, 590, 460]} hoch={[960, 580, 680]}>
     <K.Saal>
       <R.Schuessel x={960} y={900} mass={2.3} farbe="#8300E9" name="mf" kuhle />
       <Klein x={960} y={800} bild="meckert_vorn" mass={1.2} />
-      <R.Nudel x={975} y={468} mass={2} dreh={-14} />
+      <G.Regung wie={(t) => ({ y: -330 * (1 - G.fall(t, 0, 0.4)) })}>
+        <R.Nudel x={975} y={468} mass={2} dreh={-14} />
+      </G.Regung>
     </K.Saal>
   </Blick>
 );
@@ -130,7 +154,15 @@ const Widerlich = () => (
         <R.Nudel x={1190 + 6} y={545} mass={1.4} dreh={-14} />
       </G.Eng>
       <G.Eng x={990}>
-        <R.Liste x={990} y={600} mass={0.42} dreh={-16} ruecken />
+        <G.Regung
+          um={[990, 600]}
+          wie={(t) => ({
+            x: G.zug(t, 0.4, 0.62, -120),
+            dreh: G.zug(t, 0.4, 0.62, 22) + 2 * Math.sin(t * 23),
+          })}
+        >
+          <R.Liste x={990} y={600} mass={0.42} dreh={-16} ruecken />
+        </G.Regung>
       </G.Eng>
     </K.Saal>
   </Blick>
@@ -165,7 +197,7 @@ const SiehtSieAn = () => (
 const Loescht = () => (
   <Blick quer={[960, 650, 500]} hoch={[960, 640, 700]}>
     <Unterm beine={false}>
-      <R.InOut weg x={960} y={650} mass={0.72} dreh={-7} />
+      <R.InOut weg={G.useWert(true, (t) => t > 0.7)} x={960} y={650} mass={0.72} dreh={-7} />
     </Unterm>
   </Blick>
 );
@@ -202,7 +234,9 @@ const Buendel = () => (
           6,
         )}
       />
-      <Buendelbild x={1010} y={880} breite={250} />
+      <G.Regung wie={(t) => ({ y: G.zug(t, 0.8, 1.7, 90) })}>
+        <Buendelbild x={1010} y={880} breite={250} />
+      </G.Regung>
     </K.Innen>
   </Blick>
 );
@@ -217,9 +251,11 @@ const VanMehren = () => (
         pose={tut({}, { ...REDET, braue: 0, lid: 0.2, winkel: 0.1 }, 0.5, -3)}
       />
       <G.Eng x={1170}>
-        <R.Stuhl x={1220} y={890} mass={1.15} dreh={2} />
+        <G.Regung wie={(t) => ({ y: -110 * (1 - G.fall(t, 0.08, 0.24)) })}>
+          <R.Stuhl x={1220} y={890} mass={1.15} dreh={2} />
+        </G.Regung>
       </G.Eng>
-      <G.Wort text="tock" x={1180} y={520} groesse={54} dreh={7} />
+      <G.Wort ab={0.32} bis={1.4} text="tock" x={1180} y={520} groesse={54} dreh={7} />
     </K.Saal>
   </Blick>
 );
@@ -352,12 +388,22 @@ const So = () => (
         x={960}
         k={430}
         basis={920}
+        wie={(t, s) => G.schenkelschlag(t, s.ab(0) + 0.05)}
         pose={tut(SCHENKEL, { ...REDET, winkel: 0.1 }, 0)}
       />
-      <G.Wort text="SO." hoch={[960, 230]} x={1200} y={560} groesse={150} dreh={-4} />
+      <G.Wort
+        ab={(s) => s.ab(0)}
+        text="SO."
+        hoch={[960, 230]}
+        x={1200}
+        y={560}
+        groesse={150}
+        dreh={-4}
+      />
     </K.Saal>
   </Blick>
 );
+const ZUGLEICH = (t, s) => G.schenkelschlag(t, s.ab(0) + 0.08);
 const AlleSo = () => (
   <Blick quer={[960, 560, 860]} hoch={[960, 570, 1040]} eng={[0.6, 960]}>
     <K.Saal>
@@ -368,6 +414,7 @@ const AlleSo = () => (
         zahl={11}
         blick="vorn"
         basis={440}
+        wie={ZUGLEICH}
         pose={tut(SCHENKEL, REDET)}
       />
       <Gaeste
@@ -378,6 +425,7 @@ const AlleSo = () => (
         ab={5}
         blick="vorn"
         basis={460}
+        wie={ZUGLEICH}
         pose={tut(SCHENKEL, REDET)}
       />
       {[
@@ -390,7 +438,15 @@ const AlleSo = () => (
         'wirtin',
         'crew-1',
       ].map((n, i) => (
-        <N key={n} n={n} x={400 + i * 160} y={940} basis={500} pose={tut(SCHENKEL, REDET)} />
+        <N
+          key={n}
+          n={n}
+          x={400 + i * 160}
+          y={940}
+          basis={500}
+          wie={ZUGLEICH}
+          pose={tut(SCHENKEL, REDET)}
+        />
       ))}
       {[
         [420, 330, 70, -8, [780, 200]],
@@ -399,7 +455,16 @@ const AlleSo = () => (
         [700, 420, 58, 5, [780, 420]],
         [1240, 430, 62, -6, [1140, 420]],
       ].map(([x, y, groesse, dreh, hoch]) => (
-        <G.Wort key={x} text="SO." hoch={hoch} x={x} y={y} groesse={groesse} dreh={dreh} />
+        <G.Wort
+          key={x}
+          ab={(s) => s.ab(0) + (x % 7) * 0.02}
+          text="SO."
+          hoch={hoch}
+          x={x}
+          y={y}
+          groesse={groesse}
+          dreh={dreh}
+        />
       ))}
     </K.Saal>
   </Blick>
@@ -425,6 +490,7 @@ const Hinaus = () => (
       <N n="buerger-5" x={1010} y={710} basis={400} blick="hinten" />
       <N
         n="wirtin"
+        wie={(t) => G.geht(t, -260, 4, undefined, 600)}
         x={700}
         y={930}
         basis={600}
@@ -435,10 +501,13 @@ const Hinaus = () => (
         )}
       />
       <G.Eng x={790}>
-        <R.Schuessel frei x={790} y={705} mass={0.55} name="w" />
+        <G.Regung wie={(t) => ({ x: -260 + 65 * t })}>
+          <R.Schuessel frei x={790} y={705} mass={0.55} name="w" />
+        </G.Regung>
       </G.Eng>
       <N
         n="oma"
+        wie={(t) => G.geht(t, -260, 4, undefined, 600)}
         x={480}
         y={960}
         basis={600}
@@ -449,10 +518,13 @@ const Hinaus = () => (
         )}
       />
       <G.Eng x={570}>
-        <R.Schuessel frei x={570} y={712} mass={0.55} farbe="#8300E9" name="o" />
+        <G.Regung wie={(t) => ({ x: -260 + 65 * t })}>
+          <R.Schuessel frei x={570} y={712} mass={0.55} farbe="#8300E9" name="o" />
+        </G.Regung>
       </G.Eng>
       <N
         n="lederfigur"
+        wie={(t) => G.geht(t, 200, 4, undefined, 600)}
         x={1210}
         y={950}
         basis={600}
@@ -461,6 +533,7 @@ const Hinaus = () => (
       />
       <N
         n="nachbar"
+        wie={(t) => G.geht(t, 200, 4, undefined, 600)}
         x={1560}
         y={960}
         basis={600}
@@ -468,7 +541,9 @@ const Hinaus = () => (
         pose={seite({ oberarm_nah: 60, unterarm_nah: 20 }, RUHIG)}
       />
       <G.Eng x={1370}>
-        <R.Bank x={1370} y={860} b={560} mass={0.9} />
+        <G.Regung wie={(t) => ({ x: 200 - 50 * t })}>
+          <R.Bank x={1370} y={860} b={560} mass={0.9} />
+        </G.Regung>
       </G.Eng>
     </K.Innen>
   </Blick>
@@ -476,40 +551,62 @@ const Hinaus = () => (
 const Schlagzeug = () => (
   <Blick quer={[960, 560, 640]} hoch={[960, 570, 900]} eng={[0.62, 960]}>
     <K.Saal kette={false}>
-      <P
-        n="schlagzeuger"
-        x={960}
-        k={370}
-        basis={800}
-        pose={{
-          ...tut(
-            { oberarm_links: 62, unterarm_links: 88, oberarm_rechts: 62, unterarm_rechts: 88 },
-            LACHT,
-            0,
-            5,
-          ),
-          instrument: 'stick',
-          hand_form: 'faust',
-        }}
+      <G.Regung
+        wie={(t, s) => ({ x: 90 - (180 * t) / s.dauer, y: -9 * Math.abs(Math.sin(t * 4.4)) })}
+      >
+        <P
+          n="schlagzeuger"
+          wie={(t) => ({
+            pose: {
+              unterarm_links: 88 - 34 * Math.max(0, Math.sin(t * 15.7)),
+              unterarm_rechts: 88 - 34 * Math.max(0, -Math.sin(t * 15.7)),
+            },
+          })}
+          x={960}
+          k={370}
+          basis={800}
+          pose={{
+            ...tut(
+              { oberarm_links: 62, unterarm_links: 88, oberarm_rechts: 62, unterarm_rechts: 88 },
+              LACHT,
+              0,
+              5,
+            ),
+            instrument: 'stick',
+            hand_form: 'faust',
+          }}
+        />
+        <Element name="bassdrum" x={960} y={850} mass={1.5} />
+        <P
+          n="gitarrist"
+          x={620}
+          k={430}
+          basis={860}
+          blick="rechts"
+          pose={seite({ oberarm_nah: 40, unterarm_nah: 30, kopf: 6 }, SORGE)}
+        />
+        <P
+          n="bassistin"
+          x={1310}
+          k={470}
+          basis={860}
+          blick="links"
+          pose={seite({ oberarm_nah: 40, unterarm_nah: 30, kopf: 6 }, SORGE)}
+        />
+      </G.Regung>
+      <G.Wort
+        ab={0.4}
+        bis={1.4}
+        text="ba-dumm"
+        x={1190}
+        y={330}
+        groesse={58}
+        hoch={[960, 270]}
+        dreh={-4}
       />
-      <Element name="bassdrum" x={960} y={850} mass={1.5} />
-      <P
-        n="gitarrist"
-        x={620}
-        k={430}
-        basis={860}
-        blick="rechts"
-        pose={seite({ oberarm_nah: 40, unterarm_nah: 30, kopf: 6 }, SORGE)}
-      />
-      <P
-        n="bassistin"
-        x={1310}
-        k={470}
-        basis={860}
-        blick="links"
-        pose={seite({ oberarm_nah: 40, unterarm_nah: 30, kopf: 6 }, SORGE)}
-      />
-      <G.Wort text="ba-dumm" x={1190} y={330} groesse={58} hoch={[960, 270]} dreh={-4} />
+      <G.Erst ab={2}>
+        <G.Wort ab={2} text="ba-dumm" x={1190} y={330} groesse={58} hoch={[960, 270]} dreh={-4} />
+      </G.Erst>
     </K.Saal>
   </Blick>
 );
@@ -620,9 +717,30 @@ const BeideDruecken = () => (
   <Blick quer={[960, 520, 480]} hoch={[960, 530, 700]} eng={[0.8, 940]}>
     <K.Innen>
       <Sabberspur x1={1060} x2={1330} y={716} dicke={9} />
-      <Breit x={1090} y={712} bild="hinten" mass={0.44} hm={0.8} />
-      <Klein x={860} y={704} bild="hinten" mass={0.44} />
-      <G.Wort text="hnnng" hoch={[900, 400]} x={830} y={400} groesse={42} dreh={-8} />
+      <Breit
+        wie={(t) => ({ quetsch: 1 - 0.09 * Math.abs(Math.sin(t * 2.6)) })}
+        x={1090}
+        y={712}
+        bild="hinten"
+        mass={0.44}
+        hm={0.8}
+      />
+      <Klein
+        wie={(t) => ({ quetsch: 1 + 0.12 * Math.sin(t * 9), dreh: 2 * Math.sin(t * 13) })}
+        x={860}
+        y={704}
+        bild="hinten"
+        mass={0.44}
+      />
+      <G.Wort
+        ab={(s) => s.bis(0) + 0.15}
+        text="hnnng"
+        hoch={[900, 400]}
+        x={830}
+        y={400}
+        groesse={42}
+        dreh={-8}
+      />
     </K.Innen>
   </Blick>
 );
@@ -663,13 +781,25 @@ const Hinaussteigen = () => (
                 x={1575}
                 y={730}
                 basis={620}
+                wie={(t) => ({ dy: 14 * Math.sin(t * 5) * (t < 1.7) + G.zug(t, 1.7, 3, 0, 420) })}
                 blick="hinten"
                 pose={{ kopf: 8, oberarm_links: 40, oberarm_rechts: 40 }}
               />
             </div>
           </div>
-          <R.Sandalen x={1575} y={640} mass={0.36} />
-          <G.Wort text="quiiietsch" hoch={[1580, 130]} x={1330} y={210} groesse={44} dreh={-9} />
+          <G.Erst bis={1.7}>
+            <R.Sandalen x={1575} y={640} mass={0.36} />
+          </G.Erst>
+          <G.Wort
+            ab={0.3}
+            bis={1.7}
+            text="quiiietsch"
+            hoch={[1580, 130]}
+            x={1330}
+            y={210}
+            groesse={44}
+            dreh={-9}
+          />
         </>
       }
     />
@@ -721,6 +851,12 @@ const Kaemmt = () => (
       />
       <PA
         n="grossvater"
+        wie={(t) => ({
+          pose: {
+            oberarm_rechts: 86 + 9 * Math.sin(t * 3.4),
+            unterarm_rechts: 62 - 16 * Math.sin(t * 3.4),
+          },
+        })}
         x={1090}
         k={490}
         basis={1000}
@@ -787,10 +923,29 @@ const Fruehschicht = () => (
 const InDenGinster = () => (
   <Blick quer={[520, 600, 860]} hoch={[430, 600, 960]}>
     <K.Haus nacht griff="weg" fenster="offen" ginster={false} kette>
-      <R.Sandalen x={400} y={560} mass={0.55} dreh={172} />
-      <Element name="ginster" zeit="nacht" x={270} y={950} mass={1.3} />
-      <Element name="ginster" zeit="nacht" x={510} y={966} mass={1.45} spiegeln />
-      <G.Wort text="raschel" hoch={[430, 740]} x={720} y={700} groesse={62} dreh={9} />
+      <G.Regung
+        um={[400, 700]}
+        wie={(t) => ({
+          y: -330 * (1 - G.fall(t, 0.25, 0.4)),
+          dreh: G.zug(t, 0.25, 0.65, -50) + 5 * Math.sin(t * 11) * (t > 0.8),
+          weg: t < 0.25,
+        })}
+      >
+        <R.Sandalen x={400} y={560} mass={0.55} dreh={172} />
+      </G.Regung>
+      <G.Regung
+        um={[400, 960]}
+        wie={(t) => ({ dreh: t > 0.6 ? 5 * Math.exp(-(t - 0.6) * 2.4) * Math.sin(t * 26) : 0 })}
+      >
+        <Element name="ginster" zeit="nacht" x={270} y={950} mass={1.3} />
+      </G.Regung>
+      <G.Regung
+        um={[400, 960]}
+        wie={(t) => ({ dreh: t > 0.6 ? 5 * Math.exp(-(t - 0.6) * 2.4) * Math.sin(t * 26) : 0 })}
+      >
+        <Element name="ginster" zeit="nacht" x={510} y={966} mass={1.45} spiegeln />
+      </G.Regung>
+      <G.Wort ab={0.62} text="raschel" hoch={[430, 740]} x={720} y={700} groesse={62} dreh={9} />
     </K.Haus>
   </Blick>
 );
@@ -855,16 +1010,25 @@ const Gabel = () => (
         />
       </Teil>
       <R.Teller x={900} y={650} mass={1.5} />
-      <Teil x={1170} y={690} dreh={62}>
-        <path
-          d="M-9 130L9 130L8 10Q26 -4 26 -30L27 -86L15 -86L14 -36L6 -36L6 -88L-6 -88L-6 -36L-14 -36L-15 -86L-27 -86L-26 -30Q-26 -4 -8 10Z"
-          fill="#c9cfca"
-          stroke="#0b1113"
-          strokeWidth={6}
-          strokeLinejoin="round"
-        />
-      </Teil>
-      <G.Wort text="tick" hoch={[1200, 540]} x={1230} y={560} groesse={34} dreh={6} />
+      <G.Regung
+        um={[1170, 690]}
+        wie={(t) => ({
+          x: G.zug(t, 0.1, 1.4, 70),
+          y: G.zug(t, 0.1, 1.4, -170),
+          dreh: G.zug(t, 0.1, 1.4, 24),
+        })}
+      >
+        <Teil x={1170} y={690} dreh={62}>
+          <path
+            d="M-9 130L9 130L8 10Q26 -4 26 -30L27 -86L15 -86L14 -36L6 -36L6 -88L-6 -88L-6 -36L-14 -36L-15 -86L-27 -86L-26 -30Q-26 -4 -8 10Z"
+            fill="#c9cfca"
+            stroke="#0b1113"
+            strokeWidth={6}
+            strokeLinejoin="round"
+          />
+        </Teil>
+      </G.Regung>
+      <G.Wort ab={1.4} text="tick" hoch={[1200, 540]} x={1230} y={560} groesse={34} dreh={6} />
     </K.Wiese>
   </Blick>
 );
@@ -1031,8 +1195,8 @@ const Raunen = () => (
           pose={tut(i % 2 ? GESTE.hand_am_mund : {}, STAUNEN, i < 2 ? 0.8 : -0.8, i % 2 ? 7 : -7)}
         />
       ))}
-      <G.Wort text="raun" hoch={[800, 270]} x={620} y={330} groesse={54} dreh={-7} />
-      <G.Wort text="raun" hoch={[1110, 300]} x={1310} y={330} groesse={44} dreh={6} />
+      <G.Wort ab={0.2} text="raun" hoch={[800, 270]} x={620} y={330} groesse={54} dreh={-7} />
+      <G.Wort ab={0.6} text="raun" hoch={[1110, 300]} x={1310} y={330} groesse={44} dreh={6} />
     </K.Wiese>
   </Blick>
 );
@@ -1090,6 +1254,7 @@ const DaStehtZiehen = () => (
     <K.Haus nacht griff="weg">
       <PA
         n="lehrer"
+        wie={(t) => ({ dx: 16 * Math.max(0, Math.sin(t * 7)) })}
         x={1130}
         k={560}
         basis={820}
@@ -1102,7 +1267,13 @@ const DaStehtZiehen = () => (
 const StemmtSich = () => (
   <Blick quer={[960, 540, 400]} hoch={[960, 540, 600]}>
     <K.Innen banner={false}>
-      <Klein x={960} y={690} bild="meckert_vorn" mass={0.72} />
+      <Klein
+        wie={(t) => ({ quetsch: 1 + 0.09 * Math.sin(t * 19), dreh: 3 * Math.sin(t * 13) })}
+        x={960}
+        y={690}
+        bild="meckert_vorn"
+        mass={0.72}
+      />
       <G.Wort text="hnnnnng" hoch={[960, 350]} x={1100} y={420} groesse={44} dreh={8} />
       <Teil>
         <path
@@ -1126,7 +1297,7 @@ const Rechnet = () => (
         basis={1100}
         pose={tut(GESTE.hand_am_mund, { ...NEUGIER, blick_y: -0.7, lid: 0.15 }, 0.7, 4)}
       />
-      <G.Wort text="F = m · a" hoch={[960, 240]} x={1140} y={330} groesse={48} dreh={-5} />
+      <G.Wort ab={0.9} text="F = m · a" hoch={[960, 240]} x={1140} y={330} groesse={48} dreh={-5} />
     </K.Haus>
   </Blick>
 );
@@ -1152,6 +1323,7 @@ const AlleSchieben = () => {
             y={960 + (i % 2) * 34}
             basis={600}
             blick="rechts"
+            wie={(t) => ({ dx: 20 * Math.max(0, Math.sin(t * 5.2 - i * 0.12)) })}
             pose={seite(druckt, { ...SORGE, zorn: 0.5, winkel: 0 })}
           />
         ))}
@@ -1173,61 +1345,119 @@ const Platt = ({ x, y, b, h, dreh = 0, mass = 0.7, bild = 'ertappt_vorn' }) => (
     <G.MuffFrei x={x} y={y} mass={mass} bild={bild} />
   </div>
 );
-const TuerFliegtAuf = () => (
-  <Blick quer={[860, 470, 640]} hoch={[770, 500, 1080]}>
-    <K.Innen offen banner={false}>
-      <Platt x={560} y={600} b={1.35} h={1.1} dreh={-5} mass={0.72} />
-      <Teil>
-        <path
-          d="M330 330l-60 -50M560 230v-70M760 250l40 -60M320 560l-70 20"
-          stroke="#E9B628"
-          strokeWidth={12}
-          strokeLinecap="round"
-          fill="none"
-        />
-      </Teil>
-      <G.Wort text="RUMMS" hoch={[770, 160]} x={960} y={240} groesse={92} dreh={-5} />
-      <N n="lehrer" x={910} y={690} basis={400} pose={tut(GESTE.jubel, STAUNEN, 0, 6)} />
-      <N
-        n="lederfigur"
-        x={1040}
-        y={700}
-        basis={400}
-        pose={tut({ oberarm_links: 80, unterarm_links: 20 }, LACHT, -0.4)}
-      />
-    </K.Innen>
-  </Blick>
-);
+const TuerFliegtAuf = () => {
+  const { film, t } = G.useSpiel();
+  const auf = !film || t > 0.4;
+  const wackelt = film && auf ? 12 * Math.exp(-(t - 0.4) * 4) * Math.sin(t * 40) : 0;
+  return (
+    <Blick quer={[860, 470 + wackelt, 640]} hoch={[770, 500 + wackelt, 1080]}>
+      <K.Innen offen={auf} banner={false}>
+        {auf ? (
+          <G.Regung wie={() => ({ x: G.zug(t, 0.4, 0.52, 380), y: G.zug(t, 0.4, 0.52, 90) })}>
+            <Platt x={560} y={600} b={1.35} h={1.1} dreh={-5} mass={0.72} />
+          </G.Regung>
+        ) : (
+          <Klein
+            wie={() => ({ quetsch: 1 + 0.09 * Math.sin(t * 19) })}
+            x={960}
+            y={690}
+            bild="meckert_vorn"
+            mass={0.72}
+          />
+        )}
+        <G.Erst ab={0.4} bis={1.1}>
+          <Teil>
+            <path
+              d="M330 330l-60 -50M560 230v-70M760 250l40 -60M320 560l-70 20"
+              stroke="#E9B628"
+              strokeWidth={12}
+              strokeLinecap="round"
+              fill="none"
+            />
+          </Teil>
+        </G.Erst>
+        <G.Erst ab={0.4}>
+          <G.Wort ab={0.4} text="RUMMS" hoch={[770, 160]} x={960} y={240} groesse={92} dreh={-5} />
+          <N n="lehrer" x={910} y={690} basis={400} pose={tut(GESTE.jubel, STAUNEN, 0, 6)} />
+          <N
+            n="lederfigur"
+            x={1040}
+            y={700}
+            basis={400}
+            pose={tut({ oberarm_links: 80, unterarm_links: 20 }, LACHT, -0.4)}
+          />
+        </G.Erst>
+      </K.Innen>
+    </Blick>
+  );
+};
 const Fussmatte = () => (
   <Blick quer={[960, 800, 440]} hoch={[960, 760, 800]}>
     <K.Innen offen banner={false}>
-      <Platt x={960} y={960} b={1.9} h={0.42} mass={1.05} />
-      <N n="nachbar" x={960} y={900} basis={1500} pose={{ kopf: 0 }} />
-      <G.Wort text="schrubb" hoch={[1065, 600]} x={1230} y={760} groesse={54} dreh={8} />
-      <G.Wort text="schrubb" hoch={[810, 500]} x={690} y={730} groesse={42} dreh={-8} />
-    </K.Innen>
-  </Blick>
-);
-const JeffDich = () => (
-  <Blick quer={[960, 560, 600]} hoch={[960, 580, 900]} eng={[0.6, 960]}>
-    <K.Innen offen banner={false}>
-      <P
-        n="saengerin"
-        x={1210}
-        k={440}
-        basis={960}
-        pose={tut(GESTE.winken('links'), { ...STOLZ, auf: 0.4 }, -0.7, 9)}
+      <G.Regung
+        um={[960, 960]}
+        wie={(t) => ({ sy: 1 + 0.12 * Math.cos(t * 16), x: 9 * Math.sin(t * 8) })}
+      >
+        <Platt x={960} y={960} b={1.9} h={0.42} mass={1.05} />
+      </G.Regung>
+      <N
+        n="nachbar"
+        wie={(t) => ({ dx: 34 * Math.sin(t * 8) })}
+        x={960}
+        y={900}
+        basis={1500}
+        pose={{ kopf: 0 }}
       />
-      <G.Eng x={760}>
-        <Zerstieben x={760} y={800} mass={0.9} alter={0.4} richtung={[-320, -140]} />
-      </G.Eng>
+      <G.Wort ab={0.25} text="schrubb" hoch={[1065, 600]} x={1230} y={760} groesse={54} dreh={8} />
+      <G.Wort ab={0.65} text="schrubb" hoch={[810, 500]} x={690} y={730} groesse={42} dreh={-8} />
     </K.Innen>
   </Blick>
 );
+const JeffDich = () => {
+  const s = G.useSpiel();
+  const platzt = s.bis(0) + 0.25;
+  return (
+    <Blick quer={[960, 560, 600]} hoch={[960, 580, 900]} eng={[0.6, 960]}>
+      <K.Innen offen banner={false}>
+        <P
+          n="saengerin"
+          x={1210}
+          k={440}
+          basis={960}
+          pose={tut(GESTE.winken('links'), { ...STOLZ, auf: 0.4 }, -0.7, 9)}
+        />
+        <G.Eng x={760}>
+          <Zerstieben
+            x={760}
+            y={800}
+            mass={0.9}
+            alter={s.film ? s.t - platzt : 0.4}
+            richtung={[-320, -140]}
+          />
+        </G.Eng>
+        {s.film && s.t < platzt && (
+          <Klein
+            wie={(t) => ({ dreh: 3 * Math.sin(t * 31) * G.zug(t, 0.4, platzt) })}
+            x={760}
+            y={800}
+            bild="ertappt_halb_rechts"
+            mass={0.9}
+          />
+        )}
+      </K.Innen>
+    </Blick>
+  );
+};
 const StecktFest = () => (
   <Blick quer={[400, 520, 560]} hoch={[400, 540, 960]}>
     <K.Haus nacht griff="weg" fenster="offen">
-      <G.Breit x={400} y={668} bild="ratlos_vorn" mass={0.76} />
+      <G.Breit
+        wie={(t) => ({ quetsch: 1 + 0.05 * Math.sin(t * 7), dreh: 2.5 * Math.sin(t * 3.4) })}
+        x={400}
+        y={668}
+        bild="ratlos_vorn"
+        mass={0.76}
+      />
       <Teil>
         <path
           d="M140 470l-46 -12M140 530h-50M660 470l46 -12M660 530h50"
@@ -1240,25 +1470,48 @@ const StecktFest = () => (
     </K.Haus>
   </Blick>
 );
-const DenktZuViel = () => (
-  <Blick quer={[440, 520, 640]} hoch={[430, 540, 960]}>
-    <K.Haus nacht griff="weg" fenster="offen">
-      <Zerstieben
-        x={400}
-        y={560}
-        mass={0.95}
-        alter={0.42}
-        richtung={[260, -160]}
-        farben={FLUSEN_BREIT}
-      />
-      <G.Wort text="pfff" hoch={[430, 160]} x={690} y={300} groesse={74} dreh={7} />
-    </K.Haus>
-  </Blick>
-);
+const DenktZuViel = () => {
+  const { film, t } = G.useSpiel();
+  return (
+    <Blick quer={[440, 520, 640]} hoch={[430, 540, 960]}>
+      <K.Haus nacht griff="weg" fenster="offen">
+        <Zerstieben
+          x={400}
+          y={560}
+          mass={0.95}
+          alter={film ? t - 1.5 : 0.42}
+          richtung={[260, -160]}
+          farben={FLUSEN_BREIT}
+        />
+        {film && t < 1.5 && (
+          <G.Breit
+            wie={() => ({
+              quetsch: 1 + 0.02 * t * Math.sin(t * 40),
+              dreh: 1.6 * t * Math.sin(t * 33),
+            })}
+            x={400}
+            y={668}
+            bild="ratlos_vorn"
+            mass={0.76}
+          />
+        )}
+        <G.Wort ab={1.5} text="pfff" hoch={[430, 160]} x={690} y={300} groesse={74} dreh={7} />
+      </K.Haus>
+    </Blick>
+  );
+};
 const ReinUndRaus = () => (
   <Blick quer={[1250, 560, 820]} hoch={[1250, 580, 960]}>
     <K.Haus nacht offen kette ginster={false}>
-      <A n="lehrer" x={1250} y={880} basis={560} pose={tut(GESTE.jubel, LACHT, 0, 5)} />
+      <G.Regung
+        um={[1250, 830]}
+        wie={(t) => ({
+          mass: 0.86 + 0.14 * Math.cos(t * 3.8),
+          y: -10 * Math.abs(Math.sin(t * 7.6)),
+        })}
+      >
+        <A n="lehrer" x={1250} y={880} basis={560} pose={tut(GESTE.jubel, LACHT, 0, 5)} />
+      </G.Regung>
       <A n="kind-2" x={960} y={960} basis={600} blick="rechts" pose={seite({}, STOLZ)} />
       <A n="altenpfleger" x={1560} y={960} basis={600} blick="links" pose={seite({}, LACHT)} />
     </K.Haus>
@@ -1315,6 +1568,7 @@ const RichtigRum = () => (
     </K.Haus>
   </Blick>
 );
+const STOESSE = [0.8, 1.7, 2.6];
 const Bumm = () => {
   const druckt = { oberarm_nah: 84, unterarm_nah: 8, oberarm_fern: 78, unterarm_fern: 10, kopf: 6 };
   return (
@@ -1328,12 +1582,18 @@ const Bumm = () => {
             y={960 + (i % 2) * 34}
             basis={600}
             blick="rechts"
+            wie={(t) => ({
+              dx: STOESSE.reduce(
+                (x, ab) => x + 30 * G.zug(t, ab - 0.3, ab) * (1 - G.zug(t, ab, ab + 0.35)),
+                -12,
+              ),
+            })}
             pose={seite(druckt, { ...ZWEIFEL, zorn: 0.3 })}
           />
         ))}
-        <G.Wort text="bumm" hoch={[1080, 230]} x={1250} y={330} groesse={96} dreh={-6} />
-        <G.Wort text="bumm" hoch={[1240, 340]} x={1420} y={440} groesse={62} dreh={7} />
-        <G.Wort text="bumm" hoch={[930, 340]} x={1090} y={440} groesse={54} dreh={4} />
+        <G.Wort ab={0.8} text="bumm" hoch={[1080, 230]} x={1250} y={330} groesse={96} dreh={-6} />
+        <G.Wort ab={1.7} text="bumm" hoch={[1240, 340]} x={1420} y={440} groesse={62} dreh={7} />
+        <G.Wort ab={2.6} text="bumm" hoch={[930, 340]} x={1090} y={440} groesse={54} dreh={4} />
       </K.Haus>
     </Blick>
   );
@@ -1343,6 +1603,7 @@ const LiestZiehen = () => (
     <K.Haus griff="neu">
       <PD
         n="lehrer"
+        wie={(t) => ({ dx: G.zug(t, 1.5, 1.9, 0, -34) })}
         x={1090}
         k={520}
         basis={900}
@@ -1395,6 +1656,7 @@ const Reihe = () => (
       drinnen={
         <D
           n="altenpfleger"
+          wie={(t) => ({ dy: G.zug(t, 1, 2.6, 0, 300) })}
           x={400}
           y={800}
           basis={600}
@@ -1403,11 +1665,14 @@ const Reihe = () => (
         />
       }
     >
-      <R.Sandalen x={400} y={770} mass={0.34} hose="#e8e4d6" />
+      <G.Erst bis={1}>
+        <R.Sandalen x={400} y={770} mass={0.34} hose="#e8e4d6" />
+      </G.Erst>
       {['oma', 'wirtin', 'lederfigur', 'nachbar', 'feuerwehrfrau', 'crew-1'].map((n, i) => (
         <Fragment key={n}>
           <D
             n={n}
+            wie={(t, s) => G.geht(t, 110, s.dauer + 0.3, undefined, 540)}
             x={620 + i * 178}
             y={985}
             basis={540}
@@ -1418,14 +1683,16 @@ const Reihe = () => (
             )}
           />
           <G.Eng x={620 + i * 178}>
-            <R.Schuessel
-              frei
-              x={620 + i * 178 - 74}
-              y={778}
-              mass={0.46}
-              name={n}
-              farbe={['#8300E9', '#2f6f63', '#8c1f30', '#E9B628', '#2c5f94', '#a5713c'][i]}
-            />
+            <G.Regung wie={(t, s) => ({ x: 110 - (110 * t) / (s.dauer + 0.3) })}>
+              <R.Schuessel
+                frei
+                x={620 + i * 178 - 74}
+                y={778}
+                mass={0.46}
+                name={n}
+                farbe={['#8300E9', '#2f6f63', '#8c1f30', '#E9B628', '#2c5f94', '#a5713c'][i]}
+              />
+            </G.Regung>
           </G.Eng>
         </Fragment>
       ))}
