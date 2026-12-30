@@ -23,16 +23,16 @@ export const SATZ = {
   },
   noch: { von: 5.7, bis: 6.68, silben: 5, text: 'Brauchst du die noch?' },
   watt: {
-    von: 15.2,
-    bis: 17.92,
+    von: 18.2,
+    bis: 20.95,
     // Watt soll dat werden, wenn et fertisch is?
     formen: 'u i n u n i n u i n zu u i n i n i i ch i ch'.split(' '),
     text: 'Watt soll dat werden, wenn et fertisch is?',
   },
-  holz: { von: 19.7, bis: 20.96, silben: 3, text: 'Danke fürs Holz.' },
-  jeff: { von: 22.05, bis: 23.02, silben: 2, text: 'Jeff dich.' },
-  ihr: { von: 25, bis: 25.51, silben: 2, text: 'Un ihr?' },
-  rein: { von: 25.9, bis: 26.57, silben: 2, text: 'Kommt rein!' },
+  holz: { von: 22.7, bis: 23.96, silben: 3, text: 'Danke fürs Holz.' },
+  jeff: { von: 25.05, bis: 26.02, silben: 2, text: 'Jeff dich.' },
+  ihr: { von: 28, bis: 28.51, silben: 2, text: 'Un ihr?' },
+  rein: { von: 28.9, bis: 29.57, silben: 2, text: 'Kommt rein!' },
 };
 
 // Leise Laute des Muffs, gemessen an der Mischung: ein „E“ im Licht, „O, O, O, O, A“ um die Latten
@@ -55,15 +55,16 @@ export const SCHNITT = {
   hammer: 13.5,
   banane: 14,
   kuh: 14.5,
-  watt: 15.1,
-  fertig: 18,
-  dank: 19.5,
-  stolz: 21.1,
-  jeff: 21.9,
-  schlag: 23.1,
-  finale: 24.5,
-  termin: 27,
+  kette: 15,
+  watt: 18.1,
+  fertig: 21,
+  dank: 22.5,
+  stolz: 24.1,
+  jeff: 24.9,
+  schlag: 26.1,
+  finale: 27.5,
+  termin: 30,
 };
 // Die erste Latte fliegt auf „noch“, bevor jemand antworten kann
 export const PLOPP = 6.5;
-export const SCHLAG = 23.5;
+export const SCHLAG = 26.5;

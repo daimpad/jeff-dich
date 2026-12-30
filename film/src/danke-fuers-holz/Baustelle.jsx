@@ -12,6 +12,7 @@ import { Muff, Zerstieben } from '../Muff.jsx';
 import { useFormat, useSekunde } from '../format.js';
 import {
   Flaeche,
+  Fundstuecke,
   ORT,
   Ort,
   Schild,
@@ -298,14 +299,14 @@ function Klettern({ t }) {
         oberarm_rechts: mische(120, 42, da),
         unterarm_rechts: mische(20, -96, da),
         hand_form: 'faust',
-        kopf: -6 * stufe(t, 19.2, 19.4),
+        kopf: -6 * stufe(t, SCHNITT.fertig + 1.2, SCHNITT.fertig + 1.4),
         mimik: t > SCHLAG + 0.05 ? 'lachen' : 'schmunzeln',
       }}
     />
   );
 }
 
-export const TROMMEL = { x: 92, ab: 19 };
+export const TROMMEL = { x: 92, ab: SCHNITT.fertig + 1 };
 /** Der Schlagzeuger bringt die Bassdrum, setzt sie ab und schlägt einmal zu. */
 function Trommler({ t }) {
   const an = SCHNITT.fertig + 0.1;
@@ -361,7 +362,7 @@ const muffBild = (t) => {
     const n = Math.floor(((t - watt.von) / (watt.bis - watt.von)) * watt.formen.length);
     return `mund_${watt.formen[n]}`;
   }
-  if (t < 19.1) return 'selbstzufrieden_halb_rechts';
+  if (t < SCHNITT.fertig + 1.1) return 'selbstzufrieden_halb_rechts';
   if (t < SATZ.holz.von) return 'gelangweilt_halb_rechts';
   // Er nimmt den Dank ernst, bis der zweite Satz kommt
   return t < SATZ.jeff.von + 0.3 ? 'selbstzufrieden_vorn' : 'ertappt_vorn';
@@ -434,6 +435,7 @@ export function Baustelle() {
       <Wiesenteil name="wald" />
       <Wiesenteil name="wiese" />
       <Ort x={ort.x} y={ort.y} mass={ort.mass}>
+        <Fundstuecke />
         {chaos && (
           <>
             <Bote name="tollenfigur" start={-500} tempo={520} />

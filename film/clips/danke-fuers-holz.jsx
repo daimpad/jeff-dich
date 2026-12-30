@@ -9,6 +9,7 @@ import { Schicht } from '../src/Schicht.jsx';
 import { Terminbild } from '../src/Terminbild.jsx';
 import { Untertitel } from '../src/Untertitel.jsx';
 import { Baustelle } from '../src/danke-fuers-holz/Baustelle.jsx';
+import { Kette } from '../src/danke-fuers-holz/Kette.jsx';
 import { Traeger } from '../src/danke-fuers-holz/Traeger.jsx';
 import { Wiese } from '../src/danke-fuers-holz/Wiese.jsx';
 import { Flaeche, Ort, feder, mund } from '../src/danke-fuers-holz/helfer.jsx';
@@ -16,7 +17,7 @@ import { SATZ, SCHNITT } from '../src/danke-fuers-holz/zeiten.js';
 import { useSekunde } from '../src/format.js';
 import { FARBE } from '../src/schrift.js';
 
-export const dauer = 31;
+export const dauer = 34;
 
 const zeilen = Object.values(SATZ).map((s) => ({ ...s, bis: s.bis + 0.2 }));
 
@@ -117,6 +118,8 @@ export function Clip() {
         <Wiese />
       ) : t < SCHNITT.bauen ? (
         <Traeger />
+      ) : t >= SCHNITT.kette && t < SCHNITT.watt ? (
+        <Kette />
       ) : t < SCHNITT.finale ? (
         <Baustelle />
       ) : (
