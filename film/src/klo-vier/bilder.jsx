@@ -423,7 +423,7 @@ const Muss = () => {
     >
       <Kloplatz rot={[5]}>
         <P
-          n="altenpfleger"
+          n="buerger-6"
           x={KX(3) - 190}
           y={895}
           basis={430}

@@ -1,17 +1,20 @@
 import { random } from 'remotion';
 import { useFormat } from '../format.js';
-import { Postbote } from '../lost-in-translation/leute.jsx';
-import { Laut } from '../lost-in-translation/requisiten.jsx';
+import { Postbote as Brieftraeger } from '../lost-in-translation/leute.jsx';
 import { FREUDE, GESTE, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
 import { LeereGitarre, Standtrommel, Teil } from '../musikwettbewerb/requisiten.jsx';
 import { Terminbild } from '../Terminbild.jsx';
+import { useLage } from '../weltstadt/lage.jsx';
 import { L, duenn, strich } from '../weltstadt/strich.js';
 import * as B from './bands.jsx';
 import {
+  Bewegt,
   Blick,
   Breit,
   Klein,
   LACHT,
+  Laut,
+  Lebt,
   N,
   REDET,
   SORGE,
@@ -22,6 +25,8 @@ import {
   useEng,
 } from './gemeinsam.jsx';
 import * as K from './kulissen.jsx';
+import { useRegie } from './leben.jsx';
+import { FLUSEN_BREIT, Zerstieben } from '../Muff.jsx';
 import * as P from './post.jsx';
 import * as R from './requisiten.jsx';
 import { BmNah, InDieKugel } from './szenen-2.jsx';
@@ -30,6 +35,9 @@ import { SickelNah } from './szenen-1.jsx';
 /* Szenen 10 bis 13: Die schweigende Mehrheit, der Bruch, alle spielen, die Post von gestern */
 
 const { Volk, Showsaal, Showgegen, Oben, Inhalt } = K;
+const Postbote = (props) => (
+  <Lebt Teil={Brieftraeger} n="kommissar" licht="dorfgemeinschaftshaus_nacht" {...props} />
+);
 const V = ({ x, ...mehr }) => <R.Verkleidet x={useEng(x)} {...mehr} />;
 /** Bürste steckt im Ohr (Kopfeinheiten) */
 const IM_OHR = (
@@ -67,9 +75,11 @@ const Wirft = () => (
         )}
       />
       <P.Schmuddelpaket x={760} y={890} mass={0.62} dreh={-17} />
-      <Teil>
-        <path d="M600 994Q760 976 930 994Q850 1012 760 1012Q660 1010 600 994Z" fill="#12180f" />
-      </Teil>
+      <Bewegt regie="paketschatten" um={[760, 994]}>
+        <Teil>
+          <path d="M600 994Q760 976 930 994Q850 1012 760 1012Q660 1010 600 994Z" fill="#12180f" />
+        </Teil>
+      </Bewegt>
     </Showgegen>
   </Blick>
 );
@@ -190,8 +200,22 @@ const Stumm = ({ fliege }) => (
     </Hinterwand>
   </Blick>
 );
-const Gitarre = () => <LeereGitarre x={useEng(560)} y={950} mass={1.25} />;
-const Trommel = () => <Standtrommel x={useEng(1180)} y={960} mass={1.15} />;
+const Gitarre = () => {
+  const x = useEng(560);
+  return (
+    <Bewegt regie="gitarre" um={[x, 950]}>
+      <LeereGitarre x={x} y={950} mass={1.25} />
+    </Bewegt>
+  );
+};
+const Trommel = () => {
+  const x = useEng(1180);
+  return (
+    <Bewegt regie="trommel" um={[x, 960]}>
+      <Standtrommel x={x} y={960} mass={1.15} />
+    </Bewegt>
+  );
+};
 /** Klobürste von Hand zu Hand, von Schulter zu Schulter den Turm hinauf */
 const RAEUBERLEITER = [
   ['schlagzeuger', 372, 0.62],
@@ -321,15 +345,17 @@ const Geschuettelt = () => (
       <K.Kugel x={1000} y={548} dreh={11} fuss={false}>
         <Inhalt zahl={4} muffs={MUFFS_OBEN} mund={0.8} />
       </K.Kugel>
-      <Teil>
-        <path
-          d="M700 380Q650 520 700 680M660 420Q620 530 660 640M1300 420Q1350 560 1300 700M1344 470Q1384 570 1344 660"
-          fill="none"
-          stroke="#f2ead2"
-          strokeWidth={8}
-          strokeLinecap="round"
-        />
-      </Teil>
+      <Bewegt regie="striche" um={[1000, 540]}>
+        <Teil>
+          <path
+            d="M700 380Q650 520 700 680M660 420Q620 530 660 640M1300 420Q1350 560 1300 700M1344 470Q1384 570 1344 660"
+            fill="none"
+            stroke="#f2ead2"
+            strokeWidth={8}
+            strokeLinecap="round"
+          />
+        </Teil>
+      </Bewegt>
       <N
         n="lehrer"
         x={620}
@@ -393,8 +419,10 @@ const Durcheinander = () => (
       [560, 300, 40],
       [1290, 250, -60],
       [1050, 620, 110],
-    ].map(([x, y, d]) => (
-      <Loeffel key={x} x={x} y={y} dreh={d} />
+    ].map(([x, y, d], i) => (
+      <Bewegt key={x} regie={`loeffel${i}`} um={[x, y]}>
+        <Loeffel x={x} y={y} dreh={d} />
+      </Bewegt>
     ))}
   </Blick>
 );
@@ -403,9 +431,11 @@ const Zwickt = () => (
     {GLAS_INNEN}
     <B.Sofaband x={1500} y={760} mass={1.2} dreh={12} tapete={false} art="isst" />
     <R.Verkleidet x={920} y={800} mass={1.3} bild="und_ich_vorn" />
-    <Teil x={1110} y={600} mass={1.6} dreh={-24}>
-      <B.Krebs wuetend />
-    </Teil>
+    <Bewegt regie="krebs" um={[1110, 600]}>
+      <Teil x={1110} y={600} mass={1.6} dreh={-24}>
+        <B.Krebs wuetend />
+      </Teil>
+    </Bewegt>
     <Laut text="Zwick!" x={1060} y={450} groesse={52} farbe="#f2ead2" />
   </Blick>
 );
@@ -477,6 +507,7 @@ const Fuenf = () => (
   </Blick>
 );
 const Bruch = () => {
+  const { knall = 1 } = useRegie('knall');
   const hoch = useFormat() === 'hoch';
   const q = (x) => 960 + (x - 960) * (hoch ? 0.5 : 1);
   return (
@@ -489,6 +520,7 @@ const Bruch = () => {
         <Teil>
           <path d="M810 760L1110 760L1142 840L778 842Z" fill="#6b4424" {...strich} />
           <path
+            transform={`translate(960 540) scale(${knall}) translate(-960 -540)`}
             d="M960 400L1010 250L1040 420L1190 300L1150 460L1320 440L1190 540L1330 640L1150 640L1180 780L1040 690L960 800L890 690L740 780L780 640L590 650L740 540L600 430L780 460L740 300L890 420Z"
             fill="#a9d3c6"
             {...strich}
@@ -576,9 +608,11 @@ const SchildSteht = () => (
         <path d="M948 760L976 760L980 912L944 912Z" fill="#6b4424" {...strich} />
       </Teil>
       <K.Schild x={960} y={690} mass={1.1} zahl={4} />
-      <Teil x={1130} y={890} mass={0.7}>
-        <B.Krebs />
-      </Teil>
+      <Bewegt regie="krebs" um={[1130, 890]}>
+        <Teil x={1130} y={890} mass={0.7}>
+          <B.Krebs />
+        </Teil>
+      </Bewegt>
     </Showsaal>
   </Blick>
 );
@@ -842,33 +876,45 @@ const Welle = () => {
     </Blick>
   );
 };
-const Kugelrund = () => (
-  <Blick quer={[960, 680, 520]} hoch={[960, 660, 860]}>
-    <Showgegen>
-      <P.Lage name="s13c" hoehe={(x) => 560 + Math.sin(x / 90) * 30} mass={1} dunkel={0.2} />
-      <div style={{ position: 'absolute', left: 960, top: 930, scale: '1.12 1.42' }}>
-        <Muffrund />
-      </div>
-      <Teil>
-        {[
-          [650, 520, -40],
-          [1270, 520, 40],
-          [960, 366, 0],
-        ].map(([x, y, d]) => (
-          <g key={x} transform={`translate(${x} ${y}) rotate(${d})`}>
-            <path
-              d="M0 0L0 -44M-34 6L-50 -32M34 6L50 -32"
-              {...strich}
-              stroke="#E42441"
-              strokeWidth={12}
-            />
-          </g>
-        ))}
-      </Teil>
-      <Breit x={1420} y={985} mass={0.9} bild="panik_halb_links" />
-    </Showgegen>
-  </Blick>
-);
+const Kugelrund = () => {
+  const { rund = 1 } = useRegie('rund');
+  return (
+    <Blick quer={[960, 680, 520]} hoch={[960, 660, 860]}>
+      <Showgegen>
+        <P.Lage name="s13c" hoehe={(x) => 560 + Math.sin(x / 90) * 30} mass={1} dunkel={0.2} />
+        <div
+          style={{
+            position: 'absolute',
+            left: 960,
+            top: 930,
+            scale: `${0.8 + 0.32 * rund} ${0.8 + 0.62 * rund}`,
+          }}
+        >
+          <Muffrund />
+        </div>
+        <Bewegt regie="dampf" um={[960, 700]}>
+          <Teil>
+            {[
+              [650, 520, -40],
+              [1270, 520, 40],
+              [960, 366, 0],
+            ].map(([x, y, d]) => (
+              <g key={x} transform={`translate(${x} ${y}) rotate(${d})`}>
+                <path
+                  d="M0 0L0 -44M-34 6L-50 -32M34 6L50 -32"
+                  {...strich}
+                  stroke="#E42441"
+                  strokeWidth={12}
+                />
+              </g>
+            ))}
+          </Teil>
+        </Bewegt>
+        <Breit x={1420} y={985} mass={0.9} bild="panik_halb_links" />
+      </Showgegen>
+    </Blick>
+  );
+};
 const Muffrund = () => <Klein x={0} y={0} mass={1.35} bild="meckert_vorn" />;
 const JeffDich = () => (
   <Blick quer={[960, 580, 330]} hoch={[960, 590, 540]}>
@@ -904,45 +950,67 @@ const Hinaus = () => (
     </K.Aussenwand>
   </Blick>
 );
-const Puff = () => (
-  <Blick quer={[960, 700, 560]} hoch={[960, 680, 860]}>
-    <K.Aussenwand
-      nacht
-      drinnen={
-        <P.Lage name="s13e" von={500} bis={1420} hoehe={() => 240} unten={760} dunkel={0.45} />
-      }
-    >
-      <P.Lage name="s13f" hoehe={(x) => 900 + Math.sin(x / 90) * 26} mass={0.9} />
-      {[
-        [840, 890, ['#a0a29a', '#c3c5bc']],
-        [1100, 900, ['#767240', '#a39d5e']],
-      ].map(([x, y, farben]) => (
-        <Teil key={x} x={x} y={y - 40}>
-          {farben.map((farbe, r) =>
-            Array.from({ length: 9 }, (_, i) => {
-              const w = (i / 9) * 6.283 + r;
-              const g = 62 - r * 24 + random(`puff${x}${i}`) * 16;
-              return (
-                <circle
-                  key={`${r}${i}`}
-                  cx={Math.cos(w) * (74 - r * 34)}
-                  cy={Math.sin(w) * (56 - r * 28)}
-                  r={g * 0.7}
-                  fill={farbe}
-                  stroke={r ? 'none' : L}
-                  strokeWidth={4}
-                />
-              );
-            }),
-          )}
-        </Teil>
-      ))}
-      <Laut text="Puff." x={735} y={775} groesse={64} farbe="#f2ead2" />
-      <Laut text="Puff." x={1030} y={775} groesse={64} farbe="#f2ead2" />
-      <R.Fluse x={965} y={560} mass={2} />
-    </K.Aussenwand>
-  </Blick>
-);
+const Puff = () => {
+  const p = useRegie('puff');
+  const wolken = [
+    [840, 890, ['#a0a29a', '#c3c5bc'], undefined],
+    [1100, 900, ['#767240', '#a39d5e'], FLUSEN_BREIT],
+  ];
+  return (
+    <Blick quer={[960, 700, 560]} hoch={[960, 680, 860]}>
+      <K.Aussenwand
+        nacht
+        drinnen={
+          <P.Lage name="s13e" von={500} bis={1420} hoehe={() => 240} unten={760} dunkel={0.45} />
+        }
+      >
+        <P.Lage name="s13f" hoehe={(x) => 900 + Math.sin(x / 90) * 26} mass={0.9} />
+        {p.alter && (
+          <>
+            <Klein x={840} y={890} mass={0.6} bild="und_ich_vorn" />
+            <Breit x={1100} y={900} mass={0.55} bild="panik_vorn" />
+            {wolken.map(([x, y, , flusen], i) => (
+              <Zerstieben
+                key={x}
+                x={x}
+                y={y}
+                mass={0.8}
+                alter={p.alter[i]}
+                dauer={1.5}
+                richtung={[i ? 260 : -200, -260]}
+                farben={flusen}
+              />
+            ))}
+          </>
+        )}
+        {(p.alter ? [] : wolken).map(([x, y, farben]) => (
+          <Teil key={x} x={x} y={y - 40}>
+            {farben.map((farbe, r) =>
+              Array.from({ length: 9 }, (_, i) => {
+                const w = (i / 9) * 6.283 + r;
+                const g = 62 - r * 24 + random(`puff${x}${i}`) * 16;
+                return (
+                  <circle
+                    key={`${r}${i}`}
+                    cx={Math.cos(w) * (74 - r * 34)}
+                    cy={Math.sin(w) * (56 - r * 28)}
+                    r={g * 0.7}
+                    fill={farbe}
+                    stroke={r ? 'none' : L}
+                    strokeWidth={4}
+                  />
+                );
+              }),
+            )}
+          </Teil>
+        ))}
+        <Laut text="Puff." x={735} y={775} groesse={64} farbe="#f2ead2" />
+        <Laut regie="laut2" text="Puff." x={1030} y={775} groesse={64} farbe="#f2ead2" />
+        <R.Fluse x={965} y={560} mass={2} />
+      </K.Aussenwand>
+    </Blick>
+  );
+};
 const VOLLER_SAAL = (x) => 520 + Math.sin(x / 120) * 22;
 const Flut = () => (
   <Blick quer={[960, 480, 820]} hoch={[880, 500, 1000]}>
@@ -981,6 +1049,8 @@ const BisZumHals = () => (
     </Showgegen>
   </Blick>
 );
+
+const Schluss = () => <Terminbild ab={useLage().film ? 0.5 : -3} />;
 
 const S = 'Sickelzahn';
 const PF = 'Pfauenmensch';
@@ -1241,7 +1311,7 @@ export const TEIL3 = [
         'Der Gitarrist steckt bis zum Hals in Bewerbungen.',
         [['Gitarrist', 'Hoffentlich kriegen wir genügend Bands zusammen.', 'besorgt']],
       ],
-      ['Schlussbild', () => <Terminbild ab={-3} />, 'Der Termin, wie in allen Clips.', []],
+      ['Schlussbild', Schluss, 'Der Termin, wie in allen Clips.', []],
     ],
   },
 ];

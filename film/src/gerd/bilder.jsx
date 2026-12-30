@@ -12,7 +12,10 @@ import {
   STAUNEN,
   tut,
 } from '../musikwettbewerb/bilder.jsx';
-import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
+import { Flaeche, feder, stufe } from '../danke-fuers-holz/helfer.jsx';
+import { useFormat } from '../format.js';
+import { Blick as Ausschnitt } from '../musikwettbewerb/bilder.jsx';
+import { useLage } from '../weltstadt/lage.jsx';
 import { Gestein, KRATER, Risse, Schlund, Traene, Vulkanwiese } from './kulissen.jsx';
 import {
   Autoproll,
@@ -31,7 +34,9 @@ import {
   Schlauchhaufen,
   imHochformat,
 } from './hochformat.jsx';
+import { grollt } from './leben.jsx';
 import * as R from './requisiten.jsx';
+import { DAUER } from './zeiten.js';
 
 const LICHT = 'vulkaneifel_nacht';
 const SAAL = 'dorfgemeinschaftshaus_nacht';
@@ -136,6 +141,7 @@ const OmaKommt = ({ x = 1110, y = 680, hoehe = 520, ruhig }) => (
         x={940}
         y={950}
         basis={490}
+        kommt={ruhig ? undefined : { von: -430, dauer: 0.75 }}
         pose={
           ruhig
             ? seite(REDET, TROCKEN)
@@ -185,6 +191,11 @@ const Fels = ({ x = 1010, y = 680, hoehe = 720 }) => (
     </Vulkanwiese>
   </Blick>
 );
+/** Weg der Träne hangabwärts, Versatz zur gezeichneten Lage */
+const rinnt = ({ film, t, dauer }, von, bis) => {
+  const weg = film ? von + (bis - von) * stufe(t, 0, dauer) : 0;
+  return { dx: 0.5 * weg, dy: 0.87 * weg };
+};
 const Stuhl = ({ x = 930, y = 680, hoehe = 680 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="glut">
@@ -274,27 +285,54 @@ const Sitzung = () => (
     <Laut text="aber! wie? jetzt?" x={760} y={400} groesse={54} dreh={-4} />
   </Saal>
 );
-const Plan = () => (
-  <Saal>
-    <Bauplan x={960} y={520} mass={1.95} dreh={-2} />
-  </Saal>
-);
-const Bau = () => (
-  <Saal>
-    <S n="lehrer" x={690} y={800} basis={400} pose={tut(GESTE.arme_zu, NEUGIER, 0.7)} />
-    <Gerd x={1010} y={925} mass={2.1} bau={1} ruessel="ab" />
-    <Schlauchhaufen x={560} y={985} mass={1.7} />
-    <S
-      n="handwerkerin"
-      blick="links"
-      x={1400}
-      y={950}
-      basis={450}
-      pose={seite({ oberarm_fern: 96, unterarm_fern: 20 }, NEUGIER)}
-    />
-    <S n="tierforscherin" blick="rechts" x={420} y={940} basis={450} pose={seite(ZEIGT, SPRICHT)} />
-  </Saal>
-);
+/* Der Plan klatscht auf den Tisch */
+const Plan = () => {
+  const { film, t } = useLage();
+  const fern = film ? 1 - stufe(t, 0, 0.18) : 0;
+  return (
+    <Saal>
+      <div
+        style={{
+          position: 'absolute',
+          width: 1920,
+          height: 1080,
+          transform: fern ? `scale(${1 + 0.7 * fern}) rotate(${-9 * fern}deg)` : undefined,
+        }}
+      >
+        <Bauplan x={960} y={520} mass={1.95} dreh={-2} />
+      </div>
+    </Saal>
+  );
+};
+/* Nach „Passt, wackelt und hat Luft“ wackelt er wirklich */
+const Bau = () => {
+  const { film, t, ende } = useLage();
+  const seit = film ? t - ende - 0.1 : -1;
+  const wackelt = seit > 0 ? 9 * Math.exp(-seit * 3) * Math.sin(seit * 26) : 0;
+  return (
+    <Saal>
+      <S n="lehrer" x={690} y={800} basis={400} pose={tut(GESTE.arme_zu, NEUGIER, 0.7)} />
+      <Gerd x={1010} y={925} weg={[wackelt, 0]} mass={2.1} bau={1} ruessel="ab" />
+      <Schlauchhaufen x={560} y={985} mass={1.7} />
+      <S
+        n="handwerkerin"
+        blick="links"
+        x={1400}
+        y={950}
+        basis={450}
+        pose={seite({ oberarm_fern: 96, unterarm_fern: 20 }, NEUGIER)}
+      />
+      <S
+        n="tierforscherin"
+        blick="rechts"
+        x={420}
+        y={940}
+        basis={450}
+        pose={seite(ZEIGT, SPRICHT)}
+      />
+    </Saal>
+  );
+};
 const Anschluss = ({ x = 1220, y = 690, hoehe = 680 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
@@ -334,6 +372,11 @@ const Kinder = () => (
   </>
 );
 const Begruessung = () => <Wiedersehen />;
+/* Der Rüssel hebt sich mit dem ersten Ton */
+const RuesselHoch = () => {
+  const { film, t } = useLage();
+  return <Wiedersehen ruessel={film ? stufe(t, 0.6, 1.5) : 'hoch'} laut={!film} />;
+};
 const Verheiratet = ({ x = 1320, y = 700, hoehe = 400 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
@@ -349,8 +392,13 @@ const Verheiratet = ({ x = 1320, y = 700, hoehe = 400 }) => (
     </Vulkanwiese>
   </Blick>
 );
-const Familie = ({ x = 950, y = 690, hoehe = 780, children }) => (
-  <Blick x={x} y={y} hoehe={hoehe}>
+const VOM_HUND = [
+  [0, -400, 60, 0.6],
+  [1.1, 0, 0, 1],
+  [6.8, 0, 0, 0.95],
+];
+const Familie = ({ x = 950, y = 690, hoehe = 780, fahrt = VOM_HUND, children }) => (
+  <Blick x={x} y={y} hoehe={hoehe} fahrt={fahrt}>
     <Vulkanwiese>
       <Kind art="hund" x={560} y={975} mass={0.55} />
       <Kind art="katze" x={880} y={990} mass={0.72} />
@@ -373,69 +421,88 @@ const POSE = {
   kopf: 5,
 };
 /** Er erscheint aus dem Nichts wie eine Heiligenfigur: fester Strahlenkranz, Wölkchen unter den Füßen */
-const Erscheinung = () => (
-  <Blick x={960} y={600} hoehe={700}>
-    <Vulkanwiese>
-      <Flaeche>
-        <g transform="translate(960 610)" stroke="#0b1113" strokeWidth={5} strokeLinejoin="round">
-          {Array.from({ length: 22 }, (_, i) => {
-            const w = (i / 22) * Math.PI * 2 + 0.04 * Math.sin(i * 5);
-            const lang = (i % 2 ? 300 : 385) + 16 * Math.sin(i * 7);
-            const an = (d, l) => `${Math.cos(w + d) * l * 0.82} ${Math.sin(w + d) * l}`;
-            return (
+const Erscheinung = () => {
+  const { film, t } = useLage();
+  const da = film ? feder((t - 0.3) * 0.7) : 1;
+  return (
+    <Blick x={960} y={600} hoehe={700}>
+      <Vulkanwiese>
+        <div
+          style={{
+            position: 'absolute',
+            width: 1920,
+            height: 1080,
+            transformOrigin: '960px 610px',
+            transform: film ? `translateY(${5 * Math.sin(t * 1.8)}px) scale(${da})` : undefined,
+          }}
+        >
+          <Flaeche>
+            <g
+              transform={`translate(960 610) rotate(${film ? 5 * t : 0})`}
+              stroke="#0b1113"
+              strokeWidth={5}
+              strokeLinejoin="round"
+            >
+              {Array.from({ length: 22 }, (_, i) => {
+                const w = (i / 22) * Math.PI * 2 + 0.04 * Math.sin(i * 5);
+                const lang = (i % 2 ? 300 : 385) + 16 * Math.sin(i * 7);
+                const an = (d, l) => `${Math.cos(w + d) * l * 0.82} ${Math.sin(w + d) * l}`;
+                return (
+                  <path
+                    key={i}
+                    d={`M${an(-0.11, 190)}L${an(0.015, lang)}L${an(0.11, 190)}Z`}
+                    fill={i % 2 ? '#F6CF73' : '#E9B628'}
+                  />
+                );
+              })}
               <path
-                key={i}
-                d={`M${an(-0.11, 190)}L${an(0.015, lang)}L${an(0.11, 190)}Z`}
-                fill={i % 2 ? '#F6CF73' : '#E9B628'}
+                d="M-6 -262C96 -266 172 -148 170 -6C172 142 92 258 2 262C-98 260 -172 138 -170 -2C-170 -146 -98 -260 -6 -262Z"
+                fill="#243f86"
               />
-            );
-          })}
-          <path
-            d="M-6 -262C96 -266 172 -148 170 -6C172 142 92 258 2 262C-98 260 -172 138 -170 -2C-170 -146 -98 -260 -6 -262Z"
-            fill="#243f86"
+              <path
+                d="M-4 -238C80 -240 148 -134 148 -4C148 128 82 236 2 238C-84 236 -150 126 -148 -4C-148 -134 -82 -238 -4 -238Z"
+                fill="none"
+                stroke="#E9B628"
+                strokeWidth={6}
+              />
+            </g>
+          </Flaeche>
+          <P
+            n="sickelzahn"
+            x={960}
+            y={850}
+            basis={490}
+            pose={{
+              oberarm_links: 22,
+              unterarm_links: 104,
+              oberarm_rechts: 22,
+              unterarm_rechts: 104,
+              kopf: 7,
+              gesicht: { strahlen: 1, lid: 0.25, blick_y: -1, braue: 0.8, winkel: 0.5 },
+            }}
           />
-          <path
-            d="M-4 -238C80 -240 148 -134 148 -4C148 128 82 236 2 238C-84 236 -150 126 -148 -4C-148 -134 -82 -238 -4 -238Z"
-            fill="none"
-            stroke="#E9B628"
-            strokeWidth={6}
-          />
-        </g>
-      </Flaeche>
-      <P
-        n="sickelzahn"
-        x={960}
-        y={850}
-        basis={490}
-        pose={{
-          oberarm_links: 22,
-          unterarm_links: 104,
-          oberarm_rechts: 22,
-          unterarm_rechts: 104,
-          kopf: 7,
-          gesicht: { strahlen: 1, lid: 0.25, blick_y: -1, braue: 0.8, winkel: 0.5 },
-        }}
-      />
-      <Flaeche>
-        <path
-          d="M806 872C784 868 780 840 804 834C808 812 842 808 854 824C872 806 904 812 910 830C930 814 962 818 970 834C988 816 1022 818 1030 834C1052 818 1084 826 1086 846C1112 846 1118 872 1096 880C1070 892 1040 882 1020 888C980 898 950 884 926 890C888 896 850 886 806 872Z"
-          fill="#d8dfe3"
-          stroke="#0b1113"
-          strokeWidth={5}
-          strokeLinejoin="round"
-        />
-        <path
-          d="M830 866Q850 852 872 862M930 872Q956 856 982 868M1030 866Q1050 854 1070 862"
-          fill="none"
-          stroke="#8b99a3"
-          strokeWidth={4}
-          strokeLinecap="round"
-        />
-      </Flaeche>
-      <Laut text="aaaah" x={1240} y={420} groesse={74} dreh={-8} />
-    </Vulkanwiese>
-  </Blick>
-);
+          <Flaeche>
+            <path
+              d="M806 872C784 868 780 840 804 834C808 812 842 808 854 824C872 806 904 812 910 830C930 814 962 818 970 834C988 816 1022 818 1030 834C1052 818 1084 826 1086 846C1112 846 1118 872 1096 880C1070 892 1040 882 1020 888C980 898 950 884 926 890C888 896 850 886 806 872Z"
+              fill="#d8dfe3"
+              stroke="#0b1113"
+              strokeWidth={5}
+              strokeLinejoin="round"
+            />
+            <path
+              d="M830 866Q850 852 872 862M930 872Q956 856 982 868M1030 866Q1050 854 1070 862"
+              fill="none"
+              stroke="#8b99a3"
+              strokeWidth={4}
+              strokeLinecap="round"
+            />
+          </Flaeche>
+        </div>
+        <Laut text="aaaah" x={1240} y={420} groesse={74} dreh={-8} />
+      </Vulkanwiese>
+    </Blick>
+  );
+};
 const Auftritt = ({ children }) => (
   <Vulkanwiese>
     <P n="pfauenfigur" blick="rechts" x={400} y={900} pose={seite({}, MIES)} />
@@ -448,12 +515,24 @@ const Auftritt = ({ children }) => (
   </Vulkanwiese>
 );
 /* Quer über die Wiese, zwischen Kamera und Sickelzahn hindurch */
-const Hineingeplatzt = () => (
-  <Auftritt>
-    <Autoproll name="limousine" x={760} y={1075} hoehe={640} licht={LICHT} />
-    <Laut text="bumm bumm bumm" x={1130} y={1010} groesse={60} dreh={-6} />
-  </Auftritt>
-);
+const Hineingeplatzt = () => {
+  const { film, t, nummer } = useLage();
+  const faehrt = film && nummer === 41 ? 1750 * (1 - stufe(t, -0.9, 1.5)) : 0;
+  const ruettelt = film ? 1.6 * Math.sin(t * 38) : 0;
+  return (
+    <Auftritt>
+      <Autoproll
+        name="limousine"
+        x={760}
+        y={1075}
+        weg={[faehrt, ruettelt]}
+        hoehe={640}
+        licht={LICHT}
+      />
+      <Laut text="bumm bumm bumm" x={1130} y={1010} groesse={60} dreh={-6} />
+    </Auftritt>
+  );
+};
 const Geschirr = ({ x = 1010, y = 650, hoehe = 340 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
@@ -523,61 +602,71 @@ const KannFliegen = () => (
   </Blick>
 );
 
-/** Ein Ton als Welle: ein Band, das vom Bass weg breiter wird und stärker ausschlägt */
-const welle = ({ von: [x1, y1], bis: [x2, y2], bogen = 2.6 }) => {
+/** Ein Ton als Welle: ein Band, das vom Bass weg breiter wird und stärker ausschlägt; zeit lässt sie wandern */
+const welle = ({ von: [x1, y1], bis: [x2, y2], bogen = 2.6, zeit = 0 }) => {
   const lang = Math.hypot(x2 - x1, y2 - y1);
   const [ex, ey] = [(x2 - x1) / lang, (y2 - y1) / lang];
   const kante = (seite) =>
     Array.from({ length: 49 }, (_, i) => {
       const t = i / 48;
-      const aus = Math.sin(t * bogen * Math.PI * 2) * (6 + 34 * t) + 3 * Math.sin(t * 17 + x1);
+      const aus =
+        Math.sin(t * bogen * Math.PI * 2 - zeit * 11) * (6 + 34 * t) + 3 * Math.sin(t * 17 + x1);
       const quer = aus + seite * (4 + 19 * t);
       return `${(x1 + ex * lang * t - ey * quer).toFixed(1)} ${(y1 + ey * lang * t + ex * quer).toFixed(1)}`;
     });
   return `M${[...kante(-1), ...kante(1).reverse()].join('L')}Z`;
 };
 /* Abgefahrene Riffs: schräge Kamera vor dem Berg, die Töne schlagen als Wellen aus dem Bass */
-const Riffs = () => (
-  <div style={{ position: 'absolute', inset: 0, transform: 'rotate(-7deg) scale(1.2)' }}>
-    <Blick x={715} y={690} hoehe={440}>
-      <Vulkanwiese>
-        <Flaeche>
-          <g transform="translate(140 262) scale(0.8)">
-            {[
-              { von: [650, 650], bis: [262, 410], farbe: '#D8431A' },
-              { von: [770, 566], bis: [1160, 290], farbe: '#F6CF73' },
-              { von: [630, 716], bis: [214, 700], farbe: '#F6CF73' },
-              { von: [790, 660], bis: [1240, 590], farbe: '#D8431A' },
-            ].map(({ farbe, ...lauf }) => (
-              <path
-                key={lauf.von}
-                d={welle(lauf)}
-                fill={farbe}
-                stroke="#07100c"
-                strokeWidth={5}
-                strokeLinejoin="round"
-              />
-            ))}
-          </g>
-        </Flaeche>
-        <P
-          n="bassistin"
-          x={705}
-          y={1010}
-          basis={640}
-          pose={{
-            spiel: { griff: 0.95, schlag: -1 },
-            kopf: -14,
-            gesicht: { braue: -0.2, zorn: 0.9, lid: 0.6, auf: 0.9, zaehne: 1, winkel: 0.6 },
-          }}
-        />
-        <Laut text="dugga" x={420} y={600} groesse={50} dreh={-14} />
-        <Laut text="djent" x={835} y={815} groesse={44} dreh={4} />
-        <Laut name="dugga2" text="dugga" x={440} y={815} groesse={38} dreh={8} />
-      </Vulkanwiese>
-    </Blick>
-  </div>
-);
+const Riffs = () => {
+  const { film, t } = useLage();
+  const kippt = film ? -7 + 2.4 * Math.sin(t * 5.2) : -7;
+  const waechst = film ? feder(t * 0.8) : 1;
+  return (
+    <div style={{ position: 'absolute', inset: 0, transform: `rotate(${kippt}deg) scale(1.2)` }}>
+      <Blick x={715} y={690} hoehe={440}>
+        <Vulkanwiese>
+          <Flaeche>
+            <g transform="translate(140 262) scale(0.8)">
+              {[
+                { von: [650, 650], bis: [262, 410], farbe: '#D8431A' },
+                { von: [770, 566], bis: [1160, 290], farbe: '#F6CF73' },
+                { von: [630, 716], bis: [214, 700], farbe: '#F6CF73' },
+                { von: [790, 660], bis: [1240, 590], farbe: '#D8431A' },
+              ].map(({ farbe, ...lauf }) => (
+                <path
+                  key={lauf.von}
+                  d={welle({
+                    von: lauf.von,
+                    bis: lauf.von.map((v, i) => v + (lauf.bis[i] - v) * Math.max(0.05, waechst)),
+                    zeit: film ? t : 0,
+                  })}
+                  fill={farbe}
+                  stroke="#07100c"
+                  strokeWidth={5}
+                  strokeLinejoin="round"
+                />
+              ))}
+            </g>
+          </Flaeche>
+          <P
+            n="bassistin"
+            x={705}
+            y={1010}
+            basis={640}
+            pose={{
+              spiel: { griff: 0.95, schlag: -1 },
+              kopf: -14 + (film ? 11 * Math.sin((t * Math.PI * 2) / 0.6) : 0),
+              gesicht: { braue: -0.2, zorn: 0.9, lid: 0.6, auf: 0.9, zaehne: 1, winkel: 0.6 },
+            }}
+          />
+          <Laut text="dugga" x={420} y={600} groesse={50} dreh={-14} />
+          <Laut text="djent" x={835} y={815} groesse={44} dreh={4} />
+          <Laut name="dugga2" text="dugga" x={440} y={815} groesse={38} dreh={8} />
+        </Vulkanwiese>
+      </Blick>
+    </div>
+  );
+};
 
 /* ---------- 6. Ein Fisch, seit der Eiszeit ---------- */
 
@@ -628,15 +717,59 @@ const EinTon = ({ x = 1180, y = 640, hoehe = 360 }) => (
     </Vulkanwiese>
   </Blick>
 );
+/** Das Ungeheuer im Film: taucht auf (52), rückt näher (53, 56), holt sich das Fischstäbchen und taucht ab (59) */
+const HAPPS = 0.42;
+const WASSER = 'polygon(0 -200px, 1920px -200px, 1920px 772px, 0 772px)';
+/** Einstellung 59: Es holt das Stäbchen, hält damit kurz inne und taucht dann ab */
+const greift = ({ t, dauer, saetze }) => {
+  const beisst = saetze[0][4] + 0.05;
+  const hin = stufe(t, beisst, beisst + HAPPS);
+  const zurueck = stufe(t, beisst + HAPPS + 0.05, beisst + 1);
+  const weg = stufe(t, saetze[1][4] + 0.05, dauer + 0.3);
+  return {
+    hat: t > beisst + HAPPS,
+    dx: -300 * hin + 160 * zurueck,
+    dy: 58 * (hin - zurueck) + 420 * weg,
+  };
+};
+const Ungeheuer = () => {
+  const { film, t, dauer, nummer, laut, saetze } = useLage();
+  let [dx, dy] = [0, 0];
+  if (film) {
+    dy = 6 * Math.sin(t * 1.3) - 12 * laut('ungeheuer');
+    if (nummer === 52) dy += 210 * (1 - stufe(t, 0.1, 0.9));
+    if (nummer === 53) dx = -34 * stufe(t, 0, 0.4);
+    if (nummer === 56) dx = -60 * stufe(t, 1.2, 2.6);
+    if (nummer === 59) {
+      const griff = greift({ t, dauer, saetze });
+      dx = griff.dx;
+      dy += griff.dy;
+    }
+  }
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        width: 1920,
+        height: 1080,
+        clipPath: film ? WASSER : undefined,
+      }}
+    >
+      <Element name="ungeheuer" x={1720} y={740} weg={[dx, dy]} mass={0.98} spiegeln />
+    </div>
+  );
+};
 const Maar = ({ children }) => (
   <Vulkanwiese maar>
-    <Element name="ungeheuer" x={1720} y={740} mass={0.98} spiegeln />
+    <Ungeheuer />
     {children}
   </Vulkanwiese>
 );
 /** Alle lehnen sich vor dem Ungeheuer zurück, weg vom Wasser */
-const Erschrocken = () =>
-  [
+const Erschrocken = () => {
+  const { film, t, nummer } = useLage();
+  const zurueck = film && nummer === 53 ? stufe(t, 0.1, 0.42) : 1;
+  return [
     ['wirtin', 545, 860, 370, GESTE.haende_am_mund, -9],
     ['schlagzeuger', 870, 845, 345, GESTE.arme_zu, -8],
     ['handwerkerin', 740, 850, 365, GESTE.hand_am_mund, -10],
@@ -644,31 +777,50 @@ const Erschrocken = () =>
     ['buergermeister', 640, 930, 420, GESTE.haende_am_mund, -8],
     ['bassistin', 885, 930, 420, GESTE.hand_am_mund, -11],
   ].map(([n, x, y, basis, geste, dreh]) => (
-    <P key={n} n={n} x={x} y={y} basis={basis} neigung={dreh} pose={tut(geste, BESORGT, 1, -4)} />
+    <P
+      key={n}
+      n={n}
+      x={x}
+      y={y}
+      weg={[46 * (1 - zurueck), 0]}
+      basis={basis}
+      neigung={dreh * zurueck}
+      pose={tut(geste, BESORGT, 1, -4)}
+    />
   ));
-const Forderung = () => (
-  <Maar>
-    <Erschrocken />
-    <P
-      n="sickelzahn"
-      x={1010}
-      y={960}
-      basis={440}
-      pose={{ ...BASSGRIFF, kopf: -7, gesicht: { ...ANGST, blick_x: 1 } }}
-    />
-    <Beute x={1010} y={960} hoehe={440} />
-    <P
-      n="sparkassenleitung"
-      blick="vorn"
-      x={760}
-      y={950}
-      basis={440}
-      pose={tut(HAELT_BRETT, SPRICHT, 0.9)}
-      haelt={BRETT(0.72)}
-    />
-    <Gerd x={290} y={930} mass={1.2} />
-  </Maar>
-);
+};
+/** Vor Angst schlottert er, der Bass mit ihm */
+const useSchlottern = () => {
+  const { film, t } = useLage();
+  return film ? [2.4 * Math.sin(t * 52), 1.1 * Math.sin(t * 67)] : [0, 0];
+};
+const Forderung = () => {
+  const schlottert = useSchlottern();
+  return (
+    <Maar>
+      <Erschrocken />
+      <P
+        n="sickelzahn"
+        x={1010}
+        y={960}
+        weg={schlottert}
+        basis={440}
+        pose={{ ...BASSGRIFF, kopf: -7, gesicht: { ...ANGST, blick_x: 1 } }}
+      />
+      <Beute x={1010} y={960} weg={schlottert} hoehe={440} />
+      <P
+        n="sparkassenleitung"
+        blick="vorn"
+        x={760}
+        y={950}
+        basis={440}
+        pose={tut(HAELT_BRETT, SPRICHT, 0.9)}
+        haelt={BRETT(0.72)}
+      />
+      <Gerd x={290} y={930} mass={1.2} />
+    </Maar>
+  );
+};
 /** Eben wollte er noch der Gerd sein */
 const NichtGerd = ({ x = 1400, y = 610, hoehe = 480 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
@@ -684,66 +836,103 @@ const NichtGerd = ({ x = 1400, y = 610, hoehe = 480 }) => (
   </Blick>
 );
 /** Das Ungeheuer hat ihn an der Hand, er baumelt über dem Wasser; das Maul liegt vor der Hand */
-const Biss = ({ x = 1600, y = 600, hoehe = 480 }) => (
-  <Blick x={x} y={y} hoehe={hoehe}>
-    <Maar>
-      <P
-        n="sickelzahn"
-        x={1475}
-        y={802}
-        basis={470}
-        schatten={false}
-        pose={tut(ABWEHR, { ...ANGST, auf: 0.8 }, 1, 8)}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          width: 1920,
-          height: 1080,
-          clipPath: 'polygon(1600px 300px, 1920px 300px, 1920px 600px, 1600px 545px)',
-        }}
-      >
-        <Element name="ungeheuer" x={1720} y={740} mass={0.98} spiegeln />
-      </div>
-      <Laut text="klirr" x={1400} y={440} groesse={54} dreh={-10} />
-    </Maar>
-  </Blick>
-);
+const Biss = ({ x = 1600, y = 600, hoehe = 480 }) => {
+  const { film, t } = useLage();
+  const baumelt = film ? Math.sin(t * 2.6) : 0;
+  return (
+    <Blick x={x} y={y} hoehe={hoehe}>
+      <Maar>
+        <P
+          n="sickelzahn"
+          x={1475}
+          y={802}
+          weg={[-7 * baumelt, film ? 6 * Math.sin(t * 1.3) : 0]}
+          neigung={film ? 1.6 * baumelt : undefined}
+          basis={470}
+          schatten={false}
+          pose={tut(ABWEHR, { ...ANGST, auf: 0.8 }, 1, 8)}
+        />
+        <div
+          style={{
+            position: 'absolute',
+            width: 1920,
+            height: 1080,
+            clipPath: 'polygon(1600px 300px, 1920px 300px, 1920px 600px, 1600px 545px)',
+          }}
+        >
+          <Ungeheuer />
+        </div>
+        <Laut text="klirr" x={1400} y={440} groesse={54} dreh={-10} />
+      </Maar>
+    </Blick>
+  );
+};
 /** Er ist der Teller: Das Fischstäbchen kommt an der Gabel und bleibt auf seiner Tolle liegen */
-const Angerichtet = ({ x = 1370, y = 640, hoehe = 500, serviert = true }) => (
-  <Blick x={x} y={y} hoehe={hoehe}>
-    <Maar>
-      <P
-        n="wirtin"
-        x={serviert ? 1090 : 990}
-        y={940}
-        basis={470}
-        pose={tut(serviert ? GESTE.zeigen('links') : GESTE.hoch('links'), FREUDE, 0.8)}
-        haelt={
-          serviert ? undefined : { hand: 'hand_links', inhalt: <R.Fischstaebchen mass={0.7} /> }
-        }
-      />
-      <P
-        n="sickelzahn"
-        x={1300}
-        y={950}
-        basis={470}
-        pose={tut({}, { braue: -0.4, lid: 0.3, winkel: -2 }, 1, 0)}
-      />
-      {serviert && <Fischstaebchen gabel={false} x={1303} y={650} mass={0.75} dreh={-4} />}
-    </Maar>
-  </Blick>
-);
+const Angerichtet = ({ x = 1370, y = 640, hoehe = 500, serviert = true }) => {
+  const { film, t, dauer, saetze } = useLage();
+  // Die Gabel hebt sich ins Bild; danach landet das Stäbchen, bis das Ungeheuer es holt
+  const hebt = film && !serviert ? 250 * (1 - stufe(t, 0.1, 0.7)) : 0;
+  const faellt = film && serviert ? -70 * (1 - stufe(t, 0, 0.2)) : 0;
+  const griff = film && serviert ? greift({ t, dauer, saetze }) : {};
+  // Danach steckt es im Maul und geht mit unter
+  const mit = griff.hat ? [griff.dx + 300, griff.dy - 58] : [0, faellt];
+  return (
+    <Blick x={x} y={y} hoehe={hoehe}>
+      <Maar>
+        <P
+          n="wirtin"
+          x={serviert ? 1090 : 990}
+          y={940}
+          weg={[0, hebt]}
+          basis={470}
+          pose={tut(serviert ? GESTE.zeigen('links') : GESTE.hoch('links'), FREUDE, 0.8)}
+          haelt={
+            serviert ? undefined : { hand: 'hand_links', inhalt: <R.Fischstaebchen mass={0.7} /> }
+          }
+        />
+        <P
+          n="sickelzahn"
+          x={1300}
+          y={950}
+          basis={470}
+          pose={tut({}, { braue: -0.4, lid: 0.3, winkel: -2 }, 1, 0)}
+        />
+        {serviert && (
+          <div
+            style={{
+              position: 'absolute',
+              width: 1920,
+              height: 1080,
+              clipPath: griff.hat ? WASSER : undefined,
+            }}
+          >
+            <Fischstaebchen gabel={false} x={1303} y={650} weg={mit} mass={0.75} dreh={-4} />
+          </div>
+        )}
+      </Maar>
+    </Blick>
+  );
+};
 
 /* ---------- 7. Alt geworden ---------- */
 
-const Abgefallen = ({ x = 1210, y = 690, hoehe = 760 }) => (
-  <Blick x={x} y={y} hoehe={hoehe}>
-    <Wiedersehen ruessel="ab" laut={false}>
-      <Schlauchhaufen x={800} y={950} mass={1.5} />
-    </Wiedersehen>
-  </Blick>
-);
+const Abgefallen = ({ x = 1210, y = 690, hoehe = 760 }) => {
+  const { film, t, nummer } = useLage();
+  // Im Detail fällt er gerade erst ins Bild und springt noch einmal
+  const hoch =
+    !film || nummer !== 60
+      ? 0
+      : t < 0.45
+        ? 300 * (1 - (t / 0.45) ** 2)
+        : 30 * Math.exp(-(t - 0.45) * 5) * Math.abs(Math.sin((t - 0.45) * 12));
+  return (
+    <Blick x={x} y={y} hoehe={hoehe}>
+      <Wiedersehen ruessel="ab" laut={false}>
+        <Schlauchhaufen x={800} y={950} weg={[0, -hoch]} mass={1.5} />
+      </Wiedersehen>
+    </Blick>
+  );
+};
 const Blicke = ({ x = 1130, y = 680, hoehe = 480 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese zustand="glut">
@@ -796,13 +985,20 @@ const Schluss = () => (
   </Blick>
 );
 /** Er verstummt: Glut aus, Deckel drauf, er schläft */
-const Eingeschlafen = () => (
-  <Blick x={640} y={330} hoehe={620}>
-    <Vulkanwiese zustand="schlaf">
-      <Laut text="chrrr" x={KRATER.x + 95} y={KRATER.y + 10} groesse={60} dreh={-12} />
-    </Vulkanwiese>
-  </Blick>
-);
+const Eingeschlafen = () => {
+  const { film, t } = useLage();
+  const schlaeft = film ? stufe(t, 0.3, 1.3) : 1;
+  return (
+    <Blick x={640} y={330} hoehe={620}>
+      {schlaeft < 1 && <Vulkanwiese />}
+      <div style={{ position: 'absolute', inset: 0, opacity: schlaeft }}>
+        <Vulkanwiese zustand="schlaf">
+          <Laut text="chrrr" x={KRATER.x + 95} y={KRATER.y + 10} groesse={60} dreh={-12} />
+        </Vulkanwiese>
+      </div>
+    </Blick>
+  );
+};
 const Jubel = () => (
   <Vulkanwiese zustand="schlaf">
     <Kinder />
@@ -849,82 +1045,179 @@ const Oben = (ausschnitt) => (
     <Muff bild="meckert_halb_links" x={616} y={94} mass={0.18} />
   </Rand>
 );
-const Stampfen = () => (
+/** Aufstampfen: Höhe 0 bis 1 über dem Deckel, ein Sprung dauert `takt` Sekunden */
+export const TAKT = { muff: 0.48, 'breider-muff': 0.64 };
+const Stampfen = () => {
+  const { film, t, dauer, saetze } = useLage();
+  if (!film)
+    return (
+      <Gestampft
+        breit={{ y: 100, quetsch: 0.72, dreh: -9 }}
+        klein={{ y: 44, quetsch: 1.2, dreh: 14 }}
+      />
+    );
+  const wut = 0.45 + 0.55 * (t / dauer);
+  const hub = (figur) => Math.abs(Math.sin((Math.PI * t) / TAKT[figur]));
+  // De breide Muff bleibt stehen, sobald er merkt, dass es wackelt
+  const [, , , von, bis] = saetze[0];
+  const steht = stufe(t, von - 0.15, von) - stufe(t, bis + 0.1, bis + 0.3);
+  const [k, b] = [hub('muff'), hub('breider-muff') * (1 - steht)];
+  const bebt = 1.2 * Math.sin(t * 50) * stufe(t, von - 0.4, von);
+  return (
+    <Gestampft
+      anteil={stufe(t, 0.5, dauer - 0.4)}
+      breit={{ y: 100 + bebt - 26 * wut * b, quetsch: 0.8 + 0.25 * b, dreh: -9 * b }}
+      klein={{ y: 100 + bebt - 50 * wut * k, quetsch: 0.75 + 0.45 * k, dreh: 14 * k }}
+    />
+  );
+};
+const Gestampft = ({ breit, klein, anteil }) => (
   <Rand>
-    <Risse />
-    <Muff
-      figur="breider-muff"
-      bild="meckert_vorn"
-      x={524}
-      y={100}
-      mass={0.17}
-      quetsch={0.72}
-      dreh={-9}
-    />
-    <Muff bild="meckert_vorn" x={616} y={44} mass={0.18} quetsch={1.2} dreh={14} />
+    <Risse anteil={anteil} />
+    <Muff figur="breider-muff" bild="meckert_vorn" x={524} mass={0.17} {...breit} />
+    <Muff bild="meckert_vorn" x={616} mass={0.18} {...klein} />
   </Rand>
 );
-const Fallen = () => (
-  <Rand
-    darin={
-      <>
-        <Muff figur="breider-muff" bild="ertappt_vorn" x={540} y={126} mass={0.15} dreh={24} />
-        <Muff bild="ertappt_vorn" x={596} y={40} mass={0.18} dreh={-150} />
-      </>
-    }
-  />
-);
+/* Der Kleine stürzt sofort hinunter, der Breite steckt fest, sagt seinen Satz und sackt dann weg */
+const Fallen = () => {
+  const { film, t, ende } = useLage();
+  const stuerzt = film ? -40 + 190 * Math.min(1, t / 0.7) ** 2 : 0;
+  const sackt = film ? -34 + 4 * Math.sin(t * 9) + 150 * stufe(t, ende, ende + 0.55) : 0;
+  return (
+    <Rand
+      darin={
+        <>
+          <Muff
+            figur="breider-muff"
+            bild="ertappt_vorn"
+            x={540}
+            y={126}
+            weg={[0, sackt]}
+            mass={0.15}
+            dreh={film ? 8 + 5 * Math.sin(t * 5) : 24}
+          />
+          <Muff
+            bild="ertappt_vorn"
+            x={596}
+            y={40}
+            weg={[0, stuerzt]}
+            mass={0.18}
+            dreh={film ? -20 - 220 * t : -150}
+          />
+        </>
+      }
+    />
+  );
+};
 /* Er würgt wie eine Katze: Der ganze Berg reckt sich und kippt nach vorn */
-const Wuergen = () => (
-  <Blick x={690} y={320} hoehe={640}>
-    <Vulkanwiese zustand="glut" rauch={false} haltung="skewX(-9deg) scale(0.95, 1.04)">
-      <Laut text="hhk" x={800} y={262} groesse={44} dreh={-8} />
-      <Laut name="hhk2" text="hhk" x={850} y={190} groesse={58} dreh={-4} />
-      <Laut text="hhhrrrk" x={800} y={112} groesse={72} dreh={-5} />
-    </Vulkanwiese>
-  </Blick>
-);
+const Wuergen = () => {
+  const lage = useLage();
+  const k = lage.film ? grollt(lage) / 1.6 : 1;
+  return (
+    <Blick x={690} y={320} hoehe={640}>
+      <Vulkanwiese
+        zustand="glut"
+        rauch={false}
+        haltung={`skewX(${-9 * k}deg) scale(${1 - 0.05 * k}, ${1 + 0.04 * k})`}
+      >
+        <Laut text="hhk" x={800} y={262} groesse={44} dreh={-8} />
+        <Laut name="hhk2" text="hhk" x={850} y={190} groesse={58} dreh={-4} />
+        <Laut text="hhhrrrk" x={800} y={112} groesse={72} dreh={-5} />
+      </Vulkanwiese>
+    </Blick>
+  );
+};
 /* Beide Muffs, nass zum Knäuel gerollt. Sie fliegen auf die Kamera zu, deshalb sind sie größer als der Krater */
-const Ausgespuckt = () => (
-  <Rand x={575} y={140} hoehe={280} darin={<></>}>
-    <R.Schleim x={568} y={98} mass={0.5} />
-    <Muff
-      figur="breider-muff"
-      bild="ertappt_vorn"
-      x={462}
-      y={192}
-      mass={0.24}
-      quetsch={1.85}
-      dreh={-32}
-    />
-    <Muff bild="ertappt_vorn" x={700} y={126} mass={0.27} quetsch={1.25} dreh={38} />
-    <Laut text="ptuh!" x={600} y={222} groesse={42} dreh={-8} />
-  </Rand>
-);
-const Aus = () => (
-  <Blick x={640} y={262} hoehe={600}>
-    <Vulkanwiese zustand="schlaf">
-      <Zerstieben
-        x={KRATER.x - 30}
-        y={KRATER.y + 20}
-        mass={0.5}
-        alter={0.42}
-        richtung={[-260, -110]}
-        farben={FLUSEN_BREIT}
+const Ausgespuckt = () => {
+  const { film, t } = useLage();
+  const hoch = useFormat() === 'hoch';
+  const u = film ? stufe(t, 0.03, 0.42) : 1;
+  /** Aus dem Krater an den gezeichneten Ort, danach treibt er langsam weiter */
+  const flug = (x, y, k) => {
+    const [vx, vy] = [KRATER.x - x, KRATER.y - y];
+    const weiter = -0.3 * Math.max(0, t - 0.42);
+    return [((1 - u + weiter) * vx) / k, ((1 - u + weiter) * vy) / k];
+  };
+  const dreht = film ? 45 * t : 0;
+  return (
+    <Rand x={575} y={140} hoehe={280} darin={<></>}>
+      <R.Schleim x={568} y={98} mass={0.5 * (0.3 + 0.7 * u)} />
+      <Muff
+        figur="breider-muff"
+        bild="ertappt_vorn"
+        x={462}
+        y={192}
+        weg={film ? (hoch ? flug(552, 335, 1) : flug(462, 192, 1)) : undefined}
+        mass={0.24 * (0.3 + 0.7 * u)}
+        quetsch={1.85}
+        dreh={-32 - dreht}
       />
-      <Zerstieben
-        x={KRATER.x + 40}
-        y={KRATER.y + 20}
-        mass={0.36}
-        alter={0.42}
-        richtung={[460, -130]}
+      <Muff
+        bild="ertappt_vorn"
+        x={700}
+        y={126}
+        weg={film ? (hoch ? flug(634, 96, 0.8) : flug(700, 126, 1)) : undefined}
+        mass={0.27 * (0.3 + 0.7 * u)}
+        quetsch={1.25}
+        dreh={38 + dreht}
       />
-    </Vulkanwiese>
-  </Blick>
-);
+      <Laut text="ptuh!" x={600} y={222} groesse={42} dreh={-8} />
+    </Rand>
+  );
+};
+/* Einen Augenblick hängen sie noch in der Luft, dann bleibt nur Staub */
+const PAFF = 0.55;
+const Aus = () => {
+  const { film, t, nummer } = useLage();
+  const alter = !film ? 0.42 : nummer === 78 ? 9 : t - PAFF;
+  const weit = useFormat() === 'hoch' ? 112 : 140;
+  const steigt = film ? [0, -34 * stufe(t, 0, PAFF)] : undefined;
+  return (
+    <Blick x={640} y={262} hoehe={600}>
+      <Vulkanwiese zustand="schlaf">
+        {alter < 0 && (
+          <>
+            <Muff
+              figur="breider-muff"
+              bild="ertappt_vorn"
+              x={KRATER.x - weit}
+              y={KRATER.y + 100}
+              weg={steigt}
+              mass={0.24}
+              dreh={-60 - 90 * t}
+            />
+            <Muff
+              bild="ertappt_vorn"
+              x={KRATER.x + weit}
+              y={KRATER.y + 100}
+              weg={steigt}
+              mass={0.24}
+              dreh={60 + 90 * t}
+            />
+          </>
+        )}
+        <Zerstieben
+          x={KRATER.x - (film ? weit : 30)}
+          y={KRATER.y + (film ? 66 : 20)}
+          mass={0.5}
+          alter={alter}
+          richtung={[-260, film ? -40 : -110]}
+          farben={FLUSEN_BREIT}
+        />
+        <Zerstieben
+          x={KRATER.x + (film ? weit : 40)}
+          y={KRATER.y + (film ? 66 : 20)}
+          mass={0.36}
+          alter={alter}
+          richtung={[film ? 260 : 460, film ? -50 : -130]}
+        />
+      </Vulkanwiese>
+    </Blick>
+  );
+};
 
-/** Gemeinsames Schlussbild aller Clips, als Standbild mit fertig eingeflogener Schrift */
-const Schlussbild = () => <Terminbild ab={-6} />;
+/** Gemeinsames Schlussbild aller Clips, im Storyboard mit fertig eingeflogener Schrift */
+const Schlussbild = () => <Terminbild ab={useLage().film ? 0.3 : -6} />;
 
 /* ---------- Ausschnitte: Gesichter, Hände und Dinge aus den Szenen oben ---------- */
 
@@ -949,30 +1242,86 @@ const WerWarDas = hinein(Antwort, 1014, 602, 95);
 const BinTakt = hinein(Antwort, 1480, 520, 210);
 /* Kleiner Schwenk: von der Band hinüber zum Krater, der gerade aufwacht */
 /* Kamerafahrt vom Vulkan durch den Ort bis an das Bürgerhaus, ein Weg in drei Ausschnitten */
-const Fahrt = ({ x, y, hoehe }) => (
-  <Blick x={x} y={y} hoehe={hoehe}>
-    <Vulkanwiese />
-  </Blick>
-);
+/** Im Film ist es eine einzige Fahrt über alle drei Einstellungen: Der Ausschnitt schrumpft auf das Bürgerhaus zu */
+const useFahrt = () => {
+  const { film, t, nummer } = useLage();
+  const hoch = useFormat() === 'hoch';
+  if (!film) return undefined;
+  const ab = DAUER.slice(15, nummer - 1).reduce((s, d) => s + d, 0);
+  const u = stufe(ab + t, 0, DAUER[15] + DAUER[16] + DAUER[17]);
+  const [x, y, weit] = hoch ? [730, 420, 840] : [800, 400, 760];
+  const [zx, zy, eng] = [hoch ? 1552 : 1545, 493, hoch ? 74 : 52];
+  const hoehe = weit * (eng / weit) ** u;
+  const rest = (hoehe - eng) / (weit - eng);
+  return [{ sek: 0, x: zx + (x - zx) * rest, y: zy + (y - zy) * rest, hoehe }];
+};
+const Fahrt = (ort) => {
+  const fahrt = useFahrt();
+  return fahrt ? (
+    <Ausschnitt {...fahrt[0]} fahrt={fahrt}>
+      <Vulkanwiese />
+    </Ausschnitt>
+  ) : (
+    <Blick {...ort}>
+      <Vulkanwiese />
+    </Blick>
+  );
+};
 const FahrtAb = () => <Fahrt x={800} y={400} hoehe={760} />;
 const FahrtOrt = () => <Fahrt x={1230} y={470} hoehe={250} />;
 const FahrtHaus = () => <Fahrt x={1545} y={484} hoehe={84} />;
-const Schwenkziel = () => (
-  <Blick x={640} y={280} hoehe={520}>
-    <Antwort />
-    <Muff figur="breider-muff" bild="ertappt_vorn" x={352} y={262} mass={0.24} dreh={-38} />
-    <Muff bild="meckert_vorn" x={775} y={285} mass={0.24} dreh={32} />
-  </Blick>
-);
+const HINUEBER = [
+  [0, 430, 170, 1.2],
+  [0.55, 0, 0, 1],
+  [3.8, 0, 0, 0.95],
+];
+/** Hoher, langsamer Bogen vom Deckel bis zum gezeichneten Ort `nach` und weiter: Versatz [x, y] zur Zeit t */
+const bogen = ([x, y], t, mass) => {
+  const [ab, lang, steil] = [0.45, 2.5, 150];
+  const s = Math.max(0, t - ab);
+  const [x0, y0] = [x < KRATER.x ? 526 : 622, 95];
+  const g = (2 * (y - y0 + steil * lang)) / lang ** 2;
+  return [(x0 + ((x - x0) * s) / lang - x) / mass, (y0 - steil * s + (g * s * s) / 2 - y) / mass];
+};
+const Schwenkziel = () => {
+  const { film, t } = useLage();
+  const hoch = useFormat() === 'hoch';
+  const dreht = film ? stufe(t, 0.45, 2.9) : 1;
+  return (
+    <Blick x={640} y={280} hoehe={520} fahrt={HINUEBER}>
+      <Antwort />
+      <Muff
+        figur="breider-muff"
+        bild="ertappt_vorn"
+        x={352}
+        y={262}
+        weg={film ? (hoch ? bogen([478, 270], t, 0.85) : bogen([352, 262], t, 1)) : undefined}
+        mass={0.24}
+        dreh={-38 * dreht}
+      />
+      <Muff
+        bild="meckert_vorn"
+        x={775}
+        y={285}
+        weg={film ? bogen(hoch ? [672, 320] : [775, 285], t, 1) : undefined}
+        mass={0.24}
+        dreh={32 * dreht}
+      />
+    </Blick>
+  );
+};
 const Abendkurs = () => <OmaKommt x={960} y={628} hoehe={115} ruhig />;
 const Mammutauge = nah(Fels, 1250, 700, 250);
-const Tropfen = () => (
-  <Blick x={735} y={470} hoehe={190}>
-    <Vulkanwiese>
-      <Traene x={738} y={486} mass={0.95} dreh={-30} />
-    </Vulkanwiese>
-  </Blick>
-);
+const Tropfen = () => {
+  const { dx, dy } = rinnt(useLage(), -75, 40);
+  return (
+    <Blick x={735} y={470} hoehe={190}>
+      <Vulkanwiese>
+        <Traene x={738 + dx} y={486 + dy} mass={0.95} dreh={-30} />
+      </Vulkanwiese>
+    </Blick>
+  );
+};
 const Loch = nah(Stuhl, 870, 850, 300);
 const EbenEins = hinein(Sitzung, 1390, 630, 135);
 const WenBauen = hinein(Sitzung, 480, 590, 150);
@@ -980,11 +1329,11 @@ const Warum = hinein(Sitzung, 985, 600, 170);
 const Kuhgesicht = hinein(Bau, 790, 640, 260);
 const Stiefel = nah(Anschluss, 1400, 930, 210);
 const HauptsacheTief = nah(Anschluss, 1530, 640, 360);
-const Ruessel = hinein(Begruessung, 790, 680, 330);
+const Ruessel = hinein(RuesselHoch, 790, 680, 330);
 const OmaProfil = nah(Verheiratet, 1205, 655, 140);
 const MitWem = nah(Verheiratet, 1430, 695, 140);
 const Hund = () => (
-  <Familie x={480} y={800} hoehe={350}>
+  <Familie x={480} y={800} hoehe={350} fahrt={null}>
     <Laut text="miau!" x={300} y={715} groesse={46} dreh={-10} />
   </Familie>
 );
@@ -1016,28 +1365,46 @@ const AmBoden = nah(Abgefallen, 800, 910, 230);
 const DreiGesichter = nah(Blicke, 1145, 690, 410);
 const OmaAugen = nah(Uebersetzung, 1190, 610, 72);
 /* Reißschwenk vom Jubel hinauf zum Krater: alles verwischt in der Richtung des Schwenks */
-const Reissschwenk = () => (
-  <>
-    <Flaeche>
-      <filter id="wisch" x="-20%" y="-5%" width="140%" height="110%">
-        <feGaussianBlur stdDeviation="70 3" />
-      </filter>
-    </Flaeche>
-    <div style={{ position: 'absolute', inset: 0, filter: 'url(#wisch)' }}>
-      <Blick x={900} y={430} hoehe={560}>
-        <Jubel />
-      </Blick>
-    </div>
-  </>
-);
+const Reissschwenk = () => {
+  const { film, t, dauer } = useLage();
+  const hoch = useFormat() === 'hoch';
+  const [von, bis] = hoch
+    ? [
+        [0, 760, 280, 0.5],
+        [dauer, -150, -220, 0.6],
+      ]
+    : [
+        [0, 580, 260, 0.54],
+        [dauer, -290, -230, 0.7],
+      ];
+  const wisch = film ? 4 + 66 * Math.sin(Math.PI * stufe(t, 0, dauer)) : 70;
+  return (
+    <>
+      <Flaeche>
+        <filter id="wisch" x="-20%" y="-5%" width="140%" height="110%">
+          <feGaussianBlur stdDeviation={`${wisch} 3`} />
+        </filter>
+      </Flaeche>
+      <div style={{ position: 'absolute', inset: 0, filter: 'url(#wisch)' }}>
+        <Blick x={900} y={430} hoehe={560} fahrt={[von, bis]}>
+          <Jubel />
+        </Blick>
+      </div>
+    </>
+  );
+};
 /* Schwenk vom Vulkan nach rechts zur Festivalbühne: beide Bilder auf einem Streifen nebeneinander */
 const SchwenkFestival = () => {
   const { width, height } = useVideoConfig();
+  const { film, t, dauer } = useLage();
+  const u = film ? stufe(t, 0, dauer) : 0.552;
+  const strecke = film ? width - 10 : width;
+  const wisch = film ? 30 * Math.sin(Math.PI * u) : 16;
   return (
     <>
       <Flaeche>
         <filter id="schwenk" x="-5%" y="0" width="110%" height="100%">
-          <feGaussianBlur stdDeviation="16 0" />
+          <feGaussianBlur stdDeviation={`${wisch} 0`} />
         </filter>
       </Flaeche>
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
@@ -1046,7 +1413,7 @@ const SchwenkFestival = () => {
             position: 'absolute',
             width: 2 * width,
             height,
-            translate: `${-0.552 * width}px 0`,
+            translate: `${-u * strecke}px 0`,
             filter: 'url(#schwenk)',
           }}
         >
@@ -1144,6 +1511,7 @@ const HOCH = new Map([
       orte: { oma: [985, 950], saengerin: [1165, 950], gitarrist: [1262, 900, 0.95] },
     },
   ],
+  [BinTakt, { blick: [1480, 497, 230] }],
   [Abendkurs, { blick: [950, 628, 150] }],
   [
     WieDeathMetal,
@@ -1166,7 +1534,7 @@ const HOCH = new Map([
         oma: [1070, 960],
         tierforscherin: [1200, 930],
         handwerkerin: [860, 1050],
-        'aber! wie? jetzt?': [700, 300, 0.85],
+        'aber! wie? jetzt?': [700, 128, 0.85],
         gummihuhn: [1120, 1046],
         kassette: [700, 1040],
       },
@@ -1193,7 +1561,7 @@ const HOCH = new Map([
   [Ruessel, { blick: [880, 700, 640] }],
   [
     BegruessungWiese,
-    { ...GANZ, kabel: GRUSS_KABEL, orte: { ...GRUSS, ...FUND, grrrmmm: [622, 190, 0.46] } },
+    { ...GANZ, kabel: GRUSS_KABEL, orte: { ...GRUSS, ...FUND, grrrmmm: [622, 118, 0.46] } },
   ],
   [
     Riffs,
@@ -1251,6 +1619,8 @@ const HOCH = new Map([
     },
   ],
   [Spruch, { blick: [800, 880, 420] }],
+  [Laecheln, { blick: [963, 658, 105] }],
+  [Rechnung, { blick: [775, 728, 330] }],
   [Geschirr, { blick: [1010, 680, 480], orte: { sickelzahn: [930, 985], oma: [1095, 990] } }],
   [OmaGeschirr, { blick: [1170, 632, 150] }],
   [DasIstGerd, { blick: [740, 700, 760], orte: { buergermeister: [640, 1000] } }],
@@ -1298,7 +1668,7 @@ const HOCH = new Map([
   ],
   [NichtGerd, { blick: [1515, 620, 760], orte: { sickelzahn: [1420, 960] } }],
   [Biss, { blick: [1590, 610, 720], orte: { klirr: [1412, 350] } }],
-  [Angerichtet, { blick: [1210, 690, 760] }],
+  [Angerichtet, { blick: [1280, 690, 870] }],
   [AmBoden, { blick: [800, 900, 330] }],
   [Abgefallen, { blick: [560, 540, 1080], kabel: GRUSS_KABEL, orte: GRUSS }],
   [

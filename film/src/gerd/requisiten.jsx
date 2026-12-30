@@ -4,6 +4,7 @@ import { Element } from '../Element.jsx';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { EINHEITEN } from '../Figur.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
+import { useLage } from '../weltstadt/lage.jsx';
 
 /* Requisiten der Geschichte „Gerd“, gezeichnet um ihren Standpunkt oder ihre Mitte */
 
@@ -41,6 +42,12 @@ export const Schlauch = ({ d, b = 15 }) => (
     <path d={d} stroke="#3d464c" strokeWidth={b} strokeDasharray={`${b * 0.16} ${b * 0.3}`} />
   </g>
 );
+/** Verlauf zwischen zwei gleich aufgebauten Pfaden, u von 0 (erster) bis 1 (zweiter) */
+const zwischen = (a, b, u) => {
+  const ziel = b.match(/-?[\d.]+/g).map(Number);
+  let i = 0;
+  return a.replace(/-?[\d.]+/g, (v) => (Number(v) + (ziel[i++] - v) * u).toFixed(1));
+};
 /** Bodendüse am Ende des Schlauchs */
 const Duese = ({ x, y, dreh = 0, g = 1 }) => (
   <g transform={`translate(${x} ${y}) rotate(${dreh}) scale(${g})`}>
@@ -108,123 +115,132 @@ const Glubschaugen = () => (
 
 /**
  * Gerd: Kuh, Kinoteppich, Staubsaugerschlauch, zwei Abflussrohre. Maße der Kuh, Standpunkt zwischen den Beinen, Blick nach links.
- * ruessel: haengt, hoch oder ab. bau: 0 nur Kuh, 1 Teppich auf dem Rücken, 2 fertig. nach: Blickrichtung.
+ * ruessel: haengt, hoch, ab oder eine Zahl von 0 (hängt) bis 1 (hoch). bau: 0 nur Kuh, 1 Teppich auf dem Rücken, 2 fertig. nach: Blickrichtung.
  */
-export const Gerd = ({ x, y, mass = 2, ruessel = 'haengt', bau = 2, nach = 'links' }) => (
-  <Ort x={x} y={y}>
-    <div
-      style={{
-        position: 'absolute',
-        transform: `scale(${nach === 'links' ? mass : -mass}, ${mass})`,
-      }}
-    >
-      <Flaeche>
-        <path d="M-120 2Q0 -9 128 1Q60 12 -40 11Z" fill="#07100c" />
-      </Flaeche>
-      <Element name="kuh-fein" x={0} y={0} />
-      <Flaeche>
-        {bau > 0 && (
-          <g>
-            <path
-              d={`M-72 -122C-70 -160 -52 -196 -20 -198C10 -199 26 -178 58 -168C96 -160 134 -146 137 -112L133 -66${saum([133, -66], [-60, -66], 17, 13)}Q-74 -92 -72 -122Z`}
-              fill={TEPPICH.rot}
-              {...fein(2.6)}
-            />
-            <path
-              d={`M137 -112L133 -66${saum([133, -66], [40, -66], 8, 13)}Q104 -84 118 -138Q134 -130 137 -112Z`}
-              fill={TEPPICH.tief}
-            />
-            <Muster
-              g={1}
-              orte={[
-                [-44, -160],
-                [-14, -180],
-                [-46, -112],
-                [-16, -138],
-                [16, -160],
-                [12, -112],
-                [44, -140],
-                [76, -152],
-                [70, -108],
-                [100, -128],
-                [-18, -86],
-                [42, -84],
-                [98, -88],
-              ]}
-            />
-            <Zotteln />
-            <g transform="translate(14 -136) rotate(8)">
-              <path d="M-10 -8L10 -9L11 8L-9 9Z" fill="#d8c79a" {...fein(1.8)} />
-              <text y={5} textAnchor="middle" fontFamily="Alata" fontSize={13} fill={L}>
-                7
-              </text>
-            </g>
-          </g>
-        )}
-        {bau > 1 && (
-          <>
-            {/* Stirnlocke und Ohr aus Teppich */}
-            <path
-              d={`M-122 -160C-132 -206 -112 -242 -82 -241C-50 -240 -36 -206 -44 -166${saum([-44, -166], [-122, -160], 7, 9)}Z`}
-              fill={TEPPICH.rot}
-              {...fein(2.6)}
-            />
-            <path
-              d="M-60 -178Q-40 -186 -30 -164Q-24 -138 -38 -116Q-50 -122 -58 -142Q-64 -162 -60 -178Z"
-              fill={TEPPICH.tief}
-              {...fein(2.4)}
-            />
-            <Muster
-              g={1}
-              orte={[
-                [-98, -206],
-                [-72, -218],
-                [-78, -184],
-              ]}
-            />
-            <Glubschaugen />
-            {/* Stoßzähne: Abflussrohre mit Muffe */}
-            {[
-              ['M-112 -104C-118 -62 -160 -56 -176 -92', 9],
-              ['M-122 -102C-132 -52 -180 -52 -196 -98', 11],
-            ].map(([d, b], i) => (
-              <g key={i} fill="none" strokeLinecap="round">
-                <path d={d} stroke={L} strokeWidth={b + 5} />
-                <path d={d} stroke={i ? ROHR.hell : ROHR.tief} strokeWidth={b} />
-                <path
-                  d={d}
-                  stroke={ROHR.tief}
-                  strokeWidth={b + 3}
-                  strokeDasharray="7 200"
-                  strokeDashoffset={-38}
-                  strokeLinecap="butt"
-                />
+export const Gerd = ({ x, y, mass = 2, ruessel = 'haengt', bau = 2, nach = 'links' }) => {
+  const { film, t } = useLage();
+  const gehoben =
+    (ruessel === 'hoch' ? 1 : Number(ruessel) || 0) + (film ? 0.05 * Math.sin(t * 1.9) : 0);
+  return (
+    <Ort x={x} y={y}>
+      <div
+        style={{
+          position: 'absolute',
+          transform: `scale(${nach === 'links' ? mass : -mass}, ${mass})`,
+        }}
+      >
+        <Flaeche>
+          <path d="M-120 2Q0 -9 128 1Q60 12 -40 11Z" fill="#07100c" />
+        </Flaeche>
+        <Element name="kuh-fein" x={0} y={0} />
+        <Flaeche>
+          {bau > 0 && (
+            <g>
+              <path
+                d={`M-72 -122C-70 -160 -52 -196 -20 -198C10 -199 26 -178 58 -168C96 -160 134 -146 137 -112L133 -66${saum([133, -66], [-60, -66], 17, 13)}Q-74 -92 -72 -122Z`}
+                fill={TEPPICH.rot}
+                {...fein(2.6)}
+              />
+              <path
+                d={`M137 -112L133 -66${saum([133, -66], [40, -66], 8, 13)}Q104 -84 118 -138Q134 -130 137 -112Z`}
+                fill={TEPPICH.tief}
+              />
+              <Muster
+                g={1}
+                orte={[
+                  [-44, -160],
+                  [-14, -180],
+                  [-46, -112],
+                  [-16, -138],
+                  [16, -160],
+                  [12, -112],
+                  [44, -140],
+                  [76, -152],
+                  [70, -108],
+                  [100, -128],
+                  [-18, -86],
+                  [42, -84],
+                  [98, -88],
+                ]}
+              />
+              <Zotteln />
+              <g transform="translate(14 -136) rotate(8)">
+                <path d="M-10 -8L10 -9L11 8L-9 9Z" fill="#d8c79a" {...fein(1.8)} />
+                <text y={5} textAnchor="middle" fontFamily="Alata" fontSize={13} fill={L}>
+                  7
+                </text>
               </g>
-            ))}
-            {ruessel !== 'ab' && (
-              <>
-                <Schlauch
-                  d={
-                    ruessel === 'hoch'
-                      ? 'M-139 -101C-176 -84 -206 -112 -198 -150C-192 -178 -212 -192 -232 -184'
-                      : 'M-139 -101C-164 -88 -160 -50 -160 -32C-160 -10 -190 -4 -208 -20'
-                  }
-                />
-                <Duese
-                  {...(ruessel === 'hoch'
-                    ? { x: -238, y: -182, dreh: 100 }
-                    : { x: -214, y: -26, dreh: 130 })}
-                />
-              </>
-            )}
-            <path d="M-150 -116L-127 -122L-120 -96L-143 -86Z" fill="#aab0b2" {...fein(2.2)} />
-            <path d="M-146 -106L-124 -111M-144 -97L-122 -102" stroke="#6f7a80" strokeWidth={1.8} />
-          </>
-        )}
-      </Flaeche>
-    </div>
-  </Ort>
-);
+            </g>
+          )}
+          {bau > 1 && (
+            <>
+              {/* Stirnlocke und Ohr aus Teppich */}
+              <path
+                d={`M-122 -160C-132 -206 -112 -242 -82 -241C-50 -240 -36 -206 -44 -166${saum([-44, -166], [-122, -160], 7, 9)}Z`}
+                fill={TEPPICH.rot}
+                {...fein(2.6)}
+              />
+              <path
+                d="M-60 -178Q-40 -186 -30 -164Q-24 -138 -38 -116Q-50 -122 -58 -142Q-64 -162 -60 -178Z"
+                fill={TEPPICH.tief}
+                {...fein(2.4)}
+              />
+              <Muster
+                g={1}
+                orte={[
+                  [-98, -206],
+                  [-72, -218],
+                  [-78, -184],
+                ]}
+              />
+              <Glubschaugen />
+              {/* Stoßzähne: Abflussrohre mit Muffe */}
+              {[
+                ['M-112 -104C-118 -62 -160 -56 -176 -92', 9],
+                ['M-122 -102C-132 -52 -180 -52 -196 -98', 11],
+              ].map(([d, b], i) => (
+                <g key={i} fill="none" strokeLinecap="round">
+                  <path d={d} stroke={L} strokeWidth={b + 5} />
+                  <path d={d} stroke={i ? ROHR.hell : ROHR.tief} strokeWidth={b} />
+                  <path
+                    d={d}
+                    stroke={ROHR.tief}
+                    strokeWidth={b + 3}
+                    strokeDasharray="7 200"
+                    strokeDashoffset={-38}
+                    strokeLinecap="butt"
+                  />
+                </g>
+              ))}
+              {ruessel !== 'ab' && (
+                <>
+                  <Schlauch
+                    d={zwischen(
+                      'M-139 -101C-164 -88 -160 -50 -160 -32C-160 -10 -190 -4 -208 -20',
+                      'M-139 -101C-176 -84 -206 -112 -198 -150C-192 -178 -212 -192 -232 -184',
+                      gehoben,
+                    )}
+                  />
+                  <Duese
+                    x={-214 - 24 * gehoben}
+                    y={-26 - 156 * gehoben}
+                    dreh={130 - 30 * gehoben}
+                  />
+                </>
+              )}
+              <path d="M-150 -116L-127 -122L-120 -96L-143 -86Z" fill="#aab0b2" {...fein(2.2)} />
+              <path
+                d="M-146 -106L-124 -111M-144 -97L-122 -102"
+                stroke="#6f7a80"
+                strokeWidth={1.8}
+              />
+            </>
+          )}
+        </Flaeche>
+      </div>
+    </Ort>
+  );
+};
 
 /* Gerds Familie: Element, Teppich und kleiner Rüssel in den Einheiten der Tiere */
 const KIND = {

@@ -17,7 +17,7 @@ const STILL = { film: false, t: 0, m: 0, u: 0, spur: () => [], saetze: [], laut:
 const Lage = createContext(STILL);
 export const useLage = () => useContext(Lage);
 
-/** saetze: [Einstellung, wer, Text, von, bis] der laufenden Einstellung; alles Weitere steht so auch in useLage() */
+/** saetze: [Einstellung, wer, Text, von, bis] der laufenden Einstellung; weitere Angaben gibt useLage() mit aus */
 export function MitLage({ t, dauer, saetze, children, ...mehr }) {
   const spur = (wer) =>
     saetze.filter((s) => s[1] === wer).flatMap(([, , text, von, bis]) => lautspur(text, von, bis));

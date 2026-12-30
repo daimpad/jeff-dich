@@ -3,6 +3,9 @@ import { Muff } from '../Muff.jsx';
 import { Socke } from '../klo-vier/requisiten.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
 import { L, duenn, strich } from '../weltstadt/strich.js';
+import { useLage } from '../weltstadt/lage.jsx';
+import { useMuff } from './gemeinsam.jsx';
+import { mitWeg, useRegie } from './leben.jsx';
 
 /* Kleinkram der Geschichte „Bandcasting“ */
 
@@ -93,21 +96,28 @@ const Brille = ({ augen: [[ax, ay], [bx, by]], r }) => (
 /** Muff mit Sonnenbrille und Perücke aus Paketwolle; der breide mit der Tennissocke als Krawatte. bild etwa meckert_vorn */
 export const Verkleidet = ({
   figur = 'muff',
-  bild = 'meckert_vorn',
-  x,
-  y,
-  mass = 0.6,
-  dreh = 0,
+  bild: ruhe = 'meckert_vorn',
+  x: x0,
+  y: y0,
+  mass: m0 = 0.6,
+  dreh: d0 = 0,
   perruecke = true,
   brille = true,
 }) => {
-  const blick = bild.replace(/^.*?_(vorn|halb_rechts|halb_links)$/, '$1');
+  const { x, y, mass, dreh, bild, quetsch, fort } = useMuff(figur, ruhe, {
+    x: x0,
+    y: y0,
+    mass: m0,
+    dreh: d0,
+  });
+  const blick = ruhe.replace(/^.*?_(vorn|halb_rechts|halb_links)$/, '$1');
   const augen = AUGEN[figur][blick];
   const breit = figur === 'breider-muff';
+  if (fort) return null;
   const mitte = blick === 'vorn' ? 0 : blick === 'halb_rechts' ? 1 : -1;
   return (
     <>
-      <Muff {...{ figur, bild, x, y, mass, dreh }} />
+      <Muff {...{ figur, bild, x, y, mass, dreh, quetsch }} />
       <Teil {...{ x, y, mass, dreh }}>
         {perruecke && (
           <g
@@ -138,27 +148,30 @@ export const Verkleidet = ({
   );
 };
 /** Fluse mit Sonnenbrille, hängt in der Luft */
-export const Fluse = (ort) => (
-  <Teil {...ort}>
-    <path
-      d="M-30 6Q-42 -24 -10 -30Q24 -38 34 -8Q38 24 8 28Q-22 32 -30 6Z"
-      fill="#a0a29a"
-      {...kante}
-    />
-    <path
-      d="M-28 -12Q-50 -30 -48 -52M22 -24Q34 -50 58 -46M28 16Q52 24 56 46M-20 24Q-40 40 -60 32"
-      {...zug}
-      strokeWidth={5}
-    />
-    <Brille
-      augen={[
-        [-10, -4],
-        [16, -4],
-      ]}
-      r={13}
-    />
-  </Teil>
-);
+export const Fluse = (lage) => {
+  const r = useRegie('fluse');
+  return r.fort ? null : (
+    <Teil {...mitWeg(lage, r)}>
+      <path
+        d="M-30 6Q-42 -24 -10 -30Q24 -38 34 -8Q38 24 8 28Q-22 32 -30 6Z"
+        fill="#a0a29a"
+        {...kante}
+      />
+      <path
+        d="M-28 -12Q-50 -30 -48 -52M22 -24Q34 -50 58 -46M28 16Q52 24 56 46M-20 24Q-40 40 -60 32"
+        {...zug}
+        strokeWidth={5}
+      />
+      <Brille
+        augen={[
+          [-10, -4],
+          [16, -4],
+        ]}
+        r={13}
+      />
+    </Teil>
+  );
+};
 
 /** Klobürste, Nullpunkt in der Mitte der Borsten, Griff nach oben */
 export const KlobuersteBild = () => (
@@ -176,11 +189,14 @@ export const KlobuersteBild = () => (
     ))}
   </g>
 );
-export const Klobuerste = (ort) => (
-  <Teil {...ort}>
-    <KlobuersteBild />
-  </Teil>
-);
+export const Klobuerste = (lage) => {
+  const r = useRegie('buerste');
+  return r.fort ? null : (
+    <Teil {...mitWeg(lage, r)}>
+      <KlobuersteBild />
+    </Teil>
+  );
+};
 /** Schaufel für die Hand, Nullpunkt am Stiel */
 export const Schaufel = (
   <g>
@@ -243,30 +259,33 @@ export const Hammer = (
   </g>
 );
 /** Offener Laptop, Standpunkt unten. zahl der neuen E-Mails */
-export const Laptop = ({ zahl = '4.312', ...ort }) => (
-  <Teil {...ort}>
-    <path d="M-190 -262Q0 -274 190 -264L196 -22L-192 -18Z" fill="#3b4447" {...strich} />
-    <path d="M-172 -244L172 -247L176 -40L-174 -37Z" fill="#0f4a46" {...duenn} />
-    <path d="M-158 -226L-30 -228L-28 -132L-157 -130Z" fill="#e6dcc0" {...kante} />
-    <path d="M-157 -225L-92 -172L-31 -227" {...zug} />
-    <circle cx={-26} cy={-222} r={30} fill="#E42441" {...kante} />
-    <text x={-26} y={-211} textAnchor="middle" fontFamily="Alata" fontSize={32} fill="#f2ead2">
-      !
-    </text>
-    <text x={82} y={-160} textAnchor="middle" fontFamily="Alata" fontSize={62} fill="#E9B628">
-      {zahl}
-    </text>
-    <text x={82} y={-122} textAnchor="middle" fontFamily="Alata" fontSize={27} fill="#f2ead2">
-      ungelesen
-    </text>
-    <text x={0} y={-66} textAnchor="middle" fontFamily="Alata" fontSize={33} fill="#f2ead2">
-      Betreff: Wir sind anders
-    </text>
-    <path d="M-196 -22L198 -26L236 34L-234 40Z" fill="#8d9698" {...strich} />
-    <path d="M-172 -8L176 -11L190 12L-186 16Z" fill="#3b4447" {...duenn} />
-    <path d="M-234 40L236 34L236 46L-234 52Z" fill="#59676a" {...kante} />
-  </Teil>
-);
+export const Laptop = ({ zahl: ruhe = '4.312', ...ort }) => {
+  const { zahl = ruhe } = useRegie('laptop');
+  return (
+    <Teil {...ort}>
+      <path d="M-190 -262Q0 -274 190 -264L196 -22L-192 -18Z" fill="#3b4447" {...strich} />
+      <path d="M-172 -244L172 -247L176 -40L-174 -37Z" fill="#0f4a46" {...duenn} />
+      <path d="M-158 -226L-30 -228L-28 -132L-157 -130Z" fill="#e6dcc0" {...kante} />
+      <path d="M-157 -225L-92 -172L-31 -227" {...zug} />
+      <circle cx={-26} cy={-222} r={30} fill="#E42441" {...kante} />
+      <text x={-26} y={-211} textAnchor="middle" fontFamily="Alata" fontSize={32} fill="#f2ead2">
+        !
+      </text>
+      <text x={82} y={-160} textAnchor="middle" fontFamily="Alata" fontSize={62} fill="#E9B628">
+        {zahl}
+      </text>
+      <text x={82} y={-122} textAnchor="middle" fontFamily="Alata" fontSize={27} fill="#f2ead2">
+        ungelesen
+      </text>
+      <text x={0} y={-66} textAnchor="middle" fontFamily="Alata" fontSize={33} fill="#f2ead2">
+        Betreff: Wir sind anders
+      </text>
+      <path d="M-196 -22L198 -26L236 34L-234 40Z" fill="#8d9698" {...strich} />
+      <path d="M-172 -8L176 -11L190 12L-186 16Z" fill="#3b4447" {...duenn} />
+      <path d="M-234 40L236 34L236 46L-234 52Z" fill="#59676a" {...kante} />
+    </Teil>
+  );
+};
 /** Die Tafel des Lehrers, bis an den Rand beschrieben. Standpunkt unten in der Mitte, 720 breit, 620 hoch */
 export const Systemtafel = (ort) => (
   <Teil {...ort}>
@@ -349,48 +368,69 @@ export const Fusselpfropf = (ort) => (
   </Teil>
 );
 /** Fliege mit Bahn */
-export const Fliege = (ort) => (
-  <Teil {...ort}>
-    <path
-      d="M-260 60Q-190 -30 -130 30Q-90 80 -60 30Q-40 -10 -18 0"
-      fill="none"
-      stroke="#8d9698"
-      strokeWidth={4}
-      strokeLinecap="round"
-      strokeDasharray="4 13"
-    />
-    <path
-      d="M-2 -8Q-30 -44 -8 -48Q8 -40 6 -10M8 -8Q26 -46 42 -30Q44 -16 14 -4"
-      fill="#c9d2cc"
-      {...duenn}
-    />
-    <path d="M-20 0Q-14 -14 8 -12Q28 -10 28 0Q26 13 4 13Q-16 12 -20 0Z" fill="#23292b" {...duenn} />
-    <circle cx={25} cy={-4} r={6} fill="#E42441" {...duenn} strokeWidth={2} />
-    <path d="M-8 12l-4 9M4 13l0 10M14 12l5 9" {...zug} strokeWidth={2.6} />
-  </Teil>
-);
+export const Fliege = (lage) => {
+  const r = useRegie('fliege');
+  return r.fort ? null : (
+    <Teil {...mitWeg(lage, r)}>
+      <path
+        d="M-260 60Q-190 -30 -130 30Q-90 80 -60 30Q-40 -10 -18 0"
+        fill="none"
+        stroke="#8d9698"
+        strokeWidth={4}
+        strokeLinecap="round"
+        strokeDasharray="4 13"
+      />
+      <path
+        d="M-2 -8Q-30 -44 -8 -48Q8 -40 6 -10M8 -8Q26 -46 42 -30Q44 -16 14 -4"
+        fill="#c9d2cc"
+        {...duenn}
+      />
+      <path
+        d="M-20 0Q-14 -14 8 -12Q28 -10 28 0Q26 13 4 13Q-16 12 -20 0Z"
+        fill="#23292b"
+        {...duenn}
+      />
+      <circle cx={25} cy={-4} r={6} fill="#E42441" {...duenn} strokeWidth={2} />
+      <path d="M-8 12l-4 9M4 13l0 10M14 12l5 9" {...zug} strokeWidth={2.6} />
+    </Teil>
+  );
+};
 /** Splitter der Kugel, nach außen verteilt */
-export const Splitter = ({ zahl = 26, weit = 520, name = 's', ...ort }) => (
-  <Teil {...ort}>
-    {Array.from({ length: zahl }, (_, i) => {
-      const z = (n) => random(`splitter-${name}-${i}-${n}`);
-      const w = z('w') * 6.28;
-      const r = weit * (0.45 + 0.55 * z('r'));
-      const g = 16 + 34 * z('g');
-      return (
-        <path
-          key={i}
-          transform={`translate(${Math.cos(w) * r} ${Math.sin(w) * r * 0.7}) rotate(${z('d') * 360})`}
-          d={`M0 ${-g}L${g * 0.7} ${g * 0.5}L${-g * 0.5} ${g * 0.8}Z`}
-          fill={i % 2 ? '#a9d3c6' : '#e2f2ea'}
-          {...kante}
-        />
-      );
-    })}
-  </Teil>
-);
+export const Splitter = ({ zahl = 26, weit: ziel = 520, name = 's', ...ort }) => {
+  const { flug = 1 } = useRegie('splitter');
+  const weit = ziel * flug;
+  return (
+    <Teil {...ort}>
+      {Array.from({ length: zahl }, (_, i) => {
+        const z = (n) => random(`splitter-${name}-${i}-${n}`);
+        const w = z('w') * 6.28;
+        const r = weit * (0.45 + 0.55 * z('r'));
+        const g = 16 + 34 * z('g');
+        return (
+          <path
+            key={i}
+            transform={`translate(${Math.cos(w) * r} ${Math.sin(w) * r * 0.7}) rotate(${z('d') * 360})`}
+            d={`M0 ${-g}L${g * 0.7} ${g * 0.5}L${-g * 0.5} ${g * 0.8}Z`}
+            fill={i % 2 ? '#a9d3c6' : '#e2f2ea'}
+            {...kante}
+          />
+        );
+      })}
+    </Teil>
+  );
+};
 /** Wasser und Post am Boden: Schwall mit Schaumkante */
-export const Wasser = ({ von = -40, bis = 1960, y = 860, hoehe = 80, unten = 1120 }) => {
+export const Wasser = ({
+  von = -40,
+  bis = 1960,
+  y: ruhe = 860,
+  hoehe: welle = 80,
+  unten = 1120,
+}) => {
+  const { film, t } = useLage();
+  const r = useRegie('wasser');
+  const y = ruhe + (r.y ?? 0);
+  const hoehe = film ? welle * Math.cos(t * 3.2) : welle;
   const n = 12;
   const p = Array.from({ length: n + 1 }, (_, i) => [
     von + ((bis - von) * i) / n,

@@ -1,15 +1,17 @@
 import { Element } from '../Element.jsx';
 import { useFormat } from '../format.js';
-import { Heck, Laut } from '../lost-in-translation/requisiten.jsx';
+import { Heck } from '../lost-in-translation/requisiten.jsx';
 import { FREUDE, GESTE, MIES, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
 import { LeereGitarre, Standtrommel, Teil } from '../musikwettbewerb/requisiten.jsx';
 import { L, duenn, strich } from '../weltstadt/strich.js';
 import * as B from './bands.jsx';
 import {
+  Bewegt,
   Blick,
   Breit,
   Klein,
   LACHT,
+  Laut,
   N,
   REDET,
   RUHIG,
@@ -19,6 +21,7 @@ import {
   seite,
 } from './gemeinsam.jsx';
 import * as K from './kulissen.jsx';
+import { useRegie } from './leben.jsx';
 import * as P from './post.jsx';
 import * as R from './requisiten.jsx';
 import { SickelNah, Wohlwollen } from './szenen-1.jsx';
@@ -147,56 +150,65 @@ const Umschlag = () => (
   </Blick>
 );
 /** Handy im Bild füllend: Chatverlauf */
-const Chat = ({ name, zuletzt, ich, antwort }) => (
-  <Blick quer={[980, 440, 640]} hoch={[980, 520, 940]}>
-    <Showgegen />
-    <Teil>
-      <path
-        d="M700 130Q960 110 1220 130L1226 1000Q960 1020 696 1000Z"
-        fill="#1d2224"
-        {...strich}
-        strokeWidth={8}
-      />
-      <path d="M730 170H1192V960H728Z" fill="#efe6cc" {...duenn} />
-      <path d="M730 170H1192V330H730Z" fill="#0f4a46" {...duenn} />
-      <circle cx={796} cy={250} r={44} fill="#E9B628" {...duenn} />
-      <path d="M776 262q20 -34 40 0M780 238h6M806 238h6" fill="none" {...strich} />
-      <g fontFamily="Alata">
-        <text x={862} y={244} fontSize={42} fill="#f2ead2">
-          {name}
-        </text>
-        <text x={862} y={290} fontSize={27} fill="#E9B628">
-          {zuletzt}
-        </text>
-        <path d="M850 400L1160 396L1166 520L856 524Z" fill="#8fc044" {...duenn} />
-        <text x={880} y={474} fontSize={42} fill="#0b1113">
-          {ich}
-        </text>
-        {antwort ? (
-          <>
-            <path d="M762 580L1010 576L1014 690L768 694Z" fill="#f7f1df" {...duenn} />
-            <text x={790} y={650} fontSize={42} fill="#0b1113">
-              {antwort}
-            </text>
-          </>
-        ) : (
-          <text x={962} y={562} fontSize={26} fill="#6a5a34">
-            nicht zugestellt
+const Chat = ({ name, zuletzt, ich: ganz, antwort: rueck }) => {
+  const { getippt = ganz.length, antwortet = true } = useRegie('chat');
+  const ich = ganz.slice(0, getippt);
+  const antwort = antwortet && rueck;
+  return (
+    <Blick quer={[980, 440, 640]} hoch={[980, 520, 940]}>
+      <Showgegen />
+      <Teil>
+        <path
+          d="M700 130Q960 110 1220 130L1226 1000Q960 1020 696 1000Z"
+          fill="#1d2224"
+          {...strich}
+          strokeWidth={8}
+        />
+        <path d="M730 170H1192V960H728Z" fill="#efe6cc" {...duenn} />
+        <path d="M730 170H1192V330H730Z" fill="#0f4a46" {...duenn} />
+        <circle cx={796} cy={250} r={44} fill="#E9B628" {...duenn} />
+        <path d="M776 262q20 -34 40 0M780 238h6M806 238h6" fill="none" {...strich} />
+        <g fontFamily="Alata">
+          <text x={862} y={244} fontSize={42} fill="#f2ead2">
+            {name}
           </text>
-        )}
-      </g>
-      <path
-        d="M1230 760Q1130 700 1080 740Q1060 780 1110 810L1190 850Q1160 900 1200 960L1300 1100H1500V700Z"
-        fill="#d9a066"
-        {...strich}
-        strokeWidth={6}
-      />
-      <path d="M1082 742Q1074 768 1100 778L1126 756Z" fill="#f0cda0" {...duenn} />
-    </Teil>
-  </Blick>
-);
+          <text x={862} y={290} fontSize={27} fill="#E9B628">
+            {zuletzt}
+          </text>
+          {ich && (
+            <>
+              <path d="M850 400L1160 396L1166 520L856 524Z" fill="#8fc044" {...duenn} />
+              <text x={880} y={474} fontSize={42} fill="#0b1113">
+                {ich}
+              </text>
+            </>
+          )}
+          {(rueck && !antwort) || getippt < ganz.length ? null : antwort ? (
+            <>
+              <path d="M762 580L1010 576L1014 690L768 694Z" fill="#f7f1df" {...duenn} />
+              <text x={790} y={650} fontSize={42} fill="#0b1113">
+                {antwort}
+              </text>
+            </>
+          ) : (
+            <text x={962} y={562} fontSize={26} fill="#6a5a34">
+              nicht zugestellt
+            </text>
+          )}
+        </g>
+        <path
+          d="M1230 760Q1130 700 1080 740Q1060 780 1110 810L1190 850Q1160 900 1200 960L1300 1100H1500V700Z"
+          fill="#d9a066"
+          {...strich}
+          strokeWidth={6}
+        />
+        <path d="M1082 742Q1074 768 1100 778L1126 756Z" fill="#f0cda0" {...duenn} />
+      </Teil>
+    </Blick>
+  );
+};
 const Walzug = ({ x = 1060, y = 960, mass = 0.92, mund = 0.3, trecker = true, ...wal }) => (
-  <>
+  <Bewegt regie="zug">
     <B.Anhaenger x={x} y={y} mass={mass} />
     <B.Wal x={x} y={y - 68 * mass} mass={mass} mund={mund} {...wal} />
     {trecker && (
@@ -213,7 +225,7 @@ const Walzug = ({ x = 1060, y = 960, mass = 0.92, mund = 0.3, trecker = true, ..
         <Element name="traktor" x={x - 800 * mass} y={y + 4} mass={1.5 * mass} spiegeln />
       </>
     )}
-  </>
+  </Bewegt>
 );
 const Einfahrt = () => (
   <Blick quer={[960, 540, 1080]} hoch={[610, 540, 1080]}>
@@ -311,59 +323,65 @@ const Ebbe = () => (
     </Showgegen>
   </Blick>
 );
-const Luftholen = () => (
-  <Blick quer={[960, 600, 960]} hoch={[660, 580, 1080]}>
-    <Showgegen>
-      <Volk
-        name="s5h"
-        blick="rechts"
-        von={40}
-        bis={620}
-        reihen={[
-          [830, 66],
-          [890, 72],
-          [950, 78],
-          [1020, 86],
-        ]}
-        karte={([n, x, y]) => [
-          n,
-          x,
-          y,
-          {
-            oberkoerper: 26,
-            oberarm_nah: 96,
-            unterarm_nah: 10,
-            oberarm_fern: 80,
-            unterarm_fern: 10,
-            oberschenkel_fern: -22,
-            kopf: -10,
-            gesicht: { ...STAUNEN, auf: 0.7 },
-          },
-          'rechts',
-        ]}
-      />
-      <B.Wal x={1230} y={960} mass={1.2} mund={1} blaeht={1} wach={0.9} />
-      <Teil>
-        {[
-          [180, 560, 560, 690],
-          [120, 700, 560, 760],
-          [260, 460, 600, 640],
-        ].map(([a, b, c, d]) => (
-          <path
-            key={b}
-            d={`M${a} ${b}Q${(a + c) / 2} ${b - 30} ${c} ${d}`}
-            fill="none"
-            stroke="#d6e8e2"
-            strokeWidth={7}
-            strokeLinecap="round"
-            strokeDasharray="60 26"
-          />
-        ))}
-      </Teil>
-      <P.Sendung art="brief" i={2} x={560} y={600} dreh={30} mass={0.5} />
-    </Showgegen>
-  </Blick>
-);
+const Luftholen = () => {
+  const { sog = 0 } = useRegie('sog');
+  return (
+    <Blick quer={[960, 600, 960]} hoch={[660, 580, 1080]}>
+      <Showgegen>
+        <Volk
+          name="s5h"
+          blick="rechts"
+          von={40}
+          bis={620}
+          reihen={[
+            [830, 66],
+            [890, 72],
+            [950, 78],
+            [1020, 86],
+          ]}
+          karte={([n, x, y]) => [
+            n,
+            x,
+            y,
+            {
+              oberkoerper: 26,
+              oberarm_nah: 96,
+              unterarm_nah: 10,
+              oberarm_fern: 80,
+              unterarm_fern: 10,
+              oberschenkel_fern: -22,
+              kopf: -10,
+              gesicht: { ...STAUNEN, auf: 0.7 },
+            },
+            'rechts',
+          ]}
+        />
+        <B.Wal x={1230} y={960} mass={1.2} mund={1} blaeht={1} wach={0.9} />
+        <Teil>
+          {[
+            [180, 560, 560, 690],
+            [120, 700, 560, 760],
+            [260, 460, 600, 640],
+          ].map(([a, b, c, d]) => (
+            <path
+              key={b}
+              d={`M${a} ${b}Q${(a + c) / 2} ${b - 30} ${c} ${d}`}
+              fill="none"
+              stroke="#d6e8e2"
+              strokeWidth={7}
+              strokeLinecap="round"
+              strokeDasharray="60 26"
+              strokeDashoffset={-sog}
+            />
+          ))}
+        </Teil>
+        <Bewegt regie="blatt" um={[560, 600]}>
+          <P.Sendung art="brief" i={2} x={560} y={600} dreh={30} mass={0.5} />
+        </Bewegt>
+      </Showgegen>
+    </Blick>
+  );
+};
 const Pustet = () => (
   <Blick quer={[960, 540, 1080]} hoch={[960, 540, 1080]}>
     <Showgegen>
@@ -385,7 +403,7 @@ const Pustet = () => (
           [1085, 96],
         ]}
       />
-      <Teil>
+      <Tropfen>
         {Array.from({ length: 46 }, (_, i) => [(i * 211) % 1920, 180 + ((i * 137) % 760)]).map(
           ([x, y], i) => (
             <path
@@ -398,10 +416,23 @@ const Pustet = () => (
             />
           ),
         )}
-      </Teil>
+      </Tropfen>
     </Showgegen>
   </Blick>
 );
+/** Fallende Tropfen, über das Bild hinaus wiederholt */
+const Tropfen = ({ children }) => {
+  const { y = 0 } = useRegie('tropfen');
+  return (
+    <>
+      {(y ? [y, y - 780] : [0]).map((h) => (
+        <Teil key={h < 0 ? 'a' : 'b'} y={h}>
+          {children}
+        </Teil>
+      ))}
+    </>
+  );
+};
 const Nass = () => (
   <Blick quer={[960, 700, 400]} hoch={[960, 700, 660]} eng={[0.62, 960]}>
     <Showgegen>
@@ -425,32 +456,34 @@ const Nass = () => (
         basis={720}
         pose={tut({}, { lid: 1, winkel: -0.2 }, 0, 7)}
       />
-      <Teil>
-        {[
-          [742, 640],
-          [782, 760],
-          [716, 820],
-          [930, 650],
-          [1002, 730],
-          [950, 830],
-          [1130, 700],
-          [1176, 780],
-          [1120, 850],
-          [850, 700],
-          [1060, 660],
-          [690, 700],
-          [1230, 700],
-        ].map(([x, y]) => (
-          <path
-            key={`${x}${y}`}
-            transform={`translate(${x} ${y})`}
-            d="M0 -14Q9 0 6 8Q0 14 -6 8Q-9 0 0 -14Z"
-            fill="#8fbcc0"
-            {...duenn}
-            strokeWidth={2}
-          />
-        ))}
-      </Teil>
+      <Bewegt regie="rinnt">
+        <Teil>
+          {[
+            [742, 640],
+            [782, 760],
+            [716, 820],
+            [930, 650],
+            [1002, 730],
+            [950, 830],
+            [1130, 700],
+            [1176, 780],
+            [1120, 850],
+            [850, 700],
+            [1060, 660],
+            [690, 700],
+            [1230, 700],
+          ].map(([x, y]) => (
+            <path
+              key={`${x}${y}`}
+              transform={`translate(${x} ${y})`}
+              d="M0 -14Q9 0 6 8Q0 14 -6 8Q-9 0 0 -14Z"
+              fill="#8fbcc0"
+              {...duenn}
+              strokeWidth={2}
+            />
+          ))}
+        </Teil>
+      </Bewegt>
       <R.Wasser y={905} hoehe={20} />
     </Showgegen>
   </Blick>
@@ -463,11 +496,19 @@ const Wunderbar = () => (
     tun={[tut(GESTE.jubel, LACHT, 0.4, 5), tut(GESTE.klatschen, { ...REDET, lid: 0.4 }, -0.3, -5)]}
   />
 );
+const GreiferVorn = ({ children }) => {
+  const { seilX = 0, haken = 0 } = useRegie('kran');
+  return (
+    <Teil x={960 + seilX} y={226 + haken}>
+      {children}
+    </Teil>
+  );
+};
 const Greifer = () => (
   <Blick quer={[960, 440, 860]} hoch={[960, 520, 1040]}>
     <Showsaal tisch={false} kran={{ zahl: 0, haken: 330, greift: 1 }} kugelmass={1}>
       <B.Wal x={960} y={456} mass={0.5} mund={0.05} wach={1} dreh={-10} band />
-      <Teil x={960} y={226} mass={1}>
+      <GreiferVorn>
         {[-1, 1].map((s) => (
           <path
             key={s}
@@ -478,7 +519,7 @@ const Greifer = () => (
             strokeLinecap="round"
           />
         ))}
-      </Teil>
+      </GreiferVorn>
       <N
         n="handwerkerin"
         x={1310}
@@ -559,20 +600,23 @@ const Gestruepp = () => (
           17,
         )}
       />
-      <R.Dornenumschlag x={960} y={846} mass={0.66} dreh={14} />
-      {[-1, 1].map((s) => (
-        <Teil key={s} x={960 + s * 166} y={846 + s * 44} dreh={14 - s * 8} mass={s * 0.62}>
-          {[-30, -10, 10, 30].map((y) => (
-            <path
-              key={y}
-              d={`M22 ${y - 9}Q-30 ${y - 13} -32 ${y}Q-30 ${y + 12} 22 ${y + 9}Z`}
-              fill="#e7b58e"
-              {...duenn}
-              strokeWidth={4}
-            />
-          ))}
-        </Teil>
-      ))}
+      <Bewegt regie="dornen" um={[960, 846]}>
+        <R.Dornenumschlag x={960} y={846} mass={0.66} dreh={14} />
+
+        {[-1, 1].map((s) => (
+          <Teil key={s} x={960 + s * 166} y={846 + s * 44} dreh={14 - s * 8} mass={s * 0.62}>
+            {[-30, -10, 10, 30].map((y) => (
+              <path
+                key={y}
+                d={`M22 ${y - 9}Q-30 ${y - 13} -32 ${y}Q-30 ${y + 12} 22 ${y + 9}Z`}
+                fill="#e7b58e"
+                {...duenn}
+                strokeWidth={4}
+              />
+            ))}
+          </Teil>
+        ))}
+      </Bewegt>
       <Teil>
         <path
           d="M750 690Q790 620 850 610"
@@ -871,7 +915,9 @@ const Stopfen = () => (
         [920, 640],
         [1004, 640],
       ].map(([x, y], i) => (
-        <R.Fusselpfropf key={x} x={x} y={y} mass={1.3} dreh={i * 70} />
+        <Bewegt key={x} regie={`pfropf${i}`} um={[x, y]}>
+          <R.Fusselpfropf x={x} y={y} mass={1.3} dreh={i * 70} />
+        </Bewegt>
       ))}
       <Breit x={1330} y={960} bild="stimmt_zu_halb_links" mass={1.1} />
     </Laderaum>
@@ -923,21 +969,23 @@ const Hereingefahren = ({ art = 'isst' }) => (
           [745, 70],
         ]}
       />
-      <N
-        n="bauer"
-        x={430}
-        y={905}
-        basis={460}
-        frei
-        blick="rechts"
-        pose={seite({ oberarm_nah: 50, unterarm_nah: 40 }, STOLZ)}
-      />
-      <Element name="traktor" x={380} y={960} mass={1.7} />
-      <B.Gabel x={1040} y={810} mass={1.05} />
-      <B.Sofaband x={1040} y={806} mass={1.05} art={art} />
-      <Teil x={1040} y={966}>
-        <path d="M-300 2Q0 -16 320 2Q250 22 0 22Q-250 22 -300 2Z" fill="#12180f" />
-      </Teil>
+      <Bewegt regie="zug">
+        <N
+          n="bauer"
+          x={430}
+          y={905}
+          basis={460}
+          frei
+          blick="rechts"
+          pose={seite({ oberarm_nah: 50, unterarm_nah: 40 }, STOLZ)}
+        />
+        <Element name="traktor" x={380} y={960} mass={1.7} />
+        <B.Gabel x={1040} y={810} mass={1.05} />
+        <B.Sofaband x={1040} y={806} mass={1.05} art={art} />
+        <Teil x={1040} y={966}>
+          <path d="M-300 2Q0 -16 320 2Q250 22 0 22Q-250 22 -300 2Z" fill="#12180f" />
+        </Teil>
+      </Bewegt>
     </Showgegen>
   </Blick>
 );
@@ -969,25 +1017,30 @@ const Sofanah = ({ wer, art = 'isst', quer = [780, 590, 400], hoch = [800, 600, 
     </Showgegen>
   </Blick>
 );
-const Nein = () => (
-  <Blick quer={[960, 560, 920]} hoch={[960, 560, 1000]}>
-    <Showgegen>
-      <Volk
-        name="s8g"
-        blick="vorn"
-        stimmung="staunen"
-        von={40}
-        bis={1880}
-        reihen={[
-          [700, 70],
-          [745, 74],
-        ]}
-      />
-      <B.Sofaband x={960} y={880} mass={1.45} art="steht" />
-      <Laut text="NEIN!" x={useNeinX()} y={385} groesse={150} farbe="#f2ead2" />
-    </Showgegen>
-  </Blick>
-);
+const Nein = () => {
+  const { art = 'steht' } = useRegie('sofa');
+  return (
+    <Blick quer={[960, 560, 920]} hoch={[960, 560, 1000]}>
+      <Showgegen>
+        <Volk
+          name="s8g"
+          blick="vorn"
+          stimmung="staunen"
+          von={40}
+          bis={1880}
+          reihen={[
+            [700, 70],
+            [745, 74],
+          ]}
+        />
+        <B.Sofaband x={960} y={880} mass={1.45} art="steht" />
+        {art === 'steht' && (
+          <Laut text="NEIN!" x={useNeinX()} y={385} groesse={150} farbe="#f2ead2" />
+        )}
+      </Showgegen>
+    </Blick>
+  );
+};
 const useNeinX = () => (useFormat() === 'hoch' ? 720 : 690);
 const Fair = () => (
   <Blick quer={[960, 610, 480]} hoch={[960, 610, 740]} eng={[0.72, 960]}>
@@ -1097,48 +1150,52 @@ const RoboterNah = ({ aus, mund = 0.9 }) => (
     </Showgegen>
   </Blick>
 );
-const Pling = ({ aus }) => (
-  <Blick quer={[960, 690, 420]} hoch={[960, 680, 620]}>
-    <Showgegen>
-      <Teil>
-        {[
-          [640, 0],
-          [1180, 0],
-        ].map(([x]) => (
-          <g key={x} transform={`translate(${x} 860) scale(2.2)`}>
-            <path
-              d="M-26 -190L30 -190L30 -44Q70 -34 76 -6L76 2L-30 2Z"
-              fill="#8c1f30"
-              {...strich}
-              strokeWidth={3}
-            />
-            <path d="M-30 -14L76 -14L76 2L-30 2Z" fill="#e6dcc0" {...strich} strokeWidth={3} />
-          </g>
-        ))}
-      </Teil>
-      <Winzling
-        x={890}
-        y={870}
-        basis={520}
-        pose={tut(HANDY, aus ? { ...STAUNEN, blick_y: 0.7 } : { ...RUHIG, blick_y: 0.7 }, 0.2, 5)}
-        haelt={ding(
-          'links',
-          aus ? (
-            <g transform="scale(0.62)">
-              <B.TelefonBild aus />
+const Pling = ({ aus: leer }) => {
+  const { an } = useRegie('telefon');
+  const aus = leer && !an;
+  return (
+    <Blick quer={[960, 690, 420]} hoch={[960, 680, 620]}>
+      <Showgegen>
+        <Teil>
+          {[
+            [640, 0],
+            [1180, 0],
+          ].map(([x]) => (
+            <g key={x} transform={`translate(${x} 860) scale(2.2)`}>
+              <path
+                d="M-26 -190L30 -190L30 -44Q70 -34 76 -6L76 2L-30 2Z"
+                fill="#8c1f30"
+                {...strich}
+                strokeWidth={3}
+              />
+              <path d="M-30 -14L76 -14L76 2L-30 2Z" fill="#e6dcc0" {...strich} strokeWidth={3} />
             </g>
-          ) : (
-            <g transform="scale(0.62)">
-              <B.TelefonBild />
-            </g>
-          ),
-          520,
-        )}
-      />
-      {!aus && <Laut text="Pling" x={960} y={590} groesse={34} />}
-    </Showgegen>
-  </Blick>
-);
+          ))}
+        </Teil>
+        <Winzling
+          x={890}
+          y={870}
+          basis={520}
+          pose={tut(HANDY, aus ? { ...STAUNEN, blick_y: 0.7 } : { ...RUHIG, blick_y: 0.7 }, 0.2, 5)}
+          haelt={ding(
+            'links',
+            aus ? (
+              <g transform="scale(0.62)">
+                <B.TelefonBild aus />
+              </g>
+            ) : (
+              <g transform="scale(0.62)">
+                <B.TelefonBild />
+              </g>
+            ),
+            520,
+          )}
+        />
+        {!leer && <Laut text="Pling" x={960} y={590} groesse={34} />}
+      </Showgegen>
+    </Blick>
+  );
+};
 const Saitenfahrt = () => (
   <Blick quer={[940, 560, 360]} hoch={[900, 560, 620]}>
     <Showgegen />

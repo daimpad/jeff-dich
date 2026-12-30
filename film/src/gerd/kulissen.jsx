@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { cancelRender, continueRender, delayRender, random, staticFile } from 'remotion';
 import { Element } from '../Element.jsx';
 import { Umgebung } from '../Umgebung.jsx';
+import { useSekunde } from '../format.js';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
+import { useLage } from '../weltstadt/lage.jsx';
+import { grollt } from './leben.jsx';
 
 /* Orte der Geschichte „Gerd“: die Wiese vor dem Vulkan, bei Nacht */
 
@@ -95,27 +98,36 @@ const Bewuchs = ({ x, y, mass, wach }) => (
   </Ort>
 );
 
-/** Runde Rauchschwaden über dem Krater */
-export const Rauch = ({ x, y, mass = 1 }) => (
-  <Flaeche>
-    <g transform={`translate(${x} ${y}) scale(${mass})`} {...strich}>
-      {[
-        [-14, -26, 34],
-        [28, -52, 40],
-        [-22, -88, 46],
-        [34, -122, 52],
-        [-6, -168, 44],
-        [52, -190, 34],
-      ].map(([cx, cy, r], i) => (
-        <path
-          key={i}
-          d={`M${cx - r} ${cy + 4}Q${cx - r * 1.1} ${cy - r * 0.8} ${cx - r * 0.2} ${cy - r * 0.9}Q${cx + r * 0.8} ${cy - r} ${cx + r} ${cy - r * 0.1}Q${cx + r * 1.05} ${cy + r * 0.7} ${cx + r * 0.1} ${cy + r * 0.8}Q${cx - r * 0.8} ${cy + r * 0.8} ${cx - r} ${cy + 4}Z`}
-          fill={['#5a4a55', '#4a4250', '#3d3a4a', '#343344', '#2c2e3c', '#262a36'][i]}
-        />
-      ))}
-    </g>
-  </Flaeche>
-);
+/** Runde Rauchschwaden über dem Krater, sie wiegen sich langsam */
+export const Rauch = ({ x, y, mass = 1 }) => {
+  const { film } = useLage();
+  const t = useSekunde();
+  const wiegt = (i) =>
+    film
+      ? `translate(${(2 + 1.6 * i) * Math.sin(t * 0.9 + i)} ${3 * Math.sin(t * 1.4 + i * 2)})`
+      : undefined;
+  return (
+    <Flaeche>
+      <g transform={`translate(${x} ${y}) scale(${mass})`} {...strich}>
+        {[
+          [-14, -26, 34],
+          [28, -52, 40],
+          [-22, -88, 46],
+          [34, -122, 52],
+          [-6, -168, 44],
+          [52, -190, 34],
+        ].map(([cx, cy, r], i) => (
+          <path
+            key={i}
+            transform={wiegt(i)}
+            d={`M${cx - r} ${cy + 4}Q${cx - r * 1.1} ${cy - r * 0.8} ${cx - r * 0.2} ${cy - r * 0.9}Q${cx + r * 0.8} ${cy - r} ${cx + r} ${cy - r * 0.1}Q${cx + r * 1.05} ${cy + r * 0.7} ${cx + r * 0.1} ${cy + r * 0.8}Q${cx - r * 0.8} ${cy + r * 0.8} ${cx - r} ${cy + 4}Z`}
+            fill={['#5a4a55', '#4a4250', '#3d3a4a', '#343344', '#2c2e3c', '#262a36'][i]}
+          />
+        ))}
+      </g>
+    </Flaeche>
+  );
+};
 
 const bueschel = (x, y, g) =>
   `M${x - 7 * g} ${y}L${x - 13 * g} ${y - 17 * g}L${x - 2 * g} ${y - 3 * g}L${x + g} ${y - 26 * g}L${x + 5 * g} ${y - 2 * g}L${x + 15 * g} ${y - 15 * g}L${x + 9 * g} ${y}Z`;
@@ -225,48 +237,56 @@ export const Vulkanwiese = ({
   maar,
   strasse,
   rauch = zustand !== 'schlaf',
-  haltung,
+  haltung = '',
   children,
-}) => (
-  <>
-    <Ort y={-110}>
-      <div style={{ position: 'absolute', width: 1920, height: 1080 }}>
-        <Umgebung name="landschaften/steiningen_nacht" bewegt ohne="vulkan-fern pferde" />
+}) => {
+  const lage = useLage();
+  // Beim Grollen zittert der Berg
+  const stark = grollt(lage);
+  const zittert = stark
+    ? `translate(${2.2 * stark * Math.sin(lage.t * 47)}px, ${1.4 * stark * Math.sin(lage.t * 61)}px)`
+    : '';
+  return (
+    <>
+      <Ort y={-110}>
+        <div style={{ position: 'absolute', width: 1920, height: 1080 }}>
+          <Umgebung name="landschaften/steiningen_nacht" bewegt ohne="vulkan-fern pferde" />
+        </div>
+      </Ort>
+      {rauch && <Rauch {...KRATER} mass={0.8} />}
+      <div
+        style={{
+          position: 'absolute',
+          width: 1920,
+          height: 1080,
+          transform: `${zittert} ${haltung}`.trim() || undefined,
+          transformOrigin: `${BERG.x}px ${BERG.y}px`,
+        }}
+      >
+        <Vulkan {...BERG} zustand={zustand} />
+        <Bewuchs {...BERG} wach={zustand !== 'schlaf'} />
       </div>
-    </Ort>
-    {rauch && <Rauch {...KRATER} mass={0.8} />}
-    <div
-      style={{
-        position: 'absolute',
-        width: 1920,
-        height: 1080,
-        transform: haltung,
-        transformOrigin: `${BERG.x}px ${BERG.y}px`,
-      }}
-    >
-      <Vulkan {...BERG} zustand={zustand} />
-      <Bewuchs {...BERG} wach={zustand !== 'schlaf'} />
-    </div>
-    <Flaeche>
-      <Gras oben={556} />
-      {maar && <Wasser />}
-      {strasse && (
-        <>
-          <path
-            d="M-20 806Q500 782 980 794T1940 786V990Q1400 1006 900 996T-20 1004Z"
-            fill="#1f262b"
-            {...strich}
-          />
-          <path
-            d="M40 902L250 893L252 905L42 914ZM440 890L660 889L660 901L440 902ZM860 891L1080 894L1079 906L859 903ZM1280 892L1500 888L1501 900L1281 904ZM1700 884L1900 880V892L1701 896Z"
-            fill="#7f8a86"
-          />
-        </>
-      )}
-    </Flaeche>
-    {children}
-  </>
-);
+      <Flaeche>
+        <Gras oben={556} />
+        {maar && <Wasser />}
+        {strasse && (
+          <>
+            <path
+              d="M-20 806Q500 782 980 794T1940 786V990Q1400 1006 900 996T-20 1004Z"
+              fill="#1f262b"
+              {...strich}
+            />
+            <path
+              d="M40 902L250 893L252 905L42 914ZM440 890L660 889L660 901L440 902ZM860 891L1080 894L1079 906L859 903ZM1280 892L1500 888L1501 900L1281 904ZM1700 884L1900 880V892L1701 896Z"
+              fill="#7f8a86"
+            />
+          </>
+        )}
+      </Flaeche>
+      {children}
+    </>
+  );
+};
 
 /** Feines Gestein für den Blick aus der Nähe: Schraffur, Klüfte und Brocken am oberen Hang */
 export const Gestein = ({ warm }) => {
@@ -317,13 +337,14 @@ export const Gestein = ({ warm }) => {
   );
 };
 
-/** Der Steindeckel bekommt Risse, darunter ist es noch heiß; Maße wie beim Deckel im Bewuchs */
-export const Risse = () => (
+/** Der Steindeckel bekommt Risse, darunter ist es noch heiß; Maße wie beim Deckel im Bewuchs. anteil: so weit sind sie gelaufen */
+export const Risse = ({ anteil = 1 }) => (
   <Ort {...BERG}>
     <Flaeche>
       {[L, '#D8431A', '#F6CF73'].map((farbe, i) => (
         <path
           key={farbe}
+          {...(anteil < 1 && { pathLength: 100, strokeDasharray: `${100 * anteil} 200` })}
           d="M-70 -408L-50 -414L-38 -404L-22 -420L-8 -406L4 -428L16 -408L30 -418L44 -402L68 -410M-22 -420L-28 -436M4 -428L0 -441M30 -418L38 -434M-8 -406L-12 -390M16 -408L22 -392"
           fill="none"
           stroke={farbe}
