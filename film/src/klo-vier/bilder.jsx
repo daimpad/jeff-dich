@@ -1,3 +1,4 @@
+import { Menge } from '../Menge.jsx';
 import { Img, staticFile, useVideoConfig } from 'remotion';
 import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { gehenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
@@ -8,7 +9,7 @@ import { Terminbild } from '../Terminbild.jsx';
 import { Rohr } from '../abspann/Rohr.jsx';
 import { Comicschrift } from '../abspann/Comicschrift.jsx';
 import { FARBE } from '../schrift.js';
-import { Flaeche, feder, klemme, mische, stufe } from '../danke-fuers-holz/helfer.jsx';
+import { Flaeche, Ort, feder, klemme, mische, stufe } from '../danke-fuers-holz/helfer.jsx';
 import { F, FREUDE, GESTE, Leute, NEUGIER, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
 import { Laut, Sabberspur, Teil } from '../musikwettbewerb/requisiten.jsx';
 import {
@@ -1429,6 +1430,8 @@ const Flucht = () => {
     </Fahrt>
   );
 };
+/** Wo die Muffs landen, weicht die Menge zurück */
+const LUECKE = [740, 1500];
 const VorDerBuehne = () => {
   const { t, mal } = useSpiel();
   const klein = fall(t - 0.05, 900, 0.32);
@@ -1487,6 +1490,7 @@ const VorDerBuehne = () => {
           mass={0.42}
           quetsch={1.06 * breit.quetsch}
         />
+        <Menge reihen={[0, 1, 2, 3]} licht="buehne_tag" luecke={LUECKE} />
         <Leute
           licht="buehne_tag"
           basis={520}
@@ -1500,6 +1504,7 @@ const VorDerBuehne = () => {
             t,
           )}
         />
+        <Menge reihen={[4, 5]} licht="buehne_tag" luecke={LUECKE} />
       </Buehne>
     </Fahrt>
   );
@@ -1690,6 +1695,8 @@ export const RutscheNah = () => {
     </Fahrt>
   );
 };
+/** Standlinien der hinteren Reihen in Menge.jsx */
+const FUSS = [1112, 1162, 1223, 1295];
 const Totale = () => {
   const { t } = useSpiel();
   return (
@@ -1722,22 +1729,19 @@ const Totale = () => {
             />
           ))}
         </Flaeche>
-        <Leute
-          licht={TAG}
-          basis={195}
-          bezug={680}
-          blick="hinten"
-          liste={lebendig(
-            VOLL.map(([n, , , pose, wohin], i) => [
-              n,
-              330 + i * 62 + (i % 2) * 18,
-              676 + (i % 3) * 16,
-              wohin === 'vorn' ? pose : GESTE.jubel,
-              'hinten',
-            ]),
-            t,
-          )}
-        />
+        {/* Dicht gedrängt bis kurz vor die Klos, nach vorn größer */}
+        {[
+          [690, 0.36],
+          [702, 0.38],
+          [714, 0.4],
+          [727, 0.42],
+        ].map(([fuss, mass], r) => (
+          <Ort key={r} x={174} y={fuss - 1112 * mass} mass={mass}>
+            <div style={{ position: 'absolute', top: 1112 - FUSS[r], left: 0 }}>
+              <Menge reihen={[r]} licht={TAG} />
+            </div>
+          </Ort>
+        ))}
       </Kloplatz>
       <Flaeche>
         <path
@@ -2221,7 +2225,7 @@ export const SZENEN = [
         [
           [KM, 'Guck. Das hier is die Erde. Obendrauf: wir un die Klos.'],
           [KM, 'Un unsere Rohre gehen jetzt einmal quer durch.'],
-          [KM, 'Wer oben spült, kommt am anderen Ende raus. Irgendwo. Hauptsache weg!'],
+          [KM, 'Wer oben spült, kommt am anderen Ende raus.'],
           [BM, 'Weg is weit.'],
         ],
       ],
@@ -2379,10 +2383,9 @@ export const SZENEN = [
         Klopfen,
         'Oma klopft zweimal ans Klo. Plopp, der breite Muff fliegt heraus, die Pilotin springt hinein.',
         [
-          ['Oma', 'Kleine Sünden bestraft der liebe Gott sofort. Drei ist wieder frei.'],
+          ['Oma', 'Drei ist wieder frei.'],
           [KM, 'Du solltest da drinbleiben!'],
           [BM, 'War schön warm.'],
-          [KM, 'Hier läuft doch was schief.'],
         ],
       ],
     ],
@@ -2390,24 +2393,19 @@ export const SZENEN = [
   {
     titel: '6. Mehr statt weniger',
     bilder: [
-      [
-        'Bodenhöhe',
-        Schuhe,
-        'Die Muffs zwischen lauter Schuhen.',
-        [[KM, 'Das is doch kein Zustand.']],
-      ],
+      ['Bodenhöhe', Schuhe, 'Die Muffs zwischen lauter Schuhen.'],
       [
         'Zoom hinaus',
         WieseVoll,
         'Die Wiese ist voll, jeder ist aus eigenem Grund da.',
-        [['Bär', 'Ich muss nur schnell das Fundament gießen.']],
+        [['Bär', 'Ich muss zum Richtfest.']],
       ],
       [
         'Nah, Bodenhöhe',
         Einsicht,
         'Der böse Muff zählt nach, hält den Plan falsch herum und begreift: Aus den Ausgängen sind Eingänge geworden.',
         [
-          [KM, 'Zehn rein. Vierzig raus. Da stimmt was net.'],
+          [KM, 'Zehn rein. Vierzig raus.'],
           [KM, 'Rein hier, raus woanders. So war der Plan!'],
           [BM, 'Andersrum geht auch.'],
           [KM, 'Dann ham wir ja lauter Eingänge gebaut!'],
@@ -2426,7 +2424,7 @@ export const SZENEN = [
         'Jedes Mal landen sie vor der Bühne. Beim dritten Mal mit Törtchen.',
         [
           [KM, 'Wieso landen wir immer hier?'],
-          [BM, 'Is doch jetzt alles Eingang. Noch mal?'],
+          [BM, 'Noch mal?'],
         ],
       ],
     ],
