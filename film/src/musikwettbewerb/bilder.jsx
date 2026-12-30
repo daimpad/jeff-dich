@@ -37,9 +37,9 @@ const GRILLHUETTE = 'grillhuette_nacht';
 const NAH = 340;
 const Grossaufnahme = createContext(false);
 
-/** Einstellung: Bildmitte und sichtbare Höhe, für beide Formate gleich (Storyboard). */
-export const Blick = ({ x, y, hoehe, children }) => (
-  <Kamera hoch={[{ sek: 0, x, y, hoehe }]} quer={[{ sek: 0, x, y, hoehe }]}>
+/** Einstellung: Bildmitte und sichtbare Höhe; hoch: abweichende Werte im Hochformat (Storyboard). */
+export const Blick = ({ x, y, hoehe, hoch, children }) => (
+  <Kamera hoch={[{ sek: 0, x, y, hoehe, ...hoch }]} quer={[{ sek: 0, x, y, hoehe }]}>
     <Grossaufnahme.Provider value={hoehe <= NAH}>{children}</Grossaufnahme.Provider>
   </Kamera>
 );
