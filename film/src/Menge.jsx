@@ -89,6 +89,7 @@ const PLAETZE = (() => {
  * Dichtes Publikum vor der Festivalbühne, von hinten, in Einheiten der Bühne (1920 × 1080).
  * reihen: welche Reihen, 0 steht direkt an der Bühne, 7 ganz vorn. schlag: Sekunden je Schlag, in dem alle hüpfen.
  * ansicht "vorn" mit gesicht: Blick von der Bühne ins Publikum. luecke [von, bis]: Hier macht die Menge Platz.
+ * ohne: Figuren, die in der Szene schon groß vorkommen, an ihrer Stelle steht jemand anderes.
  * ruhig: Das Publikum wartet noch und steht still.
  */
 export function Menge({
@@ -99,11 +100,16 @@ export function Menge({
   gesicht,
   ruhig,
   luecke: [von, bis] = [0, 0],
+  ohne = [],
 }) {
   const t = useSekunde();
+  const ersatz = LEUTE.filter((name) => !ohne.includes(name));
   return reihen.flatMap((r) =>
-    PLAETZE[r].map(({ name, x, y, hoehe, pose, takt, sprung }, i) =>
-      x > von && x < bis ? null : (
+    PLAETZE[r].map(({ name: wer, x, y, hoehe: hoch, pose, takt, sprung }, i) => {
+      if (x > von && x < bis) return null;
+      const name = ohne.includes(wer) ? ersatz[(i * 7 + r * 3) % ersatz.length] : wer;
+      const hoehe = name === wer ? hoch : hoeheVon(name, REIHEN[r].hoehe);
+      return (
         <Figur
           key={`${r}-${i}`}
           frei
@@ -118,7 +124,7 @@ export function Menge({
             ...(gesicht && { gesicht }),
           }}
         />
-      ),
-    ),
+      );
+    }),
   );
 }

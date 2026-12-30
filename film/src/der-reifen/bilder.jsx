@@ -39,6 +39,9 @@ const {
   Buehnenwagen,
   FeldOben,
   Huegel,
+  KoepfeOben,
+  KonzertFern,
+  Publikum,
   KleinerKreis,
   Kornfeld,
   Kornrand,
@@ -576,7 +579,8 @@ const DORF = [
   ['buerger-2', 1790, 850],
 ];
 const Gefunden = () => (
-  <Kornfeld>
+  <Kornfeld buehne={false}>
+    <KonzertFern x={960} y={690} mass={0.36} ohne={['oma', 'bauer', ...DORF.map(([n]) => n)]} />
     {DORF.map(([n, x, y], i) => (
       <P
         key={n}
@@ -637,7 +641,14 @@ const Schild = () => (
       x={von(0, (t, l) => 960 * (1 - gerade(t, 0, l.dauer, 0.94, 1.12)))}
       y={von(0, (t, l) => 480 * (1 - gerade(t, 0, l.dauer, 0.94, 1.12)))}
     >
-      <FeldOben zweiter={<TreckerOben x={762} y={512} dreh={186} mass={0.95} />} />
+      <FeldOben
+        zweiter={
+          <>
+            <TreckerOben x={762} y={512} dreh={186} mass={0.95} />
+            <KoepfeOben />
+          </>
+        }
+      />
     </Ort>
     <R.Frontscheibe />
     <P n="ufomutter" blick="hinten" x={1420} y={1350} basis={900} pose={GESTE.huefte('rechts')} />
@@ -648,7 +659,7 @@ const Schild = () => (
 const PARKT = 1.8;
 const Einparken = () => (
   <Kornfeld buehne={false}>
-    <BuehneFern x={420} y={740} mass={0.34} />
+    <KonzertFern x={420} y={740} mass={0.34} />
     <R.Ufo
       x={von(1130, (t) => 1130 + 26 * Math.sin(t * 3.4) * gerade(t, 0, 4.6 / PARKT, 1, 0))}
       y={von(930, (t) => zug(t, 0, 2.4 / PARKT, 330, 720) + zug(t, 1.6, 2.6, 0, 210))}
@@ -755,6 +766,7 @@ const Einladung = () => {
             { braue: 0.6, winkel: 1, auf: 0.35 },
           )}
         />
+        <Publikum />
         <Klappstuhl x={1560} y={1062} mass={0.72} />
         {[
           ['ufokind', 1080, 1040, GESTE.jubel, GESTE.frei],
@@ -781,27 +793,6 @@ const Einladung = () => {
 
 const AufDemHuegel = () => (
   <Huegel>
-    {[
-      'oma',
-      'bauer',
-      'crew-2',
-      'buergermeister',
-      'wirtin',
-      'kind-1',
-      'kommissar',
-      'kommissarin',
-    ].map((n, i) => (
-      <Tanz
-        licht={TAG}
-        key={n}
-        n={n}
-        x={1190 + i * 62}
-        y={856 + (i % 2) * 12}
-        basis={132}
-        blick="hinten"
-        pose={i % 3 ? GESTE.jubel : GESTE.klatschen}
-      />
-    ))}
     <R.Ufo x={1010} y={860} mass={0.24} />
     <R.Reifen
       breit="gelangweilt_vorn"
@@ -899,16 +890,7 @@ const TuerAuf = () => (
 const ImKofferraum = () => (
   <Blick x={960} y={760} hoehe={660}>
     <BuehneImKorn>
-      {[
-        ['oma', 180, 1060, GESTE.jubel],
-        ['bauer', 340, 1070, GESTE.klatschen],
-        ['crew-1', 520, 1062, GESTE.jubel],
-        ['kommissarin', 1420, 1072, GESTE.huefte('rechts')],
-        ['kommissar', 1590, 1068, GESTE.hoch('links')],
-        ['buergermeister', 1760, 1062, GESTE.klatschen],
-      ].map(([n, x, y, pose]) => (
-        <Tanz key={n} n={n} blick="hinten" licht="buehne_tag" x={x} y={y} basis={390} pose={pose} />
-      ))}
+      <Publikum />
       <Tanz
         n="ufokind"
         blick="rechts"
@@ -930,6 +912,50 @@ const ImKofferraum = () => (
       <R.Kuehlbox x={1240} y={1075} mass={1.15} />
     </BuehneImKorn>
   </Blick>
+);
+
+/** Die Sonderkommission hat etwas sichergestellt: „Der Täter fährt Einrad.“ Stumm quer durch das Publikum */
+const SCHRITT = 190;
+const Beweisstueck = () => (
+  <BuehneImKorn>
+    <Publikum ohne={['kommissarin', 'kommissar']} />
+    <P
+      n="kommissarin"
+      licht="buehne_tag"
+      blick="rechts"
+      x={von(620, (t) => 420 + SCHRITT * t)}
+      y={1062}
+      basis={560}
+      pose={von({ ...gehen(0.3), gesicht: { ...NEUGIER, lid: 0.2 } }, (t) => ({
+        ...gehen((t * 0.9) % 1),
+        gesicht: { ...NEUGIER, lid: 0.2 },
+      }))}
+    />
+    <R.Einrad
+      x={von(1055, (t) => 855 + SCHRITT * t)}
+      y={1072}
+      mass={1.08}
+      dreh={von(4, (t) => 4 + 2 * Math.sin(t * 6))}
+      rad={von(20, (t) => ((SCHRITT * t) / 76) * 57.3)}
+    />
+    <P
+      n="kommissar"
+      licht="buehne_tag"
+      blick="rechts"
+      x={von(940, (t) => 740 + SCHRITT * t)}
+      y={1066}
+      basis={560}
+      pose={von(
+        { ...gehen(0.8), oberarm_fern: 52, unterarm_fern: 18, gesicht: { ...FREUDE, auf: 0 } },
+        (t) => ({
+          ...gehen((t * 0.9 + 0.5) % 1),
+          oberarm_fern: 52,
+          unterarm_fern: 18,
+          gesicht: { ...FREUDE, auf: 0 },
+        }),
+      )}
+    />
+  </BuehneImKorn>
 );
 
 /* ---------- 7. Rückgabe ---------- */
@@ -1376,6 +1402,10 @@ export const SZENEN = [
         'Die Ufo-Mutter braucht die Kühlbox und macht die Tür auf. Der Reifen rollt hinein. Plopp.',
       ],
       [ImKofferraum, 'Tür zu, die Band spielt sofort weiter.'],
+      [
+        Beweisstueck,
+        'Die Sonderkommission führt stolz ein sichergestelltes Einrad durch die Menge. Die Täter liegen im Kofferraum.',
+      ],
     ],
   },
   {
@@ -1426,6 +1456,7 @@ export const NACH_NAME = {
   Donnert,
   TuerAuf,
   ImKofferraum,
+  Beweisstueck,
   Rueckgabe,
   Verweigert,
   NichtAmReifen,
