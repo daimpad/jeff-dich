@@ -11,6 +11,7 @@ import { BuehneFern, Kabine, Wiesenblick } from '../klo-vier/kulissen.jsx';
 import { Strichliste } from '../klo-vier/requisiten.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
 import { L, duenn, strich } from '../weltstadt/strich.js';
+import { useLage } from '../weltstadt/lage.jsx';
 import * as R from './requisiten.jsx';
 
 /* Orte der Geschichte „Lost in Translation“: Einlass mit Acker, Versandhalle, Sonnenfinsternis */
@@ -18,11 +19,31 @@ import * as R from './requisiten.jsx';
 const z = (n) => random(`lit-${n}`);
 
 /** Einstellung mit eigenem Ausschnitt je Format: [Bildmitte x, y, sichtbare Höhe] */
-export const Blick = ({ quer, hoch, children }) => {
-  const fahrt = ([x, y, hoehe]) => [{ sek: 0, x, y, hoehe }];
+export const Blick = ({ quer, hoch, zoom = 0.95, von, beben, children }) => {
+  const { film, t, dauer } = useLage();
+  // Im Film fährt die Kamera langsam auf den Ausschnitt zu oder kommt von einem anderen (von)
+  const fahrt = ([x, y, hoehe], start) =>
+    film
+      ? [
+          { sek: 0, x: start?.[0] ?? x, y: start?.[1] ?? y, hoehe: start?.[2] ?? hoehe },
+          { sek: dauer, x, y, hoehe: start ? hoehe : hoehe * zoom },
+        ]
+      : [{ sek: 0, x, y, hoehe }];
+  // beben: [ab, Dauer, Ausschlag in Einheiten der Szene]
+  const stark =
+    film && beben && t > beben[0] ? beben[2] * Math.max(0, 1 - (t - beben[0]) / beben[1]) : 0;
   return (
-    <Kamera quer={fahrt(quer)} hoch={fahrt(hoch)}>
-      {children}
+    <Kamera quer={fahrt(quer, von?.quer)} hoch={fahrt(hoch, von?.hoch)}>
+      <div
+        style={{
+          position: 'absolute',
+          width: 1920,
+          height: 1080,
+          transform: `translate(${stark * Math.sin(t * 67)}px, ${stark * Math.sin(t * 53 + 1)}px) scale(${1 + stark / 450})`,
+        }}
+      >
+        {children}
+      </div>
     </Kamera>
   );
 };
@@ -40,7 +61,9 @@ const aufRunde = (runde, stelle) => {
   const w = Math.PI * (1 + 2 * stelle);
   return [ACKER.x + Math.cos(w) * ACKER.rx * u * 0.94, ACKER.y + Math.sin(w) * ACKER.ry * u * 0.94];
 };
-export const Acker = ({ runde = 1, stelle = 0.72, ohneTrecker }) => {
+export const Acker = ({ runde = 1, stelle: steht = 0.72, ohneTrecker }) => {
+  const { m } = useLage();
+  const stelle = (steht + m * 0.022 + 1) % 1;
   const [tx, ty] = aufRunde(runde, stelle);
   return (
     <>
@@ -579,6 +602,9 @@ export const Kuss = ({ nah = 1, ...ort }) => {
 /** Alles wird dunkelgrün und gold: Helligkeit läuft über die beiden CI-Töne, ein Rest Eigenfarbe bleibt. */
 export const Finster = ({ anteil = 0.72, children }) => {
   const [r, g, b] = [0.3 * anteil, 0.59 * anteil, 0.11 * anteil];
+  // Unter 0.4 blendet die Färbung ins Tageslicht über
+  const an = Math.min(1, anteil / 0.4);
+  const tafel = (werte) => werte.map((w, i) => (w * an + (i / 4) * (1 - an)).toFixed(3)).join(' ');
   const zeile = (k) => [0, 1, 2].map((i) => [r, g, b][i] + (i === k ? 1 - anteil : 0)).join(' ');
   return (
     <div
@@ -603,9 +629,9 @@ export const Finster = ({ anteil = 0.72, children }) => {
         >
           <feColorMatrix values={`${zeile(0)} 0 0 ${zeile(1)} 0 0 ${zeile(2)} 0 0 0 0 0 1 0`} />
           <feComponentTransfer>
-            <feFuncR type="table" tableValues="0 0.02 0.2 0.8 1" />
-            <feFuncG type="table" tableValues="0.03 0.16 0.38 0.68 0.95" />
-            <feFuncB type="table" tableValues="0.02 0.05 0.12 0.16 0.62" />
+            <feFuncR type="table" tableValues={tafel([0, 0.02, 0.2, 0.8, 1])} />
+            <feFuncG type="table" tableValues={tafel([0.03, 0.16, 0.38, 0.68, 0.95])} />
+            <feFuncB type="table" tableValues={tafel([0.02, 0.05, 0.12, 0.16, 0.62])} />
           </feComponentTransfer>
         </filter>
       </svg>

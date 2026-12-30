@@ -1,3 +1,4 @@
+import { useLage } from '../weltstadt/lage.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
 import { Striche } from '../der-reifen/requisiten.jsx';
 import { Rau } from '../weltstadt/requisiten.jsx';
@@ -119,7 +120,19 @@ const MAUL = {
   ),
 };
 /** Kleiner Ochse, süß und bescheuert. maul: zu, kaut oder auf (blökt). fell: braun oder hell */
-export const Ochse = ({ fell = 'braun', maul = 'zu', schielt = 1, ...ort }) => {
+export const Ochse = ({
+  fell = 'braun',
+  maul: gezeichnet = 'zu',
+  schielt = 1,
+  takt = 1,
+  schlag = 0,
+  ...ort
+}) => {
+  const { film, t } = useLage();
+  // Im Film kaut er wirklich und blökt auf seinem Schlag (takt in Sekunden, schlag: Versatz; takt 0: ein langer Ton)
+  let maul = gezeichnet;
+  if (film && maul === 'kaut') maul = t % 0.62 < 0.36 ? 'kaut' : 'zu';
+  if (film && maul === 'auf' && takt) maul = (t - schlag + takt * 4) % takt < 0.42 ? 'auf' : 'zu';
   const f = FELL[fell];
   const tief = maul === 'auf' ? 16 : 0;
   return (
@@ -887,20 +900,43 @@ export const Zettel = ({ zeilen, ...ort }) => (
   </Teil>
 );
 /** Geräusch als kleine Schwaden, nicht als Linienpaare: Knoblauch, Rauch */
-export const Schwaden = ({ farbe = '#8a9a6a', tief = '#5d6b46', ...ort }) => (
-  <Teil {...ort}>
-    <path
-      d="M-26 0Q-52 -20 -30 -40Q-44 -72 -10 -74Q4 -104 30 -80Q58 -78 46 -48Q62 -22 30 -10Q8 10 -26 0Z"
-      fill={tief}
-      {...strich}
-      strokeWidth={4}
-    />
-    <path
-      d="M-24 -10Q-42 -22 -24 -40Q-34 -64 -8 -66Q6 -90 26 -72Q44 -66 34 -46Q10 -58 2 -34Q-8 -18 -24 -10Z"
-      fill={farbe}
-    />
-  </Teil>
-);
+export const Schwaden = ({
+  farbe = '#8a9a6a',
+  tief = '#5d6b46',
+  x = 0,
+  y = 0,
+  mass = 1,
+  dreh = 0,
+  ab = -9,
+  ...ort
+}) => {
+  const { film, t } = useLage();
+  if (film && t < ab) return null;
+  // Quillt auf, steigt und zieht sich zusammen
+  const u = ((t + Math.abs(x * 0.37 + y * 0.21)) / 2.4) % 1;
+  const lage = film
+    ? {
+        x: x + 9 * Math.sin(u * 6.3),
+        y: y + 34 - 80 * u,
+        mass: mass * (0.25 + 0.9 * Math.sin(Math.PI * u) ** 0.7),
+        dreh: dreh + 26 * (u - 0.5),
+      }
+    : { x, y, mass, dreh };
+  return (
+    <Teil {...lage} {...ort}>
+      <path
+        d="M-26 0Q-52 -20 -30 -40Q-44 -72 -10 -74Q4 -104 30 -80Q58 -78 46 -48Q62 -22 30 -10Q8 10 -26 0Z"
+        fill={tief}
+        {...strich}
+        strokeWidth={4}
+      />
+      <path
+        d="M-24 -10Q-42 -22 -24 -40Q-34 -64 -8 -66Q6 -90 26 -72Q44 -66 34 -46Q10 -58 2 -34Q-8 -18 -24 -10Z"
+        fill={farbe}
+      />
+    </Teil>
+  );
+};
 /** Kopfhörer mit Bügelmikrofon am Kopf (`traegt`), Einheiten der Figur; y: Höhe der Ohren */
 export const Sprechgarnitur = ({ y = 232, b = 52 }) => (
   <g>
@@ -982,10 +1018,26 @@ const BREIT = {
   ' ': 0.4,
   '…': 0.9,
 };
-export const Laut = ({ text, groesse = 40, farbe = '#E9B628', ...ort }) => {
+export const Laut = ({
+  text,
+  groesse = 40,
+  farbe = '#E9B628',
+  ab = 0.15,
+  bis = 99,
+  takt,
+  mass = 1,
+  dreh = 0,
+  ...ort
+}) => {
+  const { film, t } = useLage();
+  if (film && (t < ab || t > bis)) return null;
+  const alter = takt ? (t - ab) % takt : t - ab;
+  // Springt auf und zittert nach
+  const auf = film ? Math.min(1, 0.3 + alter * 7) * (1 + 0.25 * Math.exp(-alter * 7)) : 1;
+  const wackelt = film ? 5 * Math.exp(-alter * 2.5) * Math.sin(alter * 34) : 0;
   let x = 0;
   return (
-    <Teil {...ort}>
+    <Teil {...ort} mass={mass * auf} dreh={dreh + wackelt}>
       <g
         fontFamily="Alata"
         fill={farbe}
