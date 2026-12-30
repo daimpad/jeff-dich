@@ -468,6 +468,22 @@
     "gruppe": "dorf"
   },
   {
+    "id": "punkfan",
+    "titel": "Superfan, Punk",
+    "thema": "figuren",
+    "datei": "figuren/rigs/punkfan_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "corefan",
+    "titel": "Superfan, Metalcore",
+    "thema": "figuren",
+    "datei": "figuren/rigs/corefan_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
     "id": "ufomutter",
     "titel": "Ufo-Mutter, drei Arme",
     "thema": "figuren",

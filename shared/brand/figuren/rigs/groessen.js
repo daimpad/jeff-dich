@@ -69,6 +69,9 @@ export const GROESSE = {
   zahnputzer: 0.99,
   braut: 0.93,
   'braut-2': 0.96,
+  // Superfans
+  punkfan: 1.03,
+  corefan: 0.9,
   // „Der Reifen“: Ufo-Familie und Sonderkommission
   ufomutter: 0.97,
   ufovater: 0.98,

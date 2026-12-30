@@ -888,6 +888,36 @@ export const KINETIK = {
     doppelt: 0.35,
     grund: { winkel: 0.45 },
   },
+  // Überwältigt: reißt Augen und Brauen auf, der Mund bleibt offen stehen, der Blick springt allem hinterher
+  punkfan: {
+    pause: 1.7,
+    schlag: 0.13,
+    lid: 0,
+    blick: [0.9, 0.9],
+    braue: 1.5,
+    mund: 1.3,
+    breite: 1.05,
+    traegheit: 0.028,
+    schief: -0.12,
+    kopf: 3.4,
+    doppelt: 0.5,
+    grund: { winkel: 0.55 },
+  },
+  // Hingerissen: schwere, lange Lidschläge, Blick nach oben, plötzlich ein sehr breites Lachen
+  corefan: {
+    pause: 3.4,
+    schlag: 0.46,
+    lid: 0.1,
+    blick: [0.5, 2.6],
+    braue: 1.15,
+    mund: 1.18,
+    breite: 1.2,
+    traegheit: 0.07,
+    schief: 0.1,
+    kopf: 2.6,
+    doppelt: 0.15,
+    grund: { winkel: 0.6 },
+  },
   // Majestätisch: langsame Lider, große Laute, Blick von oben herab
   direktorin: {
     pause: 4.6,

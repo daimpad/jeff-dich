@@ -45,6 +45,7 @@ def zeichne(fig):
         # der kleine Riss (zweiter Eintrag) nur vorn: hinten bliebe in der Ruhehaltung nur ein Splitter sichtbar
         for r in d['risse']['schenkel'][:2 if rr==hr else 1]: t.fl('haut',r,2)
         # erst in Richtung der Gliedachse weiter, dann zum naechsten Punkt: der Umriss knickt an der Huefte nicht
+        d.get('aufdruck',{}).get('schenkel',lambda t:None)(t)
         dx,dy=math.cos(math.radians(w))*7,math.sin(math.radians(w))*7; ab=lambda p:(p[0]+dx,p[1]+dy,False)
         t.l([a,ab(a),*v,ua],WK).l([b,ab(b),*h,ub],WK)
         if kh: v2,h2=pts(kh['vorn']),pts(kh['hinten']); t.f('shorts',[e(ka[0]),*ka[1:-1],e(ka[-1])]+v2+h2[::-1]).sch('shorts_s',(kh['hinten'],9)).l([a,ab(a),*v2],WK).l([b,ab(b),*h2],WK); [t.fl('shorts',q,2.2) for q in kh.get('taschen',[])]; t.fl('saum',kh['saum'],2.4).ls(kh['linien'],1.3)
@@ -72,6 +73,7 @@ def zeichne(fig):
     for q in d.get('beinnieten',[]): t.k('metall',*q,2.2,1.2)
     if 'streifen' in d: t.f('weiss',d['streifen'][0]).f('weiss',d['streifen'][1])
     for r in d['risse'].get('schiene',[]): t.fl('haut',r,2)
+    d.get('aufdruck',{}).get('schiene',lambda t:None)(t)
     T['unterschenkel']=t
     # Arm
     ex,ey,er=d['ellbogen']; el=(ex,ey); hd=d['hand']; t=N()

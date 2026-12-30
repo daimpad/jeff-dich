@@ -213,6 +213,8 @@ export const DORF = [
   'zahnputzer',
   'braut',
   'braut-2',
+  'punkfan',
+  'corefan',
   'ufomutter',
   'ufovater',
   'ufokind',

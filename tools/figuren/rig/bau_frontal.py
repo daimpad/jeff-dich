@@ -96,6 +96,11 @@ def baue(fig,sicht,teile):
     seiten=('links','rechts') if vorn else ('rechts','links'); paar=lambda f:(f(seiten[0]),'<g transform="scale(-1 1)">'+f(seiten[1])+'</g>'); beide=lambda f:''.join(paar(f))
     flick=lambda farbe,p:f'<path data-farbe="{farbe}" fill="{pal[farbe]}" d="{eck(p)}"/>'
     fein='fein' in d; arm=d.get('armfarbe','haut'); arm_u=d.get('unterarmfarbe',arm); halb_=arm!=arm_u; S,E,H=d['schulter'],d['ellbogen'],d['hand']; ez=achse(S,E,H); hu,kn=d['huefte'],d['knie']
+    def druck(n,s):
+        """Aufdruck oder Aufnaeher je Seite: aufdruck[n](t,s,vorn,m); m=-1 auf dem gespiegelten Glied, damit Schrift lesbar bleibt"""
+        f=d.get('aufdruck',{}).get(n)
+        if not f: return ''
+        t=N(); f(t,s,vorn,1 if s==seiten[0] else -1); return str(t)
     # ---------- Arme
     OA=glied((*S[:2],S[2]-(7 if 'aermel' in d else 0)),E,*d['oberarm'],E,ez); UA=glied(E,ez,*d['unterarm'],(*H[:2],haende.RUND*H[3]/100*H[4]),(H[0]*2-E[0],H[1]*2-E[1])) if fein else glied(E,ez,*d['unterarm']); w=rand(E[:2],ez,E[2])[2]
     lin=v.get('armlinien',d.get('armlinien',{}))
@@ -137,11 +142,11 @@ def baue(fig,sicht,teile):
     weit=lambda q:q+4 if kurze else 1.25*q+6 # bei kurzen Armen reicht der Aermel fast bis zum Ellbogen
     flA=flick(arm,innen(halb(dicht(OA),E,w,-weit(E[2]))))+(str((lambda q:(d['oberarmfarbe'](q),q)[1])(N())) if 'oberarmfarbe' in d else ''); flB=lambda s:flick(arm,innen(halb(dicht(stumpf(s) if s in kurze else UA),E,w+180,-weit(E[2]))))
     if vorn:
-        arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A))))
+        arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A)+druck('oberarm',s))))
         arm_unten=paar(lambda s:g('oberarm_'+s,S,schub('oberarm_'+s,SK,E,unterarm(s)+(str(N().f(arm,bogen(*E[:2],E[2]-WK/2-.05,0,340,18)).l(bogen(*E,w-90,w+90,11),WK))+g('unterarm_'+s,E,str(N().l(bogen(*E,w-90,w+90,11),WK))) if halb_ else ''))+kurz('oberarm_'+s,SK,E,flick(arm,innen(halb(dicht(OA),E,w,-E[2]-2)))+str(N().ls(lin.get('ober',[]))) if halb_ else naht('oberarm_'+s,flA))))
     else:
         arm_unten=paar(lambda s:g('oberarm_'+s,S,schub('oberarm_'+s,SK,E,unterarm(s))))
-        arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A))+('' if halb_ else naht('oberarm_'+s,schub('oberarm_'+s,SK,E,g('unterarm_'+s,E,kurz('unterarm_'+s,E,H,flB(s))+ul_))))))
+        arm_oben=beide(lambda s:g('oberarm_'+s,S,kurz('oberarm_'+s,SK,E,str(A)+druck('oberarm',s))+('' if halb_ else naht('oberarm_'+s,schub('oberarm_'+s,SK,E,g('unterarm_'+s,E,kurz('unterarm_'+s,E,H,flB(s))+ul_))))))
     ra=d.get('raum'); im_raum={}
     if 'spielt' in d or ra:
         sp=d.get('spielt') or {**ra}; Z=instrument.Spielarm(S,E,H,OA,UA,pal,arm); achsel=sp['achsel']; rand_=''.join(f'!{x},{y} ' for x,y in achsel)
@@ -189,11 +194,11 @@ def baue(fig,sicht,teile):
         schuh=sch+g('fuss_'+s,kc,fuss)+fl+g('fuss_'+s,kc,str(N().ls([q for q in li if min(p[1] for p in q)>kc[1]-1])))+str(N().ls([q for q in li if min(p[1] for p in q)<=kc[1]-1]))+(str(chuck_schaft(N(),m,vorn)) if chuck and not eigen else '')
         q0,q1=pts(d['schiene'][0]),pts(d['schiene'][1]); saum=[(q0[-1][0]+1.5,q0[-1][1]-8),(q1[-1][0]-1.5,q1[-1][1]-8)]
         schuh_=schub('unterschenkel_'+s,kn,kc,schuh); so='socke' in d # eine Socke steckt im Schuh, eine Hose faellt darueber
-        us=g('unterschenkel_'+s,kn,('' if so else schuh_)+kurz('unterschenkel_'+s,kn,kc,str(umschlag(schatten(N().fl('schwarz',US),'schiene'),d) if 'umschlag' in d else (schatten(N().fl('schwarz',US),'schiene') if 'beinstreifen' in d else N().fl('schwarz',US)).l([(*saum[0],True),(*saum[1],True)],1.5))+R(unten)+(naht('oberschenkel_'+s,str(N().ls(v['schienenlinien'][:1])))+str(N().ls(v['schienenlinien'][1:])) if v.get('schienenlinien') else ''))+(schuh_ if so else ''))
+        us=g('unterschenkel_'+s,kn,('' if so else schuh_)+kurz('unterschenkel_'+s,kn,kc,str(umschlag(schatten(N().fl('schwarz',US),'schiene'),d) if 'umschlag' in d else (schatten(N().fl('schwarz',US),'schiene') if 'beinstreifen' in d else N().fl('schwarz',US)).l([(*saum[0],True),(*saum[1],True)],1.5))+R(unten)+(naht('oberschenkel_'+s,str(N().ls(v['schienenlinien'][:1])))+str(N().ls(v['schienenlinien'][1:])) if v.get('schienenlinien') else '')+druck('schiene',s))+(schuh_ if so else ''))
         ueber=kurz('oberschenkel_'+s,hu,kn,str(kurze_hose(N(),hu,kn,kh))) if kh and kh.get('lang') else '' # der Saum faellt ueber das Knie
         knie=schub('oberschenkel_'+s,hu,kn,R([q for q in oben if abs(q[2]-kn[1])<=25]))
         if vorn_: return davor('oberschenkel_'+s,g('oberschenkel_'+s,hu,schub('oberschenkel_'+s,hu,kn,us)+knie+ueber))
-        return g('oberschenkel_'+s,hu,kurz('oberschenkel_'+s,hu,kn,str(schatten(N().fl('schwarz',OS),'schenkel'))+(str(kurze_hose(N(),hu,kn,kh)) if kh else ''))+schub('oberschenkel_'+s,hu,kn,us)+kurz('oberschenkel_'+s,hu,kn,naht('oberschenkel_'+s,flick('schwarz',innen(halb(dicht(OS),kn,wk,-weit(kn[2]))))+''.join(str(N().f('weiss',q)) for q in d.get('beinstreifen',{}).get('knie',[]))+R([q for q in oben if abs(q[2]-kn[1])>25]))+(str(N().ls(v['schenkellinien'])) if v.get('schenkellinien') else ''))+knie+ueber+('' if vorn else davor('oberschenkel_'+s,kurz('oberschenkel_'+s,hu,kn,str(N().fl('schwarz',OS))))))
+        return g('oberschenkel_'+s,hu,kurz('oberschenkel_'+s,hu,kn,str(schatten(N().fl('schwarz',OS),'schenkel'))+(str(kurze_hose(N(),hu,kn,kh)) if kh else ''))+schub('oberschenkel_'+s,hu,kn,us)+kurz('oberschenkel_'+s,hu,kn,naht('oberschenkel_'+s,flick('schwarz',innen(halb(dicht(OS),kn,wk,-weit(kn[2]))))+''.join(str(N().f('weiss',q)) for q in d.get('beinstreifen',{}).get('knie',[]))+R([q for q in oben if abs(q[2]-kn[1])>25]))+(str(N().ls(v['schenkellinien'])) if v.get('schenkellinien') else '')+druck('schenkel',s))+knie+ueber+('' if vorn else davor('oberschenkel_'+s,kurz('oberschenkel_'+s,hu,kn,str(N().fl('schwarz',OS))))))
     P=sym(d['becken']+' '+' '.join(f'{x:.1f},{y:.1f}' for x,y in bogen(*hu,0,108,8))+f' 0,{d["schritt"]}!')
     beine=str(N().fl(bund,P))+beide(bein)+f'<g data-naht="huefte">{flick(bund,innen(dicht(P)))}</g>'
     t=N()
