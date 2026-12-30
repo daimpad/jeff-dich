@@ -35,14 +35,16 @@ if (LINIE.length !== EINSTELLUNGEN.length)
 const letzte = LINIE.at(-1);
 export const DAUER = (letzte.ab + letzte.dauer) / FPS;
 
-// Untertitel stehen etwas länger als der Satz, aber nie in den nächsten hinein
+// Untertitel stehen etwas länger als der Satz, aber nie über den nächsten Schnitt oder Satz hinaus
 const ZEILEN = LINIE.flatMap(({ uhr: name, saetze }) =>
   saetze.map(({ i, von }) => {
     const { text, deutsch, echt } = ABLAUF.find((a) => a.bild === name).saetze[i];
+    const ende = von + echt;
+    const schnitt = LINIE.find((l) => (l.ab + l.dauer) / FPS >= ende);
     return {
       text: deutsch ? `${text} (${deutsch})` : text,
       von: von - 0.05,
-      bis: von + echt + 0.45,
+      bis: Math.min(ende + 0.45, (schnitt.ab + schnitt.dauer) / FPS),
     };
   }),
 ).map((z, i, alle) => ({ ...z, bis: Math.min(z.bis, alle[i + 1]?.von ?? z.bis) }));
