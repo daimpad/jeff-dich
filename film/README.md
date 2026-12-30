@@ -89,6 +89,12 @@ Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Fol
 Storyboard: Ohne `MitLage` außen herum bleiben sie still, im Film bewegt sie `useSpiel()` aus `leben.jsx`. `zeiten.js` rechnet `ton/plan.py`
 in der Projektablage aus den Längen der Aufnahmen, nicht von Hand ändern.
 
+## Die große Integration
+
+`clips/grosse-integration.jsx`, 13:10 Minuten. Bilder, Kulissen und Requisiten liegen in `src/grosse-integration/`,
+`clips/grosse-integration-storyboard.jsx` zeigt dieselben Bilder still. `spiel.jsx` gibt jeder Einstellung ihre Sätze und Zeiten.
+`zeiten.js` und `schnitte.js` schreiben die Skripte in der Projektablage, nicht von Hand ändern.
+
 ## Danke fürs Holz
 
 `clips/danke-fuers-holz.jsx`, 34 Sekunden, die Szenen liegen in `src/danke-fuers-holz/`. Alle Zeiten stehen in `zeiten.js`; ändert sich die

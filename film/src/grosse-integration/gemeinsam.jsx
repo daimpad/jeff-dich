@@ -1,20 +1,22 @@
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
+import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { Heft as HeftOffen, Schuessel, Wort as Comicwort } from './requisiten.jsx';
 import { useFormat } from '../format.js';
 import { Muff } from '../Muff.jsx';
 import {
-  Blick,
+  Blick as Rahmen,
   Breit as BreiterMuff,
   Klein as KleinerMuff,
-  N as Person,
+  N as Stehend,
   ding,
   useEng,
 } from '../bandcasting/gemeinsam.jsx';
+import { SCHNITTE } from './schnitte.js';
+import { belebe, muffspiel, useSpiel, zug } from './spiel.jsx';
 
 /* Kurzformen der Geschichte „Die große Integration“: Saal am Abend, draußen Nacht oder Tag */
 
 export {
-  Blick,
   ding,
   seite,
   useEng,
@@ -25,6 +27,77 @@ export {
   LACHT,
   ZWEIFEL,
 } from '../bandcasting/gemeinsam.jsx';
+/**
+ * Ausschnitt; im Film fährt die Kamera langsam heran und schneidet auf die Gesichter (schnitte.js).
+ * ruhig: ohne Fahrt.
+ */
+export const Blick = ({ quer, hoch, ruhig, ...mehr }) => {
+  const s = useSpiel();
+  if (!s.film) return <Rahmen quer={quer} hoch={hoch} {...mehr} />;
+  const teile = SCHNITTE[s.nummer] ?? [[0]];
+  const i = Math.max(
+    0,
+    teile.findLastIndex(([ab]) => s.t >= ab),
+  );
+  const [ab, nahQuer, nahHoch] = teile[i];
+  const bis = teile[i + 1]?.[0] ?? s.dauer;
+  const u = ruhig ? 0 : (s.t - ab) / (bis - ab);
+  // Je länger die Einstellung steht, desto weiter fährt die Kamera, höchstens um ein Zwölftel
+  const weg = Math.min(0.08, 0.018 * (bis - ab));
+  const heran = ([x, y, h]) => [x, y, h * (1 - weg * u)];
+  return <Rahmen quer={heran(nahQuer ?? quer)} hoch={heran(nahHoch ?? hoch)} {...mehr} />;
+};
+/**
+ * Figur; im Film atmet sie, blinzelt und spricht ihre Sätze. ruhig: ohne eigene Bewegung.
+ * wie(t, s) gibt nur im Film dx, dy und Teile der Pose dazu: { dx, dy, pose: { …, gesicht: { … } } }.
+ */
+const Person = ({ ruhig, pose, wie, x, y, ...props }) => {
+  const s = useSpiel();
+  const { dx = 0, dy = 0, pose: dazu } = (s.film && wie?.(s.t, s)) || {};
+  const ganz =
+    dazu && typeof pose !== 'string'
+      ? { ...pose, ...dazu, gesicht: { ...pose?.gesicht, ...dazu.gesicht } }
+      : pose;
+  return (
+    <div data-wer={props.n} style={{ display: 'contents' }}>
+      <Stehend
+        x={x + dx}
+        y={y + dy}
+        pose={ruhig ? ganz : belebe(props.n, ganz, props.blick, s)}
+        {...props}
+      />
+    </div>
+  );
+};
+/** Zeitpunkt: Sekunde oder aus den Sätzen gerechnet, (s) => s.bis(0) */
+const wann = (wert, s) => (typeof wert === 'function' ? wert(s) : wert);
+/** Bewegt seinen Inhalt im Film: wie(t, s) gibt x, y, dreh, mass, sx, sy oder weg; um ist der Drehpunkt [x, y] */
+export const Regung = ({ wie, um: [ux, uy] = [0, 0], children }) => {
+  const s = useSpiel();
+  if (!s.film || !wie) return children;
+  const { x = 0, y = 0, dreh = 0, mass = 1, sx = 1, sy = 1, weg } = wie(s.t, s);
+  if (weg) return null;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: 1920,
+        height: 1080,
+        transformOrigin: `${ux}px ${uy}px`,
+        transform: `translate(${x}px, ${y}px) rotate(${dreh}deg) scale(${mass * sx}, ${mass * sy})`,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+/** Im Film erst ab der Sekunde ab zu sehen, bis zur Sekunde bis */
+export const Erst = ({ ab = 0, bis = Infinity, children }) => {
+  const s = useSpiel();
+  return !s.film || (s.t >= wann(ab, s) && s.t < wann(bis, s)) ? children : null;
+};
 /** Alles darin rückt im Hochformat mit den Figuren zusammen; x ist seine Mitte */
 export const Eng = ({ x, children }) => (
   <div
@@ -33,22 +106,47 @@ export const Eng = ({ x, children }) => (
     {children}
   </div>
 );
-/** Geräusch; hoch: eigener Ort [x, y] im Hochformat */
-export const Wort = ({ hoch, x, y, ...mehr }) => {
+/** Geräusch; hoch: eigener Ort [x, y] im Hochformat. Im Film springt es zur Sekunde ab auf und zittert, bis es verschwindet */
+export const Wort = ({ hoch, x, y, ab = 0, bis = Infinity, ...mehr }) => {
+  const s = useSpiel();
   const eng = useEng(x);
   const [wx, wy] = useFormat() === 'hoch' && hoch ? hoch : [eng, y];
-  return <Comicwort x={wx} y={wy} {...mehr} />;
+  const wort = <Comicwort x={wx} y={wy} {...mehr} />;
+  if (!s.film) return wort;
+  const alter = s.t - wann(ab, s);
+  if (alter < 0 || s.t >= wann(bis, s)) return null;
+  const auf = zug(alter, 0, 0.12, 0.4, 1.18) - zug(alter, 0.12, 0.24, 0, 0.18);
+  const zittert = 2.4 * Math.exp(-alter) + 0.5;
+  return (
+    <Regung um={[wx, wy]} wie={(t) => ({ mass: auf, dreh: zittert * Math.sin(t * 29) })}>
+      {wort}
+    </Regung>
+  );
 };
 export const Heft = ({ mass, ...mehr }) => (
   <HeftOffen mass={useFormat() === 'hoch' ? mass * 0.84 : mass} {...mehr} />
 );
-/** Muffs; hm: Verkleinerung im Hochformat */
-export const Klein = ({ mass = 0.5, hm = 1, ...ort }) => (
-  <KleinerMuff mass={useFormat() === 'hoch' ? mass * hm : mass} {...ort} />
-);
-export const Breit = ({ mass = 0.62, hm = 1, ...ort }) => (
-  <BreiterMuff mass={useFormat() === 'hoch' ? mass * hm : mass} {...ort} />
-);
+/** Muffs; hm: Verkleinerung im Hochformat; wie(t, s): dx, dy, quetsch, dreh oder bild im Film */
+const muffAls = (Roh, figur, grund, normal) =>
+  function Wollmaus({ mass = normal, hm = 1, bild = grund, wie, x, y, ...ort }) {
+    const s = useSpiel();
+    const { dx = 0, dy = 0, ...regung } = (s.film && wie?.(s.t, s)) || {};
+    return (
+      <div data-wer={figur} style={{ display: 'contents' }}>
+        <Roh
+          mass={useFormat() === 'hoch' ? mass * hm : mass}
+          x={x + dx}
+          y={y + dy}
+          {...muffspiel(figur, regung.bild ?? bild, s)}
+          {...ort}
+          {...(regung.quetsch && { quetsch: regung.quetsch })}
+          {...(regung.dreh && { dreh: regung.dreh })}
+        />
+      </div>
+    );
+  };
+export const Klein = muffAls(KleinerMuff, 'muff', 'meckert_vorn', 0.5);
+export const Breit = muffAls(BreiterMuff, 'breider-muff', 'gelangweilt_vorn', 0.62);
 export const N = Person;
 /** Draußen nachts, draußen am Tag */
 export const A = (props) => <Person licht="steiningen_nacht" basis={560} {...props} />;
@@ -57,6 +155,27 @@ export const D = (props) => <Person licht="steiningen_tag" basis={560} {...props
 export const Foto = (props) => <Person fotografie {...props} />;
 /** Muff ohne Verschiebung durch das Hochformat */
 export const MuffFrei = (props) => <Muff {...props} />;
+export { fall, useSpiel, useWert, zug } from './spiel.jsx';
+/** Beine und Weg beim Gehen: von dx nach null in dauer Sekunden, danach steht die Figur. Für wie einer Figur von der Seite */
+export const geht = (t, dx, dauer = Infinity, tempo = Math.abs(dx) / dauer, basis = 560) => {
+  if (t >= dauer) return {};
+  const weg = tempo * t * -Math.sign(dx);
+  const { y, kopf: _k, oberkoerper: _o, ...gang } = gehen((Math.abs(weg) / (0.72 * basis)) % 1);
+  const beine = Object.fromEntries(Object.entries(gang).filter(([k]) => /schenkel|fuss/.test(k)));
+  return { dx: dx + weg, dy: 0, pose: { ...beine, y } };
+};
+/** Schlag auf die Schenkel zum Wort: Hände hoch, im Moment ab wieder unten */
+export const schenkelschlag = (t, ab) => {
+  const hoch = zug(t, ab - 0.4, ab - 0.12) * (1 - zug(t, ab - 0.12, ab));
+  return {
+    pose: {
+      oberarm_links: 9 + 14 * hoch,
+      oberarm_rechts: 9 + 14 * hoch,
+      unterarm_links: -24 + 74 * hoch,
+      unterarm_rechts: -24 + 74 * hoch,
+    },
+  };
+};
 /** Figur nach der Höhe ihres Kopfes gesetzt: k ist die Kopfmitte im Bild. Für Nahaufnahmen und halbnahe Bilder. */
 const KOPF = { buergermeister: 0.58, 'crew-1': 0.62, 'crew-3': 0.565, 'crew-5': 0.54 };
 const amKopf =
