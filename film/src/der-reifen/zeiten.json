@@ -1,5 +1,5 @@
 {
-  "dauer": 190.167,
+  "dauer": 207.833,
   "bilder": [
     {
       "name": "Feldrand",
@@ -32,143 +32,153 @@
       "dauer": 6.5
     },
     {
-      "name": "VonOben",
+      "name": "Solo",
       "ab": 32.133,
+      "dauer": 5.533
+    },
+    {
+      "name": "VonOben",
+      "ab": 37.667,
       "dauer": 3.6
     },
     {
       "name": "Gestrandet",
-      "ab": 35.733,
-      "dauer": 11.033
+      "ab": 41.267,
+      "dauer": 11.067
     },
     {
       "name": "Keiner",
-      "ab": 46.767,
-      "dauer": 5.133
+      "ab": 52.333,
+      "dauer": 5.167
     },
     {
       "name": "Waesche",
-      "ab": 51.9,
+      "ab": 57.5,
       "dauer": 2.8
     },
     {
       "name": "Huhnraub",
-      "ab": 54.7,
+      "ab": 60.3,
       "dauer": 2.5
     },
     {
       "name": "Zaun",
-      "ab": 57.2,
+      "ab": 62.8,
       "dauer": 4.033
     },
     {
       "name": "EineSpur",
-      "ab": 61.233,
-      "dauer": 6.4
+      "ab": 66.833,
+      "dauer": 12.5
     },
     {
       "name": "ImReifen",
-      "ab": 67.633,
+      "ab": 79.333,
       "dauer": 14.9
     },
     {
+      "name": "Pit",
+      "ab": 94.233,
+      "dauer": 6.767
+    },
+    {
       "name": "Gefunden",
-      "ab": 82.533,
-      "dauer": 9.067
+      "ab": 101.0,
+      "dauer": 8.267
     },
     {
       "name": "Schuld",
-      "ab": 91.6,
+      "ab": 109.267,
       "dauer": 9.367
     },
     {
       "name": "Schild",
-      "ab": 100.967,
+      "ab": 118.633,
       "dauer": 3.6
     },
     {
       "name": "Einparken",
-      "ab": 104.567,
+      "ab": 122.233,
       "dauer": 3.4
     },
     {
       "name": "Parkplatz",
-      "ab": 107.967,
+      "ab": 125.633,
       "dauer": 9.8
     },
     {
       "name": "Einladung",
-      "ab": 117.767,
+      "ab": 135.433,
       "dauer": 3.2
     },
     {
       "name": "AufDemHuegel",
-      "ab": 120.967,
+      "ab": 138.633,
       "dauer": 7.0
     },
     {
       "name": "Kante",
-      "ab": 127.967,
+      "ab": 145.633,
       "dauer": 3.5
     },
     {
       "name": "Donnert",
-      "ab": 131.467,
+      "ab": 149.133,
       "dauer": 4.0
     },
     {
       "name": "TuerAuf",
-      "ab": 135.467,
+      "ab": 153.133,
       "dauer": 6.0
     },
     {
       "name": "ImKofferraum",
-      "ab": 141.467,
+      "ab": 159.133,
       "dauer": 5.833
     },
     {
       "name": "Beweisstueck",
-      "ab": 147.3,
+      "ab": 164.967,
       "dauer": 3.2
     },
     {
       "name": "Rueckgabe",
-      "ab": 150.5,
+      "ab": 168.167,
       "dauer": 4.733
     },
     {
       "name": "Verweigert",
-      "ab": 155.233,
+      "ab": 172.9,
       "dauer": 6.2
     },
     {
       "name": "NichtAmReifen",
-      "ab": 161.433,
+      "ab": 179.1,
       "dauer": 7.567
     },
     {
       "name": "ImSchlepp",
-      "ab": 169.0,
+      "ab": 186.667,
       "dauer": 4.133
     },
     {
       "name": "Geplatzt",
-      "ab": 173.133,
+      "ab": 190.8,
       "dauer": 6.733
     },
     {
       "name": "Schluss",
-      "ab": 179.867,
+      "ab": 197.533,
       "dauer": 2.2
     },
     {
       "name": "Flug",
-      "ab": 182.067,
+      "ab": 199.733,
       "dauer": 3.6
     },
     {
       "name": "Termin",
-      "ab": 185.667,
+      "ab": 203.333,
       "dauer": 4.5
     }
   ],
@@ -202,6 +212,13 @@
       "bis": 4.66
     },
     {
+      "bild": "Solo",
+      "wer": "crew-1",
+      "text": "Bro, der macht einen Circle Pit. Solo.",
+      "von": 1.4,
+      "bis": 4.02
+    },
+    {
       "bild": "Gestrandet",
       "wer": "oma",
       "text": "Die Festwiese ist da drüben.",
@@ -213,21 +230,21 @@
       "wer": "bauer",
       "text": "Da bin ich auch jedes Mal vorbeigekommen.",
       "von": 3.6,
-      "bis": 6.38
+      "bis": 6.4
     },
     {
       "bild": "Gestrandet",
       "wer": "oma",
       "text": "Und wer soll euch hier finden?",
-      "von": 6.98,
-      "bis": 9.08
+      "von": 7.0,
+      "bis": 9.1
     },
     {
       "bild": "Gestrandet",
       "wer": "bauer",
       "text": "Keiner.",
-      "von": 9.78,
-      "bis": 10.25
+      "von": 9.8,
+      "bis": 10.26
     },
     {
       "bild": "Keiner",
@@ -266,17 +283,31 @@
     },
     {
       "bild": "EineSpur",
+      "wer": "kommissar",
+      "text": "Bei uns gibt’s sonst nur erfundene Fälle.",
+      "von": 2.4,
+      "bis": 4.69
+    },
+    {
+      "bild": "EineSpur",
+      "wer": "kommissarin",
+      "text": "Das ist unser erster echter.",
+      "von": 5.09,
+      "bis": 6.49
+    },
+    {
+      "bild": "EineSpur",
       "wer": "kommissarin",
       "text": "Eine Spur.",
-      "von": 1.2,
-      "bis": 1.78
+      "von": 7.29,
+      "bis": 7.87
     },
     {
       "bild": "EineSpur",
       "wer": "kommissar",
       "text": "Nur eine. Der Täter fährt Einrad.",
-      "von": 2.48,
-      "bis": 4.81
+      "von": 8.57,
+      "bis": 10.9
     },
     {
       "bild": "ImReifen",
@@ -335,18 +366,25 @@
       "bis": 13.79
     },
     {
+      "bild": "Pit",
+      "wer": "bassistin",
+      "text": "Circle Pit. Und keiner musste was sagen.",
+      "von": 2.8,
+      "bis": 5.86
+    },
+    {
       "bild": "Gefunden",
       "wer": "bauer",
       "text": "Na also. Gefunden.",
-      "von": 3.4,
-      "bis": 5.54
+      "von": 2.6,
+      "bis": 4.73
     },
     {
       "bild": "Gefunden",
       "wer": "oma",
       "text": "Ich such meine Wäsche.",
-      "von": 6.24,
-      "bis": 7.67
+      "von": 5.43,
+      "bis": 6.85
     },
     {
       "bild": "Schuld",
@@ -381,13 +419,13 @@
       "wer": "bauer",
       "text": "Wie habt ihr uns denn gefunden?",
       "von": 4.29,
-      "bis": 6.48
+      "bis": 6.49
     },
     {
       "bild": "Parkplatz",
       "wer": "ufomutter",
       "text": "Ist doch ausgeschildert.",
-      "von": 7.08,
+      "von": 7.09,
       "bis": 8.41
     },
     {
@@ -451,14 +489,14 @@
       "wer": "oma",
       "text": "Der Reifen ist doch wieder dran?",
       "von": 1.4,
-      "bis": 3.72
+      "bis": 3.71
     },
     {
       "bild": "NichtAmReifen",
       "wer": "bauer",
       "text": "Dann lag’s net am Reifen.",
-      "von": 4.62,
-      "bis": 6.37
+      "von": 4.61,
+      "bis": 6.36
     },
     {
       "bild": "ImSchlepp",
