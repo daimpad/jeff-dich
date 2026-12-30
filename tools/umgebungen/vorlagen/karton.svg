@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -281 360 287">
+<g transform="translate(-32 -14)">
+<path d="M-142 4Q0 -8 206 -10Q192 12 0 14Q-130 14 -142 4Z" fill="#12180f"/>
+<path d="M130 -220L192 -258.44L194 -37.199999999999996L130 0Z" fill="#7c5730" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-130 -218Q0 -225 130 -220L132 -3Q0 4 -131 0Z" fill="#a87b48" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-130 -26.4Q0 -17.6 130 -28.6L132 -3Q0 4 -131 0Z" fill="#8f6538"/>
+<path d="M-130 -218L-80.4 -257.2L192 -258.44L130 -220Q0 -225 -130 -218Z" fill="#c99d64" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-15.599999999999994 -222L37.1 -257.82L73.49999999999997 -257.82L20.799999999999983 -222L20.799999999999983 -191.4L-15.599999999999994 -193.6Z" fill="#dcb780" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="matrix(0.9997 -0.0262 0.0262 0.9997 -5.2 -96.8)">
+<text x="0" y="0" font-size="26.47" fill="#5a2418">VORSICHT, GLAS</text>
+<path d="M-104.00000000000001 9.927272727272728H104.00000000000001" fill="#000000" stroke="#5a2418" stroke-width="3" stroke-linejoin="miter" stroke-linecap="butt"/>
+<g transform="matrix(0.9091 0 0 0.9091 -78 44.91)">
+<path d="M-14 -26L14 -26Q14 0 0 4Q-14 0 -14 -26ZM0 4V22M-11 23H11" fill="none" stroke="#5a2418" stroke-width="4" stroke-linejoin="round" stroke-linecap="butt"/>
+<path d="M4 -26L0 -16L6 -10" fill="none" stroke="#5a2418" stroke-width="4" stroke-linejoin="round" stroke-linecap="butt"/>
+</g>
+<g transform="matrix(0.9091 0 0 0.9091 -44.91 44.91)">
+<path d="M-14 -26L14 -26Q14 0 0 4Q-14 0 -14 -26ZM0 4V22M-11 23H11" fill="none" stroke="#5a2418" stroke-width="4" stroke-linejoin="round" stroke-linecap="butt"/>
+<path d="M4 -26L0 -16L6 -10" fill="none" stroke="#5a2418" stroke-width="4" stroke-linejoin="round" stroke-linecap="butt"/>
+</g>
+</g>
+<path d="M52 -22L114.4 -24.2L114.4 -55L52 -52.8Z" fill="#0f4a46" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="83.2" y="-30.8" font-size="11.7" fill="#e9b628">KLOMANN</text>
+<path d="M-122 -158.4Q-106.9817195328574 -157.3800222606071 -94 -165Q-108.3582804671426 -163.21997773939287 -122 -158.4ZM90 -184.79999999999998Q104.76453055093688 -175.9073838215886 122 -176Q106.35546944906312 -181.69261617841136 90 -184.79999999999998ZM-124 -66Q-114.32802143745869 -61.917986932193706 -104 -63.8Q-113.67197856254131 -67.8820130678063 -124 -66Z" fill="#7c5730"/>
+</g>
+</svg>

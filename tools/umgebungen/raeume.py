@@ -14,6 +14,7 @@ from raumlicht import K, flaeche_schwarz, schatten, kerben
 from steiningen import dorf as steiningen_dorf, einsetzen, hof as bauernhaus, mauritius
 from steiningen_szenen import allscheid_innen
 from szenen import gestirn, himmel, strahl, zwischen
+from vorlagen import vorlage
 from zeichnen import *  # noqa: F403
 from vulkane import basaltkuppe, vulkan, vulkan_mittel
 
@@ -459,17 +460,18 @@ def plakat(x, y, w, farbe, motiv):
     return f'<g transform="translate({x} {y}) rotate({w})">{o}</g>'
 
 
-def bushaltestelle(p):
-    """Wartehäuschen als Dorftreff mit Miniaturbühne, dahinter kommt der Tourbus."""
+# Nachtfarben der Einrichtung, wie TON.nacht in wartehaus.jsx
+WARTEHAUS_NACHT = {
+    '#3C6B5A': '#1C3F37', '#528572': '#28544A', '#1F3D33': '#0F2420', '#386454': '#1A3A33', '#355F50': '#19372F', '#417262': '#1E443B',
+    '#2A4D41': '#142C27', '#6D4F31': '#46331F', '#C79A6C': '#16241F', '#6C6A48': '#22392E', '#454A2E': '#122119', '#F1EBD6': '#A9A48F',
+    '#8A6743': '#5A422B', '#A88258': '#73563A', '#4A5257': '#2C3338', '#E0D8BD': '#8F8B78', '#C99B22': '#A8851F', '#8D8774': '#5F5C4F',
+    '#7B8385': '#4F5455',
+}
+
+
+def dorftreff(p):
+    """Einrichtung mit Wandbild, Bank und Miniaturbühne: Rückwand und Möbel."""
     nacht = bool(p['stern'])
-    o = land(p, 690, 3, (1700, 190, 80), 1740)
-    # Die Straße wird zum Horizont hin schmal und verschwindet hinter dem Wartehäuschen
-    st = pfad(rund([(-20, 764), (150, 756), (300, 734), (400, 712), (520, 698)]) + 'L' + rund([(520, 703), (420, 726), (330, 762), (190, 806), (-20, 850)])[1:] + 'Z', p['basalt'])
-    o += gruppe('baum', setze(laubbaum, 60, 750, 1.4, 0.9, p=p, seed=4)) + gruppe('landstrasse', st) + gruppe('bus', setze(bus, 212, 806, 1.0, an=nacht))
-    o += gruppe('dorf', einsetzen(nacht, steiningen_dorf, 1690, 742, 0.72))
-    o += gruppe('gehweg', pfad(rund([(-20, 866), (400, 846), (960, 842), (1500, 846), (1940, 862)]) + 'L1940 1000H-20Z', p['basalt']) + ''.join(strich([(40 + i * 160, 856), (10 + i * 164, 966)], 0.6) for i in range(13)))
-    # Häuschen
-    h = standschatten(920, 866, 1000, 28, 8) + eck([(470, 372), (1366, 372), (1372, 860), (462, 860)], p['basalt'], 1.2, 4)
     innen = eck_d([(560, 400), (1280, 400), (1284, 800), (554, 800)], 6)
     metal.wuerfeln(9)
     bild = pfad(innen, NACHT['schlacke2'], 0)
@@ -477,8 +479,7 @@ def bushaltestelle(p):
     bild += kasten(540, 390, 380, 420, p['wald'], 1) + kerben((560, 400, 900, 800), p['strich'], 90, 90, (14, 60), (0.8, 2.2), 4, None, 0.7)
     bild += schatten([(554, 430), (900, 424), (1284, 430)], [(1284, 396), (554, 396)], (0, 1), 60, 71) + plakat(708, 530, -4, SAMT, 'plektrum') + plakat(824, 524, 3, KNOCHEN2, 'flagge')
     bild += schatten([(596, 400), (590, 800)], [(550, 800), (550, 400)], (1, 0), 60, 72)
-    h += gruppe('wandbild', maske(innen, bild)) + pfad(innen)
-    h += eck([(462, 860), (1372, 860), (1284, 798), (554, 798)], p['basaltkopf'], 1, 2)
+    wand = gruppe('wandbild', maske(innen, bild)) + pfad(innen)
     # Bühne rechts
     b = dielen((900, 1276), (872, 1330), 752, 800, HOLZ, 8) + kasten(870, 800, 462, 40, HOLZ2, 1.1, 4)
     b += vorhangbahn(900, 968, 404, 776, 30, falten=2) + vorhangbahn(1284, 1214, 404, 776, -30, falten=2)
@@ -490,13 +491,45 @@ def bushaltestelle(p):
     # Bank links
     bk = ''.join(stab([(x, 744), (x - 3, 826)], 8, METALL2, 1) for x in (708, 832)) + ''.join(eck([(690, y), (850, y - 2), (852, y + 22), (688, y + 24)], f, 1, 7) for y, f in ((620, HOLZ), (656, HOLZ2)))
     bk += ''.join(stab([(x, 612), (x, 744)], 7, METALL2, 0.9) for x in (716, 824)) + eck([(682, 728), (856, 726), (866, 758), (672, 760)], HOLZ, 1.1, 8) + rollstuhlzeichen(616, 600, 1.15)
-    h += gruppe('bank', bk) + gruppe('minibuehne', b)
+    return wand, gruppe('bank', bk) + gruppe('minibuehne', b)
+
+
+def bretterwand(p):
+    """Einrichtung aus „Musikwettbewerb“ (film/src/musikwettbewerb/wartehaus.jsx): Bretterwand, Fenster, Fahrplan und lange Bank."""
+    return '', vorlage('wartehaus-innen', 'tag', WARTEHAUS_NACHT if p['stern'] else None)
+
+
+def wartehaeuschen(p, innen=dorftreff):
+    """Basaltsäulen, Schieferdach und Schild. innen(p) liefert Rückwand und Einrichtung, dazwischen liegt der Boden."""
+    h = standschatten(920, 866, 1000, 28, 8) + eck([(470, 372), (1366, 372), (1372, 860), (462, 860)], p['basalt'], 1.2, 4)
+    wand, moebel = innen(p)
+    h += wand
+    h += eck([(462, 860), (1372, 860), (1284, 798), (554, 798)], p['basaltkopf'], 1, 2)
+    h += moebel
     # Pfosten und Dach
     h += ''.join(setze(basaltsaeulen, x, 866, 0.86, p=p, hoehen=(560, 566), glut=False) for x in (506, 1332))
     d = rund([(396, 402), (470, 318), (560, 236), (634, 186)]) + rund([(634, 186), (780, 176), (960, 184), (1120, 174), (1206, 186)]).replace('M', 'L', 1) + rund([(1206, 186), (1290, 250), (1370, 322), (1446, 404)]).replace('M', 'L', 1) + 'Q920 424 396 402Z'
     dach = schuppendach(d, [(222 + i * 38, 590 - i * 44, 1250 + i * 44) for i in range(5)], p['schiefer'], pfad('M1130 160Q1200 280 1240 430H1500V160Z', p['schiefer2'], 0) + schatten([(1190, 170), (1260, 280), (1330, 420)], [(1500, 420), (1500, 170)], (-1, 0.1), 110, 73), 58)
     dach += eck([(716, 226), (1130, 220), (1138, 316), (710, 322)], CI_GRUEN, 1.2, 14) + schrift('Haltestelle', 924, 290, 62, CI_GOLD)
     h += gruppe('dach', dach, eck([(620, 172), (1218, 170), (1224, 196), (614, 198)], p['schiefer2'], 1.1, 7))
+    return h
+
+
+def haltestelle(p):
+    """Die Bushaltestelle für die Bibliothek, wie sie in den Filmen steht. Nullpunkt = Mitte vorn am Boden."""
+    return f'<g transform="translate(-960 -866)">{wartehaeuschen(p, bretterwand)}{setze(haltestellenschild, 1520, 878, 1.15)}</g>'
+
+
+def bushaltestelle(p):
+    """Wartehäuschen als Dorftreff mit Miniaturbühne, dahinter kommt der Tourbus."""
+    nacht = bool(p['stern'])
+    o = land(p, 690, 3, (1700, 190, 80), 1740)
+    # Die Straße wird zum Horizont hin schmal und verschwindet hinter dem Wartehäuschen
+    st = pfad(rund([(-20, 764), (150, 756), (300, 734), (400, 712), (520, 698)]) + 'L' + rund([(520, 703), (420, 726), (330, 762), (190, 806), (-20, 850)])[1:] + 'Z', p['basalt'])
+    o += gruppe('baum', setze(laubbaum, 60, 750, 1.4, 0.9, p=p, seed=4)) + gruppe('landstrasse', st) + gruppe('bus', setze(bus, 212, 806, 1.0, an=nacht))
+    o += gruppe('dorf', einsetzen(nacht, steiningen_dorf, 1690, 742, 0.72))
+    o += gruppe('gehweg', pfad(rund([(-20, 866), (400, 846), (960, 842), (1500, 846), (1940, 862)]) + 'L1940 1000H-20Z', p['basalt']) + ''.join(strich([(40 + i * 160, 856), (10 + i * 164, 966)], 0.6) for i in range(13)))
+    h = wartehaeuschen(p)
     o += gruppe('wartehaeuschen', h)
     o += gruppe('lichterkette', lichterkette([(404, 408), (640, 418), (886, 424)], nacht, (GOLD,), 48))
     o += gruppe('haltestellenschild', setze(haltestellenschild, 1520, 908, 1.15))
@@ -516,4 +549,6 @@ RAEUME = dict(
     grillhuette=(grillhuette, 'Grillhütte'), backhaus=(backhaus, 'Backhaus'), bushaltestelle=(bushaltestelle, 'Bushaltestelle'),
     allscheidinnen=(lambda p: allscheid_innen(metal.MNACHT if p['stern'] else metal.MTAG), 'Kapelle bei Allscheid, innen'),
 )
+# Gegenstände aus den Räumen, auch einzeln in der Bibliothek: (Funktion, Ausschnitt)
+RAUMTEILE = {'haltestelle': (haltestelle, (-680, -720, 1430, 760))}
 FERTIG = {'allscheidinnen'}  # gezeichnet mit den Farben aus metal.py, die schon abgestimmt sind

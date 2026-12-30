@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-391 -246 782 492">
+<g transform="translate(-2 1)">
+<path d="M-380 -226L372 -238L384 222L-120 236L-374 228Z" fill="#c9a878" stroke="#0b1113" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-374 228L-300 230L-368 168Z" fill="#8d7148" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="matrix(0.8 0 0 0.8 -86 0)">
+<path d="M-330 60L-330 -10Q-300 -36 -190 -26L-184 60M-300 60V26M-214 60V26M-330 -10L-352 -40L-346 -66L-324 -60L-312 -26" fill="none" stroke="#1d2b3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-150 -6H-110M-130 -26V14" fill="none" stroke="#1d2b3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-80 -56L10 -66L18 52L-72 60ZM-62 -30L-6 -36M-60 -4L0 -8M-58 26L4 20" fill="none" stroke="#1d2b3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M44 -6H84M64 -26V14" fill="none" stroke="#1d2b3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M116 40C126 -40 176 -50 178 0C180 40 216 30 214 -30M200 -30H230L238 -52H192Z" fill="none" stroke="#1d2b3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="-256" y="112" font-size="34" fill="#1d2b3a">Kuh</text>
+<text x="-30" y="112" font-size="34" fill="#1d2b3a">Teppich</text>
+<text x="172" y="112" font-size="34" fill="#1d2b3a">Schlauch</text>
+<path d="M256.64 -6.88h30.72M256.64 7.2h30.72" fill="none" stroke="#1d2b3a" stroke-width="5.76"/>
+</g>
+<g transform="matrix(0.86 0 0 0.86 52 6)">
+<path d="M214 58V10Q196 14 192 -14Q194 -58 232 -56Q250 -78 284 -62Q340 -56 346 -8L342 58H318L314 20H250L246 58ZM196 -10Q170 8 184 40Q176 58 160 46M206 12Q180 28 170 0" fill="none" stroke="#1d2b3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="218" cy="-20" r="5" fill="#1d2b3a"/>
+</g>
+<text x="0" y="-140" font-size="62" fill="#1d2b3a">Projekt Gerd</text>
+<text x="286" y="96" font-size="32" fill="#1d2b3a">Gerd</text>
+<text x="0" y="186" font-size="32" fill="#1d2b3a">fertig bis acht</text>
+<path d="M-180 -118Q0 -106 184 -122" fill="none" stroke="#e42441" stroke-width="8" stroke-linejoin="miter" stroke-linecap="round"/>
+</g>
+</svg>

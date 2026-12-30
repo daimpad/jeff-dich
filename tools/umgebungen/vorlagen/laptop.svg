@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-244 -331 488 337">
+<g transform="translate(-1 -53.7)">
+<path d="M-190 -262Q0 -274 190 -264L196 -22L-192 -18Z" fill="#3b4447" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-172 -244L172 -247L176 -40L-174 -37Z" fill="#0f4a46" stroke="#0b1113" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-158 -226L-30 -228L-28 -132L-157 -130Z" fill="#e6dcc0" stroke="#0b1113" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-157 -225L-92 -172L-31 -227" fill="none" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="-26" cy="-222" r="30" fill="#e42441" stroke="#0b1113" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="-26" y="-211" font-size="32" fill="#f2ead2">!</text>
+<text x="82" y="-160" font-size="62" fill="#e9b628">4.312</text>
+<text x="82" y="-122" font-size="27" fill="#f2ead2">ungelesen</text>
+<text x="0" y="-66" font-size="33" fill="#f2ead2">Betreff: Wir sind anders</text>
+<path d="M-196 -22L198 -26L236 34L-234 40Z" fill="#8d9698" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-172 -8L176 -11L190 12L-186 16Z" fill="#3b4447" stroke="#0b1113" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-234 40L236 34L236 46L-234 52Z" fill="#59676a" stroke="#0b1113" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

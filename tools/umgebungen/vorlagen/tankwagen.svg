@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-492 -411 984 417">
+<g transform="translate(-14 -18)">
+<path d="M-450 -8L470 -10L500 14L-430 18Z" fill="#0b120e"/>
+<path d="M-430 -70L440 -74L444 -44L-428 -42Z" fill="#2a3035" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-420 -96C-444 -160 -440 -270 -414 -316C-300 -330 0 -332 150 -318C168 -260 168 -160 152 -92Z" fill="#b3303a" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-420 -96C-430 -130 -434 -160 -434 -190C-250 -172 0 -172 162 -188C162 -150 158 -116 152 -92Z" fill="#80212a"/>
+<path d="M-424 -240Q-140 -252 160 -242L161 -214Q-140 -224 -432 -212Z" fill="#e6dcc0" stroke="#0b1113" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-290 -322L-286 -94M20 -326L22 -92" fill="none" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="-134" y="-136" font-size="52" fill="#e6dcc0">Feuerwehr Steiningen</text>
+<path d="M-170 -326L-166 -352L-90 -353L-86 -327Z" fill="#8d9698" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-400 -334L130 -340L131 -354L-400 -348Z" fill="#c79a45" stroke="#0b1113" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-360 -335L-359 -350" fill="none" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-300 -335L-299 -350" fill="none" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-240 -335L-239 -350" fill="none" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -335L1 -350" fill="none" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M60 -335L61 -350" fill="none" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-446 -210L-396 -214L-392 -96L-442 -92Z" fill="#8d9698" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="-420" cy="-176" r="15" fill="#e6dcc0" stroke="#0b1113" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-420 -176L-412 -186" fill="none" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-470 -140L-430 -142L-430 -112L-470 -110Z" fill="#e9b628" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M176 -84L172 -330L200 -352L356 -346L416 -210L440 -190L446 -80Z" fill="#b3303a" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M178 -150L442 -150L446 -80L176 -84Z" fill="#80212a"/>
+<path d="M206 -326L204 -214L292 -212L290 -328ZM312 -326L314 -212L396 -210L350 -324Z" fill="#26424a" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M220 -310L218 -262M328 -310L332 -268" fill="none" stroke="#6d949a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M302 -330L304 -88M214 -186L238 -187" fill="none" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M414 -150L446 -152L448 -122L416 -120Z" fill="#f3d782" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M232 -352L236 -384L300 -385L304 -350Z" fill="#2f5fa8" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M246 -378L249 -358" fill="none" stroke="#8fb5e6" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="matrix(1 0 0 1 -330 -46)">
+<circle r="54" fill="#14181a" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle r="27" fill="#e6dcc0" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle r="10" fill="#3a4247" stroke="#0b1113" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-46 -8Q-40 -38 -10 -47" fill="none" stroke="#3a4247" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="matrix(1 0 0 1 -230 -46)">
+<circle r="54" fill="#14181a" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle r="27" fill="#e6dcc0" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle r="10" fill="#3a4247" stroke="#0b1113" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-46 -8Q-40 -38 -10 -47" fill="none" stroke="#3a4247" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="matrix(1 0 0 1 310 -46)">
+<circle r="54" fill="#14181a" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle r="27" fill="#e6dcc0" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle r="10" fill="#3a4247" stroke="#0b1113" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-46 -8Q-40 -38 -10 -47" fill="none" stroke="#3a4247" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</g>
+</svg>

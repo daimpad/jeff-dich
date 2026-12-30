@@ -118,7 +118,7 @@ def objekte(v):
     """Gegenstände als Standbild; wer bewegliche Teile hat, kommt zusätzlich mit Bewegung in die Bibliothek."""
     p, katalog = VARIANTEN[v], []
     bewegt = {'kuh': (lambda p: kuh(p), (-175, -240, 345, 250))}
-    for name, (fn, box, *box_bewegt) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL, **MOEBEL, **HOLZTEILE, **GEGENSTAENDE}.items():
+    for name, (fn, box, *box_bewegt) in {**o.OBJEKTE, **OBJEKTE_FESTIVAL, **MOEBEL, **HOLZTEILE, **GEGENSTAENDE, **r.RAUMTEILE}.items():
         zurueck()
         text = schreibe(f'objekte/{name}_{v}', setze(fn, 0, 0, 1, p=p, name=name), box=box, titel=name)
         datei = f'umgebungen/objekte/{name}_{{zeit}}.svg'

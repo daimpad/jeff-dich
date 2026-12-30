@@ -623,25 +623,12 @@ export const Kopfhoerer = (ort) => (
   </Teil>
 );
 
-/** Feinzeichnung über dem Gesicht der sitzenden Katze: Augen, Schnurrhaare, Fell. Nullpunkt zwischen den Augen */
+/** Augen über dem Gesicht der sitzenden Katze, damit sie sich weiten können; der Rest kommt aus der Bibliothek. Nullpunkt dazwischen */
 export const Katzengesicht = ({ weit = 0, ...ort }) => (
   <Teil {...ort}>
-    <g strokeLinecap="round" fill="none">
-      <path
-        d="M-44 -52l4 -11M-36 -57l5 -10M-28 -38l3 -12M-38 -30l2 -12M-18 -47l3 -10"
-        stroke="#5d5964"
-        strokeWidth={2}
-      />
-      <path
-        d="M22 -56l4 -11M32 -50l5 -11M40 -34l5 -9M30 -30l4 -11M50 -22l5 -8"
-        stroke="#f0a65e"
-        strokeWidth={2}
-      />
-      <path d="M-1 -56v-12M6 -52v-11M-8 -50v-10" stroke="#b9ae9c" strokeWidth={2} />
-    </g>
     {[
       [-31, 3, 1],
-      [30, -5, -1],
+      [39, -1, -1],
     ].map(([x, y, s]) => (
       <g key={x} transform={`translate(${x} ${y}) scale(${s * 1.02} 1.02)`}>
         <path
@@ -663,34 +650,6 @@ export const Katzengesicht = ({ weit = 0, ...ort }) => (
         />
       </g>
     ))}
-    {/* Nase, Mundwinkel, Schnurrhaarkissen */}
-    <path
-      d="M-13 23Q-3 19 7 21Q3 32 -2 34Q-10 31 -13 23Z"
-      fill="#d98a92"
-      stroke={L}
-      strokeWidth={2.6}
-      strokeLinejoin="round"
-    />
-    <path
-      d="M-8 24Q-3 22 1 23"
-      fill="none"
-      stroke="#f6c4c8"
-      strokeWidth={2.4}
-      strokeLinecap="round"
-    />
-    <path
-      d="M14 38h1M20 34h1M19 42h1M25 38h1"
-      stroke="#6b6257"
-      strokeWidth={3}
-      strokeLinecap="round"
-    />
-    <path
-      d="M24 34Q46 28 74 32M24 39Q48 40 76 48M22 43Q42 50 62 62M-30 32Q-50 28 -74 32M-32 38Q-52 40 -76 48"
-      fill="none"
-      stroke={L}
-      strokeWidth={1.8}
-      strokeLinecap="round"
-    />
   </Teil>
 );
 
