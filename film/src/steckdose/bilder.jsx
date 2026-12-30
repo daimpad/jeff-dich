@@ -1,6 +1,7 @@
 import { random } from 'remotion';
 import { Element } from '../Element.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
+import { Fundstueck } from '../fundstuecke.jsx';
 import { Terminbild } from '../Terminbild.jsx';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
@@ -109,6 +110,8 @@ const Handgriff = ({ n, x, y, blick = 'rechts', mitte = 960, leiste, hoehe = 420
 
 const Saalbild = () => (
   <Saal>
+    <Fundstueck name="code-zettel" x={690} y={1000} mass={0.36} dreh={-8} hell={0.6} />
+    <Fundstueck name="gummihuhn" x={1240} y={1020} mass={0.42} dreh={-6} hell={0.6} />
     <P n="oma" x={960} y={890} basis={690} pose={tut(HAELT, TROCKEN, -0.5)} haelt={[BRETT(0.8)]} />
     <Tisch />
     <Schminkplatz />
@@ -225,9 +228,17 @@ const Bim = () => (
   </Glockenstube>
 );
 const Zieht = () => <Handgriff n="saengerin" x={465} y={1240} leiste={{ hoch: { 3: 40 } }} />;
+/* Liegt auf dem Kirchplatz, in jeder Einstellung an derselben Stelle */
+const PLATZFUNDE = (
+  <>
+    <Fundstueck name="klopapier" x={932} y={905} mass={0.34} hell={0.62} />
+    <Fundstueck name="kassette" x={1322} y={930} mass={0.3} dreh={8} hell={0.62} />
+  </>
+);
 const Lauschen = () => (
   <Blick x={1000} y={650} hoehe={860}>
     <Kirchplatz>
+      {PLATZFUNDE}
       {[
         ['baecker', 340, 985, GESTE.hoch('rechts'), 0.6, 5],
         ['feuerwehrfrau', 580, 1000, GESTE.hand_am_mund, 0.4, 4],
@@ -274,6 +285,8 @@ const Gurgelt = () => (
 
 const Leergelaufen = () => (
   <LeeresMaar>
+    <Fundstueck name="fischgraete" x={205} y={1020} mass={0.42} dreh={-9} hell={0.65} />
+    <Fundstueck name="badelatschen" x={1650} y={1000} mass={0.42} dreh={12} hell={0.65} />
     <Element name="ungeheuer" zeit="nacht" x={820} y={850} mass={1.15} />
     <Duschhaube x={903} y={462} mass={0.8} dreh={-6} />
     <Abfluss x={620} y={960} mass={0.9} />
@@ -528,6 +541,7 @@ const TurmLaeutet = () => (
 const KircheHupt = () => (
   <Blick x={930} y={590} hoehe={860}>
     <Kirchplatz>
+      {PLATZFUNDE}
       <R.Hupe x={930} y={250} mass={0.9} />
       <R.Ruf text="Trööt!" x={560} y={290} groesse={130} dreh={-4} />
       {[
