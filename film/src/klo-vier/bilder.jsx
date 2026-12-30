@@ -13,6 +13,7 @@ import { Flaeche, Ort, feder, klemme, mische, stufe } from '../danke-fuers-holz/
 import { F, FREUDE, GESTE, Leute, NEUGIER, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
 import { Laut, Sabberspur, Teil } from '../musikwettbewerb/requisiten.jsx';
 import {
+  FUNDE,
   Buehne,
   BuehneFern,
   Grasrand,
@@ -121,7 +122,7 @@ const NachtTotale = () => {
         [4.6, 590, 640, 900],
       ]}
     >
-      <Kloplatz zeit="nacht" rot={[5]}>
+      <Kloplatz funde={FUNDE.nacht} zeit="nacht" rot={[5]}>
         <Klein
           tag={false}
           bild={sieht ? 'ertappt_halb_links' : 'ertappt_seite_rechts'}
@@ -461,7 +462,11 @@ const HineinVier = () => {
         [5, KX(4) + 40, 540, 310],
       ]}
     >
-      <Kloplatz offen={{ 4: ['leer', auf] }} rot={t > 2.9 && t < 3.9 ? [4, 5] : [5]}>
+      <Kloplatz
+        funde={FUNDE.tag}
+        offen={{ 4: ['leer', auf] }}
+        rot={t > 2.9 && t < 3.9 ? [4, 5] : [5]}
+      >
         <GehtHinein n={GAST} kabine={4} zu={2} />
       </Kloplatz>
     </Fahrt>
@@ -799,7 +804,7 @@ const Hochzeit = () => {
         [13, KX(2) + 500, 610, 570],
       ]}
     >
-      <Kloplatz offen={{ 2: 'fest' }}>
+      <Kloplatz funde={FUNDE.tag} offen={{ 2: 'fest' }}>
         <P
           n="kind-2"
           x={KX(2) - 10}
@@ -991,7 +996,7 @@ const Ruettelt = () => {
         [7, KX(3) + 110, 580, 550],
       ]}
     >
-      <Kloplatz rot={[3, 5]} wackelt={{ 3: 0.9 * r }}>
+      <Kloplatz funde={FUNDE.tag} rot={[3, 5]} wackelt={{ 3: 0.9 * r }}>
         <P
           n="pilotin"
           blick="links"
@@ -1145,6 +1150,7 @@ const Klopfen = () => {
       ]}
     >
       <Kloplatz
+        funde={FUNDE.tag}
         offen={{ 3: ['cockpit', t < drin + 0.05 ? tuer(t, knall, 0.1) : tuerZu(t, drin + 0.05)] }}
         rot={t < knall || t > drin + 0.3 ? (t > satz(0) + 1.5 ? [5] : [3, 5]) : [5]}
         wackelt={{ 3: bebt }}
@@ -1536,7 +1542,7 @@ const Frage = () => {
         [7, KX(6) - 130, 590, 500],
       ]}
     >
-      <Kloplatz rot={[1, 2, 3, 4, 5]}>
+      <Kloplatz funde={FUNDE.sechs} rot={[1, 2, 3, 4, 5]}>
         <P
           n="oma"
           x={KX(6) - 130}
