@@ -631,6 +631,21 @@ const NichtsSehen = () => (
 
 /* ---------- 5. Freitag ---------- */
 
+const Nordschleife = () => {
+  const { m } = useLage();
+  // Die Kamera fährt neben der Limousine her, der Pariser Bus klebt an ihr
+  const weg = 130 * m;
+  const x = 960 - weg;
+  return (
+    <Blick x={x + 45} y={675} hoehe={650}>
+      <Strasse>
+        <Bus weg={weg} ziel="Paris" x={1330} y={945} mass={0.8} />
+        {/* Die Kaugummiblase platzt kurz vor „Rundenzeit?“ */}
+        <LimoMitSchildern x={x} y={970} hoehe={760} versatz={1.3} />
+      </Strasse>
+    </Blick>
+  );
+};
 const Striche = () => {
   const { film, t } = useLage();
   // Erst schaut er dem Bus nach, dann zieht er den Strich
@@ -1351,6 +1366,16 @@ export const SZENEN = [
         'Von oben',
         Kreis,
         'Steiningen von oben. Die Kolonne ist ein geschlossener Ring: Vor der Limousine fährt schon wieder der letzte Bus. Wer hier wen verfolgt, weiß niemand mehr.',
+      ],
+      [
+        'Halbnah',
+        Nordschleife,
+        'Die Autoprolls drehen seit drei Tagen ihre Runden und halten es immer noch für ein Rennen.',
+        [
+          ['Fahrer', 'Bruder. Nordschleife.'],
+          ['Beifahrerin', 'Rundenzeit?'],
+          ['Fahrer', 'Seit Dienstag.'],
+        ],
       ],
       ['Halbnah', Striche, 'Der Bürgermeister führt Buch.', [['Bürgermeister', 'Vierhundertelf.']]],
       [
