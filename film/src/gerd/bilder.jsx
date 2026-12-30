@@ -1,5 +1,6 @@
 import { Autoproll } from '../Autoproll.jsx';
 import { Element } from '../Element.jsx';
+import { Fundstueck } from '../fundstuecke.jsx';
 import { Terminbild } from '../Terminbild.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
@@ -987,19 +988,58 @@ const SchwenkFestival = () => (
 const JubelNah = hinein(Jubel, 1480, 690, 300);
 const MuffWut = nah(Oben, 612, 66, 90);
 
+/* ---------- Fundstücke: nur in den Totalen mit leerem Boden, die Ausschnitte bleiben frei ---------- */
+
+const mitFund = (Szene, stuecke, hell = 0.62) => {
+  const Bild = () => (
+    <>
+      <Szene />
+      {stuecke.map((s) => (
+        <Fundstueck key={s.name} hell={hell} {...s} />
+      ))}
+    </>
+  );
+  return Bild;
+};
+/* Auf der Wiese liegen von Bild zu Bild dieselben Dinge an derselben Stelle */
+const ROLLE = { name: 'klopapier', x: 260, y: 985, mass: 0.42 };
+const ENTE = { name: 'ente', x: 730, y: 790, mass: 0.34 };
+const GRAETE = { name: 'fischgraete', x: 830, y: 1030, mass: 0.42, dreh: -9 };
+const WIESE = [ROLLE, ENTE, GRAETE];
+const ProbeWiese = mitFund(ProbeTotale, WIESE);
+const AntwortWiese = mitFund(Antwort, WIESE);
+const DIELEN = [
+  { name: 'gummihuhn', x: 860, y: 1015, mass: 0.5, dreh: -7 },
+  { name: 'kassette', x: 1330, y: 1015, mass: 0.34, dreh: 8 },
+];
+const SitzungSaal = mitFund(Sitzung, DIELEN, 0.5);
+const BauSaal = mitFund(Bau, DIELEN, 0.5);
+const BegruessungWiese = mitFund(Begruessung, WIESE);
+const AuftrittWiese = mitFund(Auftritt, WIESE);
+const HineingeplatztWiese = mitFund(Hineingeplatzt, [ROLLE]);
+/* Am Maar liegt, was vom letzten Fisch übrig ist */
+const ForderungMaar = mitFund(Forderung, [
+  { ...GRAETE, x: 1330, y: 1000 },
+  { name: 'badelatschen', x: 560, y: 1015, mass: 0.36, dreh: 12 },
+]);
+const JubelWiese = mitFund(Jubel, [
+  { ...ROLLE, y: 1050 },
+  { ...ENTE, x: 480, y: 740, mass: 0.3 },
+]);
+
 export const SZENEN = [
   {
     titel: '1. Ein tiefer Ton',
     bilder: [
       [
         'Totale',
-        ProbeTotale,
+        ProbeWiese,
         'Die Band probt auf der Wiese. Hinter ihr schläft der Vulkan, seit der Eiszeit. Oben auf dem Deckel dösen zwei Muffs.',
         [['Gitarrist', 'Heute Bandprobe im Freien.']],
       ],
       ['Detail', Finger, 'Finger auf der dicksten Saite.'],
       ['Nah', Lautsprecher, 'Der Verstärker gibt alles.'],
-      ['Totale', Antwort, 'Von hinten antwortet ein noch tieferer Ton. Der Krater glimmt.'],
+      ['Totale', AntwortWiese, 'Von hinten antwortet ein noch tieferer Ton. Der Krater glimmt.'],
       [
         'Kleiner Schwenk',
         Schwenkziel,
@@ -1068,7 +1108,7 @@ export const SZENEN = [
       ],
       [
         'Totale',
-        Sitzung,
+        SitzungSaal,
         'Krisensitzung im Bürgerhaus. Alle sind aufgeregt und reden durcheinander.',
         [['Oma', 'Um acht will er den Gerd sehen. Sonst weint er.']],
       ],
@@ -1105,7 +1145,7 @@ export const SZENEN = [
       ['Nah', Kuhgesicht, 'Die Kuh nimmt die Rolle sehr ernst.'],
       [
         'Halbtotale',
-        Bau,
+        BauSaal,
         'Alle bauen.',
         [
           ['Tierforscherin', 'Mehr Eiszeit!'],
@@ -1136,7 +1176,7 @@ export const SZENEN = [
       ],
       [
         'Totale',
-        Begruessung,
+        BegruessungWiese,
         'Das Wiedersehen. Der Vulkan grollt.',
         [
           ['Oma', 'Er sagt: Gerd! Du hast dich gar nicht verändert.'],
@@ -1209,10 +1249,14 @@ export const SZENEN = [
         'Ein Lächeln, frisch poliert.',
         [['Sickelzahn', 'Ich bin da! Du darfst jetzt staunen.']],
       ],
-      ['Totale', Auftritt, 'Sickelzahn wirft sich vor dem Vulkan in Pose. Von hinten ist er hohl.'],
       [
         'Totale',
-        Hineingeplatzt,
+        AuftrittWiese,
+        'Sickelzahn wirft sich vor dem Vulkan in Pose. Von hinten ist er hohl.',
+      ],
+      [
+        'Totale',
+        HineingeplatztWiese,
         'Ganz unverhofft fahren die Autoprolls quer durch seinen Auftritt. Von ihm bleibt nur die Frisur.',
       ],
       [
@@ -1302,7 +1346,7 @@ export const SZENEN = [
       ],
       [
         'Totale',
-        Forderung,
+        ForderungMaar,
         'Das Ungeheuer aus dem Maar. Alle weichen erschrocken zurück: die Band, das Dorf und Sickelzahn.',
       ],
       ['Ganz nah', Angst, 'Er hat Angst, und der Bass zittert mit.'],
@@ -1386,7 +1430,7 @@ export const SZENEN = [
       ],
       [
         'Totale',
-        Jubel,
+        JubelWiese,
         'Dann freuen sich alle, laut und durcheinander.',
         [['Bürgermeister', 'Man muss die Feste feiern, wie sie fallen.']],
       ],
