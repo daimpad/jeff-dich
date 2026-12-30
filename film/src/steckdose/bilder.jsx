@@ -1,13 +1,14 @@
 import { random } from 'remotion';
 import { Element } from '../Element.jsx';
-import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
-import { Fundstueck } from '../fundstuecke.jsx';
+import { FLUSEN_BREIT, Muff, Zerstieben as ZerstiebenQuer } from '../Muff.jsx';
+import { useFormat } from '../format.js';
+import { Fundstueck as FundstueckQuer } from '../fundstuecke.jsx';
 import { Terminbild } from '../Terminbild.jsx';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
 import {
-  Blick,
-  F,
+  Blick as Einstellung,
+  F as Figur,
   FREUDE,
   GESTE,
   MIES,
@@ -15,14 +16,51 @@ import {
   STAUNEN,
   tut,
 } from '../musikwettbewerb/bilder.jsx';
-import { Noten } from '../musikwettbewerb/requisiten.jsx';
+import { Noten as NotenQuer } from '../musikwettbewerb/requisiten.jsx';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Stadt } from '../weltstadt/kulissen.jsx';
 import { ding } from '../bandcasting/gemeinsam.jsx';
-import { HandyInHand, HandyRuecken, Maibaum, Tonne } from './eifel.jsx';
-import { Abfluss, Duschhaube, Ente, Glocke } from './feinsachen.jsx';
+import { HandyInHand, HandyRuecken, Maibaum as MaibaumQuer, Tonne } from './eifel.jsx';
+import { Abfluss, Duschhaube, Ente as EnteQuer, Glocke } from './feinsachen.jsx';
 import { Dahinter, Glockenstube, Kabelsalat, Kirchplatz, LeeresMaar, Saal } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
+
+/** Bildausschnitt: im Hochformat ohne eigene Angabe doppelt so hoch, damit die Breite reicht. hoch: { x, y, hoehe } */
+const Blick = ({ hoehe, hoch, ...mehr }) => (
+  <Einstellung hoehe={hoehe} hoch={{ hoehe: Math.min(hoehe * 2, 1080), ...hoch }} {...mehr} />
+);
+/** hoch: Angaben, die nur im Hochformat gelten */
+const je = (Teil) =>
+  function JeFormat({ hoch, ...mehr }) {
+    const istHoch = useFormat() === 'hoch';
+    return <Teil {...mehr} {...(istHoch ? hoch : undefined)} />;
+  };
+const [F, Noten, Fundstueck, Zerstieben, Maibaum, Ente, Ruf, Laempchen, Augenpaar] = [
+  Figur,
+  NotenQuer,
+  FundstueckQuer,
+  ZerstiebenQuer,
+  MaibaumQuer,
+  EnteQuer,
+  R.Ruf,
+  R.Laempchen,
+  R.Augenpaar,
+].map(je);
+/** Im Hochformat rückt die ganze Gruppe zusammen, der Raum dahinter bleibt groß. boden: Höhe, die stehen bleibt */
+const Gruppe = ({ mitte = 960, boden = 960, mass, children }) => {
+  const m = useFormat() === 'hoch' ? mass : 1;
+  return (
+    <Ort x={mitte * (1 - m)} y={boden * (1 - m)} mass={m}>
+      <div style={{ position: 'absolute', width: 1920, height: 1080 }}>{children}</div>
+    </Ort>
+  );
+};
+/** Im Querformat das ganze Bild */
+const Ganz = ({ hoch, children }) => (
+  <Blick x={960} y={540} hoehe={1080} hoch={hoch}>
+    {children}
+  </Blick>
+);
 
 const S = 'dorfgemeinschaftshaus_nacht';
 const DORF = 'steiningen_nacht';
@@ -78,7 +116,7 @@ const AUGEN = {
   oma: { farbe: '#8300E9', weit: 58 },
   sickelzahn: { farbe: '#2b56c4', weit: 62 },
 };
-const Auge = ({ n, ...mehr }) => <R.Augenpaar {...AUGEN[n]} {...mehr} />;
+const Auge = ({ n, ...mehr }) => <Augenpaar {...AUGEN[n]} {...mehr} />;
 const Nacht = ({ children }) => (
   <div style={{ position: 'absolute', inset: 0, background: '#04070a' }}>{children}</div>
 );
@@ -88,8 +126,8 @@ const Kopf = ({ n, x = 960, y = 470, gross = 1500, sitz = 0.73, ...mehr }) => (
   <P n={n} x={x} y={y + sitz * hoeheVon(n, gross)} basis={gross} {...mehr} />
 );
 /** Nahaufnahme im Bürgerhaus */
-const Gross = ({ davor, x = 960, y = 470, hoehe = 440, mitte = x, ...figur }) => (
-  <Blick x={mitte} y={y} hoehe={hoehe}>
+const Gross = ({ davor, x = 960, y = 470, hoehe = 440, mitte = x, hoch, ...figur }) => (
+  <Blick x={mitte} y={y} hoehe={hoehe} hoch={hoch}>
     <Saal>
       <Kopf x={x} y={y} {...figur} />
       {davor}
@@ -97,8 +135,18 @@ const Gross = ({ davor, x = 960, y = 470, hoehe = 440, mitte = x, ...figur }) =>
   </Blick>
 );
 /** Nur die Hand am Stecker */
-const Handgriff = ({ n, x, y, blick = 'rechts', mitte = 960, leiste, hoehe = 420, children }) => (
-  <Blick x={mitte} y={590} hoehe={hoehe}>
+const Handgriff = ({
+  n,
+  x,
+  y,
+  blick = 'rechts',
+  mitte = 960,
+  leiste,
+  hoehe = 420,
+  hoch,
+  children,
+}) => (
+  <Blick x={mitte} y={590} hoehe={hoehe} hoch={hoch}>
     <Saal>
       <R.Tisch x={960} y={960} mass={1.2} />
       <R.Leiste x={960} y={690} mass={1.5} hinten={10} {...leiste} />
@@ -111,17 +159,49 @@ const Handgriff = ({ n, x, y, blick = 'rechts', mitte = 960, leiste, hoehe = 420
 /* ---------- 1. Die Steckdose der Welt ---------- */
 
 const Saalbild = () => (
-  <Saal>
-    <Fundstueck name="code-zettel" x={690} y={1000} mass={0.36} dreh={-8} hell={0.6} />
-    <Fundstueck name="gummihuhn" x={1240} y={1020} mass={0.42} dreh={-6} hell={0.6} />
-    <P n="oma" x={960} y={890} basis={690} pose={tut(HAELT, TROCKEN, -0.5)} haelt={[BRETT(0.8)]} />
-    <Tisch />
-    <Schminkplatz />
-    <P n="sickelzahn" blick="hinten" x={1560} y={985} basis={600} pose={GESTE.huefte('rechts')} />
-    <P n="bassistin" blick="rechts" x={250} y={960} pose={seite({}, STAUNEN)} />
-    <P n="gitarrist" blick="rechts" x={430} y={985} pose={seite({}, NEUGIER)} />
-    <Element name="boxenturm" zeit="nacht" x={110} y={1010} mass={1.35} />
-  </Saal>
+  <Ganz hoch={{ x: 860 }}>
+    <Saal>
+      <Gruppe mitte={860} boden={940} mass={0.64}>
+        <Fundstueck name="code-zettel" x={690} y={1000} mass={0.36} dreh={-8} hell={0.6} />
+        <Fundstueck name="gummihuhn" x={1240} y={1020} mass={0.42} dreh={-6} hell={0.6} />
+        <P
+          n="oma"
+          x={960}
+          y={890}
+          basis={690}
+          pose={tut(HAELT, TROCKEN, -0.5)}
+          haelt={[BRETT(0.8)]}
+        />
+        <Tisch />
+        <Schminkplatz />
+        <P
+          n="sickelzahn"
+          blick="hinten"
+          x={1560}
+          y={985}
+          basis={600}
+          pose={GESTE.huefte('rechts')}
+        />
+        <P
+          n="bassistin"
+          blick="rechts"
+          x={250}
+          y={960}
+          hoch={{ x: 700, y: 1060 }}
+          pose={seite({}, STAUNEN)}
+        />
+        <P
+          n="gitarrist"
+          blick="rechts"
+          x={430}
+          y={985}
+          hoch={{ x: 545 }}
+          pose={seite({}, NEUGIER)}
+        />
+        <Element name="boxenturm" zeit="nacht" x={110} y={1010} mass={1.35} />
+      </Gruppe>
+    </Saal>
+  </Ganz>
 );
 const Alles = () => (
   <Blick x={960} y={570} hoehe={420}>
@@ -148,6 +228,7 @@ const WasHaengt = () => (
     x={560}
     mitte={640}
     hoehe={480}
+    hoch={{ x: 590 }}
     pose={seite({ kopf: 8 }, { ...NEUGIER, auf: 0.3, blick_y: 0.6 })}
   />
 );
@@ -168,12 +249,20 @@ const OmasAugen = () => (
 );
 
 const Links = () => (
-  <Blick x={960} y={520} hoehe={900}>
+  <Blick x={960} y={520} hoehe={900} hoch={{ x: 1000 }}>
     <Saal>
       <R.Spiegel x={1040} y={800} b={620} h={640} fuss={220}>
         <Spiegelbild basis={1500} y={690} pose={tut(GESTE.hand_am_mund, STRAHLT, 0.5, -9)} />
       </R.Spiegel>
-      <P n="sickelzahn" blick="hinten" x={480} y={1260} basis={1080} pose={GESTE.huefte('links')} />
+      <P
+        n="sickelzahn"
+        blick="hinten"
+        x={480}
+        y={1260}
+        hoch={{ x: 800, y: 1330 }}
+        basis={1080}
+        pose={GESTE.huefte('links')}
+      />
     </Saal>
   </Blick>
 );
@@ -224,12 +313,22 @@ const Raus = () => (
 );
 
 const Bim = () => (
-  <Glockenstube>
-    <Glocke x={900} y={290} dreh={26} kloeppel={-9} mass={1.15} />
-    <R.Ruf text="Bim" x={1300} y={640} groesse={210} />
-  </Glockenstube>
+  <Ganz hoch={{ x: 930 }}>
+    <Glockenstube>
+      <Glocke x={900} y={290} dreh={26} kloeppel={-9} mass={1.15} />
+      <Ruf text="Bim" x={1300} y={640} groesse={210} hoch={{ x: 930, y: 940, groesse: 190 }} />
+    </Glockenstube>
+  </Ganz>
 );
-const Zieht = () => <Handgriff n="saengerin" x={465} y={1240} leiste={{ hoch: { 3: 40 } }} />;
+const Zieht = () => (
+  <Handgriff
+    n="saengerin"
+    x={465}
+    y={1240}
+    hoch={{ x: 790, hoehe: 900 }}
+    leiste={{ hoch: { 3: 40 } }}
+  />
+);
 /* Liegt auf dem Kirchplatz, in jeder Einstellung an derselben Stelle */
 const PLATZFUNDE = (
   <>
@@ -237,29 +336,39 @@ const PLATZFUNDE = (
     <Fundstueck name="kassette" x={1322} y={930} mass={0.3} dreh={8} hell={0.62} />
   </>
 );
+const Hund = je((ort) => <Element name="dorfhund" zeit="nacht" spiegeln {...ort} />);
 const Lauschen = () => (
   <Blick x={1000} y={650} hoehe={860}>
     <Kirchplatz>
       {PLATZFUNDE}
       {[
-        ['baecker', 340, 985, GESTE.hoch('rechts'), 0.6, 5],
-        ['feuerwehrfrau', 580, 1000, GESTE.hand_am_mund, 0.4, 4],
-        ['buergermeister', 830, 980, GESTE.spaehen, 0.2, 2],
-        ['kind-1', 1030, 1020, GESTE.zeigen('rechts'), 0, 0],
-        ['handwerkerin', 1240, 985, GESTE.huefte('links'), -0.3, -3],
-        ['buerger-3', 1470, 1000, GESTE.gruss('links'), -0.7, -6],
-      ].map(([n, x, y, geste, blick, kopf]) => (
+        ['baecker', 340, 985, GESTE.hoch('rechts'), 0.6, 5, { x: 765, y: 905, basis: 400 }],
+        ['feuerwehrfrau', 580, 1000, GESTE.hand_am_mund, 0.4, 4, { x: 905, y: 915, basis: 400 }],
+        ['buergermeister', 830, 980, GESTE.spaehen, 0.2, 2, { x: 835, y: 1040, basis: 440 }],
+        ['kind-1', 1030, 1020, GESTE.zeigen('rechts'), 0, 0, { x: 1010, y: 1050, basis: 440 }],
+        [
+          'handwerkerin',
+          1240,
+          985,
+          GESTE.huefte('links'),
+          -0.3,
+          -3,
+          { x: 1090, y: 905, basis: 400 },
+        ],
+        ['buerger-3', 1470, 1000, GESTE.gruss('links'), -0.7, -6, { x: 1235, y: 915, basis: 400 }],
+      ].map(([n, x, y, geste, blick, kopf, hoch]) => (
         <F
           key={n}
           n={n}
           licht={DORF}
           x={x}
           y={y}
+          hoch={hoch}
           basis={500}
           pose={tut(geste, { ...STAUNEN, blick_y: -0.9, auf: 0.1 }, blick, kopf)}
         />
       ))}
-      <Element name="dorfhund" zeit="nacht" x={1640} y={1030} mass={0.42} spiegeln />
+      <Hund x={1640} y={1030} mass={0.42} hoch={{ x: 1185, y: 1050, mass: 0.34 }} />
     </Kirchplatz>
   </Blick>
 );
@@ -270,31 +379,51 @@ const BamFehlt = () => (
   <Gross n="oma" hoehe={360} pose={tut({}, { ...REDET, blick_y: 0.8 }, 0.5, 6)} />
 );
 const KeinBam = () => (
-  <Blick x={1040} y={525} hoehe={270}>
+  <Blick x={1040} y={525} hoehe={270} hoch={{ x: 990, hoehe: 620 }}>
     <Saal>
       <Kopf n="oma" pose={tut({}, { ...REDET, lid: 0.4, blick_x: 0.8 }, 0.7, -4)} />
     </Saal>
   </Blick>
 );
 const Gurgelt = () => (
-  <Blick x={775} y={915} hoehe={400}>
+  <Blick x={775} y={915} hoehe={400} hoch={{ x: 790, hoehe: 1080 }}>
     <LeeresMaar>
       <Abfluss x={620} y={960} mass={0.9} />
-      <Ente x={940} y={1010} mass={2.4} />
+      <Ente x={940} y={1010} mass={2.4} hoch={{ x: 950, mass: 2 }} />
     </LeeresMaar>
   </Blick>
 );
 
 const Leergelaufen = () => (
-  <LeeresMaar>
-    <Fundstueck name="fischgraete" x={205} y={1020} mass={0.42} dreh={-9} hell={0.65} />
-    <Fundstueck name="badelatschen" x={1650} y={1000} mass={0.42} dreh={12} hell={0.65} />
-    <Maibaum x={225} y={790} mass={0.36} dreh={-3} />
-    <Element name="ungeheuer" zeit="nacht" x={820} y={850} mass={1.15} />
-    <Duschhaube x={903} y={462} mass={0.8} dreh={-6} />
-    <Abfluss x={620} y={960} mass={0.9} />
-    <Ente x={1330} y={985} mass={2} />
-  </LeeresMaar>
+  <Ganz hoch={{ x: 1000 }}>
+    <LeeresMaar>
+      <Gruppe mitte={1000} boden={880} mass={0.64}>
+        <Fundstueck
+          name="fischgraete"
+          x={205}
+          y={1020}
+          hoch={{ x: 1180, y: 1020 }}
+          mass={0.42}
+          dreh={-9}
+          hell={0.65}
+        />
+        <Fundstueck
+          name="badelatschen"
+          x={1650}
+          y={1000}
+          hoch={{ x: 1400, y: 1055 }}
+          mass={0.42}
+          dreh={12}
+          hell={0.65}
+        />
+        <Maibaum x={225} y={790} mass={0.36} dreh={-3} hoch={{ x: 840, y: 1115, mass: 0.58 }} />
+        <Element name="ungeheuer" zeit="nacht" x={820} y={850} mass={1.15} />
+        <Duschhaube x={903} y={462} mass={0.8} dreh={-6} />
+        <Abfluss x={620} y={960} mass={0.9} />
+        <Ente x={1330} y={985} mass={2} />
+      </Gruppe>
+    </LeeresMaar>
+  </Ganz>
 );
 const Frech = () => (
   <Blick x={1010} y={350} hoehe={330}>
@@ -306,7 +435,7 @@ const Frech = () => (
 );
 
 const AmGrund = () => (
-  <Blick x={820} y={800} hoehe={540}>
+  <Blick x={820} y={800} hoehe={540} hoch={{ x: 1070, hoehe: 960 }}>
     <LeeresMaar>
       <Maibaum x={650} y={820} mass={0.9} dreh={-3} />
       <Fundstueck name="fischgraete" x={1130} y={985} mass={0.5} dreh={-9} hell={0.65} />
@@ -317,35 +446,49 @@ const AmGrund = () => (
 /* ---------- 5. Wettziehen ---------- */
 
 const Wettziehen = () => (
-  <Blick x={960} y={560} hoehe={640}>
+  <Blick x={960} y={560} hoehe={640} hoch={{ hoehe: 1080 }}>
     <Saal>
-      <P
-        n="oma"
-        x={960}
-        y={890}
-        basis={690}
-        pose={tut(HAELT, { ...TROCKEN, lid: 0.35 })}
-        haelt={[BRETT(0.8)]}
-      />
-      <Tisch hoch={{ 0: 26, 11: 26 }} ohneKabel={[3, 8]} />
-      <Schminkplatz x={1740} />
-      <R.Lampenkette von={[810, 574]} ueber={[1120, 330]} bis={[1560, 480]} zahl={13} mass={0.6} />
-      <R.Lampenkette von={[1110, 574]} ueber={[1300, 420]} bis={[1580, 560]} zahl={8} mass={0.6} />
-      <P
-        n="saengerin"
-        blick="rechts"
-        x={480}
-        y={985}
-        pose={seite(greift({ unterarm_fern: 44 }), { ...MIES, auf: 0.3 })}
-      />
-      <P
-        n="sickelzahn"
-        blick="links"
-        x={1450}
-        y={985}
-        pose={seite(greift({ unterarm_fern: 44 }), STRAHLT)}
-      />
-      <P n="gitarrist" blick="rechts" x={240} y={960} pose={seite({}, STAUNEN)} />
+      <Gruppe boden={930} mass={0.52}>
+        <P
+          n="oma"
+          x={960}
+          y={890}
+          basis={690}
+          pose={tut(HAELT, { ...TROCKEN, lid: 0.35 })}
+          haelt={[BRETT(0.8)]}
+        />
+        <Tisch hoch={{ 0: 26, 11: 26 }} ohneKabel={[3, 8]} />
+        <Schminkplatz x={1740} />
+        <R.Lampenkette
+          von={[810, 574]}
+          ueber={[1120, 330]}
+          bis={[1560, 480]}
+          zahl={13}
+          mass={0.6}
+        />
+        <R.Lampenkette
+          von={[1110, 574]}
+          ueber={[1300, 420]}
+          bis={[1580, 560]}
+          zahl={8}
+          mass={0.6}
+        />
+        <P
+          n="saengerin"
+          blick="rechts"
+          x={480}
+          y={985}
+          pose={seite(greift({ unterarm_fern: 44 }), { ...MIES, auf: 0.3 })}
+        />
+        <P
+          n="sickelzahn"
+          blick="links"
+          x={1450}
+          y={985}
+          pose={seite(greift({ unterarm_fern: 44 }), STRAHLT)}
+        />
+        <P n="gitarrist" blick="rechts" x={240} y={960} pose={seite({}, STAUNEN)} />
+      </Gruppe>
     </Saal>
   </Blick>
 );
@@ -368,6 +511,7 @@ const ZiehtAuch = () => (
     blick="links"
     x={1405}
     y={1205}
+    hoch={{ x: 1090 }}
     leiste={{ hoch: { 8: 40 }, ohneKabel: [3, 8] }}
   >
     <R.Lampenkette von={[735, 534]} ueber={[640, 340]} bis={[420, 470]} mass={1.1} zahl={5} />
@@ -381,14 +525,14 @@ const PARISER_AUGEN = [
   [1349, 226, 0.82],
 ];
 const ParisAus = () => (
-  <>
+  <Ganz hoch={{ x: 690 }}>
     <div style={{ position: 'absolute', inset: 0, filter: 'brightness(0.33) saturate(0.55)' }}>
       <Stadt />
     </div>
     {PARISER_AUGEN.map(([x, y, mass]) => (
-      <R.Augenpaar key={x} x={x} y={y} mass={mass} blick={[0, 0.3]} />
+      <Augenpaar key={x} x={x} y={y} mass={mass} blick={[0, 0.3]} />
     ))}
-  </>
+  </Ganz>
 );
 
 /* ---------- 6. Der Schlagzeuger geht aus ---------- */
@@ -501,42 +645,44 @@ const JetztNicht = () => (
 );
 
 const Aus = () => (
-  <Blick x={960} y={600} hoehe={800}>
+  <Blick x={960} y={600} hoehe={800} hoch={{ x: 960 }}>
     <Saal>
-      <Flaeche>
-        <R.Kabel d="M985 960Q1060 1010 1130 965T1215 985" farbe="#E42441" dicke={11} />
-      </Flaeche>
-      <P
-        n="gitarrist"
-        blick="rechts"
-        x={470}
-        y={985}
-        basis={700}
-        pose={seite({ oberarm_fern: 34, unterarm_fern: 70 }, { ...STAUNEN, auf: 0.5 })}
-      />
-      <div style={{ filter: 'grayscale(1) brightness(0.8)' }}>
+      <Gruppe boden={960} mass={0.52}>
+        <Flaeche>
+          <R.Kabel d="M985 960Q1060 1010 1130 965T1215 985" farbe="#E42441" dicke={11} />
+        </Flaeche>
         <P
-          n="schlagzeuger"
-          x={920}
+          n="gitarrist"
+          blick="rechts"
+          x={470}
           y={985}
           basis={700}
-          pose={tut(
-            { ...GESTE.gruss('rechts'), oberkoerper: 5 },
-            { lid: 0.62, auf: 0.6, blick_y: -0.9 },
-            0,
-            13,
-          )}
+          pose={seite({ oberarm_fern: 34, unterarm_fern: 70 }, { ...STAUNEN, auf: 0.5 })}
         />
-      </div>
-      <R.Stecker x={1275} y={990} dreh={-84} mass={1.3} />
-      <P
-        n="bassistin"
-        blick="links"
-        x={1440}
-        y={965}
-        basis={700}
-        pose={seite({ oberarm_fern: 30, unterarm_fern: 100 }, { winkel: 0.8, lid: 0.4 })}
-      />
+        <div style={{ filter: 'grayscale(1) brightness(0.8)' }}>
+          <P
+            n="schlagzeuger"
+            x={920}
+            y={985}
+            basis={700}
+            pose={tut(
+              { ...GESTE.gruss('rechts'), oberkoerper: 5 },
+              { lid: 0.62, auf: 0.6, blick_y: -0.9 },
+              0,
+              13,
+            )}
+          />
+        </div>
+        <R.Stecker x={1275} y={990} dreh={-84} mass={1.3} />
+        <P
+          n="bassistin"
+          blick="links"
+          x={1440}
+          y={965}
+          basis={700}
+          pose={seite({ oberarm_fern: 30, unterarm_fern: 100 }, { winkel: 0.8, lid: 0.4 })}
+        />
+      </Gruppe>
     </Saal>
   </Blick>
 );
@@ -599,7 +745,7 @@ const TurmLaeutet = () => (
     <Stadt turm={13} />
     <R.Schwung x={1290} y={130} />
     <R.Schwung x={1040} y={130} seite={-1} />
-    <R.Ruf text="Bim" x={1480} y={150} groesse={110} />
+    <Ruf text="Bim" x={1480} y={150} groesse={110} hoch={{ x: 1120, y: 830, groesse: 170 }} />
   </Blick>
 );
 const KircheHupt = () => (
@@ -607,19 +753,27 @@ const KircheHupt = () => (
     <Kirchplatz>
       {PLATZFUNDE}
       <R.Hupe x={930} y={250} mass={0.9} />
-      <R.Ruf text="Trööt!" x={560} y={290} groesse={130} dreh={-4} />
+      <Ruf
+        text="Trööt!"
+        x={560}
+        y={290}
+        groesse={130}
+        dreh={-4}
+        hoch={{ x: 900, y: 120, groesse: 120 }}
+      />
       {[
-        ['baecker', 420, 985, GESTE.ohren_zu, 6],
-        ['buergermeister', 700, 975, GESTE.ohren_zu, 4],
-        ['kind-1', 1150, 1000, GESTE.jubel, -4],
-        ['handwerkerin', 1400, 980, GESTE.ohren_zu, -6],
-      ].map(([n, x, y, geste, kopf]) => (
+        ['baecker', 420, 985, GESTE.ohren_zu, 6, { x: 715, y: 925, basis: 400 }],
+        ['buergermeister', 700, 975, GESTE.ohren_zu, 4, { x: 845, y: 1040, basis: 430 }],
+        ['kind-1', 1150, 1000, GESTE.jubel, -4, { x: 1010, y: 1050, basis: 430 }],
+        ['handwerkerin', 1400, 980, GESTE.ohren_zu, -6, { x: 1140, y: 930, basis: 400 }],
+      ].map(([n, x, y, geste, kopf, hoch]) => (
         <F
           key={n}
           n={n}
           licht={DORF}
           x={x}
           y={y}
+          hoch={hoch}
           basis={500}
           pose={tut(geste, n === 'kind-1' ? FREUDE : { ...MIES, lid: 0.6 }, 0, kopf)}
         />
@@ -628,7 +782,7 @@ const KircheHupt = () => (
   </Blick>
 );
 const SoGut = () => (
-  <Blick x={960} y={520} hoehe={900}>
+  <Blick x={960} y={520} hoehe={900} hoch={{ x: 1000 }}>
     <Saal>
       <R.Spiegel x={1060} y={800} b={620} h={640} fuss={220}>
         <Element name="ungeheuer" zeit="nacht" x={-120} y={20} mass={1.35} />
@@ -639,6 +793,7 @@ const SoGut = () => (
         blick="rechts"
         x={450}
         y={1260}
+        hoch={{ x: 790, y: 1400 }}
         basis={1080}
         pose={seite({ oberarm_fern: 24, unterarm_fern: 112 }, { ...STAUNEN, winkel: 0.6 })}
       />
@@ -676,11 +831,31 @@ const Letzter = () => (
 const Schwarz = () => <Nacht />;
 const Finster = () => (
   <Nacht>
-    <Auge n="saengerin" x={420} y={520} blick={[0.8, 0]} />
-    <Auge n="gitarrist" x={640} y={330} blick={[0.8, 0.5]} />
-    <Auge n="oma" x={980} y={470} lid={0.35} blick={[0, 0.9]} />
-    <Auge n="bassistin" x={1230} y={600} blick={[-0.8, -0.3]} />
-    <Auge n="sickelzahn" x={1560} y={420} blick={[-0.9, 0]} mass={1.1} />
+    <Auge n="saengerin" hoch={{ x: 300, y: 680, mass: 1.35 }} x={420} y={520} blick={[0.8, 0]} />
+    <Auge n="gitarrist" hoch={{ x: 690, y: 480, mass: 1.35 }} x={640} y={330} blick={[0.8, 0.5]} />
+    <Auge
+      n="oma"
+      hoch={{ x: 560, y: 880, mass: 1.35 }}
+      x={980}
+      y={470}
+      lid={0.35}
+      blick={[0, 0.9]}
+    />
+    <Auge
+      n="bassistin"
+      hoch={{ x: 820, y: 1130, mass: 1.35 }}
+      x={1230}
+      y={600}
+      blick={[-0.8, -0.3]}
+    />
+    <Auge
+      n="sickelzahn"
+      hoch={{ x: 340, y: 1300, mass: 1.5 }}
+      x={1560}
+      y={420}
+      blick={[-0.9, 0]}
+      mass={1.1}
+    />
   </Nacht>
 );
 
@@ -688,125 +863,206 @@ const Finster = () => (
 
 const Konzert = () => (
   <Nacht>
-    <Auge n="saengerin" x={760} y={470} froh mass={1.15} />
-    <Auge n="gitarrist" x={420} y={350} lid={0.4} blick={[0.2, 0.9]} />
-    <Auge n="bassistin" x={1130} y={530} froh />
-    <Auge n="schlagzeuger" x={1430} y={400} blick={[-0.6, 0]} />
-    <Noten x={600} y={250} mass={1.1} />
-    <Noten x={1290} y={260} mass={0.9} farbe="#8300E9" />
-    <R.Laempchen x={210} y={640} mass={1.3} />
+    <Auge n="saengerin" hoch={{ x: 540, y: 800, mass: 1.7 }} x={760} y={470} froh mass={1.15} />
+    <Auge
+      n="gitarrist"
+      hoch={{ x: 270, y: 570, mass: 1.45 }}
+      x={420}
+      y={350}
+      lid={0.4}
+      blick={[0.2, 0.9]}
+    />
+    <Auge n="bassistin" hoch={{ x: 820, y: 980, mass: 1.45 }} x={1130} y={530} froh />
+    <Auge
+      n="schlagzeuger"
+      hoch={{ x: 770, y: 560, mass: 1.45 }}
+      x={1430}
+      y={400}
+      blick={[-0.6, 0]}
+    />
+    <Noten x={600} y={250} hoch={{ x: 400, y: 340, mass: 1.3 }} mass={1.1} />
+    <Noten x={1290} y={260} hoch={{ x: 850, y: 330, mass: 1.1 }} mass={0.9} farbe="#8300E9" />
+    <Laempchen x={210} y={640} mass={1.3} hoch={{ x: 200, y: 1300, mass: 2 }} />
   </Nacht>
 );
 const NichtDa = () => (
   <Nacht>
-    <Auge n="sickelzahn" x={1240} y={520} mass={3} blick={[-0.6, -0.5]} />
-    <Auge n="saengerin" x={430} y={560} mass={2} blick={[0.9, 0]} lid={0.3} />
+    <Auge
+      n="sickelzahn"
+      hoch={{ x: 620, y: 720, mass: 3.4 }}
+      x={1240}
+      y={520}
+      mass={3}
+      blick={[-0.6, -0.5]}
+    />
+    <Auge
+      n="saengerin"
+      hoch={{ x: 330, y: 1240, mass: 2.2 }}
+      x={430}
+      y={560}
+      mass={2}
+      blick={[0.9, 0]}
+      lid={0.3}
+    />
   </Nacht>
 );
 const Montag = () => (
   <Nacht>
-    <Auge n="oma" x={1180} y={540} mass={3} lid={0.4} blick={[-0.3, 0.8]} />
-    <Auge n="gitarrist" x={420} y={400} mass={1.8} blick={[0.7, 0.4]} />
+    <Auge
+      n="oma"
+      hoch={{ x: 590, y: 1180, mass: 3.4 }}
+      x={1180}
+      y={540}
+      mass={3}
+      lid={0.4}
+      blick={[-0.3, 0.8]}
+    />
+    <Auge
+      n="gitarrist"
+      hoch={{ x: 400, y: 640, mass: 2.2 }}
+      x={420}
+      y={400}
+      mass={1.8}
+      blick={[0.7, 0.4]}
+    />
   </Nacht>
 );
 /* Das ganze Dorf im Dunkeln, vorn größer */
-const VOLK = Array.from({ length: 8 }, (_, reihe) => {
-  const abstand = 98 + reihe * 13;
-  return Array.from({ length: Math.ceil(1920 / abstand) + 1 }, (_, i) => {
-    const z = (was) => random(`volk-${reihe}-${i}-${was}`) - 0.5;
-    return {
-      x: (i + (reihe % 2) / 2) * abstand + z('x') * abstand * 0.34,
-      y: 585 + reihe * 65 + z('y') * 28,
-      mass: 0.38 + reihe * 0.065 + z('mass') * 0.08,
-      farbe: ['#8f7a2c', '#3f8f3a', '#2f9d9d', '#8300E9', '#7a4d28'][
-        Math.floor((z('farbe') + 0.5) * 5)
-      ],
-    };
-  });
-}).flat();
+const volk = (breite, reihen, oben, tiefe) =>
+  Array.from({ length: reihen }, (_, reihe) => {
+    const vorn = (reihe * 7) / (reihen - 1);
+    const abstand = 98 + vorn * 13;
+    return Array.from({ length: Math.ceil(breite / abstand) + 1 }, (_, i) => {
+      const z = (was) => random(`volk-${reihe}-${i}-${was}`) - 0.5;
+      return {
+        x: (i + (reihe % 2) / 2) * abstand + z('x') * abstand * 0.34,
+        y: oben + vorn * tiefe + z('y') * 28,
+        mass: 0.38 + vorn * 0.065 + z('mass') * 0.08,
+        farbe: ['#8f7a2c', '#3f8f3a', '#2f9d9d', '#8300E9', '#7a4d28'][
+          Math.floor((z('farbe') + 0.5) * 5)
+        ],
+      };
+    });
+  }).flat();
+const VOLK = {
+  bam: { quer: volk(1920, 8, 585, 65), hoch: volk(1080, 14, 900, 138) },
+  kommt: { quer: volk(1920, 8, 130, 104), hoch: volk(1080, 20, 130, 205) },
+};
+const Volk = ({ was, blick }) =>
+  VOLK[was][useFormat()].map((a, i) => (
+    <R.Augenpaar key={`${a.x}-${a.y}`} {...a} blick={blick(a, i)} />
+  ));
 const Bam = () => (
   <Nacht>
-    <R.Ruf text="Bam!" x={960} y={440} groesse={360} dreh={-3} />
-    {VOLK.map((a) => (
-      <R.Augenpaar key={`${a.x}-${a.y}`} {...a} blick={[(960 - a.x) / 960, -1]} />
-    ))}
+    <Ruf
+      text="Bam!"
+      x={960}
+      y={440}
+      groesse={360}
+      hoch={{ x: 540, y: 520, groesse: 330 }}
+      dreh={-3}
+    />
+    <Volk was="bam" blick={(a) => [(960 - a.x) / 960, -1]} />
   </Nacht>
 );
 const Schluss = () => <Terminbild ab={-6} />;
 
 /* ---------- Die Muffs hinter der Steckdose ---------- */
 
-const Klein = (ort) => <Muff x={1180} y={890} mass={0.95} {...ort} />;
-const Breit = (ort) => <Muff figur="breider-muff" x={700} y={900} mass={0.95} {...ort} />;
+const Klein = je((ort) => <Muff x={1180} y={890} mass={0.95} {...ort} />);
+const Breit = je((ort) => <Muff figur="breider-muff" x={700} y={900} mass={0.95} {...ort} />);
 const Gebrumm = () => (
-  <Dahinter>
-    <Breit bild="ratlos_halb_rechts" />
-    <Klein bild="meckert_halb_links" x={1270} />
-  </Dahinter>
+  <Ganz hoch={{ x: 960 }}>
+    <Dahinter>
+      <Breit bild="ratlos_halb_rechts" hoch={{ x: 870, y: 860, mass: 0.8 }} />
+      <Klein bild="meckert_halb_links" x={1270} hoch={{ x: 1120, y: 1020, mass: 0.75 }} />
+    </Dahinter>
+  </Ganz>
 );
 const Hoerst = () => (
-  <Blick x={1250} y={700} hoehe={520}>
+  <Blick x={1250} y={700} hoehe={520} hoch={{ x: 1200 }}>
     <Dahinter ohne={2}>
-      <Breit bild="stimmt_zu_halb_rechts" x={820} />
-      <Klein bild="selbstzufrieden_halb_links" x={1330} />
+      <Breit bild="stimmt_zu_halb_rechts" x={820} hoch={{ x: 1110, y: 860, mass: 0.8 }} />
+      <Klein bild="selbstzufrieden_halb_links" x={1330} hoch={{ x: 1350, y: 1010, mass: 0.75 }} />
     </Dahinter>
   </Blick>
 );
 const Nudeltag = () => (
   <Blick x={760} y={690} hoehe={500}>
     <Dahinter ohne={5}>
-      <Klein bild="selbstzufrieden_seite_links" x={1360} />
-      <Breit bild="ratlos_vorn" x={730} />
+      <Klein bild="selbstzufrieden_seite_links" x={1360} hoch={{ x: 895, y: 1020, mass: 0.7 }} />
+      <Breit bild="ratlos_vorn" x={730} hoch={{ x: 720, y: 860, mass: 0.85 }} />
     </Dahinter>
   </Blick>
 );
 const Verheddert = () => (
   <Blick x={960} y={700} hoehe={700}>
     <Dahinter wirr>
-      <Breit bild="ertappt_vorn" x={680} dreh={-7} />
-      <Klein bild="meckert_vorn" x={1290} y={860} dreh={12} />
+      <Breit bild="ertappt_vorn" x={680} dreh={-7} hoch={{ x: 860, y: 870, mass: 0.8 }} />
+      <Klein
+        bild="meckert_vorn"
+        x={1290}
+        y={860}
+        dreh={12}
+        hoch={{ x: 1120, y: 1020, mass: 0.75 }}
+      />
     </Dahinter>
   </Blick>
 );
 /* Im Dunkeln erkennt man sie an den Augen: eng und schmal der kleine, weit und müde der breide */
-const KleinAuge = (ort) => <R.Augenpaar farbe="#a3303a" weit={44} lid={0.32} {...ort} />;
-const BreitAuge = (ort) => <R.Augenpaar farbe="#8f8a4e" weit={92} lid={0.5} {...ort} />;
+const KleinAuge = (ort) => <Augenpaar farbe="#a3303a" weit={44} lid={0.32} {...ort} />;
+const BreitAuge = (ort) => <Augenpaar farbe="#8f8a4e" weit={92} lid={0.5} {...ort} />;
 const Geschafft = () => (
   <Nacht>
-    <BreitAuge x={620} y={600} mass={2.6} blick={[0.7, 0]} />
-    <KleinAuge x={1370} y={690} mass={2.3} blick={[-0.8, -0.2]} />
+    <BreitAuge x={620} hoch={{ x: 400, y: 760, mass: 2.6 }} y={600} mass={2.6} blick={[0.7, 0]} />
+    <KleinAuge
+      x={1370}
+      hoch={{ x: 700, y: 1210, mass: 2.4 }}
+      y={690}
+      mass={2.3}
+      blick={[-0.8, -0.2]}
+    />
   </Nacht>
 );
 const Kommen = () => (
   <Nacht>
-    {VOLK.map((a, i) => (
-      <R.Augenpaar
-        key={`${a.x}-${a.y}`}
-        {...a}
-        y={(a.y - 585) * 1.6 + 130}
-        blick={[i % 2 ? 0.8 : 0.5, 0.2]}
-      />
-    ))}
-    <R.Laempchen x={1730} y={960} mass={1.6} />
+    <Volk was="kommt" blick={(_, i) => [i % 2 ? 0.8 : 0.5, 0.2]} />
+    <Laempchen x={1730} y={960} mass={1.6} hoch={{ x: 930, y: 1780, mass: 2 }} />
   </Nacht>
 );
 const Toben = () => (
   <Nacht>
-    <KleinAuge x={1180} y={500} mass={4.4} lid={0.42} zorn={1} blick={[-0.7, 0]} />
-    <BreitAuge x={330} y={760} mass={2} blick={[0.9, -0.4]} />
-    <Noten x={620} y={250} mass={1.7} />
+    <KleinAuge
+      x={1180}
+      hoch={{ x: 560, y: 760, mass: 4 }}
+      y={500}
+      mass={4.4}
+      lid={0.42}
+      zorn={1}
+      blick={[-0.7, 0]}
+    />
+    <BreitAuge x={330} hoch={{ x: 370, y: 1330, mass: 2.2 }} y={760} mass={2} blick={[0.9, -0.4]} />
+    <Noten x={620} hoch={{ x: 560, y: 380, mass: 1.7 }} y={250} mass={1.7} />
   </Nacht>
 );
 const Ruhe = () => (
   <Nacht>
-    <KleinAuge x={1060} y={600} mass={3} froh />
-    <BreitAuge x={520} y={560} mass={2.4} lid={0.8} />
+    <KleinAuge x={1060} hoch={{ x: 690, y: 820, mass: 3 }} y={600} mass={3} froh />
+    <BreitAuge x={520} hoch={{ x: 400, y: 1180, mass: 2.6 }} y={560} mass={2.4} lid={0.8} />
   </Nacht>
 );
 const Verpufft = () => (
   <Nacht>
-    <R.Ruf text="Bam!" x={960} y={400} groesse={330} dreh={-3} />
+    <Ruf
+      text="Bam!"
+      x={960}
+      y={400}
+      groesse={330}
+      hoch={{ x: 540, y: 520, groesse: 330 }}
+      dreh={-3}
+    />
     <Zerstieben
+      hoch={{ x: 400, y: 1290, mass: 1 }}
       x={560}
       y={960}
       mass={1.15}
@@ -814,12 +1070,27 @@ const Verpufft = () => (
       richtung={[-420, -80]}
       farben={FLUSEN_BREIT}
     />
-    <Zerstieben x={1390} y={940} mass={0.85} alter={0.46} richtung={[460, -120]} />
+    <Zerstieben
+      x={1390}
+      hoch={{ x: 710, y: 1010, mass: 0.8 }}
+      y={940}
+      mass={0.85}
+      alter={0.46}
+      richtung={[460, -120]}
+    />
   </Nacht>
 );
 const BamDa = () => (
   <Nacht>
-    <Auge n="oma" x={960} y={520} mass={4.6} lid={0.35} blick={[0, 0.9]} />
+    <Auge
+      n="oma"
+      x={960}
+      y={520}
+      mass={4.6}
+      hoch={{ x: 540, y: 860, mass: 4.4 }}
+      lid={0.35}
+      blick={[0, 0.9]}
+    />
   </Nacht>
 );
 
