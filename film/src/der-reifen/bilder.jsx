@@ -369,7 +369,7 @@ const Vorbei = lebt(({ x }) => (
 const Solo = () => (
   <Kornfeld zeit="nacht" buehne={false}>
     <Vorbei
-      x={von(900, (t) => (t < 3 ? gerade(t, 0, 2.6, 1500, -300) : gerade(t, 4, 6.6, 1700, -100)))}
+      x={von(900, (t) => (t < 3 ? gerade(t, 0, 2.6, 1500, -300) : gerade(t, 4.6, 7.2, 1700, -100)))}
     />
     <Lichtton {...LICHTTON[NACHT]}>
       <Kuh name="kuh-fein" zeit="tag" x={1330} y={1040} mass={2} />
@@ -412,7 +412,7 @@ const Gestrandet = () => (
         basis={620}
         pose={von(seite({ kopf: -2, ...zeigt }, NEUGIER), (t) =>
           seite(
-            t < 3.4 ? { kopf: -2, ...zeigt } : { kopf: 1, oberarm_fern: 34, unterarm_fern: 88 },
+            t < 3.55 ? { kopf: -2, ...zeigt } : { kopf: 1, oberarm_fern: 34, unterarm_fern: 88 },
             NEUGIER,
           ),
         )}
@@ -432,7 +432,7 @@ const Gestrandet = () => (
   </Blick>
 );
 /** De biese Muff freut sich im Korn, bis ihn der Reifen von hinten mitnimmt */
-const TREFFER = 2.95;
+const TREFFER = 2.99;
 const Keiner = () => {
   const x = (t) => 1010 + 520 * (t - TREFFER);
   return (
@@ -570,11 +570,11 @@ const Zaun = () => {
 };
 
 /** Ab hier hält die Kommissarin ein Ei in der Hand */
-const EIFUND = 11.75;
+const EIFUND = 14.27;
 const EineSpur = () => (
   <Wiesenblick>
     <Eier
-      x={von(1060, jagd(-120 - 330 * 6.09, 330))}
+      x={von(1060, jagd(-120 - 330 * 7.3, 330))}
       y={735}
       mass={0.8}
       plaetze={[
@@ -585,7 +585,7 @@ const EineSpur = () => (
       ]}
     />
     <Rollt
-      {...strecke(1060, 35, 0.72, -120 - 330 * 6.09, 330)}
+      {...strecke(1060, 35, 0.72, -120 - 330 * 7.3, 330)}
       y={720}
       mass={0.72}
       leine
@@ -593,7 +593,7 @@ const EineSpur = () => (
       latten
     />
     <Verfolger
-      x={von(1060, jagd(-120 - 330 * 6.09, 330))}
+      x={von(1060, jagd(-120 - 330 * 7.3, 330))}
       wer={[
         ['crew-1', 400, 760, 330],
         ['oma', 520, 775, 330],
@@ -604,12 +604,12 @@ const EineSpur = () => (
     />
     <R.Spur von={[1500, 800, 46]} bis={[1010, 1090, 150]} />
     <R.Ei
-      x={von(1010, (t) => gerade(t, 9.2, 10.6, 900, 1010))}
-      y={von(1020, (t) => gerade(t, 9.2, 10.6, 745, 1020))}
-      mass={von(1.25, (t) => gerade(t, 9.2, 10.6, 0.8, 1.25))}
-      dreh={von(10, (t) => gerade(t, 9.2, 10.6, -350, 10))}
-      liegt={von(true, (t) => t > 10.6)}
-      da={(t) => t > 9.2 && t < EIFUND}
+      x={von(1010, (t) => gerade(t, 11.64, 13.04, 900, 1010))}
+      y={von(1020, (t) => gerade(t, 11.64, 13.04, 745, 1020))}
+      mass={von(1.25, (t) => gerade(t, 11.64, 13.04, 0.8, 1.25))}
+      dreh={von(10, (t) => gerade(t, 11.64, 13.04, -350, 10))}
+      liegt={von(true, (t) => t > 13.04)}
+      da={(t) => t > 11.64 && t < EIFUND}
     />
     <P
       n="kommissarin"
@@ -655,7 +655,7 @@ const EineSpur = () => (
           { ...STAUNEN, blick_y: 0.8 },
         ),
         (t) =>
-          t < 13.2
+          t < 16.44
             ? seite(
                 { ...KNIET, kopf: 10, oberarm_fern: 48, unterarm_fern: 40 },
                 { ...STAUNEN, blick_y: 0.8 },
@@ -999,7 +999,7 @@ const Parkplatz = () => (
   </Blick>
 );
 /** Gegenschuss der Einladung: von der Bühne aus gesehen steht die Familie vor ihrem Ufo */
-const GEGENSCHUSS = [1.55, 2.75];
+const GEGENSCHUSS = [1.53, 2.72];
 const Eingeladen = () => (
   <Kornfeld buehne={false}>
     <R.Ufo x={1180} y={850} mass={0.86} vorzelt />
