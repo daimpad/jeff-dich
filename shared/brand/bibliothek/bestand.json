@@ -94,6 +94,10 @@
       "titel": "Teilhabe",
       "bereich": "gegenstaende"
     },
+    "fundstuecke": {
+      "titel": "Fundstücke",
+      "bereich": "gegenstaende"
+    },
     "logos": {
       "titel": "Logos",
       "bereich": "marke"
@@ -367,6 +371,13 @@
     {"id": "rollstuhlpodest", "titel": "Rollstuhlpodest", "gruppe": "teilhabe", "art": "gegenstand", "bewegt": true, "teile": ["banner", "schere", "plattform"], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "bibliothek/rollstuhlpodest_tag.svg", "nacht": "bibliothek/rollstuhlpodest_nacht.svg"}}], "zurueckgestellt": true},
     {"id": "ruhezelt", "titel": "Ruhezelt", "gruppe": "teilhabe", "art": "gegenstand", "bewegt": true, "teile": ["fahne", "flamme"], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "bibliothek/ruhezelt_tag.svg", "nacht": "bibliothek/ruhezelt_nacht.svg"}}]},
     {"id": "rampe", "titel": "Rampe", "gruppe": "teilhabe", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/rampe_tag.svg", "nacht": "umgebungen/objekte/rampe_nacht.svg"}}], "zurueckgestellt": true},
+    {"id": "code-zettel", "titel": "Ein Stück Code auf Endlospapier", "gruppe": "fundstuecke", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/code-zettel_tag.svg", "nacht": "umgebungen/objekte/code-zettel_nacht.svg"}}]},
+    {"id": "badelatschen", "titel": "Einzelner Badelatschen", "gruppe": "fundstuecke", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/badelatschen_tag.svg", "nacht": "umgebungen/objekte/badelatschen_nacht.svg"}}]},
+    {"id": "fischgraete", "titel": "Fischgräte", "gruppe": "fundstuecke", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/fischgraete_tag.svg", "nacht": "umgebungen/objekte/fischgraete_nacht.svg"}}]},
+    {"id": "gummihuhn", "titel": "Gummihuhn", "gruppe": "fundstuecke", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/gummihuhn_tag.svg", "nacht": "umgebungen/objekte/gummihuhn_nacht.svg"}}]},
+    {"id": "kassette", "titel": "Kassette mit Bandsalat", "gruppe": "fundstuecke", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/kassette_tag.svg", "nacht": "umgebungen/objekte/kassette_nacht.svg"}}]},
+    {"id": "klopapier", "titel": "Klopapierrolle, angerissen", "gruppe": "fundstuecke", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/klopapier_tag.svg", "nacht": "umgebungen/objekte/klopapier_nacht.svg"}}]},
+    {"id": "tampon", "titel": "Tampon, unbenutzt", "gruppe": "fundstuecke", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/tampon_tag.svg", "nacht": "umgebungen/objekte/tampon_nacht.svg"}}]},
     {"id": "logo-wortmarke", "titel": "Wortmarke", "gruppe": "logos", "art": "bild", "offen": [], "varianten": [{"titel": "Wortmarke", "fassungen": {"weiss": "logos/wortmarke-weiss.svg", "gruen": "logos/wortmarke-gruen.svg"}}]},
     {"id": "logo-monogramm", "titel": "Monogramm", "gruppe": "logos", "art": "bild", "offen": [], "varianten": [{"titel": "Monogramm", "fassungen": {"weiss": "logos/monogramm-weiss.svg", "gruen": "logos/monogramm-gruen.svg"}}]},
     {"id": "vulkan-marke", "titel": "Unser Vulkan", "gruppe": "vorlagen", "art": "bild", "offen": [], "varianten": [{"titel": "Vulkan", "fassungen": {"einzeln": "szenen/vulkan.svg"}}, {"titel": "Vulkanlandschaft", "fassungen": {"einzeln": "szenen/vulkan-landschaft.svg"}}]},
