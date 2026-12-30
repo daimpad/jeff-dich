@@ -10,6 +10,7 @@ import { lichtFuer, lichtfilter, schattenlage } from '../../../shared/brand/figu
 import { Element } from '../Element.jsx';
 import { EINHEITEN, Figur } from '../Figur.jsx';
 import { Kamera } from '../Kamera.jsx';
+import { useFormat } from '../format.js';
 import { Fundstueck } from '../fundstuecke.jsx';
 import { LEUTE } from '../Menge.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
@@ -37,12 +38,35 @@ const GRILLHUETTE = 'grillhuette_nacht';
 const NAH = 340;
 const Grossaufnahme = createContext(false);
 
-/** Einstellung: Bildmitte und sichtbare Höhe, für beide Formate gleich (Storyboard). */
-export const Blick = ({ x, y, hoehe, children }) => (
-  <Kamera hoch={[{ sek: 0, x, y, hoehe }]} quer={[{ sek: 0, x, y, hoehe }]}>
-    <Grossaufnahme.Provider value={hoehe <= NAH}>{children}</Grossaufnahme.Provider>
-  </Kamera>
-);
+/** Einstellung: Bildmitte und sichtbare Höhe im Querformat; hoch: [x, y, Höhe] im Hochformat. */
+export const Blick = ({ x, y, hoehe, hoch, children }) => {
+  const [hx, hy, hh] = hoch ?? [x, y, Math.min(1080, hoehe * 1.6)];
+  const nah = useFormat() === 'hoch' ? (hh * 1080) / 1920 <= NAH : hoehe <= NAH;
+  return (
+    <Kamera hoch={[{ sek: 0, x: hx, y: hy, hoehe: hh }]} quer={[{ sek: 0, x, y, hoehe }]}>
+      <Grossaufnahme.Provider value={nah}>{children}</Grossaufnahme.Provider>
+    </Kamera>
+  );
+};
+/** Im Hochformat rückt der Inhalt um x, y, damit alle ins schmale Bild passen; mass: verkleinert um den Punkt `um`, fort: nicht im Bild. */
+const Hoch = ({ x = 0, y = 0, mass = 1, um = [985, 644], fort, children }) =>
+  useFormat() !== 'hoch' ? (
+    children
+  ) : fort ? null : (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: 1920,
+        height: 1080,
+        transformOrigin: `${um[0]}px ${um[1]}px`,
+        transform: `translate(${x}px, ${y}px) scale(${mass})`,
+      }}
+    >
+      {children}
+    </div>
+  );
 /** Der Saal; children stehen hinter Stühlen und Kuchentafel. leer: ohne beides, für Bilder im vorderen Saal. */
 export const Saal = ({ leer, children }) => (
   <Umgebung
@@ -493,50 +517,56 @@ const Lesende = ({ x, y, basis }) => {
 };
 const VertragSzene = () => (
   <Umgebung name={`raeume/${KNEIPE}`} bewegt>
-    <F
-      n="schlagzeuger"
-      blick="rechts"
-      licht={KNEIPE}
-      x={690}
-      y={950}
-      basis={520}
-      pose={{
-        oberarm_fern: 42,
-        unterarm_fern: 74,
-        oberarm_nah: 14,
-        unterarm_nah: 82,
-        gesicht: { braue: 0.9, auf: 0.25 },
-      }}
-    />
+    <Hoch x={75}>
+      <F
+        n="schlagzeuger"
+        blick="rechts"
+        licht={KNEIPE}
+        x={690}
+        y={950}
+        basis={520}
+        pose={{
+          oberarm_fern: 42,
+          unterarm_fern: 74,
+          oberarm_nah: 14,
+          unterarm_nah: 82,
+          gesicht: { braue: 0.9, auf: 0.25 },
+        }}
+      />
+    </Hoch>
     <Lesende x={1000} y={945} basis={520} />
     <VertragAmBoden x={953} y={976} />
-    <F
-      n="gitarrist"
-      blick="links"
-      licht={KNEIPE}
-      x={1310}
-      y={962}
-      basis={520}
-      pose={{ oberarm_fern: 58, unterarm_fern: 84, hand_form_fern: 'faust', kopf: -6 }}
-    />
-    <F
-      n="saengerin"
-      blick="hinten"
-      licht={KNEIPE}
-      x={838}
-      y={1062}
-      basis={560}
-      pose={{ ...poseFuerFrontal('saengerin', 'huefte'), kopf: -8 }}
-    />
+    <Hoch x={-100}>
+      <F
+        n="gitarrist"
+        blick="links"
+        licht={KNEIPE}
+        x={1310}
+        y={962}
+        basis={520}
+        pose={{ oberarm_fern: 58, unterarm_fern: 84, hand_form_fern: 'faust', kopf: -6 }}
+      />
+    </Hoch>
+    <Hoch x={22}>
+      <F
+        n="saengerin"
+        blick="hinten"
+        licht={KNEIPE}
+        x={838}
+        y={1062}
+        basis={560}
+        pose={{ ...poseFuerFrontal('saengerin', 'huefte'), kopf: -8 }}
+      />
+    </Hoch>
   </Umgebung>
 );
 const VertragTotale = () => (
-  <Blick x={1080} y={690} hoehe={760}>
+  <Blick x={1080} y={690} hoehe={760} hoch={[1000, 540, 1080]}>
     <VertragSzene />
   </Blick>
 );
 const VertragNah = () => (
-  <Blick x={1000} y={610} hoehe={300}>
+  <Blick x={1000} y={610} hoehe={300} hoch={[1012, 620, 450]}>
     <VertragSzene />
   </Blick>
 );
@@ -560,14 +590,14 @@ const FusselSzene = () => (
   </Umgebung>
 );
 const VertragFussel = () => (
-  <Blick x={1080} y={540} hoehe={330}>
+  <Blick x={1080} y={540} hoehe={330} hoch={[1105, 580, 590]}>
     <FusselSzene />
   </Blick>
 );
 
 /** Reihum: Jeder zeigt auf den Nächsten. */
 const VertragReihum = () => (
-  <Blick x={1010} y={565} hoehe={330}>
+  <Blick x={1010} y={565} hoehe={330} hoch={[1000, 590, 720]}>
     <Umgebung name={`raeume/${KNEIPE}`}>
       <F
         n="schlagzeuger"
@@ -584,32 +614,34 @@ const VertragReihum = () => (
           gesicht: { braue: 0.8, auf: 0.35, winkel: -0.3 },
         }}
       />
-      <F
-        n="saengerin"
-        blick="links"
-        licht={KNEIPE}
-        x={1185}
-        y={962}
-        basis={560}
-        pose={{
-          oberarm_nah: 20,
-          unterarm_nah: 112,
-          oberarm_fern: 24,
-          unterarm_fern: 104,
-          kopf: 3,
-          gesicht: { braue: -0.3, lid: 0.35, winkel: -0.3 },
-        }}
-      />
+      <Hoch x={-60}>
+        <F
+          n="saengerin"
+          blick="links"
+          licht={KNEIPE}
+          x={1185}
+          y={962}
+          basis={560}
+          pose={{
+            oberarm_nah: 20,
+            unterarm_nah: 112,
+            oberarm_fern: 24,
+            unterarm_fern: 104,
+            kopf: 3,
+            gesicht: { braue: -0.3, lid: 0.35, winkel: -0.3 },
+          }}
+        />
+      </Hoch>
     </Umgebung>
   </Blick>
 );
 const VertragKleingedrucktes = () => (
-  <Blick x={990} y={609} hoehe={132}>
+  <Blick x={990} y={609} hoehe={132} hoch={[1000, 625, 250]}>
     <VertragSzene />
   </Blick>
 );
 const FusselNah = () => (
-  <Blick x={1000} y={520} hoehe={120}>
+  <Blick x={1000} y={520} hoehe={120} hoch={[1000, 520, 192]}>
     <FusselSzene />
   </Blick>
 );
@@ -646,45 +678,49 @@ const PlanSzene = () => (
       basis={540}
       pose={{ ...GESTE.arme_zu, kopf: 4, gesicht: { blick_x: 0.8, winkel: 0.7, lid: 0.2 } }}
     />
-    <F
-      n="saengerin"
-      blick="rechts"
-      licht={KNEIPE}
-      x={800}
-      y={966}
-      basis={560}
-      pose={{
-        oberarm_fern: 40,
-        unterarm_fern: 84,
-        hand_form_fern: 'zeigen',
-        kopf: 6,
-        gesicht: { braue: -0.2, auf: 0.35, winkel: 0.6 },
-      }}
-    />
-    <F
-      n="schlagzeuger"
-      blick="links"
-      licht={KNEIPE}
-      x={1190}
-      y={966}
-      basis={560}
-      pose={{
-        oberarm_nah: 14,
-        unterarm_nah: 118,
-        kopf: 6,
-        gesicht: { braue: 0.9, auf: 0.2, winkel: -0.2 },
-      }}
-    />
+    <Hoch x={45}>
+      <F
+        n="saengerin"
+        blick="rechts"
+        licht={KNEIPE}
+        x={800}
+        y={966}
+        basis={560}
+        pose={{
+          oberarm_fern: 40,
+          unterarm_fern: 84,
+          hand_form_fern: 'zeigen',
+          kopf: 6,
+          gesicht: { braue: -0.2, auf: 0.35, winkel: 0.6 },
+        }}
+      />
+    </Hoch>
+    <Hoch x={-70}>
+      <F
+        n="schlagzeuger"
+        blick="links"
+        licht={KNEIPE}
+        x={1190}
+        y={966}
+        basis={560}
+        pose={{
+          oberarm_nah: 14,
+          unterarm_nah: 118,
+          kopf: 6,
+          gesicht: { braue: 0.9, auf: 0.2, winkel: -0.2 },
+        }}
+      />
+    </Hoch>
   </Umgebung>
 );
 const BriefPlan = () => (
-  <Blick x={995} y={560} hoehe={340}>
+  <Blick x={995} y={560} hoehe={340} hoch={[990, 580, 850]}>
     <PlanSzene />
   </Blick>
 );
 /** Im Vertrag, an der Stelle mit den Preisen */
 const BriefPreise = () => (
-  <Blick x={1000} y={762} hoehe={150}>
+  <Blick x={1000} y={762} hoehe={150} hoch={[1000, 800, 380]}>
     <Umgebung name={`raeume/${KNEIPE}`}>
       <R.Griff x={926} y={703} seite={-1} hinten />
       <R.Griff x={1074} y={698} hinten />
@@ -695,7 +731,7 @@ const BriefPreise = () => (
   </Blick>
 );
 const BriefHunger = () => (
-  <Blick x={1010} y={500} hoehe={190}>
+  <Blick x={1010} y={500} hoehe={190} hoch={[1010, 520, 430]}>
     <Umgebung name={`raeume/${KNEIPE}`}>
       <F
         n="schlagzeuger"
@@ -708,20 +744,22 @@ const BriefHunger = () => (
           gesicht: { braue: 0.9, auf: 0.4, winkel: 0.9, zaehne: 0.8, blick_x: 0.7 },
         }}
       />
-      <F
-        n="saengerin"
-        blick="links"
-        licht={KNEIPE}
-        x={1140}
-        y={950}
-        basis={560}
-        pose={{ gesicht: { braue: 0.3, winkel: 0.5, lid: 0.2 } }}
-      />
+      <Hoch x={-60}>
+        <F
+          n="saengerin"
+          blick="links"
+          licht={KNEIPE}
+          x={1140}
+          y={950}
+          basis={560}
+          pose={{ gesicht: { braue: 0.3, winkel: 0.5, lid: 0.2 } }}
+        />
+      </Hoch>
     </Umgebung>
   </Blick>
 );
 const BriefBeerdigung = () => (
-  <Blick x={1050} y={500} hoehe={150}>
+  <Blick x={1050} y={500} hoehe={150} hoch={[1050, 500, 240]}>
     <Umgebung name={`raeume/${KNEIPE}`}>
       <F
         n="gitarrist"
@@ -750,48 +788,58 @@ const Lauscher = ({ x, bild = 'selbstzufrieden_halb_rechts' }) => (
 );
 const BriefSzene = () => (
   <Umgebung name={`raeume/${KNEIPE}`}>
-    <Lauscher x={740} />
+    <Hoch x={110}>
+      <Lauscher x={740} />
+    </Hoch>
     <Fundstueck name="fischgraete" x={440} y={1000} mass={0.4} dreh={-9} hell={0.6} />
     <Fundstueck name="kassette" x={1490} y={1006} mass={0.34} dreh={8} hell={0.55} />
     <Bildnis x={960} y={504} mass={0.62} />
     <Muff figur="breider-muff" bild="eingenickt_vorn" x={960} y={968} mass={0.5} quetsch={0.62} />
-    <F
-      n="saengerin"
-      blick="rechts"
-      licht={KNEIPE}
-      x={560}
-      y={925}
-      basis={520}
-      pose={{ oberarm_fern: 40, unterarm_fern: 60, gesicht: { auf: 0.3 } }}
-    />
-    <F
-      n="bassistin"
-      blick="rechts"
-      licht={KNEIPE}
-      x={735}
-      y={945}
-      basis={520}
-      pose={{ oberarm_nah: -14, oberarm_fern: 88, unterarm_fern: 78 }}
-    />
-    <F
-      n="schlagzeuger"
-      blick="links"
-      licht={KNEIPE}
-      x={1200}
-      y={945}
-      basis={520}
-      pose={{ oberarm_fern: 96, unterarm_fern: 74, kopf: 6 }}
-    />
-    <F n="gitarrist" blick="links" licht={KNEIPE} x={1400} y={925} basis={520} pose="stehen" />
+    <Hoch x={145}>
+      <F
+        n="saengerin"
+        blick="rechts"
+        licht={KNEIPE}
+        x={560}
+        y={925}
+        basis={520}
+        pose={{ oberarm_fern: 40, unterarm_fern: 60, gesicht: { auf: 0.3 } }}
+      />
+    </Hoch>
+    <Hoch x={65}>
+      <F
+        n="bassistin"
+        blick="rechts"
+        licht={KNEIPE}
+        x={735}
+        y={945}
+        basis={520}
+        pose={{ oberarm_nah: -14, oberarm_fern: 88, unterarm_fern: 78 }}
+      />
+    </Hoch>
+    <Hoch x={-50}>
+      <F
+        n="schlagzeuger"
+        blick="links"
+        licht={KNEIPE}
+        x={1200}
+        y={945}
+        basis={520}
+        pose={{ oberarm_fern: 96, unterarm_fern: 74, kopf: 6 }}
+      />
+    </Hoch>
+    <Hoch x={-165}>
+      <F n="gitarrist" blick="links" licht={KNEIPE} x={1400} y={925} basis={520} pose="stehen" />
+    </Hoch>
   </Umgebung>
 );
 const BriefTotale = () => (
-  <Blick x={970} y={670} hoehe={740}>
+  <Blick x={970} y={670} hoehe={740} hoch={[970, 540, 1080]}>
     <BriefSzene />
   </Blick>
 );
 const BriefBrille = () => (
-  <Blick x={960} y={530} hoehe={330}>
+  <Blick x={960} y={530} hoehe={330} hoch={[960, 560, 560]}>
     <Umgebung name={`raeume/${KNEIPE}`}>
       <R.Teil x={720} y={760}>
         {[-14, 8, 30, 52, 74].map((w, i) => (
@@ -822,7 +870,7 @@ const BriefBrille = () => (
   </Blick>
 );
 const BriefLauscher = () => (
-  <Blick x={745} y={520} hoehe={230}>
+  <Blick x={745} y={520} hoehe={230} hoch={[725, 480, 400]}>
     <Umgebung name={`raeume/${KNEIPE}`}>
       <Lauscher x={748} bild="selbstzufrieden_vorn" />
     </Umgebung>
@@ -833,46 +881,61 @@ const BriefLauscher = () => (
 
 const KlebenSzene = () => (
   <Haltestelle>
-    <R.Kleister x={560} y={770} breite={360} hoehe={84} />
-    <R.Plakat art={0} x={502} y={690} mass={0.72} dreh={-5} />
-    <R.Plakat art={2} x={612} y={782} mass={0.85} dreh={5} />
-    <R.Plakat art={1} x={724} y={668} mass={0.9} dreh={-4} />
+    <Hoch x={60}>
+      <R.Kleister x={560} y={770} breite={360} hoehe={84} />
+      <R.Plakat art={0} x={502} y={690} mass={0.72} dreh={-5} />
+      <R.Plakat art={2} x={612} y={782} mass={0.85} dreh={5} />
+      <R.Plakat art={1} x={724} y={668} mass={0.9} dreh={-4} />
+    </Hoch>
+    <Hoch x={-130} y={-75}>
+      {' '}
+      <Kuh x={1240} y={985} licht={HALTESTELLE} />
+      <R.Plakat art={3} x={1276} y={862} mass={0.52} dreh={6} />
+    </Hoch>{' '}
     <R.Sabberspur x1={560} x2={930} y={972} dicke={11} />
     <Muff figur="breider-muff" bild="eingenickt_seite_rechts" x={890} y={972} mass={0.62} />
-    <Muff bild="meckert_seite_rechts" x={600} y={1000} mass={0.6} />
-    <Kuh x={1240} y={985} licht={HALTESTELLE} />
-    <R.Plakat art={3} x={1276} y={862} mass={0.52} dreh={6} />
+    <Hoch x={105}>
+      <Muff bild="meckert_seite_rechts" x={600} y={1000} mass={0.6} />
+    </Hoch>
   </Haltestelle>
 );
 const KlebenNah = () => (
-  <Blick x={880} y={880} hoehe={290}>
+  <Blick x={880} y={880} hoehe={290} hoch={[885, 800, 620]}>
     <KlebenSzene />
   </Blick>
 );
 const KlebenTotale = () => (
-  <Blick x={880} y={760} hoehe={640}>
+  <Blick x={880} y={760} hoehe={640} hoch={[905, 540, 1080]}>
     <KlebenSzene />
   </Blick>
 );
 
 /** Am Morgen ist die ganze Haltestelle bunt. */
 const KlebenMorgen = () => (
-  <Blick x={960} y={560} hoehe={1000}>
+  <Blick x={960} y={560} hoehe={1000} hoch={[930, 540, 1080]}>
     <Haltestelle zeit="tag">
-      <Fundstueck name="klopapier" x={377} y={997} mass={0.39} hell={0.86} />
+      <Hoch x={340}>
+        <Fundstueck name="klopapier" x={377} y={997} mass={0.39} hell={0.86} />
+      </Hoch>
       <Fundstueck name="fischgraete" x={867} y={1023} mass={0.41} dreh={-9} hell={0.86} />
       <Fundstueck name="ente" x={1636} y={930} mass={0.34} hell={0.86} />
-      <R.Plakat art={0} x={502} y={690} mass={0.72} dreh={-5} />
-      <R.Plakat art={2} x={612} y={782} mass={0.85} dreh={5} />
-      <R.Plakat art={1} x={724} y={668} mass={0.9} dreh={-4} />
-      <R.Plakat art={3} x={860} y={760} mass={0.9} dreh={3} />
+      <Hoch x={85}>
+        <R.Plakat art={0} x={502} y={690} mass={0.72} dreh={-5} />
+        <R.Plakat art={2} x={612} y={782} mass={0.85} dreh={5} />
+        <R.Plakat art={1} x={724} y={668} mass={0.9} dreh={-4} />
+      </Hoch>
+      <Hoch x={95}>
+        <R.Plakat art={3} x={860} y={760} mass={0.9} dreh={3} />
+      </Hoch>
       <R.Plakat art={1} x={1552} y={640} mass={0.6} dreh={4} />
       <R.Plakat art={2} x={455} y={835} mass={0.6} dreh={-7} />
       <R.Plakat art={0} x={150} y={742} mass={0.5} dreh={5} />
       <R.Plakat art={1} x={1130} y={330} mass={0.62} dreh={-6} />
       <R.Plakat art={0} x={1385} y={560} mass={0.7} dreh={5} />
-      <Kuh x={1240} y={985} licht="bushaltestelle_tag" />
-      <R.Plakat art={3} x={1276} y={862} mass={0.52} dreh={6} />
+      <Hoch x={-110}>
+        <Kuh x={1240} y={985} licht="bushaltestelle_tag" />
+        <R.Plakat art={3} x={1276} y={862} mass={0.52} dreh={6} />
+      </Hoch>
     </Haltestelle>
   </Blick>
 );
@@ -947,133 +1010,158 @@ const StreitSzene = ({ kichern }) => {
       <Hinterbuehne spalt={1000} />
       <Fundstueck name="badelatschen" x={735} y={985} mass={0.36} dreh={14} hell={0.6} />
       <Fundstueck name="tampon" x={1200} y={1000} mass={0.28} dreh={12} hell={0.7} />
-      <PflanzeHinten x={520} y={930} mass={1.25} />
-      <F
-        n="gitarrist"
-        x={655}
-        y={892}
-        basis={b}
-        pose={{ ...GESTE.arme_zu, ...HIN({ winkel: 0.1 }) }}
-        traegt={<R.Sonnenbrille figur="gitarrist" />}
-      />
-      <F
-        n="bassistin"
-        x={520}
-        y={915}
-        basis={b}
-        pose={
-          kichern
-            ? KICHERN
-            : {
-                oberarm_links: 24,
-                unterarm_links: 112,
-                oberarm_rechts: 24,
-                unterarm_rechts: 112,
-                ...HIN({}),
-              }
-        }
-      />
-      <PflanzeVorn x={520} y={930} mass={1.25} />
-      <F n="schlagzeuger" x={775} y={915} basis={b} pose={HIN({})} traegt={<R.Lampenschirm />} />
-      <F
-        n="saengerin"
-        x={905}
-        y={935}
-        basis={b}
-        pose={{ ...GESTE.gruss('links'), ...HIN({ auf: 0.35, winkel: 0.7 }) }}
-        traegt={
-          <>
-            <R.Schnurrbart />
-            <R.Hut />
-          </>
-        }
-      />
-      <F n="dreadfigur" x={1405} y={900} basis={b} pose={{ gesicht: { blick_x: -1, lid: 0.2 } }} />
-      <R.Besen x={1405} y={918} mass={1.4} />
-      <F
-        n="baerenfigur"
-        x={1255}
-        y={895}
-        basis={b}
-        pose={{
-          oberarm_links: 58,
-          unterarm_links: 40,
-          oberarm_rechts: 58,
-          unterarm_rechts: 40,
-          kopf: 5,
-          gesicht: { blick_x: -0.9, braue: 0.6, auf: 0.2 },
-        }}
-        haelt={[
-          {
-            hand: 'hand_rechts',
-            inhalt: <R.Jacke mass={0.86} y={14} farbe="#b98a2f" schatten="#7d5a1b" />,
-          },
-          {
-            hand: 'hand_links',
-            inhalt: <R.Jacke mass={0.86} y={14} farbe="#1f4a3c" schatten="#12302a" />,
-          },
-        ]}
-      />
-      <F
-        n="tuerkisfigur"
-        blick="links"
-        x={1095}
-        y={938}
-        basis={b}
-        pose={{
-          oberarm_fern: 48,
-          unterarm_fern: 74,
-          oberarm_nah: 12,
-          unterarm_nah: 70,
-          gesicht: { braue: 0.7, auf: 0.4 },
-        }}
-      />
-      <F n="pinkfigur" x={1590} y={897} basis={b} pose={{}} />
-      <Element name="bassdrum" x={1590} y={960} mass={1.9} />
+      <Hoch x={225} y={50}>
+        <PflanzeHinten x={520} y={930} mass={1.25} />
+      </Hoch>
+      <Hoch x={65} y={-25} fort={kichern}>
+        <F
+          n="gitarrist"
+          x={655}
+          y={892}
+          basis={b}
+          pose={{ ...GESTE.arme_zu, ...HIN({ winkel: 0.1 }) }}
+          traegt={<R.Sonnenbrille figur="gitarrist" />}
+        />
+        <F n="schlagzeuger" x={775} y={915} basis={b} pose={HIN({})} traegt={<R.Lampenschirm />} />
+      </Hoch>
+      <Hoch x={225} y={50}>
+        <F
+          n="bassistin"
+          x={520}
+          y={915}
+          basis={b}
+          pose={
+            kichern
+              ? KICHERN
+              : {
+                  oberarm_links: 24,
+                  unterarm_links: 112,
+                  oberarm_rechts: 24,
+                  unterarm_rechts: 112,
+                  ...HIN({}),
+                }
+          }
+        />
+        <PflanzeVorn x={520} y={930} mass={1.25} />
+      </Hoch>
+
+      <Hoch x={-140}>
+        <F
+          n="dreadfigur"
+          x={1405}
+          y={900}
+          basis={b}
+          pose={{ gesicht: { blick_x: -1, lid: 0.2 } }}
+        />
+        <R.Besen x={1405} y={918} mass={1.4} />
+      </Hoch>
+      <Hoch x={-95}>
+        <F
+          n="baerenfigur"
+          x={1255}
+          y={895}
+          basis={b}
+          pose={{
+            oberarm_links: 58,
+            unterarm_links: 40,
+            oberarm_rechts: 58,
+            unterarm_rechts: 40,
+            kopf: 5,
+            gesicht: { blick_x: -0.9, braue: 0.6, auf: 0.2 },
+          }}
+          haelt={[
+            {
+              hand: 'hand_rechts',
+              inhalt: <R.Jacke mass={0.86} y={14} farbe="#b98a2f" schatten="#7d5a1b" />,
+            },
+            {
+              hand: 'hand_links',
+              inhalt: <R.Jacke mass={0.86} y={14} farbe="#1f4a3c" schatten="#12302a" />,
+            },
+          ]}
+        />
+      </Hoch>
+      <Hoch x={30} y={40}>
+        <F
+          n="saengerin"
+          x={905}
+          y={935}
+          basis={b}
+          pose={{ ...GESTE.gruss('links'), ...HIN({ auf: 0.35, winkel: 0.7 }) }}
+          traegt={
+            <>
+              <R.Schnurrbart />
+              <R.Hut />
+            </>
+          }
+        />
+      </Hoch>
+      <Hoch y={40}>
+        <F
+          n="tuerkisfigur"
+          blick="links"
+          x={1095}
+          y={938}
+          basis={b}
+          pose={{
+            oberarm_fern: 48,
+            unterarm_fern: 74,
+            oberarm_nah: 12,
+            unterarm_nah: 70,
+            gesicht: { braue: 0.7, auf: 0.4 },
+          }}
+        />
+      </Hoch>
+      <Hoch x={-365} y={60}>
+        <F n="pinkfigur" x={1590} y={897} basis={b} pose={{}} />
+        <Element name="bassdrum" x={1590} y={960} mass={1.9} />
+      </Hoch>
     </>
   );
 };
 const StreitTotale = () => (
-  <Blick x={1070} y={640} hoehe={790}>
+  <Blick x={1070} y={640} hoehe={790} hoch={[1000, 540, 1080]}>
     <StreitSzene />
   </Blick>
 );
 const StreitNah = () => (
-  <Blick x={1020} y={560} hoehe={300}>
+  <Blick x={1020} y={560} hoehe={300} hoch={[1010, 600, 560]}>
     <StreitSzene />
   </Blick>
 );
 const StreitTrommel = () => (
-  <Blick x={1570} y={765} hoehe={430}>
+  <Blick x={1570} y={765} hoehe={430} hoch={[1235, 790, 560]}>
     <StreitSzene />
   </Blick>
 );
 
 const StreitGitarrist = () => (
-  <Blick x={668} y={468} hoehe={165}>
+  <Blick x={668} y={468} hoehe={165} hoch={[727, 435, 260]}>
     <StreitSzene />
   </Blick>
 );
 const StreitLampe = () => (
-  <Blick x={775} y={452} hoehe={175}>
+  <Blick x={775} y={452} hoehe={175} hoch={[840, 430, 250]}>
     <StreitSzene />
   </Blick>
 );
 const StreitPflanze = () => (
-  <Blick x={470} y={575} hoehe={190}>
+  <Blick x={470} y={575} hoehe={190} hoch={[720, 640, 330]}>
     <StreitSzene kichern />
   </Blick>
 );
 const StreitBaer = () => (
-  <Blick x={1250} y={480} hoehe={200}>
+  <Blick x={1250} y={480} hoehe={200} hoch={[1160, 500, 330]}>
     <StreitSzene />
   </Blick>
 );
 
 const VerkleidungTotale = () => (
-  <Blick x={960} y={600} hoehe={620}>
+  <Blick x={960} y={600} hoehe={620} hoch={[990, 540, 1080]}>
     <Saal leer>
-      <Verkleidete />
+      <Hoch mass={0.85}>
+        <Verkleidete />
+      </Hoch>
       <Leute
         liste={dicht('verkleidung', 'neugier', {
           fans: 1400,
@@ -1111,7 +1199,7 @@ const VerkleidungTotale = () => (
   </Blick>
 );
 const VerkleidungFreunde = () => (
-  <Blick x={955} y={655} hoehe={640}>
+  <Blick x={955} y={655} hoehe={640} hoch={[955, 540, 1080]}>
     <Gegenblick />
     <Dorf
       stimmung="neugier"
@@ -1161,7 +1249,7 @@ const VerkleidungFreunde = () => (
   </Blick>
 );
 const VerkleidungLampe = () => (
-  <Blick x={815} y={425} hoehe={190}>
+  <Blick x={815} y={425} hoehe={190} hoch={[815, 440, 300]}>
     <Saal leer>
       <Verkleidete />
     </Saal>
@@ -1210,7 +1298,7 @@ const AuftrittSzene = ({ gaehnt = true, spricht }) => (
   </Saal>
 );
 const AuftrittNah = () => (
-  <Blick x={920} y={418} hoehe={136}>
+  <Blick x={920} y={418} hoehe={136} hoch={[918, 440, 260]}>
     <AuftrittSzene spricht />
   </Blick>
 );
@@ -1252,7 +1340,7 @@ const AuftrittSchweigen = () => (
   </Blick>
 );
 const AuftrittTotale = () => (
-  <Blick x={940} y={530} hoehe={680}>
+  <Blick x={940} y={530} hoehe={680} hoch={[890, 540, 1080]}>
     <AuftrittSzene />
     <Leute liste={dicht('auftritt', 'mies', { von: 320, bis: 1580, fans: 1330 })} />
   </Blick>
@@ -1265,24 +1353,28 @@ const AuftrittGaehnt = () => (
 
 /** Er begrüßt sein Spiegelbild statt des Publikums. */
 const AuftrittSpiegel = () => (
-  <Blick x={985} y={425} hoehe={200}>
+  <Blick x={985} y={425} hoehe={200} hoch={[985, 460, 480]}>
     <Saal leer>
-      <F
-        n="sickelzahn"
-        blick="rechts"
-        x={890}
-        y={650}
-        basis={370}
-        pose={{
-          oberarm_fern: 54,
-          unterarm_fern: 84,
-          oberarm_nah: 12,
-          unterarm_nah: 104,
-          kopf: 4,
-          gesicht: { strahlen: 1, auf: 0.35, braue: 0.6, winkel: 0.7 },
-        }}
-      />
-      <F n="spiegelfigur" blick="links" x={1085} y={650} basis={370} pose="spiegel" />
+      <Hoch x={35}>
+        <F
+          n="sickelzahn"
+          blick="rechts"
+          x={890}
+          y={650}
+          basis={370}
+          pose={{
+            oberarm_fern: 54,
+            unterarm_fern: 84,
+            oberarm_nah: 12,
+            unterarm_nah: 104,
+            kopf: 4,
+            gesicht: { strahlen: 1, auf: 0.35, braue: 0.6, winkel: 0.7 },
+          }}
+        />
+      </Hoch>
+      <Hoch x={-35}>
+        <F n="spiegelfigur" blick="links" x={1085} y={650} basis={370} pose="spiegel" />
+      </Hoch>
     </Saal>
   </Blick>
 );
@@ -1399,13 +1491,15 @@ const RundeEinsBuehne = ({ hofft, rutscht }) => {
   );
 };
 const RundeEinsTotale = () => (
-  <Blick x={960} y={580} hoehe={600}>
+  <Blick x={960} y={580} hoehe={600} hoch={[985, 540, 1080]}>
     <Saal leer>
-      <RundeEinsBuehne />
-      <R.Noten x={650} y={375} mass={0.5} farbe="#41b9ae" />
-      <R.Noten x={800} y={330} mass={0.75} />
-      <R.Noten x={1005} y={325} mass={0.4} farbe="#f2ead2" />
-      <R.Noten x={1290} y={345} mass={0.65} farbe="#E42441" />
+      <Hoch mass={0.9}>
+        <RundeEinsBuehne />
+        <R.Noten x={650} y={375} mass={0.5} farbe="#41b9ae" />
+        <R.Noten x={800} y={330} mass={0.75} />
+        <R.Noten x={1005} y={325} mass={0.4} farbe="#f2ead2" />
+        <R.Noten x={1290} y={345} mass={0.65} farbe="#E42441" />
+      </Hoch>
       <Leute
         liste={dicht('runde-eins', 'staunen', {
           fans: 1330,
@@ -1427,7 +1521,7 @@ const RundeEinsTotale = () => (
   </Blick>
 );
 const RundeEinsHoffnung = () => (
-  <Blick x={905} y={440} hoehe={318}>
+  <Blick x={905} y={440} hoehe={318} hoch={[890, 440, 560]}>
     <Saal leer>
       <RundeEinsBuehne hofft />
     </Saal>
@@ -1442,7 +1536,7 @@ const RundeEinsSchirm = () => (
   </Blick>
 );
 const RundeEinsJubel = () => (
-  <Blick x={955} y={640} hoehe={620}>
+  <Blick x={955} y={640} hoehe={620} hoch={[955, 540, 1080]}>
     <Gegenblick />
     <Dorf
       stimmung="jubel"
@@ -1571,10 +1665,12 @@ const RundeZweiBuehne = () => (
   </>
 );
 const RundeZweiTotale = () => (
-  <Blick x={960} y={580} hoehe={600}>
+  <Blick x={960} y={580} hoehe={600} hoch={[985, 540, 1080]}>
     <Saal leer>
       <Dunkel deckung={0.28} />
-      <RundeZweiBuehne />
+      <Hoch mass={0.9}>
+        <RundeZweiBuehne />
+      </Hoch>
       <Leute
         liste={dicht('runde-zwei', 'neugier', {
           fans: 1330,
@@ -1603,7 +1699,7 @@ const RundeZweiTotale = () => (
   </Blick>
 );
 const RundeZweiKelle = () => (
-  <Blick x={1235} y={490} hoehe={150}>
+  <Blick x={1235} y={490} hoehe={150} hoch={[1240, 470, 330]}>
     <Saal leer>
       <RundeZweiBuehne />
     </Saal>
@@ -1611,39 +1707,43 @@ const RundeZweiKelle = () => (
 );
 /** Am Spalt im Vorhang, einander zugewandt */
 const RundeZweiSpalt = () => (
-  <Blick x={980} y={610} hoehe={430}>
+  <Blick x={980} y={610} hoehe={430} hoch={[980, 640, 640]}>
     <Hinterbuehne spalt={980} breite={70} />
-    <F
-      n="gitarrist"
-      blick="rechts"
-      x={800}
-      y={935}
-      basis={520}
-      pose={{
-        oberarm_nah: 20,
-        unterarm_nah: 96,
-        oberarm_fern: 18,
-        unterarm_fern: 92,
-        gesicht: { lid: 0.3, winkel: -0.2, braue: 0.4 },
-      }}
-    />
-    <F
-      n="saengerin"
-      x={1150}
-      y={940}
-      basis={520}
-      pose={{
-        ...GESTE.zeigen('rechts'),
-        kopf: 7,
-        gesicht: { blick_x: -1, braue: 1, auf: 0.55, lid: -0.2 },
-      }}
-      traegt={
-        <>
-          <R.Schnurrbart />
-          <R.Hut />
-        </>
-      }
-    />
+    <Hoch x={70}>
+      <F
+        n="gitarrist"
+        blick="rechts"
+        x={800}
+        y={935}
+        basis={520}
+        pose={{
+          oberarm_nah: 20,
+          unterarm_nah: 96,
+          oberarm_fern: 18,
+          unterarm_fern: 92,
+          gesicht: { lid: 0.3, winkel: -0.2, braue: 0.4 },
+        }}
+      />
+    </Hoch>
+    <Hoch x={-55}>
+      <F
+        n="saengerin"
+        x={1150}
+        y={940}
+        basis={520}
+        pose={{
+          ...GESTE.zeigen('rechts'),
+          kopf: 7,
+          gesicht: { blick_x: -1, braue: 1, auf: 0.55, lid: -0.2 },
+        }}
+        traegt={
+          <>
+            <R.Schnurrbart />
+            <R.Hut />
+          </>
+        }
+      />
+    </Hoch>
   </Blick>
 );
 
@@ -1765,9 +1865,11 @@ const Dudus = ({ fluestert }) => (
   </>
 );
 const ZugabeTotale = () => (
-  <Blick x={960} y={580} hoehe={600}>
+  <Blick x={960} y={580} hoehe={600} hoch={[985, 540, 1080]}>
     <Saal leer>
-      <Dudus />
+      <Hoch mass={0.9}>
+        <Dudus />
+      </Hoch>
       <Leute
         liste={dicht('zugabe', 'staunen', {
           fans: 1330,
@@ -1789,14 +1891,14 @@ const ZugabeTotale = () => (
   </Blick>
 );
 const ZugabeNah = () => (
-  <Blick x={768} y={455} hoehe={150}>
+  <Blick x={768} y={455} hoehe={150} hoch={[775, 480, 330]}>
     <Saal leer>
       <Dudus />
     </Saal>
   </Blick>
 );
 const ZugabeFluestern = () => (
-  <Blick x={745} y={440} hoehe={140}>
+  <Blick x={745} y={440} hoehe={140} hoch={[750, 455, 250]}>
     <Saal leer>
       <Dudus fluestert />
     </Saal>
@@ -1836,14 +1938,18 @@ const ZugabeVerdutzt = () => (
       }}
     />
     <Element name="dorfhund" x={812} y={985} mass={0.36} />
-    <F n="tuerkisfigur" blick="hinten" x={560} y={1090} basis={640} pose={{ kopf: 5 }} />
-    <F n="pinkfigur" blick="hinten" x={1372} y={1095} basis={640} pose={{ kopf: -5 }} />
+    <Hoch x={190} y={130}>
+      <F n="tuerkisfigur" blick="hinten" x={560} y={1090} basis={640} pose={{ kopf: 5 }} />
+    </Hoch>
+    <Hoch x={-210} y={130}>
+      <F n="pinkfigur" blick="hinten" x={1372} y={1095} basis={640} pose={{ kopf: -5 }} />
+    </Hoch>
   </Blick>
 );
 const SEITLICH = ['faust', 'winken', 'rock', 'daumen', 'zeigen', 'faust', 'sprung'];
 /** Danach: derselbe Saal von der Seite, jetzt jubelt er. */
 const ZugabeJubel = () => (
-  <Blick x={1170} y={620} hoehe={760}>
+  <Blick x={1170} y={620} hoehe={760} hoch={[1140, 540, 1080]}>
     <Seitblick />
     <F
       n="dreadfigur"
@@ -1960,16 +2066,18 @@ const RandSzene = ({ breit = 'ratlos_halb_links', klein = 'ertappt_halb_rechts' 
     <Fundstueck name="fischgraete" x={1500} y={948} mass={0.34} dreh={10} hell={0.6} />
     <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
     <Muff figur="breider-muff" bild={breit} x={1410} y={862} mass={0.56} />
-    <Muff bild={klein} x={1100} y={880} mass={0.6} />
+    <Hoch x={90}>
+      <Muff bild={klein} x={1100} y={880} mass={0.6} />
+    </Hoch>
   </Saal>
 );
 const RandTotale = () => (
-  <Blick x={1330} y={690} hoehe={560}>
+  <Blick x={1330} y={690} hoehe={560} hoch={[1345, 610, 940]}>
     <RandSzene />
   </Blick>
 );
 const RandNah = () => (
-  <Blick x={1360} y={775} hoehe={230}>
+  <Blick x={1360} y={775} hoehe={230} hoch={[1400, 760, 520]}>
     <RandSzene breit="stimmt_zu_halb_links" />
   </Blick>
 );
@@ -2037,13 +2145,17 @@ const RundeDreiBuehne = () => (
   </>
 );
 const RundeDreiTotale = () => (
-  <Blick x={960} y={590} hoehe={640}>
+  <Blick x={960} y={590} hoehe={640} hoch={[975, 540, 1080]}>
     <Saal leer>
-      <RundeDreiBuehne />
-      <R.Noten x={740} y={330} mass={0.6} />
-      <R.Noten x={1180} y={330} mass={0.6} farbe="#E42441" />
+      <Hoch mass={0.9} um={[965, 644]}>
+        <RundeDreiBuehne />
+        <R.Noten x={740} y={330} mass={0.6} />
+        <R.Noten x={1180} y={330} mass={0.6} farbe="#E42441" />
+      </Hoch>
       <Kuh x={975} y={835} mass={0.95} />
-      <R.Laut text="Muuuh" x={690} y={690} groesse={44} />
+      <Hoch x={28} y={-22}>
+        <R.Laut text="Muuuh" x={690} y={690} groesse={44} />
+      </Hoch>
       <Leute
         liste={dicht('runde-drei', 'jubel', {
           fans: 1330,
@@ -2064,43 +2176,49 @@ const RundeDreiTotale = () => (
   </Blick>
 );
 const RundeDreiKuh = () => (
-  <Blick x={900} y={690} hoehe={270}>
+  <Blick x={900} y={690} hoehe={270} hoch={[935, 650, 720]}>
     <Saal leer>
       <RundeDreiBuehne />
       <Kuh x={975} y={835} mass={0.95} />
-      <R.Laut text="Muuuuh" x={672} y={690} groesse={34} />
-      <R.Noten x={690} y={735} mass={0.42} farbe="#f2ead2" />
+      <Hoch x={80} y={-16}>
+        <R.Laut text="Muuuuh" x={672} y={690} groesse={34} />
+        <R.Noten x={690} y={735} mass={0.42} farbe="#f2ead2" />
+      </Hoch>
     </Saal>
   </Blick>
 );
 const RundeDreiSatz = () => (
-  <Blick x={969} y={425} hoehe={120}>
+  <Blick x={969} y={425} hoehe={120} hoch={[975, 490, 370]}>
     <Saal leer>
-      <F
-        n="saengerin"
-        blick="rechts"
-        x={890}
-        y={650}
-        pose={{
-          oberarm_fern: 82,
-          unterarm_fern: 6,
-          hand_form_fern: 'zeigen',
-          gesicht: { braue: -0.6, zorn: 0.8, auf: 0.4 },
-        }}
-      />
-      <F
-        n="tuerkisfigur"
-        blick="links"
-        x={1050}
-        y={650}
-        pose={{
-          oberarm_nah: 24,
-          unterarm_nah: 120,
-          oberarm_fern: 20,
-          unterarm_fern: 116,
-          gesicht: { braue: 1, auf: 0.35, winkel: 0.4, lid: -0.15 },
-        }}
-      />
+      <Hoch x={20}>
+        <F
+          n="saengerin"
+          blick="rechts"
+          x={890}
+          y={650}
+          pose={{
+            oberarm_fern: 82,
+            unterarm_fern: 6,
+            hand_form_fern: 'zeigen',
+            gesicht: { braue: -0.6, zorn: 0.8, auf: 0.4 },
+          }}
+        />
+      </Hoch>
+      <Hoch x={-10}>
+        <F
+          n="tuerkisfigur"
+          blick="links"
+          x={1050}
+          y={650}
+          pose={{
+            oberarm_nah: 24,
+            unterarm_nah: 120,
+            oberarm_fern: 20,
+            unterarm_fern: 116,
+            gesicht: { braue: 1, auf: 0.35, winkel: 0.4, lid: -0.15 },
+          }}
+        />
+      </Hoch>
     </Saal>
   </Blick>
 );
@@ -2110,18 +2228,22 @@ const BassSolo = ({ mist }) => (
   <Saal leer>
     {!mist && (
       <>
-        <F
-          n="schlagzeuger"
-          x={1085}
-          y={606}
-          pose={{ ...GESTE.arme_zu, kopf: 4, gesicht: { ...FREUDE, auf: 0, blick_x: -0.9 } }}
-        />
-        <F
-          n="gitarrist"
-          x={742}
-          y={622}
-          pose={{ ...GESTE.arme_zu, kopf: -4, gesicht: { winkel: 0.5, blick_x: 0.9, lid: 0.2 } }}
-        />
+        <Hoch x={-45}>
+          <F
+            n="schlagzeuger"
+            x={1085}
+            y={606}
+            pose={{ ...GESTE.arme_zu, kopf: 4, gesicht: { ...FREUDE, auf: 0, blick_x: -0.9 } }}
+          />
+        </Hoch>
+        <Hoch x={45}>
+          <F
+            n="gitarrist"
+            x={742}
+            y={622}
+            pose={{ ...GESTE.arme_zu, kopf: -4, gesicht: { winkel: 0.5, blick_x: 0.9, lid: 0.2 } }}
+          />
+        </Hoch>
       </>
     )}
     <R.Kegel von={[930, 120]} linse={[24, 0]} nach={[912, 650]} breite={120} deckung={0.3} />
@@ -2140,7 +2262,7 @@ const BassSolo = ({ mist }) => (
   </Saal>
 );
 const RundeDreiSolo = () => (
-  <Blick x={912} y={462} hoehe={410}>
+  <Blick x={912} y={462} hoehe={410} hoch={[912, 440, 700]}>
     <BassSolo />
   </Blick>
 );
@@ -2194,7 +2316,7 @@ const PreisBuehne = ({ nah }) => (
   </>
 );
 const PreisKuh = () => (
-  <Blick x={905} y={530} hoehe={250}>
+  <Blick x={905} y={530} hoehe={250} hoch={[950, 500, 620]}>
     <Saal leer>
       <PreisBuehne nah />
     </Saal>
@@ -2202,9 +2324,11 @@ const PreisKuh = () => (
 );
 /** Alle sehen zur Bühne, niemand hält ihn mehr. */
 const PreisFall = () => (
-  <Blick x={1010} y={640} hoehe={740}>
+  <Blick x={1010} y={640} hoehe={740} hoch={[1000, 540, 1080]}>
     <Saal leer>
-      <PreisBuehne />
+      <Hoch mass={0.9}>
+        <PreisBuehne />
+      </Hoch>
       <Leute
         liste={dicht('preis', 'jubel', {
           fans: 1440,
@@ -2223,26 +2347,30 @@ const PreisFall = () => (
           bis: 1690,
         })}
       />
-      <R.Bodenschatten x={1200} y={955} breite={190} />
-      <Ort x={1010} y={800} dreh={97}>
-        <Figur
-          name="sickelzahn"
-          ansicht="vorn"
-          x={0}
-          y={0}
-          hoehe={hoeheVon('sickelzahn', 390)}
-          pose={{
-            oberarm_links: 100,
-            unterarm_links: 128,
-            oberarm_rechts: 104,
-            unterarm_rechts: 14,
-            oberschenkel_links: 26,
-            unterschenkel_links: -30,
-            gesicht: { lid: 1, braue: 0.8, auf: 0.35, rund: 0.6 },
-          }}
-          frei
-        />
-      </Ort>
+      <Hoch x={-5}>
+        <R.Bodenschatten x={1200} y={955} breite={190} />
+      </Hoch>
+      <Hoch x={-62}>
+        <Ort x={1010} y={800} dreh={97}>
+          <Figur
+            name="sickelzahn"
+            ansicht="vorn"
+            x={0}
+            y={0}
+            hoehe={hoeheVon('sickelzahn', 390)}
+            pose={{
+              oberarm_links: 100,
+              unterarm_links: 128,
+              oberarm_rechts: 104,
+              unterarm_rechts: 14,
+              oberschenkel_links: 26,
+              unterschenkel_links: -30,
+              gesicht: { lid: 1, braue: 0.8, auf: 0.35, rund: 0.6 },
+            }}
+            frei
+          />
+        </Ort>
+      </Hoch>
     </Saal>
   </Blick>
 );
@@ -2300,42 +2428,52 @@ const PlumpsSzene = ({ merkt }) => (
   </Saal>
 );
 const PreisPlumps = () => (
-  <Blick x={1010} y={865} hoehe={400}>
+  <Blick x={1010} y={865} hoehe={400} hoch={[1010, 865, 660]}>
     <PlumpsSzene />
   </Blick>
 );
 
 const PreisAuge = () => (
-  <Blick x={1105} y={945} hoehe={110}>
+  <Blick x={1105} y={945} hoehe={110} hoch={[1118, 930, 220]}>
     <PlumpsSzene merkt />
   </Blick>
 );
 /** Beide Bands stecken die Köpfe zusammen. */
 const PreisBande = () => (
-  <Blick x={960} y={420} hoehe={290}>
+  <Blick x={960} y={420} hoehe={290} hoch={[965, 440, 640]}>
     <Saal leer>
-      <F n="tuerkisfigur" x={1060} y={630} pose={tut(GESTE.arme_zu, NEUGIER, -0.8, 4)} />
-      <F n="gitarrist" x={850} y={622} pose={tut(GESTE.frei, NEUGIER, 0.9, -4, { auf: 0.35 })} />
-      <F n="bassistin" x={955} y={634} pose={tut(GESTE.huefte('links'), FREUDE, 0.5, 5)} />
-      <F
-        n="saengerin"
-        blick="rechts"
-        x={770}
-        y={654}
-        pose={{ oberarm_fern: 40, unterarm_fern: 70, gesicht: { braue: 0.6, auf: 0.4 } }}
-      />
-      <F
-        n="schlagzeuger"
-        blick="links"
-        x={1165}
-        y={654}
-        pose={{
-          oberarm_nah: 16,
-          unterarm_nah: 108,
-          kopf: 4,
-          gesicht: { braue: 0.3, winkel: 1, lid: 0.2 },
-        }}
-      />
+      <Hoch x={-25}>
+        <F n="tuerkisfigur" x={1060} y={630} pose={tut(GESTE.arme_zu, NEUGIER, -0.8, 4)} />
+      </Hoch>
+      <Hoch x={30}>
+        <F n="gitarrist" x={850} y={622} pose={tut(GESTE.frei, NEUGIER, 0.9, -4, { auf: 0.35 })} />
+      </Hoch>
+      <Hoch x={10}>
+        <F n="bassistin" x={955} y={634} pose={tut(GESTE.huefte('links'), FREUDE, 0.5, 5)} />
+      </Hoch>
+      <Hoch x={50}>
+        <F
+          n="saengerin"
+          blick="rechts"
+          x={770}
+          y={654}
+          pose={{ oberarm_fern: 40, unterarm_fern: 70, gesicht: { braue: 0.6, auf: 0.4 } }}
+        />
+      </Hoch>
+      <Hoch x={-55}>
+        <F
+          n="schlagzeuger"
+          blick="links"
+          x={1165}
+          y={654}
+          pose={{
+            oberarm_nah: 16,
+            unterarm_nah: 108,
+            kopf: 4,
+            gesicht: { braue: 0.3, winkel: 1, lid: 0.2 },
+          }}
+        />
+      </Hoch>
     </Saal>
   </Blick>
 );
@@ -2413,20 +2551,29 @@ const EchoSzene = () => (
         </text>
       </R.Teil>
     ))}
-    <F n="spiegelfigur" x={760} y={860} basis={390} pose="spiegel" />
-    <F
-      n="pfauenfigur"
-      blick="rechts"
-      x={650}
-      y={866}
-      basis={390}
-      pose={{ oberarm_fern: 30, unterarm_fern: 110, gesicht: { braue: 0.6, winkel: 0.6 } }}
-    />
-    <Muff figur="breider-muff" bild="ratlos_halb_links" x={1380} y={862} mass={0.5} />
-    <Muff bild="beleidigt_halb_links" x={1150} y={880} mass={0.52} />
-    <F n="handwerkerin" blick="rechts" x={1850} y={900} basis={430} pose={polonaise(0.1)} />
-    <F n="baerenfigur" blick="rechts" x={1735} y={910} basis={430} pose={polonaise(0.55)} />
-    <F n="oma" blick="rechts" x={1625} y={920} basis={430} pose={polonaise(0.2)} />
+    <Hoch x={215}>
+      <F n="spiegelfigur" x={760} y={860} basis={390} pose="spiegel" />
+      <F
+        n="pfauenfigur"
+        blick="rechts"
+        x={650}
+        y={866}
+        basis={390}
+        pose={{ oberarm_fern: 30, unterarm_fern: 110, gesicht: { braue: 0.6, winkel: 0.6 } }}
+      />
+    </Hoch>
+    <Hoch x={-150}>
+      <Muff figur="breider-muff" bild="ratlos_halb_links" x={1380} y={862} mass={0.5} />
+    </Hoch>
+    <Hoch x={-90}>
+      <Muff bild="beleidigt_halb_links" x={1150} y={880} mass={0.52} />
+    </Hoch>
+    <Hoch x={-270}>
+      <F n="handwerkerin" blick="rechts" x={1850} y={900} basis={430} pose={polonaise(0.1)} />
+      <F n="baerenfigur" blick="rechts" x={1735} y={910} basis={430} pose={polonaise(0.55)} />
+      <F n="oma" blick="rechts" x={1625} y={920} basis={430} pose={polonaise(0.2)} />
+    </Hoch>
+
     <R.Scheinwerferwesen
       x={1500}
       y={960}
@@ -2440,12 +2587,12 @@ const EchoSzene = () => (
   </Saal>
 );
 const EchoTotale = () => (
-  <Blick x={1180} y={590} hoehe={800}>
+  <Blick x={1180} y={590} hoehe={800} hoch={[1160, 540, 1080]}>
     <EchoSzene />
   </Blick>
 );
 const EchoStecker = () => (
-  <Blick x={1300} y={935} hoehe={170}>
+  <Blick x={1300} y={935} hoehe={170} hoch={[1240, 930, 300]}>
     <EchoSzene />
   </Blick>
 );
@@ -2573,56 +2720,68 @@ const EchoDraussen = () => (
 
 /** Am Rost: Beide Bands teilen sich den zweiten Preis. */
 const EchoRost = () => (
-  <Blick x={960} y={632} hoehe={350}>
+  <Blick x={960} y={632} hoehe={350} hoch={[960, 600, 880]}>
     <Umgebung name={`raeume/${GRILLHUETTE}`} bewegt>
       <Grillgut />
-      <F
-        n="gitarrist"
-        blick="rechts"
-        licht={GRILLHUETTE}
-        x={695}
-        y={885}
-        basis={400}
-        pose={{ gesicht: { braue: 0.4, winkel: 0.7 } }}
-      />
-      <F
-        n="baerenfigur"
-        blick="links"
-        licht={GRILLHUETTE}
-        x={1210}
-        y={885}
-        basis={400}
-        pose={{ oberarm_nah: 30, unterarm_nah: 90, gesicht: { braue: 0.6, auf: 0.3, winkel: 0.8 } }}
-      />
-      <F
-        n="schlagzeuger"
-        blick="rechts"
-        licht={GRILLHUETTE}
-        x={765}
-        y={905}
-        basis={400}
-        pose={{
-          oberarm_fern: 62,
-          unterarm_fern: 30,
-          hand_form_fern: 'zeigen',
-          gesicht: { braue: 0.7, auf: 0.4, winkel: 0.9 },
-        }}
-      />
-      <F
-        n="tuerkisfigur"
-        blick="links"
-        licht={GRILLHUETTE}
-        x={1135}
-        y={905}
-        basis={400}
-        pose={{
-          oberarm_nah: 20,
-          unterarm_nah: 112,
-          oberarm_fern: 24,
-          unterarm_fern: 104,
-          gesicht: { braue: 0.6, auf: 0.3, winkel: 0.8 },
-        }}
-      />
+      <Hoch x={55}>
+        <F
+          n="gitarrist"
+          blick="rechts"
+          licht={GRILLHUETTE}
+          x={695}
+          y={885}
+          basis={400}
+          pose={{ gesicht: { braue: 0.4, winkel: 0.7 } }}
+        />
+      </Hoch>
+      <Hoch x={-45}>
+        <F
+          n="baerenfigur"
+          blick="links"
+          licht={GRILLHUETTE}
+          x={1210}
+          y={885}
+          basis={400}
+          pose={{
+            oberarm_nah: 30,
+            unterarm_nah: 90,
+            gesicht: { braue: 0.6, auf: 0.3, winkel: 0.8 },
+          }}
+        />
+      </Hoch>
+      <Hoch x={35}>
+        <F
+          n="schlagzeuger"
+          blick="rechts"
+          licht={GRILLHUETTE}
+          x={765}
+          y={905}
+          basis={400}
+          pose={{
+            oberarm_fern: 62,
+            unterarm_fern: 30,
+            hand_form_fern: 'zeigen',
+            gesicht: { braue: 0.7, auf: 0.4, winkel: 0.9 },
+          }}
+        />
+      </Hoch>
+      <Hoch x={-25}>
+        <F
+          n="tuerkisfigur"
+          blick="links"
+          licht={GRILLHUETTE}
+          x={1135}
+          y={905}
+          basis={400}
+          pose={{
+            oberarm_nah: 20,
+            unterarm_nah: 112,
+            oberarm_fern: 24,
+            unterarm_fern: 104,
+            gesicht: { braue: 0.6, auf: 0.3, winkel: 0.8 },
+          }}
+        />
+      </Hoch>
     </Umgebung>
   </Blick>
 );
@@ -2634,7 +2793,9 @@ const SchlussSzene = ({ weg }) => (
     <Dunkel />
     <Wartend />
     <Bodenfunde />
-    <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
+    <Hoch x={-95}>
+      <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
+    </Hoch>
     {weg ? (
       <>
         <Zerstieben
@@ -2649,60 +2810,68 @@ const SchlussSzene = ({ weg }) => (
       </>
     ) : (
       <>
-        <Muff figur="breider-muff" bild="ertappt_halb_links" x={1410} y={862} mass={0.56} />
-        <Muff bild="beleidigt_halb_links" x={1130} y={880} mass={0.58} />
+        <Hoch x={-140}>
+          <Muff figur="breider-muff" bild="ertappt_halb_links" x={1410} y={862} mass={0.56} />
+        </Hoch>
+        <Hoch x={-55}>
+          <Muff bild="beleidigt_halb_links" x={1130} y={880} mass={0.58} />
+        </Hoch>
       </>
     )}
     {weg ? (
       <>
-        <R.Fahrtwind x={1430} y={992} mass={1} />
-        <R.Staub x={1500} y={990} mass={1.1} />
-        <Ort x={1640} y={992} dreh={-9}>
-          <Figur
-            name="elfe"
-            ansicht="seite"
-            nach="rechts"
-            x={0}
-            y={0}
-            hoehe={hoeheVon('elfe', 560)}
-            pose={{
-              ...rollen(0.4, true),
-              oberkoerper: 8,
-              gesicht: { braue: 0.4, winkel: 0.7, auf: 0.06 },
-            }}
-            licht={SAAL}
-            kleide={elfeProfil}
-          />
-        </Ort>
+        <Hoch x={-200}>
+          <R.Fahrtwind x={1430} y={992} mass={1} />
+          <R.Staub x={1500} y={990} mass={1.1} />
+          <Ort x={1640} y={992} dreh={-9}>
+            <Figur
+              name="elfe"
+              ansicht="seite"
+              nach="rechts"
+              x={0}
+              y={0}
+              hoehe={hoeheVon('elfe', 560)}
+              pose={{
+                ...rollen(0.4, true),
+                oberkoerper: 8,
+                gesicht: { braue: 0.4, winkel: 0.7, auf: 0.06 },
+              }}
+              licht={SAAL}
+              kleide={elfeProfil}
+            />
+          </Ort>
+        </Hoch>
       </>
     ) : (
-      <F
-        n="elfe"
-        x={850}
-        y={905}
-        basis={420}
-        pose={{
-          kopf: -6,
-          gesicht: {
-            lid: 0.48,
-            braue_links: 0.9,
-            blick_x: 0.8,
-            blick_y: 0.4,
-            winkel: 0.5,
-            auf: 0.14,
-          },
-        }}
-      />
+      <Hoch x={50}>
+        <F
+          n="elfe"
+          x={850}
+          y={905}
+          basis={420}
+          pose={{
+            kopf: -6,
+            gesicht: {
+              lid: 0.48,
+              braue_links: 0.9,
+              blick_x: 0.8,
+              blick_y: 0.4,
+              winkel: 0.5,
+              auf: 0.14,
+            },
+          }}
+        />
+      </Hoch>
     )}
   </Saal>
 );
 const SchlussElfe = () => (
-  <Blick x={1130} y={665} hoehe={620}>
+  <Blick x={1130} y={665} hoehe={620} hoch={[1110, 540, 1080]}>
     <SchlussSzene />
   </Blick>
 );
 const SchlussGesicht = () => (
-  <Blick x={872} y={685} hoehe={130}>
+  <Blick x={872} y={685} hoehe={130} hoch={[920, 690, 220]}>
     <SchlussSzene />
   </Blick>
 );
@@ -2712,19 +2881,21 @@ const SchlussTrommel = () => (
   </Blick>
 );
 const SchlussWeg = () => (
-  <Blick x={1322} y={690} hoehe={670}>
+  <Blick x={1322} y={690} hoehe={670} hoch={[1190, 540, 1080]}>
     <SchlussSzene weg />
   </Blick>
 );
 
 /** Der Plan ist aufgegangen und deshalb gescheitert: Draußen feiern alle. */
 const SchlussAerger = () => (
-  <Blick x={1255} y={760} hoehe={275}>
+  <Blick x={1255} y={760} hoehe={275} hoch={[1325, 740, 720]}>
     <Saal leer>
       <Dunkel />
       <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
       <Muff figur="breider-muff" bild="selbstzufrieden_halb_links" x={1410} y={862} mass={0.56} />
-      <Muff bild="meckert_halb_rechts" x={1090} y={880} mass={0.6} />
+      <Hoch x={90}>
+        <Muff bild="meckert_halb_rechts" x={1090} y={880} mass={0.6} />
+      </Hoch>
     </Saal>
   </Blick>
 );
