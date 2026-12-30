@@ -1,6 +1,7 @@
 import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { gehenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
+import { Menge } from '../Menge.jsx';
 import { F, FREUDE, GESTE, Leute, NEUGIER, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
 import {
@@ -140,12 +141,24 @@ export const VonDerBuehne = () => {
   return (
     <Fahrt quer={GANZ} hoch={GANZ}>
       <Wiesenblick>
+        <div
+          style={{
+            position: 'absolute',
+            left: 173,
+            top: -257,
+            transformOrigin: '0 0',
+            transform: 'scale(0.82)',
+          }}
+        >
+          <Menge ansicht="vorn" gesicht={FREUDE} licht={TAG} />
+        </div>
         <Leute
           liste={lebendig(
             VOLL.map(([n, , , pose, wohin], i) => [
-              n,
+              // Die Sängerin steht hinter uns auf der Bühne
+              n === 'saengerin' ? 'blondfigur' : n,
               110 + i * 155,
-              850 + (i % 3) * 34,
+              930 + (i % 3) * 14,
               wohin === 'vorn' ? pose : tut(GESTE.jubel, FREUDE, i % 2 ? 0.5 : -0.5, 4),
               'vorn',
             ]),
@@ -212,7 +225,7 @@ export const AusDemRohr = () => (
 export const BadLissabon = () => {
   const { t } = useSpiel();
   const hoch = useHoch();
-  const [kx, mx, wx, wm] = hoch ? [810, 975, 1080, 0.78] : [420, 900, 1400, 1];
+  const [kx, wx, wm] = hoch ? [810, 1080, 0.78] : [420, 1400, 1];
   return (
     <Fahrt quer={GANZ} hoch={GANZ}>
       <Flaeche>
@@ -262,14 +275,6 @@ export const BadLissabon = () => {
         </g>
         <Kabine n="4" x={kx} y={902} mass={hoch ? 1.35 : 1.75} innen="leer" />
       </Flaeche>
-      <Putzer
-        blick="links"
-        traegt={<R.ZahnbuersteSeite />}
-        x={mx}
-        y={hoch ? 925 : 965}
-        basis={hoch ? 520 : 690}
-        pose={seite(gehen(0.2 + t * 0.4), FREUDE)}
-      />
       <P
         n={GAST}
         x={wx + 40 * wm}
@@ -278,8 +283,8 @@ export const BadLissabon = () => {
         frei
         pose={tut(
           { ...GESTE.winken('links'), oberarm_rechts: 60, unterarm_rechts: 70 },
-          { ...STAUNEN, auf: 0.7 },
-          -0.9,
+          FREUDE,
+          -0.6,
           -6,
         )}
       />
@@ -320,38 +325,6 @@ export const BadLissabon = () => {
         </g>
       </Flaeche>
       <R.Ente x={wx - 260 * wm} y={1010 - 196 * wm} mass={1.1 * wm} dreh={-6} />
-    </Fahrt>
-  );
-};
-/** Am gelben Rohr hängt ein Haltestellenschild: Es führt in beide Richtungen */
-export const Fahrplan = () => {
-  const hoch = useHoch();
-  return (
-    <Fahrt quer={GANZ} hoch={GANZ}>
-      <Flaeche>
-        <rect width={1920} height={1080} fill="#140f0d" />
-        <path d="M0 860Q500 820 960 850T1920 840V1080H0Z" fill="#4a3524" {...strich} />
-        <Leitung
-          farbe="#c79a2c"
-          breite={hoch ? 150 : 190}
-          d={
-            hoch
-              ? 'M700 -40C700 200 1220 160 1220 420V1120'
-              : 'M-60 250C300 250 420 180 800 190S1500 260 1980 210'
-          }
-          muffen={
-            hoch
-              ? [[1220, 520]]
-              : [
-                  [330, 236, 84],
-                  [1560, 228, 93],
-                ]
-          }
-        />
-      </Flaeche>
-      <R.Haltestelle x={hoch ? 940 : 960} y={hoch ? 520 : 350} mass={hoch ? 1 : 1.9} dreh={-2} />
-      <R.Haufen x={hoch ? 720 : 240} y={1000} mass={hoch ? 1.2 : 2} fliege />
-      {!hoch && <R.Ente x={1690} y={985} mass={1.8} />}
     </Fahrt>
   );
 };

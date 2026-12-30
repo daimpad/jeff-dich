@@ -750,7 +750,7 @@ const Reisender = ({ n, ort: [x, y, , f], dreh }) => (
 );
 /**
  * mal 1: Die Erde dreht sich, klappt auf wie eine Apfelsine, und die Rohre schlängeln sich zu anderen Türen.
- * mal 2: Der Gast rauscht nach Lissabon. mal 3: Auf demselben Rohr kommt der Mann aus Lissabon zurück.
+ * mal 2: Der Gast rauscht hindurch. Wohin, verrät erst die Tür der Vier.
  */
 export const Globus = () => {
   const { t, mal, satz } = useSpiel();
@@ -768,8 +768,7 @@ export const Globus = () => {
   const fahrt = klemme((t - 0.2) / 1.8);
   const reisend = mal > 1 && fahrt < 1;
   const vier = PFADE[4];
-  const stelle =
-    vier[Math.round((vier.length - 1) * mische(0.12, 1, mal === 2 ? fahrt : 1 - fahrt))];
+  const stelle = vier[Math.round((vier.length - 1) * mische(0.12, 1, fahrt))];
   const deckel = zug(reihe(24, (u) => b.bild(kugel(-dreh - 100 + 200 * u, DECKEL))));
   const ruckelt = mal === 1 && t > auf && t < satz(2) + 0.4 ? 5 : 0;
   return (
@@ -826,7 +825,7 @@ export const Globus = () => {
           })}
           {wachsen > 0.75 &&
             ZIELE.map((ziel, i) => {
-              const [n, , [lon, lat, r], , tuer] = ziel;
+              const [n, , [lon, lat, r]] = ziel;
               const da = mal === 1 ? Math.max(0.01, feder(t - satz(2) - 0.2 - i * 0.12)) : 1;
               const fuss = fussVon(ziel);
               return (
@@ -858,8 +857,8 @@ export const Globus = () => {
                       )}
                       mass={0.36 * da}
                       n={n}
-                      innen={mal === 1 || n === 4 ? tuer : undefined}
-                      weit={n === 4 && mal === 2 ? stufe(t, 1.9, 2.3) : 1}
+                      innen="leer"
+                      weit={mal === 1 ? 1 : 0}
                     />
                   )}
                 </g>
@@ -880,7 +879,7 @@ export const Globus = () => {
             </text>
             {(mal > 1 || t > satz(2) + 0.5) &&
               ZIELE.map((ziel) => {
-                const [n, , , name, , [dx, dy, anker]] = ziel;
+                const [n, , , , , [dx, dy, anker]] = ziel;
                 const [x, y] = b.bild(fussVon(ziel));
                 return (
                   <text
@@ -889,16 +888,13 @@ export const Globus = () => {
                     y={hoch && n === 4 ? y + 210 : y + dy}
                     textAnchor={hoch ? 'middle' : anker}
                   >
-                    {/* Wohin die übrigen Rohre führen, verrät erst die Handlung */}
-                    {mal > 1 && n === 4 ? name : '?'}
+                    {/* Wohin die übrigen Rohre führen, verrät erst die Handlung */}?
                   </text>
                 );
               })}
           </g>
         </Flaeche>
-        {reisend && (
-          <Reisender n={mal === 2 ? GAST : 'zahnputzer'} ort={b.bild(stelle)} dreh={t * 200} />
-        )}
+        {reisend && <Reisender n={GAST} ort={b.bild(stelle)} dreh={t * 200} />}
       </div>
       <Muell t={t} hoch={hoch} vortrag={mal === 1} vorn />
       {mal === 1 && <Vortrag t={t} hoch={hoch} />}
@@ -909,7 +905,7 @@ export const Globus = () => {
 /* ---------- Im Rohr ---------- */
 
 const FELDER = 48;
-/** Sicht durch das gelbe Rohr: gedrehte Streifen, die Wände biegen sich weg, am Ende leuchten die Kacheln von Lissabon */
+/** Sicht durch das gelbe Rohr: gedrehte Streifen, die Wände biegen sich weg, am Ende ist es hell */
 export const ImRohr = () => {
   const { t } = useSpiel();
   const hoch = useHoch();
@@ -975,23 +971,17 @@ export const ImRohr = () => {
             </g>
           );
         })}
-        <clipPath id="lissabonkacheln">
-          <path d={zug(ringe.at(-1), true)} />
-        </clipPath>
-        <g clipPath="url(#lissabonkacheln)">
-          <circle cx={ex} cy={ey} r={er + 5} fill="#fbf7e9" />
-          {Array.from({ length: 49 }, (_, i) => {
-            const s = er / 3;
-            const [x, y] = [ex + ((i % 7) - 3) * s, ey + (Math.floor(i / 7) - 3) * s];
-            return (
-              <path
-                key={i}
-                d={`M${x} ${y - s * 0.4}L${x + s * 0.4} ${y}L${x} ${y + s * 0.4}L${x - s * 0.4} ${y}Z`}
-                fill="#2f6db5"
-              />
-            );
-          })}
-        </g>
+        <path d={zug(ringe.at(-1), true)} fill="#fbf7e9" />
+        <text
+          x={ex}
+          y={ey + er * 0.5}
+          textAnchor="middle"
+          fontFamily="Alata"
+          fontSize={er * 1.4}
+          fill="#002808"
+        >
+          ?
+        </text>
         <path
           d={zug(ringe.at(-1), true)}
           fill="none"
@@ -1042,7 +1032,7 @@ export const ImRohr = () => {
       />
       <Mumie
         t={t}
-        {...dort(1.9, 2.45, hoch ? 0.42 : 1.05)}
+        {...(hoch ? dort(1.9, 1.95, 0.62) : dort(1.9, 2.45, 1.05))}
         mass={hoch ? 1.5 : 2.2}
         dreh={-24 + 10 * Math.sin(t * 1.7)}
       />

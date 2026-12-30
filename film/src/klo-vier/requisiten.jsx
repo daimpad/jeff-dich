@@ -772,37 +772,6 @@ export const Socke = ({ lage = 0, wippt = 0, t = 0, ...ort }) => {
 };
 const mischt = ([x, y], [a, b], u) => [x + (a - x) * u, y + (b - y) * u];
 
-/** Haltestellenschild für das gelbe Rohr, Nullpunkt oben in der Mitte */
-export const Haltestelle = (ort) => (
-  <Teil {...ort}>
-    <path d="M-7 -60H7V20H-7Z" fill="#8f9a98" {...strich} />
-    <path d="M-250 0L246 -8L254 236L-244 244Z" fill="#002808" {...strich} strokeWidth={8} />
-    <circle cx={-168} cy={72} r={52} fill="#E9B628" {...strich} strokeWidth={6} />
-    <text x={-168} y={100} fontFamily="Alata" fontSize={80} textAnchor="middle" fill="#002808">
-      4
-    </text>
-    <g fontFamily="Alata" fill="#f3ead2">
-      <text x={-92} y={62} fontSize={58}>
-        Steiningen
-      </text>
-      <text x={-92} y={206} fontSize={58}>
-        Lissabon
-      </text>
-    </g>
-    <path
-      d="M-60 82V142M-60 82l-15 18M-60 82l15 18M-10 146V86M-10 146l-15 -18M-10 146l15 -18"
-      fill="none"
-      stroke="#E9B628"
-      strokeWidth={9}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <text x={26} y={126} fontFamily="Alata" fontSize={36} fill="#E9B628">
-      hin un zurück
-    </text>
-  </Teil>
-);
-
 /** Aufgerollte Klorolle, das Papier läuft davon */
 export const Klorolle = (ort) => (
   <Teil {...ort}>
