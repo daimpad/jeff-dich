@@ -437,6 +437,31 @@ export const FUNDE = {
     { name: 'code-zettel', x: 1835, y: 950, mass: 0.44, dreh: -7, hell: 0.85 },
   ],
 };
+/** So tief sackt die Fünf ab, eine Handbreit */
+const TIEF = 26;
+/** Aufgeworfene Erde vor der abgesackten Fünf, verdeckt ihren Sockel */
+const Kuhle = ({ hoch }) => (
+  <g transform={`translate(${KX(5)} ${KY + 7})`}>
+    <path
+      d={`M-134 34Q-128 ${10 - 12 * hoch} -108 ${4 - 8 * hoch}L-84 6L-60 ${1 - 4 * hoch}L-34 7L-6 2L22 8L48 ${2 - 5 * hoch}L76 6L104 ${3 - 9 * hoch}Q126 ${8 - 10 * hoch} 136 34Q0 48 -134 34Z`}
+      fill="#80704a"
+    />
+    <path
+      d={`M-134 30Q-128 ${10 - 12 * hoch} -108 ${4 - 8 * hoch}L-84 6L-60 ${1 - 4 * hoch}L-34 7L-6 2L22 8L48 ${2 - 5 * hoch}L76 6L104 ${3 - 9 * hoch}Q126 ${8 - 10 * hoch} 136 30`}
+      fill="none"
+      stroke="#0b1113"
+      strokeWidth={5}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    />
+    <path
+      d="M-98 18l-14 12M-46 20l8 14M60 20l-6 12M112 16l14 10"
+      stroke="#0b1113"
+      strokeWidth={4}
+      strokeLinecap="round"
+    />
+  </g>
+);
 export const Kloplatz = ({
   zeit = 'tag',
   offen = {},
@@ -444,6 +469,7 @@ export const Kloplatz = ({
   ohne = [],
   wackelt = {},
   funde = [],
+  sackt = 0,
   children,
 }) => (
   <>
@@ -459,14 +485,19 @@ export const Kloplatz = ({
             key={n}
             n={n}
             x={KX(n)}
-            y={KY + (n % 2) * 5}
-            dreh={[0, -0.8, 0.6, -0.4, 0.5, -0.6, 0.9][n] + (wackelt[n] ?? 0)}
+            y={KY + (n % 2) * 5 + (n === 5 ? TIEF * sackt : 0)}
+            dreh={
+              [0, -0.8, 0.6, -0.4, 0.5, -0.6, 0.9][n] +
+              (wackelt[n] ?? 0) +
+              (n === 5 ? 2.2 * sackt : 0)
+            }
             rot={rot.includes(n)}
             innen={[offen[n]].flat()[0]}
             auf={[offen[n]].flat()[1]}
             darin={[offen[n]].flat()[2]}
           />
         ))}
+      {sackt > 0 && <Kuhle hoch={sackt} />}
     </Flaeche>
     {funde.map((stueck) => (
       <Fundstueck key={stueck.name} {...stueck} />

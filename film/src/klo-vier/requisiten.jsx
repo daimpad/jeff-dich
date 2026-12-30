@@ -856,3 +856,114 @@ export const Krone = (ort) => (
     ))}
   </Teil>
 );
+
+const PAPIER = '#fbf7e9';
+/** Punkt auf der weichen Linie durch die Stützpunkte, u von 0 bis 1 */
+const entlang = (punkte, u) => {
+  const s = Math.min(u * (punkte.length - 1), punkte.length - 1.001);
+  const i = Math.floor(s);
+  const f = s - i;
+  const [a, b, c, d] = [-1, 0, 1, 2].map(
+    (k) => punkte[Math.max(0, Math.min(punkte.length - 1, i + k))],
+  );
+  return [0, 1].map(
+    (k) =>
+      0.5 *
+      (2 * b[k] +
+        (c[k] - a[k]) * f +
+        (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f +
+        (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f ** 3),
+  );
+};
+/** Bahn Klopapier durch die Stützpunkte [x, y]; welle: Ausschlag des Flatterns, blatt: Länge eines Blatts */
+export const Papierbahn = ({ punkte, breite = 26, welle = 0, phase = 0, blatt = 34, rand = 4 }) => {
+  const N = 44;
+  const mitte = Array.from({ length: N + 1 }, (_, i) => entlang(punkte, i / N));
+  const kanten = mitte.map(([x, y], i) => {
+    const [ax, ay] = mitte[Math.max(0, i - 1)];
+    const [bx, by] = mitte[Math.min(N, i + 1)];
+    const l = Math.hypot(bx - ax, by - ay) || 1;
+    const [nx, ny] = [-(by - ay) / l, (bx - ax) / l];
+    const w = welle * Math.sin((i / N) * 15 - phase) * Math.sin((i / N) * Math.PI);
+    // Im Flug dreht sich die Bahn, dann wird sie schmaler
+    const b = (breite / 2) * (1 - (welle ? 0.4 : 0.08) * Math.sin((i / N) * 9 - phase * 0.7) ** 2);
+    return [-1, 0.35, 1].map((k) => [x + nx * (w + k * b), y + ny * (w + k * b)]);
+  });
+  const zug = (liste) => liste.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+  const [oben, innen, unten] = [0, 1, 2].map((k) => kanten.map((p) => p[k]));
+  const laenge = mitte.reduce(
+    (sum, [x, y], i) => sum + (i ? Math.hypot(x - mitte[i - 1][0], y - mitte[i - 1][1]) : 0),
+    0,
+  );
+  const blaetter = Math.max(1, Math.round(laenge / blatt));
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path d={`M${zug([...oben, ...[...unten].reverse()])}Z`} fill={PAPIER} />
+      <path d={`M${zug([...innen, ...[...unten].reverse()])}Z`} fill="#d8d2ba" />
+      {Array.from({ length: blaetter - 1 }, (_, i) => {
+        const k = kanten[Math.round(((i + 1) / blaetter) * N)];
+        return (
+          <path
+            key={i}
+            d={`M${zug([k[0], k[2]])}`}
+            stroke={L}
+            strokeWidth={rand * 0.5}
+            strokeDasharray={`${rand} ${rand * 0.9}`}
+          />
+        );
+      })}
+      <path
+        d={`M${zug([...oben, ...[...unten].reverse()])}Z`}
+        fill="none"
+        stroke={L}
+        strokeWidth={rand}
+      />
+    </g>
+  );
+};
+/** Lose Papierschlingen um de biese Muff (Größe 0,36), Mitte unten; die Augen bleiben frei. um: 0 bis 1, mund: beult die Bahn aus */
+export const Papierschlingen = ({ um = 1, mund = 0, ...ort }) => {
+  const m = 5 * mund;
+  const schlingen = [
+    [
+      [-58, -66],
+      [-30, -78],
+      [8, -80],
+      [44, -62],
+    ],
+    [
+      [-64, -30],
+      [-34 - m, -24 - m],
+      [10, -20],
+      [62, -36],
+    ],
+    [
+      [-52, -8],
+      [-10, -4],
+      [34, -22],
+      [58, -58],
+    ],
+  ];
+  const da = Math.ceil(um * schlingen.length - 0.001);
+  return (
+    <Teil {...ort}>
+      {schlingen.slice(0, da).map((punkte, i) => (
+        <Papierbahn key={i} punkte={punkte} breite={18} blatt={26} rand={3} />
+      ))}
+      {um >= 1 && (
+        <Papierbahn
+          punkte={[
+            [42, -64],
+            [62, -92],
+            [86, -84],
+            [84, -62],
+            [102, -56],
+          ]}
+          breite={15}
+          blatt={24}
+          rand={3}
+        />
+      )}
+    </Teil>
+  );
+};

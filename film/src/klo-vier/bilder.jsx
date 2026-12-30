@@ -831,22 +831,33 @@ const Besetzt = () => {
   const { t, satz } = useSpiel();
   const klopft = t < 0.62 ? Math.max(0, Math.sin((t * Math.PI) / 0.155)) : 0;
   const schreck = stufe(t, satz(1), satz(1) + 0.12);
+  const rumpelt = satz(1) + 2.3;
+  const sackt = stufe(t, rumpelt + 0.35, rumpelt + 0.5);
+  const bebt = t > rumpelt && t < rumpelt + 0.5 ? 1.4 * Math.sin(t * 60) : 0;
   return (
     <Fahrt
       quer={[
         [0, KX(5) - 50, 590, 480],
-        [5, KX(5) - 50, 590, 450],
+        [rumpelt - 0.05, KX(5) - 50, 590, 450],
+        [rumpelt, KX(5), 720, 330, true],
+        [satz(2) - 0.15, KX(5), 720, 330],
+        [satz(2) - 0.1, KX(5) - 170, 550, 240, true],
+        [11, KX(5) - 170, 550, 230],
       ]}
       hoch={[
         [0, KX(5) - 60, 570, 620],
-        [5, KX(5) - 60, 570, 590],
+        [rumpelt - 0.05, KX(5) - 60, 570, 590],
+        [rumpelt, KX(5), 690, 520, true],
+        [satz(2) - 0.15, KX(5), 690, 520],
+        [satz(2) - 0.1, KX(5) - 160, 550, 400, true],
+        [11, KX(5) - 160, 550, 380],
       ]}
     >
-      <Kloplatz>
+      <Kloplatz sackt={sackt} wackelt={{ 5: bebt }}>
         <P
           n="lehrer"
           blick="rechts"
-          x={KX(5) - 158 - 16 * schreck}
+          x={KX(5) - 158 - 16 * schreck - 14 * sackt}
           y={815}
           pose={seite(
             {
@@ -859,7 +870,24 @@ const Besetzt = () => {
             schreck > 0.5 ? STAUNEN : NEUGIER,
           )}
         />
-        <Knall ab={satz(1)} bis={9} text="Besetzt!" x={KX(5) - 74} y={512} dreh={-5} groesse={34} />
+        <Knall
+          ab={satz(1)}
+          bis={rumpelt - 0.1}
+          text="Besetzt!"
+          x={KX(5) - 74}
+          y={512}
+          dreh={-5}
+          groesse={34}
+        />
+        <Knall
+          ab={rumpelt + 0.1}
+          bis={rumpelt + 1.2}
+          text="Rumms"
+          x={KX(5) - 66}
+          y={842}
+          dreh={-3}
+          groesse={32}
+        />
       </Kloplatz>
     </Fahrt>
   );
@@ -890,7 +918,7 @@ const Hochzeit = () => {
         [20, KX(2) + 500, 610, 570],
       ]}
     >
-      <Kloplatz funde={FUNDE.tag} offen={{ 2: 'fest' }}>
+      <Kloplatz sackt={1} funde={FUNDE.tag} offen={{ 2: 'fest' }}>
         <P
           n="kind-2"
           x={KX(2) - 10}
@@ -990,7 +1018,7 @@ const PilotinTuer = () => {
         [10, KX(3) + 80, 580, 530],
       ]}
     >
-      <Kloplatz offen={{ 3: ['cockpit', tuer(t, 0, 0.3)] }}>
+      <Kloplatz sackt={1} offen={{ 3: ['cockpit', tuer(t, 0, 0.3)] }}>
         {da && (
           <P
             n="pilotin"
@@ -1097,7 +1125,7 @@ const Ruettelt = () => {
         [7, KX(3) + 110, 580, 550],
       ]}
     >
-      <Kloplatz funde={FUNDE.tag} rot={[3, 5]} wackelt={{ 3: 0.9 * r }}>
+      <Kloplatz sackt={1} funde={FUNDE.tag} rot={[3, 5]} wackelt={{ 3: 0.9 * r }}>
         <P
           n="pilotin"
           blick="links"
@@ -1217,14 +1245,36 @@ const KatzeFliegt = () => {
     </Fahrt>
   );
 };
+/** Punkt zwischen zwei Punkten, um hoch angehoben */
+const mische2 = ([ax, ay], [cx, cy], u, hoch) => [mische(ax, cx, u), mische(ay, cy, u) - hoch];
 const Klopfen = () => {
-  const { t, satz } = useSpiel();
+  const { t, satz, mund } = useSpiel();
   const schlag = [0.55, 0.95].reduce((s, a) => s + huepf(t - a + 0.12, 0.24, 1), 0);
   const knall = 1.35;
   const flug = klemme((t - knall) / 0.7);
   const { hoch, quetsch } = fall(t - knall - 0.7, 0, 0);
   const drin = 2.9;
   const bebt = t > 0.95 && t < knall ? 2 * Math.sin(t * 60) : 0;
+  // Die Klopapierfahne: im Flug hinter ihm her, danach vom Klo über de biese Muff bis zu ihm
+  const [bx, by] = [
+    mische(KX(3), KX(3) - 300, flug),
+    mische(700, 940, flug) - huepf(flug, 1, 190) - hoch,
+  ];
+  const kx = KX(3) - 80 + 26 * stufe(t, knall + 0.3, knall + 0.45);
+  const aus = [KX(3) - 4, t < knall + 0.7 ? 660 : t < drin + 0.1 ? 736 : 753];
+  const um = stufe(t, knall + 0.6, knall + 1);
+  const bahnen =
+    um > 0
+      ? [
+          [aus, [KX(3) + 6, 800], [KX(3) + 34, 880], [kx + 34, 945]],
+          [
+            [kx - 40, 958],
+            [kx - 92, 974],
+            [bx + 130, 962],
+            [bx + 50, by - 30],
+          ],
+        ]
+      : [[aus, mische2(aus, [bx, by - 60], 0.45, 190), [bx, by - 60]]];
   return (
     <Fahrt
       quer={[
@@ -1251,6 +1301,7 @@ const Klopfen = () => {
       ]}
     >
       <Kloplatz
+        sackt={1}
         funde={FUNDE.tag}
         offen={{ 3: ['cockpit', t < drin + 0.05 ? tuer(t, knall, 0.1) : tuerZu(t, drin + 0.05)] }}
         rot={t < knall || t > drin + 0.3 ? (t > satz(0) + 1.5 ? [5] : [3, 5]) : [5]}
@@ -1287,23 +1338,31 @@ const Klopfen = () => {
           )}
         />
         {t >= knall && (
+          <Flaeche>
+            {bahnen.map((punkte, i) => (
+              <R.Papierbahn key={i} punkte={punkte} welle={16 * (1 - um)} phase={t * 18} />
+            ))}
+          </Flaeche>
+        )}
+        {t >= knall && (
           <Breit
             bild={t < satz(1) - 0.3 ? 'ratlos_halb_rechts' : 'stimmt_zu_halb_rechts'}
-            x={mische(KX(3), KX(3) - 300, flug)}
-            y={mische(700, 940, flug) - huepf(flug, 1, 190) - hoch}
+            x={bx}
+            y={by}
             mass={0.44}
             quetsch={flug < 1 ? 1.15 : quetsch}
             dreh={flug < 1 ? -340 * flug : -20 * Math.exp(-(t - knall - 0.7) * 6)}
           />
         )}
-        <Knall ab={knall} bis={2.15} text="Plopp" x={KX(3) - 270} y={600} dreh={-10} groesse={46} />
+        <Knall ab={knall} bis={2.15} text="Plopp" x={KX(3) - 300} y={985} dreh={-10} groesse={46} />
         <Klein
           bild="ertappt_halb_links"
-          x={KX(3) - 80 + (t > knall + 0.3 ? 26 : 0) * stufe(t, knall + 0.3, knall + 0.45)}
+          x={kx}
           y={985}
           mass={0.36}
           quetsch={1 - 0.35 * huepf(t - knall - 0.2, 0.7, 1)}
         />
+        {um > 0 && <R.Papierschlingen um={um} mund={mund(KM)} x={kx} y={985} />}
       </Kloplatz>
     </Fahrt>
   );
@@ -1323,7 +1382,7 @@ const Zweifel = () => {
         [9, 1000, 720, 780],
       ]}
     >
-      <Kloplatz offen={{ 4: 'lissabon' }}>
+      <Kloplatz sackt={1} offen={{ 4: 'lissabon' }}>
         <Putzer
           x={KX(4) + 128}
           y={806}
@@ -1359,7 +1418,7 @@ const Einsicht = () => {
         [12, 880, 800, 660],
       ]}
     >
-      <Kloplatz offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
+      <Kloplatz sackt={1} offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
         <Leute liste={lebendig(VOLL, t)} licht={TAG} basis={435} bezug={880} />
         <Breit
           bild={t < satz(4) - 0.2 ? 'ratlos_halb_links' : 'selbstzufrieden_halb_links'}
@@ -1397,7 +1456,7 @@ const Schuhe = () => {
         [4.3, 790, 820, 520],
       ]}
     >
-      <Kloplatz offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
+      <Kloplatz sackt={1} offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
         {[
           ['braut', 330, 960, 900, 0],
           ['feuerwehrmann', 560, 940, 840, 0.4],
@@ -1467,7 +1526,7 @@ const WieseVoll = () => {
         [6, 500, 640, 580],
       ]}
     >
-      <Kloplatz offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
+      <Kloplatz sackt={1} offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}>
         <Leute liste={lebendig(VOLL, t, mund, spricht)} licht={TAG} basis={435} bezug={880} />
         <Tisch x={300} y={985} mass={1.2} />
         <Breit bild="gelangweilt_halb_links" x={1010} y={1030} mass={0.4} />
@@ -1499,7 +1558,7 @@ const Flucht = () => {
         [los + 0.8, KX(n), 640, 700],
       ]}
     >
-      <Kloplatz offen={{ 1: 'leer', 3: 'leer', 4: 'lissabon' }}>
+      <Kloplatz sackt={1} offen={{ 1: 'leer', 3: 'leer', 4: 'lissabon' }}>
         {klein < 1 && (
           <Klein
             bild={t < los - 0.2 ? 'meckert_halb_rechts' : `ertappt_seite_${wohin}`}
@@ -1643,7 +1702,7 @@ const Frage = () => {
         [7, KX(6) - 130, 590, 500],
       ]}
     >
-      <Kloplatz funde={FUNDE.sechs} rot={[1, 2, 3, 4, 5]}>
+      <Kloplatz sackt={1} funde={FUNDE.sechs} rot={[1, 2, 3, 4, 5]}>
         <P
           n="oma"
           x={KX(6) - 130}
@@ -1685,6 +1744,7 @@ const Hinein = () => {
       ]}
     >
       <Kloplatz
+        sackt={1}
         offen={{ 6: ['dunkel', t < 2.6 ? tuer(t, 0, 0.45) : tuerZu(t, 2.65, 0.2)] }}
         rot={[1, 2, 3, 4, 5]}
       >
@@ -1731,7 +1791,7 @@ const Riegel = () => {
         [2.6, KX(6) + 54, 575, 220],
       ]}
     >
-      <Kloplatz rot={zu ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5]} wackelt={{ 6: klack }} />
+      <Kloplatz sackt={1} rot={zu ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5]} wackelt={{ 6: klack }} />
     </Fahrt>
   );
 };
@@ -1819,6 +1879,7 @@ const Totale = () => {
       ]}
     >
       <Kloplatz
+        sackt={1}
         offen={{ 1: 'leer', 2: 'fest', 3: 'cockpit', 4: 'lissabon' }}
         ohne={[1, 2, 3, 4, 5, 6]}
       >
@@ -2429,10 +2490,11 @@ export const SZENEN = [
       [
         'Schneller Schnitt',
         Besetzt,
-        'Der Lehrer klopft an die Fünf.',
+        'Der Lehrer klopft an die Fünf. Es rumpelt, die Kabine sackt eine Handbreit ab.',
         [
           ['Lehrer', 'Lassen Sie mich rein. Der Biber braucht Freigang.'],
           ['Aus der Fünf', 'Besetzt! Hier wird noch betoniert.'],
+          ['Lehrer', 'Ich komm später wieder.'],
         ],
       ],
     ],
@@ -2501,7 +2563,7 @@ export const SZENEN = [
       [
         'Halbtotale',
         Klopfen,
-        'Oma klopft zweimal ans Klo. Plopp, der breite Muff fliegt heraus, die Pilotin springt hinein.',
+        'Oma klopft zweimal ans Klo. Plopp, de breide Muff fliegt heraus, seine Klopapierfahne wickelt de biese Muff ein, die Pilotin springt hinein.',
         [
           ['Oma', 'Drei ist wieder frei.'],
           [KM, 'Du solltest da drinbleiben!'],
