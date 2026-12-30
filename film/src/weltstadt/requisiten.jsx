@@ -98,7 +98,7 @@ const FAHRPLAN = (
 /** Schilder frei erfunden, ohne die Zeichen der wirklichen Verkehrsbetriebe. mitte: Höhe des Schilds für die Brille */
 const SCHILDER = {
   Paris: {
-    mitte: -400,
+    mitte: -413,
     bild: (
       <g>
         <Mast farbe="#2f5a48" oben={-318} />
@@ -122,7 +122,7 @@ const SCHILDER = {
         {FAHRPLAN}
       </g>
     ),
-    text: [0, -342, 34, '#f1ead6'],
+    text: [0, -372, 29, '#f1ead6'],
   },
   Tokio: {
     mitte: -388,
@@ -165,8 +165,43 @@ const SCHILDER = {
     text: [0, -350, 20, '#1d3b24'],
   },
 };
-/** Haltestelle; ort: Steiningen (aus der Bibliothek) oder eine Weltstadt. Kein Gesicht, nur Brille und Gepäck. */
-export const Schild = ({ ort = 'Steiningen', x, y, mass = 1, dreh = 0, brille, zeit = 'tag' }) => {
+/** Der Pariser Name in drei Stücken, denn in der Eifel fällt ein f ab. zu: 0 = Lücke offen, 1 = geschlossen */
+const TourEiffel = ({ f, zu = 1 }) => (
+  <g fontFamily="Alata" fontSize={26} fill="#f1ead6" transform="translate(0 -343)">
+    <text x={f ? -56.5 : -56.5 + 4.7 * zu}>Tour Eif</text>
+    {f && <text x={27.2}>f</text>}
+    <text x={f ? 36.6 : 36.6 - 4.7 * zu}>el</text>
+  </g>
+);
+/** Das abgefallene f, Mitte 0/0 */
+export const LosesF = (ort) => (
+  <Teil {...ort}>
+    <text
+      x={-4.7}
+      y={9}
+      fontFamily="Alata"
+      fontSize={26}
+      fill="#f1ead6"
+      stroke={L}
+      strokeWidth={4}
+      paintOrder="stroke"
+    >
+      f
+    </text>
+  </Teil>
+);
+/** Haltestelle; f: Das Pariser Schild hat noch beide f, zu: siehe TourEiffel. ort: Steiningen (aus der Bibliothek) oder eine Weltstadt. Kein Gesicht, nur Brille und Gepäck. */
+export const Schild = ({
+  ort = 'Steiningen',
+  x,
+  y,
+  mass = 1,
+  dreh = 0,
+  brille,
+  zeit = 'tag',
+  f,
+  zu,
+}) => {
   const s = SCHILDER[ort];
   return (
     <Ort x={x} y={y} mass={mass} dreh={dreh}>
@@ -178,6 +213,7 @@ export const Schild = ({ ort = 'Steiningen', x, y, mass = 1, dreh = 0, brille, z
           <Schrift x={s.text[0]} y={s.text[1]} fontSize={s.text[2]} farbe={s.text[3]}>
             {ort}
           </Schrift>
+          {ort === 'Paris' && <TourEiffel f={f} zu={zu} />}
         </Flaeche>
       ) : (
         <Element name="haltestellenschild" zeit={zeit} x={0} y={0} />

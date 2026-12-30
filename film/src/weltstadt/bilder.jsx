@@ -191,7 +191,7 @@ const Abreise = () => {
         <P n="buerger-6" x={860} y={-172} basis={400} pose={{ gesicht: STAUNEN }} />
         <P n="buerger-1" x={1060} y={-172} basis={400} pose={{ gesicht: STAUNEN }} />
       </Bus>
-      <Schild ort="Paris" x={420} y={900} mass={0.95} dreh={9} brille />
+      <Schild ort="Paris" f x={420} y={900} mass={0.95} dreh={9} brille />
       <R.Koffer x={320} y={906} mass={1.05} />
       <P
         n="crew-1"
@@ -221,7 +221,7 @@ const Einstieg = () => {
           rede={laut('Busfahrer') ?? true}
           hand="hoch"
         />
-        <Schild ort="Paris" x={520 + 40 * u} y={925 - hopp} mass={1.1} dreh={7 + 5 * u} brille />
+        <Schild ort="Paris" f x={520 + 40 * u} y={925 - hopp} mass={1.1} dreh={7 + 5 * u} brille />
         <R.Koffer x={396 + 46 * u} y={930 - hopp * 0.6} mass={1.15} farbe="#a5472f" />
       </Stadt>
     </Blick>
@@ -270,23 +270,51 @@ const Leerstelle = () => {
     </Blick>
   );
 };
-const AmMaar = () => (
-  <Blick bis={{ y: 640, hoehe: 860 }}>
-    <Maar>
-      <Handtuch x={560} y={965} farbe="#8300E9" b={360} />
-      <Handtuch x={1420} y={985} farbe="#2f7d6d" b={360} />
-      <Schild ort="Tokio" x={330} y={930} mass={0.92} dreh={-7} brille />
-      <Schild ort="Paris" x={700} y={952} mass={0.95} dreh={-68} wiegt={1} brille />
-      <Schild x={905} y={925} mass={1} dreh={3} brille />
-      <Schild ort="New York" x={1110} y={925} mass={0.92} dreh={-4} brille />
-      <Schild ort="Lagos" x={1300} y={990} mass={0.95} dreh={64} wiegt={1} brille />
-      <R.Koffer x={1190} y={975} mass={0.8} />
-      <R.Koffer x={420} y={985} mass={0.8} farbe="#2c5f94" />
-      <Element name="bierkrug" zeit="tag" x={820} y={990} mass={0.9} />
-      <Element name="bierkrug" zeit="tag" x={1010} y={985} mass={0.9} />
-    </Maar>
-  </Blick>
-);
+const AmMaar = () => {
+  const { film, t } = useLage();
+  // Kaum in der Eifel, fällt dem Schild ein f ab. Danach lehnt es sich zurück aufs Handtuch
+  const los = film ? t - 1.05 : 9;
+  const fall = klemme(los / 0.95);
+  const lehnt = film ? stufe(t, 2.95, 3.6) : 1;
+  const zittert = los < 0 && los > -0.45 ? 1.2 * Math.sin(los * 60) : 0;
+  return (
+    <Blick bis={{ y: 640, hoehe: 860 }}>
+      <Maar>
+        <Handtuch x={560} y={965} farbe="#8300E9" b={360} />
+        <Handtuch x={1420} y={985} farbe="#2f7d6d" b={360} />
+        <Schild ort="Tokio" x={330} y={930} mass={0.92} dreh={-7} brille />
+        <Schild
+          ort="Paris"
+          f={los < 0}
+          zu={klemme((los - 0.35) / 0.25)}
+          x={700}
+          y={952}
+          mass={0.95}
+          dreh={-12 - 56 * lehnt + zittert}
+          wiegt={lehnt}
+          brille
+        />
+        <Schild x={905} y={925} mass={1} dreh={3} brille />
+        <Schild ort="New York" x={1110} y={925} mass={0.92} dreh={-4} brille />
+        <Schild ort="Lagos" x={1300} y={990} mass={0.95} dreh={64} wiegt={1} brille />
+        <R.Koffer x={1190} y={975} mass={0.8} />
+        <R.Koffer x={420} y={985} mass={0.8} farbe="#2c5f94" />
+        <Element name="bierkrug" zeit="tag" x={820} y={990} mass={0.9} />
+        <Element name="bierkrug" zeit="tag" x={1010} y={985} mass={0.9} />
+        {los >= 0 && (
+          <Flaeche>
+            <R.LosesF
+              x={662 - 40 * fall}
+              y={627 + 346 * fall ** 2 - 26 * Math.sin(Math.PI * klemme((los - 0.95) / 0.3))}
+              mass={0.95}
+              dreh={-12 - 95 * fall}
+            />
+          </Flaeche>
+        )}
+      </Maar>
+    </Blick>
+  );
+};
 
 /* ---------- 2. Wo eine Haltestelle ist ---------- */
 
@@ -1232,7 +1260,7 @@ export const SZENEN = [
       [
         'Totale',
         Abreise,
-        'Paris am Morgen. Eine Haltestelle steht mit Koffer an der Bordsteinkante. Der Bus hält, wie immer. Am Steuer sitzt ein Fabelwesen, wie immer.',
+        'Paris am Morgen. Die Haltestelle „Tour Eiffel“ steht mit Koffer an der Bordsteinkante. Der Bus hält, wie immer. Am Steuer sitzt ein Fabelwesen, wie immer.',
       ],
       [
         'Halbnah',
@@ -1249,7 +1277,7 @@ export const SZENEN = [
       [
         'Totale',
         AmMaar,
-        'Am Maar bei Steiningen: Paris, Tokio, New York und Lagos machen Urlaub, mitten unter ihnen die Steininger Haltestelle.',
+        'Am Maar bei Steiningen: Paris, Tokio, New York und Lagos machen Urlaub, mitten unter ihnen die Steininger Haltestelle. Von „Tour Eiffel“ fällt ein f ab. Jetzt heißt sie „Tour Eifel“.',
       ],
     ],
   },
@@ -1271,7 +1299,10 @@ export const SZENEN = [
         'Halbnah',
         Durchsage,
         'Die Oma macht die Durchsagen. Alle Welt versteht sie.',
-        [['Oma', 'Oslo auf die Zwei. Lagos dreht noch eine Runde.']],
+        [
+          ['Oma', 'Oslo auf die Zwei. Lagos dreht noch eine Runde.'],
+          ['Oma', 'Der aus Daun kommt nur auf Anruf.'],
+        ],
       ],
       [
         'Halbnah',
