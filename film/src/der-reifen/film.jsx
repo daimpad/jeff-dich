@@ -1,8 +1,9 @@
 import { Fragment } from 'react';
 import { Sequence, useVideoConfig } from 'remotion';
-import { useFormat } from '../format.js';
+import { useFormat, useSekunde } from '../format.js';
 import { Kamera } from '../Kamera.jsx';
 import { Umgebung } from '../Umgebung.jsx';
+import { FARBE } from '../schrift.js';
 import { Terminbild } from '../Terminbild.jsx';
 import { Untertitel } from '../Untertitel.jsx';
 import { NACH_NAME } from './bilder.jsx';
@@ -66,6 +67,41 @@ const HETZE = [
   [0.25, Schlagzeug, { quer: [[1030, 590, 230]], hoch: [[1030, 590, 300]] }, 1],
   [0.25, NACH_NAME.Donnert, { quer: [[1080, 620, 860]], hoch: [[1180, 600, 1000]] }, 3],
 ];
+
+/** Schrift im Bild wie im Fernsehkrimi, Buchstabe für Buchstabe getippt */
+const EINBLENDUNG = {
+  EineSpur: { ab: 0.3, bis: 2.3, zeilen: ['Sonderkommission', 'Hillesheim'] },
+};
+const Einblendung = ({ ab, bis, zeilen }) => {
+  const t = useSekunde();
+  const hoch = useFormat() === 'hoch';
+  if (t < ab || t >= bis) return null;
+  const getippt = Math.floor((t - ab) * 32);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: hoch ? 90 : 130,
+        ...(hoch ? { top: 1240 } : { bottom: 110 }),
+        fontFamily: 'Alata',
+        fontSize: hoch ? 104 : 112,
+        lineHeight: 1.15,
+        color: '#fff',
+        WebkitTextStroke: `16px ${FARBE.gruen}`,
+        paintOrder: 'stroke fill',
+      }}
+    >
+      {zeilen.map((zeile, i) => {
+        const vorher = zeilen.slice(0, i).join('').length;
+        return (
+          <div key={zeile} style={{ height: '1.15em', color: i ? FARBE.gold : '#fff' }}>
+            {zeile.slice(0, Math.max(0, getippt - vorher))}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 const Einstellung = ({ Bild, kamera, dauer, saetze }) => (
   <Lauf.Provider value={{ dauer, saetze }}>
@@ -133,6 +169,7 @@ export function Film() {
         return (
           <Sequence key={name} from={f(beginn)} durationInFrames={f(beginn + dauer) - f(beginn)}>
             <Einstellung Bild={NACH_NAME[name]} kamera={kamera} {...daten} />
+            {EINBLENDUNG[name] && <Einblendung {...EINBLENDUNG[name]} />}
             <Untertitel
               oben={false}
               hochAb={hoch ? 230 : 0}

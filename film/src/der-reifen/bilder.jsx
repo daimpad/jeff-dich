@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Sequence, useVideoConfig } from 'remotion';
 import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { nickenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
@@ -51,6 +52,7 @@ const {
 } = lebendig(K);
 const { Fahrtwind, Laut, Staub } = lebendig(M);
 const Ort = lebt(FesterOrt);
+const Kuh = lebt(Element);
 const { Klappstuhl } = lebendig({ Klappstuhl: Requisiten.Klappstuhl });
 const Verpufft = lebt(Zerstieben);
 
@@ -348,6 +350,45 @@ const Runden = () => (
     zweiter={<Irrfahrt u={von(0.7, (t, l) => gerade(t, 0, l.dauer, 0.12, 0.97))} />}
   />
 );
+/** Gespann, das am Feldrand vorbeikommt, immer in dieselbe Richtung: Es fährt ja im Kreis */
+const Vorbei = lebt(({ x }) => (
+  <>
+    <Flaeche>
+      <path
+        d={`M${x - 170} 742L${x - 2400} 610L${x - 2400} 930L${x - 170} 772Z`}
+        fill="#d9b04c"
+        stroke={L}
+        strokeWidth={4}
+      />
+    </Flaeche>
+    <Buehnenwagen x={x + 540} y={828} mass={0.85} />
+    <R.Trecker zeit="nacht" x={x} y={830} mass={1.3} />
+  </>
+));
+/** Nachts am Feldrand: Das Crew-Kid erklärt einer Kuh, was es sieht */
+const Solo = () => (
+  <Kornfeld zeit="nacht" buehne={false}>
+    <Vorbei
+      x={von(900, (t) => (t < 3 ? gerade(t, 0, 2.6, 1500, -300) : gerade(t, 4, 6.6, 1700, -100)))}
+    />
+    <Lichtton {...LICHTTON[NACHT]}>
+      <Kuh name="kuh-fein" zeit="tag" x={1330} y={1040} mass={2} />
+    </Lichtton>
+    <F
+      n="crew-1"
+      licht={NACHT}
+      blick="rechts"
+      x={800}
+      y={1050}
+      basis={600}
+      pose={seite(
+        { kopf: 2, oberarm_fern: 30, unterarm_fern: 70 },
+        { ...STAUNEN, braue: 0.7, auf: 0.2 },
+      )}
+    />
+    <Kornrand zeit="nacht" y={1120} hoehe={95} name="solo" />
+  </Kornfeld>
+);
 /** Der Morgen danach: ein Kornkreis, in der Mitte Bühne und Trecker, der Tank ist leer */
 const VonOben = () => <FeldOben zweiter={<TreckerOben x={762} y={512} dreh={186} mass={0.95} />} />;
 
@@ -493,9 +534,16 @@ const Zaun = () => {
 
 const EineSpur = () => (
   <Wiesenblick>
-    <Rollt {...strecke(1060, 35, 0.72, -120, 330)} y={720} mass={0.72} leine huhn latten />
+    <Rollt
+      {...strecke(1060, 35, 0.72, -120 - 330 * 6.09, 330)}
+      y={720}
+      mass={0.72}
+      leine
+      huhn
+      latten
+    />
     <Verfolger
-      x={von(1060, jagd(-120, 330))}
+      x={von(1060, jagd(-120 - 330 * 6.09, 330))}
       wer={[
         ['crew-1', 400, 760, 330],
         ['oma', 520, 775, 330],
@@ -599,6 +647,103 @@ const DORF = [
   ['wirtin', 1650, 836],
   ['buerger-2', 1790, 850],
 ];
+/** Circle Pit: Der Reifen kreist vor der Bühne, das Dorf rennt seinen Sachen nach. Platz im Kreis als Winkel, 0 ist ganz vorn */
+const PIT = [
+  'oma',
+  'buerger-3',
+  'crew-1',
+  'kind-1',
+  'baecker',
+  'handwerkerin',
+  'kind-2',
+  'wirtin',
+  'crew-4',
+  'feuerwehrfrau',
+  'foersterin',
+  'crew-2',
+  'lehrer',
+];
+const imPit = (w, weit = 1) => {
+  const u = (1 + Math.cos(w)) / 2;
+  return {
+    x: 960 + 640 * weit * Math.sin(w),
+    y: 850 + 190 * u * weit,
+    nah: 0.62 + 0.38 * u,
+    vor: Math.cos(w) > 0,
+  };
+};
+const Kreisel = lebt(({ w }) => {
+  const reifen = imPit(w);
+  const alle = [
+    {
+      ...reifen,
+      teil: (
+        <div
+          style={{
+            position: 'absolute',
+            left: reifen.x,
+            top: reifen.y,
+            transform: reifen.vor ? undefined : 'scaleX(-1)',
+          }}
+        >
+          <Rollt
+            x={0}
+            y={0}
+            mass={0.92 * reifen.nah}
+            dreh={rollwinkel(w * 640, 0.92)}
+            leine
+            huhn
+            latten
+          />
+        </div>
+      ),
+    },
+    ...PIT.map((n, i) => {
+      const { x, y, nah, vor } = imPit(w - 0.95 - i * 0.39, 1 + 0.12 * Math.sin(i * 2.4));
+      return {
+        y,
+        teil: (
+          <P n={n} blick={vor ? 'rechts' : 'links'} x={x} y={y} basis={500 * nah} pose="rennen" />
+        ),
+      };
+    }),
+    {
+      y: 950,
+      teil: <P n="bauer" x={960} y={950} basis={410} pose={tut(GESTE.frei, STAUNEN, 0.4)} />,
+    },
+  ];
+  return alle.sort((a, b) => a.y - b.y).map(({ teil }, i) => <Fragment key={i}>{teil}</Fragment>);
+});
+/** Von der Bühne aus betrachtet: Die Bassistin sagt es der Sängerin */
+const PITSCHNITT = 2.6;
+const BassistinSieht = () => (
+  <BuehneImKorn ohne="bassistin">
+    <F
+      n="bassistin"
+      licht="buehne_tag"
+      x={1165}
+      y={778}
+      basis={305}
+      pose={{
+        kopf: -7,
+        spiel: { griff: 0.4, schlag: 0.2 },
+        gesicht: { ...FREUDE, braue: 0.6, auf: 0.3, blick_x: -0.9 },
+      }}
+    />
+    <Publikum />
+  </BuehneImKorn>
+);
+const Pit = () => {
+  const { film, t } = useLauf();
+  if (film && t >= PITSCHNITT) return <BassistinSieht />;
+  return (
+    <Kornfeld buehne={false}>
+      <KonzertFern x={960} y={690} mass={0.36} ohne={['bauer', ...PIT]} />
+      <Kreisel w={von(0.6, (s) => 0.1 + 0.95 * s)} />
+    </Kornfeld>
+  );
+};
+
 const Gefunden = () => (
   <Kornfeld buehne={false}>
     <KonzertFern x={960} y={690} mass={0.36} ohne={['oma', 'bauer', ...DORF.map(([n]) => n)]} />
@@ -1413,6 +1558,10 @@ export const SZENEN = [
         Runden,
         'Mit drei Rädern fährt der Trecker nur im Kreis, die Bühne hinter sich, immer tiefer ins Korn.',
       ],
+      [
+        Solo,
+        'Am Feldrand sieht das Crew-Kid zu, neben ihm eine Kuh. Das Gespann kommt schon wieder vorbei.',
+      ],
       [VonOben, 'Morgen. Der Tank ist leer, die Bühne steht mitten im Kornkreis.'],
       [Gestrandet, 'Oma kennt den Weg. Das hilft jetzt auch nicht mehr.'],
       [Keiner, 'De biese Muff hört das im Korn und freut sich. Dann nimmt ihn der Reifen mit.'],
@@ -1426,7 +1575,7 @@ export const SZENEN = [
       [Zaun, 'Dann den Gartenzaun. Alle laufen ihren Sachen nach.'],
       [
         EineSpur,
-        'Die Sonderkommission untersucht die Reifenspur. Hinter ihr rennt das Dorf vorbei.',
+        'Einblendung: Sonderkommission Hillesheim. Sie untersucht die Reifenspur. Hinter ihr rennt das Dorf vorbei.',
       ],
       [ImReifen, 'Im Reifen: Die Welt dreht sich, das Dorf kommt näher.'],
     ],
@@ -1434,7 +1583,11 @@ export const SZENEN = [
   {
     titel: '4. Gefunden',
     bilder: [
-      [Gefunden, 'Abend. Die Jagd endet im Kornkreis, das ganze Dorf steht vor der Bühne.'],
+      [
+        Pit,
+        'Abend. Die Jagd endet im Kornkreis. Das Dorf rennt dem Reifen im Kreis nach, die Band spielt dazu.',
+      ],
+      [Gefunden, 'Das ganze Dorf steht vor der Bühne.'],
       [Schuld, 'Am Rand im Korn wird die Schuldfrage geklärt.'],
     ],
   },
@@ -1496,6 +1649,7 @@ export const NACH_NAME = {
   RolltLos,
   Rechnet,
   Runden,
+  Solo,
   VonOben,
   Gestrandet,
   Keiner,
@@ -1504,6 +1658,7 @@ export const NACH_NAME = {
   Zaun,
   EineSpur,
   ImReifen,
+  Pit,
   Gefunden,
   Schuld,
   Schild,
