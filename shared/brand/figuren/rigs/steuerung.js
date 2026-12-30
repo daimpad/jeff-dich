@@ -220,6 +220,12 @@ export const DORF = [
   'ufokind',
   'kommissarin',
   'kommissar',
+  'nachbar',
+  'nachbarin',
+  'nachbarssohn',
+  'physiklehrerin',
+  'grossvater',
+  'kursjunge',
 ];
 const JE_FIGUR = {
   ...Object.fromEntries(DORF.map((figur) => [figur, HAND_FREI])),

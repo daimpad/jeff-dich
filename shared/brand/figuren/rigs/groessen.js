@@ -78,6 +78,13 @@ export const GROESSE = {
   ufokind: 0.7,
   kommissarin: 0.95,
   kommissar: 1.05,
+  // „Die große Integration“
+  nachbar: 0.99,
+  nachbarin: 0.92,
+  nachbarssohn: 0.78,
+  physiklehrerin: 0.93,
+  grossvater: 0.97,
+  kursjunge: 0.7,
   // historische Figuren
   mausefallenkraemer: 0.97,
   auswanderer: 0.96,
