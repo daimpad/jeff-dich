@@ -112,3 +112,9 @@ npm run film -- danke-fuers-holz --ton=/pfad/zu/Stimmen.wav   # dist/danke-fuers
 ```
 
 Regeln für den Muff und die festgelegten Sätze: [`REGELN.md`](../REGELN.md), Abschnitte 7 und 8.
+
+## Luftnummer
+
+`clips/luftnummer.jsx`, 6:57 Minuten, zeigt dieselben Bilder wie `clips/luftnummer-storyboard.jsx`. In `src/luftnummer/bilder.jsx` nennt
+`useImFilm()` für alles Bewegte den ruhenden Wert und den Wert aus der Zeit. Die Zeiten der Sätze stehen in `zeiten.js` (erzeugt), Schnitte
+und Kamerafahrten je Format in `kamera.js`. Mund, Lidschlag und Hände der Figuren kommen aus `leben.jsx`.

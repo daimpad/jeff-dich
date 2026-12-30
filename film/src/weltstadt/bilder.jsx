@@ -1,7 +1,4 @@
 import { random } from 'remotion';
-import { gesichtBei, kopfBeimSprechen } from '../../../shared/brand/figuren/rigs/mimik.js';
-import { gehen, poseFuer } from '../../../shared/brand/figuren/rigs/steuerung.js';
-import { poseFuerFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Autoproll } from '../Autoproll.jsx';
 import { Element } from '../Element.jsx';
 import { EINHEITEN } from '../Figur.jsx';
@@ -28,7 +25,7 @@ import {
   StrasseTief,
 } from './kulissen.jsx';
 import { Kreis, Rundentafel } from './kreis.jsx';
-import { useLage } from './lage.jsx';
+import { lebt, phase, useLage } from './lage.jsx';
 import * as R from './requisiten.jsx';
 import { L } from './strich.js';
 import { Fahrerplatz } from './ausstattung.jsx';
@@ -42,30 +39,6 @@ const KM = 'De biese Muff';
 const BM = 'De breide Muff';
 const ER = 'Fahrer';
 const SIE = 'Beifahrerin';
-const phase = (n) => random(`phase-${n}`) * 6;
-
-/** Im Film lebt jede Figur: Lidschläge, Blicke, kleine Kopfbewegung, Mund zur Stimme von wer. */
-const lebt = ({ film, t, spur }, n, blick, pose, wer) => {
-  if (!film) return pose;
-  const seitlich = blick === 'links' || blick === 'rechts';
-  const haltung =
-    pose === 'gehen'
-      ? gehen(t / 1.25 + phase(n))
-      : typeof pose === 'string'
-        ? (seitlich ? poseFuer : poseFuerFrontal)(n, pose)
-        : (pose ?? {});
-  const laute = wer ? spur(wer) : [];
-  const kopf =
-    (haltung.kopf ?? 0) + 1.1 * Math.sin(t * 1.3 + phase(n)) + kopfBeimSprechen(n, t, laute);
-  if (blick === 'hinten') return { ...haltung, kopf };
-  const grund = { ...haltung.gesicht, ...(wer && { auf: 0 }) };
-  return {
-    ...haltung,
-    kopf,
-    gesicht: gesichtBei(n, t + phase(n), { grund, spur: verschoben(laute, phase(n)) }),
-  };
-};
-const verschoben = (laute, um) => laute.map((l) => ({ ...l, von: l.von + um, bis: l.bis + um }));
 const P = ({ n, basis = 420, blick = 'vorn', licht = TAG, pose, wer, ...mehr }) => (
   <F {...{ n, basis, blick, licht }} pose={lebt(useLage(), n, blick, pose, wer)} {...mehr} />
 );
