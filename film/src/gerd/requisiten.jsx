@@ -451,3 +451,21 @@ export const Sprudel = (ort) => (
     <path d="M-6 -50L-6 -34M1 -51L1 -33M7 -51L7 -34" stroke="#87908e" strokeWidth={2} />
   </Teil>
 );
+
+/** Zähe Spritzer, die beim Auswürgen mitfliegen, um die Mitte verteilt */
+export const Schleim = (ort) => (
+  <Teil {...ort}>
+    <path
+      d="M-120 38C-132 20 -122 2 -102 -8C-92 10 -90 32 -102 44C-110 50 -116 46 -120 38ZM96 6C84 -12 92 -36 110 -46C122 -28 126 -4 114 8C108 14 101 13 96 6ZM-30 -40C-38 -54 -30 -68 -18 -76C-10 -62 -10 -46 -18 -38C-23 -34 -28 -36 -30 -40Z"
+      fill="#E9B628"
+      {...strich}
+    />
+    <path
+      d="M-112 32C-116 22 -112 14 -106 8M103 0C99 -12 102 -22 108 -30M-24 -46C-27 -54 -24 -60 -20 -65"
+      fill="none"
+      stroke="#F6CF73"
+      strokeWidth={5}
+      strokeLinecap="round"
+    />
+  </Teil>
+);
