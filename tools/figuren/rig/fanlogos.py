@@ -84,7 +84,7 @@ logo('mutti',setzen(Z('metal-mania','BETRAYED'),0,-10,100,24,keil=.5)+setzen(Z('
 logo('gurke',setzen(Z('metal-mania','GRIMMGURKE'),0,0,100,26,keil=.7),wurzeln(100,24,8,5,.24))
 logo('dackel',setzen(Z('rock-salt','My Dying'),-10,-13,66,19,kipp=-5)+setzen(Z('rock-salt','Dackel'),8,10,78,24,kipp=-5))
 logo('toast',setzen(Z('rubik-wet-paint','WHEN TEARS'),0,-13,92,13)+setzen(Z('rubik-wet-paint','BURN TOAST'),0,5,100,19))
-logo('kuchen',setzen(Z('metal-mania','ASCHE'),0,-11,84,22,bogen=3)+setzen(Z('metal-mania','AUF'),0,5,18,8)+setzen(Z('metal-mania','KUCHEN'),0,20,100,20,bogen=-3),[dorn(*q) for q in((46,-14,-20,30,6),(46,-6,8,24,5),(48,20,-8,30,6),(46,27,22,24,5))]+spiegeln([dorn(*q) for q in((46,-14,-20,30,6),(46,-6,8,24,5),(48,20,-8,30,6),(46,27,22,24,5))]))
+logo('kuchen',setzen(Z('metal-mania','ASCHE'),0,-11,84,22,bogen=3)+setzen(Z('metal-mania','ZU'),0,5,14,9)+setzen(Z('metal-mania','KUCHEN'),0,20,100,20,bogen=-3),[dorn(*q) for q in((46,-14,-20,30,6),(46,-6,8,24,5),(48,20,-8,30,6),(46,27,22,24,5))]+spiegeln([dorn(*q) for q in((46,-14,-20,30,6),(46,-6,8,24,5),(48,20,-8,30,6),(46,27,22,24,5))]))
 logo('dachs',setzen(Z('londrina-solid','BURY YOUR'),0,-13,70,10)+setzen(Z('metal-mania','DACHS'),0,6,100,28,keil=.4))
 logo('schmerz',setzen(Z('metal-mania','THIS IS'),0,-17,42,10)+setzen(Z('metal-mania','SCHMERZ'),0,2,100,26,keil=-.5),wurzeln(100,20,21,3,.16,False))
 # ---- Punk

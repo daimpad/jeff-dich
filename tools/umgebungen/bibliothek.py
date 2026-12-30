@@ -30,7 +30,7 @@ from vorlagen import VORLAGEN
 THEMEN = {
     'tiere': 'Tiere und Wesen', 'pflanzen': 'Pflanzen und Pilze', 'instrumente': 'Musik', 'buehne': 'Bühne und Licht', 'zeichen': 'Zeichen',
     'vulkane': 'Vulkane und Steine', 'bauten': 'Bauten', 'technik': 'Fahrzeuge und Geräte', 'einrichtung': 'Einrichtung', 'essen': 'Essen und Trinken',
-    'festival': 'Festivalplatz', 'teilhabe': 'Teilhabe', 'fundstuecke': 'Fundstücke', 'figuren': 'Figuren', 'weitere': 'Weitere',
+    'festival': 'Festivalplatz', 'teilhabe': 'Teilhabe', 'fundstuecke': 'Fundstücke', 'bands': 'Bands der Superfans', 'figuren': 'Figuren', 'weitere': 'Weitere',
 }
 
 

@@ -98,6 +98,10 @@
       "titel": "Fundstücke",
       "bereich": "gegenstaende"
     },
+    "bands": {
+      "titel": "Bands der Superfans",
+      "bereich": "gegenstaende"
+    },
     "logos": {
       "titel": "Logos",
       "bereich": "marke"
@@ -380,6 +384,22 @@
     {"id": "kassette", "titel": "Kassette mit Bandsalat", "gruppe": "fundstuecke", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/kassette_tag.svg", "nacht": "umgebungen/objekte/kassette_nacht.svg"}}]},
     {"id": "klopapier", "titel": "Klopapierrolle, angerissen", "gruppe": "fundstuecke", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/klopapier_tag.svg", "nacht": "umgebungen/objekte/klopapier_nacht.svg"}}]},
     {"id": "tampon", "titel": "Tampon, unbenutzt", "gruppe": "fundstuecke", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/tampon_tag.svg", "nacht": "umgebungen/objekte/tampon_nacht.svg"}}]},
+    {"id": "band-hobbyraum", "titel": "Aufnäher „Anarchie im Hobbyraum“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-hobbyraum_tag.svg", "nacht": "umgebungen/objekte/band-hobbyraum_nacht.svg"}}]},
+    {"id": "band-kuchen", "titel": "Aufnäher „Asche zu Kuchen“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-kuchen_tag.svg", "nacht": "umgebungen/objekte/band-kuchen_nacht.svg"}}]},
+    {"id": "band-mutti", "titel": "Aufnäher „Betrayed by Mutti“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-mutti_tag.svg", "nacht": "umgebungen/objekte/band-mutti_nacht.svg"}}]},
+    {"id": "band-dachs", "titel": "Aufnäher „Bury Your Dachs“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-dachs_tag.svg", "nacht": "umgebungen/objekte/band-dachs_nacht.svg"}}]},
+    {"id": "band-dosen", "titel": "Aufnäher „Die Kaputten Dosen“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-dosen_tag.svg", "nacht": "umgebungen/objekte/band-dosen_nacht.svg"}}]},
+    {"id": "band-gurke", "titel": "Aufnäher „Grimmgurke“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-gurke_tag.svg", "nacht": "umgebungen/objekte/band-gurke_nacht.svg"}}]},
+    {"id": "band-gully", "titel": "Aufnäher „Gullykinder“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-gully_tag.svg", "nacht": "umgebungen/objekte/band-gully_nacht.svg"}}]},
+    {"id": "band-punx", "titel": "Aufnäher „Küchenpunx“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-punx_tag.svg", "nacht": "umgebungen/objekte/band-punx_nacht.svg"}}]},
+    {"id": "band-bier", "titel": "Aufnäher „Lauwarmes Bier“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-bier_tag.svg", "nacht": "umgebungen/objekte/band-bier_nacht.svg"}}]},
+    {"id": "band-dackel", "titel": "Aufnäher „My Dying Dackel“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-dackel_tag.svg", "nacht": "umgebungen/objekte/band-dackel_nacht.svg"}}]},
+    {"id": "band-pfand", "titel": "Aufnäher „Pfandflasche“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-pfand_tag.svg", "nacht": "umgebungen/objekte/band-pfand_nacht.svg"}}]},
+    {"id": "band-rotz", "titel": "Aufnäher „Rotz am Stiel“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-rotz_tag.svg", "nacht": "umgebungen/objekte/band-rotz_nacht.svg"}}]},
+    {"id": "band-schmerz", "titel": "Aufnäher „This Is Schmerz“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-schmerz_tag.svg", "nacht": "umgebungen/objekte/band-schmerz_nacht.svg"}}]},
+    {"id": "band-toast", "titel": "Aufnäher „When Tears Burn Toast“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-toast_tag.svg", "nacht": "umgebungen/objekte/band-toast_nacht.svg"}}]},
+    {"id": "band-akkorde", "titel": "Aufnäher „Zweieinhalb Akkorde“", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/band-akkorde_tag.svg", "nacht": "umgebungen/objekte/band-akkorde_nacht.svg"}}]},
+    {"id": "aschekuchen", "titel": "Verbrannter Napfkuchen mit Asche", "gruppe": "bands", "art": "gegenstand", "bewegt": false, "teile": [], "offen": [], "varianten": [{"titel": "Bild", "fassungen": {"tag": "umgebungen/objekte/aschekuchen_tag.svg", "nacht": "umgebungen/objekte/aschekuchen_nacht.svg"}}]},
     {"id": "logo-wortmarke", "titel": "Wortmarke", "gruppe": "logos", "art": "bild", "offen": [], "varianten": [{"titel": "Wortmarke", "fassungen": {"weiss": "logos/wortmarke-weiss.svg", "gruen": "logos/wortmarke-gruen.svg"}}]},
     {"id": "logo-monogramm", "titel": "Monogramm", "gruppe": "logos", "art": "bild", "offen": [], "varianten": [{"titel": "Monogramm", "fassungen": {"weiss": "logos/monogramm-weiss.svg", "gruen": "logos/monogramm-gruen.svg"}}]},
     {"id": "vulkan-marke", "titel": "Unser Vulkan", "gruppe": "vorlagen", "art": "bild", "offen": [], "varianten": [{"titel": "Vulkan", "fassungen": {"einzeln": "szenen/vulkan.svg"}}, {"titel": "Vulkanlandschaft", "fassungen": {"einzeln": "szenen/vulkan-landschaft.svg"}}]},
