@@ -362,7 +362,9 @@ const muffBild = (t) => {
     return `mund_${watt.formen[n]}`;
   }
   if (t < 19.1) return 'selbstzufrieden_halb_rechts';
-  return t < SCHLAG - 0.3 ? 'gelangweilt_halb_rechts' : 'ertappt_vorn';
+  if (t < SATZ.holz.von) return 'gelangweilt_halb_rechts';
+  // Er nimmt den Dank ernst, bis der zweite Satz kommt
+  return t < SATZ.jeff.von + 0.3 ? 'selbstzufrieden_vorn' : 'ertappt_vorn';
 };
 
 export function Baustelle() {
@@ -370,7 +372,7 @@ export function Baustelle() {
   const format = useFormat();
   const ort = ORT[format];
   const blick = blickVon(ort);
-  const { bauen, hammer, banane, kuh, watt, fertig, jeff, finale } = SCHNITT;
+  const { bauen, hammer, banane, kuh, watt, fertig, dank, stolz, jeff, schlag, finale } = SCHNITT;
   const nah = (sek, bis, ...rest) => [blick(sek, ...rest), blick(bis - 0.001, ...rest)];
   const fahrt = {
     hoch: [
@@ -382,9 +384,12 @@ export function Baustelle() {
       blick(watt, 60, -160, 800),
       blick(fertig - 0.001, 60, -90, 520),
       blick(fertig, -20, -330, 1200),
-      blick(jeff - 0.001, -30, -310, 1110),
-      blick(jeff, -215, -200, 600),
-      blick(finale, -225, -205, 550),
+      blick(dank - 0.001, -30, -310, 1110),
+      ...nah(dank, stolz, -228, -245, 620),
+      blick(stolz, 60, -45, 500),
+      blick(jeff - 0.001, 60, -30, 400),
+      ...nah(jeff, schlag, -235, -170, 480),
+      ...nah(schlag, finale, -20, -320, 1150),
     ],
     quer: [
       blick(bauen, 0, -270, 800),
@@ -395,9 +400,12 @@ export function Baustelle() {
       blick(watt, 60, -170, 560),
       blick(fertig - 0.001, 60, -80, 340),
       blick(fertig, 0, -285, 800),
-      blick(jeff - 0.001, 0, -280, 770),
-      blick(jeff, -215, -200, 420),
-      blick(finale, -225, -205, 385),
+      blick(dank - 0.001, 0, -280, 770),
+      ...nah(dank, stolz, -285, -225, 450),
+      blick(stolz, 60, -45, 300),
+      blick(jeff - 0.001, 60, -30, 240),
+      ...nah(jeff, schlag, -255, -185, 300),
+      ...nah(schlag, finale, 0, -285, 790),
     ],
   };
   const alter = t - SCHLAG;
@@ -413,7 +421,7 @@ export function Baustelle() {
   }, 0);
   const chaos = t < fertig;
   const vorn = t >= watt && t < fertig;
-  const rede = mund(SATZ.jeff, t);
+  const rede = Math.max(mund(SATZ.holz, t), mund(SATZ.jeff, t));
   const quetsch = 1 + 0.012 * Math.sin(t * 3) + 0.12 * stufe(t, SCHLAG - 0.3, SCHLAG - 0.15);
   return (
     <Kamera

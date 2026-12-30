@@ -31,7 +31,6 @@ von selbst als `<name>-hoch` (1080 × 1920) und `<name>-quer` (1920 × 1080), je
 | `Holz`, `Brett`           | Latten, Bretter und Balken aus der Bibliothek, einzeln bewegbar, in der Strichstärke der Figuren (`Holz.jsx`)                                                                                             |
 | `Terminbild`              | Letztes Bild jedes Clips: Bühne mit Band und Publikum, davor Logo, Datum und Ort. Rund 4 s als eigene `Sequence`, `ab` startet den Sprung des Logos, `children` stehen mitten in der Menge                |
 | `Menge`                   | Dichtes Publikum von hinten in acht Reihen, `reihen` wählt aus; im `Terminbild` eingebaut (`Menge.jsx`)                                                                                                   |
-| `Termin`                  | Nur das Datum, ohne Logo; wird vom `Terminbild` abgelöst                                                                                                                                                  |
 | `gangplan()`, `gangort()` | Zeiten der Tritte für Ton und Kamera, Lage der Figur für die Kamera                                                                                                                                       |
 | `Weg`                     | Boden im Vordergrund, auf dem die Figuren stehen                                                                                                                                                          |
 | `Untertitel`              | Text im Bild, im Hochformat oben, damit die Bedienelemente der Apps ihn nicht verdecken                                                                                                                   |
@@ -84,8 +83,8 @@ Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Fol
 
 ## Danke fürs Holz
 
-`clips/danke-fuers-holz.jsx`, 25 Sekunden, die Szenen liegen in `src/danke-fuers-holz/`. Alle Zeiten stehen in `zeiten.js`; ändert sich die
-Aufnahme, genügt es, sie dort anzupassen. Schnitte, Latten und Bauteile liegen auf 120 Schlägen pro Minute, die Bassdrum schlägt bei 20,0 s. Die Stimmen liegen nicht im Repo, weil es öffentlich ist. `--ton` mischt eine Datei nach dem Rendern dazu:
+`clips/danke-fuers-holz.jsx`, 31 Sekunden, die Szenen liegen in `src/danke-fuers-holz/`. Alle Zeiten stehen in `zeiten.js`; ändert sich die
+Aufnahme, genügt es, sie dort anzupassen. Schnitte, Latten und Bauteile liegen auf 120 Schlägen pro Minute, die Bassdrum schlägt bei 23,5 s. Die Stimmen liegen nicht im Repo, weil es öffentlich ist. `--ton` mischt eine Datei nach dem Rendern dazu:
 
 ```bash
 npm run film -- danke-fuers-holz --ton=/pfad/zu/Stimmen.wav   # dist/danke-fuers-holz-hoch-ton.mp4 und -quer-ton.mp4

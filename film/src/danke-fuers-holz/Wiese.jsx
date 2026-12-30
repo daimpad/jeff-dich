@@ -253,7 +253,8 @@ function Mannschaft({ t }) {
 
 const ELFE = { hoehe: hoeheVon('elfe', BASIS) };
 const RADWEG = ((160 * Math.PI) / 2) * (ELFE.hoehe / EINHEITEN);
-const ELFE_LOS = SATZ.noch.bis + 0.15;
+// Sie zieht schon, während sie noch fragt
+const ELFE_LOS = PLOPP - 0.4;
 /** Weg der Rollstuhlfahrerin: von rechts heran, Halt für den Satz, dann mit Schwung hinaus. */
 function elfeOrt(t, { halt, zug }) {
   if (t < ELFE_LOS)
@@ -274,10 +275,10 @@ function ElfeMitSeil({ t, ort }) {
   if (t < SCHNITT.kabel || t > SCHNITT.latten + 0.2) return null;
   const x = elfeOrt(t, ort);
   const los = t >= PLOPP;
-  const spannung = stufe(t, ELFE_LOS, ELFE_LOS + 0.35);
+  const spannung = stufe(t, ELFE_LOS, PLOPP - 0.05);
   const rede = mund(SATZ.noch, t);
   const zeigt =
-    stufe(t, SATZ.noch.von - 0.1, SATZ.noch.von + 0.2) * (1 - stufe(t, SATZ.noch.bis, ELFE_LOS));
+    stufe(t, SATZ.noch.von - 0.1, SATZ.noch.von + 0.2) * (1 - stufe(t, ELFE_LOS - 0.15, ELFE_LOS));
   const ruck = los ? Math.exp(-(t - PLOPP) * 5) : 0;
   return (
     <Figur
