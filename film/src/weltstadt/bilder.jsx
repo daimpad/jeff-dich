@@ -776,7 +776,7 @@ const Vorbei = () => (
   </Innenraum>
 );
 const Schneller = () => (
-  <Blick x={760} y={760} hoehe={700} bis={{ x: 700, y: 800, hoehe: 560 }}>
+  <Blick x={760} y={760} hoehe={700} bis={{ x: 775, y: 735, hoehe: 610 }}>
     <ImKofferraum klein="laut_a" breit="gaehnt_halb_links" spalt={26} wucht={2} />
   </Blick>
 );
