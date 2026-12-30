@@ -3137,7 +3137,7 @@ export const SZENEN = [
         ],
       ],
       [
-        'Halbnah',
+        'Halbtotale',
         RundeDreiSolo,
         'Der letzte Versuch, den Saal zu leeren.',
         [['Bassistin', 'Ich mach ein Bass-Solo. Da geht jeder.', 'siegessicher']],
