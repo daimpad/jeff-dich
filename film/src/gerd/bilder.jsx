@@ -142,6 +142,22 @@ const OmaKommt = ({ x = 1110, y = 680, hoehe = 520, ruhig }) => (
     </Vulkanwiese>
   </Blick>
 );
+/* Schuss auf beide: Der Schlagzeuger zweifelt, Oma nimmt ihn beim Wort */
+const WieDeathMetal = () => (
+  <Blick x={1040} y={655} hoehe={300}>
+    <Vulkanwiese>
+      <P
+        n="schlagzeuger"
+        blick="rechts"
+        x={910}
+        y={1010}
+        basis={560}
+        pose={seite({ ...REDET, kopf: -4 }, { ...SPRICHT, braue: 0.8 })}
+      />
+      <P n="oma" blick="links" x={1160} y={1020} basis={560} pose={seite({}, TROCKEN)} />
+    </Vulkanwiese>
+  </Blick>
+);
 const Fels = ({ x = 1010, y = 680, hoehe = 720 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
@@ -170,6 +186,29 @@ const Stuhl = ({ x = 930, y = 680, hoehe = 680 }) => (
         basis={560}
         pose={seite({ kopf: 8 }, STAUNEN)}
       />
+    </Vulkanwiese>
+  </Blick>
+);
+
+/* Dieselbe Wirtin zweimal: erst mit Flasche, dann nur die Hand, die sich um den Flaschenhals schließt */
+const WIRTIN = {
+  n: 'wirtin',
+  x: 1080,
+  y: 1010,
+  basis: 540,
+  pose: tut(
+    { ...GESTE.hoch('rechts'), hand_form_rechts: 'faust' },
+    { ...SPRICHT, braue: 0.9 },
+    -0.8,
+    -5,
+  ),
+};
+const Sodbrennen = () => (
+  <Blick x={955} y={640} hoehe={350}>
+    <Vulkanwiese zustand="glut">
+      <P {...WIRTIN} haelt={{ hand: 'hand_rechts', inhalt: <R.Sprudel mass={0.6} y={6} /> }} />
+      <P {...WIRTIN} frei nurHand={{ hand: 'hand_rechts', radius: 17 }} />
+      <P n="oma" blick="rechts" x={820} y={1020} basis={540} pose={seite({}, TROCKEN)} />
     </Vulkanwiese>
   </Blick>
 );
@@ -1071,12 +1110,23 @@ export const SZENEN = [
         'Ganz nah',
         Abendkurs,
         'Auf die Frage wird Oma ganz ruhig, ohne eine Miene zu verziehen.',
+        [['Oma', 'Abendkurs. Drei Semester. Die Seminarleiterin war ein heißer Feger.']],
+      ],
+      [
+        'Halbnah, beide',
+        WieDeathMetal,
+        'Der Schlagzeuger zweifelt. Oma bleibt sachlich.',
         [
-          ['Oma', 'Abendkurs. Drei Semester. Die Seminarleiterin war ein heißer Feger.'],
-          ['Oma', 'Der Vulkan ist schwer am Sicken.'],
+          ['Schlagzeuger', 'Für mich klingt der wie jeder Death-Metal-Sänger.'],
+          ['Oma', 'Die versteh ich auch. Die singen meistens vom Wetter.'],
         ],
       ],
-      ['Detail', Mammutauge, 'Unter dem Moos: ein uraltes Auge.'],
+      [
+        'Detail',
+        Mammutauge,
+        'Unter dem Moos: ein uraltes Auge. Omas Stimme liegt schon darüber.',
+        [['Oma', 'Der Vulkan ist schwer am Sicken.']],
+      ],
       [
         'Halbtotale',
         Fels,
@@ -1093,6 +1143,16 @@ export const SZENEN = [
         Loch,
         'Sie brennt sich durch einen Gartenstuhl.',
         [['Oma', 'Das sagt ihm keiner. Wenn er weint, läuft er über.']],
+      ],
+      [
+        'Halbnah',
+        Sodbrennen,
+        'Die Wirtin will helfen und hält eine Flasche hoch.',
+        [
+          ['Oma', 'Er hat Sodbrennen. Seit der Eiszeit.'],
+          ['Wirtin', 'Sprudel?'],
+          ['Oma', 'Den macht er selber.'],
+        ],
       ],
     ],
   },

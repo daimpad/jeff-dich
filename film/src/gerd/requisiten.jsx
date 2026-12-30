@@ -415,3 +415,39 @@ export function Beute({ x, y, hoehe }) {
     </Flaeche>
   );
 }
+
+/** Sprudelflasche aus grünem Glas, halb voll, um die Stelle gezeichnet, an der die Hand sie am Hals hält */
+export const Sprudel = (ort) => (
+  <Teil {...ort}>
+    <path
+      d="M-9 -34C-8 -14 -11 4 -20 20C-29 36 -30 48 -29 62L-27 128C-26 137 -18 139 1 139C19 139 27 137 28 127L30 60C30 46 28 34 20 19C12 4 9 -14 10 -34Z"
+      fill="#2f6b52"
+      {...strich}
+    />
+    <path
+      d="M-26 44C-14 50 12 40 27 45L28 60L26 127C25 134 18 136 1 136C-17 136 -24 135 -25 127L-27 62Z"
+      fill="#4d9a7c"
+    />
+    <path d="M14 48L28 45L28 60L26 127C25 134 20 136 10 136Z" fill="#3a7d63" />
+    <path
+      d="M-28 66C-10 71 12 70 29 65L28 108C12 113 -10 113 -27 109Z"
+      fill="#e6dcc0"
+      {...fein(3)}
+    />
+    <path d="M-19 95L-6 78L-1 83L4 77L19 94Q0 99 -19 95Z" fill="#5a3b8c" {...fein(2.5)} />
+    <path d="M-20 102Q-10 98 0 102T20 101" fill="none" stroke="#2f6b52" strokeWidth={3} />
+    <path
+      d="M-14 56a3 3 0 1 0 .1 0M-3 51a2.4 2.4 0 1 0 .1 0M8 57a2.8 2.8 0 1 0 .1 0M-10 122a2.6 2.6 0 1 0 .1 0M4 119a3 3 0 1 0 .1 0"
+      fill="#d6efe2"
+    />
+    <path
+      d="M-20 36Q-16 28 -11 22"
+      fill="none"
+      stroke="#a8d8c2"
+      strokeWidth={4}
+      strokeLinecap="round"
+    />
+    <path d="M-12 -52L13 -53L13 -32Q0 -29 -12 -32Z" fill="#c9cfcd" {...fein(3)} />
+    <path d="M-6 -50L-6 -34M1 -51L1 -33M7 -51L7 -34" stroke="#87908e" strokeWidth={2} />
+  </Teil>
+);
