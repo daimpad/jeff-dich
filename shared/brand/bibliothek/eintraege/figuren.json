@@ -522,5 +522,53 @@
     "datei": "figuren/rigs/kommissar_front.svg",
     "steuerung": "figuren/rigs.html",
     "gruppe": "dorf"
+  },
+  {
+    "id": "nachbar",
+    "titel": "Nachbar aus dem Neubaugebiet",
+    "thema": "figuren",
+    "datei": "figuren/rigs/nachbar_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "nachbarin",
+    "titel": "Nachbarin aus dem Neubaugebiet",
+    "thema": "figuren",
+    "datei": "figuren/rigs/nachbarin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "nachbarssohn",
+    "titel": "Sohn aus dem Neubaugebiet",
+    "thema": "figuren",
+    "datei": "figuren/rigs/nachbarssohn_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "physiklehrerin",
+    "titel": "Physiklehrerin",
+    "thema": "figuren",
+    "datei": "figuren/rigs/physiklehrerin_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "grossvater",
+    "titel": "Großvater mit Kamm",
+    "thema": "figuren",
+    "datei": "figuren/rigs/grossvater_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
+  },
+  {
+    "id": "kursjunge",
+    "titel": "Junge mit Kursheft",
+    "thema": "figuren",
+    "datei": "figuren/rigs/kursjunge_front.svg",
+    "steuerung": "figuren/rigs.html",
+    "gruppe": "dorf"
   }
 ]
