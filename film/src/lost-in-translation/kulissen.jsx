@@ -222,7 +222,7 @@ const Wartende = () => (
 );
 /**
  * Der Einlass. runde, stelle: Stand des Traktors. hinten: Zeichnung hinter dem Zaun, children stehen davor.
- * klo: { rot, auf, darin } für die vordere Kabine. funde: sinnlose Dinge am Weg, nur für Totalen.
+ * klo: { rot, auf, darin } für die vordere Kabine, { umriss } für das, was am Ende von ihr übrig ist. funde: sinnlose Dinge am Weg, nur für Totalen.
  */
 export const Einlass = ({
   runde = 1,
@@ -243,8 +243,9 @@ export const Einlass = ({
     <Weg />
     <Flaeche>
       <Kabine n={2} x={KLO.x - 176} y={KLO.y - 4} mass={KLO.mass} dreh={-0.7} />
-      <Kabine n={1} x={KLO.x} y={KLO.y} mass={KLO.mass} dreh={0.6} {...klo} />
+      {!klo.umriss && <Kabine n={1} x={KLO.x} y={KLO.y} mass={KLO.mass} dreh={0.6} {...klo} />}
     </Flaeche>
+    {klo.umriss && <R.Umriss {...KLO} />}
     {hinten}
     <Zaun von={-14} bis={TOR.links - 18} />
     <Zaun von={TOR.rechts + 18} bis={1934} />

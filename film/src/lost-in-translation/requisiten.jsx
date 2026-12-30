@@ -1007,3 +1007,135 @@ export const Laut = ({ text, groesse = 40, farbe = '#E9B628', ...ort }) => {
     </Teil>
   );
 };
+/** Kleiner brauner Vogel, Standpunkt an den Füßen; dreh: 90 kippt nach rechts, 180 steht kopf */
+export const Vogel = ({ bauch = '#d8b98a', kleid = '#7a5636', ...ort }) => (
+  <Teil {...ort}>
+    <path
+      d="M-9 -26L-12 -2M8 -26L11 -2M-20 0L-12 -3L-4 1M3 1L11 -3L20 0"
+      fill="none"
+      {...strich}
+      strokeWidth={5}
+    />
+    <path
+      d="M-38 -48L-92 -34L-86 -48L-94 -58L-42 -70Z"
+      fill="#4d3522"
+      {...strich}
+      strokeWidth={5}
+    />
+    <path
+      d="M-48 -56Q-46 -96 -8 -104Q0 -138 32 -134Q60 -128 58 -98Q58 -84 50 -76Q48 -30 8 -23Q-34 -20 -48 -56Z"
+      fill={kleid}
+      {...strich}
+      strokeWidth={6}
+    />
+    <path d="M48 -78Q46 -34 8 -28Q-14 -27 -26 -38Q14 -40 24 -74Q36 -86 48 -78Z" fill={bauch} />
+    <path d="M-40 -66Q-16 -88 10 -74Q6 -46 -30 -42Q-36 -48 -40 -66Z" fill="#4d3522" {...duenn} />
+    <path
+      d="M-28 -60Q-12 -70 0 -66M-24 -52Q-12 -58 -4 -56"
+      fill="none"
+      stroke="#a57a4e"
+      strokeWidth={4}
+    />
+    <path d="M57 -112L80 -102L56 -94Z" fill="#E9B628" {...duenn} />
+    {/* Benommen: das Auge ist ein Kringel */}
+    <circle cx={36} cy={-108} r={12} fill="#f1e7c9" {...duenn} />
+    <path
+      d="M36 -108q4 -4 5 1q-1 6 -7 4q-6 -4 -2 -10q6 -5 11 1"
+      fill="none"
+      stroke={L}
+      strokeWidth={3}
+    />
+  </Teil>
+);
+export const Feder = ({ ...ort }) => (
+  <Teil {...ort}>
+    <path d="M-22 6Q-8 -14 24 -8Q8 10 -22 6Z" fill="#a57a4e" {...duenn} />
+    <path d="M-30 9L14 -5" stroke={L} strokeWidth={2.5} />
+  </Teil>
+);
+
+const RUSS = '#1b1a17';
+/**
+ * Was vom Klohäuschen übrig ist: verkohlter Umriss, offene Tür, Schüssel, Rauch. Maße wie `Kabine`,
+ * darin steht in der Türöffnung.
+ */
+export const Umriss = ({ darin, ...ort }) => (
+  <>
+    <Teil {...ort}>
+      <path
+        d="M-214 14L-168 -6L-150 -22L-96 -16L-40 -30L36 -18L98 -28L142 -10L206 -4L176 16L196 30L104 28L40 42L-44 30L-120 38Z"
+        fill="#24241c"
+      />
+      <path d="M-148 10L-104 0L-30 6L60 -2L132 6L96 18L10 22L-86 20Z" fill="#12120f" />
+      <Schwaden x={34} y={-190} mass={0.6} farbe="#8d9698" tief="#5c6669" />
+      <Schwaden x={8} y={-300} mass={0.85} farbe="#a9b1b0" tief="#5c6669" />
+      <Schwaden x={-104} y={-478} mass={0.6} farbe="#8d9698" tief="#5c6669" />
+      <Schwaden x={36} y={-455} mass={1.1} farbe="#a9b1b0" tief="#5c6669" />
+      <Schwaden x={118} y={-350} mass={0.6} farbe="#8d9698" tief="#5c6669" />
+      <Schwaden x={-28} y={-585} mass={1.3} farbe="#8d9698" tief="#5c6669" />
+      {/* Schüssel, unversehrt */}
+      <path d="M10 -148L70 -150L68 -84L16 -82Z" fill="#c9c4b0" {...strich} strokeWidth={6} />
+      <path
+        d="M-36 -92Q18 -104 72 -92Q70 -56 44 -44L48 -8L-12 -6L-8 -44Q-34 -58 -36 -92Z"
+        fill="#efe9d8"
+        {...strich}
+        strokeWidth={6}
+      />
+      <path d="M44 -44Q70 -56 72 -92L52 -90Q48 -60 24 -50L28 -8L48 -8Z" fill="#c9c4b0" />
+      <path d="M-42 -96Q18 -112 78 -96Q60 -82 18 -82T-42 -96Z" fill="#8d673e" {...duenn} />
+    </Teil>
+    {darin}
+    <Teil {...ort}>
+      {/* Pfosten, Dachbogen und Rohr, mit Lücken */}
+      <path
+        d="M-112 6L-108 -418L-116 -430L-92 -462L-40 -478L-30 -464L-22 -474L-26 -454L-82 -440L-90 -414L-84 -380L-86 4Z"
+        fill={RUSS}
+        {...strich}
+      />
+      <path
+        d="M112 6L106 -300L112 -330L98 -350L104 -372L90 -360L84 -384L78 -340L86 -300L84 4Z"
+        fill={RUSS}
+        {...strich}
+      />
+      <path
+        d="M22 -470L60 -462L98 -446L112 -424L100 -410L92 -428L54 -444L30 -452L38 -460Z"
+        fill={RUSS}
+        {...duenn}
+      />
+      <path
+        d="M-100 -60L-98 -390M97 -40L94 -290"
+        stroke="#4a4639"
+        strokeWidth={5}
+        strokeLinecap="round"
+      />
+      {/* Türblatt, nach links aufgeklappt, der Riegel ist noch rot */}
+      <path
+        d="M-86 -388L-152 -410L-158 -372L-150 -352L-156 6L-86 -20Z"
+        fill="#26443d"
+        {...strich}
+      />
+      <path
+        d="M-86 -388L-152 -410L-158 -372L-150 -352L-152 -270L-132 -306L-120 -250L-104 -300L-86 -262Z"
+        fill={RUSS}
+      />
+      <circle cx={-138} cy={-196} r={10} fill="#E42441" {...duenn} />
+      {/* Glut an den Bruchkanten */}
+      <path
+        d="M-40 -475L-32 -464L-25 -471M80 -376L84 -356L92 -350M24 -469L33 -463L36 -457M103 -330L108 -316M-104 -30L-98 -20L-100 -8M-156 -370L-151 -356"
+        fill="none"
+        stroke="#E42441"
+        strokeWidth={9}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M-38 -473L-32 -466M82 -372L85 -358M27 -467L33 -462M-101 -26L-98 -18"
+        fill="none"
+        stroke="#E9B628"
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+      <path d="M-184 20L-150 12L-142 24ZM118 24L160 14L168 26Z" fill="#1f5a52" {...duenn} />
+    </Teil>
+  </>
+);
