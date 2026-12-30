@@ -40,13 +40,14 @@ def dose(T,x,y,s=1,w=0,kx=1):
     q=lagen(x,y,w,kx); z=lambda p:q([(u*s,v*s,e) for u,v,e in pts(p)])
     T.fl('druck2',z('-15,-24! -14,-10 -9,-2! -15,8 -14,24! 0,29 14,25! 15,12 9,4! 16,-6 14,-23! 0,-19'),2.2).fl('metall',z('-15,-24! -10,-29 0,-31 11,-29 15,-24! 8,-20 0,-19 -8,-20'),2)
     T.f('druck1',z('-10,-3! 9,-1! 8,5! 15,10! 14.6,15! -14.6,14! -14,9!')).ls([z('-9,-2 -2,0 3,-3'),z('9,4 2,6 -2,4'),z('-3,-26 3,-27 5,-25')],1.5); return T
-def loeffel(T,x,y,l,w,kx=1):
-    q=lagen(x,y,w,kx); T.fl('holz',q(f'-3,{-l*.2}! 3,{-l*.2}! 3.6,{l*.5}! 0,{l*.54} -3.6,{l*.5}!'),2).fl('holz',q(f'-3,{-l*.2}! -11,{-l*.3} -11,{-l*.46} 0,{-l*.54} 11,{-l*.46} 11,{-l*.3} 3,{-l*.2}!'),2).f('holz_s',q(f'-6,{-l*.3} -6,{-l*.42} 0,{-l*.47} 6,{-l*.42} 6,{-l*.3} 0,{-l*.25}'))
-def topflappen(T,x,y,s=1,kx=1):
-    """Topflappen in Herzform mit Aufhaenger"""
+def aschekuchen(T,x,y,s=1,kx=1):
+    """verbrannter Napfkuchen auf dem Teller, mit Asche statt Puderzucker"""
     q=lagen(x,y,0,kx); z=lambda p:q([(u*s,v*s,e) for u,v,e in pts(p)])
-    T.ls([z('0,-13 -6,-24 0,-29 6,-24 0,-13')],4.6).s('druck1',[z('0,-13 -6,-24 0,-29 6,-24 0,-13')],2.2)
-    T.fl('rot',z('0,-13! 7,-23 20,-23 25,-11 22,4 10,17 0,26! -10,17 -22,4 -25,-11 -20,-23 -7,-23'),2.4).s('druck1',[z('-1,-7 7,-16 17,-16 19,-7 16,2 8,11 0,18 -8,11 -16,2 -19,-7 -17,-16 -7,-16')],1.8)
+    T.fl('druck1',z('-46,20! 0,24 46,20! 40,29 0,33 -40,29'),2.2).ls([z('-34,26 0,29 34,26')],1.3)
+    T.fl('kohle',z('-36,20! -37,6 -30,-8 -18,-17 0,-20 18,-17 30,-8 37,6 36,20! 0,24'),2.6).f('kohle_s',z('22,-14 30,-8 37,6 36,20! 22,22! 27,8'))
+    T.ls([z('-25,-8 -29,6 -26,20'),z('-9,-10 -11,6 -9,21'),z('9,-10 11,6 9,21'),z('25,-8 29,6 26,20')],1.6)
+    T.fl('druck1',z('-31,-7! -20,-19 0,-23 20,-19 31,-7! 27,0 23,-5 18,-7! 15,4 11,5 9,-6! 2,-8 -4,-6! -6,9 -11,9 -12,-5! -18,-7 -22,2 -27,1!'),2.2).fl('kohle_s',z('-9,-18 0,-20.5 9,-18 0,-15.5'),1.6)
+    for u,v,k in((-41,12,1.8),(-44,17,1.3),(42,13,1.6),(38,17,1.2)): T.k('druck1',*z(f'{u},{v}')[0][:2],k*s,0)
 def dackel(T,x,y,s=1,w=0,kx=1,m=1,farbe='druck1'):
     """Dackel im Profil, der sich theatralisch hinlegt"""
     q=lagen(x,y,w,kx,m); z=lambda p:q([(u*s,v*s,e) for u,v,e in pts(p)])
@@ -72,9 +73,9 @@ def spitze(t,p,b,farbe):
     t.fl(farbe,[(*L[0][:2],1)]+L[4:-1:4]+[(*q[-1],1)]+R[4:-1:4][::-1]+[(*R[0][:2],1)],2.6); t.f(farbe+'_s',[(*R[0][:2],1)]+R[3:-1:4]+[(*q[-1],1)]+[((x*.62+X*.38),(y*.62+Y*.38),0) for (x,y,_),(X,Y,_) in list(zip(R,L))[3:-1:4][::-1]]+[(R[0][0]*.62+L[0][0]*.38,R[0][1]*.62+L[0][1]*.38,1)])
 
 # ================================================================ Punkfan: lang und duenn, Kutte voller Aufnaeher, Kappe mit Loch fuer den Iro, alles frisch gekauft
-palette('punkfan',dict(kutte=.72,iro=.7,kamm=.68,kappe_=.7,karo_=.7),haut='#F0BE9C',haar='#6B4A33',iris='#3E7C5A',lippen='#C0705E',top='#F1E9D6',hose='#34323E',kutte='#47698F',kutte_h='#7C9DBF',iro='#7FD13B',kamm='#D92B6A',kappe_='#24222C',karo_='#C22F44',karo='#1D1B25',
- stiefel='#7A1F2B',gurt='#1D1B25',druck1='#F3ECDA',druck2='#E42441',tinte='#1D1B25',gelb='#E9B628',lila='#8300E9',gruen_='#1E6B3C',rot='#E42441',orange='#E8772E',tuerkis_='#2E9C96',brand='#E58B78',faden='#F3ECDA',zettel='#F6F1E4',backe='#E58B78',knopf='#C9CDD3')
-PAL['punkfan']['haar_s_s']='#3A271B'
+palette('punkfan',dict(kutte=.72,iro=.7,kamm=.68,kappe_=.7,karo_=.7),haut='#FB9F3C',haar='#A81F5C',iris='#2E7F8C',lippen='#B9552E',top='#F1E9D6',hose='#34323E',kutte='#47698F',kutte_h='#7C9DBF',iro='#7FD13B',kamm='#D92B6A',kappe_='#24222C',karo_='#C22F44',karo='#1D1B25',
+ stiefel='#7A1F2B',gurt='#1D1B25',druck1='#F3ECDA',druck2='#E42441',tinte='#1D1B25',gelb='#E9B628',lila='#8300E9',gruen_='#1E6B3C',rot='#E42441',orange='#E8772E',tuerkis_='#2E9C96',brand='#DE4B3C',faden='#F3ECDA',zettel='#F6F1E4',backe='#DE4B3C',knopf='#C9CDD3')
+PAL['punkfan']['haar_s_s']='#5E1236'
 KU='38,306! 60,318 84,324! '; KUTTE_ARM='84,324! 100,331 107,344 104,360 98,380'; KUTTE_REST='95,404 99,430 95,470 93,510 98,560! 74,574 52,577! 47,520 48,450 45,380'
 def kutte_vorn(T,g_):
     """eine Haelfte der offenen Weste mit ausgefranstem Armloch, Kragen und Brusttasche"""
@@ -98,26 +99,51 @@ def kappe_punk(t):
     """Kappe mit hochgeklapptem Schirm, darauf das Lieblingslogo, dahinter der Iro"""
     for p,b in(('-30,176 -60,132 -90,94',24),('30,176 62,128 94,96',24),('-24,170 -44,112 -70,54',26),('24,170 46,110 74,60',26),('-9,168 -14,96 -26,30',26),('9,168 20,96 30,32',26)): stachel(t,p,b)
     for p,b in(('-36,178 -62,146 -92,116',26),('36,178 64,144 96,120',26),('-28,172 -54,122 -82,74',29),('28,172 56,122 88,80',29),('-18,168 -34,106 -52,42',30),('18,168 36,104 60,46',30),('-1,168 2,98 -4,26',32)): stachel(t,p,b)
+def zottelrand(p,n,tief):
+    """offene Linie mit Haarspitzen: wechselnd lange Zacken nach links in Laufrichtung"""
+    q=abtasten(p,8); d=[0]
+    for u,v in zip(q,q[1:]): d.append(d[-1]+math.dist(u,v))
+    aus=[]
+    for i in range(2*n+1):
+        w=d[-1]*i/(2*n); j=max(k for k in range(len(q)-1) if d[k]<=w+1e-9); l=d[j+1]-d[j]+1e-9; f_=(w-d[j])/l
+        x,y=q[j][0]+(q[j+1][0]-q[j][0])*f_,q[j][1]+(q[j+1][1]-q[j][1])*f_
+        if i%2: h=tief*(.75+.5*((i*7)%5)/4); x+=(q[j+1][1]-q[j][1])/l*h; y+=-(q[j+1][0]-q[j][0])/l*h+tief*.55
+        aus.append((x,y,1))
+    return aus
+def punk_ohr(t,f):
+    """grosses rundes Segelohr"""
+    t.fl('haut',f('38,222! 47,209 60,205 71,211 74,224 68,237 60,246 54,256 45,259 38,254!')).f('haut_s',f('46,228! 52,217 62,214 66,223 60,233 53,240 48,246!')).ls([f('45,226 52,214 63,212 67,222 62,232'),f('52,226 58,227 56,235 50,239')],1.6)
+def kotelette(t,f):
+    """buschige Kotelette vom Ohr bis kurz vor den Mundwinkel"""
+    aussen=zottelrand('40,226 45,246 46,268 41,290 31,308 20,317',8,8.5)
+    q=[(37,212,1)]+aussen+[(17,307,1),(24,298,0),(27,284,0),(25,270,0),(31,254,0),(32,236,0),(31,212,1)]
+    t.fl('haar',f(' '.join(f'{x:.1f},{y:.1f}'+('!' if c else '') for x,y,c in q)),2.6)
+    t.ls([f(z) for z in('36,226 39,244 38,258','34,250 39,268 36,284','31,268 34,284 28,300','40,262 41,276 38,290','27,292 25,302 20,309')],1.4)
 def punk_basis(t):
-    kappe_punk(t); ohr(t,41,240,1.2,1.2)
-    schaedel(t,41,305,17,240,ohren=False)
-    t.f('haar_s','-41,206! -41.5,232 -39,246! -33,236 -33,210!').f('haar_s','41,206! 41.5,232 39,246! 33,236 33,210!')
-    # Sonnenbrand quer ueber Nase und Wangen
-    t.f('brand','-33,257 -26,252 -14,254 -7,247 3,244 12,247 18,254 30,251 36,256 33,265 22,267 12,264 2,267 -8,264 -20,268 -31,265')
+    kappe_punk(t)
+    for f in beidseits: punk_ohr(t,f)
+    t.fl('haut','-41,206! -42,240 -41,268 -36,294 -24,313 -9,322 4,323 18,319 32,304 40,276 42,240 41,206!').sch('haut_s',(('40.5,262 38,284 30,306 17,319 3,323 -10,322 -24,313',7)))
+    for f in beidseits: kotelette(t,f)
+    # Sonnenbrand auf den Wangen
+    t.f('brand','-31,259 -24,253 -14,256 -12,264 -19,270 -28,268').f('brand','20,254 26,250 32,254 31,261 24,262')
     t.fl('kappe_','-50,214! -54,186 -42,162 -14,150 16,150 44,162 56,186 52,214! 2,206').sch('kappe__s',(('44,162 56,186 52,212'),9))
     t.fl('kappe_','-52,216! -60,190 -56,166! -30,156 0,153 32,156 58,166! 62,190 54,216! 28,208 2,206 -26,208',2.6).fl('gelb','-49,209! -55,190 -51,172! -28,162.5 0,160 30,162.5 53,172! 57,190 51,209! 28,202 2,200 -26,202',1.6)
     logo(t,'akkorde',2,183,74,'tinte')
     for x,y,f_ in((-57,206,'rot'),(59,202,'tuerkis_')): anstecker(t,x,y,5.6,f_,'druck1')
 def punk_nase(t):
-    t.l('0,240 -4,252 -9,264 -6,271 3,273 11,270 12,263',2.4).f('haut_s','-5,268.5! 3,266 10,268! 4,272')
-    t.s('druck1',['-3,254 1,257','5,250 8,254'],2)
+    """sehr lange, weiche Nase, die sich zur Seite legt, mit dicker verbrannter Spitze"""
+    t.f('haut','-4,234! 8,234! 8,248 11,257 20,264 31,270 34,281 30,293 19,299 8,296 2,287 1,278 -4,270 -8,260 -8,248')
+    t.f('brand','3,277 10,268 22,265 31,270 34,281 30,293 19,299 8,296 2,287').f('haut_s','4,290! 14,288 25,289 32,287! 29,294 19,298 9,295')
+    t.l('-4,236 -8,248 -8,260 -4,270 1,278 2,287 8,296 19,299 30,293 34,281 31,270 20,264 11,257',2.7).l('10,242 8,248 11,257',2)
+    t.l('9,289 11,285.5 15,286 16,290',2.2).l('22,290 23,286 27,285.5 29,289',2.2).s('druck1',['9,277 13,272 18,270.5'],2.6)
+    t.ls(['-6,253 -1,256 5,254','-5,260 1,263 8,260','0,268 6,268 11,263'],1.3)
 def punk_davor(t):
     # Flaum, der ein Schnurrbart sein soll, Nadel und Ring im Ohr, Preisschild an der Kappe
-    t.s('haar',['-9,276.5 -11,279.5','-5,277 -6.5,280','0,277.4 0,280.4','5,277.2 5.6,280','10,276.6 12,279.4'],1.6)
-    ringe(t,'metall',53,254,4,5,2.2); t.l('-52,250 -56,262 -50,276 -46,264 -50,252',3.6).s('metall',['-52,250 -56,262 -50,276 -46,264 -50,252'],1.8)
-    t.l('56,176 74,186 80,200',2.4).fl('zettel','70,203! 79,195! 92,200! 93,228! 71,230!',2.2).k('linie',80.5,203,1.8,0); logo(t,'neu',82,217,16,'rot',-3)
-MERKMAL['punkfan']=lambda t:[t.k('haut_s',x,y,1.6,0) for x,y in((-27,271),(-21,274),(-30,276),(29,270),(23,274))]
-gesicht('punkfan',punk_basis,punk_nase,41,305,238,mund=(2,287,15.5),augen=A(rechts=(-18,238,12.6,10),links=(21,237.4,12,10)),iris=5.2,blick=(.4,-1.6),brauen=A(rechts=(-33,-7,221,4),links=(36,11,220,4)),brauenbogen=6,brauenfarbe='haar',davor=punk_davor)
+    t.s('haar',['-13,293 -17,296','-7,293.5 -9,297.5','-1,294 -1.6,298'],1.6)
+    ringe(t,'metall',52,257,4,5,2.2); t.l('-62,226 -68,240 -62,254 -57,242 -60,228',3.6).s('metall',['-62,226 -68,240 -62,254 -57,242 -60,228'],1.8)
+    t.l('56,176 74,170 84,178',2.4).fl('zettel','74,181! 83,173! 96,178! 97,206! 75,208!',2.2).k('linie',84.5,181,1.8,0); logo(t,'neu',86,195,16,'rot',-3)
+MERKMAL['punkfan']=lambda t:[t.k('haut_s',x,y,1.8,0) for x,y in((-13,226),(13,224),(17,229),(-10,313),(9,315))]
+gesicht('punkfan',punk_basis,punk_nase,41,322,238,mund=(-1,305,14.5),augen=A(rechts=(-19,238,14,12.6),links=(20,240,11.4,9.4)),iris=5.2,blick=(.6,-1.4),brauen=A(rechts=(-35,-7,219,5.4),links=(35,11,223,5.4)),brauenbogen=7,brauenfarbe='haar',davor=punk_davor)
 BAENDER=(('rot','gelb'),('druck1',None),('lila','iro'),('gelb',None),('tuerkis_','druck1'),('orange',None))
 def festivalbaender(P,n=6,ab=.04,weite=.155):
     """Stoffbaender vom Handgelenk den Unterarm hinauf; P(u,v): u quer von innen nach aussen, v von oben nach unten"""
@@ -160,7 +186,10 @@ def punk_h(T):
         for x,y in((14,325),(30,324),(45,322)): X=g_(f'{x},{y}')[0][0]; T.fl('metall',f'{X-4},{y+5}! {X},{y-6}! {X+4},{y+5}!',1.6)
 hinten('punkfan','m',punk_h,ohne_taschen=True)
 def punk_kopf_h(t):
-    schopf(t,41,176,284,240,'haar_s',1.05); q=pts('0,150 26,152 46,164 56,188 52,218! 28,225 0,227'); 
+    for f in beidseits: # Segelohren und die Spitzen der Koteletten schauen seitlich hervor
+        t.fl('haut',f('36,222! 47,209 60,205 71,211 74,224 68,237 60,246 54,256 45,259 36,254!')).ls([f('46,226 50,238 46,250')],1.5)
+        t.fl('haar',f(' '.join(f'{x:.1f},{y:.1f}!' for x,y,c in [(30,240,1)]+zottelrand('38,240 45,254 43,270 34,288',4,8)+[(24,284,1)])),2.4)
+    schopf(t,41,176,284,240,'haar_s',1.05,ohren=False); q=pts('0,150 26,152 46,164 56,188 52,218! 28,225 0,227'); 
     t.fl('kappe_',q+[(-x,y,c) for x,y,c in reversed(q) if x]).sch('kappe__s',(('46,164 56,188 52,216'),9))
     t.fl('kappe_','-56,190! -60,172 -56,160! -44,156! -46,180!',2.2).fl('kappe_','56,190! 60,172 56,160! 44,156! 46,180!',2.2)
     # Verschluss mit Oeffnung, darin die Haut
@@ -173,14 +202,23 @@ def s_punk(t,m):
     for p,b in(('158,170 190,142 224,122',24),('144,160 174,116 204,76',26),('128,154 142,96 160,40',27),('108,154 108,96 108,38',27)): stachel(t,m(p),b)
     for p,b in(('162,176 192,158 226,146',26),('152,164 186,128 220,100',29),('136,156 160,106 184,56',31),('118,152 128,92 134,32',32),('98,156 92,102 82,52',30)): stachel(t,m(p),b)
     s_kurz(t,m,linien=False); t.f('haar_s',m('128,226! 134,226! 150,224! 152,240! 156,252! 172,238 183,212 184,200! 150,200 126,200!'))
-    s_ohr(t,m)
+    t.fl('haut',m('131,216! 126,200 134,186 150,184 163,195 164,212 155,230 144,244 134,243 131,230'),2.6).f('haut_s',m('140,212! 141,200 150,195 156,204 153,218 146,228 142,226!')).ls([m('136,204 142,193 153,193 158,205 152,221 145,232')],1.5)
     t.fl('kappe_',m('72,194! 68,170 84,150 122,142 160,149 183,170 188,204! 156,204 112,198')).sch('kappe__s',(m('160,149 183,170 188,202'),9))
     # Schirm steht hoch, von der Seite nur schmal
     t.fl('kappe_',m('70,196! 58,178 54,156 60,140! 68,142! 70,160 78,182 88,196!'),2.6).fl('gelb',m('66,186! 59,170 58,154 61,146! 57,150 53,162 58,180!'),1.4)
     anstecker(t,*m('112,178')[0][:2],6,'rot','druck1'); anstecker(t,*m('130,172')[0][:2],6.6,'tuerkis_','druck1'); logo(t,'punx',*m('154,186')[0][:2],38,'gelb',6)
     t.l(m('146,240 142,252 148,266 152,254 148,242'),3.6).s('metall',[m('146,240 142,252 148,266 152,254 148,242')],1.8)
     t.l(m('176,196 190,206 194,218'),2.4).fl('zettel',m('184,220! 194,213! 206,218! 206,244! 185,245!'),2.2); logo(t,'neu',*m('195.5,233')[0][:2],15,'rot',-3)
-SEITMAL['punkfan']=lambda t,m:(t.f('brand',m('63,232! 72,228 88,228 102,234 108,242! 98,250 84,248 72,244 62,240!')),t.s('haar',[m('68,246 66,249'),m('73,247 72,250'),m('78,247 78,250')],1.5),[t.k('haut_s',*m(q)[0][:2],1.5,0) for q in('94,254','102,252','98,259')])
+def punk_seitmal(t,m):
+    """von der Seite: die lange Nase, davor die Kotelette vom Ohr zum Kiefer"""
+    t.f('brand',m('80,232 90,229 100,234 101,243 92,247 82,243'))
+    t.f('haut',m('70,208! 65,212 56,224 44,230 32,229 21,221 11,223 6,233 10,246 22,252 38,253 54,252 69,248! 76,240 76,222'))
+    t.f('brand',m('33,229 21,221 11,223 6,233 10,246 22,252 31,252.6 28,241')).f('haut_s',m('10,246! 22,252 38,253 54,252 69,248! 56,245 38,247 22,246'))
+    t.l(m('68,206 65,212 56,224 44,230 32,229 21,221 11,223 6,233 10,246 22,252 38,253 54,252 69,248'),2.8).s('druck1',[m('17,228 21,228 25,231')],2.4).ls([m('8,236 12,232 13,227')],1.8).ls([m('55,227 57,235'),m('49,230 50,237'),m('43,232 43,238')],1.3)
+    aussen=zottelrand('138,226 137,246 129,262 114,274 98,279',7,8)
+    t.fl('haar',m(' '.join(f'{x:.1f},{y:.1f}'+('!' if c else '') for x,y,c in [(133,208,1)]+aussen+[(99,270,1),(106,262,0),(110,250,0),(116,236,0),(120,208,1)])),2.6)
+    t.ls([m(z) for z in('126,216 127,232 122,246','132,230 130,246 122,258','120,244 116,258 106,270','126,258 118,268 108,274')],1.4)
+SEITMAL['punkfan']=punk_seitmal
 def t_punk(T):
     s_top(T,'m'); logo(T,'dosen',76,408,44,'druck2',4,.6); dose(T,76,470,.9,-10,.62)
     T.fl('gurt','62,545! 100,556 158,555 195,543! 195,566! 158,578 100,579 62,568!',2.2)
@@ -196,8 +234,8 @@ f=F['punkfan']; f['manschette']=festivalbaender(unterarmmass(' '.join(f['unterar
 
 # ================================================================ Corefan: breit und weich, riesiges Shirt mit unlesbarem Logo, Kappe, Scheitelpony, Strumpf mit Dachs
 palette('corefan',dict(flanell=.7,kappe_=.7,strumpf=.7,pink=.74,shorts=.74),haut='#8FC4C2',haar='#26222E',iris='#8300E9',lippen='#6B3A78',top='#322F3D',hose='#8FC4C2',shorts='#5A5B4A',saum='#6E6F5B',flanell='#C22F44',karo='#1D1B25',pink='#F06CA8',druck1='#F3ECDA',druck2='#E42441',tinte='#1D1B25',
- kappe_='#4A2A7A',strumpf='#1F1D27',holz='#C99A5E',rot='#E42441',gelb='#E9B628',lila='#8300E9',tuerkis_='#2E9C96',faden='#F3ECDA',schluessel='#E9B628',lidton='#1D1B25',kajal='#1D1B25',orange='#E8772E',iro='#7FD13B',weiss='#FFFFFF')
-PAL['corefan'].update(holz_s='#9A6F3C',hose_s=PAL['corefan']['haut_s'],kappe='#F3ECDA',kappe_s='#C9BFA8',schuh1='#F06CA8',schuh2='#F06CA8',schuh3='#F06CA8',schuh1_s='#B04A7A',schuh2_s='#B04A7A',schuh3_s='#B04A7A',sohle='#F3ECDA',sohle_s='#C9BFA8'); PAL['corefan'].pop('stiefel')
+ kappe_='#4A2A7A',strumpf='#1F1D27',kohle='#6B4A44',rot='#E42441',gelb='#E9B628',lila='#8300E9',tuerkis_='#2E9C96',faden='#F3ECDA',schluessel='#E9B628',lidton='#1D1B25',kajal='#1D1B25',orange='#E8772E',iro='#7FD13B',weiss='#FFFFFF')
+PAL['corefan'].update(kohle_s='#3E2A2A',hose_s=PAL['corefan']['haut_s'],kappe='#F3ECDA',kappe_s='#C9BFA8',schuh1='#F06CA8',schuh2='#F06CA8',schuh3='#F06CA8',schuh1_s='#B04A7A',schuh2_s='#B04A7A',schuh3_s='#B04A7A',sohle='#F3ECDA',sohle_s='#C9BFA8'); PAL['corefan'].pop('stiefel')
 KX=.8
 def karomuster(T,linien,quer_):
     T.s('karo',linien,7).s('karo',quer_,7)
@@ -212,13 +250,13 @@ def paesse(T):
     for x,y,w,f_,n in((-58,664,9,'gelb','dackel'),(-44,672,-7,'druck1','fan'),(-52,680,2,'tuerkis_','toast')):
         q=lagen(x,y,w,KX); T.l([(-50,596,0),*q('0,-30')],3.6).s('rot',[[(-50,596,0),*q('0,-30')]],1.8); T.fl(f_,q('-18,-30! 18,-30! 18,30! -18,30!'),2).f('tinte',q('-18,-30! 18,-30! 18,-21! -18,-21!')); logo(T,n,x,y+4,32,'tinte' if f_!='tuerkis_' else 'druck1',w,KX)
 def core_extra(T):
-    weit(T,612); logo(T,'mutti',0,430,112,'druck1',0,KX)
-    loeffel(T,0,520,96,42,KX); loeffel(T,0,520,96,-42,KX); topflappen(T,0,520,1.05,KX)
+    weit(T,612); logo(T,'kuchen',0,441,128,'druck1',0,KX)
+    aschekuchen(T,0,525,1.04,KX)
     T.fl('top','-42,306! -30,328 0,342 30,328 42,306! 50,314! 36,340 0,356 -36,340 -50,314!',2.3)
     # Kropfband aus Leder mit Ring, darunter eine Kugelkette
     T.fl('tinte','-25,299! 0,309 25,299! 26,309! 0,322 -26,309!',2); ringe(T,'metall',0,318,5,6,2.4)
     flanell_vorn(T); paesse(T)
-def core_haar(t,lang_=404):
+def core_haar(t,lang_=388):
     """langes glattes Haar mit gefaerbten Balken wie ein Waschbaerschwanz"""
     for g_ in beidseits:
         t.fl('haar',g_(f'30,176! 58,192 70,226 74,262 86,290! 78,292 80,322 92,348! 80,348 78,376 84,{lang_}! 66,{lang_-14}! 58,{lang_+8}! 48,{lang_-12}! 40,{lang_-2}! 36,330 34,250')).ls([g_(f'56,214 66,290 66,{lang_-24}'),g_(f'46,230 52,310 52,{lang_-20}')],1.4)
@@ -249,7 +287,7 @@ def stulpen(P,n=4):
         for i in range(n): v=.24+i*.2; t.s('pink',[[(*P(.02,v),0),(*P(.5,v+.05),0),(*P(.98,v),0)]],6)
         festivalbaender(P,2,.68,.17)(t)
     return z
-def core_oberarm(t,s,vorn,m): logo(t,'gurke' if s=='links' else 'kuchen',102,424,44,'druck1' if s=='links' else 'pink',74*m,.66,m)
+def core_oberarm(t,s,vorn,m): logo(t,'gurke' if s=='links' else 'mutti',102,424,44,'druck1' if s=='links' else 'pink',74*m,.66,m)
 def core_schiene(t,s,vorn,m):
     # Kniestrumpf mit Bund und Logo, hochkant
     t.fl('strumpf','36,806! 64,812 88,806! 88.5,846 86.5,866 89,881! 66,886 42,881! 41,850',2.4).fl('pink','35,804! 64,811 89,804! 89.5,816! 64,823 36,816!',2); logo(t,'dachs',65,852,50,'druck1',84*m,.62,m)
@@ -282,7 +320,7 @@ def s_core(t,m):
     logo(t,'schmerz',*m('91,174')[0][:2],34,'druck1',-4,.72); t.fl('kappe_',m('74,186! 50,184 28,188 14,194! 16,201! 44,200 76,202 100,204!'),2.6).f('kappe__s',m('16,201! 44,200 76,202 100,204! 80,198 44,195 15,197!'))
 SEITMAL['corefan']=lambda t,m:(t.k('backe',*m('96,240')[0][:2],8,0,5.6),t.l(m('97,217 104,214 109,208'),3).l(m('80,224.6 88,224.6 95,220'),2),t.l(m('66,241 62,246 66,250 71,247'),3.8).s('metall',[m('66,241 62,246 66,250 71,247')],1.9),t.k('metall',*m('76,268')[0][:2],2.2,1.2))
 def core_seite(T):
-    logo(T,'mutti',88,430,64,'druck1',3,.62); loeffel(T,84,522,82,36,.5); loeffel(T,84,522,82,-36,.5); topflappen(T,84,522,.9,.55)
+    logo(T,'kuchen',88,438,80,'druck1',3,.6); aschekuchen(T,85,520,.95,.56)
     T.fl('tinte','90,302! 118,312 150,300! 152,310! 120,324 92,314!',2)
 def core_vor(T):
     s_weit(612,core_seite)(T)

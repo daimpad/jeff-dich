@@ -102,7 +102,7 @@ den Beinen folgt, auch im Sitzen.
 - Eigene Gruppe: `crew-1` bis `crew-5`, Jugendliche von 10 bis 16 in sehr weiter Kleidung.
 - Reisende (`tools/figuren/rig/reisende.py`): `pilotin`, `zahnputzer` (Mann im Schlafanzug), `braut` (Kleid) und `braut-2` (Anzug).
 - „Der Reifen“ (`tools/figuren/rig/ufofamilie.py`): Ufo-Familie `ufomutter` (dritter Arm mit Becher), `ufovater` (drittes Auge), `ufokind` (Fühler), alle in Socken und Sandalen, dazu die Sonderkommission `kommissarin` und `kommissar`.
-- Superfans (`tools/figuren/rig/fans.py`): `punkfan` (Kutte, Iro durch die Kappe, Preisschild) und `corefan` (weites Shirt, Kappe, Kniestrümpfe), Mitte 20, von Kopf bis Fuß in
+- Superfans (`tools/figuren/rig/fans.py`): `punkfan` (Schwabe, lange schiefe Nase, Koteletten, Kutte, Iro durch die Kappe, Preisschild) und `corefan` (Shirt „Asche auf Kuchen“, Kappe, Kniestrümpfe), Mitte 20, von Kopf bis Fuß in
   Fankleidung erfundener Bands. Himmeln Musik an und verstehen nichts davon, reden in Klischees, sind liebenswert.
 - Rock und Schürze haben im Profil zwei Zeichnungen (`data-haltung`), beim Sitzen liegen sie auf den Oberschenkeln.
 - Hund, Katze und Dorfschrat sind Elemente der Bibliothek: `dorfhund`, `dorfkatze`, `dorfschrat`.
