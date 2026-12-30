@@ -478,7 +478,7 @@ const Warum = () => (
   </Blick>
 );
 const Gelaechter = () => {
-  const { film, t } = useSpiel();
+  const { film, t, zug } = useSpiel();
   // Erst Stille, dann lacht der kleine zwei Sekunden, der breite fünf
   const lacht = (von, bis) => film && t > von && t < bis;
   const [k, b] = [lacht(1.15, 3.15), lacht(1.6, 6.55)];
@@ -500,7 +500,10 @@ const Gelaechter = () => {
         ? 'ratlos_halb_rechts'
         : 'gelangweilt_vorn';
   return (
-    <Blick quer={[630, 840, 310]} hoch={[680, 840, 560]}>
+    <Blick
+      quer={[630, 840, 310]}
+      hoch={film ? [zug(705, 505, 2.5, 3.5), 850, 620] : [680, 840, 560]}
+    >
       <Tor still runde={1} stelle={0.97}>
         <Klein
           x={745}
@@ -1181,15 +1184,18 @@ const FuenfPaar = () => {
     </Blick>
   );
 };
-const Fremder = () => (
-  <Blick quer={[700, 780, 380]} hoch={[620, 760, 640]}>
-    <Tor runde={4} stelle={0.4}>
-      <Fan pose={tut(GESTE.winken('rechts'), FREUDE, 0.6)} />
-      <Steht bild="beleidigt_vorn" />
-      <Breit x={880} y={935} bild="eingenickt_vorn" />
-    </Tor>
-  </Blick>
-);
+const Fremder = () => {
+  const { film, zug } = useSpiel();
+  return (
+    <Blick quer={[700, 780, 380]} hoch={film ? [zug(620, 850, 7, 7.7), 760, 640] : [620, 760, 640]}>
+      <Tor runde={4} stelle={0.4}>
+        <Fan pose={tut(GESTE.winken('rechts'), FREUDE, 0.6)} />
+        <Steht bild="beleidigt_vorn" />
+        <Breit x={880} y={935} bild="eingenickt_vorn" />
+      </Tor>
+    </Blick>
+  );
+};
 const MaeherKommt = () => {
   const { film, t, zug } = useSpiel();
   const kommt = zug(0, 1, 0, 1.3);
@@ -1652,10 +1658,13 @@ const Unboxing = () => (
   </Blick>
 );
 const Atmet = () => {
-  const { film, t } = useSpiel();
+  const { film, t, zug } = useSpiel();
   const atem = film ? 9 * Math.sin(t * 3.4) : 0;
   return (
-    <Blick quer={[940, 720, 420]} hoch={[985, 680, 860]}>
+    <Blick
+      quer={[940, 720, 420]}
+      hoch={film ? [zug(960, 1110, 2.3, 2.8), 680, 860] : [985, 680, 860]}
+    >
       <Tor runde={5} voll={false} ohneTrecker>
         <R.Postauto x={1500} y={940} mass={0.9} />
         <R.Karton x={960} y={925} b={300 + atem} h={250 + atem} t={76} />
@@ -1739,10 +1748,13 @@ const Hieven = () => {
   );
 };
 const VorsichtGlas = () => {
-  const { zug } = useSpiel();
+  const { film, zug } = useSpiel();
   const rollt = zug(1, 0, 0, 0.35);
   return (
-    <Blick quer={[680, 830, 340]} hoch={[700, 810, 640]}>
+    <Blick
+      quer={[680, 830, 340]}
+      hoch={film ? [zug(640, 770, 2.9, 3.4), 810, 640] : [700, 810, 640]}
+    >
       <Tor runde={6} stelle={0.72}>
         <R.Karton
           x={720 + 260 * rollt}
