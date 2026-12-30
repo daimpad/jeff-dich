@@ -10,6 +10,7 @@ import { lichtFuer, lichtfilter, schattenlage } from '../../../shared/brand/figu
 import { Element } from '../Element.jsx';
 import { EINHEITEN, Figur } from '../Figur.jsx';
 import { Kamera } from '../Kamera.jsx';
+import { Fundstueck } from '../fundstuecke.jsx';
 import { LEUTE } from '../Menge.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Umgebung } from '../Umgebung.jsx';
@@ -662,6 +663,8 @@ const Lauscher = ({ x, bild = 'selbstzufrieden_halb_rechts' }) => (
 const BriefSzene = () => (
   <Umgebung name={`raeume/${KNEIPE}`}>
     <Lauscher x={740} />
+    <Fundstueck name="fischgraete" x={440} y={1000} mass={0.4} dreh={-9} hell={0.6} />
+    <Fundstueck name="kassette" x={1490} y={1006} mass={0.34} dreh={8} hell={0.55} />
     <Bildnis x={960} y={504} mass={0.62} />
     <Muff figur="breider-muff" bild="eingenickt_vorn" x={960} y={968} mass={0.5} quetsch={0.62} />
     <F
@@ -768,6 +771,9 @@ const KlebenTotale = () => (
 const KlebenMorgen = () => (
   <Blick x={960} y={560} hoehe={1000}>
     <Haltestelle zeit="tag">
+      <Fundstueck name="klopapier" x={377} y={997} mass={0.39} hell={0.86} />
+      <Fundstueck name="fischgraete" x={867} y={1023} mass={0.41} dreh={-9} hell={0.86} />
+      <Fundstueck name="ente" x={1636} y={930} mass={0.34} hell={0.86} />
       <R.Plakat art={0} x={502} y={690} mass={0.72} dreh={-5} />
       <R.Plakat art={2} x={612} y={782} mass={0.85} dreh={5} />
       <R.Plakat art={1} x={724} y={668} mass={0.9} dreh={-4} />
@@ -851,6 +857,8 @@ const StreitSzene = ({ kichern }) => {
   return (
     <>
       <Hinterbuehne spalt={1000} />
+      <Fundstueck name="badelatschen" x={735} y={985} mass={0.36} dreh={14} hell={0.6} />
+      <Fundstueck name="tampon" x={1200} y={1000} mass={0.28} dreh={12} hell={0.7} />
       <PflanzeHinten x={520} y={930} mass={1.25} />
       <F
         n="gitarrist"
@@ -1846,6 +1854,8 @@ const ZugabeJubel = () => (
 
 const RandSzene = ({ breit = 'ratlos_halb_links', klein = 'ertappt_halb_rechts' }) => (
   <Saal>
+    <Fundstueck name="gummihuhn" x={965} y={936} mass={0.44} dreh={-7} hell={0.6} />
+    <Fundstueck name="fischgraete" x={1500} y={948} mass={0.34} dreh={10} hell={0.6} />
     <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
     <Muff figur="breider-muff" bild={breit} x={1410} y={862} mass={0.56} />
     <Muff bild={klein} x={1100} y={880} mass={0.6} />
@@ -2090,6 +2100,8 @@ const PlumpsSzene = ({ merkt }) => (
         ],
       })}
     />
+    <Fundstueck name="badelatschen" x={735} y={1036} mass={0.26} dreh={-18} hell={0.65} />
+    <Fundstueck name="klopapier" x={1290} y={1030} mass={0.25} hell={0.65} />
     <R.Bodenschatten x={1010} y={1002} breite={270} />
     <R.Staub x={1010} y={1008} mass={1.7} />
     <Ort x={790} y={962} dreh={90}>
@@ -2207,11 +2219,20 @@ const Wartend = () => (
   />
 );
 /** Die Totale zeigt, was ist: Alle ziehen zur Tür hinaus, nur die Veranstalter und die Muffs bleiben. */
+/** Was nach der Feier im leeren Saal liegen bleibt, in beiden letzten Szenen an derselben Stelle */
+const Bodenfunde = () => (
+  <>
+    <Fundstueck name="gummihuhn" x={985} y={944} mass={0.44} dreh={-7} hell={0.5} />
+    <Fundstueck name="kassette" x={645} y={922} mass={0.27} dreh={8} hell={0.5} />
+    <Fundstueck name="tampon" x={782} y={955} mass={0.23} dreh={12} hell={0.6} />
+  </>
+);
 const EchoSzene = () => (
   <Saal leer>
     <Dunkel deckung={0.55} />
     <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
     <Wartend />
+    <Bodenfunde />
     {[
       [1150, 440, 52, '#f2ead2'],
       [1244, 398, 40, '#aaa493'],
@@ -2369,6 +2390,7 @@ const SchlussSzene = ({ weg }) => (
   <Saal leer>
     <Dunkel />
     <Wartend />
+    <Bodenfunde />
     <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
     {weg ? (
       <>
