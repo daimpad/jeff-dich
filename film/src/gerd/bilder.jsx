@@ -455,7 +455,36 @@ const SchnelleFinger = () => (
   </Blick>
 );
 
-/* Abgefahrene Riffs: schräge Kamera vor dem Berg, die Töne schlagen als Zacken aus dem Bass */
+/* Die Handwerkerin baut jede Zusage über den Bass nach, nur diese nicht */
+const KannFliegen = () => (
+  <Blick x={975} y={680} hoehe={250}>
+    <Vulkanwiese>
+      <R.Gerd x={900} y={960} mass={1.9} />
+      <P
+        n="handwerkerin"
+        x={1010}
+        y={985}
+        basis={520}
+        pose={tut(GESTE.arme_zu, { braue: -0.3, lid: 0.45, winkel: -0.8, auf: 0.1 }, 0.9)}
+      />
+    </Vulkanwiese>
+  </Blick>
+);
+
+/** Ein Ton als Welle: ein Band, das vom Bass weg breiter wird und stärker ausschlägt */
+const welle = ({ von: [x1, y1], bis: [x2, y2], bogen = 2.6 }) => {
+  const lang = Math.hypot(x2 - x1, y2 - y1);
+  const [ex, ey] = [(x2 - x1) / lang, (y2 - y1) / lang];
+  const kante = (seite) =>
+    Array.from({ length: 49 }, (_, i) => {
+      const t = i / 48;
+      const aus = Math.sin(t * bogen * Math.PI * 2) * (6 + 34 * t) + 3 * Math.sin(t * 17 + x1);
+      const quer = aus + seite * (4 + 19 * t);
+      return `${(x1 + ex * lang * t - ey * quer).toFixed(1)} ${(y1 + ey * lang * t + ex * quer).toFixed(1)}`;
+    });
+  return `M${[...kante(-1), ...kante(1).reverse()].join('L')}Z`;
+};
+/* Abgefahrene Riffs: schräge Kamera vor dem Berg, die Töne schlagen als Wellen aus dem Bass */
 const Riffs = () => (
   <div style={{ position: 'absolute', inset: 0, transform: 'rotate(-7deg) scale(1.2)' }}>
     <Blick x={715} y={690} hoehe={440}>
@@ -463,26 +492,14 @@ const Riffs = () => (
         <Flaeche>
           <g transform="translate(140 262) scale(0.8)">
             {[
-              [
-                'M640 640L520 560L548 548L410 470L440 462L268 392L470 440L446 456L590 518L566 534Z',
-                '#D8431A',
-              ],
-              [
-                'M776 560L880 470L862 456L1000 372L978 362L1150 268L1030 400L1050 408L910 498L930 510Z',
-                '#F6CF73',
-              ],
-              [
-                'M630 720L500 716L520 698L356 700L380 682L214 668L400 660L386 676L548 676L536 694Z',
-                '#F6CF73',
-              ],
-              [
-                'M790 660L930 640L916 622L1084 610L1064 592L1226 570L1100 632L1118 646L950 664L966 680Z',
-                '#D8431A',
-              ],
-            ].map(([d, farbe]) => (
+              { von: [650, 650], bis: [262, 410], farbe: '#D8431A' },
+              { von: [770, 566], bis: [1160, 290], farbe: '#F6CF73' },
+              { von: [630, 716], bis: [214, 700], farbe: '#F6CF73' },
+              { von: [790, 660], bis: [1240, 590], farbe: '#D8431A' },
+            ].map(({ farbe, ...lauf }) => (
               <path
-                key={d}
-                d={d}
+                key={lauf.von}
+                d={welle(lauf)}
                 fill={farbe}
                 stroke="#07100c"
                 strokeWidth={5}
@@ -883,7 +900,7 @@ const Tropfen = () => (
   </Blick>
 );
 const Loch = nah(Stuhl, 870, 850, 300);
-const Rat = hinein(Sitzung, 712, 682, 130);
+const EbenEins = hinein(Sitzung, 1390, 630, 135);
 const WenBauen = hinein(Sitzung, 480, 590, 150);
 const Warum = hinein(Sitzung, 985, 600, 170);
 const Kuhgesicht = hinein(Bau, 790, 640, 260);
@@ -1057,31 +1074,30 @@ export const SZENEN = [
       ],
       [
         'Ganz nah',
-        Rat,
-        'Der Bürgermeister ordnet die Lage ein.',
+        EbenEins,
+        'Die Tierforscherin hat die Lösung.',
+        [['Tierforscherin', 'Bis acht kommt kein Mammut mehr. Dann bauen wir eben eins.']],
+      ],
+      [
+        'Ganz nah',
+        WenBauen,
+        'Der Lehrer nimmt die Hände nicht von den Ohren. Die Handwerkerin antwortet von der Seite.',
         [
-          ['Bürgermeister', 'Kommt Zeit, kommt Rat.'],
-          ['Tierforscherin', 'Bis acht kommt kein Mammut mehr. Dann bauen wir eben eins.'],
+          ['Lehrer', 'Wen wollen wir bauen?'],
+          ['Handwerkerin', 'Ja, wir bauen Gerd. Gerd, das Mammut.'],
         ],
       ],
       [
         'Nah',
         Warum,
-        'Die Feuerwehrfrau reißt die Arme hoch. Niemand antwortet ihr.',
+        'Die Feuerwehrfrau reißt die Arme hoch. Kurze Stille, niemand antwortet ihr.',
         [['Feuerwehrfrau', 'Warum zum Teufel ein Mammut?']],
-      ],
-      [
-        'Ganz nah',
-        WenBauen,
-        'Der Lehrer nimmt die Hände nicht von den Ohren.',
-        [['Lehrer', 'Wen wollen wir bauen?']],
       ],
       [
         'Detail',
         Plan,
         'Statt einer Antwort kommt der Bauplan auf den Tisch.',
         [
-          ['Handwerkerin', 'Ja, wir bauen Gerd. Gerd, das Mammut.'],
           ['Handwerkerin', 'Kuh, Kinoteppich, Staubsaugerschlauch.'],
           ['Wirtin', 'Ganz großes Kino.'],
         ],
@@ -1130,7 +1146,7 @@ export const SZENEN = [
       [
         'Halbnah, schräge Kamera',
         Riffs,
-        'Sie spielt abgefahrene Bassriffs, die Töne schlagen Zacken.',
+        'Sie spielt abgefahrene Bassriffs, die Töne schlagen hohe Wellen.',
       ],
       [
         'Nah',
@@ -1153,8 +1169,14 @@ export const SZENEN = [
       [
         'Detail',
         SchnelleFinger,
-        'Vor Schreck werden die Finger immer schneller. Oma geht dazwischen.',
-        [['Oma', 'Reicht.']],
+        'Vor Schreck werden die Finger immer schneller. Oma übersetzt einfach weiter.',
+        [['Oma', 'Jetzt hast du gesagt, du kannst fliegen.']],
+      ],
+      [
+        'Halbnah',
+        KannFliegen,
+        'Schnitt auf die Handwerkerin, die hier jede Zusage nachbauen muss. Die Musik bricht ab.',
+        [['Handwerkerin', 'Nein.']],
       ],
       [
         'Nah',
@@ -1258,10 +1280,7 @@ export const SZENEN = [
         'Halbtotale',
         Entreissen,
         'Er spielt tröge, altmodische Töne, wie eine müde Tanzkapelle. Die Bassistin will ihren Bass zurück.',
-        [
-          ['Bassistin', 'Gib her! Wer den Bass hat, ist für den Vulkan der Gerd!'],
-          ['Sickelzahn', 'Dann bin jetzt ich der Gerd!'],
-        ],
+        [['Bassistin', 'Gib her! Wer den Bass hat, ist für den Vulkan der Gerd!']],
       ],
       [
         'Halbnah, Stille',
@@ -1294,7 +1313,7 @@ export const SZENEN = [
         [
           [
             'Sparkassenleitung',
-            'Guten Abend, ich leite hier die Sparkasse. Ich hab das mal gerechnet: ein Fisch, geliehen in der Eiszeit. Mit Zinsen sind das alle Fische. Kleinvieh macht auch Mist.',
+            'Guten Abend, ich leite hier die Sparkasse. Ich hab das mal gerechnet: ein Fisch, geliehen in der Eiszeit. Mit Zinsen sind das alle Fische.',
           ],
         ],
       ],
@@ -1323,7 +1342,7 @@ export const SZENEN = [
         'Die Wirtin legt es ihm auf den Kopf. Jetzt ist er der Teller. Das Ungeheuer bedient sich und taucht zufrieden ab.',
         [
           ['Wirtin', 'Dann ist ja angerichtet.'],
-          ['Ungeheuer', 'Der Hunger treibt’s rein. Stimmt so.'],
+          ['Ungeheuer', 'Stimmt so.'],
         ],
       ],
     ],
@@ -1363,8 +1382,7 @@ export const SZENEN = [
       [
         'Halbtotale',
         Eingeschlafen,
-        'Der Vulkan verstummt. Die Glut erlischt, der Deckel liegt wieder auf dem Krater.',
-        [['Oma', 'Jetzt schläft er wieder. Bis morgen.']],
+        'Der Vulkan verstummt. Die Glut erlischt, der Deckel liegt wieder auf dem Krater. Man hört nur noch sein Schnarchen.',
       ],
       [
         'Totale',
@@ -1391,7 +1409,7 @@ export const SZENEN = [
         'Die beiden Muffs, ganz oben auf dem Deckel aus Stein.',
         [
           ['De breide Muff', 'Freuen wir uns mit?'],
-          ['De biese Muff', 'Stampfen!'],
+          ['De biese Muff', 'Stampfen, du Sockenlurch!'],
         ],
       ],
       [
