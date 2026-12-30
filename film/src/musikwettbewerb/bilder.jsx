@@ -41,14 +41,15 @@ const Grossaufnahme = createContext(false);
 /**
  * Einstellung: Bildmitte und sichtbare Höhe im Querformat. hoch: [x, y, Höhe] im Hochformat, oder als Objekt nur die
  * abweichenden Werte. Bei [x, y, Höhe] richtet sich auch die Feinzeichnung nach dem Hochformat.
+ * fahrt: Wegpunkte für die Kamera statt des festen Ausschnitts, in beiden Formaten.
  */
-export const Blick = ({ x, y, hoehe, hoch, children }) => {
+export const Blick = ({ x, y, hoehe, hoch, fahrt, children }) => {
   const hochkant = useFormat() === 'hoch';
   const eigen = Array.isArray(hoch);
   const ziel = eigen ? { x: hoch[0], y: hoch[1], hoehe: hoch[2] } : { x, y, hoehe, ...hoch };
   const nah = eigen && hochkant ? (ziel.hoehe * 1080) / 1920 <= NAH : hoehe <= NAH;
   return (
-    <Kamera hoch={[{ sek: 0, ...ziel }]} quer={[{ sek: 0, x, y, hoehe }]}>
+    <Kamera hoch={fahrt ?? [{ sek: 0, ...ziel }]} quer={fahrt ?? [{ sek: 0, x, y, hoehe }]}>
       <Grossaufnahme.Provider value={nah}>{children}</Grossaufnahme.Provider>
     </Kamera>
   );

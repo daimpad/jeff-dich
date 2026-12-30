@@ -71,6 +71,7 @@ const STAND = [
  * etwa eine Papierbahn, die unten auf dem Boden weiterläuft.
  * nurHand: { hand, radius } zeigt nur diese Hand; als zweite Figur über einem Requisit umschließt sie es.
  * kleide: Funktion (svg) => svg, zieht der Figur etwas anderes an; außerhalb der Komponente festlegen.
+ * lichtY: Höhe, an der das Licht gemessen wird; wer nur hüpft, behält so sein Licht und wird nicht in jedem Bild neu beleuchtet.
  * traegt: SVG-Inhalt in den Einheiten der Figur, der am Kopf sitzt und jede Kopfbewegung mitmacht, etwa eine Brille.
  */
 export function Figur({
@@ -90,6 +91,7 @@ export function Figur({
   nurHand,
   traegt,
   kleide,
+  lichtY = y,
 }) {
   const { endung, mitte, setze } = ANSICHTEN[ansicht];
   const id = `figur${useId().replace(/\W/g, '')}`;
@@ -119,8 +121,16 @@ export function Figur({
   const mass = hoehe / EINHEITEN;
   const gespiegelt = ansicht === 'seite' && nach === 'rechts';
 
+  // Unveränderte Figuren werden nicht neu gestellt und beleuchtet, das spart in Menschenmengen den größten Teil der Rechenzeit
+  const gestellt = useRef(null);
   useLayoutEffect(() => {
     if (!svg) return;
+    const stand =
+      typeof pose === 'function' || seil || griffe.length || nurHand || traegt
+        ? null
+        : JSON.stringify([pose, mass, licht, fein, licht && [x, lichtY], gespiegelt, id]);
+    if (stand && gestellt.current?.stand === stand && gestellt.current.inhalt === inhalt) return;
+    gestellt.current = { stand, inhalt };
     const bild = huelle.current.querySelector('svg');
     const [vx, vy, vb, vh] = bild.getAttribute('viewBox').split(' ').map(Number);
     bild.style.cssText = `position:absolute;overflow:visible;left:${(vx - mitte) * mass}px;top:${(vy - SOHLE) * mass}px;width:${vb * mass}px;height:${vh * mass}px`;
@@ -155,7 +165,7 @@ export function Figur({
       );
     }
     if (licht) {
-      const { richtung, farbe } = lichtFuer(licht, x, y - hoehe * 0.65);
+      const { richtung, farbe } = lichtFuer(licht, x, lichtY - hoehe * 0.65);
       const [rx, ry] = [gespiegelt ? -richtung[0] : richtung[0], richtung[1]];
       const figur = beleuchte(bild, { richtung: [rx, ry], farbe }, id, { fein });
       // Der Schlagschatten ist die nach vorn geklappte Silhouette statt der Spindel unter dem Körper

@@ -118,6 +118,7 @@ export function Menge({
           licht={licht}
           x={x}
           y={y - (ruhig ? 0 : sprung) * Math.abs(Math.sin((t / schlag + takt) * Math.PI))}
+          lichtY={y}
           hoehe={hoehe}
           pose={{
             ...poseFuerFrontal(name, (ruhig ? RUHIG : POSEN)[pose]),
