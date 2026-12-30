@@ -185,6 +185,46 @@ const DieDaHinten = () => (
     </K.Ecke>
   </Blick>
 );
+/** Zusatz aus der Witzprüfung: der Salat der Punker */
+const WoherSalat = () => (
+  <Blick quer={[600, 590, 580]} hoch={[560, 590, 900]} eng={[0.6, 560]}>
+    <Punkertisch
+      basis={860}
+      kopf={500}
+      leder={tut(GESTE.arme_zu, { ...RUHIG, lid: 0.45 }, 0.8, -3)}
+      tolle={tut({}, { ...STOLZ, auf: 0.35 }, 0.8, 5)}
+      davor={
+        <>
+          <G.Eng x={430}>
+            <R.Schuessel x={430} y={790} mass={0.95} farbe="#8300E9" name="sm" />
+          </G.Eng>
+          <P
+            n="lehrer"
+            x={860}
+            k={400}
+            basis={860}
+            blick="links"
+            pose={seite({ kopf: 10, oberarm_nah: 44, unterarm_nah: 40 }, NEUGIER)}
+          />
+        </>
+      }
+    />
+  </Blick>
+);
+const Regional = () => (
+  <Blick quer={[960, 590, 560]} hoch={[960, 580, 900]}>
+    <K.Ecke>
+      <R.Liste
+        x={960}
+        y={600}
+        mass={1.15}
+        dreh={3}
+        zeilen={[['Die da hinten'], ['Salat:'], ['regional']]}
+      />
+      <R.Bleistift x={1110} y={690} mass={0.9} dreh={8} />
+    </K.Ecke>
+  </Blick>
+);
 const Neubaugebiet = () => (
   <Blick quer={[600, 520, 480]} hoch={[620, 550, 800]} eng={[0.62, 620]}>
     <K.Ecke>
@@ -948,6 +988,22 @@ const Nudelsalat = () => (
     </K.Innen>
   </Blick>
 );
+/** Zusatz aus der Witzprüfung: Mahlzeit */
+const KapitelSechs = () => (
+  <Blick quer={[960, 560, 480]} hoch={[960, 560, 1050]} eng={[1, 960]}>
+    <K.Innen banner={false}>
+      <G.Heft
+        x={960}
+        y={560}
+        mass={0.98}
+        dreh={-2}
+        bild="uhr"
+        kapitel="Kapitel sechs"
+        zeilen={['Um zwölf:', '„Mahlzeit.“', '(Isst keiner.)']}
+      />
+    </K.Innen>
+  </Blick>
+);
 const Brot = () => (
   <Blick quer={[960, 550, 540]} hoch={[960, 570, 860]} eng={[0.62, 960]}>
     <K.Saal>
@@ -1354,6 +1410,53 @@ const KeinerAusDaun = () => (
     </K.Saal>
   </Blick>
 );
+/** Zusatz aus der Witzprüfung: das Kennzeichen */
+const DauDraussen = () => (
+  <Blick quer={[960, 550, 520]} hoch={[960, 560, 800]} eng={[0.56, 960]}>
+    <K.Saal>
+      <P
+        n="crew-1"
+        x={760}
+        k={500}
+        basis={1000}
+        blick="rechts"
+        pose={seite({ kopf: 4, oberarm_nah: 30, unterarm_nah: 70 }, ZORNIG)}
+      />
+      <P
+        n="crew-5"
+        x={1170}
+        k={500}
+        basis={1000}
+        blick="links"
+        pose={seite({ kopf: 4 }, { ...RUHIG, lid: 0.1 })}
+      />
+    </K.Saal>
+  </Blick>
+);
+const WAGEN = {
+  gruen: { farbe: '#2f6f63', dunkel: '#1d4a42', kennung: 'DAU MO 1' },
+  gelb: { farbe: '#c9a13a', dunkel: '#8a6a20', kennung: 'DAU PF 7' },
+  rot: { farbe: '#8c1f30', dunkel: '#5a1420', kennung: 'DAU JD 27' },
+};
+const Kennzeichen = () => {
+  const hoch = useFormat() === 'hoch';
+  return (
+    <Blick quer={[960, 740, 680]} hoch={[960, 630, 900]}>
+      <K.Haus nacht ginster={false}>
+        {!hoch && <R.Heck x={585} y={690} mass={0.72} {...WAGEN.gruen} />}
+        <R.Heck x={hoch ? 1070 : 1335} y={690} mass={0.72} {...WAGEN.gelb} />
+        <R.Heck x={hoch ? 880 : 960} y={1000} mass={0.8} {...WAGEN.rot} />
+      </K.Haus>
+    </Blick>
+  );
+};
+const NichtSoLaut = () => (
+  <Blick quer={[960, 490, 260]} hoch={[960, 505, 430]}>
+    <K.Saal kette={false}>
+      <P n="crew-1" x={960} k={500} basis={1250} pose={tut({}, { ...SORGE, auf: 0.25 }, 0.9, 8)} />
+    </K.Saal>
+  </Blick>
+);
 const NebenMehren = () => (
   <MitStuhl
     foto
@@ -1473,6 +1576,16 @@ export const TEIL2 = [
           ['tollenfigur', 'Die da hinten.'],
         ],
       ],
+      [
+        'Halbnah',
+        WoherSalat,
+        'Auf dem Tisch steht, natürlich, Nudelsalat.',
+        [
+          [L, 'Und woher ist Ihr Salat?'],
+          ['tollenfigur', 'Vom Supermarkt. Hinten.'],
+        ],
+      ],
+      ['Detail', Regional, 'Der Lehrer schreibt.', [[L, 'Regional.', 'zufrieden']]],
       [
         'Nah, Seite',
         Neubaugebiet,
@@ -1743,6 +1856,12 @@ export const TEIL2 = [
           ['Mutter', 'Das ist der Nudelsalat. Im Kurs haben sie gesagt: immer mitbringen.'],
         ],
       ],
+      [
+        'Detail',
+        KapitelSechs,
+        'Der Junge blättert weiter.',
+        [['Junge', 'Kapitel sechs. Um zwölf sagen alle ‚Mahlzeit‘. Es isst keiner.', 'liest']],
+      ],
       ['Halbnah', Brot, 'Er will die Lage retten, laut und langsam.', [[AP, 'BROT. HIER. GUT.']]],
       [
         'Halbnah',
@@ -1862,6 +1981,19 @@ export const TEIL2 = [
           ['Wirtin', 'Hier ist gar keiner aus Daun.'],
           [FW, 'Joot.'],
         ],
+      ],
+      ['Nah, Seite', DauDraussen, '', [['Crew 1', 'Die haben DAU auf dem Kennzeichen.']]],
+      [
+        'Detail, Schnitt nach draußen',
+        Kennzeichen,
+        'Vor dem Bürgerhaus. Alle haben DAU.',
+        [['Crew 5', 'Wir auch.', 'aus dem Off']],
+      ],
+      [
+        'Großaufnahme',
+        NichtSoLaut,
+        'Blick über die Schulter.',
+        [['Crew 1', 'Bro. Nicht so laut.', 'leise']],
       ],
       [
         'Halbnah, Schnitt',

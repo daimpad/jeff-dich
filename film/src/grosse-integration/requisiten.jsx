@@ -290,6 +290,14 @@ export const Heft = ({ kapitel, zeilen, haken = true, bild = 'fenster', ...ort }
           <path d="M-46 -30h14M32 -30h14" stroke={L} strokeWidth={4} />
           <path d="M-14 -88L-14 -66M14 -88L14 -66" stroke="#8300E9" strokeWidth={9} />
         </>
+      ) : bild === 'uhr' ? (
+        <>
+          <circle cx={0} cy={-62} r={46} fill="#f7f1df" {...strich} />
+          <path d="M0 -62L0 -94M0 -62L1 -86" {...zug} strokeWidth={9} />
+          <path d="M0 -24L0 -20M-38 -62L-34 -62M38 -62L34 -62" {...zug} strokeWidth={5} />
+          <path d="M-88 38Q0 10 88 38Q0 78 -88 38Z" fill="#ffffff" {...duenn} />
+          <path d="M-52 38Q0 24 52 38Q0 56 -52 38Z" fill="#d9d2bd" {...duenn} strokeWidth={3} />
+        </>
       ) : (
         <>
           <path d="M-86 -92L88 -96L90 60L-86 64Z" fill="#a9cfd6" {...duenn} />
@@ -773,5 +781,47 @@ export const Tasse = (ort) => (
     <path d="M-66 -54Q0 -84 66 -54L56 50Q0 78 -56 50Z" fill="#E42441" {...strich} />
     <path d="M30 -66L66 -54L56 50Q40 62 22 64Z" fill="#8c1f30" />
     <path d="M-66 -54Q0 -84 66 -54Q0 -26 -66 -54Z" fill="#3b2110" {...strich} />
+  </Teil>
+);
+
+/** Autoheck mit Kennzeichen, Mitte ist das Kennzeichen */
+export const Heck = ({ farbe, dunkel, kennung, ...ort }) => (
+  <Teil {...ort}>
+    <path
+      d="M-306 120L-206 120L-210 232Q-256 242 -300 232ZM206 120L306 120L300 232Q256 242 210 232Z"
+      fill="#161c20"
+      {...strich}
+    />
+    <path
+      d="M-250 -330Q-236 -350 -206 -352L204 -356Q236 -354 250 -330L306 -170L-304 -166Z"
+      fill={dunkel}
+      {...strich}
+    />
+    <path d="M-218 -312L216 -316L258 -186L-256 -182Z" fill="#22323a" {...duenn} />
+    <path d="M-190 -306L-96 -308L-150 -184L-246 -182Z" fill="#3a4f58" />
+    <path
+      d="M-330 -172Q0 -196 332 -174Q352 -90 346 84L-344 88Q-352 -84 -330 -172Z"
+      fill={farbe}
+      {...strich}
+    />
+    <path d="M-340 22Q0 8 346 18L346 84L-344 88Z" fill={dunkel} />
+    <path
+      d="M-332 -120L-214 -114L-222 -34L-342 -30ZM334 -122L216 -114L224 -36L344 -32Z"
+      fill="#E42441"
+      {...duenn}
+    />
+    <path
+      d="M-338 -62L-219 -64L-222 -34L-342 -30ZM340 -64L221 -65L224 -36L344 -32Z"
+      fill="#E9B628"
+      {...duenn}
+    />
+    <path d="M-358 74Q0 60 360 72L354 150Q0 168 -352 152Z" fill="#36444a" {...strich} />
+    <path d="M-346 118Q0 132 350 114L354 150Q0 168 -352 152Z" fill="#26323a" />
+    <path d="M-172 -46L172 -50L174 38L-172 42Z" fill="#f7f1df" {...strich} />
+    <path d="M-172 -46L-138 -47L-138 41L-172 42Z" fill="#2c5f94" {...duenn} />
+    <text x={18} y={20} textAnchor="middle" fontFamily="Alata" fontSize={62} fill="#0b1113">
+      {kennung}
+    </text>
+    <path d="M200 154L250 152L250 172L202 174Z" fill="#8d9698" {...duenn} />
   </Teil>
 );

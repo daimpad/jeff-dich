@@ -982,6 +982,60 @@ const AusMayen = () => (
     </K.Wiese>
   </Blick>
 );
+/** Zusatz aus der Witzprüfung: Jetzt fragt das Dorf */
+const WasIsstMan = () => (
+  <Blick quer={[960, 530, 500]} hoch={[960, 550, 800]} eng={[0.56, 960]}>
+    <K.Wiese bank={false}>
+      <PA
+        n="wirtin"
+        x={750}
+        k={490}
+        basis={1030}
+        blick="rechts"
+        pose={seite({ kopf: 5, oberarm_nah: 40, unterarm_nah: 60 }, NEUGIER)}
+      />
+      <PA
+        n="lehrer"
+        x={1170}
+        k={470}
+        basis={1050}
+        blick="links"
+        pose={seite({ kopf: 2 }, { ...REDET, winkel: 0, auf: 0.3 })}
+      />
+    </K.Wiese>
+  </Blick>
+);
+const Mit = () => (
+  <Blick quer={[960, 500, 220]} hoch={[960, 515, 380]}>
+    <K.Wiese bank={false}>
+      <PA
+        n="lehrer"
+        x={960}
+        k={505}
+        basis={1300}
+        pose={tut({}, { ...BETRETEN, auf: 0.18, lid: 0.35, blick_y: 0.6 }, -0.6, 8)}
+      />
+    </K.Wiese>
+  </Blick>
+);
+const Raunen = () => (
+  <Blick quer={[960, 540, 560]} hoch={[960, 560, 860]} eng={[0.5, 960]}>
+    <K.Wiese bank={false}>
+      {['altenpfleger', 'oma', 'feuerwehrfrau', 'tollenfigur', 'nachbarin'].map((n, i) => (
+        <PA
+          key={n}
+          n={n}
+          x={500 + i * 230}
+          k={470 + (i % 2) * 24}
+          basis={860}
+          pose={tut(i % 2 ? GESTE.hand_am_mund : {}, STAUNEN, i < 2 ? 0.8 : -0.8, i % 2 ? 7 : -7)}
+        />
+      ))}
+      <G.Wort text="raun" hoch={[800, 270]} x={620} y={330} groesse={54} dreh={-7} />
+      <G.Wort text="raun" hoch={[1110, 300]} x={1310} y={330} groesse={44} dreh={6} />
+    </K.Wiese>
+  </Blick>
+);
 const KapitelEins = () => (
   <Blick quer={[960, 600, 660]} hoch={[960, 600, 1000]} eng={[0.62, 960]}>
     <K.Wiese bank={false}>
@@ -1672,6 +1726,18 @@ export const TEIL3 = [
           [BM, 'Eben.'],
         ],
       ],
+      [
+        'Nah, Seite',
+        WasIsstMan,
+        'Jetzt fragt das Dorf.',
+        [
+          ['Wirtin', 'Und was isst man so in Mayen?'],
+          [L, 'Nudelsalat.'],
+          ['Wirtin', 'Mit oder ohne?'],
+        ],
+      ],
+      ['Großaufnahme', Mit, 'Eine lange Pause.', [[L, 'Mit.', 'leise']]],
+      ['Halbnah', Raunen, 'Ein Raunen geht durch das Dorf.', []],
       [
         'Halbnah',
         KapitelEins,
