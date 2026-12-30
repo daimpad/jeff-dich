@@ -55,25 +55,10 @@ const Blatt = () =>
     );
   });
 /* Vier Szenen mit größeren leeren Flächen, je zwei bis drei Stücke */
-const [Haltestelle, Saal] = [BILDER[13], BILDER[54]];
 const SEITEN = [
   Blatt,
-  () => (
-    <>
-      <Haltestelle />
-      <Fundstueck name="klopapier" x={330} y={1012} mass={0.42} hell={0.86} />
-      <Fundstueck name="fischgraete" x={860} y={1040} mass={0.44} dreh={-9} hell={0.86} />
-      <Fundstueck name="ente" x={1690} y={940} mass={0.36} hell={0.86} />
-    </>
-  ),
-  () => (
-    <>
-      <Saal />
-      <Fundstueck name="gummihuhn" x={640} y={985} mass={0.62} dreh={-7} hell={0.5} />
-      <Fundstueck name="kassette" x={215} y={985} mass={0.36} dreh={8} hell={0.5} />
-      <Fundstueck name="tampon" x={520} y={915} mass={0.3} dreh={12} hell={0.6} />
-    </>
-  ),
+  BILDER[13],
+  BILDER[54],
   () => (
     <>
       <Umgebung name="landschaften/steiningen_tag" />
