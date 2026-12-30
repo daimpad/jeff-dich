@@ -1,7 +1,10 @@
+import { memo } from 'react';
 import { random } from 'remotion';
 import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
+import { useLage } from '../weltstadt/lage.jsx';
 import { L, duenn, strich, ton } from '../weltstadt/strich.js';
+import { mitWeg, useRegie } from './leben.jsx';
 
 /* Die Postflut der Geschichte „Bandcasting“: Platten, CDs, Kassetten, Pakete und Umschläge mit Bandnamen */
 
@@ -146,16 +149,23 @@ export const Sendung = ({ i, art, ...ort }) => {
  * Eine Lage Post: hoehe(x) ist die Oberkante. Darunter liegt alles dicht bis unten.
  * Mehrere Lagen hintereinander, Figuren dazwischen, dann stecken sie darin.
  */
-export const Lage = ({
-  name,
-  von = -60,
-  bis = 1980,
-  hoehe,
-  unten = 1120,
-  mass = 1,
-  dunkel = 0,
-  frei = [],
-}) => {
+export const Lage = (props) => {
+  const { film } = useLage();
+  const { name, dunkel = 0 } = props;
+  const r = useRegie(`lage-${name}`);
+  const Inhalt = film ? Ruhig : Stapel;
+  return (
+    <Flaeche
+      style={{
+        ...(dunkel && { filter: `brightness(${1 - dunkel})` }),
+        ...((r.x || r.y) && { transform: `translate(${r.x ?? 0}px, ${r.y ?? 0}px)` }),
+      }}
+    >
+      <Inhalt {...props} />
+    </Flaeche>
+  );
+};
+const Stapel = ({ name, von = -60, bis = 1980, hoehe, unten = 1120, mass = 1, frei = [] }) => {
   const z = (n) => random(`post-${name}-${n}`);
   const schritt = 88 * mass;
   const stuecke = [];
@@ -181,7 +191,7 @@ export const Lage = ({
     }
   const punkte = Array.from({ length: 25 }, (_, i) => von + ((bis - von) * i) / 24);
   return (
-    <Flaeche style={dunkel ? { filter: `brightness(${1 - dunkel})` } : undefined}>
+    <>
       <path
         d={`M${von} ${unten + 40}${punkte.map((x) => `L${x} ${hoehe(x) + 34 * mass}`).join('')}L${bis} ${unten + 40}Z`}
         fill={PAPPE.dunkel}
@@ -194,9 +204,11 @@ export const Lage = ({
           </g>
         );
       })}
-    </Flaeche>
+    </>
   );
 };
+/** Im Film liegt der Stapel still: einmal rechnen, dann behalten */
+const Ruhig = memo(Stapel, (a, b) => a.name === b.name);
 /** Fliegende Post: Schwall von a nach b */
 export const Schwall = ({
   name,
@@ -205,103 +217,118 @@ export const Schwall = ({
   zahl = 14,
   breit = 120,
   mass = 0.9,
-}) => (
-  <>
-    {Array.from({ length: zahl }, (_, i) => {
-      const z = (n) => random(`schwall-${name}-${i}-${n}`);
-      const u = (i + 0.5) / zahl;
-      return (
-        <Sendung
-          key={i}
-          i={Math.floor(z('i') * 60)}
-          x={ax + (bx - ax) * u + (z('x') - 0.5) * breit}
-          y={ay + (by - ay) * u * u + (z('y') - 0.5) * breit}
-          dreh={(z('d') - 0.5) * 200}
-          mass={mass * (0.8 + 0.3 * z('m'))}
-        />
-      );
-    })}
-  </>
-);
+}) => {
+  const { film, t } = useLage();
+  // tempo: Durchläufe je Sekunde; einmal: Anteil der Strecke, dann fliegt jedes Stück nur einmal
+  const { tempo = 0.75, einmal, x = 0, y = 0, fort } = useRegie(`schwall-${name}`);
+  if (fort) return null;
+  return (
+    <>
+      {Array.from({ length: zahl }, (_, i) => {
+        const z = (n) => random(`schwall-${name}-${i}-${n}`);
+        const ruhe = (i + 0.5) / zahl;
+        const u = einmal != null ? ruhe * einmal : film ? (ruhe + t * tempo) % 1 : ruhe;
+        return (
+          <Sendung
+            key={i}
+            i={Math.floor(z('i') * 60)}
+            x={x + ax + (bx - ax) * u + (z('x') - 0.5) * breit}
+            y={y + ay + (by - ay) * u * u + (z('y') - 0.5) * breit}
+            dreh={(z('d') - 0.5) * 200 + (film ? t * (z('q') - 0.5) * 320 : 0)}
+            mass={mass * (0.8 + 0.3 * z('m'))}
+          />
+        );
+      })}
+    </>
+  );
+};
 
 /* ---------- Der schmuddelige Umschlag, das schmuddelige Paket ---------- */
 
 const FLECK =
   'M-20 -4Q-24 -18 -8 -18Q4 -26 14 -14Q28 -10 20 4Q22 18 6 16Q-8 22 -14 12Q-28 8 -20 -4Z';
-export const Schmuddelbrief = (ort) => (
-  <Teil {...ort}>
-    <path d="M-104 -62L-40 -66L98 -64L106 58L72 66L-98 64L-108 10Z" fill="#a9a184" {...strich} />
-    <path d="M-104 44L106 38L106 58L72 66L-98 64Z" fill="#7d7659" />
-    <path d="M-103 -60L4 14L98 -63" fill="none" {...strich} strokeWidth={4} />
-    <g transform="translate(-58 28)" fill="#6a5a34">
-      <path d={FLECK} />
-    </g>
-    <g transform="translate(66 -14) scale(0.6)" fill="#5d6b46">
-      <path d={FLECK} />
-    </g>
-    <path d="M-20 22Q0 44 26 24Q34 6 12 2Q-16 0 -20 22Z" fill="#8c8a80" {...duenn} />
-    <path
-      d="M-20 14l-12 -8M-8 4l-6 -12M16 2l4 -13M28 16l13 -4M20 32l10 9M-6 36l-6 11"
-      {...duenn}
-      fill="none"
-    />
-    <path d="M70 34L94 32L96 52L73 54Z" fill="#8c1f30" {...duenn} />
-  </Teil>
-);
+export const Schmuddelbrief = (lage) => {
+  const r = useRegie('brief');
+  return r.fort ? null : (
+    <Teil {...mitWeg(lage, r)}>
+      <path d="M-104 -62L-40 -66L98 -64L106 58L72 66L-98 64L-108 10Z" fill="#a9a184" {...strich} />
+      <path d="M-104 44L106 38L106 58L72 66L-98 64Z" fill="#7d7659" />
+      <path d="M-103 -60L4 14L98 -63" fill="none" {...strich} strokeWidth={4} />
+      <g transform="translate(-58 28)" fill="#6a5a34">
+        <path d={FLECK} />
+      </g>
+      <g transform="translate(66 -14) scale(0.6)" fill="#5d6b46">
+        <path d={FLECK} />
+      </g>
+      <path d="M-20 22Q0 44 26 24Q34 6 12 2Q-16 0 -20 22Z" fill="#8c8a80" {...duenn} />
+      <path
+        d="M-20 14l-12 -8M-8 4l-6 -12M16 2l4 -13M28 16l13 -4M20 32l10 9M-6 36l-6 11"
+        {...duenn}
+        fill="none"
+      />
+      <path d="M70 34L94 32L96 52L73 54Z" fill="#8c1f30" {...duenn} />
+    </Teil>
+  );
+};
 /** Großes schmuddeliges Paket, Standpunkt unten. offen: aufgeplatzt, darin: was heraussteht */
-export const Schmuddelpaket = ({ offen, darin, ...ort }) => (
-  <>
-    {offen && (
-      <Teil {...ort}>
-        <path d="M-300 4Q0 -20 310 4Q250 24 0 26Q-260 24 -300 4Z" fill="#12180f" />
-        <path d="M-230 -270L220 -278L232 -20L-236 -16Z" fill="#3b2817" {...strich} />
-        <path
-          d="M-230 -270L-330 -330L-352 -180L-236 -120ZM220 -278L330 -330L352 -170L232 -110Z"
-          fill={PAPPE.tief}
-          {...strich}
-        />
-      </Teil>
-    )}
-    {darin}
-    <Teil {...ort}>
-      {offen ? (
-        <>
+export const Schmuddelpaket = ({ offen: auf, darin, ...lage }) => {
+  const r = useRegie('paket');
+  const ort = mitWeg(lage, r);
+  const offen = r.zu ? false : auf;
+  return (
+    <>
+      {offen && (
+        <Teil {...ort}>
+          <path d="M-300 4Q0 -20 310 4Q250 24 0 26Q-260 24 -300 4Z" fill="#12180f" />
+          <path d="M-230 -270L220 -278L232 -20L-236 -16Z" fill="#3b2817" {...strich} />
           <path
-            d="M-240 -118L-200 -96L-160 -124L-110 -90L-60 -112L-10 -84L50 -110L96 -88L150 -122L196 -96L238 -116L240 0L-242 2Z"
-            fill="#a08250"
+            d="M-230 -270L-330 -330L-352 -180L-236 -120ZM220 -278L330 -330L352 -170L232 -110Z"
+            fill={PAPPE.tief}
             {...strich}
           />
-          <path d="M-242 -26L240 -30L240 0L-242 2Z" fill="#6e5630" />
-        </>
-      ) : (
-        <>
-          <path d="M-260 6Q0 -14 300 0Q250 22 0 24Q-240 22 -260 6Z" fill="#12180f" />
-          <path d="M210 -290L290 -330L294 -40L214 0Z" fill="#6e5630" {...strich} />
-          <path d="M-226 -286L-140 -334L290 -330L210 -290Z" fill="#bda06a" {...strich} />
-          <path d="M-226 -286L210 -290L214 0L-222 2Z" fill="#a08250" {...strich} />
-          <path d="M-224 -36L213 -42L214 0L-222 2Z" fill="#7d6238" />
-          <path d="M-30 -290L20 -291L24 -1L-28 1Z" fill="#c9b684" {...duenn} />
-          <g transform="translate(-130 -90) scale(1.7)" fill="#6a5a34">
-            <path d={FLECK} />
-          </g>
-          <g transform="translate(150 -60) scale(1.1)" fill="#5d6b46">
-            <path d={FLECK} />
-          </g>
-        </>
+        </Teil>
       )}
-      <g transform={offen ? 'translate(0 -30) rotate(-3)' : 'translate(-6 -196) rotate(-4)'}>
-        <path d="M-148 -32L146 -36L150 30L-146 34Z" fill="#E42441" {...strich} />
-        <text
-          y={20}
-          textAnchor="middle"
-          fontFamily="Alata"
-          fontSize={52}
-          letterSpacing={6}
-          fill="#f2ead2"
-        >
-          EILPOST
-        </text>
-      </g>
-    </Teil>
-  </>
-);
+      {darin}
+      <Teil {...ort}>
+        {offen ? (
+          <>
+            <path
+              d="M-240 -118L-200 -96L-160 -124L-110 -90L-60 -112L-10 -84L50 -110L96 -88L150 -122L196 -96L238 -116L240 0L-242 2Z"
+              fill="#a08250"
+              {...strich}
+            />
+            <path d="M-242 -26L240 -30L240 0L-242 2Z" fill="#6e5630" />
+          </>
+        ) : (
+          <>
+            <path d="M-260 6Q0 -14 300 0Q250 22 0 24Q-240 22 -260 6Z" fill="#12180f" />
+            <path d="M210 -290L290 -330L294 -40L214 0Z" fill="#6e5630" {...strich} />
+            <path d="M-226 -286L-140 -334L290 -330L210 -290Z" fill="#bda06a" {...strich} />
+            <path d="M-226 -286L210 -290L214 0L-222 2Z" fill="#a08250" {...strich} />
+            <path d="M-224 -36L213 -42L214 0L-222 2Z" fill="#7d6238" />
+            <path d="M-30 -290L20 -291L24 -1L-28 1Z" fill="#c9b684" {...duenn} />
+            <g transform="translate(-130 -90) scale(1.7)" fill="#6a5a34">
+              <path d={FLECK} />
+            </g>
+            <g transform="translate(150 -60) scale(1.1)" fill="#5d6b46">
+              <path d={FLECK} />
+            </g>
+          </>
+        )}
+        <g transform={offen ? 'translate(0 -30) rotate(-3)' : 'translate(-6 -196) rotate(-4)'}>
+          <path d="M-148 -32L146 -36L150 30L-146 34Z" fill="#E42441" {...strich} />
+          <text
+            y={20}
+            textAnchor="middle"
+            fontFamily="Alata"
+            fontSize={52}
+            letterSpacing={6}
+            fill="#f2ead2"
+          >
+            EILPOST
+          </text>
+        </g>
+      </Teil>
+    </>
+  );
+};
