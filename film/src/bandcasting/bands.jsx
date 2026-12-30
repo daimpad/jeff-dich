@@ -1,9 +1,12 @@
 import { Element } from '../Element.jsx';
 import { Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Sofa } from '../luftnummer/requisiten.jsx';
-import { F, tut } from '../musikwettbewerb/bilder.jsx';
+import { tut } from '../musikwettbewerb/bilder.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
+import { useLage } from '../weltstadt/lage.jsx';
 import { L, duenn, strich, ton } from '../weltstadt/strich.js';
+import { Bewegt, Lebt } from './gemeinsam.jsx';
+import { mitWeg, useRegie } from './leben.jsx';
 
 /* Die Bands der Geschichte „Bandcasting“, gezeichnet um ihren Standpunkt unten in der Mitte */
 
@@ -124,7 +127,23 @@ const Schiessbude = () => (
   </g>
 );
 /** mund 0 bis 1. band: Fische und Krebse sitzen obenauf. blaeht: holt Luft */
-export const Wal = ({ mund = 0.3, band = true, wach = 0.45, blaeht = 0, ...ort }) => {
+export const Wal = ({
+  mund: ruhe = 0.3,
+  band = true,
+  wach: lid = 0.45,
+  blaeht: luft = 0,
+  ...lage
+}) => {
+  const { film, t, spur, laut } = useLage();
+  const r = useRegie('wal');
+  const singt = film && spur('Wal').length > 0;
+  const mund = r.mund ?? (singt ? 0.12 + 0.85 * laut('Wal') : ruhe);
+  const wach = r.wach ?? (film ? lid * (Math.sin(t * 0.9) > 0.96 ? 0.2 : 1) : lid);
+  const blaeht = r.blaeht ?? (film ? luft + 0.09 * Math.sin(t * 1.1) : luft);
+  const ort = mitWeg(lage, r);
+  /** Die Kapelle wiegt sich träge, jeder etwas später */
+  const wiege = (n) => (film ? 6 * Math.sin(t * (r.takt ?? 2.2) - n * 0.6) : 0);
+  if (r.fort) return null;
   const k = 60 * mund;
   return (
     <Teil {...ort}>
@@ -220,23 +239,23 @@ export const Wal = ({ mund = 0.3, band = true, wach = 0.45, blaeht = 0, ...ort }
               <Klavier />
             </g>
           </g>
-          <g transform="translate(-106 -398) rotate(-2) scale(1.06)">
+          <g transform={`translate(-106 -398) rotate(${-2 + wiege(0)}) scale(1.06)`}>
             <Fisch farbe="#d9701c" kamm="#8fc044">
               <path d="M-22 -54L-66 -52" {...zug} strokeWidth={13} />
               <path d="M-22 -54L-66 -52" {...zug} strokeWidth={7} stroke="#d9701c" />
             </Fisch>
           </g>
-          <g transform="translate(20 -398) rotate(3) scale(1.06)">
+          <g transform={`translate(20 -398) rotate(${3 + wiege(1)}) scale(1.06)`}>
             <Fisch farbe="#c9561c" kamm="#E42441">
               <Klampfe saiten={6} farbe="#E9B628" />
             </Fisch>
           </g>
-          <g transform="translate(132 -372) rotate(16) scale(1.06)">
+          <g transform={`translate(132 -372) rotate(${16 + wiege(2)}) scale(1.06)`}>
             <Fisch farbe="#8f5bd0" kamm="#E9B628">
               <Klampfe saiten={4} farbe="#1f6f63" />
             </Fisch>
           </g>
-          <g transform="translate(246 -312) rotate(33)">
+          <g transform={`translate(246 -312) rotate(${33 + wiege(3) * 0.4})`}>
             <Schiessbude />
           </g>
         </g>
@@ -245,16 +264,20 @@ export const Wal = ({ mund = 0.3, band = true, wach = 0.45, blaeht = 0, ...ort }
     </Teil>
   );
 };
-const Krebsreihe = ({ hoch }) => (
-  <>
-    <g transform={`translate(262 ${-392 - hoch}) rotate(28) scale(0.8)`}>
-      <KrebsNur />
-    </g>
-    <g transform={`translate(338 ${-250 - hoch}) rotate(46) scale(0.62)`}>
-      <KrebsNur haut="#E9782c" />
-    </g>
-  </>
-);
+const Krebsreihe = ({ hoch }) => {
+  const { t } = useLage();
+  const huepft = (i) => 16 * Math.max(0, Math.sin(t * 5.6 + i * Math.PI)) ** 2;
+  return (
+    <>
+      <g transform={`translate(262 ${-392 - hoch - huepft(0)}) rotate(28) scale(0.8)`}>
+        <KrebsNur />
+      </g>
+      <g transform={`translate(338 ${-250 - hoch - huepft(1)}) rotate(46) scale(0.62)`}>
+        <KrebsNur haut="#E9782c" />
+      </g>
+    </>
+  );
+};
 const KrebsNur = (p) => (
   <foreignObject x={-90} y={-120} width={180} height={140} style={{ overflow: 'visible' }}>
     <div style={{ position: 'absolute', left: 90, top: 120 }}>
@@ -264,41 +287,46 @@ const KrebsNur = (p) => (
 );
 /** Fontäne aus dem Blasloch, Fußpunkt 0/0 */
 export const Fontaene = (ort) => (
-  <Teil {...ort}>
-    <path
-      d="M-16 0Q-22 -120 -60 -190Q-130 -290 -230 -270Q-300 -250 -330 -150Q-380 -300 -260 -350Q-150 -380 -60 -300Q-80 -420 20 -430Q110 -420 90 -300Q180 -390 290 -340Q390 -290 360 -140Q320 -240 240 -264Q130 -280 70 -180Q26 -110 20 0Z"
-      fill="#8fbcc0"
-      {...strich}
-    />
-    <path d="M4 0Q2 -160 -10 -240Q-20 -330 20 -390Q50 -320 36 -230Q22 -120 20 0Z" fill="#d6e8e2" />
-    <path
-      d="M-250 -300Q-180 -320 -110 -270M280 -300Q210 -320 140 -270"
-      {...zug}
-      stroke="#d6e8e2"
-      strokeWidth={14}
-    />
-    {[
-      [-350, -90],
-      [-300, -60],
-      [-250, -120],
-      [380, -80],
-      [310, -50],
-      [260, -130],
-      [-160, -430],
-      [150, -440],
-      [-60, -480],
-      [200, -200],
-      [-190, -190],
-    ].map(([x, y]) => (
+  <Bewegt regie="fontaene" um={[ort.x, ort.y]}>
+    <Teil {...ort}>
       <path
-        key={x}
-        transform={`translate(${x} ${y})`}
-        d="M0 -22Q16 2 10 14Q0 24 -10 14Q-16 2 0 -22Z"
+        d="M-16 0Q-22 -120 -60 -190Q-130 -290 -230 -270Q-300 -250 -330 -150Q-380 -300 -260 -350Q-150 -380 -60 -300Q-80 -420 20 -430Q110 -420 90 -300Q180 -390 290 -340Q390 -290 360 -140Q320 -240 240 -264Q130 -280 70 -180Q26 -110 20 0Z"
         fill="#8fbcc0"
-        {...kante}
+        {...strich}
       />
-    ))}
-  </Teil>
+      <path
+        d="M4 0Q2 -160 -10 -240Q-20 -330 20 -390Q50 -320 36 -230Q22 -120 20 0Z"
+        fill="#d6e8e2"
+      />
+      <path
+        d="M-250 -300Q-180 -320 -110 -270M280 -300Q210 -320 140 -270"
+        {...zug}
+        stroke="#d6e8e2"
+        strokeWidth={14}
+      />
+      {[
+        [-350, -90],
+        [-300, -60],
+        [-250, -120],
+        [380, -80],
+        [310, -50],
+        [260, -130],
+        [-160, -430],
+        [150, -440],
+        [-60, -480],
+        [200, -200],
+        [-190, -190],
+      ].map(([x, y]) => (
+        <path
+          key={x}
+          transform={`translate(${x} ${y})`}
+          d="M0 -22Q16 2 10 14Q0 24 -10 14Q-16 2 0 -22Z"
+          fill="#8fbcc0"
+          {...kante}
+        />
+      ))}
+    </Teil>
+  </Bewegt>
 );
 /** Flacher Anhänger, 1000 breit; Ladefläche bei y -70 */
 export const Anhaenger = (ort) => (
@@ -333,189 +361,216 @@ const Mottenloch = ({ x, y, r = 5 }) => (
   />
 );
 /** Das Bild im Fernseher, 400 × 290: steht, singt, liegt, rauscht oder aus */
-export const Videobild = ({ art = 'steht' }) => (
-  <div
-    style={{
-      position: 'absolute',
-      left: -200,
-      top: -145,
-      width: 400,
-      height: 290,
-      overflow: 'hidden',
-      background: art === 'rauscht' ? '#8d9698' : '#3f4a48',
-    }}
-  >
-    {art === 'rauscht' ? (
-      <Teil>
-        {Array.from({ length: 260 }, (_, i) => {
-          const [x, y] = [(i * 137.5) % 400, (i * 61.8 * 1.7) % 290];
-          return (
-            <path
-              key={i}
-              d={`M${x} ${y}h${10 + ((i * 7) % 22)}v6h${-(10 + ((i * 7) % 22))}Z`}
-              fill={i % 3 ? '#22292b' : '#dfe3da'}
-            />
-          );
-        })}
-      </Teil>
-    ) : art === 'aus' ? (
-      <Teil>
-        <path d="M0 0H400V290H0Z" fill="#1b2422" />
-        <path d="M30 40L110 26L70 130L30 150Z" fill="#2f3d3a" />
-      </Teil>
-    ) : (
-      <div style={{ filter: 'saturate(0.25) contrast(1.1)' }}>
+export const Videobild = ({ art: ruhe = 'steht' }) => {
+  const { film, t } = useLage();
+  const { art = ruhe, sinkt = 1 } = useRegie('video');
+  const flimmer = film ? Math.floor(t * 15) * 37 : 0;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: -200,
+        top: -145,
+        width: 400,
+        height: 290,
+        overflow: 'hidden',
+        background: art === 'rauscht' ? '#8d9698' : '#3f4a48',
+      }}
+    >
+      {art === 'rauscht' ? (
         <Teil>
-          <path d="M0 0H400V214H0Z" fill="#5d6a62" />
-          <path d="M0 212H400V290H0Z" fill="#39413c" stroke={L} strokeWidth={3} />
-          <path d="M40 0L44 212M130 0L128 212M300 0L304 212" stroke="#4a564f" strokeWidth={5} />
-        </Teil>
-        <div style={{ position: 'absolute', left: 0, top: 0 }}>
-          <Element name="band-gurke" zeit="tag" x={200} y={44} mass={0.9} />
-          <Teil x={318} y={250} mass={1.35}>
-            <circle cy={-34} r={33} fill="#23292b" {...kante} />
-            <circle cy={-34} r={24} fill="#b9b39a" {...duenn} />
-            <path d="M-52 -66L-24 -74M52 -70L26 -76M-40 -70V0M42 -72V0" {...zug} strokeWidth={5} />
-          </Teil>
-          {art === 'liegt' ? (
-            <Ort x={396} y={272} dreh={-84}>
-              <F
-                n="buerger-2"
-                x={0}
-                y={0}
-                basis={190}
-                licht={undefined}
-                pose={tut({}, { lid: 1, winkel: -0.4 })}
-                kleide={VERWASCHEN}
-                frei
+          {Array.from({ length: 260 }, (_, i) => {
+            const [x, y] = [(i * 137.5 + flimmer) % 400, (i * 61.8 * 1.7 + flimmer * 2.3) % 290];
+            return (
+              <path
+                key={i}
+                d={`M${x} ${y}h${10 + ((i * 7) % 22)}v6h${-(10 + ((i * 7) % 22))}Z`}
+                fill={i % 3 ? '#22292b' : '#dfe3da'}
               />
-            </Ort>
-          ) : (
-            <F
-              n="buerger-2"
-              x={334}
-              y={244}
-              basis={205}
+            );
+          })}
+        </Teil>
+      ) : art === 'aus' ? (
+        <Teil>
+          <path d="M0 0H400V290H0Z" fill="#1b2422" />
+          <path d="M30 40L110 26L70 130L30 150Z" fill="#2f3d3a" />
+        </Teil>
+      ) : (
+        <div style={{ filter: 'saturate(0.25) contrast(1.1)' }}>
+          <Teil>
+            <path d="M0 0H400V214H0Z" fill="#5d6a62" />
+            <path d="M0 212H400V290H0Z" fill="#39413c" stroke={L} strokeWidth={3} />
+            <path d="M40 0L44 212M130 0L128 212M300 0L304 212" stroke="#4a564f" strokeWidth={5} />
+          </Teil>
+          <div style={{ position: 'absolute', left: 0, top: 0 }}>
+            <Element name="band-gurke" zeit="tag" x={200} y={44} mass={0.9} />
+            <Teil x={318} y={250} mass={1.35}>
+              <circle cy={-34} r={33} fill="#23292b" {...kante} />
+              <circle cy={-34} r={24} fill="#b9b39a" {...duenn} />
+              <path
+                d="M-52 -66L-24 -74M52 -70L26 -76M-40 -70V0M42 -72V0"
+                {...zug}
+                strokeWidth={5}
+              />
+            </Teil>
+            {art === 'liegt' ? (
+              <Ort x={334 + 62 * sinkt} y={244 + 28 * sinkt} dreh={-84 * sinkt}>
+                <Lebt
+                  n="buerger-2"
+                  x={0}
+                  y={0}
+                  basis={190}
+                  licht={undefined}
+                  pose={tut({}, { lid: 1, winkel: -0.4 })}
+                  kleide={VERWASCHEN}
+                  frei
+                />
+              </Ort>
+            ) : (
+              <Lebt
+                n="buerger-2"
+                x={334}
+                y={244}
+                basis={205}
+                licht={undefined}
+                pose={tut(
+                  { oberarm_rechts: 14, unterarm_rechts: -60 },
+                  { lid: 0.6, winkel: -0.7 },
+                  -0.3,
+                  8,
+                )}
+                kleide={VERWASCHEN}
+              />
+            )}
+            <Lebt
+              n="blondfigur"
+              regie="videogitarre"
+              x={78}
+              y={272}
+              basis={245}
               licht={undefined}
-              pose={tut(
-                { oberarm_rechts: 14, unterarm_rechts: -60 },
-                { lid: 0.6, winkel: -0.7 },
-                -0.3,
-                8,
-              )}
+              pose={tut({}, { lid: 0.55, winkel: -0.8 }, 0.4, -6)}
               kleide={VERWASCHEN}
             />
-          )}
-          <F
-            n="blondfigur"
-            x={78}
-            y={272}
-            basis={245}
-            licht={undefined}
-            pose={tut({}, { lid: 0.55, winkel: -0.8 }, 0.4, -6)}
-            kleide={VERWASCHEN}
-          />
-          <F
-            n="lederfigur"
-            x={196}
-            y={284}
-            basis={262}
-            licht={undefined}
-            pose={tut(
-              { oberarm_rechts: 24, unterarm_rechts: 118, hand_form_rechts: 'faust' },
-              art === 'singt' ? { lid: 0.5, auf: 0.7, winkel: -0.5 } : { lid: 0.55, winkel: -0.9 },
-              0,
-              4,
-            )}
-            haelt={{
-              hand: 'hand_rechts',
-              inhalt: <Element name="mikro" x={0} y={16} mass={0.5} />,
-            }}
-            kleide={VERWASCHEN}
-          />
-          <Teil>
-            <Mottenloch x={66} y={152} r={5} />
-            <Mottenloch x={92} y={170} r={6} />
-            <Mottenloch x={86} y={214} r={4} />
-            <Mottenloch x={68} y={238} r={4} />
-            <Mottenloch x={176} y={140} r={5} />
-            <Mottenloch x={222} y={150} r={6} />
-            <Mottenloch x={186} y={206} r={5} />
-            <Mottenloch x={207} y={236} r={4} />
-          </Teil>
+            <Lebt
+              n="lederfigur"
+              wer="Sänger im Video"
+              regie="videosaenger"
+              x={196}
+              y={284}
+              basis={262}
+              licht={undefined}
+              pose={tut(
+                { oberarm_rechts: 24, unterarm_rechts: 118, hand_form_rechts: 'faust' },
+                art === 'singt'
+                  ? { lid: 0.5, auf: 0.7, winkel: -0.5 }
+                  : { lid: 0.55, winkel: -0.9 },
+                0,
+                4,
+              )}
+              haelt={{
+                hand: 'hand_rechts',
+                inhalt: <Element name="mikro" x={0} y={16} mass={0.5} />,
+              }}
+              kleide={VERWASCHEN}
+            />
+            <Teil>
+              <Mottenloch x={66} y={152} r={5} />
+              <Mottenloch x={92} y={170} r={6} />
+              <Mottenloch x={86} y={214} r={4} />
+              <Mottenloch x={68} y={238} r={4} />
+              <Mottenloch x={176} y={140} r={5} />
+              <Mottenloch x={222} y={150} r={6} />
+              <Mottenloch x={186} y={206} r={5} />
+              <Mottenloch x={207} y={236} r={4} />
+            </Teil>
+          </div>
         </div>
-      </div>
-    )}
-    <Teil>
-      <path
-        d={Array.from({ length: 24 }, (_, i) => `M0 ${i * 12 + 6}H400`).join('')}
-        stroke={L}
-        strokeWidth={1.3}
-      />
-      <text
-        x={16}
-        y={276}
-        fontFamily="Alata"
-        fontSize={22}
-        fill="#f2ead2"
-        stroke={L}
-        strokeWidth={5}
-        paintOrder="stroke"
-      >
-        1994
-      </text>
-    </Teil>
-  </div>
-);
+      )}
+      <Teil>
+        <path
+          d={Array.from({ length: 24 }, (_, i) => `M0 ${i * 12 + 6}H400`).join('')}
+          stroke={L}
+          strokeWidth={1.3}
+        />
+        <text
+          x={16}
+          y={276}
+          fontFamily="Alata"
+          fontSize={22}
+          fill="#f2ead2"
+          stroke={L}
+          strokeWidth={5}
+          paintOrder="stroke"
+        >
+          1994
+        </text>
+      </Teil>
+    </div>
+  );
+};
 /** Röhrenfernseher auf Rollwagen, Standpunkt unten. ohneWagen: Standpunkt ist der Boden des Geräts */
-export const Fernseher = ({ art, ohneWagen, x = 0, y = 0, mass = 1, dreh = 0 }) => (
-  <Ort {...{ x, y, mass, dreh }}>
-    {!ohneWagen && (
-      <Teil>
-        <path d="M-230 4Q0 -12 240 4Q0 22 -230 4Z" fill="#12180f" />
-        <path d="M-196 -168L-190 -20M196 -170L190 -20M-194 -70L194 -74" {...zug} strokeWidth={16} />
-        <path
-          d="M-196 -168L-190 -20M196 -170L190 -20M-194 -70L194 -74"
-          {...zug}
-          strokeWidth={8}
-          stroke="#8d9698"
-        />
-        <path d="M-226 -188L226 -192L228 -166L-224 -162Z" fill="#7d5732" {...strich} />
-        {[-190, 190].map((a) => (
-          <circle key={a} cx={a} cy={-14} r={16} fill="#23292b" {...kante} />
-        ))}
-      </Teil>
-    )}
-    <Ort x={0} y={ohneWagen ? 0 : -186}>
-      <Teil>
-        <path d="M-60 -384L-130 -510M30 -384L110 -520" {...zug} strokeWidth={9} />
-        <path d="M-60 -384L-130 -510M30 -384L110 -520" {...zug} strokeWidth={4} stroke="#c9cfca" />
-        <path d="M-262 -378Q0 -396 262 -380L268 -6Q0 8 -266 -2Z" fill="#6b4424" {...strich} />
-        <path d="M-264 -40Q0 -28 267 -42L268 -6Q0 8 -266 -2Z" fill="#45290f" />
-        <path
-          d="M-232 -352Q-20 -368 190 -354L194 -42Q-20 -30 -234 -40Z"
-          fill="#23292b"
-          {...strich}
-        />
-        {[-310, -254, -198].map((a) => (
-          <circle key={a} cx={228} cy={a} r={15} fill="#c9a24a" {...kante} />
-        ))}
-        <path d="M212 -140H246M212 -122H246M212 -104H246" {...zug} strokeWidth={5} />
-      </Teil>
-      <Ort x={-20} y={-198}>
-        <Videobild art={art} />
+export const Fernseher = ({ art, ohneWagen, ...lage }) => {
+  const r = useRegie('fernseher');
+  if (r.fort) return null;
+  return (
+    <Ort {...mitWeg(lage, r)}>
+      {!ohneWagen && (
         <Teil>
-          <path d="M-200 -145H200V145H-200Z" fill="none" stroke="#23292b" strokeWidth={20} />
+          <path d="M-230 4Q0 -12 240 4Q0 22 -230 4Z" fill="#12180f" />
           <path
-            d="M-190 -132Q0 -144 190 -132Q198 0 190 134Q0 144 -190 134Q-198 0 -190 -132Z"
-            fill="none"
+            d="M-196 -168L-190 -20M196 -170L190 -20M-194 -70L194 -74"
+            {...zug}
+            strokeWidth={16}
+          />
+          <path
+            d="M-196 -168L-190 -20M196 -170L190 -20M-194 -70L194 -74"
+            {...zug}
+            strokeWidth={8}
+            stroke="#8d9698"
+          />
+          <path d="M-226 -188L226 -192L228 -166L-224 -162Z" fill="#7d5732" {...strich} />
+          {[-190, 190].map((a) => (
+            <circle key={a} cx={a} cy={-14} r={16} fill="#23292b" {...kante} />
+          ))}
+        </Teil>
+      )}
+      <Ort x={0} y={ohneWagen ? 0 : -186}>
+        <Teil>
+          <path d="M-60 -384L-130 -510M30 -384L110 -520" {...zug} strokeWidth={9} />
+          <path
+            d="M-60 -384L-130 -510M30 -384L110 -520"
+            {...zug}
+            strokeWidth={4}
+            stroke="#c9cfca"
+          />
+          <path d="M-262 -378Q0 -396 262 -380L268 -6Q0 8 -266 -2Z" fill="#6b4424" {...strich} />
+          <path d="M-264 -40Q0 -28 267 -42L268 -6Q0 8 -266 -2Z" fill="#45290f" />
+          <path
+            d="M-232 -352Q-20 -368 190 -354L194 -42Q-20 -30 -234 -40Z"
+            fill="#23292b"
             {...strich}
           />
+          {[-310, -254, -198].map((a) => (
+            <circle key={a} cx={228} cy={a} r={15} fill="#c9a24a" {...kante} />
+          ))}
+          <path d="M212 -140H246M212 -122H246M212 -104H246" {...zug} strokeWidth={5} />
         </Teil>
+        <Ort x={-20} y={-198}>
+          <Videobild art={art} />
+          <Teil>
+            <path d="M-200 -145H200V145H-200Z" fill="none" stroke="#23292b" strokeWidth={20} />
+            <path
+              d="M-190 -132Q0 -144 190 -132Q198 0 190 134Q0 144 -190 134Q-198 0 -190 -132Z"
+              fill="none"
+              {...strich}
+            />
+          </Teil>
+        </Ort>
       </Ort>
     </Ort>
-  </Ort>
-);
+  );
+};
 
 /* ---------- Arsch zu buchen: vom Frühstück weg ---------- */
 
@@ -593,7 +648,7 @@ const Sitzt = ({ an, children }) => (
 );
 /** art: isst, schaut, steht (dann schreit der Sänger) */
 export const Sofaband = ({
-  art = 'isst',
+  art: ruhe = 'isst',
   tapete = true,
   licht,
   wer,
@@ -602,6 +657,12 @@ export const Sofaband = ({
   mass = 1,
   dreh = 0,
 }) => {
+  const { film, t, spur } = useLage();
+  const r = useRegie('sofa');
+  const art = r.art ?? ruhe;
+  const singt = film && spur('Sänger').length > 0;
+  /** Der Löffel wandert zum Mund und zurück */
+  const loeffelt = (i) => (film && art === 'isst' ? 22 * Math.sin(t * 3 + i * 2.1) : 0);
   const sitz = [-138, 0, 138];
   const steht = art === 'steht';
   const miene = {
@@ -609,7 +670,7 @@ export const Sofaband = ({
     schaut: { braue: 0.6, lid: -0.1, winkel: -0.3 },
   }[art] ?? { lid: 0.1, winkel: -0.5 };
   return (
-    <Ort {...{ x, y, mass, dreh }}>
+    <Ort {...mitWeg({ x, y, mass, dreh }, r)}>
       {tapete && (
         <Teil>
           <path
@@ -632,8 +693,10 @@ export const Sofaband = ({
       <Sofa x={0} y={0} />
       <Sitzt an={!steht}>
         {HARDCORE.map((n, i) => (
-          <F
-            key={n}
+          <Lebt
+            key={`${n}${steht}`}
+            wer={i === (wer ?? 0) && singt ? 'Sänger' : undefined}
+            regie={`sofa${i}`}
             n={n}
             x={sitz[i]}
             y={steht ? 22 : 66}
@@ -670,7 +733,7 @@ export const Sofaband = ({
                       unterarm_links: -78,
                       hand_form: 'faust',
                       oberarm_rechts: 22,
-                      unterarm_rechts: i === 1 ? 120 : 96,
+                      unterarm_rechts: (i === 1 ? 120 : 96) + loeffelt(i),
                     },
                     { ...miene, ...(wer === i ? { auf: 0.6, zaehne: 0.6 } : {}) },
                     [0.5, 0.1, -0.5][i],
@@ -744,97 +807,103 @@ const Hand = ({ x, y, dreh = 0, s = 1 }) => (
   </g>
 );
 /** Gitarre mit vierzig Saiten, 1100 breit, 400 hoch; nur Hände und Füße des Gitarristen. streicht 0 bis 1 */
-export const Brett = ({ streicht = 0.1, fuesse = true, haende = true, ...ort }) => (
-  <Teil {...ort}>
-    {fuesse && (
-      <>
-        <path d="M-330 6Q0 -14 340 6Q0 24 -330 6Z" fill="#12180f" />
-        {[-110, 60].map((a) => (
-          <g key={a} transform={`translate(${a} 0)`}>
-            <path
-              d="M-26 -110L30 -110L30 -44Q70 -34 76 -6L76 2L-30 2Z"
-              fill="#8c1f30"
-              {...strich}
-            />
-            <path d="M-30 -14L76 -14L76 2L-30 2Z" fill="#e6dcc0" {...kante} />
-            <path d="M8 -84L32 -80M8 -64L34 -58" {...zug} stroke="#e6dcc0" strokeWidth={5} />
-          </g>
-        ))}
-      </>
-    )}
-    {haende && (
-      <>
-        <path
-          d="M-190 -478Q-150 -520 -100 -478L-104 -440L-186 -440Z"
-          fill={HAUT.tief}
-          {...strich}
-        />
-      </>
-    )}
-    <path d="M40 -430L500 -436L500 -106L40 -110Z" fill="#6b4424" {...strich} />
-    <path d="M40 -140L500 -138L500 -106L40 -110Z" fill="#45290f" />
-    {[100, 160, 220, 280, 335, 385, 430, 470].map((a) => (
-      <path key={a} d={`M${a} -432L${a} -110`} stroke="#c9cfca" strokeWidth={4} />
-    ))}
-    {[190, 308, 408].map((a) => (
-      <path key={a} d={`M${a - 7} -280L${a} -296L${a + 8} -278L${a} -262Z`} fill="#E9B628" />
-    ))}
-    <path
-      d="M500 -470L640 -452L664 -380L640 -300L664 -200L636 -92L500 -70Z"
-      fill="#23292b"
-      {...strich}
-    />
-    {Array.from({ length: 20 }, (_, i) => (
-      <g key={i}>
-        <circle
-          cx={522 + (i % 5) * 26}
-          cy={-452 + Math.floor(i / 5) * 26 + (i % 5) * 4}
-          r={6.4}
-          fill="#E9B628"
-          stroke={L}
-          strokeWidth={2.2}
-        />
-        <circle
-          cx={522 + (i % 5) * 26}
-          cy={-98 - Math.floor(i / 5) * 26 - (i % 5) * 3}
-          r={6.4}
-          fill="#E9B628"
-          stroke={L}
-          strokeWidth={2.2}
-        />
-      </g>
-    ))}
-    <path
-      d="M60 -462Q-30 -420 -90 -470Q-260 -540 -420 -470Q-370 -380 -400 -274Q-380 -160 -440 -80Q-260 -10 -110 -70Q-40 -110 60 -76Z"
-      fill="#8300E9"
-      {...strich}
-    />
-    <path
-      d="M-440 -80Q-260 -10 -110 -70Q-40 -110 60 -76L60 -116Q-40 -150 -120 -110Q-260 -54 -424 -112Z"
-      fill="#4c0a86"
-    />
-    <path d="M-280 -444L-236 -446L-234 -96L-280 -94Z" fill="#23292b" {...kante} />
-    <path d="M-120 -440L-76 -441L-75 -100L-119 -99Z" fill="#c9cfca" {...kante} />
-    <path
-      d={Array.from(
-        { length: 40 },
-        (_, i) => `M-258 ${-436 + i * 8.35}L${540 + (i % 5) * 20} ${-428 + i * 7.95}`,
-      ).join('')}
-      stroke="#efe6cc"
-      strokeWidth={1.9}
-      fill="none"
-    />
-    {haende && (
-      <>
-        <Hand x={330} y={-436} />
-        <g transform={`translate(-160 ${-430 + 330 * streicht})`}>
-          <Hand x={0} y={0} dreh={streicht ? -10 : 0} />
-          <path d="M-6 44L22 44L8 72Z" fill="#E42441" {...kante} />
+export const Brett = ({ streicht: ruhe = 0.1, fuesse = true, haende = true, ...lage }) => {
+  const r = useRegie('brett');
+  if (r.fort) return null;
+  const streicht = r.streicht ?? ruhe;
+  const ort = mitWeg(lage, r);
+  return (
+    <Teil {...ort}>
+      {fuesse && (
+        <>
+          <path d="M-330 6Q0 -14 340 6Q0 24 -330 6Z" fill="#12180f" />
+          {[-110, 60].map((a) => (
+            <g key={a} transform={`translate(${a} 0)`}>
+              <path
+                d="M-26 -110L30 -110L30 -44Q70 -34 76 -6L76 2L-30 2Z"
+                fill="#8c1f30"
+                {...strich}
+              />
+              <path d="M-30 -14L76 -14L76 2L-30 2Z" fill="#e6dcc0" {...kante} />
+              <path d="M8 -84L32 -80M8 -64L34 -58" {...zug} stroke="#e6dcc0" strokeWidth={5} />
+            </g>
+          ))}
+        </>
+      )}
+      {haende && (
+        <>
+          <path
+            d="M-190 -478Q-150 -520 -100 -478L-104 -440L-186 -440Z"
+            fill={HAUT.tief}
+            {...strich}
+          />
+        </>
+      )}
+      <path d="M40 -430L500 -436L500 -106L40 -110Z" fill="#6b4424" {...strich} />
+      <path d="M40 -140L500 -138L500 -106L40 -110Z" fill="#45290f" />
+      {[100, 160, 220, 280, 335, 385, 430, 470].map((a) => (
+        <path key={a} d={`M${a} -432L${a} -110`} stroke="#c9cfca" strokeWidth={4} />
+      ))}
+      {[190, 308, 408].map((a) => (
+        <path key={a} d={`M${a - 7} -280L${a} -296L${a + 8} -278L${a} -262Z`} fill="#E9B628" />
+      ))}
+      <path
+        d="M500 -470L640 -452L664 -380L640 -300L664 -200L636 -92L500 -70Z"
+        fill="#23292b"
+        {...strich}
+      />
+      {Array.from({ length: 20 }, (_, i) => (
+        <g key={i}>
+          <circle
+            cx={522 + (i % 5) * 26}
+            cy={-452 + Math.floor(i / 5) * 26 + (i % 5) * 4}
+            r={6.4}
+            fill="#E9B628"
+            stroke={L}
+            strokeWidth={2.2}
+          />
+          <circle
+            cx={522 + (i % 5) * 26}
+            cy={-98 - Math.floor(i / 5) * 26 - (i % 5) * 3}
+            r={6.4}
+            fill="#E9B628"
+            stroke={L}
+            strokeWidth={2.2}
+          />
         </g>
-      </>
-    )}
-  </Teil>
-);
+      ))}
+      <path
+        d="M60 -462Q-30 -420 -90 -470Q-260 -540 -420 -470Q-370 -380 -400 -274Q-380 -160 -440 -80Q-260 -10 -110 -70Q-40 -110 60 -76Z"
+        fill="#8300E9"
+        {...strich}
+      />
+      <path
+        d="M-440 -80Q-260 -10 -110 -70Q-40 -110 60 -76L60 -116Q-40 -150 -120 -110Q-260 -54 -424 -112Z"
+        fill="#4c0a86"
+      />
+      <path d="M-280 -444L-236 -446L-234 -96L-280 -94Z" fill="#23292b" {...kante} />
+      <path d="M-120 -440L-76 -441L-75 -100L-119 -99Z" fill="#c9cfca" {...kante} />
+      <path
+        d={Array.from(
+          { length: 40 },
+          (_, i) => `M-258 ${-436 + i * 8.35}L${540 + (i % 5) * 20} ${-428 + i * 7.95}`,
+        ).join('')}
+        stroke="#efe6cc"
+        strokeWidth={1.9}
+        fill="none"
+      />
+      {haende && (
+        <>
+          <Hand x={330} y={-436} />
+          <g transform={`translate(-160 ${-430 + 330 * streicht})`}>
+            <Hand x={0} y={0} dreh={streicht ? -10 : 0} />
+            <path d="M-6 44L22 44L8 72Z" fill="#E42441" {...kante} />
+          </g>
+        </>
+      )}
+    </Teil>
+  );
+};
 export const TelefonBild = ({ bild = '♪', aus }) => (
   <g>
     <path d="M-62 -122Q0 -128 62 -122L66 120Q0 128 -64 122Z" fill="#1d2224" {...strich} />
@@ -854,50 +923,63 @@ export const TelefonBild = ({ bild = '♪', aus }) => (
   </g>
 );
 /** Schwebender Roboter, Mitte 0/0, etwa 220 hoch */
-export const Roboter = ({ mund = 0.6, blick = 0, aus, ...ort }) => (
-  <Teil {...ort}>
-    <path
-      d="M-38 92L-52 130L-30 118L-14 142L0 118L16 142L30 118L52 130L38 92Z"
-      fill="#d9701c"
-      {...kante}
-    />
-    <path d="M-20 96L-22 118L0 106L22 118L20 96Z" fill="#E9B628" />
-    <path d="M0 -106L0 -134" {...zug} strokeWidth={7} />
-    <circle cy={-142} r={11} fill="#E42441" {...kante} />
-    <path d="M-70 26Q-116 20 -118 62M70 26Q116 20 118 62" {...zug} strokeWidth={17} />
-    <path
-      d="M-70 26Q-116 20 -118 62M70 26Q116 20 118 62"
-      {...zug}
-      strokeWidth={9}
-      stroke="#8d9698"
-    />
-    {[-118, 118].map((a) => (
+export const Roboter = ({ mund: ruhe = 0.6, blick = 0, aus, ...lage }) => {
+  const { film, t, laut } = useLage();
+  const r = useRegie('roboter');
+  if (r.fort) return null;
+  const ort = mitWeg(lage, r);
+  if (film) ort.y += 9 * Math.sin(t * 2.3) * (lage.mass ?? 1);
+  const mund = film ? Math.round(laut('Roboter') * 4) / 4 : ruhe;
+  const feuer = film ? 1 + 0.16 * Math.sin(t * 31) : 1;
+  return (
+    <Teil {...ort}>
       <path
-        key={a}
-        d={`M${a - 18} 86Q${a - 22} 60 ${a} 58Q${a + 22} 60 ${a + 18} 86L${a + 7} 80L${a} 90L${a - 7} 80Z`}
-        fill="#c9cfca"
+        transform={`translate(0 ${92 - 92 * feuer}) scale(1 ${feuer})`}
+        d="M-38 92L-52 130L-30 118L-14 142L0 118L16 142L30 118L52 130L38 92Z"
+        fill="#d9701c"
         {...kante}
       />
-    ))}
-    <path d="M-56 -2Q-72 60 -40 96Q0 108 40 96Q72 60 56 -2Z" fill="#aeb9b4" {...strich} />
-    <path d="M20 -2L56 -2Q72 60 40 96Q22 102 8 102Q36 60 20 -2Z" fill="#7a8784" />
-    <path d="M-30 34L26 32L28 66L-29 68Z" fill="#23292b" {...kante} />
-    <path d="M-20 58V48M-8 58V40M4 58V46M16 57V38" stroke="#8fc044" strokeWidth={6} />
-    <path
-      d="M-84 -78Q-80 -108 0 -110Q80 -108 84 -78L82 -14Q76 8 0 10Q-76 8 -82 -14Z"
-      fill="#c9d2cc"
-      {...strich}
-    />
-    <path d="M50 -102Q82 -96 84 -78L82 -14Q76 8 0 10Q56 -4 60 -40Q62 -80 50 -102Z" fill="#8f9c98" />
-    <path d="M-66 -84Q0 -94 64 -84L62 -20Q0 -8 -64 -20Z" fill="#12302c" {...kante} />
-    {aus ? (
-      <path d="M-40 -60H-16M16 -60H40" stroke="#8fc044" strokeWidth={8} />
-    ) : (
+      <path d="M-20 96L-22 118L0 106L22 118L20 96Z" fill="#E9B628" />
+      <path d="M0 -106L0 -134" {...zug} strokeWidth={7} />
+      <circle cy={-142} r={11} fill="#E42441" {...kante} />
+      <path d="M-70 26Q-116 20 -118 62M70 26Q116 20 118 62" {...zug} strokeWidth={17} />
       <path
-        d={`M${-40 + blick * 8} -72H${-20 + blick * 8}V-52H${-40 + blick * 8}ZM${20 + blick * 8} -72H${40 + blick * 8}V-52H${20 + blick * 8}Z`}
-        fill="#8fc044"
+        d="M-70 26Q-116 20 -118 62M70 26Q116 20 118 62"
+        {...zug}
+        strokeWidth={9}
+        stroke="#8d9698"
       />
-    )}
-    <path d={`M-26 -36H26V${-34 + 16 * mund}H-26Z`} fill="#8fc044" />
-  </Teil>
-);
+      {[-118, 118].map((a) => (
+        <path
+          key={a}
+          d={`M${a - 18} 86Q${a - 22} 60 ${a} 58Q${a + 22} 60 ${a + 18} 86L${a + 7} 80L${a} 90L${a - 7} 80Z`}
+          fill="#c9cfca"
+          {...kante}
+        />
+      ))}
+      <path d="M-56 -2Q-72 60 -40 96Q0 108 40 96Q72 60 56 -2Z" fill="#aeb9b4" {...strich} />
+      <path d="M20 -2L56 -2Q72 60 40 96Q22 102 8 102Q36 60 20 -2Z" fill="#7a8784" />
+      <path d="M-30 34L26 32L28 66L-29 68Z" fill="#23292b" {...kante} />
+      <path d="M-20 58V48M-8 58V40M4 58V46M16 57V38" stroke="#8fc044" strokeWidth={6} />
+      <path
+        d="M-84 -78Q-80 -108 0 -110Q80 -108 84 -78L82 -14Q76 8 0 10Q-76 8 -82 -14Z"
+        fill="#c9d2cc"
+        {...strich}
+      />
+      <path
+        d="M50 -102Q82 -96 84 -78L82 -14Q76 8 0 10Q56 -4 60 -40Q62 -80 50 -102Z"
+        fill="#8f9c98"
+      />
+      <path d="M-66 -84Q0 -94 64 -84L62 -20Q0 -8 -64 -20Z" fill="#12302c" {...kante} />
+      {aus ? (
+        <path d="M-40 -60H-16M16 -60H40" stroke="#8fc044" strokeWidth={8} />
+      ) : (
+        <path
+          d={`M${-40 + blick * 8} -72H${-20 + blick * 8}V-52H${-40 + blick * 8}ZM${20 + blick * 8} -72H${40 + blick * 8}V-52H${20 + blick * 8}Z`}
+          fill="#8fc044"
+        />
+      )}
+      <path d={`M-26 -36H26V${-34 + 16 * mund}H-26Z`} fill="#8fc044" />
+    </Teil>
+  );
+};

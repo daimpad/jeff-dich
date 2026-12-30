@@ -1,12 +1,18 @@
+import { memo, useMemo } from 'react';
 import { random } from 'remotion';
+import { poseFuer } from '../../../shared/brand/figuren/rigs/steuerung.js';
+import { poseFuerFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../Element.jsx';
 import { Umgebung } from '../Umgebung.jsx';
+import { useFormat } from '../format.js';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { F, Leute, dicht } from '../musikwettbewerb/bilder.jsx';
 import { Gegenblick } from '../musikwettbewerb/kulissen.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
 import { L, duenn, strich } from '../weltstadt/strich.js';
-import { N } from './gemeinsam.jsx';
+import { Bewegt, N } from './gemeinsam.jsx';
+import { mitWeg, phase, useRegie } from './leben.jsx';
+import { useLage } from '../weltstadt/lage.jsx';
 import { Brett, Fernseher, Roboter, Sofaband, Wal } from './bands.jsx';
 
 /* Der Saal als Castingshow: Vorhänge, Kran, Kugel, Jurytisch; dazu das Fenster von außen */
@@ -19,7 +25,15 @@ const MATT = ['#b98d1c', '#7a5a14', '#E9B628'];
 const LILA = ['#7304cc', '#43087a', '#a95cf0'];
 
 /** Glitzervorhang aus Streifen, unten ungleich lang */
-export const Glitzer = ({ von, bis, oben, unten, farben = MATT, schritt = 22, name = 'g' }) => {
+export const Glitzer = memo(function Glitzer({
+  von,
+  bis,
+  oben,
+  unten,
+  farben = MATT,
+  schritt = 22,
+  name = 'g',
+}) {
   const zahl = Math.round((bis - von) / schritt);
   return (
     <Flaeche>
@@ -56,7 +70,7 @@ export const Glitzer = ({ von, bis, oben, unten, farben = MATT, schritt = 22, na
       />
     </Flaeche>
   );
-};
+});
 const Birnen = ({ punkte }) =>
   punkte.map(([x, y], i) => (
     <circle
@@ -105,43 +119,47 @@ const Schriftzug = ({ breit = 560, ...ort }) => (
 /* ---------- Kran ---------- */
 
 /** Schild am Kran. zahl: Kreidestriche */
-export const Schild = ({ zahl = 0, gross, ...ort }) => (
-  <Teil {...ort}>
-    <path
-      d="M-166 -84L-60 -92L158 -86L168 -10L160 88L20 82L-160 90L-170 6Z"
-      fill="#a5713c"
-      {...strich}
-    />
-    <path d="M-168 44Q0 34 166 42L160 88L20 82L-160 90Z" fill="#7d5029" />
-    <path
-      d="M-150 -62Q-90 -70 -40 -64M60 -72Q110 -76 146 -70M-152 18Q-100 12 -70 20"
-      {...zug}
-      stroke="#7d5029"
-      strokeWidth={4}
-    />
-    {[
-      [-146, -68],
-      [142, -66],
-      [-144, 70],
-      [142, 68],
-    ].map(([x, y]) => (
-      <circle key={x + y} cx={x} cy={y} r={6} fill="#aab3b1" {...duenn} />
-    ))}
-    <g fontFamily="Alata" fill="#0b1113" textAnchor="middle">
-      <text y={-34} fontSize={47} transform="rotate(-2)">
-        Höchstens
-      </text>
-      <text y={20} fontSize={60} transform="rotate(-1)">
-        4 Bands
-      </text>
-    </g>
-    <g fill="none" stroke="#f7f1df" strokeWidth={gross ? 8 : 10} strokeLinecap="round">
-      {Array.from({ length: zahl }, (_, i) => (
-        <path key={i} d={`M${-60 + i * 38} 76Q${-64 + i * 38} 56 ${-52 + i * 38} 36`} />
+export const Schild = ({ zahl: striche = 0, gross, ...lage }) => {
+  const r = useRegie('schild');
+  const zahl = r.zahl ?? striche;
+  return (
+    <Teil {...mitWeg(lage, r)}>
+      <path
+        d="M-166 -84L-60 -92L158 -86L168 -10L160 88L20 82L-160 90L-170 6Z"
+        fill="#a5713c"
+        {...strich}
+      />
+      <path d="M-168 44Q0 34 166 42L160 88L20 82L-160 90Z" fill="#7d5029" />
+      <path
+        d="M-150 -62Q-90 -70 -40 -64M60 -72Q110 -76 146 -70M-152 18Q-100 12 -70 20"
+        {...zug}
+        stroke="#7d5029"
+        strokeWidth={4}
+      />
+      {[
+        [-146, -68],
+        [142, -66],
+        [-144, 70],
+        [142, 68],
+      ].map(([x, y]) => (
+        <circle key={x + y} cx={x} cy={y} r={6} fill="#aab3b1" {...duenn} />
       ))}
-    </g>
-  </Teil>
-);
+      <g fontFamily="Alata" fill="#0b1113" textAnchor="middle">
+        <text y={-34} fontSize={47} transform="rotate(-2)">
+          Höchstens
+        </text>
+        <text y={20} fontSize={60} transform="rotate(-1)">
+          4 Bands
+        </text>
+      </g>
+      <g fill="none" stroke="#f7f1df" strokeWidth={gross ? 8 : 10} strokeLinecap="round">
+        {Array.from({ length: zahl }, (_, i) => (
+          <path key={i} d={`M${-60 + i * 38} 76Q${-64 + i * 38} 56 ${-52 + i * 38} 36`} />
+        ))}
+      </g>
+    </Teil>
+  );
+};
 const Gitter = ({ x, oben, unten, b = 92, riss }) => {
   const holz = (d, i) => (
     <g key={i}>
@@ -175,139 +193,161 @@ const Gitter = ({ x, oben, unten, b = 92, riss }) => {
 export const Kran = ({
   x = 960,
   unten = 236,
-  haken = 400,
-  zahl,
+  haken: h = 400,
+  zahl: striche,
   schild = true,
-  greift = 0,
-  riss,
+  greift: g = 0,
+  riss: risse,
   luke = true,
-  seilX = 0,
-}) => (
-  <>
-    <Flaeche>
-      {luke && (
-        <>
-          <path
-            d={`M${x - 170} -20L${x + 170} -20L${x + 200} 78L${x - 200} 78Z`}
-            fill="#6b4424"
-            {...strich}
-          />
-          <path
-            d={`M${x - 150} -20L${x + 150} -20L${x + 172} 60L${x - 172} 60Z`}
-            fill="#101a34"
-            {...kante}
-          />
-          {[
-            [-120, 20],
-            [-90, 44],
-            [84, 14],
-            [122, 40],
-            [100, 52],
-          ].map(([a, b]) => (
-            <circle key={a} cx={x + a} cy={b} r={3} fill="#f2ead2" />
+  seilX: sx = 0,
+}) => {
+  const { film, t } = useLage();
+  const r = useRegie('kran');
+  const haken = h + (r.haken ?? 0);
+  const seilX = sx + (r.seilX ?? (film ? 7 * Math.sin(t * 1.5) : 0));
+  const { greift = g, riss = risse, zahl = striche } = r;
+  return (
+    <>
+      <Flaeche>
+        {luke && (
+          <>
+            <path
+              d={`M${x - 170} -20L${x + 170} -20L${x + 200} 78L${x - 200} 78Z`}
+              fill="#6b4424"
+              {...strich}
+            />
+            <path
+              d={`M${x - 150} -20L${x + 150} -20L${x + 172} 60L${x - 172} 60Z`}
+              fill="#101a34"
+              {...kante}
+            />
+            {[
+              [-120, 20],
+              [-90, 44],
+              [84, 14],
+              [122, 40],
+              [100, 52],
+            ].map(([a, b]) => (
+              <circle key={a} cx={x + a} cy={b} r={3} fill="#f2ead2" />
+            ))}
+          </>
+        )}
+        <Gitter x={x} oben={-60} unten={unten} riss={riss} />
+        <path d={`M${x} ${unten + 6}L${x + seilX} ${haken - 96}`} {...zug} strokeWidth={9} />
+        <path
+          d={`M${x} ${unten + 6}L${x + seilX} ${haken - 96}`}
+          {...zug}
+          strokeWidth={3.4}
+          stroke="#c9cfca"
+        />
+        <circle cx={x} cy={unten} r={36} fill="#59676a" {...strich} />
+        <circle cx={x} cy={unten} r={13} fill="#E9B628" {...kante} />
+        <g transform={`translate(${x + seilX} ${haken - 100})`}>
+          <path d="M-34 -14L34 -16L42 16L-42 18Z" fill="#E9B628" {...strich} />
+          <path d="M10 -15L34 -16L42 16L12 17Z" fill="#a87a17" />
+          {[-1, 0, 1].map((s) => (
+            <g key={s} transform={`translate(${s * 28} 16) rotate(${-s * (greift ? -4 : 22)})`}>
+              <path d={`M0 0Q${s * 26} 40 ${s * 6} 86`} {...zug} strokeWidth={18} />
+              <path
+                d={`M0 0Q${s * 26} 40 ${s * 6} 86`}
+                {...zug}
+                strokeWidth={10}
+                stroke="#aab3b1"
+              />
+            </g>
           ))}
-        </>
-      )}
-      <Gitter x={x} oben={-60} unten={unten} riss={riss} />
-      <path d={`M${x} ${unten + 6}L${x + seilX} ${haken - 96}`} {...zug} strokeWidth={9} />
-      <path
-        d={`M${x} ${unten + 6}L${x + seilX} ${haken - 96}`}
-        {...zug}
-        strokeWidth={3.4}
-        stroke="#c9cfca"
-      />
-      <circle cx={x} cy={unten} r={36} fill="#59676a" {...strich} />
-      <circle cx={x} cy={unten} r={13} fill="#E9B628" {...kante} />
-      <g transform={`translate(${x + seilX} ${haken - 100})`}>
-        <path d="M-34 -14L34 -16L42 16L-42 18Z" fill="#E9B628" {...strich} />
-        <path d="M10 -15L34 -16L42 16L12 17Z" fill="#a87a17" />
-        {[-1, 0, 1].map((s) => (
-          <g key={s} transform={`translate(${s * 28} 16) rotate(${-s * (greift ? -4 : 22)})`}>
-            <path d={`M0 0Q${s * 26} 40 ${s * 6} 86`} {...zug} strokeWidth={18} />
-            <path d={`M0 0Q${s * 26} 40 ${s * 6} 86`} {...zug} strokeWidth={10} stroke="#aab3b1" />
-          </g>
-        ))}
-      </g>
-    </Flaeche>
-    {schild && <Schild x={x + 8} y={150} mass={0.92} zahl={zahl} />}
-  </>
-);
+        </g>
+      </Flaeche>
+      {schild && <Schild x={x + 8} y={150} mass={0.92} zahl={zahl} />}
+    </>
+  );
+};
 
 /* ---------- Kugel ---------- */
 
 const GLAS = '#24544c';
 /** Durchsichtige Kugel, Mitte 0/0, Radius 250, oben offen. children: Inhalt, Maße der Kugel */
-export const Kugel = ({ children, x = 0, y = 0, mass = 1, dreh = 0, fuss = true, riss }) => (
-  <Ort {...{ x, y, mass, dreh }}>
-    <Teil>
-      {fuss && (
-        <>
-          <path d="M-210 288Q0 268 230 288Q190 306 0 308Q-190 306 -210 288Z" fill="#12180f" />
-          <path d="M-150 206L150 206L182 286L-182 288Z" fill="#6b4424" {...strich} />
-          <path d="M-170 262L172 260L182 286L-182 288Z" fill="#45290f" />
-        </>
-      )}
-      <circle r={250} fill={GLAS} />
-    </Teil>
-    <div
-      style={{
-        position: 'absolute',
-        left: -250,
-        top: -250,
-        width: 500,
-        height: 500,
-        borderRadius: '50%',
-        overflow: 'hidden',
-      }}
-    >
-      <div style={{ position: 'absolute', left: 250, top: 250 }}>{children}</div>
-    </div>
-    <Teil>
-      <path
-        d="M-112 -223Q-240 -160 -250 0Q-246 236 0 250Q246 236 250 0Q240 -160 112 -223"
-        {...zug}
-        strokeWidth={17}
-      />
-      <path
-        d="M-112 -223Q-240 -160 -250 0Q-246 236 0 250Q246 236 250 0Q240 -160 112 -223"
-        {...zug}
-        strokeWidth={8}
-        stroke="#a9d3c6"
-      />
-      <path
-        d="M-124 -240Q0 -262 124 -240Q132 -224 118 -212Q0 -232 -118 -212Q-132 -224 -124 -240Z"
-        fill="#a9d3c6"
-        {...strich}
-      />
-      <path
-        d="M-214 -44Q-202 -120 -150 -166M-218 -12L-216 -2"
-        {...zug}
-        stroke="#e2f2ea"
-        strokeWidth={13}
-      />
-      <path d="M206 78Q186 140 138 178" {...zug} stroke="#e2f2ea" strokeWidth={9} />
-      {riss && (
+export const Kugel = ({ children, fuss = true, riss: risse, ...lage }) => {
+  const r = useRegie('kugel');
+  const { riss = risse } = r;
+  if (r.fort) return null;
+  return (
+    <Ort {...mitWeg(lage, r)}>
+      <Teil>
+        {fuss && (
+          <>
+            <path d="M-210 288Q0 268 230 288Q190 306 0 308Q-190 306 -210 288Z" fill="#12180f" />
+            <path d="M-150 206L150 206L182 286L-182 288Z" fill="#6b4424" {...strich} />
+            <path d="M-170 262L172 260L182 286L-182 288Z" fill="#45290f" />
+          </>
+        )}
+        <circle r={250} fill={GLAS} />
+      </Teil>
+      <div
+        style={{
+          position: 'absolute',
+          left: -250,
+          top: -250,
+          width: 500,
+          height: 500,
+          borderRadius: '50%',
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ position: 'absolute', left: 250, top: 250 }}>{children}</div>
+      </div>
+      <Teil>
         <path
-          d="M150 -196L120 -150L150 -120L104 -76L128 -40M120 -150L84 -146M104 -76L70 -84"
+          d="M-112 -223Q-240 -160 -250 0Q-246 236 0 250Q246 236 250 0Q240 -160 112 -223"
           {...zug}
-          stroke="#f2ead2"
-          strokeWidth={6}
+          strokeWidth={17}
         />
-      )}
-    </Teil>
-  </Ort>
-);
+        <path
+          d="M-112 -223Q-240 -160 -250 0Q-246 236 0 250Q246 236 250 0Q240 -160 112 -223"
+          {...zug}
+          strokeWidth={8}
+          stroke="#a9d3c6"
+        />
+        <path
+          d="M-124 -240Q0 -262 124 -240Q132 -224 118 -212Q0 -232 -118 -212Q-132 -224 -124 -240Z"
+          fill="#a9d3c6"
+          {...strich}
+        />
+        <path
+          d="M-214 -44Q-202 -120 -150 -166M-218 -12L-216 -2"
+          {...zug}
+          stroke="#e2f2ea"
+          strokeWidth={13}
+        />
+        <path d="M206 78Q186 140 138 178" {...zug} stroke="#e2f2ea" strokeWidth={9} />
+        {riss && (
+          <path
+            d="M150 -196L120 -150L150 -120L104 -76L128 -40M120 -150L84 -146M104 -76L70 -84"
+            {...zug}
+            stroke="#f2ead2"
+            strokeWidth={6}
+          />
+        )}
+      </Teil>
+    </Ort>
+  );
+};
 /** Was schon in der Kugel liegt: 1 Wal, 2 Fernseher, 3 Sofa, 4 Brett und Roboter */
-export const Inhalt = ({ zahl, mund = 0.2, muffs }) => (
-  <>
-    {zahl >= 4 && <Brett x={-22} y={118} mass={0.46} dreh={-66} fuesse={false} streicht={0} />}
-    {zahl >= 1 && <Wal x={-8} y={236} mass={0.46} mund={mund} wach={0.4} band={zahl < 2} />}
-    {zahl >= 2 && <Fernseher x={-84} y={62} mass={0.38} dreh={-7} ohneWagen art="liegt" />}
-    {zahl >= 3 && <Sofaband x={104} y={82} mass={0.44} dreh={14} tapete={false} />}
-    {zahl >= 4 && <Roboter x={-8} y={-128} mass={0.46} />}
-    {muffs}
-  </>
-);
+/** Was zuletzt hineinkam (zahl), bewegt im Film die Regie „neu“ */
+export const Inhalt = ({ zahl, mund = 0.2, muffs }) => {
+  const neu = (nummer, teil) =>
+    nummer === zahl && !muffs ? <Bewegt regie="neu">{teil}</Bewegt> : zahl >= nummer && teil;
+  return (
+    <>
+      {neu(4, <Brett x={-22} y={118} mass={0.46} dreh={-66} fuesse={false} streicht={0} />)}
+      {neu(1, <Wal x={-8} y={236} mass={0.46} mund={mund} wach={0.4} band={zahl < 2} />)}
+      {neu(2, <Fernseher x={-84} y={62} mass={0.38} dreh={-7} ohneWagen art="liegt" />)}
+      {neu(3, <Sofaband x={104} y={82} mass={0.44} dreh={14} tapete={false} />)}
+      {neu(4, <Roboter x={-8} y={-128} mass={0.46} />)}
+      {muffs}
+    </>
+  );
+};
 
 /* ---------- Jurytisch ---------- */
 
@@ -545,7 +585,11 @@ const VORNREIHEN = [
   [1085, 94],
 ];
 /** Dichtes Publikum ohne die Leute, die in der Geschichte mitspielen. karte: ändert jeden Platz */
-export const Volk = ({
+export const Volk = (props) => {
+  const { film } = useLage();
+  return film ? <VolkLebt {...props} /> : <Leute {...leute(props)} />;
+};
+const leute = ({
   name,
   stimmung = 'neugier',
   licht,
@@ -556,16 +600,91 @@ export const Volk = ({
   dazu = [],
   blick,
   ...mehr
-}) => (
-  <Leute
-    liste={ohneBesetzung(
-      dicht(name, stimmung, { von, bis, reihen, dazu, blick, klein: 0, ...mehr }),
-      dazu,
-    ).map(karte)}
-    blick={blick}
-    licht={licht}
-  />
-);
+}) => ({
+  liste: ohneBesetzung(
+    dicht(name, stimmung, { von, bis, reihen, dazu, blick, klein: 0, ...mehr }),
+    dazu,
+  ).map(karte),
+  blick,
+  licht,
+});
+/**
+ * Publikum im Film. Jeder Gast rechnet seine Haltung nur einige Male je Sekunde neu, und alle zu verschiedenen Zeiten:
+ * Das sieht nach vielen einzelnen Menschen aus und rechnet schnell. Regie: volk(t) mit wippt, nickt, klatscht, arme.
+ */
+const Gast = memo(function Gast({ gast: [n, x, y, pose, blick], basis, licht, t, art }) {
+  const seite = blick === 'links' || blick === 'rechts';
+  const p = phase(`${n}${Math.round(x)}`);
+  const h =
+    typeof pose === 'string' ? (seite ? poseFuer(n, pose) : poseFuerFrontal(n, pose)) : { ...pose };
+  const neu = { ...h, kopf: (h.kopf ?? 0) + 2.4 * Math.sin(t * 1.4 + p) };
+  if (art.wippt) {
+    const s = Math.sin(t * art.wippt * Math.PI + (p > 3 ? 0.4 : 0));
+    neu.kopf += 5 * s;
+    if (!seite) neu.y = (h.y ?? 0) + 9 * s * s;
+  }
+  if (art.nickt && !seite)
+    neu.kopf_y = 11 * Math.max(0, Math.sin(t * art.nickt * Math.PI + p * 0.35));
+  for (const s of seite ? ['nah', 'fern'] : ['links', 'rechts']) {
+    const [o, u] = [`oberarm_${s}`, `unterarm_${s}`];
+    if ((h[o] ?? 0) > 80) {
+      neu[o] = h[o] + 9 * Math.sin(t * (art.wippt ? art.wippt * Math.PI : 3.2) + p);
+      neu[u] = (h[u] ?? 0) + 8 * Math.sin(t * 3.7 + p + 1);
+    } else if (art.klatscht && h[u] < -100) neu[u] = h[u] + 13 * Math.sin(t * 17 + p);
+    if (art.arme != null && h[o] > 80) {
+      neu[o] *= art.arme;
+      neu[u] *= art.arme;
+    }
+    if (art.hebt && !seite && s === (p > 3 ? 'links' : 'rechts')) {
+      const v = Math.min(1, Math.max(0, (t - art.hebt[0] - p * 0.09) / 0.35));
+      const zu = Math.min(1, Math.max(0, (art.hebt[1] + p * 0.09 - t) / 0.35));
+      const w = Math.min(v, zu);
+      neu[o] = (h[o] ?? 0) * (1 - w) + 128 * w;
+      neu[u] = (h[u] ?? 0) * (1 - w) + 22 * w;
+    }
+  }
+  if (blick !== 'hinten') {
+    const zwinkert = (t + p * 1.3) % 3.7 < 0.18;
+    neu.gesicht = { ...h.gesicht, ...(zwinkert && { lid: 1 }) };
+    if (h.gesicht?.auf > 0.4) neu.gesicht.auf = h.gesicht.auf * (0.75 + 0.25 * Math.sin(t * 7 + p));
+  }
+  return <F {...{ n, x, y, blick, licht, basis }} pose={neu} />;
+});
+const RUHE = {};
+const VolkLebt = (props) => {
+  const { t } = useLage();
+  const hoch = useFormat();
+  const { name } = props;
+  // Der Name steht für den ganzen Trupp: Innerhalb einer Einstellung ändert er sich nicht
+  const {
+    liste,
+    blick = 'hinten',
+    licht = 'dorfgemeinschaftshaus_nacht',
+  } = useMemo(() => leute(props), [name, hoch]);
+  const { je = 5, x = 0, y = 0, ...r } = useRegie('volk');
+  const gaeste = useMemo(
+    () =>
+      [...liste].sort((a, b) => a[2] - b[2]).map((g) => [g[0], g[1], g[2], g[3], g[4] ?? blick]),
+    [liste, blick],
+  );
+  const art = Object.keys(r).length ? r : RUHE;
+  const schluessel = JSON.stringify(art);
+  const fest = useMemo(() => JSON.parse(schluessel), [schluessel]);
+  return (
+    <div style={{ position: 'absolute', left: x, top: y }}>
+      {gaeste.map((g, i) => (
+        <Gast
+          key={`${g[0]}-${g[1]}`}
+          gast={g}
+          licht={licht}
+          art={fest}
+          basis={330 * (1 + ((g[2] - 830) / 830) * 0.7 * 2)}
+          t={Math.max(0, (Math.floor(t * je + (i % 5) / 5) - (i % 5) / 5) / je)}
+        />
+      ))}
+    </div>
+  );
+};
 /** Blick zur Bühne. kugel: Inhalt 0 bis 5 oder false; tisch: Jurytisch rechts */
 export const Showsaal = ({
   kran = {},
@@ -710,7 +829,9 @@ export const Aussenwand = ({ drinnen, nacht, children }) => (
 export const Maar = () => (
   <>
     <Umgebung name="landschaften/maar_nacht" />
-    <Element name="ungeheuer" x={900} y={800} mass={1.9} />
+    <Bewegt regie="ungeheuer">
+      <Element name="ungeheuer" x={900} y={800} mass={1.9} />
+    </Bewegt>
     {[1130, 1200, 1275, 1350].map((x, i) => (
       <Element key={x} name="schilf" x={x} y={870 + (i % 2) * 12} mass={2.2} />
     ))}
