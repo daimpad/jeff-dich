@@ -1,9 +1,7 @@
 import { AbsoluteFill, Img, random, staticFile } from 'remotion';
-import { hoeheVon } from '../../shared/brand/figuren/rigs/groessen.js';
-import { poseFuerFrontal } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Comicschrift } from './abspann/Comicschrift.jsx';
-import { Figur } from './Figur.jsx';
 import { useFormat, useSekunde } from './format.js';
+import { Menge } from './Menge.jsx';
 import { feder, mische } from './riss.js';
 import { FARBE } from './schrift.js';
 import { Umgebung } from './Umgebung.jsx';
@@ -24,24 +22,12 @@ export const LAGE = {
     ort: 68,
   },
   hoch: {
-    buehne: { mass: 0.9, x: 540 - 960 * 0.9, y: 948 },
-    logo: { x: 540, y: 460, breite: 850 },
-    datum: { x: 540, oben: 690, groesse: 196 },
+    buehne: { mass: 0.9, x: 540 - 960 * 0.9, y: 800 },
+    logo: { x: 540, y: 350, breite: 850 },
+    datum: { x: 540, oben: 548, groesse: 196 },
     ort: 84,
   },
 };
-/** Publikum von hinten, zur Bühne gewandt: [Figur, x, Pose]. */
-const PUBLIKUM = [
-  ['festivalfigur', 130, 'jubel'],
-  ['blondfigur', 465, 'rock'],
-  ['fotofigur', 640, 'jubel'],
-  ['pinkfigur', 805, 'jubel'],
-  ['tollenfigur', 1130, 'faust'],
-  ['brillenfigur', 1295, 'jubel'],
-  ['tuerkisfigur', 1460, 'rock'],
-  ['baerenfigur', 1790, 'jubel'],
-];
-
 const kreis = (n, r, einheit) =>
   Array.from({ length: n }, (_, i) => {
     const w = (i / n) * Math.PI * 2;
@@ -107,8 +93,8 @@ const Himmel = ({ hoehe }) => (
  *   <Sequence from={…}><Terminbild /></Sequence>
  *
  * ab: Sekunde, in der das Logo springt (für Standbilder negativ), schlag: Sekunden je Schlag.
- * children: eigene Figuren der Geschichte statt des Publikums, in Einheiten der Bühne (1920 × 1080, Boden bei
- * y 1000 bis 1070). Im Hochformat ist davon x 360 bis 1560 zu sehen.
+ * children: Figuren der Geschichte, die mitten in der Menge stehen, in Einheiten der Bühne (1920 × 1080, Standlinie
+ * etwa y 1070, Höhe etwa 330). Unten verdecken sie die vorderen Reihen. Im Hochformat ist x 360 bis 1560 zu sehen.
  */
 export function Terminbild({ ab = 0.6, schlag = 0.5, children }) {
   const t = useSekunde();
@@ -122,7 +108,6 @@ export function Terminbild({ ab = 0.6, schlag = 0.5, children }) {
     y: buehne.y + DACH.y * buehne.mass,
     breite: DACH.breite * buehne.mass,
   };
-  const huepf = (i) => 12 * Math.abs(Math.sin((t / schlag + i * 0.13) * Math.PI));
   return (
     <AbsoluteFill style={{ background: NACHT, overflow: 'hidden' }}>
       {format === 'hoch' && <Himmel hoehe={buehne.y + 30} />}
@@ -136,19 +121,9 @@ export function Terminbild({ ab = 0.6, schlag = 0.5, children }) {
         }}
       >
         <Umgebung name="buehne_nacht" bewegt band ohne="wortmarke gestirn milane" />
-        {children ??
-          PUBLIKUM.map(([name, x, pose], i) => (
-            <Figur
-              key={name}
-              name={name}
-              ansicht="hinten"
-              licht="buehne_nacht"
-              x={x}
-              y={1066 - huepf(i)}
-              hoehe={hoeheVon(name, 330)}
-              pose={poseFuerFrontal(name, pose)}
-            />
-          ))}
+        <Menge reihen={[0, 1, 2]} schlag={schlag} />
+        {children}
+        <Menge reihen={format === 'hoch' ? [3, 4, 5, 6, 7] : [3, 4, 5]} schlag={schlag} />
       </div>
       <AbsoluteFill
         style={{
