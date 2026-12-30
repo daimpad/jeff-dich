@@ -162,7 +162,7 @@ const Ankunft = () => (
   </Blick>
 );
 const Abriss = () => (
-  <Blick quer={[985, 640, 430]} hoch={[985, 650, 640]}>
+  <Blick quer={[985, 640, 430]} hoch={[990, 640, 780]}>
     <Tor runde={1}>
       <Baer
         x={890}
@@ -248,6 +248,45 @@ const Riegel = ({ klopft, laut }) => (
       {klopft && <Laut x={962} y={505} text="POCH POCH" groesse={26} dreh={-8} />}
       {laut}
     </Wiesenblick>
+  </Blick>
+);
+
+/** Zweites Klopfen: Das Kind weicht zurück, die Kabine drückt sich durch */
+const Auchmorgen = () => (
+  <Blick quer={[1090, 700, 680]} hoch={[1085, 650, 860]}>
+    <Wiesenblick>
+      <Flaeche>
+        <Kabine n={1} x={960} y={1010} mass={1.2} dreh={-4} rot />
+      </Flaeche>
+      <R.Schwaden x={1088} y={520} mass={0.9} />
+      <R.Schwaden x={1112} y={440} mass={0.6} />
+      <R.Schwaden x={1090} y={1000} mass={0.7} />
+      <R.Schwaden x={846} y={1006} mass={0.6} />
+      <P
+        n="kind-2"
+        x={1250}
+        y={1000}
+        basis={620}
+        blick="links"
+        pose={seite(
+          { rumpf: -9, oberarm_fern: 70, unterarm_fern: 104, oberschenkel_nah: 16 },
+          { ...STAUNEN, winkel: -0.8 },
+        )}
+      />
+    </Wiesenblick>
+  </Blick>
+);
+/** Drittes Bild vom Klo, ohne Worte */
+const Voegel = () => (
+  <Blick quer={[1615, 670, 335]} hoch={[1638, 650, 480]}>
+    <Tor runde={6} stelle={0.4} voll={false} klo={{ rot: true }}>
+      <R.Schwaden x={1744} y={650} mass={0.8} />
+      <R.Schwaden x={1700} y={600} mass={0.55} />
+      <R.Vogel x={1590} y={668} mass={0.62} dreh={-62} />
+      <R.Vogel x={1690} y={735} mass={0.62} dreh={172} kleid="#5c5148" bauch="#c9b48e" />
+      <R.Feder x={1650} y={630} mass={0.6} dreh={-20} />
+      <R.Feder x={1622} y={735} mass={0.5} dreh={35} />
+    </Tor>
   </Blick>
 );
 
@@ -1753,21 +1792,44 @@ const Sodele = () => (
     </Finster>
   </Blick>
 );
+/** Ab hier steht vom vorderen Klo nur noch der Umriss */
+const DANACH = { umriss: true };
+const Heraus = () => (
+  <Blick quer={[960, 610, 800]} hoch={[950, 610, 800]}>
+    <Wiesenblick>
+      <R.Umriss
+        x={960}
+        y={960}
+        mass={1.35}
+        darin={
+          <P
+            n="baerenfigur"
+            x={964}
+            y={966}
+            basis={470}
+            pose={tut(GESTE.frei, { ...SELIG, lid: 0.7 }, 0, 4)}
+          />
+        }
+      />
+    </Wiesenblick>
+  </Blick>
+);
 const WarWas = () => (
-  <Blick quer={[1180, 640, 620]} hoch={[1050, 640, 760]}>
-    <Tor runde={7} stelle={0.9} klo={{ rot: false }}>
+  <Blick quer={[985, 640, 430]} hoch={[990, 640, 780]}>
+    <Wiesenblick>
+      <R.Umriss x={1100} y={890} mass={0.95} />
       <Baer
-        x={1010}
-        y={885}
+        x={900}
+        y={985}
+        basis={470}
         pose={tut(GESTE.huefte('rechts'), { ...SELIG, lid: 0.2, auf: 0.2 }, -0.6, 4)}
       />
-      <Fundstueck name="klopapier" x={1420} y={915} mass={0.42} hell={0.85} />
-    </Tor>
+    </Wiesenblick>
   </Blick>
 );
 const Passt = () => (
   <Blick quer={[760, 660, 360]} hoch={[760, 670, 540]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Fan
         x={650}
         y={900}
@@ -1786,7 +1848,7 @@ const Passt = () => (
 );
 const Opa = () => (
   <Blick quer={[560, 700, 480]} hoch={[600, 690, 800]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Enkel
         licht={TAG}
         basis={400}
@@ -1822,7 +1884,7 @@ const Opa = () => (
 );
 const Bua = () => (
   <Blick quer={[620, 640, 260]} hoch={[625, 670, 500]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Enkel
         licht={TAG}
         basis={400}
@@ -1837,7 +1899,7 @@ const Bua = () => (
 );
 const Hinein = () => (
   <Blick quer={[900, 640, 700]} hoch={[910, 600, 940]}>
-    <Tor runde={7} stelle={0.9} uhu>
+    <Tor runde={7} klo={DANACH} stelle={0.9} uhu>
       <P n="baerenfigur" x={1040} y={850} blick="hinten" pose={GESTE.winken('rechts')} />
       <P n="punkfan" x={940} y={870} blick="hinten" pose={GESTE.jubel} />
       <Enkel licht={TAG} basis={400} x={845} y={885} blick="hinten" traegt={undefined} />
@@ -1852,7 +1914,7 @@ const Hinein = () => (
 
 const Jetzetle = () => (
   <Blick quer={[690, 850, 200]} hoch={[690, 850, 310]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Klein x={690} y={920} bild="laut_a" mass={0.52} />
       <Goldkrume an x={680} y={824} mass={0.6} />
     </Tor>
@@ -1860,7 +1922,7 @@ const Jetzetle = () => (
 );
 const WieDer = () => (
   <Blick quer={[690, 862, 130]} hoch={[690, 862, 200]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Klein x={690} y={920} bild="ertappt_vorn" mass={0.52} />
       <Goldkrume an x={680} y={824} mass={0.6} />
     </Tor>
@@ -1877,7 +1939,7 @@ const Neuer = ({ bild = 'selbstzufrieden_vorn' }) => (
 );
 const NeuerTuersteher = () => (
   <Blick quer={[900, 830, 360]} hoch={[880, 800, 760]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Neuer bild="ratlos_halb_links" />
       <Laut x={700} y={988} text="KNACKS" groesse={28} dreh={-8} />
     </Tor>
@@ -1885,7 +1947,7 @@ const NeuerTuersteher = () => (
 );
 const Quarktasch = () => (
   <Blick quer={[820, 825, 360]} hoch={[720, 810, 640]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Klein x={600} y={935} bild="meckert_halb_rechts" mass={0.46} />
       <Goldkrume an x={592} y={850} mass={0.5} />
       <Neuer bild="gelangweilt_halb_links" />
@@ -1894,21 +1956,21 @@ const Quarktasch = () => (
 );
 const KeineSchuhe = () => (
   <Blick quer={[690, 905, 110]} hoch={[690, 925, 130]}>
-    <Tor runde={7} ohneTrecker>
+    <Tor runde={7} klo={DANACH} ohneTrecker>
       <Klein x={690} y={920} bild="gelangweilt_vorn" mass={0.62} />
     </Tor>
   </Blick>
 );
 const GanzKomisch = () => (
   <Blick quer={[850, 820, 190]} hoch={[850, 830, 320]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Neuer bild="stimmt_zu_vorn" />
     </Tor>
   </Blick>
 );
 const KeinBier = () => (
   <Blick quer={[640, 800, 370]} hoch={[640, 790, 680]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <R.Karton
         x={640}
         y={945}
@@ -1925,14 +1987,14 @@ const KeinBier = () => (
 );
 const Grinst = () => (
   <Blick quer={[740, 740, 150]} hoch={[740, 740, 220]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <R.Honigkuchenpferd ohneSchatten x={640} y={940} mass={0.95} />
     </Tor>
   </Blick>
 );
 const HabtIhr = () => (
   <Blick quer={[760, 720, 500]} hoch={[740, 690, 800]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Baer
         x={840}
         y={870}
@@ -1957,7 +2019,7 @@ const HabtIhr = () => (
 );
 const Erscht = () => (
   <Blick quer={[690, 868, 150]} hoch={[690, 868, 240]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Klein x={690} y={930} bild="und_ich_vorn" mass={0.52} />
       <Goldkrume an x={680} y={834} mass={0.6} />
     </Tor>
@@ -1967,6 +2029,7 @@ const Schluessel = () => (
   <Blick quer={[330, 590, 250]} hoch={[300, 640, 420]}>
     <Tor
       runde={7}
+      klo={DANACH}
       ohneTrecker
       feld={
         <>
@@ -2008,7 +2071,7 @@ const Schluessel = () => (
 );
 const Jeffdich = () => (
   <Blick quer={[850, 590, 170]} hoch={[845, 600, 270]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Baer
         x={840}
         y={870}
@@ -2029,7 +2092,7 @@ const Schlussakkord = () => (
 );
 const Verpufft = () => (
   <Blick quer={[760, 720, 560]} hoch={[740, 690, 780]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Baer x={1010} y={870} blick="links" pose={seite({ kopf: 6 }, FREUDE)} />
       <R.Honigkuchenpferd x={450} y={935} mass={0.62} />
       <Zerstieben x={670} y={930} mass={0.5} alter={0.32} richtung={[-420, -260]} />
@@ -2047,7 +2110,7 @@ const Verpufft = () => (
 );
 const Fluse = () => (
   <Blick quer={[760, 890, 190]} hoch={[760, 890, 300]}>
-    <Tor runde={7} ohneTrecker>
+    <Tor runde={7} klo={DANACH} ohneTrecker>
       <R.Schuh x={880} y={950} mass={0.5} />
       <R.Schuh x={948} y={952} mass={0.5} />
       <Teil x={730} y={900} dreh={12}>
@@ -2084,7 +2147,7 @@ const Fluse = () => (
 );
 const PferdTicket = () => (
   <Blick quer={[740, 700, 340]} hoch={[790, 700, 640]}>
-    <Tor runde={7} stelle={0.9}>
+    <Tor runde={7} klo={DANACH} stelle={0.9}>
       <R.Honigkuchenpferd ticket x={660} y={930} mass={1.05} />
       <Baer
         x={920}
@@ -2460,6 +2523,12 @@ export const SZENEN = [
         'Am Klo klopft jemand.',
         [[BO, 'von drinnen', 'Moment noch.']],
       ],
+      [
+        Auchmorgen,
+        'Halbtotale',
+        'Es grollt. Das Kind weicht zurück.',
+        [[BO, 'von drinnen, freundlich', 'Nicht reinkommen. Auch morgen nicht.']],
+      ],
     ],
   },
   {
@@ -2532,6 +2601,7 @@ export const SZENEN = [
         'Nah',
         'Ein fremdes Päckchen platzt auf: ganz normale Schuhe. De breide Muff nimmt sie mit.',
       ],
+      [Voegel, 'Detail', 'Am Klo kippen zwei Vögel vom Zaun.'],
     ],
   },
   {
@@ -2625,11 +2695,11 @@ export const SZENEN = [
       [Uhu, 'Detail', 'Auf dem Zaun läutet ein Uhu wie ein altes Telefon.'],
       [Sodele, 'Nah', 'Das Ticket glänzt.', [[SF, 'zufrieden', 'Sodele.']]],
       [
-        WarWas,
+        Heraus,
         'Halbtotale',
-        'Es wird wieder hell. Bärenohren kommt erleichtert zurück.',
-        [[BO, 'arglos', 'War was?']],
+        'Es wird wieder hell. Vom Klohäuschen steht nur noch ein rauchender Umriss, Bärenohren kommt erleichtert heraus.',
       ],
+      [WarWas, 'Halbnah', 'Hinter ihr raucht es.', [[BO, 'trocken, arglos', 'War was?']]],
       [
         Passt,
         'Halbnah, im Profil',
