@@ -36,7 +36,7 @@ export const FOLGE = [
       ],
       ['InsKlo', 3, 'Detail', [KX(3), 590, 200], [KX(3), 590, 290], 'De breide steckt fest.'],
       ['Ankunft', 0.95, 'Unter der Erde', [810, 780, 500], [790, 740, 620], '', [0]],
-      ['Ankunft', 2.25, 'Groß, von unten', [845, 800, 240], [845, 850, 300], '', [1]],
+      ['Ankunft', 2.25, 'Groß, von unten', [845, 800, 240], [845, 810, 330], '', [1]],
       [
         'RohreTotale',
         1.35,
@@ -243,7 +243,7 @@ export const FOLGE = [
       ['Liste', 1, 'Detail, Aufsicht', G, G, 'Oma führt Buch. Drei Zeilen sind noch frei.'],
       ['Schlange', 1, 'Halbtotale, von hinten', G, G, 'Eine Stunde später wird angestanden.'],
       ['OmaTisch', 1.5, 'Nah', [800, 610, 400], [780, 620, 560], '', [0]],
-      ['OmaTisch', 3, 'Nah', [1310, 640, 330], [1330, 660, 520], 'Man hört zu.'],
+      ['OmaTisch', 3, 'Nah', [1310, 640, 330], [1330, 610, 560], 'Man hört zu.'],
       ['Klemmbrett', 1.2, 'Halbnah', [980, 640, 620], [960, 630, 760], '', [0]],
       ['Klemmbrett', 3.4, 'Groß', [1080, 530, 260], [1085, 545, 400], '', [1]],
       ['Klemmbrett', 6.6, 'Nah', [1080, 590, 400], [1080, 600, 560], '', [2]],
@@ -257,7 +257,7 @@ export const FOLGE = [
         'Der Gast vom Morgen kommt zurück.',
         [0],
       ],
-      ['Toertchen', 1.2, 'Detail', [1130, 520, 110], [1130, 535, 180], 'Mit Puddingtörtchen.'],
+      ['Toertchen', 1.2, 'Detail', [1118, 548, 130], [1130, 535, 180], 'Mit Puddingtörtchen.'],
       [
         'Katze',
         0.4,
@@ -332,9 +332,9 @@ export const FOLGE = [
         '',
         [0],
       ],
-      ['Verstopfen', 6.382, 'Nah, von unten', [800, 820, 260], [805, 790, 420], '', [1]],
+      ['Verstopfen', 6.382, 'Nah, von unten', [800, 820, 260], [805, 762, 430], '', [1]],
       ['Verstopfen', 7.9, 'Groß, Gesicht', [810, 665, 190], [810, 680, 300], '', [2]],
-      ['Verstopfen', 10.459, 'Groß, Gesicht', [815, 865, 150], [810, 865, 230], '', [3]],
+      ['Verstopfen', 10.459, 'Groß, Gesicht', [815, 865, 150], [810, 842, 240], '', [3]],
       ['Verstopfen', 12.9, 'Halbnah', [810, 750, 420], [810, 760, 560], '', [4]],
       [
         'Verstopfen',

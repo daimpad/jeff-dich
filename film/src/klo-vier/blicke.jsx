@@ -278,7 +278,7 @@ export const BadLissabon = () => {
       <P
         n={GAST}
         x={wx + 40 * wm}
-        y={hoch ? 1225 : 1290}
+        y={hoch ? 1190 : 1245}
         basis={760 * wm}
         frei
         pose={tut(
@@ -458,61 +458,67 @@ export const Plan = () => {
           strokeWidth={8}
           strokeLinecap="round"
         />
-        <g transform={mal === 2 ? 'rotate(180 960 540)' : undefined}>
-          {SKIZZE.map((bild, i) => {
-            const [x, y] = ort(i);
-            return (
-              <g key={bild.key} transform={`translate(${x} ${y}) rotate(${[-1, 0.8, -0.6, 1][i]})`}>
-                <path d={`M${-b} ${-h}H${b}V${h}H${-b}Z`} fill="#fbf7e9" {...strich} />
-                <path
-                  d={hoch ? `M${-b} ${h - 5}H${b}` : `M${b - 5} ${-h}V${h}`}
-                  stroke="#b8b097"
-                  strokeWidth={6}
-                  strokeDasharray="18 14"
-                />
+        {/* Im Hochformat bleibt oben Platz für den Untertitel */}
+        <g transform={hoch ? 'translate(230 262) scale(.76)' : undefined}>
+          <g transform={mal === 2 ? 'rotate(180 960 540)' : undefined}>
+            {SKIZZE.map((bild, i) => {
+              const [x, y] = ort(i);
+              return (
                 <g
-                  transform={hoch ? 'translate(-100 14) scale(.56)' : 'translate(0 -30)'}
-                  fill="none"
-                  stroke="#002808"
-                  strokeWidth={13}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  key={bild.key}
+                  transform={`translate(${x} ${y}) rotate(${[-1, 0.8, -0.6, 1][i]})`}
                 >
-                  {bild}
+                  <path d={`M${-b} ${-h}H${b}V${h}H${-b}Z`} fill="#fbf7e9" {...strich} />
+                  <path
+                    d={hoch ? `M${-b} ${h - 5}H${b}` : `M${b - 5} ${-h}V${h}`}
+                    stroke="#b8b097"
+                    strokeWidth={6}
+                    strokeDasharray="18 14"
+                  />
+                  <g
+                    transform={hoch ? 'translate(-100 14) scale(.56)' : 'translate(0 -30)'}
+                    fill="none"
+                    stroke="#002808"
+                    strokeWidth={13}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    {bild}
+                  </g>
+                  <text
+                    x={hoch ? 125 : 0}
+                    y={hoch ? 14 : 205}
+                    fontFamily="Alata"
+                    fontSize={hoch ? 40 : 58}
+                    textAnchor="middle"
+                    fill="#002808"
+                  >
+                    {TITEL[i]}
+                  </text>
                 </g>
-                <text
-                  x={hoch ? 125 : 0}
-                  y={hoch ? 14 : 205}
-                  fontFamily="Alata"
-                  fontSize={hoch ? 40 : 58}
-                  textAnchor="middle"
-                  fill="#002808"
-                >
-                  {TITEL[i]}
-                </text>
-              </g>
-            );
-          })}
-        </g>
-        {mal === 2 && (
-          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-            {[
-              [L, 44],
-              ['#E9B628', 28],
-            ].map(([farbe, breite]) => (
-              <path
-                key={farbe}
-                d={
-                  hoch
-                    ? 'M1206 70C1212 300 1212 700 1204 980M1180 940L1204 985L1226 940'
-                    : 'M260 190C700 90 1200 90 1650 170M1580 100L1656 172L1570 226'
-                }
-                stroke={farbe}
-                strokeWidth={breite}
-              />
-            ))}
+              );
+            })}
           </g>
-        )}
+          {mal === 2 && (
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+              {[
+                [L, 44],
+                ['#E9B628', 28],
+              ].map(([farbe, breite]) => (
+                <path
+                  key={farbe}
+                  d={
+                    hoch
+                      ? 'M1206 70C1212 300 1212 700 1204 980M1180 940L1204 985L1226 940'
+                      : 'M260 190C700 90 1200 90 1650 170M1580 100L1656 172L1570 226'
+                  }
+                  stroke={farbe}
+                  strokeWidth={breite}
+                />
+              ))}
+            </g>
+          )}
+        </g>
       </Flaeche>
       {!hoch && !wiese && <R.Haufen x={1800} y={1040} mass={1.6} />}
     </Fahrt>
