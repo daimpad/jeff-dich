@@ -867,6 +867,33 @@ const Fallen = () => (
     }
   />
 );
+/* Er würgt wie eine Katze: Der ganze Berg reckt sich und kippt nach vorn */
+const Wuergen = () => (
+  <Blick x={690} y={320} hoehe={640}>
+    <Vulkanwiese zustand="glut" rauch={false} haltung="skewX(-9deg) scale(0.95, 1.04)">
+      <Laut text="hhk" x={800} y={262} groesse={44} dreh={-8} />
+      <Laut text="hhk" x={850} y={190} groesse={58} dreh={-4} />
+      <Laut text="hhhrrrk" x={800} y={112} groesse={72} dreh={-5} />
+    </Vulkanwiese>
+  </Blick>
+);
+/* Beide Muffs, nass zum Knäuel gerollt. Sie fliegen auf die Kamera zu, deshalb sind sie größer als der Krater */
+const Ausgespuckt = () => (
+  <Rand x={575} y={140} hoehe={280} darin={<></>}>
+    <R.Schleim x={568} y={98} mass={0.5} />
+    <Muff
+      figur="breider-muff"
+      bild="ertappt_vorn"
+      x={462}
+      y={192}
+      mass={0.24}
+      quetsch={1.85}
+      dreh={-32}
+    />
+    <Muff bild="ertappt_vorn" x={700} y={126} mass={0.27} quetsch={1.25} dreh={38} />
+    <Laut text="ptuh!" x={600} y={222} groesse={42} dreh={-8} />
+  </Rand>
+);
 const Aus = () => (
   <Blick x={640} y={262} hoehe={600}>
     <Vulkanwiese zustand="schlaf">
@@ -1531,7 +1558,13 @@ export const SZENEN = [
         'Der Deckel bricht. Sie verlieren das Gleichgewicht und fallen in den Vulkan.',
         [['De breide Muff', 'Da kannste nix machen.']],
       ],
-      ['Halbtotale', Aus, 'Paff. Zwei Staubwolken, der Vulkan schläft weiter. Aus.'],
+      ['Halbtotale', Wuergen, 'Stille. Dann würgt der Vulkan wie eine Katze.'],
+      ['Halbnah', Ausgespuckt, 'Er spuckt zwei nasse Fusselknäuel aus. Es sind die Muffs.'],
+      [
+        'Halbtotale',
+        Aus,
+        'Paff. Erst jetzt verpuffen sie, zwei Staubwolken. Der Vulkan schläft weiter. Aus.',
+      ],
       ['Schwenk', SchwenkFestival, 'Die Kamera schwenkt vom Vulkan hinüber zur Festivalbühne.'],
       [
         'Totale, Schlussbild',

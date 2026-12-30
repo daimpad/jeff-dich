@@ -225,6 +225,7 @@ export const Vulkanwiese = ({
   maar,
   strasse,
   rauch = zustand !== 'schlaf',
+  haltung,
   children,
 }) => (
   <>
@@ -234,8 +235,18 @@ export const Vulkanwiese = ({
       </div>
     </Ort>
     {rauch && <Rauch {...KRATER} mass={0.8} />}
-    <Vulkan {...BERG} zustand={zustand} />
-    <Bewuchs {...BERG} wach={zustand !== 'schlaf'} />
+    <div
+      style={{
+        position: 'absolute',
+        width: 1920,
+        height: 1080,
+        transform: haltung,
+        transformOrigin: `${BERG.x}px ${BERG.y}px`,
+      }}
+    >
+      <Vulkan {...BERG} zustand={zustand} />
+      <Bewuchs {...BERG} wach={zustand !== 'schlaf'} />
+    </div>
     <Flaeche>
       <Gras oben={556} />
       {maar && <Wasser />}
