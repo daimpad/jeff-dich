@@ -288,10 +288,12 @@ def chantal():
     A,M=gesicht('mitfahrer',N,dict(augen=((-27,-6,13.5,10.5),(14,-7,14.5,11)),lid=.4,lidfarbe='lid',blick=(-2,2),braue=((-26,-30),4),brauenfarbe='linie',mund=(-8,44,17),ruhe='zu'))
     w=N().ls(['-41,-6 -49,-11','-39,-10 -45,-17','29,-8 37,-13','27,-12 33,-19'],2.4); n=nase(N(),-9,20,8,19)
     l=N().fl('lippen','-24,42! -14,37 -8,39 -2,36 9,41! 2,51 -8,53 -18,50!',2.2).l('-24,42 -8,44 9,41',1.8)
+    # Beim Sprechen: geoeffnete Lippen, sonst ausgeblendet
+    o=N().fl('lippen','-23,40! -14,33 -8,35 -2,32 9,39! 6,52 0,59 -8,61 -17,58 -21,50!',2.2).fl('mund','-17,41 -8,39 3,40 1,49 -3,54 -9,55 -14,52',1.8).f('weiss','-15,42! -8,40 1,41! 0,45 -8,46 -14,45!').f('zunge','-12,51 -8,49 -2,50 -5,53 -9,54')
     bl=N().k('gummi',-14,52,25,2.6).sch('gummi_s',('11,54 4,70 -12,77 -28,72',8)).f('weiss','-30,44 -24,36 -18,36 -24,46')
     creole=g('mitfahrer-creole',56,20,f'<circle cx="56" cy="40" r="20" fill="none" stroke="{p["linie"]}" stroke-width="7.5"/><circle data-farbe="gold" cx="56" cy="40" r="20" fill="none" stroke="{p["gold"]}" stroke-width="3.6"/>')
     M=M.replace('data-teil="mitfahrer-mund"','data-teil="mitfahrer-mund" display="none"')
-    return g('mitfahrer-zopf',10,-84,str(z))+str(t)+g('mitfahrer-kopf',0,70,str(k)+A+str(w)+str(n)+M+g('mitfahrer-lippen',-8,44,str(l))+g('mitfahrer-kaugummi',-8,44,str(bl))+creole)
+    return g('mitfahrer-zopf',10,-84,str(z))+str(t)+g('mitfahrer-kopf',0,70,str(k)+A+str(w)+str(n)+M+g('mitfahrer-lippen',-8,44,str(l))+g('mitfahrer-lippen-offen',-8,44,str(o)).replace('<g ','<g display="none" ',1)+g('mitfahrer-kaugummi',-8,44,str(bl))+creole)
 # ================================================================ Mofas: Seitenansicht, Raeder bei 230 und 640, Standlinie 700
 def schlauch(t,f,p,breiten,w=3,schatten=8):
     """Arm oder Bein entlang der Mittellinie p, Breiten an Anfang, Mitte und Ende"""

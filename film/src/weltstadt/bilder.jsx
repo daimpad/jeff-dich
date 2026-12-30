@@ -98,13 +98,24 @@ const Funde = ({ hell = 0.8, liste }) =>
 const Klein = (props) => <MitMuff figur="muff" wer={KM} {...props} />;
 const Breit = (props) => <MitMuff figur="breider-muff" wer={BM} {...props} />;
 
+/** Beim Sprechen ist die Kaugummiblase klein, bis zum nächsten eigenen Satz wächst sie und platzt */
+const kaugummi = (saetze, t) => {
+  const eigene = saetze.filter(([, wer]) => wer === SIE);
+  const vorher = eigene.findLast(([, , , von]) => t >= von - 0.05);
+  if (!vorher) return undefined;
+  const naechster = eigene.find(([, , , von]) => von - 0.05 > t);
+  const seit = t - vorher[4];
+  if (!naechster || seit < 0) return 0.12;
+  return naechster[3] - t < 0.17 ? 1.2 : Math.min(1.05, 0.12 + 1.3 * seit);
+};
 const Limo = (props) => {
-  const { film, laut } = useLage();
+  const { film, t, saetze, laut } = useLage();
   return (
     <Autoproll
       name="limousine"
       licht={TAG}
       reden={film ? { fahrer: laut(ER), mitfahrer: laut(SIE) } : undefined}
+      kaugummi={kaugummi(saetze, t)}
       {...props}
     />
   );

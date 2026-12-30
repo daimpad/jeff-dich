@@ -5,7 +5,7 @@ import { lautspur, mundBei } from '../../../shared/brand/figuren/rigs/mimik.js';
  * Zeit und Gespräch der laufenden Einstellung. Im Storyboard steht alles still (film: false, t = m = 0), im Film
  * läuft t ab dem Schnitt; m ist null in der Mitte der Einstellung, dort steht alles wie im Storyboard.
  */
-const STILL = { film: false, t: 0, m: 0, u: 0, spur: () => [], laut: () => undefined };
+const STILL = { film: false, t: 0, m: 0, u: 0, spur: () => [], saetze: [], laut: () => undefined };
 const Lage = createContext(STILL);
 export const useLage = () => useContext(Lage);
 
@@ -20,6 +20,7 @@ export function MitLage({ t, dauer, saetze, children }) {
     m: t - dauer / 2,
     u: t / dauer,
     spur,
+    saetze,
     /** Mundöffnung 0 bis 1 */
     laut: (wer) => Math.min(1, (mundBei(spur(wer), t).auf ?? 0) * 1.5),
     /** Ende des letzten Satzes */

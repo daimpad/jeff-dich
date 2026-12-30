@@ -7,6 +7,7 @@
  * strecke: zurückgelegter Weg in Einheiten der Zeichnung, dreht die Räder. Ohne Angabe steht das Fahrzeug.
  * Varianten: farbe (Name aus FARBEN), besetzung ('voll', 'fahrer', 'leer'), lichter (true), stimmung (Name aus STIMMUNGEN).
  * reden: { fahrer, mitfahrer } mit Mundöffnung 0 bis 1, geht der Stimmung vor.
+ * kaugummi: Größe der Kaugummiblase (Limousine), sonst wächst und platzt sie von selbst.
  * Dateien: <name>.svg Seite, <name>_front.svg, <name>_ruecken.svg.
  * Zeichnung: tools/figuren/rig/autoprolls.py und autoprolls_ansichten.py. Die Fahrzeuge fahren nach links, Standlinie 700.
  */
@@ -85,6 +86,19 @@ function werkzeug(svg) {
           `translate(${px + x} ${py + y}) rotate(${dreh}) scale(${mass}) translate(${-px} ${-py})`,
         );
       }
+    },
+    /** Geschminkte Lippen (Mitfahrerin der Limousine) öffnen sich beim Sprechen. */
+    lippen(person, auf) {
+      const offen = auf > 0.3;
+      for (const [name, an] of [
+        [`${person}-lippen`, !offen],
+        [`${person}-lippen-offen`, offen],
+      ])
+        for (const g of teile(name)) {
+          if (an) g.removeAttribute('display');
+          else g.setAttribute('display', 'none');
+        }
+      this.teil(`${person}-lippen-offen`, { mass: 0.75 + 0.4 * auf });
     },
     /** Kippt um das Rad auf der Seite, zu der sich das Teil neigt; spur: halber Abstand der Räder. */
     kippe(name, dreh, spur) {
@@ -244,7 +258,7 @@ function statte(svg, name, { farbe, besetzung, lichter }) {
 export function setzeAutoproll(
   svg,
   sekunde,
-  { strecke = 0, farbe, besetzung = 'voll', lichter = false, stimmung, reden } = {},
+  { strecke = 0, farbe, besetzung = 'voll', lichter = false, stimmung, reden, kaugummi } = {},
 ) {
   const w = werkzeug(svg);
   const { figur: name, ansicht } = svg.dataset;
@@ -268,11 +282,14 @@ export function setzeAutoproll(
   w.teil('profil', { y: rest(ansicht === 'ruecken' ? -strecke : strecke, 22) });
   w.teil('wuerfel', { dreh: 9 * welle(t, 0.1) });
   ABLAUF[name](w, t);
+  if (kaugummi !== undefined) w.teil('mitfahrer-kaugummi', { mass: kaugummi });
   if (stimmung)
     for (const person of ['fahrer', 'mitfahrer']) {
       w.zustand(`${person}-mund`, STIMMUNGEN[stimmung]);
       if (stimmung === 'doest') w.zustand(`${person}-augen`, 'zu');
     }
-  for (const [person, auf] of Object.entries(reden ?? {}))
+  for (const [person, auf] of Object.entries(reden ?? {})) {
     w.zustand(`${person}-mund`, auf > 0.3 ? 'offen' : 'zu');
+    w.lippen(person, auf);
+  }
 }
