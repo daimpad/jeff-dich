@@ -58,8 +58,8 @@ const Gesichter = () =>
           ansicht="vorn"
           frei
           x={232}
-          y={r ? 1530 : 1690}
-          hoehe={r ? 2060 : 1900}
+          y={r ? 1530 : 1650}
+          hoehe={r ? 2060 : 1850}
           pose={{ kopf: [0, 5, -6, 4][i], gesicht }}
         />
       </div>
@@ -100,7 +100,7 @@ const Kneipe = () => (
         gesicht: { auf: 0.6, braue: 0.8, winkel: 0.4 },
       }}
     />
-    {satz('Drei Akkorde, mehr braucht kein Mensch. Welche, weiß ich grad auch net.')}
+    {satz('Drei Akkord, meh braucht koi Mensch. Welche, woiß i grad au net.')}
   </>
 );
 /* Blick von der Bühne: Die beiden stehen ganz vorn */
@@ -127,14 +127,15 @@ const Halle = () => (
       ansicht="vorn"
       basis={1500}
       x={620}
-      y={1570}
+      y={1390}
       licht="buehne_nacht"
       pose={{
         oberarm_links: 118,
         unterarm_links: 40,
         hand_form_links: 'rock',
-        oberarm_rechts: 26,
-        unterarm_rechts: -116,
+        oberarm_rechts: 128,
+        unterarm_rechts: 30,
+        hand_form_rechts: 'rock',
         kopf: 6,
         gesicht: { lid: 0.9, braue: 0.9, auf: 0.4, winkel: 0.5 },
       }}
@@ -144,7 +145,7 @@ const Halle = () => (
       ansicht="vorn"
       basis={1500}
       x={1330}
-      y={1690}
+      y={1500}
       licht="buehne_nacht"
       pose={{
         oberarm_links: 126,
@@ -184,7 +185,7 @@ const Haltestelle = () => (
       y={1030}
       licht="bushaltestelle_tag"
     />
-    {satz('Früher war Punk noch Punk. Also ich war da noch net geboren.')}
+    {satz('Früher war Punk no Punk. Also i war do no net gebora.')}
   </>
 );
 const SEITEN = [Blatt, Gesichter, Reihe, Kneipe, Halle, Haltestelle];
