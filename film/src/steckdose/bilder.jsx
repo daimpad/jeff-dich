@@ -1,4 +1,5 @@
 import { random } from 'remotion';
+import { gesichtBei, kopfBeimSprechen } from '../../../shared/brand/figuren/rigs/mimik.js';
 import { Element } from '../Element.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben as ZerstiebenQuer } from '../Muff.jsx';
 import { useFormat } from '../format.js';
@@ -8,7 +9,7 @@ import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
 import {
   Blick as Einstellung,
-  F as Figur,
+  F as StilleFigur,
   FREUDE,
   GESTE,
   MIES,
@@ -16,6 +17,8 @@ import {
   STAUNEN,
   tut,
 } from '../musikwettbewerb/bilder.jsx';
+import { zug } from '../der-reifen/lauf.jsx';
+import { blinzeln, useLage } from '../weltstadt/lage.jsx';
 import { Noten as NotenQuer } from '../musikwettbewerb/requisiten.jsx';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Stadt } from '../weltstadt/kulissen.jsx';
@@ -26,16 +29,56 @@ import { Dahinter, Glockenstube, Kabelsalat, Kirchplatz, LeeresMaar, Saal } from
 import * as R from './requisiten.jsx';
 
 /** Bildausschnitt: im Hochformat ohne eigene Angabe doppelt so hoch, damit die Breite reicht. hoch: { x, y, hoehe } */
-const Blick = ({ hoehe, hoch, ...mehr }) => (
-  <Einstellung hoehe={hoehe} hoch={{ hoehe: Math.min(hoehe * 2, 1080), ...hoch }} {...mehr} />
+const Blick = ({ hoehe, hoch, ...mehr }) => {
+  const { film, u } = useLage();
+  // Im Film rückt die Kamera langsam näher; 340 ist die Grenze zur Feinzeichnung, sie darf mitten im Bild nicht fallen
+  const nah = (h, grenze = 0) => (film ? Math.max(Math.min(h, grenze), h * (1 - 0.055 * u)) : h);
+  const hochkant = { hoehe: Math.min(hoehe * 2, 1080), ...hoch };
+  return (
+    <Einstellung
+      hoehe={nah(hoehe, hoehe > 340 ? 341 : 0)}
+      hoch={{ ...hochkant, hoehe: nah(hochkant.hoehe) }}
+      {...mehr}
+    />
+  );
+};
+const phase = (n) => random(`phase-${n}`) * 6;
+const spaeter = (laute, um) => laute.map((l) => ({ ...l, von: l.von + um, bis: l.bis + um }));
+/** Im Film lebt jede Figur: Lidschläge, Blicke, kleine Kopfbewegung, Mund zur eigenen Stimme. starr: bleibt stehen */
+const Figur = ({ starr, ...angaben }) => {
+  const { film, t, spur } = useLage();
+  const { n, blick, pose } = angaben;
+  if (!film || starr) return <StilleFigur {...angaben} />;
+  const laute = spur(n);
+  const w = phase(n);
+  const kopf = (pose.kopf ?? 0) + 1.1 * Math.sin(t * 1.3 + w) + kopfBeimSprechen(n, t, laute);
+  const arm = 1.4 * Math.sin(t * 1.7 + w);
+  const lebt = Object.fromEntries(
+    Object.keys(pose)
+      .filter((k) => k.startsWith('unterarm'))
+      .map((k) => [k, pose[k] + arm]),
+  );
+  const grund = { ...pose.gesicht, ...(laute.length && { auf: 0, rund: 0 }) };
+  const gesicht =
+    blick === 'hinten' ? undefined : gesichtBei(n, t + w, { grund, spur: spaeter(laute, w) });
+  return <StilleFigur {...angaben} pose={{ ...pose, ...lebt, kopf, gesicht }} />;
+};
+/** Verschiebt den Inhalt, unabhängig davon, wo er im jeweiligen Format steht */
+const Ruck = ({ x = 0, y = 0, children }) => (
+  <div style={{ position: 'absolute', inset: 0, transform: `translate(${x}px, ${y}px)` }}>
+    {children}
+  </div>
 );
+/** Etwas springt ab Sekunde t0 groß ins Bild, zittert kurz nach */
+const sprung = (t, t0) =>
+  t < t0 ? 0 : 1 + 0.45 * Math.exp(-(t - t0) * 9) * Math.cos((t - t0) * 24);
 /** hoch: Angaben, die nur im Hochformat gelten */
 const je = (Teil) =>
   function JeFormat({ hoch, ...mehr }) {
     const istHoch = useFormat() === 'hoch';
     return <Teil {...mehr} {...(istHoch ? hoch : undefined)} />;
   };
-const [F, Noten, Fundstueck, Zerstieben, Maibaum, Ente, Ruf, Laempchen, Augenpaar] = [
+const [F, Noten, Fundstueck, Zerstieben, Maibaum, Ente, Ruf, Laempchen, StilleAugen] = [
   Figur,
   NotenQuer,
   FundstueckQuer,
@@ -116,7 +159,27 @@ const AUGEN = {
   oma: { farbe: '#8300E9', weit: 58 },
   sickelzahn: { farbe: '#2b56c4', weit: 62 },
 };
-const Auge = ({ n, ...mehr }) => <Augenpaar {...AUGEN[n]} {...mehr} />;
+/**
+ * Augen im Dunkeln. Im Film blinzeln sie, hüpfen leicht mit der eigenen Stimme und wippen im Takt des Konzerts.
+ * ab: Sekunde, in der sie aufgehen. wippt: Sekunde, ab der Musik läuft.
+ */
+const Augenpaar = ({ wer, ab = 0, wippt, ...mehr }) => {
+  const { film, t, laut } = useLage();
+  if (!film) return <StilleAugen {...mehr} />;
+  const w = phase(wer ?? `${mehr.x}`);
+  const zu = Math.max(blinzeln(t, w), zug(t, ab, ab + 0.16, 1, 0));
+  if (zu > 0.85) return null;
+  const lid = Math.max(mehr.lid ?? 0, zu);
+  const takt = wippt !== undefined && t > wippt ? 9 * Math.abs(Math.sin((t - wippt) * TAKT)) : 0;
+  return (
+    <Ruck x={2.5 * Math.sin(t * 0.9 + w)} y={-16 * laut(wer) - takt}>
+      <StilleAugen {...mehr} froh={mehr.froh && zu < 0.2} lid={mehr.froh && zu < 0.2 ? 0 : lid} />
+    </Ruck>
+  );
+};
+/** Die Band spielt 120 Schläge je Minute, die Augen wippen auf jeden Schlag */
+const TAKT = Math.PI * 2;
+const Auge = ({ n, ...mehr }) => <Augenpaar wer={n} {...AUGEN[n]} {...mehr} />;
 const Nacht = ({ children }) => (
   <div style={{ position: 'absolute', inset: 0, background: '#04070a' }}>{children}</div>
 );
@@ -134,7 +197,7 @@ const Gross = ({ davor, x = 960, y = 470, hoehe = 440, mitte = x, hoch, ...figur
     </Saal>
   </Blick>
 );
-/** Nur die Hand am Stecker */
+/** Nur die Hand am Stecker; hub: wie weit sie ihn aus dem Platz gezogen hat */
 const Handgriff = ({
   n,
   x,
@@ -142,15 +205,26 @@ const Handgriff = ({
   blick = 'rechts',
   mitte = 960,
   leiste,
+  platz,
+  hub = 40,
   hoehe = 420,
   hoch,
+  hinter,
   children,
 }) => (
   <Blick x={mitte} y={590} hoehe={hoehe} hoch={hoch}>
     <Saal>
       <R.Tisch x={960} y={960} mass={1.2} />
-      <R.Leiste x={960} y={690} mass={1.5} hinten={10} {...leiste} />
-      <P n={n} blick={blick} x={x} y={y} basis={1250} pose={seite(greift(), MIES)} />
+      <R.Leiste x={960} y={690} mass={1.5} hinten={10} hoch={{ [platz]: hub }} {...leiste} />
+      {hinter}
+      <P
+        n={n}
+        blick={blick}
+        x={x}
+        y={y - (hub - 40) * 1.5}
+        basis={1250}
+        pose={seite(greift(), MIES)}
+      />
       {children}
     </Saal>
   </Blick>
@@ -203,21 +277,27 @@ const Saalbild = () => (
     </Saal>
   </Ganz>
 );
-const Alles = () => (
-  <Blick x={960} y={570} hoehe={420}>
-    <Saal>
-      <Tisch />
-      <R.Stecker
-        x={950}
-        y={500}
-        dreh={9}
-        farbe="#E9B628"
-        mass={1.15}
-        kabel="Q-10 -90 60 -170T70 -400"
-      />
-    </Saal>
-  </Blick>
-);
+const Alles = () => {
+  const { film, t } = useLage();
+  // Der dreizehnte Stecker sucht: hin, her, hin
+  const sucht = film ? 150 * Math.sin(t * 2.6 - 1.3) : 0;
+  const tippt = film ? 13 * Math.sin(t * 7.8) : 0;
+  return (
+    <Blick x={960} y={570} hoehe={420}>
+      <Saal>
+        <Tisch />
+        <R.Stecker
+          x={950 + sucht}
+          y={500 + tippt}
+          dreh={9 - sucht * 0.06}
+          farbe="#E9B628"
+          mass={1.15}
+          kabel="Q-10 -90 60 -170T70 -400"
+        />
+      </Saal>
+    </Blick>
+  );
+};
 
 /* ---------- 2. Der Spiegel ---------- */
 
@@ -292,6 +372,9 @@ const Lebenswichtig = () => (
 
 /* ---------- 3. Bim ---------- */
 
+/** Sekunde des Glockenschlags */
+const BIM = 0.9;
+
 const Lampen = () => (
   <Blick x={1180} y={360} hoehe={440}>
     <Saal>
@@ -312,23 +395,62 @@ const Raus = () => (
   />
 );
 
-const Bim = () => (
-  <Ganz hoch={{ x: 930 }}>
-    <Glockenstube>
-      <Glocke x={900} y={290} dreh={26} kloeppel={-9} mass={1.15} />
-      <Ruf text="Bim" x={1300} y={640} groesse={210} hoch={{ x: 930, y: 940, groesse: 190 }} />
-    </Glockenstube>
-  </Ganz>
-);
-const Zieht = () => (
-  <Handgriff
-    n="saengerin"
-    x={465}
-    y={1240}
-    hoch={{ x: 790, hoehe: 900 }}
-    leiste={{ hoch: { 3: 40 } }}
-  />
-);
+const Bim = () => {
+  const { film, t } = useLage();
+  // Einmal ausholen, anschlagen, dann bleibt sie schräg in der Luft stehen
+  const schwingt = film && t < BIM;
+  const dreh = schwingt ? -26 * Math.cos((t / BIM) * Math.PI) : 26;
+  return (
+    <Ganz hoch={{ x: 930 }}>
+      <Glockenstube>
+        <Glocke
+          x={900}
+          y={290}
+          dreh={dreh + (film && !schwingt ? 1.6 * Math.exp(-(t - BIM) * 5) * Math.sin(t * 60) : 0)}
+          kloeppel={schwingt ? dreh * -0.35 : -9}
+          mass={1.15}
+        />
+        <Ruf
+          text="Bim"
+          x={1300}
+          y={640}
+          groesse={210}
+          mass={film ? sprung(t, BIM) : 1}
+          hoch={{ x: 930, y: 940, groesse: 190 }}
+        />
+      </Glockenstube>
+    </Ganz>
+  );
+};
+/** Hub beim Herausziehen: erst ruckelt die Hand, bei `ab` gibt der Stecker nach */
+const heraus = ({ film, t }, ab, weit = 78) =>
+  film ? (t < ab ? 2 + 2 * Math.sin(t * 21) : zug(t, ab, ab + 0.22, 2, weit)) : 40;
+/** Hineinstecken bis zur Sekunde `ab`: Die Hand schießt von rechts herein (dx), dann drückt sie nach unten (hub) */
+const hinein = ({ film, t }, ab) =>
+  film
+    ? { hub: zug(t, ab - 0.16, ab, 62, 0), dx: zug(t, ab - 0.5, ab - 0.2, 900, 0) }
+    : { hub: 40, dx: 0 };
+/** Stecker mit Lampenkette, den Sickelzahn hereinbringt; px: Mitte des Platzes */
+const Lampenstecker = ({ px, art, hub, dx, ...kette }) =>
+  dx > 890 ? null : (
+    <>
+      {dx > 0 && <R.Stecker x={px + dx} y={615 - hub * 1.5} mass={1.5} art={art} />}
+      <R.Lampenkette von={[px + dx, 534 - hub * 1.5]} mass={1.1} zahl={7} {...kette} />
+    </>
+  );
+const Zieht = () => {
+  const lage = useLage();
+  return (
+    <Handgriff
+      n="saengerin"
+      x={465}
+      y={1240}
+      hoch={{ x: 790, hoehe: 900 }}
+      platz={3}
+      hub={heraus(lage, lage.ende + 0.45)}
+    />
+  );
+};
 /* Liegt auf dem Kirchplatz, in jeder Einstellung an derselben Stelle */
 const PLATZFUNDE = (
   <>
@@ -385,14 +507,51 @@ const KeinBam = () => (
     </Saal>
   </Blick>
 );
-const Gurgelt = () => (
-  <Blick x={775} y={915} hoehe={400} hoch={{ x: 790, hoehe: 1080 }}>
-    <LeeresMaar>
-      <Abfluss x={620} y={960} mass={0.9} />
-      <Ente x={940} y={1010} mass={2.4} hoch={{ x: 950, mass: 2 }} />
-    </LeeresMaar>
-  </Blick>
-);
+/** Das Ungeheuer mit Badekappe; beide bewegen sich als Ganzes, damit die Kappe sitzen bleibt */
+const Ungeheuer = ({ x, y, mass, haube: [hx, hy, hm] }) => {
+  const { film, t, laut } = useLage();
+  const auf = laut('ungeheuer') ?? 0;
+  const dreh = film ? 0.9 * Math.sin(t * 1.6) + 2.2 * auf * Math.sin(t * 13) : 0;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        transformOrigin: `${x}px ${y}px`,
+        transform: `translateY(${-9 * auf}px) rotate(${dreh}deg)`,
+      }}
+    >
+      <Element
+        name="ungeheuer"
+        zeit="nacht"
+        x={x}
+        y={y}
+        mass={mass}
+        ruhig={film ? ['kopf', 'hals'] : undefined}
+      />
+      <Duschhaube x={hx} y={hy} mass={hm} dreh={-6} />
+    </div>
+  );
+};
+const Gurgelt = () => {
+  const { film, t, u } = useLage();
+  return (
+    <Blick x={775} y={915} hoehe={400} hoch={{ x: 790, hoehe: 1080 }}>
+      <LeeresMaar>
+        <Abfluss x={620} y={960} mass={0.9} />
+        <Ruck x={film ? 26 * Math.sin(t * 2.4) - 40 * u : 0} y={film ? 9 * Math.sin(t * 4.8) : 0}>
+          <Ente
+            x={940}
+            y={1010}
+            mass={2.4}
+            dreh={film ? 5 * Math.sin(t * 4.1) : 0}
+            hoch={{ x: 950, mass: 2 }}
+          />
+        </Ruck>
+      </LeeresMaar>
+    </Blick>
+  );
+};
 
 const Leergelaufen = () => (
   <Ganz hoch={{ x: 1000 }}>
@@ -417,8 +576,7 @@ const Leergelaufen = () => (
           hell={0.65}
         />
         <Maibaum x={225} y={790} mass={0.36} dreh={-3} hoch={{ x: 840, y: 1115, mass: 0.58 }} />
-        <Element name="ungeheuer" zeit="nacht" x={820} y={850} mass={1.15} />
-        <Duschhaube x={903} y={462} mass={0.8} dreh={-6} />
+        <Ungeheuer x={820} y={850} mass={1.15} haube={[903, 462, 0.8]} />
         <Abfluss x={620} y={960} mass={0.9} />
         <Ente x={1330} y={985} mass={2} />
       </Gruppe>
@@ -428,8 +586,7 @@ const Leergelaufen = () => (
 const Frech = () => (
   <Blick x={1010} y={350} hoehe={330}>
     <LeeresMaar>
-      <Element name="ungeheuer" zeit="nacht" x={820} y={850} mass={1.6} />
-      <Duschhaube x={935} y={306} mass={1.1} dreh={-6} />
+      <Ungeheuer x={820} y={850} mass={1.6} haube={[935, 306, 1.1]} />
     </LeeresMaar>
   </Blick>
 );
@@ -445,95 +602,142 @@ const AmGrund = () => (
 
 /* ---------- 5. Wettziehen ---------- */
 
-const Wettziehen = () => (
-  <Blick x={960} y={560} hoehe={640} hoch={{ hoehe: 1080 }}>
-    <Saal>
-      <Gruppe boden={930} mass={0.52}>
-        <P
-          n="oma"
-          x={960}
-          y={890}
-          basis={690}
-          pose={tut(HAELT, { ...TROCKEN, lid: 0.35 })}
-          haelt={[BRETT(0.8)]}
+const Wettziehen = () => {
+  const { film, t } = useLage();
+  // abwechselnd: Sie zieht, er steckt
+  const sie = film ? 14 * Math.sin(t * 7) : 0;
+  const er = film ? 14 * Math.sin(t * 7 + 2.4) : 0;
+  return (
+    <Blick x={960} y={560} hoehe={640} hoch={{ hoehe: 1080 }}>
+      <Saal>
+        <Gruppe boden={930} mass={0.52}>
+          <P
+            n="oma"
+            x={960}
+            y={890}
+            basis={690}
+            pose={tut(HAELT, { ...TROCKEN, lid: 0.35 })}
+            haelt={[BRETT(0.8)]}
+          />
+          <Tisch hoch={{ 0: 26 + sie, 11: 26 + er }} ohneKabel={[3, 8]} />
+          <Schminkplatz x={1740} />
+          <R.Lampenkette
+            von={[810, 574]}
+            ueber={[1120, 330]}
+            bis={[1560, 480]}
+            zahl={13}
+            mass={0.6}
+          />
+          <R.Lampenkette
+            von={[1110, 574]}
+            ueber={[1300, 420]}
+            bis={[1580, 560]}
+            zahl={8}
+            mass={0.6}
+          />
+          <P
+            n="saengerin"
+            blick="rechts"
+            x={480}
+            y={985}
+            pose={seite(greift({ unterarm_fern: 44 + sie * 0.5 }), { ...MIES, auf: 0.3 })}
+          />
+          <P
+            n="sickelzahn"
+            blick="links"
+            x={1450}
+            y={985}
+            pose={seite(greift({ unterarm_fern: 44 + er * 0.5 }), STRAHLT)}
+          />
+          <P n="gitarrist" blick="rechts" x={240} y={960} pose={seite({}, STAUNEN)} />
+        </Gruppe>
+      </Saal>
+    </Blick>
+  );
+};
+const War = () => {
+  const lage = useLage();
+  // Er steckt, bevor sie ausgeredet hat
+  const { hub, dx } = hinein(lage, lage.film ? lage.saetze[1][3] + 0.1 : 0);
+  return (
+    <Handgriff
+      n="sickelzahn"
+      blick="links"
+      x={955 + dx}
+      y={1205}
+      mitte={830}
+      hoehe={380}
+      platz={3}
+      hub={hub}
+      hinter={
+        <Lampenstecker
+          px={735}
+          art={4}
+          hub={hub}
+          dx={dx}
+          ueber={[640 + dx, 300]}
+          bis={[330, 520]}
         />
-        <Tisch hoch={{ 0: 26, 11: 26 }} ohneKabel={[3, 8]} />
-        <Schminkplatz x={1740} />
-        <R.Lampenkette
-          von={[810, 574]}
-          ueber={[1120, 330]}
-          bis={[1560, 480]}
-          zahl={13}
-          mass={0.6}
+      }
+      leiste={dx > 0 ? { ohne: [3] } : { ohneKabel: [3] }}
+    />
+  );
+};
+const ZiehtAuch = () => {
+  const { hub, dx } = hinein(useLage(), 0.85);
+  return (
+    <Handgriff
+      n="sickelzahn"
+      blick="links"
+      x={1405 + dx}
+      y={1205}
+      hoch={{ x: 1090 }}
+      platz={8}
+      hub={hub}
+      hinter={
+        <Lampenstecker
+          px={1185}
+          art={9}
+          hub={hub}
+          dx={dx}
+          ueber={[1060 + dx, 330]}
+          bis={[830, 440]}
         />
-        <R.Lampenkette
-          von={[1110, 574]}
-          ueber={[1300, 420]}
-          bis={[1580, 560]}
-          zahl={8}
-          mass={0.6}
-        />
-        <P
-          n="saengerin"
-          blick="rechts"
-          x={480}
-          y={985}
-          pose={seite(greift({ unterarm_fern: 44 }), { ...MIES, auf: 0.3 })}
-        />
-        <P
-          n="sickelzahn"
-          blick="links"
-          x={1450}
-          y={985}
-          pose={seite(greift({ unterarm_fern: 44 }), STRAHLT)}
-        />
-        <P n="gitarrist" blick="rechts" x={240} y={960} pose={seite({}, STAUNEN)} />
-      </Gruppe>
-    </Saal>
-  </Blick>
-);
-const War = () => (
-  <Handgriff
-    n="sickelzahn"
-    blick="links"
-    x={955}
-    y={1205}
-    mitte={830}
-    hoehe={380}
-    leiste={{ hoch: { 3: 40 }, ohneKabel: [3] }}
-  >
-    <R.Lampenkette von={[735, 474]} ueber={[640, 300]} bis={[330, 520]} mass={1.1} zahl={7} />
-  </Handgriff>
-);
-const ZiehtAuch = () => (
-  <Handgriff
-    n="sickelzahn"
-    blick="links"
-    x={1405}
-    y={1205}
-    hoch={{ x: 1090 }}
-    leiste={{ hoch: { 8: 40 }, ohneKabel: [3, 8] }}
-  >
-    <R.Lampenkette von={[735, 534]} ueber={[640, 340]} bis={[420, 470]} mass={1.1} zahl={5} />
-    <R.Lampenkette von={[1185, 474]} ueber={[1060, 330]} bis={[830, 440]} mass={1.1} zahl={7} />
-  </Handgriff>
-);
+      }
+      leiste={dx > 0 ? { ohne: [8], ohneKabel: [3] } : { ohneKabel: [3, 8] }}
+    >
+      <R.Lampenkette von={[735, 534]} ueber={[640, 340]} bis={[420, 470]} mass={1.1} zahl={5} />
+    </Handgriff>
+  );
+};
 /* Krake, Blume und Schnecke in Paris: nur ihre Augen leuchten noch */
 const PARISER_AUGEN = [
   [468, 447, 0.72],
   [826, 318, 0.78],
   [1349, 226, 0.82],
 ];
-const ParisAus = () => (
-  <Ganz hoch={{ x: 690 }}>
-    <div style={{ position: 'absolute', inset: 0, filter: 'brightness(0.33) saturate(0.55)' }}>
-      <Stadt />
-    </div>
-    {PARISER_AUGEN.map(([x, y, mass]) => (
-      <Augenpaar key={x} x={x} y={y} mass={mass} blick={[0, 0.3]} />
-    ))}
-  </Ganz>
-);
+const ParisAus = () => {
+  const { film, t } = useLage();
+  // Erst ist alles an, dann flackert es einmal und ist aus
+  const an = film && (t < 0.8 || (t > 0.88 && t < 0.98));
+  return (
+    <Ganz hoch={{ x: 690 }}>
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          filter: an ? 'none' : 'brightness(0.33) saturate(0.55)',
+        }}
+      >
+        <Stadt />
+      </div>
+      {PARISER_AUGEN.map(
+        ([x, y, mass], i) =>
+          !an && <Augenpaar key={x} ab={1.2 + i * 0.22} x={x} y={y} mass={mass} blick={[0, 0.3]} />,
+      )}
+    </Ganz>
+  );
+};
 
 /* ---------- 6. Der Schlagzeuger geht aus ---------- */
 
@@ -557,13 +761,16 @@ const WarIchDrauf = () => (
     pose={seite({ kopf: -4, oberarm_fern: 40, unterarm_fern: 96 }, { ...STRAHLT, lid: 0.3 })}
   />
 );
-const KeinNetz = () => (
-  <Blick x={700} y={480} hoehe={560}>
-    <Saal>
-      <HandyInHand x={690} y={480} mass={0.86} dreh={-5} />
-    </Saal>
-  </Blick>
-);
+const KeinNetz = () => {
+  const { film, t } = useLage();
+  return (
+    <Blick x={700} y={480} hoehe={560}>
+      <Saal>
+        <HandyInHand x={690} y={480} mass={0.86} dreh={film ? -5 + 4 * Math.sin(t * 5.5) : -5} />
+      </Saal>
+    </Blick>
+  );
+};
 const MerktMan = () => (
   <Blick x={940} y={520} hoehe={560}>
     <Saal>
@@ -599,23 +806,55 @@ const TONNEN = [
   [935, 942, 0.95, 0],
   [710, 988, 1.15, 0],
 ];
-const Tonnen = () => (
-  <Blick x={1130} y={730} hoehe={640}>
-    <Kirchplatz>
-      {TONNEN.map(([x, y, mass, offen]) => (
-        <Tonne key={x} x={x} y={y} mass={mass} offen={offen} aufkleber="dienstags" />
-      ))}
-      <Element name="dorfkatze-sitzt" zeit="nacht" x={935} y={712} mass={0.3} />
-    </Kirchplatz>
-  </Blick>
-);
-const Dienstag = () => (
-  <Blick x={1418} y={470} hoehe={330}>
-    <Saal>
-      <R.Kalender weg="Dienstag" x={1418} y={500} mass={0.8} dreh={-1} />
-    </Saal>
-  </Blick>
-);
+const Tonnen = () => {
+  const { film, t } = useLage();
+  // Ungeduldig klappern sie der Reihe nach mit den Deckeln
+  const klappert = (i) => (film && t > 1 ? 15 * Math.max(0, Math.sin((t - 1) * 5 - i * 0.7)) : 0);
+  return (
+    <Blick x={1130} y={730} hoehe={640}>
+      <Kirchplatz>
+        {TONNEN.map(([x, y, mass, offen], i) => (
+          <Tonne
+            key={x}
+            x={x}
+            y={y}
+            mass={mass}
+            // Auf der vorletzten sitzt die Katze
+            offen={i === 6 ? 0 : offen + klappert(i)}
+            aufkleber="dienstags"
+          />
+        ))}
+        <Element name="dorfkatze-sitzt" zeit="nacht" x={935} y={712} mass={0.3} />
+      </Kirchplatz>
+    </Blick>
+  );
+};
+const Dienstag = () => {
+  const { film, t } = useLage();
+  const seit = t - 0.6;
+  return (
+    <Blick x={1418} y={470} hoehe={330}>
+      <Saal>
+        <R.Kalender
+          weg={film && seit < 0 ? undefined : 'Dienstag'}
+          x={1418}
+          y={500}
+          mass={0.8}
+          dreh={-1}
+        />
+        {film && seit > 0 && seit < 1.2 && (
+          <R.Kalendertag
+            tag="Dienstag"
+            x={1418 + 34 * Math.sin(seit * 6)}
+            y={458 + 190 * seit * seit + 40 * seit}
+            mass={0.8}
+            dreh={-1 + 26 * seit + 9 * Math.sin(seit * 8)}
+          />
+        )}
+      </Saal>
+    </Blick>
+  );
+};
 const Geburtstag = () => (
   <Gross
     n="bassistin"
@@ -662,6 +901,7 @@ const Aus = () => (
         <div style={{ filter: 'grayscale(1) brightness(0.8)' }}>
           <P
             n="schlagzeuger"
+            starr
             x={920}
             y={985}
             basis={700}
@@ -696,16 +936,26 @@ const Redet = () => (
     pose={tut({}, { braue: 0.7, auf: 0.8, strahlen: 0.5 }, 0.3, 6)}
   />
 );
-const Gezogen = () => (
-  <Blick x={1180} y={960} hoehe={230}>
-    <Saal>
-      <Flaeche>
-        <R.Kabel d="M800 900Q960 1010 1130 965T1215 985" farbe="#E42441" dicke={11} />
-      </Flaeche>
-      <R.Stecker x={1275} y={990} dreh={-84} mass={1.3} />
-    </Saal>
-  </Blick>
-);
+const Gezogen = () => {
+  const { film, t } = useLage();
+  // Er rutscht über den Boden, hüpft einmal und bleibt liegen
+  const dx = film ? zug(t, 0, 0.4, -130, 0) : 0;
+  const dy = film && t < 0.55 ? -26 * Math.abs(Math.sin((t / 0.55) * Math.PI * 2)) * (1 - t) : 0;
+  return (
+    <Blick x={1180} y={960} hoehe={230}>
+      <Saal>
+        <Flaeche>
+          <R.Kabel
+            d={`M800 900Q${960 + dx / 2} 1010 ${1130 + dx} ${965 + dy}T${1215 + dx} ${985 + dy}`}
+            farbe="#E42441"
+            dicke={11}
+          />
+        </Flaeche>
+        <R.Stecker x={1275 + dx} y={990 + dy} dreh={-84} mass={1.3} />
+      </Saal>
+    </Blick>
+  );
+};
 const Gleich = () => (
   <Gross
     n="bassistin"
@@ -718,13 +968,20 @@ const Gleich = () => (
 );
 
 const TAUSCH = [7, 4, 10, 1, 8, 11, 0, 9, 2, 5, 3, 6];
-const Salat = () => (
-  <Blick x={960} y={570} hoehe={330}>
-    <Saal>
-      <Tisch tausch={TAUSCH} />
-    </Saal>
-  </Blick>
-);
+const Salat = () => {
+  const { film, t } = useLage();
+  // Einer nach dem anderen fährt in seinen falschen Platz
+  const hoch = Object.fromEntries(
+    TAUSCH.map((n, i) => [i, film ? zug(t, 0.1 + n * 0.14, 0.32 + n * 0.14, 120, 0) : 0]),
+  );
+  return (
+    <Blick x={960} y={570} hoehe={330}>
+      <Saal>
+        <Tisch tausch={TAUSCH} hoch={hoch} />
+      </Saal>
+    </Blick>
+  );
+};
 const Welcher = () => (
   <Gross
     n="gitarrist"
@@ -733,60 +990,89 @@ const Welcher = () => (
     davor={<R.Leiste x={960} y={880} mass={1.4} hinten={10} tausch={TAUSCH} />}
   />
 );
+/** Größe der Hupe: Bei jedem Ton in `ab` (Sekunde) bläht sie sich auf */
+const hupt = ({ film, t }, ab) =>
+  film
+    ? ab.reduce((m, s) => Math.max(m, t > s && t < s + 0.5 ? 1.05 + 0.04 * Math.sin(t * 50) : 1), 1)
+    : 1;
+/** Sekunden, in denen es auf dem Kirchplatz hupt */
+const TROET = [0.15, 0.95, 1.75];
 const Hupen = () => (
   <Blick x={900} y={250} hoehe={330}>
     <Kirchplatz>
-      <R.Hupe x={930} y={250} mass={0.9} />
+      <R.Hupe x={930} y={250} mass={0.9 * hupt(useLage(), [0.45])} />
     </Kirchplatz>
   </Blick>
 );
-const TurmLaeutet = () => (
-  <Blick x={1105} y={330} hoehe={620}>
-    <Stadt turm={13} />
-    <R.Schwung x={1290} y={130} />
-    <R.Schwung x={1040} y={130} seite={-1} />
-    <Ruf text="Bim" x={1480} y={150} groesse={110} hoch={{ x: 1120, y: 830, groesse: 170 }} />
-  </Blick>
-);
-const KircheHupt = () => (
-  <Blick x={930} y={590} hoehe={860}>
-    <Kirchplatz>
-      {PLATZFUNDE}
-      <R.Hupe x={930} y={250} mass={0.9} />
-      <Ruf
-        text="Trööt!"
-        x={560}
-        y={290}
-        groesse={130}
-        dreh={-4}
-        hoch={{ x: 900, y: 120, groesse: 120 }}
-      />
-      {[
-        ['baecker', 420, 985, GESTE.ohren_zu, 6, { x: 715, y: 925, basis: 400 }],
-        ['buergermeister', 700, 975, GESTE.ohren_zu, 4, { x: 845, y: 1040, basis: 430 }],
-        ['kind-1', 1150, 1000, GESTE.jubel, -4, { x: 1010, y: 1050, basis: 430 }],
-        ['handwerkerin', 1400, 980, GESTE.ohren_zu, -6, { x: 1140, y: 930, basis: 400 }],
-      ].map(([n, x, y, geste, kopf, hoch]) => (
-        <F
-          key={n}
-          n={n}
-          licht={DORF}
-          x={x}
-          y={y}
-          hoch={hoch}
-          basis={500}
-          pose={tut(geste, n === 'kind-1' ? FREUDE : { ...MIES, lid: 0.6 }, 0, kopf)}
+/** Der Eiffelturm schlägt bei 0,5 s und dann alle 1,8 s nach rechts aus */
+const TURM = { ab: 0.5, runde: 1.8 };
+const TurmLaeutet = () => {
+  const { film, t } = useLage();
+  const seit = (((t - TURM.ab) % TURM.runde) + TURM.runde) % TURM.runde;
+  const laeutet = !film || (t > TURM.ab && seit < 1.1);
+  return (
+    <Blick x={1105} y={330} hoehe={620}>
+      <Stadt turm={film ? 13 * Math.cos((seit / TURM.runde) * Math.PI * 2) : 13} />
+      {laeutet && (
+        <>
+          <R.Schwung x={1290} y={130} />
+          <R.Schwung x={1040} y={130} seite={-1} />
+          <Ruf
+            text="Bim"
+            x={1480}
+            y={150}
+            groesse={110}
+            mass={film ? sprung(seit, 0) : 1}
+            hoch={{ x: 1120, y: 830, groesse: 170 }}
+          />
+        </>
+      )}
+    </Blick>
+  );
+};
+const KircheHupt = () => {
+  const lage = useLage();
+  const { film, t } = lage;
+  return (
+    <Blick x={930} y={590} hoehe={860}>
+      <Kirchplatz>
+        {PLATZFUNDE}
+        <R.Hupe x={930} y={250} mass={0.9 * hupt(lage, TROET)} />
+        <Ruf
+          text="Trööt!"
+          mass={film ? sprung(t, TROET.findLast((s) => t >= s) ?? 9) : 1}
+          x={560}
+          y={290}
+          groesse={130}
+          dreh={-4}
+          hoch={{ x: 905, y: 185, groesse: 112 }}
         />
-      ))}
-    </Kirchplatz>
-  </Blick>
-);
+        {[
+          ['baecker', 420, 985, GESTE.ohren_zu, 6, { x: 715, y: 925, basis: 400 }],
+          ['buergermeister', 700, 975, GESTE.ohren_zu, 4, { x: 845, y: 1040, basis: 430 }],
+          ['kind-1', 1150, 1000, GESTE.jubel, -4, { x: 1010, y: 1050, basis: 430 }],
+          ['handwerkerin', 1400, 980, GESTE.ohren_zu, -6, { x: 1140, y: 930, basis: 400 }],
+        ].map(([n, x, y, geste, kopf, hoch]) => (
+          <F
+            key={n}
+            n={n}
+            licht={DORF}
+            x={x}
+            y={y}
+            hoch={hoch}
+            basis={500}
+            pose={tut(geste, n === 'kind-1' ? FREUDE : { ...MIES, lid: 0.6 }, 0, kopf)}
+          />
+        ))}
+      </Kirchplatz>
+    </Blick>
+  );
+};
 const SoGut = () => (
   <Blick x={960} y={520} hoehe={900} hoch={{ x: 1000 }}>
     <Saal>
       <R.Spiegel x={1060} y={800} b={620} h={640} fuss={220}>
-        <Element name="ungeheuer" zeit="nacht" x={-120} y={20} mass={1.35} />
-        <Duschhaube x={-22} y={-436} mass={0.93} dreh={-6} />
+        <Ungeheuer x={-120} y={20} mass={1.35} haube={[-22, -436, 0.93]} />
       </R.Spiegel>
       <P
         n="sickelzahn"
@@ -826,15 +1112,37 @@ const Reicht = () => (
   <Gross n="saengerin" hoehe={170} pose={tut({}, { zorn: 0.9, braue: -0.4, lid: 0.25 }, 0.7)} />
 );
 const Letzter = () => (
-  <Handgriff n="saengerin" x={1028} y={1230} mitte={1230} leiste={{ hoch: { 9: 40 } }} />
+  <Handgriff
+    n="saengerin"
+    x={1028}
+    y={1230}
+    mitte={1230}
+    platz={9}
+    hub={heraus(useLage(), 1.75, 70)}
+  />
 );
 const Schwarz = () => <Nacht />;
 const Finster = () => (
   <Nacht>
-    <Auge n="saengerin" hoch={{ x: 300, y: 680, mass: 1.35 }} x={420} y={520} blick={[0.8, 0]} />
-    <Auge n="gitarrist" hoch={{ x: 690, y: 480, mass: 1.35 }} x={640} y={330} blick={[0.8, 0.5]} />
+    <Auge
+      n="saengerin"
+      ab={1.0}
+      hoch={{ x: 300, y: 680, mass: 1.35 }}
+      x={420}
+      y={520}
+      blick={[0.8, 0]}
+    />
+    <Auge
+      n="gitarrist"
+      ab={1.25}
+      hoch={{ x: 690, y: 480, mass: 1.35 }}
+      x={640}
+      y={330}
+      blick={[0.8, 0.5]}
+    />
     <Auge
       n="oma"
+      ab={0.5}
       hoch={{ x: 560, y: 880, mass: 1.35 }}
       x={980}
       y={470}
@@ -843,6 +1151,7 @@ const Finster = () => (
     />
     <Auge
       n="bassistin"
+      ab={1.6}
       hoch={{ x: 820, y: 1130, mass: 1.35 }}
       x={1230}
       y={600}
@@ -850,6 +1159,7 @@ const Finster = () => (
     />
     <Auge
       n="sickelzahn"
+      ab={2.2}
       hoch={{ x: 340, y: 1300, mass: 1.5 }}
       x={1560}
       y={420}
@@ -861,30 +1171,57 @@ const Finster = () => (
 
 /* ---------- 9. Konzert im Dunkeln ---------- */
 
-const Konzert = () => (
-  <Nacht>
-    <Auge n="saengerin" hoch={{ x: 540, y: 800, mass: 1.7 }} x={760} y={470} froh mass={1.15} />
-    <Auge
-      n="gitarrist"
-      hoch={{ x: 270, y: 570, mass: 1.45 }}
-      x={420}
-      y={350}
-      lid={0.4}
-      blick={[0.2, 0.9]}
-    />
-    <Auge n="bassistin" hoch={{ x: 820, y: 980, mass: 1.45 }} x={1130} y={530} froh />
-    <Auge
-      n="schlagzeuger"
-      hoch={{ x: 770, y: 560, mass: 1.45 }}
-      x={1430}
-      y={400}
-      blick={[-0.6, 0]}
-    />
-    <Noten x={600} y={250} hoch={{ x: 400, y: 340, mass: 1.3 }} mass={1.1} />
-    <Noten x={1290} y={260} hoch={{ x: 850, y: 330, mass: 1.1 }} mass={0.9} farbe="#8300E9" />
-    <Laempchen x={210} y={640} mass={1.3} hoch={{ x: 200, y: 1300, mass: 2 }} />
-  </Nacht>
-);
+const Konzert = () => {
+  const { film, t, ende } = useLage();
+  const spielt = film ? ende + 0.45 : undefined;
+  return (
+    <Nacht>
+      <Auge
+        wippt={spielt}
+        n="saengerin"
+        hoch={{ x: 540, y: 800, mass: 1.7 }}
+        x={760}
+        y={470}
+        froh
+        mass={1.15}
+      />
+      <Auge
+        wippt={spielt}
+        n="gitarrist"
+        hoch={{ x: 270, y: 570, mass: 1.45 }}
+        x={420}
+        y={350}
+        lid={0.4}
+        blick={[0.2, 0.9]}
+      />
+      <Auge
+        wippt={spielt}
+        n="bassistin"
+        hoch={{ x: 820, y: 980, mass: 1.45 }}
+        x={1130}
+        y={530}
+        froh
+      />
+      <Auge
+        wippt={spielt}
+        n="schlagzeuger"
+        hoch={{ x: 770, y: 560, mass: 1.45 }}
+        x={1430}
+        y={400}
+        blick={[-0.6, 0]}
+      />
+      {(!film || t > spielt) && (
+        <Ruck y={film ? -14 * Math.sin(t * 5) : 0}>
+          <Noten x={600} y={250} hoch={{ x: 400, y: 340, mass: 1.3 }} mass={1.1} />
+          <Noten x={1290} y={260} hoch={{ x: 850, y: 330, mass: 1.1 }} mass={0.9} farbe="#8300E9" />
+        </Ruck>
+      )}
+      {(!film || t > 0.35) && (
+        <Laempchen x={210} y={640} mass={1.3} hoch={{ x: 200, y: 1300, mass: 2 }} />
+      )}
+    </Nacht>
+  );
+};
 const NichtDa = () => (
   <Nacht>
     <Auge
@@ -948,29 +1285,70 @@ const VOLK = {
   bam: { quer: volk(1920, 8, 585, 65), hoch: volk(1080, 14, 900, 138) },
   kommt: { quer: volk(1920, 8, 130, 104), hoch: volk(1080, 20, 130, 205) },
 };
-const Volk = ({ was, blick }) =>
-  VOLK[was][useFormat()].map((a, i) => (
-    <R.Augenpaar key={`${a.x}-${a.y}`} {...a} blick={blick(a, i)} />
-  ));
-const Bam = () => (
-  <Nacht>
-    <Ruf
-      text="Bam!"
-      x={960}
-      y={440}
-      groesse={360}
-      hoch={{ x: 540, y: 520, groesse: 330 }}
-      dreh={-3}
-    />
-    <Volk was="bam" blick={(a) => [(960 - a.x) / 960, -1]} />
-  </Nacht>
-);
-const Schluss = () => <Terminbild ab={-6} />;
+/** auf(anteil): Sekunde, in der die Augen aufgehen; anteil 0 ganz hinten, 1 ganz vorn */
+const Volk = ({ was, blick, auf = () => -1, wippt, froh }) => {
+  const { film, t } = useLage();
+  const alle = VOLK[was][useFormat()];
+  return alle.map((a, i) => {
+    const w = phase(`volk-${i}`);
+    if (film && (t < auf(i / alle.length) + w * 0.07 || (!froh && blinzeln(t, w) > 0.6)))
+      return null;
+    const takt = wippt ? 8 * a.mass * Math.abs(Math.sin(t * TAKT + (i % 3) * 0.2)) : 0;
+    return (
+      <R.Augenpaar key={`${a.x}-${a.y}`} {...a} y={a.y - takt} blick={blick(a, i)} froh={froh} />
+    );
+  });
+};
+const Bam = () => {
+  const { film, t, saetze } = useLage();
+  return (
+    <Nacht>
+      <Ruf
+        text="Bam!"
+        mass={film ? sprung(t, 0.04) : 1}
+        x={960}
+        y={440}
+        groesse={360}
+        hoch={{ x: 540, y: 790, groesse: 330 }}
+        dreh={-3}
+      />
+      <Volk
+        was="bam"
+        blick={(a) => [(960 - a.x) / 960, -1]}
+        froh={film && t > saetze[0][3] - 0.1}
+      />
+    </Nacht>
+  );
+};
+const Schluss = () => <Terminbild ab={useLage().film ? 0.6 : -6} />;
 
 /* ---------- Die Muffs hinter der Steckdose ---------- */
 
-const Klein = je((ort) => <Muff x={1180} y={890} mass={0.95} {...ort} />);
-const Breit = je((ort) => <Muff figur="breider-muff" x={700} y={900} mass={0.95} {...ort} />);
+/** Bild eines Muffs im Film: offener Mund zu jedem Laut, sonst zu. Die Ansicht bleibt. */
+const mundbild = (bild, auf) => {
+  const [, miene, ansicht] = bild.match(/^(.+?)_((?:halb|seite)_.+|vorn)$/);
+  if (auf > 0.3) return `${miene === 'selbstzufrieden' ? 'und_ich' : 'meckert'}_${ansicht}`;
+  return `${miene === 'meckert' ? 'beleidigt' : miene}_${ansicht}`;
+};
+/** zappelt: wie heftig er sich gegen Kabel wehrt, in Grad */
+const LebenderMuff = ({ wer, bild, dreh = 0, zappelt = 0, ...ort }) => {
+  const { film, t, laut, spur } = useLage();
+  if (!film) return <Muff bild={bild} dreh={dreh} {...ort} />;
+  const auf = laut(wer) ?? 0;
+  const w = wer === 'klein' ? 0 : 2;
+  return (
+    <Muff
+      bild={spur(wer).length ? mundbild(bild, auf) : bild}
+      dreh={dreh + zappelt * Math.sin(t * (wer === 'klein' ? 13 : 5) + w) * Math.max(0.35, auf)}
+      quetsch={1 + 0.014 * Math.sin(t * 2.2 + w) + 0.05 * auf}
+      {...ort}
+    />
+  );
+};
+const Klein = je((ort) => <LebenderMuff wer="klein" x={1180} y={890} mass={0.95} {...ort} />);
+const Breit = je((ort) => (
+  <LebenderMuff wer="breit" figur="breider-muff" x={700} y={900} mass={0.95} {...ort} />
+));
 const Gebrumm = () => (
   <Ganz hoch={{ x: 960 }}>
     <Dahinter>
@@ -998,9 +1376,16 @@ const Nudeltag = () => (
 const Verheddert = () => (
   <Blick x={960} y={700} hoehe={700}>
     <Dahinter wirr>
-      <Breit bild="ertappt_vorn" x={680} dreh={-7} hoch={{ x: 860, y: 870, mass: 0.8 }} />
+      <Breit
+        bild="ertappt_vorn"
+        x={680}
+        dreh={-7}
+        zappelt={2.5}
+        hoch={{ x: 860, y: 870, mass: 0.8 }}
+      />
       <Klein
         bild="meckert_vorn"
+        zappelt={5}
         x={1290}
         y={860}
         dreh={12}
@@ -1010,8 +1395,10 @@ const Verheddert = () => (
   </Blick>
 );
 /* Im Dunkeln erkennt man sie an den Augen: eng und schmal der kleine, weit und müde der breide */
-const KleinAuge = (ort) => <Augenpaar farbe="#a3303a" weit={44} lid={0.32} {...ort} />;
-const BreitAuge = (ort) => <Augenpaar farbe="#8f8a4e" weit={92} lid={0.5} {...ort} />;
+const KLEIN_AUGE = { farbe: '#a3303a', weit: 44 };
+const KleinAuge = (ort) => <Augenpaar wer="klein" {...KLEIN_AUGE} lid={0.32} {...ort} />;
+const BREIT_AUGE = { farbe: '#8f8a4e', weit: 92 };
+const BreitAuge = (ort) => <Augenpaar wer="breit" {...BREIT_AUGE} lid={0.5} {...ort} />;
 const Geschafft = () => (
   <Nacht>
     <BreitAuge x={620} hoch={{ x: 400, y: 760, mass: 2.6 }} y={600} mass={2.6} blick={[0.7, 0]} />
@@ -1026,60 +1413,107 @@ const Geschafft = () => (
 );
 const Kommen = () => (
   <Nacht>
-    <Volk was="kommt" blick={(_, i) => [i % 2 ? 0.8 : 0.5, 0.2]} />
+    <Volk
+      was="kommt"
+      wippt={useLage().film}
+      auf={(anteil) => 0.1 + 2.1 * anteil}
+      blick={(_, i) => [i % 2 ? 0.8 : 0.5, 0.2]}
+    />
     <Laempchen x={1730} y={960} mass={1.6} hoch={{ x: 930, y: 1780, mass: 2 }} />
   </Nacht>
 );
-const Toben = () => (
-  <Nacht>
-    <KleinAuge
-      x={1180}
-      hoch={{ x: 560, y: 760, mass: 4 }}
-      y={500}
-      mass={4.4}
-      lid={0.42}
-      zorn={1}
-      blick={[-0.7, 0]}
-    />
-    <BreitAuge x={330} hoch={{ x: 370, y: 1330, mass: 2.2 }} y={760} mass={2} blick={[0.9, -0.4]} />
-    <Noten x={620} hoch={{ x: 560, y: 380, mass: 1.7 }} y={250} mass={1.7} />
-  </Nacht>
-);
+const Toben = () => {
+  const { film, t } = useLage();
+  return (
+    <Nacht>
+      <Ruck x={film ? 9 * Math.sin(t * 27) : 0} y={film ? 7 * Math.sin(t * 19) : 0}>
+        <KleinAuge
+          x={1180}
+          hoch={{ x: 560, y: 760, mass: 4 }}
+          y={500}
+          mass={4.4}
+          lid={0.42}
+          zorn={1}
+          blick={[-0.7, 0]}
+        />
+      </Ruck>
+      <BreitAuge
+        x={330}
+        hoch={{ x: 370, y: 1330, mass: 2.2 }}
+        y={760}
+        mass={2}
+        blick={[0.9, -0.4]}
+      />
+      <Ruck y={film ? -16 * Math.sin(t * 5) : 0}>
+        <Noten x={620} hoch={{ x: 560, y: 560, mass: 1.7 }} y={250} mass={1.7} />
+      </Ruck>
+    </Nacht>
+  );
+};
 const Ruhe = () => (
   <Nacht>
     <KleinAuge x={1060} hoch={{ x: 690, y: 820, mass: 3 }} y={600} mass={3} froh />
     <BreitAuge x={520} hoch={{ x: 400, y: 1180, mass: 2.6 }} y={560} mass={2.4} lid={0.8} />
   </Nacht>
 );
-const Verpufft = () => (
-  <Nacht>
-    <Ruf
-      text="Bam!"
-      x={960}
-      y={400}
-      groesse={330}
-      hoch={{ x: 540, y: 520, groesse: 330 }}
-      dreh={-3}
-    />
-    <Zerstieben
-      hoch={{ x: 400, y: 1290, mass: 1 }}
-      x={560}
-      y={960}
-      mass={1.15}
-      alter={0.46}
-      richtung={[-420, -80]}
-      farben={FLUSEN_BREIT}
-    />
-    <Zerstieben
-      x={1390}
-      hoch={{ x: 710, y: 1010, mass: 0.8 }}
-      y={940}
-      mass={0.85}
-      alter={0.46}
-      richtung={[460, -120]}
-    />
-  </Nacht>
-);
+/** So lange reißen sie noch die Augen auf, dann zerstiebt es sie */
+const SCHRECK = 0.3;
+const Verpufft = () => {
+  const { film, t } = useLage();
+  const alter = film ? t - SCHRECK : 0.46;
+  return (
+    <Nacht>
+      <Ruf
+        text="Bam!"
+        mass={film ? 1 + 0.03 * Math.sin(t * 40) * Math.exp(-t * 2) : 1}
+        x={960}
+        y={400}
+        groesse={330}
+        hoch={{ x: 540, y: 790, groesse: 330 }}
+        dreh={-3}
+      />
+      <Zerstieben
+        hoch={{ x: 400, y: 1290, mass: 1 }}
+        x={560}
+        y={960}
+        mass={1.15}
+        alter={alter}
+        dauer={film ? 1.6 : undefined}
+        richtung={[-420, -80]}
+        farben={FLUSEN_BREIT}
+      />
+      <Zerstieben
+        x={1390}
+        hoch={{ x: 710, y: 1010, mass: 0.8 }}
+        y={940}
+        mass={0.85}
+        alter={alter}
+        dauer={film ? 1.6 : undefined}
+        richtung={[460, -120]}
+      />
+      {film && alter < 0 && (
+        <>
+          <StilleAugen
+            {...BREIT_AUGE}
+            x={560}
+            y={840}
+            mass={2.2}
+            hoch={{ x: 400, y: 1190, mass: 2 }}
+            lid={0}
+          />
+          <StilleAugen
+            {...KLEIN_AUGE}
+            x={1390}
+            y={850}
+            mass={2}
+            hoch={{ x: 710, y: 930, mass: 1.9 }}
+            lid={0}
+          />
+        </>
+      )}
+    </Nacht>
+  );
+};
 const BamDa = () => (
   <Nacht>
     <Auge
