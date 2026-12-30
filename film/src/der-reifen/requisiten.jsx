@@ -1462,12 +1462,12 @@ const Teller = ({ f, licht }) => (
     <g transform="rotate(-1.5 0 -276)">
       <path
         d="M-92 -302Q-91 -308 -85 -308L86 -307Q92 -307 92 -300L90 -256Q90 -250 84 -250L-84 -249Q-90 -249 -91 -255Z"
-        fill="#efe6cc"
+        fill="#E9B628"
         {...strich}
       />
       <path
         d="M-91 -260L90 -262L90 -256Q90 -250 84 -250L-84 -249Q-90 -249 -91 -255Z"
-        fill="#b8ae90"
+        fill="#a8791a"
       />
       <text x={0} y={-268} fontFamily="Alata" fontSize={31} textAnchor="middle" fill="#1c2a22">
         WEIT WEG
@@ -1475,6 +1475,66 @@ const Teller = ({ f, licht }) => (
       <circle cx={-82} cy={-300} r={3} fill={L} />
       <circle cx={83} cy={-299} r={3} fill={L} />
     </g>
+  </g>
+);
+
+/** Fahrrad auf dem Träger, Nullpunkt zwischen den Reifen am Boden */
+const RAHMEN = 'M-52 -36L-24 -84L34 -88L-2 -36ZM-52 -36L-2 -36M-2 -36L-29 -98M52 -36L31 -106';
+const Fahrrad = ({ f, farbe, schatten, korb }) => (
+  <g>
+    {[-52, 52].map((a) => (
+      <g key={a} transform={`translate(${a} -36)`}>
+        <circle r={33} fill="none" {...strich} strokeWidth={11} />
+        <circle r={33} fill="none" stroke={f('#4a5558')} strokeWidth={3} />
+        <path
+          d="M-29 -4L29 3M-6 -29L5 29M-22 -20L21 21M20 -22L-19 23"
+          fill="none"
+          stroke={f('#c9d2cc')}
+          strokeWidth={1.8}
+        />
+        <circle r={5} fill={f('#a9b4b1')} {...duenn} />
+      </g>
+    ))}
+    <path d={RAHMEN} fill="none" {...strich} strokeWidth={13} />
+    <path d={RAHMEN} fill="none" stroke={f(farbe)} strokeWidth={6} />
+    <path d="M-50 -34L-2 -34L33 -85" fill="none" stroke={f(schatten)} strokeWidth={2.4} />
+    <path
+      d="M-47 -104Q-32 -108 -13 -101Q-16 -95 -30 -95Q-44 -96 -47 -104Z"
+      fill={f('#5c321b')}
+      {...duenn}
+    />
+    <path
+      d="M31 -106Q36 -118 22 -121M31 -107Q44 -114 49 -106"
+      fill="none"
+      {...strich}
+      strokeWidth={7}
+    />
+    {korb && (
+      <>
+        <path d="M44 -110L86 -112L79 -78L51 -77Z" fill={f('#bd7c4b')} {...duenn} />
+        <path
+          d="M46 -100L84 -101M49 -89L81 -90M57 -110L59 -78M72 -111L70 -78"
+          fill="none"
+          stroke={f('#5c321b')}
+          strokeWidth={2.4}
+        />
+      </>
+    )}
+  </g>
+);
+
+/** Fahrradträger rechts auf dem Teller, zwei Räder hintereinander */
+const Fahrradtraeger = ({ f }) => (
+  <g transform="translate(372 -428) rotate(9.5)">
+    <path d="M-62 34L-62 6M72 30L72 4" {...strich} strokeWidth={13} />
+    <path d="M-62 34L-62 6M72 30L72 4" stroke={f('#7f8a8c')} strokeWidth={5} />
+    <g transform="translate(26 -14) scale(.88)">
+      <Fahrrad f={f} farbe="#8300E9" schatten="#4d0a86" />
+    </g>
+    <Fahrrad f={f} farbe="#E42441" schatten="#8f1527" korb />
+    <path d="M-108 -4L112 -6L113 7L-107 9Z" fill={f('#a9b4b1')} {...duenn} />
+    <path d="M-107 4L113 2L113 7L-107 9Z" fill={f('#5f7073')} />
+    <path d="M-58 -8L-46 -8L-45 8L-57 8ZM46 -9L58 -9L59 7L47 7Z" fill={f('#23292c')} {...duenn} />
   </g>
 );
 
@@ -1665,6 +1725,7 @@ export const Ufo = ({ x, y, mass = 1, offen, licht, vorzelt, zeit = 'tag', child
           <Mittelteil f={f} offen={offen} />
           <Kuppel f={f} licht={licht} />
           <Gepaeck f={f} />
+          <Fahrradtraeger f={f} />
           <Teller f={f} licht={licht} />
         </Rau>
       </Teil>
@@ -1681,6 +1742,25 @@ export const Ufo = ({ x, y, mass = 1, offen, licht, vorzelt, zeit = 'tag', child
     </>
   );
 };
+
+/* ---------- Ei ---------- */
+
+/** Ei vom Huhn, unten auf x/y; liegt: mit Schatten am Boden */
+export const Ei = ({ x = 0, y = 0, mass = 1, dreh = 0, liegt }) => (
+  <Teil x={x} y={y} mass={mass}>
+    {liegt && <path d="M-34 1Q-20 -8 8 -7Q36 -6 44 1Q28 9 0 8Q-24 8 -34 1Z" fill="#23260f" />}
+    <g transform={`rotate(${dreh} 0 -17)`}>
+      <path
+        d="M-24 -17Q-23 -31 -6 -34Q14 -36 25 -20Q27 -4 12 0Q-6 3 -18 -3Q-24 -8 -24 -17Z"
+        fill="#efe6cc"
+        {...strich}
+      />
+      <path d="M-22 -11Q2 -1 25 -16Q25 -3 12 0Q-6 3 -18 -3Q-21 -6 -22 -11Z" fill="#c4b28a" />
+      <path d="M-14 -25Q-8 -31 1 -31Q-6 -27 -11 -21Z" fill="#fffaf0" />
+      <path d="M8 -25L11 -24M3 -17L5 -16M15 -17L17 -18M-5 -14L-3 -14" {...duenn} stroke="#a5713f" />
+    </g>
+  </Teil>
+);
 
 /* ---------- Spur ---------- */
 

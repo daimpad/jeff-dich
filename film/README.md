@@ -78,7 +78,7 @@ das, bitte die Bedingungen erneut prüfen.
 
 ## Der Reifen
 
-`clips/der-reifen.jsx`, 3:28 Minuten, bewegte Fassung zur Leitspur, noch nicht zur Veröffentlichung. Bilder, Kulissen und Requisiten liegen in
+`clips/der-reifen.jsx`, 3:37 Minuten, bewegte Fassung zur Leitspur, noch nicht zur Veröffentlichung. Bilder, Kulissen und Requisiten liegen in
 `src/der-reifen/`. `clips/der-reifen-storyboard.jsx` zeigt dieselben Bilder still: `von(bild, film)` aus `lauf.jsx` hält beide Werte nebeneinander.
 Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Folge vor der Stille in `film.jsx`. `zeiten.json` schreibt das Skript der Leitspur in der Projektablage, nicht von Hand ändern.
 

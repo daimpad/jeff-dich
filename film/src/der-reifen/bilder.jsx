@@ -472,6 +472,24 @@ const Verfolger = lebt(function Verfolger({ x, wer }) {
     <P key={n} n={n} blick="rechts" x={x - weg} y={y} basis={basis} pose="rennen" />
   ));
 });
+/** Das Huhn legt bei jeder Umdrehung ein Ei: x ist der Reifen, an jedem Platz fällt eins herunter und springt einmal */
+const Eier = lebt(function Eier({ x, y, mass, plaetze }) {
+  return plaetze.map(([p, tiefer = 0], i) => {
+    const u = (x - p) / (100 * mass);
+    if (u < 0) return null;
+    const hoch = u < 1 ? 290 * (1 - u * u) : 34 * Math.max(0, 1 - ((u - 1.5) / 0.5) ** 2);
+    return (
+      <R.Ei
+        key={p}
+        x={p}
+        y={y + tiefer - hoch * mass}
+        mass={mass}
+        dreh={180 * Math.min(u, 2) + (i % 3) * 9 - 8}
+        liegt={u >= 2}
+      />
+    );
+  });
+});
 const jagd = (a, tempo) => (t) => a + tempo * t;
 const Waesche = () => {
   const x = jagd(560, 260);
@@ -494,6 +512,15 @@ const Huhnraub = () => {
   const x = jagd(640, 260);
   return (
     <Strasse>
+      <Eier
+        x={von(960, x)}
+        y={968}
+        mass={1.1}
+        plaetze={[
+          [310, 14],
+          [745, 4],
+        ]}
+      />
       <Rollt {...strecke(960, 200, 1.1, 640, 260)} y={960} mass={1.1} leine huhn />
       <Verfolger
         x={von(960, x)}
@@ -519,6 +546,16 @@ const Zaun = () => {
           mass={0.8}
         />
       ))}
+      <Eier
+        x={von(960, x)}
+        y={972}
+        mass={1.1}
+        plaetze={[
+          [180, 20],
+          [520, 6],
+          [840, 12],
+        ]}
+      />
       <Rollt {...strecke(960, 300, 1.1, 640, 230)} y={960} mass={1.1} leine huhn latten />
       <Verfolger
         x={von(960, x)}
@@ -532,8 +569,21 @@ const Zaun = () => {
   );
 };
 
+/** Ab hier hält die Kommissarin ein Ei in der Hand */
+const EIFUND = 11.75;
 const EineSpur = () => (
   <Wiesenblick>
+    <Eier
+      x={von(1060, jagd(-120 - 330 * 6.09, 330))}
+      y={735}
+      mass={0.8}
+      plaetze={[
+        [170, 30],
+        [520, 5],
+        [1130, 95],
+        [1640, 20],
+      ]}
+    />
     <Rollt
       {...strecke(1060, 35, 0.72, -120 - 330 * 6.09, 330)}
       y={720}
@@ -553,15 +603,44 @@ const EineSpur = () => (
       ]}
     />
     <R.Spur von={[1500, 800, 46]} bis={[1010, 1090, 150]} />
+    <R.Ei
+      x={von(1010, (t) => gerade(t, 9.2, 10.6, 900, 1010))}
+      y={von(1020, (t) => gerade(t, 9.2, 10.6, 745, 1020))}
+      mass={von(1.25, (t) => gerade(t, 9.2, 10.6, 0.8, 1.25))}
+      dreh={von(10, (t) => gerade(t, 9.2, 10.6, -350, 10))}
+      liegt={von(true, (t) => t > 10.6)}
+      da={(t) => t > 9.2 && t < EIFUND}
+    />
     <P
       n="kommissarin"
       blick="rechts"
       x={760}
       y={1050}
       basis={620}
-      pose={seite(
-        { ...KNIET, kopf: 10, oberarm_fern: 62, unterarm_fern: 14, hand_form_fern: 'zeigen' },
-        { ...NEUGIER, blick_y: 0.8 },
+      pose={von(
+        seite(
+          { ...KNIET, kopf: 10, oberarm_fern: 62, unterarm_fern: 14, hand_form_fern: 'zeigen' },
+          { ...NEUGIER, blick_y: 0.8 },
+        ),
+        (t) =>
+          t < EIFUND
+            ? seite(
+                {
+                  ...KNIET,
+                  kopf: 10,
+                  oberarm_fern: 62,
+                  unterarm_fern: 14,
+                  hand_form_fern: 'zeigen',
+                },
+                { ...NEUGIER, blick_y: 0.8 },
+              )
+            : seite(
+                { ...KNIET, kopf: 2, oberarm_fern: 52, unterarm_fern: 62, hand_form_fern: 'faust' },
+                { ...NEUGIER, blick_y: 0.2 },
+              ),
+      )}
+      haelt={von(null, (t) =>
+        t < EIFUND ? null : { hand: 'hand_fern', inhalt: <R.Ei mass={0.85} y={6} dreh={-70} /> },
       )}
     />
     <P
@@ -570,9 +649,21 @@ const EineSpur = () => (
       x={1390}
       y={1060}
       basis={620}
-      pose={seite(
-        { ...KNIET, kopf: 10, oberarm_fern: 48, unterarm_fern: 40 },
-        { ...STAUNEN, blick_y: 0.8 },
+      pose={von(
+        seite(
+          { ...KNIET, kopf: 10, oberarm_fern: 48, unterarm_fern: 40 },
+          { ...STAUNEN, blick_y: 0.8 },
+        ),
+        (t) =>
+          t < 13.2
+            ? seite(
+                { ...KNIET, kopf: 10, oberarm_fern: 48, unterarm_fern: 40 },
+                { ...STAUNEN, blick_y: 0.8 },
+              )
+            : seite(
+                { ...KNIET, kopf: -4, oberarm_fern: 34, unterarm_fern: 98 },
+                { ...MIES, blick_y: 0.1 },
+              ),
       )}
     />
   </Wiesenblick>
@@ -1571,11 +1662,11 @@ export const SZENEN = [
     titel: '3. Die Jagd durchs Dorf',
     bilder: [
       [Waesche, 'Der Reifen reißt Omas Wäscheleine mit.'],
-      [Huhnraub, 'Dann das Huhn.'],
+      [Huhnraub, 'Dann das Huhn. Es legt bei jeder Umdrehung ein Ei.'],
       [Zaun, 'Dann den Gartenzaun. Alle laufen ihren Sachen nach.'],
       [
         EineSpur,
-        'Einblendung: Sonderkommission Hillesheim. Sie untersucht die Reifenspur. Hinter ihr rennt das Dorf vorbei.',
+        'Einblendung: Sonderkommission Hillesheim. Sie untersucht die Reifenspur. Hinter ihr rennt das Dorf vorbei, das Huhn hinterlässt Eier.',
       ],
       [ImReifen, 'Im Reifen: Die Welt dreht sich, das Dorf kommt näher.'],
     ],
@@ -1599,7 +1690,10 @@ export const SZENEN = [
         'Von oben sieht der Kornkreis aus wie ein Schild. Genau das denkt auch die Familie im Ufo.',
       ],
       [Einparken, 'Das Ufo parkt rückwärts ein, sehr vorsichtig. Vater und Kind weisen ein.'],
-      [Parkplatz, 'Klappstühle, Markise, Socken in Sandalen.'],
+      [
+        Parkplatz,
+        'Klappstühle, Markise, Socken in Sandalen. Hinten am Ufo: gelbes Kennzeichen und Fahrradträger.',
+      ],
       [Einladung, 'Die Sängerin dreht sich zur Familie.'],
     ],
   },
