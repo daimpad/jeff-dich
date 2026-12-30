@@ -84,7 +84,7 @@ Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Fol
 
 ## Danke fürs Holz
 
-`clips/danke-fuers-holz.jsx`, 34 Sekunden (gerechnet ist bisher die Fassung mit 31), die Szenen liegen in `src/danke-fuers-holz/`. Alle Zeiten stehen in `zeiten.js`; ändert sich die
+`clips/danke-fuers-holz.jsx`, 34 Sekunden, die Szenen liegen in `src/danke-fuers-holz/`. Alle Zeiten stehen in `zeiten.js`; ändert sich die
 Aufnahme, genügt es, sie dort anzupassen. Schnitte, Latten und Bauteile liegen auf 120 Schlägen pro Minute, die Bassdrum schlägt bei 26,5 s. Die Stimmen liegen nicht im Repo, weil es öffentlich ist. `--ton` mischt eine Datei nach dem Rendern dazu:
 
 ```bash
