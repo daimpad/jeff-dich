@@ -1,6 +1,7 @@
 import { random } from 'remotion';
 import { Element } from '../Element.jsx';
 import { Umgebung } from '../Umgebung.jsx';
+import { useFormat } from '../format.js';
 import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
 import { Gegenblick, Seitblick } from '../musikwettbewerb/kulissen.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
@@ -35,6 +36,12 @@ export const Banner = (ort) => (
     </g>
   </Teil>
 );
+
+// Im Hochformat schmaler, damit der Titel ganz im Bild steht
+const Hausbanner = () => {
+  const hoch = useFormat() === 'hoch';
+  return <Banner x={1250} y={hoch ? 150 : 118} mass={hoch ? 0.6 : 0.86} dreh={-1} />;
+};
 
 const TUER = { l: 1062, r: 1438, o: 262, u: 862 };
 const Fluegel = ({ x, b, o = TUER.o, u = TUER.u, licht }) => (
@@ -204,7 +211,7 @@ export const Haus = ({
         />
       </Teil>
     )}
-    {banner && <Banner x={1250} y={118} mass={0.86} dreh={-1} />}
+    {banner && <Hausbanner />}
     {kette && (
       <Lampenkette von={[-80, 120]} ueber={[960, 330]} bis={[2000, 90]} zahl={17} mass={1.1} />
     )}
