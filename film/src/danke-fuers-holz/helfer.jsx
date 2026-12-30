@@ -1,5 +1,6 @@
 import { Img, staticFile } from 'remotion';
 import { useFormat } from '../format.js';
+import { Fundstueck } from '../fundstuecke.jsx';
 
 export const klemme = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
 const weich = (u) => u * u * (3 - 2 * u);
@@ -73,6 +74,15 @@ export const Wiesenteil = ({ name, style }) => {
     />
   );
 };
+/** Was auf der Wiese herumliegt, in jeder Einstellung an derselben Stelle. */
+export const Fundstuecke = () => (
+  <>
+    <Fundstueck name="fischgraete" x={-168} y={80} mass={0.3} dreh={-9} hell={0.65} />
+    <Fundstueck name="ente" x={196} y={84} mass={0.26} hell={0.65} />
+    <Fundstueck name="code-zettel" x={545} y={66} mass={0.3} dreh={8} hell={0.65} />
+  </>
+);
+
 export const Schild = ({ neu = 0 }) => (
   <g>
     <path

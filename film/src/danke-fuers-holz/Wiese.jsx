@@ -11,6 +11,7 @@ import { Muff } from '../Muff.jsx';
 import { useFormat, useSekunde } from '../format.js';
 import {
   Flaeche,
+  Fundstuecke,
   ORT,
   Ort,
   Schild,
@@ -383,6 +384,9 @@ export function Wiese() {
       <Wiesenteil name="wiese" />
       {!davor && <Wiesenteil name="scheinwerfer" style={{ opacity: licht }} />}
       <Ort x={ort.x} y={ort.y} mass={ort.mass}>
+        <div style={{ filter: davor ? 'brightness(.62)' : undefined }}>
+          <Fundstuecke />
+        </div>
         {!davor && t < k && (
           <div
             style={{
