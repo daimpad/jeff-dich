@@ -1,14 +1,10 @@
-import { Autoproll } from '../Autoproll.jsx';
-import { Element } from '../Element.jsx';
-import { Fundstueck } from '../fundstuecke.jsx';
+import { useVideoConfig } from 'remotion';
 import { Terminbild } from '../Terminbild.jsx';
 import { Umgebung } from '../Umgebung.jsx';
-import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
+import { FLUSEN_BREIT, Zerstieben } from '../Muff.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
 import {
   BETRETEN,
-  Blick,
-  F,
   FREUDE,
   GESTE,
   MIES,
@@ -17,13 +13,29 @@ import {
   tut,
 } from '../musikwettbewerb/bilder.jsx';
 import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
-import { Laut } from '../musikwettbewerb/requisiten.jsx';
 import { Gestein, KRATER, Risse, Schlund, Traene, Vulkanwiese } from './kulissen.jsx';
+import {
+  Autoproll,
+  Bauplan,
+  Beute,
+  Blick,
+  Element,
+  Fischstaebchen,
+  Fundstueck,
+  Gerd,
+  Kabel,
+  Kind,
+  Laut,
+  Muff,
+  Person,
+  Schlauchhaufen,
+  imHochformat,
+} from './hochformat.jsx';
 import * as R from './requisiten.jsx';
 
 const LICHT = 'vulkaneifel_nacht';
 const SAAL = 'dorfgemeinschaftshaus_nacht';
-const P = ({ basis = 420, ...mehr }) => <F licht={LICHT} basis={basis} {...mehr} />;
+const P = ({ basis = 420, ...mehr }) => <Person licht={LICHT} basis={basis} {...mehr} />;
 const seite = (werte, gesicht = {}) => ({ ...werte, gesicht });
 /* Von der Seite: reden mit offener Hand, zeigen, Hände unten */
 const REDET = { oberarm_fern: 38, unterarm_fern: 62 };
@@ -264,14 +276,14 @@ const Sitzung = () => (
 );
 const Plan = () => (
   <Saal>
-    <R.Bauplan x={960} y={520} mass={1.95} dreh={-2} />
+    <Bauplan x={960} y={520} mass={1.95} dreh={-2} />
   </Saal>
 );
 const Bau = () => (
   <Saal>
     <S n="lehrer" x={690} y={800} basis={400} pose={tut(GESTE.arme_zu, NEUGIER, 0.7)} />
-    <R.Gerd x={1010} y={925} mass={2.1} bau={1} ruessel="ab" />
-    <R.Schlauchhaufen x={560} y={985} mass={1.7} />
+    <Gerd x={1010} y={925} mass={2.1} bau={1} ruessel="ab" />
+    <Schlauchhaufen x={560} y={985} mass={1.7} />
     <S
       n="handwerkerin"
       blick="links"
@@ -286,8 +298,8 @@ const Bau = () => (
 const Anschluss = ({ x = 1220, y = 690, hoehe = 680 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
-      <R.Gerd x={1010} y={950} mass={2.1} />
-      <R.Kabel d="M1270 760C1330 800 1310 960 1400 968C1480 975 1500 900 1492 820" />
+      <Gerd x={1010} y={950} mass={2.1} />
+      <Kabel d="M1270 760C1330 800 1310 960 1400 968C1480 975 1500 900 1492 820" />
       <P n="oma" blick="rechts" x={1390} y={985} basis={500} pose={seite(REDET, TROCKEN)} />
       <P
         n="bassistin"
@@ -305,8 +317,8 @@ const Anschluss = ({ x = 1220, y = 690, hoehe = 680 }) => (
 
 const Wiedersehen = ({ zustand, ruessel = 'hoch', laut = true, kinder, children }) => (
   <Vulkanwiese zustand={zustand}>
-    <R.Kabel d="M1330 790C1400 830 1380 930 1480 936C1560 940 1640 900 1690 830" />
-    <R.Gerd x={1130} y={930} mass={1.75} ruessel={ruessel} />
+    <Kabel d="M1330 790C1400 830 1380 930 1480 936C1560 940 1640 900 1690 830" />
+    <Gerd x={1130} y={930} mass={1.75} ruessel={ruessel} />
     {kinder && <Kinder />}
     <P n="oma" blick="links" x={1500} y={925} pose={seite({}, TROCKEN)} />
     <P n="bassistin" blick="links" x={1720} y={940} pose={{ ...BASS_SEITE, gesicht: NEUGIER }} />
@@ -316,9 +328,9 @@ const Wiedersehen = ({ zustand, ruessel = 'hoch', laut = true, kinder, children 
 );
 const Kinder = () => (
   <>
-    <R.Kind art="hund" x={620} y={960} mass={0.36} />
-    <R.Kind art="katze" x={410} y={985} mass={0.48} />
-    <R.Kind art="maeher" x={230} y={950} mass={1.15} />
+    <Kind art="hund" x={620} y={960} mass={0.36} />
+    <Kind art="katze" x={410} y={985} mass={0.48} />
+    <Kind art="maeher" x={230} y={950} mass={1.15} />
   </>
 );
 const Begruessung = () => <Wiedersehen />;
@@ -340,9 +352,9 @@ const Verheiratet = ({ x = 1320, y = 700, hoehe = 400 }) => (
 const Familie = ({ x = 950, y = 690, hoehe = 780, children }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
-      <R.Kind art="hund" x={560} y={975} mass={0.55} />
-      <R.Kind art="katze" x={880} y={990} mass={0.72} />
-      <R.Kind art="maeher" x={1160} y={985} mass={1.75} />
+      <Kind art="hund" x={560} y={975} mass={0.55} />
+      <Kind art="katze" x={880} y={990} mass={0.72} />
+      <Kind art="maeher" x={1160} y={985} mass={1.75} />
       <P n="crew-3" blick="links" x={1370} y={960} basis={480} pose={seite(REDET, SPRICHT)} />
       <P n="kind-1" blick="links" x={1530} y={965} basis={480} pose={seite({}, FREUDE)} />
       {children}
@@ -430,7 +442,7 @@ const Auftritt = ({ children }) => (
     <P n="spiegelfigur" blick="links" x={850} y={900} pose={seite({}, MIES)} />
     {/* Er wirft sich vor dem Vulkan in Pose: Von hinten sieht man, dass er hohl ist */}
     <P n="sickelzahn" blick="hinten" x={620} y={960} basis={480} pose={POSE} />
-    <R.Gerd x={1290} y={930} mass={1.6} />
+    <Gerd x={1290} y={930} mass={1.6} />
     <P n="oma" blick="links" x={1610} y={930} pose={seite({}, TROCKEN)} />
     {children ?? <Laut text="grrrm?" x={KRATER.x + 120} y={KRATER.y + 40} groesse={84} dreh={-5} />}
   </Vulkanwiese>
@@ -474,7 +486,7 @@ const SCHWEIGEN = tut(
 const Euter = ({ x = 930, y = 680, hoehe = 690, schweigt }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Vulkanwiese>
-      <R.Gerd x={1010} y={950} mass={2.1} ruessel="hoch" />
+      <Gerd x={1010} y={950} mass={2.1} ruessel="hoch" />
       <P
         n="sickelzahn"
         blick="links"
@@ -499,7 +511,7 @@ const SchnelleFinger = () => (
 const KannFliegen = () => (
   <Blick x={975} y={680} hoehe={250}>
     <Vulkanwiese>
-      <R.Gerd x={900} y={960} mass={1.9} />
+      <Gerd x={900} y={960} mass={1.9} />
       <P
         n="handwerkerin"
         x={1010}
@@ -561,7 +573,7 @@ const Riffs = () => (
         />
         <Laut text="dugga" x={420} y={600} groesse={50} dreh={-14} />
         <Laut text="djent" x={835} y={815} groesse={44} dreh={4} />
-        <Laut text="dugga" x={440} y={815} groesse={38} dreh={8} />
+        <Laut name="dugga2" text="dugga" x={440} y={815} groesse={38} dreh={8} />
       </Vulkanwiese>
     </Blick>
   </div>
@@ -587,7 +599,7 @@ const Entreissen = ({ x = 1240, y = 690, hoehe = 620 }) => (
         basis={500}
         pose={{ ...BASSGRIFF, gesicht: { strahlen: 1, auf: 0.4, zorn: 0.5, blick_x: -0.6 } }}
       />
-      <R.Beute x={1180} y={970} hoehe={500} />
+      <Beute x={1180} y={970} hoehe={500} />
       <P
         n="bassistin"
         blick="links"
@@ -611,7 +623,7 @@ const EinTon = ({ x = 1180, y = 640, hoehe = 360 }) => (
         basis={520}
         pose={{ ...BASSGRIFF, gesicht: { strahlen: 1, auf: 0.1, braue: 1, blick_x: -1 } }}
       />
-      <R.Beute x={1250} y={970} hoehe={520} />
+      <Beute x={1250} y={970} hoehe={520} />
       <Laut text="plimm" x={1330} y={590} groesse={36} dreh={-6} />
     </Vulkanwiese>
   </Blick>
@@ -632,12 +644,7 @@ const Erschrocken = () =>
     ['buergermeister', 640, 930, 420, GESTE.haende_am_mund, -8],
     ['bassistin', 885, 930, 420, GESTE.hand_am_mund, -11],
   ].map(([n, x, y, basis, geste, dreh]) => (
-    <div
-      key={n}
-      style={{ position: 'absolute', transformOrigin: `${x}px ${y}px`, rotate: `${dreh}deg` }}
-    >
-      <P n={n} x={x} y={y} basis={basis} pose={tut(geste, BESORGT, 1, -4)} />
-    </div>
+    <P key={n} n={n} x={x} y={y} basis={basis} neigung={dreh} pose={tut(geste, BESORGT, 1, -4)} />
   ));
 const Forderung = () => (
   <Maar>
@@ -649,7 +656,7 @@ const Forderung = () => (
       basis={440}
       pose={{ ...BASSGRIFF, kopf: -7, gesicht: { ...ANGST, blick_x: 1 } }}
     />
-    <R.Beute x={1010} y={960} hoehe={440} />
+    <Beute x={1010} y={960} hoehe={440} />
     <P
       n="sparkassenleitung"
       blick="vorn"
@@ -659,7 +666,7 @@ const Forderung = () => (
       pose={tut(HAELT_BRETT, SPRICHT, 0.9)}
       haelt={BRETT(0.72)}
     />
-    <R.Gerd x={290} y={930} mass={1.2} />
+    <Gerd x={290} y={930} mass={1.2} />
   </Maar>
 );
 /** Eben wollte er noch der Gerd sein */
@@ -723,7 +730,7 @@ const Angerichtet = ({ x = 1370, y = 640, hoehe = 500, serviert = true }) => (
         basis={470}
         pose={tut({}, { braue: -0.4, lid: 0.3, winkel: -2 }, 1, 0)}
       />
-      {serviert && <R.Fischstaebchen gabel={false} x={1303} y={650} mass={0.75} dreh={-4} />}
+      {serviert && <Fischstaebchen gabel={false} x={1303} y={650} mass={0.75} dreh={-4} />}
     </Maar>
   </Blick>
 );
@@ -733,7 +740,7 @@ const Angerichtet = ({ x = 1370, y = 640, hoehe = 500, serviert = true }) => (
 const Abgefallen = ({ x = 1210, y = 690, hoehe = 760 }) => (
   <Blick x={x} y={y} hoehe={hoehe}>
     <Wiedersehen ruessel="ab" laut={false}>
-      <R.Schlauchhaufen x={800} y={950} mass={1.5} />
+      <Schlauchhaufen x={800} y={950} mass={1.5} />
     </Wiedersehen>
   </Blick>
 );
@@ -780,9 +787,9 @@ const Uebersetzung = ({ x = 1180, y = 600, hoehe = 330 }) => (
 const Schluss = () => (
   <Blick x={1560} y={705} hoehe={320}>
     <Vulkanwiese>
-      <R.Kabel d="M1220 790C1300 830 1290 930 1400 936C1500 940 1600 900 1690 850" />
-      <R.Gerd x={1020} y={930} mass={1.75} ruessel="ab" />
-      <R.Schlauchhaufen x={690} y={975} mass={1.2} />
+      <Kabel d="M1220 790C1300 830 1290 930 1400 936C1500 940 1600 900 1690 850" />
+      <Gerd x={1020} y={930} mass={1.75} ruessel="ab" />
+      <Schlauchhaufen x={690} y={975} mass={1.2} />
       <P n="oma" blick="rechts" x={1420} y={930} pose={seite(REDET, TROCKEN)} />
       <P n="bassistin" blick="links" x={1700} y={940} pose={{ ...BASS_SEITE, gesicht: SPRICHT }} />
     </Vulkanwiese>
@@ -803,7 +810,7 @@ const Jubel = () => (
     <P n="wirtin" x={1390} y={845} pose={tut(GESTE.hoch('links'), FREUDE, 0.6, -5)} />
     <P n="buergermeister" x={1560} y={850} pose={tut(GESTE.jubel, FREUDE, -0.6, -4)} />
     <P n="gitarrist" x={1770} y={860} pose={tut(GESTE.hoch('rechts'), FREUDE, -0.8, 4)} />
-    <R.Gerd x={1010} y={930} mass={1.6} ruessel="ab" />
+    <Gerd x={1010} y={930} mass={1.6} ruessel="ab" />
     <P n="feuerwehrfrau" x={1330} y={955} pose={tut(GESTE.winken('links'), FREUDE, -0.8, -6)} />
     <P n="saengerin" x={1480} y={985} pose={tut(GESTE.klatschen, FREUDE, 0.4, 6)} />
     <P n="oma" x={1640} y={970} pose={tut(GESTE.huefte('links'), FREUDE, -0.5, 4)} />
@@ -872,7 +879,7 @@ const Wuergen = () => (
   <Blick x={690} y={320} hoehe={640}>
     <Vulkanwiese zustand="glut" rauch={false} haltung="skewX(-9deg) scale(0.95, 1.04)">
       <Laut text="hhk" x={800} y={262} groesse={44} dreh={-8} />
-      <Laut text="hhk" x={850} y={190} groesse={58} dreh={-4} />
+      <Laut name="hhk2" text="hhk" x={850} y={190} groesse={58} dreh={-4} />
       <Laut text="hhhrrrk" x={800} y={112} groesse={72} dreh={-5} />
     </Vulkanwiese>
   </Blick>
@@ -1024,33 +1031,36 @@ const Reissschwenk = () => (
   </>
 );
 /* Schwenk vom Vulkan nach rechts zur Festivalbühne: beide Bilder auf einem Streifen nebeneinander */
-const SchwenkFestival = () => (
-  <>
-    <Flaeche>
-      <filter id="schwenk" x="-5%" y="0" width="110%" height="100%">
-        <feGaussianBlur stdDeviation="16 0" />
-      </filter>
-    </Flaeche>
-    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-      <div
-        style={{
-          position: 'absolute',
-          width: 3840,
-          height: 1080,
-          translate: '-1060px 0',
-          filter: 'url(#schwenk)',
-        }}
-      >
-        <div style={{ position: 'absolute', width: 1920, height: 1080, overflow: 'hidden' }}>
-          <Aus />
-        </div>
-        <div style={{ position: 'absolute', left: 1910, width: 1920, height: 1080 }}>
-          <Terminbild ab={99} />
+const SchwenkFestival = () => {
+  const { width, height } = useVideoConfig();
+  return (
+    <>
+      <Flaeche>
+        <filter id="schwenk" x="-5%" y="0" width="110%" height="100%">
+          <feGaussianBlur stdDeviation="16 0" />
+        </filter>
+      </Flaeche>
+      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+        <div
+          style={{
+            position: 'absolute',
+            width: 2 * width,
+            height,
+            translate: `${-0.552 * width}px 0`,
+            filter: 'url(#schwenk)',
+          }}
+        >
+          <div style={{ position: 'absolute', width, height, overflow: 'hidden' }}>
+            <Aus />
+          </div>
+          <div style={{ position: 'absolute', left: width - 10, width, height }}>
+            <Terminbild ab={99} />
+          </div>
         </div>
       </div>
-    </div>
-  </>
-);
+    </>
+  );
+};
 const JubelNah = hinein(Jubel, 1480, 690, 300);
 const MuffWut = nah(Oben, 612, 66, 90);
 
@@ -1091,6 +1101,265 @@ const ForderungMaar = mitFund(Forderung, [
 const JubelWiese = mitFund(Jubel, [
   { ...ROLLE, y: 1050 },
   { ...ENTE, x: 480, y: 740, mass: 0.3 },
+]);
+
+/* ---------- Hochformat: Ausschnitt und Aufstellung je Einstellung, siehe hochformat.jsx ---------- */
+
+const GANZ = { ganz: true, blick: [560, 540, 1080] };
+const HALLE = { ganz: true, blick: [960, 540, 1080] };
+const FUND = { klopapier: [310, 1046], ente: [640, 700, 0.9], fischgraete: [470, 1056] };
+const BAND = {
+  boxenturm: [775, 740, 0.95],
+  schlagzeuger: [440, 770],
+  bassdrum: [440, 785],
+  gitarrist: [350, 960],
+  saengerin: [560, 1010],
+  bassistin: [735, 960],
+};
+const GRUSS = {
+  gerd: [560, 880, 0.72],
+  oma: [660, 1040],
+  bassistin: [795, 1045],
+  schlauch: [390, 1010, 0.7],
+};
+const GRUSS_KABEL = 'M690 800C740 830 700 900 760 930C800 940 820 900 800 870';
+const HOCH = new Map([
+  [ProbeWiese, { ...GANZ, orte: { ...BAND, ...FUND } }],
+  [AntwortWiese, { ...GANZ, orte: { ...BAND, ...FUND, grrrmmm: [622, 190, 0.46] } }],
+  [
+    Schwenkziel,
+    {
+      blick: [560, 290, 620],
+      orte: {
+        'breider-muff': [478, 270, 0.85],
+        muff: [672, 320],
+        grrrmmm: [594, 170, 0.26],
+      },
+    },
+  ],
+  [
+    OmaKommt,
+    {
+      blick: [1085, 690, 640],
+      orte: { oma: [985, 950], saengerin: [1165, 950], gitarrist: [1262, 900, 0.95] },
+    },
+  ],
+  [Abendkurs, { blick: [950, 628, 150] }],
+  [
+    WieDeathMetal,
+    { blick: [1035, 650, 480], orte: { schlagzeuger: [958, 1010], oma: [1116, 1020] } },
+  ],
+  [Fels, { blick: [1130, 540, 1080], orte: { felsbild: [1130, 880, 0.82], oma: [950, 1050] } }],
+  [Sodbrennen, { blick: [985, 680, 560], orte: { oma: [880, 1020] } }],
+  [FahrtAb, { blick: [730, 420, 840] }],
+  [FahrtHaus, { blick: [1552, 484, 104] }],
+  [
+    SitzungSaal,
+    {
+      ...HALLE,
+      orte: {
+        wirtin: [880, 780],
+        sparkassenleitung: [1040, 780],
+        lehrer: [730, 790],
+        buergermeister: [735, 930],
+        feuerwehrfrau: [900, 920],
+        oma: [1070, 960],
+        tierforscherin: [1200, 930],
+        handwerkerin: [860, 1050],
+        'aber! wie? jetzt?': [700, 300, 0.85],
+        gummihuhn: [1120, 1046],
+        kassette: [700, 1040],
+      },
+    },
+  ],
+  [EbenEins, { blick: [1402, 632, 170] }],
+  [Plan, HALLE],
+  [
+    BauSaal,
+    {
+      ...HALLE,
+      orte: {
+        lehrer: [780, 800],
+        gerd: [980, 900, 0.62],
+        schlauch: [960, 1040, 0.7],
+        handwerkerin: [1170, 1020],
+        tierforscherin: [745, 1030],
+        gummihuhn: [1060, 1056],
+        kassette: [860, 1056],
+      },
+    },
+  ],
+  [HauptsacheTief, { blick: [1525, 690, 500], orte: { oma: [1445, 985], bassistin: [1605, 985] } }],
+  [Ruessel, { blick: [880, 700, 640] }],
+  [
+    BegruessungWiese,
+    { ...GANZ, kabel: GRUSS_KABEL, orte: { ...GRUSS, ...FUND, grrrmmm: [622, 190, 0.46] } },
+  ],
+  [
+    Riffs,
+    {
+      blick: [712, 690, 760],
+      orte: { dugga: [580, 500], djent: [728, 890, 0.8], dugga2: [540, 905] },
+    },
+  ],
+  [Verheiratet, { blick: [1330, 720, 520], orte: { oma: [1255, 1060], bassistin: [1410, 1070] } }],
+  [Hund, { blick: [470, 800, 440], orte: { 'miau!': [375, 670, 0.8] } }],
+  [
+    Familie,
+    {
+      blick: [950, 640, 880],
+      orte: {
+        hund: [840, 780, 0.8],
+        katze: [850, 920, 0.8],
+        maeher: [860, 1050, 0.75],
+        'crew-3': [1030, 960],
+        'kind-1': [1140, 1000],
+      },
+    },
+  ],
+  [Erscheinung, { blick: [960, 600, 860], orte: { aaaah: [1010, 270, 0.75] } }],
+  [
+    AuftrittWiese,
+    {
+      ...GANZ,
+      orte: {
+        ...FUND,
+        klopapier: null,
+        pfauenfigur: [340, 850],
+        spiegelfigur: [735, 840],
+        sickelzahn: [570, 880],
+        gerd: [470, 1040, 0.55],
+        oma: [780, 1055],
+        'grrrm?': [625, 190, 0.55],
+      },
+    },
+  ],
+  [
+    HineingeplatztWiese,
+    {
+      ...GANZ,
+      orte: {
+        pfauenfigur: [330, 830],
+        spiegelfigur: [790, 830],
+        sickelzahn: [600, 1025, 0.72],
+        gerd: null,
+        oma: null,
+        limousine: [570, 1060, 0.85],
+        klopapier: [310, 1050],
+        'bumm bumm bumm': [400, 665, 0.5],
+      },
+    },
+  ],
+  [Spruch, { blick: [800, 880, 420] }],
+  [Geschirr, { blick: [1010, 680, 480], orte: { sickelzahn: [930, 985], oma: [1095, 990] } }],
+  [OmaGeschirr, { blick: [1170, 632, 150] }],
+  [DasIstGerd, { blick: [740, 700, 760], orte: { buergermeister: [640, 1000] } }],
+  [Schweigen, { blick: [520, 745, 270] }],
+  [
+    Entreissen,
+    {
+      blick: [1230, 690, 660],
+      orte: {
+        oma: [1080, 900, 0.95],
+        sickelzahn: [1185, 970],
+        bassistin: [1370, 975],
+        'hum ta ta': [1110, 420],
+      },
+    },
+  ],
+  [
+    EinTon,
+    {
+      blick: [1175, 680, 500],
+      orte: { oma: [1085, 960], sickelzahn: [1250, 970], plimm: [1085, 492] },
+    },
+  ],
+  [Ungeheuerauge, { blick: [1662, 490, 310] }],
+  [
+    ForderungMaar,
+    {
+      ganz: true,
+      blick: [1480, 540, 1080],
+      orte: {
+        ungeheuer: [1590, 740, 0.92],
+        wirtin: [1230, 900, 0.9],
+        schlagzeuger: [1400, 900, 0.9],
+        handwerkerin: [1315, 910, 0.9],
+        saengerin: [1220, 1000, 0.9],
+        buergermeister: [1325, 1040, 0.9],
+        bassistin: [1430, 1010, 0.9],
+        sickelzahn: [1640, 1030, 0.95],
+        sparkassenleitung: [1530, 1050, 0.95],
+        gerd: null,
+        fischgraete: [1720, 1060],
+        badelatschen: null,
+      },
+    },
+  ],
+  [NichtGerd, { blick: [1515, 620, 760], orte: { sickelzahn: [1420, 960] } }],
+  [Biss, { blick: [1590, 610, 720], orte: { klirr: [1412, 350] } }],
+  [Angerichtet, { blick: [1210, 690, 760] }],
+  [AmBoden, { blick: [800, 900, 330] }],
+  [Abgefallen, { blick: [560, 540, 1080], kabel: GRUSS_KABEL, orte: GRUSS }],
+  [
+    DreiGesichter,
+    {
+      blick: [1140, 700, 600],
+      orte: {
+        buergermeister: null,
+        schlagzeuger: null,
+        handwerkerin: [1040, 960],
+        bassistin: [1142, 985],
+        saengerin: [1244, 960],
+      },
+    },
+  ],
+  [Uebersetzung, { blick: [1190, 660, 480] }],
+  [Schluss, { blick: [1560, 700, 500], orte: { oma: [1478, 930], bassistin: [1645, 940] } }],
+  [Eingeschlafen, { blick: [590, 350, 700], orte: { chrrr: [640, 100, 0.65] } }],
+  [
+    JubelWiese,
+    {
+      ...GANZ,
+      orte: {
+        hund: null,
+        katze: null,
+        maeher: null,
+        lehrer: [330, 800],
+        wirtin: [480, 790],
+        buergermeister: [640, 800],
+        gitarrist: [790, 810],
+        gerd: [580, 910, 0.6],
+        feuerwehrfrau: [330, 1010],
+        saengerin: [480, 1050],
+        oma: [640, 1040],
+        handwerkerin: [790, 1050],
+        klopapier: null,
+        ente: null,
+      },
+    },
+  ],
+  [JubelNah, { blick: [1480, 710, 380] }],
+  [Reissschwenk, { blick: [720, 430, 760] }],
+  [MuffWut, { blick: [604, 70, 130] }],
+  [Oben, { blick: [568, 200, 430] }],
+  [Stampfen, { blick: [568, 200, 430] }],
+  [Fallen, { blick: [568, 200, 430] }],
+  [
+    Wuergen,
+    {
+      blick: [600, 370, 740],
+      orte: { hhk: [735, 300, 0.7], hhk2: [700, 195, 0.7], hhhrrrk: [645, 88, 0.42] },
+    },
+  ],
+  [
+    Ausgespuckt,
+    {
+      blick: [575, 230, 460],
+      orte: { 'breider-muff': [552, 335], muff: [634, 96, 0.8], 'ptuh!': [595, 390, 0.75] },
+    },
+  ],
+  [Aus, { blick: [570, 330, 660] }],
 ]);
 
 export const SZENEN = [
@@ -1575,4 +1844,6 @@ export const SZENEN = [
   },
 ];
 
-export const BILDER = SZENEN.flatMap(({ bilder }) => bilder.map(([, Bild]) => Bild));
+export const BILDER = SZENEN.flatMap(({ bilder }) =>
+  bilder.map(([, Bild]) => imHochformat(Bild, HOCH.get(Bild))),
+);

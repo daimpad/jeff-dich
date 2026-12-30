@@ -353,6 +353,68 @@ export const Bauplan = (ort) => (
   </Teil>
 );
 
+/** Derselbe Plan fürs Hochformat, 460 × 780: Kuh plus Teppich plus Schlauch untereinander */
+export const BauplanHoch = (ort) => (
+  <Teil {...ort}>
+    <path
+      d="M-230 -386L222 -392L234 372L-90 390L-224 380Z"
+      fill="#c9a878"
+      {...strich}
+      strokeWidth={6}
+    />
+    <path d="M-224 380L-150 384L-218 318Z" fill="#8d7148" {...strich} />
+    <g fill="none" stroke="#1d2b3a" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round">
+      <path
+        d="M-330 60L-330 -10Q-300 -36 -190 -26L-184 60M-300 60V26M-214 60V26M-330 -10L-352 -40L-346 -66L-324 -60L-312 -26"
+        transform="translate(172 -206)"
+      />
+      <path d="M-114 -122H-74M-94 -142V-102" />
+      <path
+        d="M-80 -56L10 -66L18 52L-72 60ZM-62 -30L-6 -36M-60 -4L0 -8M-58 26L4 20"
+        transform="translate(-62 -34)"
+      />
+      <path d="M-114 50H-74M-94 30V70" />
+      <path
+        d="M116 40C126 -40 176 -50 178 0C180 40 216 30 214 -30M200 -30H230L238 -52H192Z"
+        transform="translate(-266 126)"
+      />
+      <path
+        d="M214 58V10Q196 14 192 -14Q194 -58 232 -56Q250 -78 284 -62Q340 -56 346 -8L342 58H318L314 20H250L246 58ZM196 -10Q170 8 184 40Q176 58 160 46M206 12Q180 28 170 0"
+        transform="translate(-216 262)"
+      />
+      <path d="M-128 252H-88M-128 270H-88" />
+    </g>
+    <circle cx={2} cy={242} r={5} fill="#1d2b3a" />
+    <g fontFamily="Alata" fill="#1d2b3a" textAnchor="middle">
+      <text x={0} y={-308} fontSize={62}>
+        Projekt Gerd
+      </text>
+      {[
+        ['Kuh', -194],
+        ['Teppich', -22],
+        ['Schlauch', 132],
+      ].map(([text, y]) => (
+        <text key={text} x={104} y={y} fontSize={40}>
+          {text}
+        </text>
+      ))}
+      <text x={172} y={268} fontSize={40}>
+        Gerd
+      </text>
+      <text x={0} y={358} fontSize={32}>
+        fertig bis acht
+      </text>
+    </g>
+    <path
+      d="M-180 -286Q0 -274 184 -290"
+      fill="none"
+      stroke="#E42441"
+      strokeWidth={8}
+      strokeLinecap="round"
+    />
+  </Teil>
+);
+
 /** Kabel am Boden oder in der Hand, frei geführt */
 export const Kabel = ({ d }) => (
   <Flaeche>
