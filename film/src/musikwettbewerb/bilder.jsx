@@ -280,7 +280,7 @@ const FEUERFARBEN = ['#8300E9', '#E42441', '#1f6f63', '#3563b0', '#E9B628', '#c9
  * Liste für `Leute`: `dazu` steht fest, der Rest des Saals füllt sich dicht auf. Gleiche Figuren halten Abstand.
  * frei: [von, bis, ab Standlinie] bleibt offen. lichter: Jede zweite Person hält ein Feuerzeug.
  */
-const dicht = (
+export const dicht = (
   name,
   stimmung,
   {
