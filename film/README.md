@@ -83,6 +83,12 @@ das, bitte die Bedingungen erneut prüfen.
 Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Folge vor der Stille in `film.jsx`. `zeiten.json` und die Schnittzeiten rechnet
 `ton-final/plan.py` in der Projektablage aus den Längen der Aufnahmen, `zeiten.json` nicht von Hand ändern.
 
+## Lost in Translation
+
+`clips/lost-in-translation.jsx`, 6:53 Minuten. Die 121 Einstellungen stehen in `src/lost-in-translation/bilder.jsx` und dienen auch dem
+Storyboard: Ohne `MitLage` außen herum bleiben sie still, im Film bewegt sie `useSpiel()` aus `leben.jsx`. `zeiten.js` rechnet `ton/plan.py`
+in der Projektablage aus den Längen der Aufnahmen, nicht von Hand ändern.
+
 ## Danke fürs Holz
 
 `clips/danke-fuers-holz.jsx`, 34 Sekunden, die Szenen liegen in `src/danke-fuers-holz/`. Alle Zeiten stehen in `zeiten.js`; ändert sich die
