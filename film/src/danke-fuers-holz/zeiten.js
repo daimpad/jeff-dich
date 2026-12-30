@@ -24,9 +24,30 @@ export const SATZ = {
   noch: { von: 5.7, bis: 6.68, silben: 5, text: 'Brauchst du die noch?' },
   watt: {
     von: 18.2,
-    bis: 20.95,
-    // Watt soll dat werden, wenn et fertisch is?
-    formen: 'u i n u n i n u i n zu u i n i n i i ch i ch'.split(' '),
+    bis: 20.97,
+    // Mundform ab der genannten Sekunde nach Satzbeginn, gemessen an der Aufnahme
+    formen: [
+      [0, 'u'],
+      [0.1, 'i'],
+      [0.25, 'n'],
+      [0.36, 'u'],
+      [0.5, 'n'],
+      [0.6, 'i'],
+      [0.68, 'n'],
+      [0.76, 'u'],
+      [0.86, 'i'],
+      [1, 'n'],
+      [1.2, 'zu'],
+      [1.41, 'u'],
+      [1.47, 'i'],
+      [1.53, 'n'],
+      [1.56, 'i'],
+      [1.62, 'n'],
+      [1.68, 'i'],
+      [1.95, 'ch'],
+      [2.1, 'i'],
+      [2.4, 'ch'],
+    ],
     text: 'Watt soll dat werden, wenn et fertisch is?',
   },
   holz: { von: 22.7, bis: 23.96, silben: 3, text: 'Danke fürs Holz.' },
@@ -37,12 +58,12 @@ export const SATZ = {
 
 // Leise Laute des Muffs, gemessen an der Mischung: ein „E“ im Licht, „O, O, O, O, A“ um die Latten
 export const LAUTE = [
-  { von: 2.72, bis: 2.97, laut: 'e' },
-  { von: 8.3, bis: 8.56, laut: 'o' },
-  { von: 8.8, bis: 9.06, laut: 'o' },
-  { von: 9.3, bis: 9.56, laut: 'o' },
-  { von: 9.7, bis: 9.97, laut: 'o' },
-  { von: 10.05, bis: 10.44, laut: 'a' },
+  { von: 2.72, bis: 3.05, laut: 'e' },
+  { von: 8.3, bis: 8.6, laut: 'o' },
+  { von: 8.8, bis: 9.15, laut: 'o' },
+  { von: 9.3, bis: 9.62, laut: 'o' },
+  { von: 9.7, bis: 10, laut: 'o' },
+  { von: 10.05, bis: 10.46, laut: 'a' },
 ];
 
 // Beginn der Einstellungen

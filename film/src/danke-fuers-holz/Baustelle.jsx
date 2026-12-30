@@ -359,8 +359,7 @@ const muffBild = (t) => {
   const { watt } = SATZ;
   if (t < watt.von) return 'ertappt_vorn';
   if (t < watt.bis) {
-    const n = Math.floor(((t - watt.von) / (watt.bis - watt.von)) * watt.formen.length);
-    return `mund_${watt.formen[n]}`;
+    return `mund_${watt.formen.findLast(([ab]) => t - watt.von >= ab)[1]}`;
   }
   if (t < SCHNITT.fertig + 1.1) return 'selbstzufrieden_halb_rechts';
   if (t < SATZ.holz.von) return 'gelangweilt_halb_rechts';
