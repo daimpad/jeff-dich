@@ -95,6 +95,13 @@ in der Projektablage aus den Längen der Aufnahmen, nicht von Hand ändern.
 `clips/grosse-integration-storyboard.jsx` zeigt dieselben Bilder still. `spiel.jsx` gibt jeder Einstellung ihre Sätze und Zeiten.
 `zeiten.js` und `schnitte.js` schreiben die Skripte in der Projektablage, nicht von Hand ändern.
 
+## Musikwettbewerb
+
+`clips/musikwettbewerb.jsx`, 5:11 Minuten, bis zum gemeinsamen Schlussbild. Die 71 Einstellungen stehen in `src/musikwettbewerb/bilder.jsx` und
+dienen auch dem Storyboard: Ohne `MitFilm` außen herum bleiben sie still, im Film bewegt sie `lebendig()` aus `film.jsx` (Atmen, Sprechen,
+Musizieren). Ausschnitte, Takt und Stimmung je Einstellung stehen in `schnitte.js`. `zeiten.js` rechnet `ton-film/plan.py` in der
+Projektablage aus den Längen der Aufnahmen, nicht von Hand ändern.
+
 ## Danke fürs Holz
 
 `clips/danke-fuers-holz.jsx`, 34 Sekunden, die Szenen liegen in `src/danke-fuers-holz/`. Alle Zeiten stehen in `zeiten.js`; ändert sich die
