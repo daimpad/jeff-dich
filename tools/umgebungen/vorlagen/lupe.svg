@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-314 -314 628 628">
+<defs><clipPath id="clip-lupe_R_0_"><circle r="208"/></clipPath></defs>
+<g transform="translate(-64.34 -64.39)">
+<path d="M184 206L214 178Q252 206 282 244Q316 276 344 298Q374 322 366 350Q350 376 320 364Q296 344 266 308Q222 262 184 206Z" fill="#7a4a28" stroke="#0b1113" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 226Q250 290 300 338Q330 360 366 350Q350 376 320 364Q296 344 266 308Q222 262 188 212Z" fill="#4d2d18"/>
+<path d="M222 192Q252.27469724584262 226.67302085251626 286 258Q262.3253027541574 216.92697914748376 222 192ZM300 272Q323.6976608150747 296.41558607057095 350 318Q331.8223391849253 287.58441392942905 300 272Z" fill="#b97c46"/>
+<path d="M232 222Q248.02454351821564 249.542808092064 274 268Q252.45545648178438 245.497191907936 232 222ZM290 288Q306.41375161425594 310.77499830078324 330 326Q310.5462483857441 306.4250016992168 290 288Z" fill="#4d2d18"/>
+<path d="M146 176L180 142Q206 158 226 184L192 220Q166 204 146 176Z" fill="#c49a34" stroke="#0b1113" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M156 188L170 174Q190 190 208 204L192 220Q172 206 156 188Z" fill="#7d5c1c"/>
+<path d="M180 150Q195.85854120398002 167.21279997077121 214 182Q201.34145879601996 161.3872000292288 180 150Z" fill="#f6e2a0"/>
+<circle r="222" fill="none" stroke="#0b1113" stroke-width="42" stroke-linejoin="miter" stroke-linecap="butt"/>
+<circle r="223" fill="none" stroke="#b98d2c" stroke-width="27" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M196 -106A223 223 0 0 1 -120 188" fill="none" stroke="#7d5c1c" stroke-width="26" stroke-linejoin="miter" stroke-linecap="butt"/>
+<circle r="214" fill="none" stroke="#e0bd5a" stroke-width="5" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M-218 -50Q-180.50996746873844 -139.02794791510934 -104 -198Q-194.77003253126153 -150.01205208489068 -218 -50ZM-82 -209Q-55.40013263276064 -213.77192120739664 -30 -223Q-57.99986736723937 -223.42807879260334 -82 -209Z" fill="#f6e2a0"/>
+<path d="M-20 -238L16 -239L15 -208L-18 -207Z" fill="#b98d2c" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-8 -224L6 -222" fill="#000000" stroke="#0b1113" stroke-width="5" stroke-linejoin="miter" stroke-linecap="round"/>
+</g>
+</svg>

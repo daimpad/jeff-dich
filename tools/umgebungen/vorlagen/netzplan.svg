@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-717 -388 1434 776">
+<g transform="translate(-0.5 1.27)">
+<path d="M-700 -372Q-340 -384 0 -374T702 -366Q712 0 700 372Q300 380 -40 372T-698 376Q-712 60 -700 -372Z" fill="#efe6cc" stroke="#0b1113" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-692 -364Q0 -376 694 -358L696 -320Q0 -334 -694 -324Z" fill="#dccfab"/>
+<path d="M-230 -372L-222 372M236 -372L230 372" fill="#000000" stroke="#d3c59f" stroke-width="6" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M-560,-190Q-330,-170 -260,-95Q-190,-20 -95,-10Q0,0 105,15Q210,30 280,110Q350,190 560,200" fill="none" stroke="#0b1113" stroke-width="27" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M-560,-190Q-330,-170 -260,-95Q-190,-20 -95,-10Q0,0 105,15Q210,30 280,110Q350,190 560,200" fill="none" stroke="#2f8f7d" stroke-width="18" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M-579 -190Q-578 -210 -559 -210Q-540 -208 -541 -189Q-543 -170 -561 -171Q-580 -173 -579 -190Z" fill="#fffaf0" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="-560" y="-226" font-size="42" fill="#1c2a22">Paris</text>
+<path d="M541 200Q542 180 561 180Q580 182 579 201Q577 220 559 219Q540 217 541 200Z" fill="#fffaf0" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="560" y="164" font-size="42" fill="#1c2a22">New York</text>
+<path d="M560,-210Q330,-190 250,-125Q170,-60 85,-30Q0,0 -95,30Q-190,60 -245,132.5Q-300,205 -545,215" fill="none" stroke="#0b1113" stroke-width="27" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M560,-210Q330,-190 250,-125Q170,-60 85,-30Q0,0 -95,30Q-190,60 -245,132.5Q-300,205 -545,215" fill="none" stroke="#e42441" stroke-width="18" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M541 -210Q542 -230 561 -230Q580 -228 579 -209Q577 -190 559 -191Q540 -193 541 -210Z" fill="#fffaf0" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="560" y="-246" font-size="42" fill="#1c2a22">Tokio</text>
+<path d="M-564 215Q-563 195 -544 195Q-525 197 -526 216Q-528 235 -546 234Q-565 232 -564 215Z" fill="#fffaf0" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="-545" y="179" font-size="42" fill="#1c2a22">Lagos</text>
+<path d="M-590,10Q-400,22 -310,6Q-220,-10 -110,-5Q0,0 100,-8Q200,-16 300,-5Q400,6 590,-8" fill="none" stroke="#0b1113" stroke-width="27" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M-590,10Q-400,22 -310,6Q-220,-10 -110,-5Q0,0 100,-8Q200,-16 300,-5Q400,6 590,-8" fill="none" stroke="#e9b628" stroke-width="18" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M-609 10Q-608 -10 -589 -10Q-570 -8 -571 11Q-573 30 -591 29Q-610 27 -609 10Z" fill="#fffaf0" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="-590" y="-26" font-size="42" fill="#1c2a22">Lima</text>
+<path d="M571 -8Q572 -28 591 -28Q610 -26 609 -7Q607 12 589 11Q570 9 571 -8Z" fill="#fffaf0" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="590" y="-44" font-size="42" fill="#1c2a22">Oslo</text>
+<path d="M-30,-270Q-46,-180 -14,-135Q18,-90 9,-45Q0,0 -12,45Q-24,90 5,140Q34,190 12,268" fill="none" stroke="#0b1113" stroke-width="27" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M-30,-270Q-46,-180 -14,-135Q18,-90 9,-45Q0,0 -12,45Q-24,90 5,140Q34,190 12,268" fill="none" stroke="#8300e9" stroke-width="18" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M-49 -270Q-48 -290 -29 -290Q-10 -288 -11 -269Q-13 -250 -31 -251Q-50 -253 -49 -270Z" fill="#fffaf0" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="49.49" y="-256" font-size="42" fill="#1c2a22">Daun</text>
+<path d="M-7 268Q-6 248 13 248Q32 250 31 269Q29 288 11 287Q-8 285 -7 268Z" fill="#fffaf0" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="89.16" y="282" font-size="42" fill="#1c2a22">Mars</text>
+<path d="M-62 4Q-60 -56 2 -58Q62 -54 60 2Q56 58 -2 58Q-60 56 -62 4Z" fill="#fffaf0" stroke="#0b1113" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-34 2Q-32 -32 1 -32Q34 -30 33 1Q30 32 -1 32Q-34 30 -34 2Z" fill="#002808"/>
+<path d="M78 -120L396 -128L400 -58L80 -52Z" fill="#002808" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="238" y="-72" font-size="52" fill="#e9b628">Steiningen</text>
+</g>
+</svg>

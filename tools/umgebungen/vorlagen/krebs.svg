@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-91 -117 182 123">
+<g transform="translate(0 -10.5)">
+<path d="M-34 -14L-54 -4L-58 6M-28 -8L-40 6M34 -14L54 -4L58 6M28 -8L40 6" fill="none" stroke="#0b1113" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-34 -14L-54 -4L-58 6M-28 -8L-40 6M34 -14L54 -4L58 6M28 -8L40 6" fill="none" stroke="#d0402c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-36 -34L-60 -62M36 -34L60 -62" fill="none" stroke="#0b1113" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-36 -34L-60 -62M36 -34L60 -62" fill="none" stroke="#d0402c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-10 6Q-22 -12 -6 -30Q-6 -16 4 -14Q6 -28 18 -32Q26 -8 12 8Q0 14 -10 6Z" fill="#d0402c" stroke="#0b1113" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" transform="matrix(-1 0 0 1 -62 -66)"/>
+<path d="M-10 6Q-22 -12 -6 -30Q-6 -16 4 -14Q6 -28 18 -32Q26 -8 12 8Q0 14 -10 6Z" fill="#d0402c" stroke="#0b1113" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" transform="matrix(1 0 0 1 62 -66)"/>
+<path d="M-14 -46L-16 -66M14 -46L16 -66" fill="none" stroke="#0b1113" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-46 -30Q-34 -54 0 -54Q34 -54 46 -30Q38 -4 0 -2Q-38 -4 -46 -30Z" fill="#d0402c" stroke="#0b1113" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-45 -26Q0 -10 45 -26Q38 -4 0 -2Q-38 -4 -45 -26Z" fill="#8b3023"/>
+<circle cx="-16" cy="-70" r="9" fill="#f2ead2" stroke="#0b1113" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="16" cy="-70" r="9" fill="#f2ead2" stroke="#0b1113" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="-14" cy="-69" r="3.4" fill="#0b1113"/>
+<circle cx="14" cy="-69" r="3.4" fill="#0b1113"/>
+<path d="M-14 -24Q0 -30 14 -24" fill="none" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

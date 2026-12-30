@@ -55,6 +55,9 @@ Liegt ein Gegenstand schon als SVG vor, etwa aus dem Requisitenbau einer Geschic
 ablegen und in `VORLAGEN` (`vorlagen.py`) eintragen. Die Nachtfassung und die bewegliche Fassung entstehen daraus, bewegliche Gruppen
 tragen dafür `data-bewegung` und `data-name`.
 
+Die Requisiten der Filme liegen so als Standbild vor, die Kommentare in `VORLAGEN` nennen die Geschichte. Die Filme zeichnen sie weiter
+selbst (`film/src/<geschichte>/`), weil sie dort eigene Bewegungen haben. Wird eine Requisite dort verbessert, gehört die neue Fassung auch hierher.
+
 Figuren und andere fremde Quellen: eine JSON-Datei in `eintraege/` mit `id`, `titel`, `thema`, `datei` (relativ zu `shared/brand`,
 `{zeit}` wird durch `tag` oder `nacht` ersetzt) und bei Rigs `steuerung` mit dem Verweis auf ihre Posen.
 

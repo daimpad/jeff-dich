@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-81 -111 162 117">
+<g transform="translate(0 -2.5)">
+<path d="M-52 -96Q-82 -60 -66 -18Q-50 0 0 0Q50 0 66 -18Q82 -60 52 -96Z" fill="#4c8f98" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-60 -76Q0 -68 60 -76Q80 -50 65 -18Q50 0 0 0Q-50 0 -66 -18Q-80 -50 -60 -76Z" fill="#2f6f7a"/>
+<path d="M-64 -20Q-30 -34 0 -22Q36 -36 65 -20Q50 0 0 0Q-50 0 -64 -20Z" fill="#5a4322" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="matrix(1 0 0 1 -26 -58)">
+<path d="M-10 0L-24 -9L-21 0L-24 9Z" fill="#d9701c" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-13 0Q-2 -13 15 -1Q-2 12 -13 0Z" fill="#f08a24" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="7" cy="-2" r="2.4" fill="#0b1113"/>
+<path d="M-6 4L-2 7M0 -7L3 -8" fill="#000000" stroke="#5a4322" stroke-width="4" stroke-linejoin="miter" stroke-linecap="round"/>
+</g>
+<g transform="matrix(-0.9903 0.1392 0.1392 0.9903 24 -62)">
+<path d="M-10 0L-24 -9L-21 0L-24 9Z" fill="#d9701c" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-13 0Q-2 -13 15 -1Q-2 12 -13 0Z" fill="#f08a24" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="7" cy="-2" r="2.4" fill="#0b1113"/>
+<path d="M-6 4L-2 7M0 -7L3 -8" fill="#000000" stroke="#5a4322" stroke-width="4" stroke-linejoin="miter" stroke-linecap="round"/>
+</g>
+<g transform="matrix(-0.9848 -0.1736 -0.1736 0.9848 -16 -36)">
+<path d="M-10 0L-24 -9L-21 0L-24 9Z" fill="#d9701c" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-13 0Q-2 -13 15 -1Q-2 12 -13 0Z" fill="#f08a24" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="7" cy="-2" r="2.4" fill="#0b1113"/>
+<path d="M-6 4L-2 7M0 -7L3 -8" fill="#000000" stroke="#5a4322" stroke-width="4" stroke-linejoin="miter" stroke-linecap="round"/>
+</g>
+<g transform="matrix(0.9976 -0.0698 0.0698 0.9976 28 -38)">
+<path d="M-10 0L-24 -9L-21 0L-24 9Z" fill="#d9701c" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-13 0Q-2 -13 15 -1Q-2 12 -13 0Z" fill="#f08a24" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="7" cy="-2" r="2.4" fill="#0b1113"/>
+<path d="M-6 4L-2 7M0 -7L3 -8" fill="#000000" stroke="#5a4322" stroke-width="4" stroke-linejoin="miter" stroke-linecap="round"/>
+</g>
+<path d="M-56 -100H56V-90H-56Z" fill="#a9cdd0" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-58 -72Q-68 -50 -58 -30" fill="none" stroke="#d8ecea" stroke-width="6" stroke-linejoin="miter" stroke-linecap="round"/>
+</g>
+</svg>

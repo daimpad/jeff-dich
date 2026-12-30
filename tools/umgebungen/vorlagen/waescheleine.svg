@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-445 -24 454 163">
+<g>
+<path d="M0 0Q-200 60 -430 -6" fill="none" stroke="#e6dcc0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="matrix(0.9135 0.4067 -0.4067 0.9135 -70 14)">
+<path d="M-30 0L30 -4L56 26L38 40L30 28L34 86L-30 90L-28 30L-40 42L-56 28Z" fill="#d8d2bd" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-16 -8L-16 10M16 -9L16 8" fill="#000000" stroke="#b98a52" stroke-width="6" stroke-linejoin="miter" stroke-linecap="butt"/>
+</g>
+<g transform="matrix(0.866 0.5 -0.5 0.866 -172 24.2)">
+<path d="M-12 0L12 0L13 40L40 56L34 72L-10 64Z" fill="#e42441" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-16 -8L-16 10M16 -9L16 8" fill="#000000" stroke="#b98a52" stroke-width="6" stroke-linejoin="miter" stroke-linecap="butt"/>
+</g>
+<g transform="matrix(0.9397 0.342 -0.342 0.9397 -240 25)">
+<path d="M-28 0L30 -2L42 92L14 94L2 36L-14 96L-42 92Z" fill="#4c7f9c" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-16 -8L-16 10M16 -9L16 8" fill="#000000" stroke="#b98a52" stroke-width="6" stroke-linejoin="miter" stroke-linecap="butt"/>
+</g>
+<g transform="matrix(0.891 0.454 -0.454 0.891 -345 14.5)">
+<path d="M-30 0L30 -4L56 26L38 40L30 28L34 86L-30 90L-28 30L-40 42L-56 28Z" fill="#e9b628" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-16 -8L-16 10M16 -9L16 8" fill="#000000" stroke="#b98a52" stroke-width="6" stroke-linejoin="miter" stroke-linecap="butt"/>
+</g>
+</g>
+</svg>

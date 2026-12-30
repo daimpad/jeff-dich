@@ -153,35 +153,80 @@ def bock(p, seed):
     """Zottiger Eifelbock mit gedrehten Hörnern und Irokesen. Etwa 190 breit, Blick nach rechts."""
     wuerfeln(seed)
     weiter(526)
-    s = Tier(p, 4.0, seed)
-    f, tief, hell, dunkel = s.c('#8B8574'), s.c('#5F5B50'), s.c('#C9BD9F'), s.c('#33323A')
+    s = Tier(p, 3.4, seed)
+    r = s.z.uniform
+    f, tief, hell, dunkel = s.c('#9A917C'), s.c('#6A6456'), s.c('#CFC3A4'), s.c('#33323A')
+    schwarz, matt, horn, hornton, rille = s.c('#1B191E'), s.c('#5E5C68'), s.c('#CFC09A'), s.c('#94835F'), s.c('#5E5038')
 
-    def lauf(x, farbe):
-        d = L([(x - 9, -48), (x - 5, -24), (x - 6, -10), (x + 6, -10), (x + 7, -24), (x + 10, -48)])
-        return s.koerper(d, farbe, schatten=1, dicht=0.6) + s.form(L([(x - 7, -11), (x + 7, -11), (x + 9, 2), (x - 8, 2)]), s.c('#1B191E'), 0.7) + s.linie(f'M{x} -9L{x} 1', 0.5)
-    o = ''.join(lauf(x, mische(dunkel, '#0A0D0D', 0.4)) for x in (-32, 24)) + ''.join(lauf(x, dunkel) for x in (-54, 44))
-    # Zotteln: breite, hängende Strähnen verschiedener Länge statt eines gleichmäßigen Sterns
-    ruecken = [(-84, -76), (-99, -80), (-86, -88), (-97, -98), (-81, -99), (-86, -112), (-70, -109), (-70, -121), (-57, -115), (-52, -127), (-42, -117), (-32, -130), (-24, -119), (-10, -130), (-4, -119), (10, -129), (15, -118), (30, -126), (34, -116), (50, -120), (60, -110), (76, -92)]
-    bauch = [(80, -70), (70, -62), (74, -44), (58, -50), (54, -30), (42, -44), (32, -24), (20, -42), (8, -26), (-2, -41), (-16, -22), (-26, -40), (-42, -26), (-48, -42), (-66, -30), (-68, -48), (-84, -38), (-80, -52), (-98, -52), (-86, -64)]
-    fell = L([(x + s.z.uniform(-3, 3), y + s.z.uniform(-3, 3)) for x, y in ruecken + bauch])
-    lagen = [(-70, -100, -80, -78), (-50, -108, -60, -84), (-28, -112, -38, -86), (-6, -110, -16, -86), (16, -108, 6, -82), (38, -104, 28, -80), (-62, -76, -70, -54), (-40, -80, -48, -56), (-18, -78, -26, -52), (4, -78, -4, -52), (26, -76, 18, -50), (48, -84, 42, -58)]
-    fl = s.koerper(fell, f, tief, 4, 0.7, s.striche([(a + 5, b + 5, c + 5, d + 6) for a, b, c, d in lagen], tief, 2.4) + s.striche(lagen, hell, 1.4), licht=(0.3, -0.95))
+    def lauf(x, farbe, knick):
+        """Lauf mit Knie, Fessel und gespaltener Klaue"""
+        bein = rund([(x - 11, -52), (x - 7 + knick, -34), (x - 6 + knick, -27), (x - 4, -14), (x - 6, -9), (x + 6, -9), (x + 5, -15), (x + 6 + knick, -27), (x + 8 + knick, -35), (x + 12, -52)], True)
+        o = s.koerper(bein, farbe, schatten=1.4, dicht=0.5) + s.striche([(x - 3 + knick, -33, x + 3 + knick, -31), (x - 1, -24, x, -16)], matt, 0.8)
+        o += s.form(L([(x - 7, -10), (x, -7), (x - 1, 2), (x - 10, 2)]), schwarz, 0.6) + s.form(L([(x, -7), (x + 7, -10), (x + 10, 2), (x + 1, 2)]), schwarz, 0.6)
+        return o + s.form(L([(x - 9, -13), (x - 3, -11), (x, -6), (x + 3, -11), (x + 9, -14), (x + 6, -20), (x - 6, -20)]), farbe, 0.55)
+
+    o = ''.join(lauf(x, mische(dunkel, '#0A0D0D', 0.4), k) for x, k in ((-36, -2), (28, 2))) + ''.join(lauf(x, dunkel, k) for x, k in ((-60, -3), (48, 2)))
+
+    # Fell aus hängenden Locken: unten zuerst, jede Reihe darüber deckt die Ansätze der vorigen
+    def locke(x, y, l, w, zug):
+        spitze = (x + zug, y + l)
+        d = 'M{:.1f} {:.1f}C{:.1f} {:.1f} {:.1f} {:.1f} {:.1f} {:.1f}C{:.1f} {:.1f} {:.1f} {:.1f} {:.1f} {:.1f}Z'.format(
+            x - w / 2, y, x - w * 0.8, y + l * 0.45, x - w * 0.15 + zug * 0.2, y + l * 0.7, *spitze, x + w * 0.45 + zug * 0.7, y + l * 0.75, x + w * 0.75, y + l * 0.4, x + w / 2, y - 1)
+        schatten = 'M{:.1f} {:.1f}C{:.1f} {:.1f} {:.1f} {:.1f} {:.1f} {:.1f}Q{:.1f} {:.1f} {:.1f} {:.1f}Z'.format(
+            x + w / 2, y, x + w * 0.75, y + l * 0.4, x + w * 0.45 + zug * 0.7, y + l * 0.75, *spitze, x + w * 0.2 + zug * 0.3, y + l * 0.55, x + w * 0.1, y)
+        return d, schatten
+
+    reihen = [(-56, -74, 64, 27, 14, -9), (-70, -84, 74, 28, 15, -5), (-84, -88, 76, 28, 15, 0), (-98, -85, 72, 28, 15, 6), (-112, -78, 64, 27, 15, 11), (-117, -62, 48, 24, 15, 10)]
+    locken = []
+    for i, (y, a, b, l, w, bogen) in enumerate(reihen):
+        x = a + (i % 2) * 6
+        while x < b:
+            locken.append((*locke(x + r(-2, 2), y + bogen * ((x + 6) / 75) ** 2 + r(-2, 2), l * r(0.85, 1.25), w * r(0.9, 1.2), r(-9, -2)), i))
+            x += w * 0.82
+    rumpf = rund([(-90, -84), (-78, -106), (-50, -118), (-10, -122), (30, -119), (62, -108), (78, -88), (74, -62), (50, -50), (0, -46), (-50, -48), (-82, -60)], True)
+    schwanz = s.form(rund([(-82, -98), (-98, -108), (-110, -96), (-104, -84), (-108, -74), (-92, -76), (-80, -84)], True), tief, 0.9) + s.striche([(-90, -98, -102, -92), (-90, -90, -101, -81)], f, 1.4)
+    rand = ''.join(f'<path d="{d}" fill="{K}" stroke="{K}" stroke-width="5" stroke-linejoin="round"/>' for d in (rumpf, *(d for d, _, _ in locken)))
+    fl = schwanz + rand + P(rumpf, tief)
+    for d, dunkle, i in locken:
+        ton = mische(tief, f, min(1, 0.4 + i * 0.13))
+        fl += P(d, ton) + P(dunkle, mische(ton, '#0A0D0D', 0.24)) + s.linie(d, 0.34)
+    fl += s.striche([(x + r(-3, 3), y + 3, x - 4 + r(-2, 2), y + 17) for y, a, b in ((-112, -58, 48), (-97, -74, 62), (-81, -80, 66)) for x in range(a, b, 15)], hell, 1.15)
+    # Kleine Fundsachen im Fell: ein Blatt, ein Halm
+    fl += s.form(rund([(-46, -78), (-39, -86), (-29, -87), (-32, -77), (-40, -73)], True), s.c('#7F8F3A'), 0.5) + s.linie('M-44 -75L-32 -84', 0.4)
     o += teil('atmen', fl, seed * 0.4, um=(0, 0), name='fell')
-    v = ''
-    zacken = [(38, -108), (30, -150), (46, -132), (50, -172), (62, -138), (74, -174), (78, -136), (94, -158), (92, -120), (70, -100)]
-    v += s.form(L(zacken), p['glut'], 0.9) + s.striche([(40, -122, 35, -140), (54, -132, 52, -158), (69, -134, 72, -160), (83, -130, 90, -148)], K, 0.8)
-    kopf = rund([(52, -110), (72, -126), (92, -126), (106, -114), (120, -94), (134, -76), (132, -64), (120, -58), (106, -62), (90, -72), (66, -72), (52, -86)], True)
-    bart = L([(92, -72), (92, -52), (98, -58), (102, -38), (108, -54), (114, -46), (114, -62)])
-    v += s.form(bart, hell, 0.8) + s.striche([(99, -66, 101, -48), (107, -64, 109, -54)], tief, 1)
-    v += s.koerper(kopf, dunkel, mische(dunkel, '#0A0D0D', 0.45), 1.8, 0.4, P(L([(142, -80), (124, -80), (118, -70), (122, -54), (142, -54)]), s.c('#8D6A66')) + s.striche([(104, -106, 114, -92), (110, -92, 118, -82), (76, -92, 84, -78), (66, -96, 72, -82)], s.c('#77747F'), 1), licht=(0.4, -0.9))
-    v += P(rund([(126, -76), (131, -74), (130, -69), (125, -71)], True), K) + s.linie('M130 -63Q118 -62 110 -70', 0.6)
-    ohr = L([(62, -106), (48, -98), (34, -82), (52, -82), (66, -92)])
-    v += s.koerper(ohr, dunkel, schatten=1, dicht=0.3, k=0.8) + s.striche([(60, -99, 44, -86)], s.c('#B98078'), 1.6)
-    horn = strom([(88, -118), (72, -148), (38, -148), (22, -120), (38, -98), (60, -104), (60, -118)], [24, 23, 20, 17, 13, 8, 1])
-    rillen = [(84, -140, 92, -124), (70, -156, 74, -136), (52, -160, 52, -140), (35, -154, 42, -136), (22, -140, 34, -130), (13, -122, 30, -120), (18, -104, 32, -111), (34, -92, 38, -106), (50, -96, 48, -107)]
-    v += s.koerper(horn, s.c('#CFC09A'), s.c('#94835F'), 1.4, 0.4, s.striche(rillen, s.c('#5E5038'), 1.1))
-    v += s.form('M86 -104L107 -98L101 -87L90 -91Z', p['auge'], 0.7) + P('M96 -101L99 -100L97 -89L94 -90Z', K) + _lid(s, 'M85 -105L108 -99L101 -85L89 -90Z', dunkel, seed * 0.7) + P('M80 -113L113 -100L109 -94Z', K)
-    v += teil('pendeln', ''.join(f'<path d="M124 -68a8 8 0 1 0 9 1" fill="none" stroke="{c}" stroke-width="{b}"/>' for c, b in ((K, 6.5), (p['horn'], 3))), um=(127, -68), d=1, grad=7, name='ring')
+
+    # Kopf: hinteres Horn, Irokese, Hals, Bart, Gesicht, Ohr, vorderes Horn
+    v = s.koerper(strom([(97, -118), (99, -140), (112, -152), (126, -147), (130, -134)], [16, 15, 12, 8, 1]), mische(horn, '#0A0D0D', 0.3), mische(hornton, '#0A0D0D', 0.3), 1.2, 0.3, s.striche([(91, -130, 107, -128), (96, -147, 108, -138), (110, -158, 112, -145), (124, -154, 121, -143)], rille, 1), k=0.8)
+    glut, spitze = p['glut'], s.c('#F2A02C')
+    for (x, y), (a, b), w in (((44, -112), (22, -150), 11), ((54, -118), (38, -168), 12), ((64, -121), (58, -180), 13), ((75, -122), (78, -184), 13), ((86, -120), (97, -172), 12)):
+        mx, my = (x + a) / 2 - 3, (y + b) / 2
+        d = f'M{x - w} {y + 6}Q{mx - w * 0.9:.1f} {my:.1f} {a} {b}Q{mx + w * 1.1:.1f} {my + 4:.1f} {x + w} {y + 4}Z'
+        v += s.form(d, glut, 0.75) + P(f'M{x - w * 0.5:.1f} {y}Q{mx - w * 0.3:.1f} {my:.1f} {a} {b + 5}Q{mx + w * 0.2:.1f} {my:.1f} {x} {y}Z', spitze)
+    kinn = [(92, -70, 34, 12, 0), (112, -64, 30, 11, 3), (102, -66, 44, 13, 2)]
+    for x, y, l, w, zug in kinn:
+        d, dunkle = locke(x, y, l, w, zug)
+        v += s.form(d, hell, 0.7) + P(dunkle, tief)
+    kopf = rund([(50, -104), (60, -120), (78, -128), (94, -125), (104, -114), (114, -99), (127, -85), (136, -76), (136, -67), (129, -61), (117, -60), (104, -62), (90, -68), (76, -70), (60, -76), (50, -88)], True)
+    schnauze = rund([(144, -90), (130, -86), (120, -76), (119, -64), (124, -54), (144, -54)], True)
+    fellzeichen = [(62, -112, 70, -104), (60, -100, 69, -93), (62, -89, 71, -84), (76, -90, 83, -80), (86, -84, 94, -76), (98, -84, 105, -75), (108, -104, 115, -94)]
+    v += s.koerper(kopf, dunkel, mische(dunkel, '#0A0D0D', 0.45), 1.8, 0.5, P(schnauze, s.c('#8D6A66')) + P(rund([(138, -84), (130, -82), (127, -77), (134, -76)], True), s.c('#B08A84')) + s.striche(fellzeichen, matt, 0.95), licht=(0.4, -0.9))
+    v += P(rund([(127, -78), (133, -76), (132, -71), (126, -73)], True), K) + s.linie('M134 -65Q124 -64 117 -68Q110 -71 106 -77', 0.6) + s.linie('M106 -77L103 -80', 0.45) + s.linie('M116 -95Q122 -92 125 -87', 0.4)
+    # Auge mit waagerechter Pupille, schwere Braue
+    auge = rund([(86, -102), (94, -106), (103, -102), (106, -95), (98, -91), (89, -94)], True)
+    v += s.form(auge, p['auge'], 0.7) + P('M89 -99.5L103 -98L102.5 -94.8L90 -96Z', K) + P('M91 -103.4L95 -103.8L93.6 -100.8Z', s.c('#FFF6DC')) + _lid(s, auge, dunkel, seed * 0.7)
+    v += s.form(rund([(80, -108), (92, -113), (106, -107), (110, -99), (101, -102), (90, -105)], True), mische(dunkel, '#0A0D0D', 0.35), 0.6) + s.linie('M89 -88Q97 -85 104 -89', 0.4)
+    # Hängeohr
+    ohr = rund([(66, -106), (52, -104), (38, -92), (30, -76), (42, -76), (56, -84), (69, -94)], True)
+    v += s.koerper(ohr, dunkel, schatten=1.2, dicht=0.5, k=0.85) + P(rund([(60, -99), (48, -93), (38, -81), (48, -83), (60, -91)], True), s.c('#B98078')) + s.linie('M58 -97Q48 -92 41 -82', 0.4)
+    # Gedrehtes Horn mit Wülsten
+    bahn = [(84, -117), (78, -142), (56, -157), (30, -150), (15, -128), (20, -104), (40, -94), (56, -103), (55, -117), (44, -120)]
+    ringe = [(70, -124, 95, -127), (67, -133, 88, -146), (59, -139, 71, -163), (48, -142, 49, -170), (38, -140, 26, -165), (31, -134, 9, -148), (28, -126, 4, -127), (30, -117, 8, -105), (35, -111, 22, -91), (42, -107, 42, -86), (47, -108, 60, -95)]
+    v += s.koerper(strom(bahn, [27, 27, 25, 23, 20, 17, 13, 9, 5, 1]), horn, hornton, 1.6, 0.35, s.striche(ringe, rille, 1.5) + s.striche([(a + 3, b + 1, c + 3, d + 2) for a, b, c, d in ringe[:8]], s.c('#EADDB8'), 0.9))
+    # Stirnlocke über dem Hornansatz
+    for x, y, l, w, zug in ((72, -126, 22, 11, -5), (92, -127, 18, 10, 4), (82, -129, 25, 12, 2)):
+        d, dunkle = locke(x, y, l, w, zug)
+        v += s.form(d, f, 0.6) + P(dunkle, tief)
+    v += teil('pendeln', ''.join(f'<path d="M125 -68a8 8 0 1 0 9 1" fill="none" stroke="{c}" stroke-width="{b}"/>' for c, b in ((K, 6.5), (p['horn'], 3))), um=(128, -68), d=1, grad=7, name='ring')
     return o + teil('kopf', v, seed * 0.06, um=(58, -88), name='kopf')
 
 

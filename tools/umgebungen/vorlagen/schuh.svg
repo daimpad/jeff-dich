@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-83 -143 166 149">
+<g transform="translate(-27 -13)">
+<path d="M-50 3Q20 -6 104 2Q70 13 0 13Q-44 12 -50 3Z" fill="#12180f"/>
+<path d="M-34 -118Q-6 -124 24 -118L26 -52Q34 -36 66 -30Q92 -24 92 -8L92 0L-40 0Q-42 -30 -36 -58Z" fill="#7a1f2b" stroke="#0b1113" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-40 -14Q20 -22 90 -14L92 0L-40 0Z" fill="#5a1518"/>
+<path d="M-43 -9L93 -9L94 3L-43 4Z" fill="#1d1b25" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-26 -108Q-30 -80 -28 -60" fill="none" stroke="#a83a48" stroke-width="6" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M50 -28Q64 -26 74 -20" fill="none" stroke="#a83a48" stroke-width="6" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M8 -110L26 -104M8 -94L27 -88M8 -78L27 -72M9 -62L28 -56M16 -46L34 -44" fill="#000000" stroke="#efe3c0" stroke-width="5" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M-34 -50Q-14 -44 12 -48Q24 -36 44 -30" fill="none" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

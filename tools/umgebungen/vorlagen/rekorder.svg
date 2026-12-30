@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-139 -194 278 200">
+<g transform="translate(-7.75 -14)">
+<path d="M-120 -4L120 -6L140 12L-110 14Z" fill="#070707"/>
+<path d="M-70 -128L-64 -164L66 -166L72 -130" fill="none" stroke="#000000" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-70 -128L-64 -164L66 -166L72 -130" fill="none" stroke="#626262" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-122 -126L122 -130L120 0L-120 2Z" fill="#121212" stroke="#000000" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-112 -116L112 -120" fill="none" stroke="#626262" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="matrix(1 0 0 1 -80 -56)">
+<circle r="34" fill="#060606" stroke="#626262" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle r="14" fill="#1d1d1d" stroke="#000000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g transform="matrix(1 0 0 1 80 -56)">
+<circle r="34" fill="#060606" stroke="#626262" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle r="14" fill="#1d1d1d" stroke="#000000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<path d="M-38 -92L38 -94L38 -44L-38 -42Z" fill="#f3f3f3" stroke="#000000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="0" y="-61" font-size="17" fill="#000000">Applaus</text>
+<path d="M-36 -26L-20 -26L-20 -14L-36 -14ZM-10 -26L6 -26L6 -14L-10 -14ZM16 -26L34 -26L34 -14L16 -14Z" fill="#f3f3f3" stroke="#000000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-151 -391 302 397">
+<g transform="translate(-14 -10.5)">
+<path d="M-104 -366L-84 -368L-80 6L-102 8ZM84 -372L105 -370L101 8L80 6Z" fill="#7a5230" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-91 -366L-84 -368L-80 6L-90 7ZM97 -371L105 -370L101 8L92 7Z" fill="#4b2f1a"/>
+<path d="M-128 -362L126 -368L130 -128L-124 -122Z" fill="#8a5c33" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-126 -282L128 -288M-125 -204L129 -208" fill="none" stroke="#4b2f1a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-112 -352L112 -356L115 -160L94 -139L-110 -134Z" fill="#efe6cc" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M115 -160L94 -139L92 -163Z" fill="#b9ad8a" stroke="#0b1113" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-112 -352L112 -356L113 -306L-111 -302Z" fill="#e42441"/>
+<g transform="matrix(0.9998 -0.0175 0.0175 0.9998 0 -316)">
+<text x="0" y="0" font-size="33" fill="#ffffff">Heute Abend!</text>
+</g>
+<g transform="matrix(0.9998 -0.0175 0.0175 0.9998 0 -244)">
+<text x="0" y="0" font-size="51.2" fill="#002808">Jeff Dich</text>
+</g>
+<g transform="matrix(0.9998 -0.0175 0.0175 0.9998 0 -206)">
+<text x="0" y="0" font-size="34" fill="#002808">Festival</text>
+</g>
+<path d="M-84 -186L-52 -190L-22 -182L10 -188L44 -182L82 -187" fill="none" stroke="#8300e9" stroke-width="6" stroke-linejoin="miter" stroke-linecap="round"/>
+<g transform="matrix(0.9998 -0.0175 0.0175 0.9998 -6 -152)">
+<text x="0" y="0" font-size="22" fill="#002808">auf der Festwiese</text>
+</g>
+<circle cx="-104" cy="-345" r="4.4" fill="#8d9698" stroke="#0b1113" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="104" cy="-348" r="4.4" fill="#8d9698" stroke="#0b1113" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="-102" cy="-142" r="4.4" fill="#8d9698" stroke="#0b1113" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-116 -108L112 -114L156 -78L114 -44L-114 -42L-104 -76Z" fill="#e9b628" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-112 -56L128 -56L114 -44L-114 -42Z" fill="#a87c18"/>
+<g transform="matrix(0.9998 -0.0175 0.0175 0.9998 8 -64)">
+<text x="0" y="0" font-size="39" fill="#002808">Festwiese</text>
+</g>
+</g>
+</svg>

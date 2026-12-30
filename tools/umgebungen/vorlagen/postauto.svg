@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-655 -665 1310 671">
+<g transform="translate(-1.75 -24)">
+<path d="M-640 4Q0 -20 650 0Q600 22 0 24Q-600 22 -640 4Z" fill="#12180f"/>
+<path d="M-300 -620Q160 -640 600 -622L606 -96L-296 -92Z" fill="#d8a526" stroke="#0b1113" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-300 -170Q160 -180 604 -172L606 -96L-296 -92Z" fill="#a87a17"/>
+<path d="M-294 -612Q160 -630 594 -614L594 -588Q160 -604 -294 -586Z" fill="#f0c95a"/>
+<path d="M-299 -456L603 -462L604 -286L-298 -280Z" fill="#0f4a46" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-298 -306L604 -312L604 -286L-298 -280Z" fill="#0a302e"/>
+<path d="M-300 -512L-440 -508Q-486 -494 -520 -404L-548 -300Q-618 -284 -624 -230L-622 -92L-296 -92Z" fill="#d8a526" stroke="#0b1113" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-622 -170Q-460 -182 -298 -174L-296 -92L-622 -92Z" fill="#a87a17"/>
+<path d="M-442 -478L-346 -480L-346 -322L-524 -318L-502 -396Q-478 -468 -442 -478Z" fill="#20343c" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-478 -404L-440 -462L-420 -462L-486 -340L-506 -340Z" fill="#4f6d76"/>
+<path d="M-330 -500L-332 -112M-346 -270H-316" fill="none" stroke="#0b1113" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-624 -236L-600 -238L-598 -200L-624 -198Z" fill="#fff0b8" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-644 -122L-560 -124L-558 -84L-644 -82Z" fill="#3b4447" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-300 -92L604 -96L604 -66L-296 -62Z" fill="#23292b" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M582 -210L604 -210L604 -130L582 -130Z" fill="#e42441" stroke="#0b1113" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-250 -540Q-184.6955809335664 -536.4042535606052 -120 -546Q-185.0644190664336 -544.3957464393948 -250 -540ZM380 -540Q469.8311330508594 -530.4009872886735 560 -536Q470.0088669491406 -538.3990127113265 380 -540ZM-240 -222Q-149.8311330508594 -216.40098728867358 -60 -226Q-150.00886694914058 -224.39901271132644 -240 -222ZM200 -230Q309.84728474532994 -219.6006609931467 420 -226Q309.9927152546701 -227.59933900685328 200 -230Z" fill="#a87a17"/>
+<path d="M-290 -96Q-240 -134 -190 -112Q-120 -150 -70 -110Q40 -124 110 -100Q220 -140 330 -106Q460 -138 600 -98Z" fill="#5a4322"/>
+<g transform="matrix(1 0 0 1 -470 -66)">
+<circle r="66" fill="#1d2224" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-52.800000000000004 -19.8A56.76 56.76 0 0 1 -6.6000000000000005 -56.76" fill="none" stroke="#454d50" stroke-width="7" stroke-linejoin="miter" stroke-linecap="round"/>
+<circle r="35.64" fill="#8d9698" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-33 7.92Q0 26.400000000000002 33 7.92Q26.400000000000002 34.32 0 34.32Q-26.400000000000002 33 -33 7.92Z" fill="#5c6669"/>
+<circle r="11.22" fill="#2b3234" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(0.309 0.9511 -0.9511 0.309 0 0)"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(-0.809 0.5878 -0.5878 -0.809 0 0)"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(-0.809 -0.5878 0.5878 -0.809 0 0)"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(0.309 -0.9511 0.9511 0.309 0 0)"/>
+</g>
+<g transform="matrix(1 0 0 1 330 -66)">
+<circle r="66" fill="#1d2224" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-52.800000000000004 -19.8A56.76 56.76 0 0 1 -6.6000000000000005 -56.76" fill="none" stroke="#454d50" stroke-width="7" stroke-linejoin="miter" stroke-linecap="round"/>
+<circle r="35.64" fill="#8d9698" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-33 7.92Q0 26.400000000000002 33 7.92Q26.400000000000002 34.32 0 34.32Q-26.400000000000002 33 -33 7.92Z" fill="#5c6669"/>
+<circle r="11.22" fill="#2b3234" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(0.309 0.9511 -0.9511 0.309 0 0)"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(-0.809 0.5878 -0.5878 -0.809 0 0)"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(-0.809 -0.5878 0.5878 -0.809 0 0)"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(0.309 -0.9511 0.9511 0.309 0 0)"/>
+</g>
+<g transform="matrix(1 0 0 1 490 -66)">
+<circle r="66" fill="#1d2224" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-52.800000000000004 -19.8A56.76 56.76 0 0 1 -6.6000000000000005 -56.76" fill="none" stroke="#454d50" stroke-width="7" stroke-linejoin="miter" stroke-linecap="round"/>
+<circle r="35.64" fill="#8d9698" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-33 7.92Q0 26.400000000000002 33 7.92Q26.400000000000002 34.32 0 34.32Q-26.400000000000002 33 -33 7.92Z" fill="#5c6669"/>
+<circle r="11.22" fill="#2b3234" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(0.309 0.9511 -0.9511 0.309 0 0)"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(-0.809 0.5878 -0.5878 -0.809 0 0)"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(-0.809 -0.5878 0.5878 -0.809 0 0)"/>
+<circle cx="0" cy="-22.44" r="5" fill="#2b3234" transform="matrix(0.309 -0.9511 0.9511 0.309 0 0)"/>
+</g>
+<g transform="matrix(1.55 0 0 1.55 -190 -372)">
+<path d="M-30 -34Q2 -46 30 -34Q36 -12 0 36Q-36 -12 -30 -34Z" fill="#e9b628" stroke="#0b1113" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-12 -28L-12 14M-11 -8L12 -28M-8 -10L10 8" fill="none" stroke="#0a302e" stroke-width="8" stroke-linejoin="miter" stroke-linecap="round"/>
+<text x="170.42" y="14" font-size="44" fill="#e9b628">KLOMANN</text>
+</g>
+<text x="448.5" y="-352" font-size="54" fill="#efe3c0">EILPOST</text>
+</g>
+</svg>

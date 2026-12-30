@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-71 -209 142 215">
+<g transform="translate(0.75 -6)">
+<path d="M-51 0Q-4 -44 41 -88M53 0Q6 -42 -43 -90M-45 -88L-59 -188M49 -88L57 -190" fill="none" stroke="#0b1113" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-51 0Q-4 -44 41 -88M53 0Q6 -42 -43 -90M-45 -88L-59 -188M49 -88L57 -190" fill="none" stroke="#7f8a8c" stroke-width="6" stroke-linejoin="miter" stroke-linecap="round"/>
+<path d="M-52 -4Q-6 -47 39 -89M-47 -92L-60 -186M47 -92L55 -188" fill="none" stroke="#d5dcd6" stroke-width="2.2" stroke-linejoin="miter" stroke-linecap="butt"/>
+<path d="M-58 -5L-45 -3L-46 4L-59 3ZM46 -3L59 -5L60 3L47 4Z" fill="#23222a" stroke="#0b1113" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-62 -193Q-54 -196 -50 -190Q0 -181 50 -193Q58 -197 61 -190L55 -124Q52 -119 46 -122Q0 -111 -46 -121Q-53 -119 -55 -125Z" fill="#e42441" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-55 -138Q0 -122 57 -140L55 -124Q52 -119 46 -122Q0 -111 -46 -121Q-53 -119 -55 -125Z" fill="#9f1e32"/>
+<path d="M-26 -186.5L-11 -185L-13 -117L-26 -118.6ZM14 -185L29 -188L27 -119L14 -117Z" fill="#efe6cc"/>
+<path d="M-25 -131L-13 -129L-13 -117L-26 -118.6ZM14 -129L27.6 -131L27 -119L14 -117Z" fill="#b8ae90"/>
+<path d="M-56 -184Q-56.383561450374906 -166.71958100583825 -52 -150Q-51.616438549625094 -167.28041899416175 -56 -184ZM36 -184Q43.54944225579476 -184.07695210471834 50 -188Q42.45055774420524 -187.92304789528166 36 -184Z" fill="#ef777d"/>
+<path d="M-48 -178Q-44.28036879932896 -170.26355744080527 -36 -168Q-41.71963120067104 -173.33644255919475 -48 -178ZM46 -178Q38.86351371575108 -172.79227787671368 38 -164Q42.33648628424892 -170.80772212328634 46 -178Z" fill="#781b2a"/>
+<path d="M-57 -99Q-50 -96 -44 -93Q0 -78 46 -94Q54 -100 58 -96L60 -80Q30 -58 -2 -62Q-40 -60 -61 -80Z" fill="#c1213a" stroke="#0b1113" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-60 -84Q-30 -68 0 -70Q34 -68 60 -85L60 -80Q30 -58 -2 -62Q-40 -60 -61 -80Z" fill="#821b2c"/>
+</g>
+</svg>
