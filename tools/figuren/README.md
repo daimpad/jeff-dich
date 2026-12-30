@@ -103,6 +103,9 @@ und hinten. Beide Skripte oben bauen sie mit.
 **Historische Figuren:** `python3 tools/figuren/rig/historisch.py` baut Mausefallenkrämer, Auswandererfamilie und ihr Gepäck. Kleidung, Köpfe
 und Körperbau nutzen die Bausteine aus `dorf.py` und `statur.py`. Röcke stehen in `<g data-rock="">`, die erste Fläche darin gibt Bund und Saum vor.
 
+**Superfans:** `python3 tools/figuren/rig/fans.py` baut `punkfan` und `corefan`. Die Bandlogos stehen als Pfade in `fanlogos.json`, `fanlogos.py` baut
+sie aus freien Schriften. `logo()` und `aufnaeher()` setzen sie auf die Kleidung, `aufdruck` in den Maßen bringt sie je Seite lesbar auf Oberarm, Oberschenkel und Schienbein.
+
 **Schatten der fertigen Motive:** `schattenton.mjs` ersetzt schwarze Flecken durch den dunkleren Ton der Farbe daneben und legt einen
 gleichmäßigen Schatten auf die abgewandte Seite (Umrisse mit `umriss.mjs`). Danach `rig/bau_frontal.py`, `rig/rig.py`, `band-licht.mjs`,
 `tools/umgebungen/bauen.py` und `bilder.py` (PNGs und Übersicht) ausführen.
