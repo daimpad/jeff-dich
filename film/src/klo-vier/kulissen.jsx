@@ -3,6 +3,7 @@ import { Img, random, staticFile } from 'remotion';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Element } from '../Element.jsx';
 import { Umgebung } from '../Umgebung.jsx';
+import { Fundstueck } from '../fundstuecke.jsx';
 import * as R from './requisiten.jsx';
 import { CockpitTuer } from './cockpit.jsx';
 
@@ -419,12 +420,30 @@ const Dorf = ({ zeit }) => (
  * Festivalwiese mit den sechs Klohäuschen. offen: { nummer: ort } oder { nummer: [ort, wie weit offen, was darin steht] },
  * rot: verriegelte Nummern, wackelt: { nummer: Grad }.
  */
+/** Was auf der Wiese herumliegt, für die Totalen; in den Nahaufnahmen liegt es außerhalb des Ausschnitts */
+export const FUNDE = {
+  tag: [
+    { name: 'klopapier', x: 1040, y: 910, mass: 0.4, hell: 0.85 },
+    { name: 'fischgraete', x: 1255, y: 906, mass: 0.4, dreh: -9, hell: 0.85 },
+    { name: 'ente', x: 1560, y: 900, mass: 0.34, hell: 0.85 },
+  ],
+  nacht: [
+    { name: 'badelatschen', x: 262, y: 972, mass: 0.4, dreh: 12, hell: 0.5 },
+    { name: 'gummihuhn', x: 1180, y: 940, mass: 0.46, dreh: -7, hell: 0.5 },
+    { name: 'kassette', x: 1570, y: 955, mass: 0.36, dreh: 8, hell: 0.5 },
+  ],
+  sechs: [
+    { name: 'klopapier', x: 850, y: 955, mass: 0.4, hell: 0.85 },
+    { name: 'code-zettel', x: 1835, y: 950, mass: 0.44, dreh: -7, hell: 0.85 },
+  ],
+};
 export const Kloplatz = ({
   zeit = 'tag',
   offen = {},
   rot = [5],
   ohne = [],
   wackelt = {},
+  funde = [],
   children,
 }) => (
   <>
@@ -449,6 +468,9 @@ export const Kloplatz = ({
           />
         ))}
     </Flaeche>
+    {funde.map((stueck) => (
+      <Fundstueck key={stueck.name} {...stueck} />
+    ))}
     {children}
   </>
 );

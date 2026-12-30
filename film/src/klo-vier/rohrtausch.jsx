@@ -1,6 +1,6 @@
 import { Flaeche, feder, klemme, mische, stufe } from '../danke-fuers-holz/helfer.jsx';
 import { F } from '../musikwettbewerb/bilder.jsx';
-import { Kabine, Kloplatz, Leitung, ROHRFARBE } from './kulissen.jsx';
+import { FUNDE, Kabine, Kloplatz, Leitung, ROHRFARBE } from './kulissen.jsx';
 import { Breit, Klein } from './muffs.jsx';
 import * as R from './requisiten.jsx';
 import { Fahrt, huepf, useHoch, useSpiel } from './spiel.jsx';
@@ -376,6 +376,7 @@ export const Ruck = () => {
   return (
     <Fahrt quer={GANZ} hoch={GANZ}>
       <Kloplatz
+        funde={FUNDE.tag}
         offen={t < 0.9 ? { 4: ['leer', zu] } : t > 2.1 ? { 4: ['lissabon', auf] } : {}}
         rot={beben ? [1, 2, 3, 4, 5, 6] : [5]}
         wackelt={Object.fromEntries(
