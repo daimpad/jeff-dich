@@ -36,8 +36,12 @@ const WER = {
   'breider-muff': 'De breide Muff',
 };
 
-/** mehr: takt, laune, kaut, hieb, wut und schnitte aus schnitte.js */
-export function MitFilm({ t, dauer, saetze, takt = 0, children, ...mehr }) {
+/**
+ * mehr: takt, laune, kaut, hieb, wut und schnitte aus schnitte.js. zweier: Totale mit dichtem Publikum, die sich „auf
+ * Zweien“ bewegt (15 Bilder je Sekunde), dadurch genügt es, jedes zweite Bild zu rechnen.
+ */
+export function MitFilm({ t: sekunde, dauer, saetze, takt = 0, zweier, children, ...mehr }) {
+  const t = zweier ? Math.floor(sekunde * 15 + 1e-6) / 15 : sekunde;
   const spur = (n) =>
     saetze
       .filter((s) => s[1] === WER[n])
