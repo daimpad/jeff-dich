@@ -1139,3 +1139,157 @@ export const Umriss = ({ darin, ...ort }) => (
     </Teil>
   </>
 );
+/* ---------- Am Einlass: Stempel und Bändchen ---------- */
+
+const SABBER = { grund: '#b9cfa0', hell: '#e4eecb', tief: '#7f9a68' };
+/**
+ * Offene Hand mit dem Abdruck von de breide Muff: ein feuchter Haufen mit Gesicht. Handgelenk unten in der Mitte.
+ */
+export const Stempelhand = ({
+  haut = '#c98f62',
+  tief = '#8f5f3c',
+  aermel = '#2f6f4a',
+  aermeltief = '#1c4a30',
+  ...ort
+}) => (
+  <Teil {...ort}>
+    <path d="M-74 250L-66 60L70 58L84 250Z" fill={aermel} {...strich} />
+    <path d="M40 62L70 58L84 250L46 250Z" fill={aermeltief} />
+    <path d="M-72 92Q0 112 78 88L72 52Q0 72 -68 56Z" fill={aermel} {...strich} />
+    <path
+      d="M-58 66Q-62 20 -84 -20Q-128 -54 -150 -98Q-152 -122 -128 -118Q-98 -88 -76 -76Q-82 -150 -84 -212Q-80 -234 -60 -228Q-46 -190 -38 -122Q-34 -190 -26 -262Q-14 -282 4 -264Q10 -200 8 -122Q22 -190 38 -240Q54 -254 66 -234Q62 -180 50 -108Q70 -150 92 -180Q110 -188 116 -168Q104 -110 88 -58Q78 10 62 62Q0 84 -58 66Z"
+      fill={haut}
+      {...strich}
+    />
+    <path
+      d="M88 -58Q78 10 62 62Q34 72 8 73Q44 40 54 -10Q64 -52 84 -92Q96 -110 104 -124Q98 -90 88 -58Z"
+      fill={tief}
+    />
+    <path
+      d="M-74 -146Q-64 -150 -54 -146M-24 -186Q-12 -191 2 -186M28 -166Q40 -170 54 -164M-108 -86L-98 -98"
+      fill="none"
+      {...fein}
+    />
+    {/* Abdruck */}
+    <path
+      d="M-72 -6Q-80 -44 -46 -62Q-22 -90 20 -78Q58 -76 66 -36Q82 -14 60 6L54 44Q46 58 42 40L40 14Q14 20 -8 16L-12 70Q-20 88 -28 70L-30 14Q-62 18 -72 -6Z"
+      fill={SABBER.grund}
+      {...strich}
+      strokeWidth={5}
+    />
+    <path
+      d="M66 -36Q82 -14 60 6L54 44Q50 52 46 48L48 6Q58 -8 52 -40Q60 -46 66 -36ZM-8 16L-12 70Q-16 80 -20 78L-18 15Z"
+      fill={SABBER.tief}
+    />
+    <path d="M-56 -26Q-50 -50 -28 -60Q-34 -44 -46 -34Z" fill={SABBER.hell} />
+    <path
+      d="M-40 -30Q-28 -38 -16 -30M10 -34Q22 -42 34 -32M-26 -6Q4 6 30 -8M-34 -22L-24 -22M16 -25L28 -25"
+      fill="none"
+      stroke="#3d5230"
+      strokeWidth={6}
+      strokeLinecap="round"
+    />
+    <path
+      d="M46 -66Q66 -84 58 -98M-52 -56Q-72 -66 -74 -84"
+      fill="none"
+      stroke="#8c8a4e"
+      strokeWidth={4}
+      strokeLinecap="round"
+    />
+  </Teil>
+);
+
+const BAENDCHEN = [
+  ['#8300E9', '#efe9d8'],
+  ['#E9B628', '#002808'],
+  ['#1f7a72', '#efe9d8'],
+  ['#E42441', '#efe9d8'],
+  ['#efe9d8', '#002808'],
+  ['#d9628f', '#1c1a22'],
+  ['#4f8a3c', '#E9B628'],
+  ['#2f4f86', '#efe9d8'],
+  ['#c96a24', '#1c1a22'],
+];
+/** Ausgestreckter Arm des Superfans, nach rechts, 1000 lang: Bändchen vom Handgelenk bis zur Schulter */
+export const Baendchenarm = ({ zahl = 23, ...ort }) => {
+  const [von, bis] = [-420, 262];
+  const oben = (x) => -74 + (x + 440) * 0.05 + 6 * Math.sin(x / 90);
+  const unten = (x) => 72 - (x + 440) * 0.056 + 7 * Math.sin(x / 110 + 1);
+  return (
+    <Teil {...ort}>
+      <path
+        d={`M-470 ${oben(-470)}Q-180 -78 40 -56Q180 -50 290 -36Q330 -52 372 -50Q420 -74 446 -62Q450 -46 420 -34L404 -26Q470 -36 540 -34Q560 -24 542 -12L462 -4Q520 -4 552 4Q566 16 548 24L460 24Q504 30 526 38Q534 50 516 54L440 50Q472 58 484 66Q486 78 468 78Q400 74 356 58Q320 48 290 38Q160 58 40 58Q-200 84 -470 ${unten(-470)}Z`}
+        fill="#FB9F3C"
+        {...strich}
+      />
+      <path
+        d={`M-470 ${unten(-470)}L-470 34Q-200 48 40 26Q180 20 290 16Q330 24 380 34L440 50L516 54L484 66Q486 78 468 78Q400 74 356 58Q320 48 290 38Q160 58 40 58Q-200 84 -470 ${unten(-470)}Z`}
+        fill="#c96f22"
+      />
+      {Array.from({ length: zahl }, (_, i) => {
+        const x = von + ((bis - von) * i) / (zahl - 1);
+        const [f, muster] = BAENDCHEN[(i * 4 + (i % 3)) % BAENDCHEN.length];
+        const [schief, b] = [((i * 7) % 5) * 3 - 6, 22 + ((i * 5) % 3) * 3];
+        const [o, u] = [oben(x) - 6, unten(x) + 6];
+        const m = (o + u) / 2;
+        return (
+          <g key={i}>
+            <path
+              d={`M${x + schief} ${o}Q${x + schief + 15} ${m} ${x - schief} ${u}L${x - schief + b} ${u - 2}Q${x + schief + b + 15} ${m} ${x + schief + b} ${o - 1}Z`}
+              fill={f}
+              {...duenn}
+            />
+            {i % 3 === 0 && (
+              <path
+                d={`M${x + b / 2 + 7 + schief / 2} ${o + 18}L${x + b / 2 + 11} ${m}L${x + b / 2 + 3 - schief / 2} ${u - 22}`}
+                fill="none"
+                stroke={muster}
+                strokeWidth={6}
+                strokeDasharray="9 8"
+              />
+            )}
+            {i % 3 === 1 && (
+              <path d={`M${x + b / 2 + 10} ${m - 9}l9 9l-9 9l-9 -9Z`} fill={muster} />
+            )}
+            {i % 4 === 2 && (
+              <path d={`M${x - schief + 4} ${u - 3}l-5 34l9 -5l7 8l3 -37Z`} fill={f} {...duenn} />
+            )}
+          </g>
+        );
+      })}
+      {/* hochgeschobener Ärmel */}
+      <path
+        d="M-520 -58Q-470 -98 -418 -88Q-398 -70 -408 -44Q-392 -14 -404 18Q-394 58 -414 86Q-470 100 -524 70Q-536 6 -520 -58Z"
+        fill="#F1E9D6"
+        {...strich}
+      />
+      <path
+        d="M-408 -44Q-392 -14 -404 18Q-394 58 -414 86Q-470 100 -524 70L-526 40Q-470 58 -430 44Q-416 0 -408 -44Z"
+        fill="#bfb59c"
+      />
+      <path d="M-460 -78Q-444 -20 -456 40M-436 -80Q-420 -30 -430 30" fill="none" {...duenn} />
+    </Teil>
+  );
+};
+/** Was der Ochse fallen lässt */
+export const Fladen = ({ ...ort }) => (
+  <Teil {...ort}>
+    <path d="M-92 6Q-40 -8 40 -4Q100 0 92 12Q20 24 -60 18Q-96 16 -92 6Z" fill="#12180f" />
+    <path
+      d="M-76 6Q-92 -18 -58 -28Q-62 -52 -26 -54Q-22 -80 8 -78Q24 -66 20 -52Q54 -50 48 -28Q86 -20 74 6Q0 18 -76 6Z"
+      fill="#6b4a26"
+      {...strich}
+    />
+    <path
+      d="M48 -28Q86 -20 74 6Q30 13 -10 12Q50 2 52 -12Q30 -18 -8 -18Q36 -26 36 -38Q20 -44 -4 -44Q16 -52 14 -70Q24 -64 20 -52Q54 -50 48 -28Z"
+      fill="#452d15"
+    />
+    <path
+      d="M-56 -8Q-50 -18 -34 -18M-34 -38Q-28 -44 -16 -44"
+      fill="none"
+      stroke="#96703e"
+      strokeWidth={5}
+      strokeLinecap="round"
+    />
+  </Teil>
+);

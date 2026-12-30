@@ -536,6 +536,41 @@ const Wichtig = () => (
     </Tor>
   </Blick>
 );
+const Stempeln = () => (
+  <Blick quer={[850, 745, 440]} hoch={[920, 760, 600]}>
+    <Tor runde={3} stelle={0.6}>
+      <Steht bild="meckert_halb_rechts" />
+      <Breit x={880} y={950} bild="stimmt_zu_halb_rechts" quetsch={0.9} />
+      <P
+        n="crew-1"
+        x={1052}
+        y={962}
+        blick="links"
+        pose={seite(
+          { kopf: 6, oberarm_fern: 34, unterarm_fern: 26, hand_form_fern: 'offen' },
+          EKEL,
+        )}
+      />
+      <Laut x={905} y={778} text="SCHMATZ" groesse={26} dreh={-7} />
+    </Tor>
+  </Blick>
+);
+const Abdruck = () => (
+  <Blick quer={[1010, 660, 300]} hoch={[1010, 660, 400]}>
+    <Tor runde={3} ohneTrecker>
+      <R.Stempelhand
+        x={1010}
+        y={735}
+        mass={0.62}
+        dreh={5}
+        haut="#e8a0a6"
+        tief="#b26a76"
+        aermel="#2c2a36"
+        aermeltief="#1a1822"
+      />
+    </Tor>
+  </Blick>
+);
 const Auftritt = () => (
   <Blick quer={[640, 660, 760]} hoch={[560, 600, 960]}>
     <Tor runde={3} stelle={0.72} funde>
@@ -574,6 +609,31 @@ const WatRedet = () => (
     </Tor>
   </Blick>
 );
+const Baendchen = () => (
+  <Blick quer={[670, 760, 200]} hoch={[670, 760, 320]}>
+    <Tor runde={3} ohneTrecker>
+      <Steht bild="meckert_halb_links" mass={0.46} />
+    </Tor>
+  </Blick>
+);
+const Welches = () => (
+  <Blick quer={[600, 610, 370]} hoch={[575, 650, 900]}>
+    <Tor runde={3} ohneTrecker>
+      <Fan
+        x={400}
+        y={1120}
+        basis={760}
+        pose={tut(
+          { ...GESTE.frei, oberarm_links: 86, unterarm_links: 0 },
+          { ...FREUDE, braue: 0.8, blick_x: 0.8 },
+          0.8,
+          5,
+        )}
+      />
+      <R.Baendchenarm x={640} y={640} mass={0.4} dreh={-5} />
+    </Tor>
+  </Blick>
+);
 const ZeigTicket = () => (
   <Blick quer={[610, 740, 330]} hoch={[610, 730, 520]}>
     <Tor runde={3}>
@@ -607,6 +667,23 @@ const Freundlich = () => (
   <Blick quer={[430, 632, 130]} hoch={[430, 640, 220]}>
     <Tor runde={3} stelle={0.2} ohneTrecker>
       <Fan pose={tut(GESTE.frei, { ...FREUDE, auf: 0.35, braue: 0.8 }, 0.6, 6)} />
+    </Tor>
+  </Blick>
+);
+const Kolleg = () => (
+  <Blick quer={[910, 770, 400]} hoch={[1000, 750, 560]}>
+    <Tor runde={3} stelle={0.3}>
+      <Steht bild="beleidigt_halb_rechts" />
+      <Breit x={880} y={940} bild="ratlos_halb_rechts" />
+      <Fan
+        x={1085}
+        y={945}
+        blick="links"
+        pose={seite(
+          { rumpf: 10, kopf: 9, oberarm_fern: 48, unterarm_fern: 46, hand_form_fern: 'offen' },
+          REDET,
+        )}
+      />
     </Tor>
   </Blick>
 );
@@ -1680,6 +1757,37 @@ const Gefressen = () => (
     </Leer>
   </Blick>
 );
+const Faellt = () => (
+  <Blick quer={[620, 745, 290]} hoch={[688, 740, 440]}>
+    <Leer>
+      <R.Ochse maul="kaut" x={455} y={835} mass={1} />
+      <R.Fladen x={668} y={822} mass={0.6} />
+      <Laut x={662} y={738} text="WUMM" groesse={34} dreh={-8} />
+    </Leer>
+  </Blick>
+);
+const Subwoofer = () => (
+  <Blick quer={[905, 590, 230]} hoch={[880, 600, 360]}>
+    <Leer>
+      <B
+        n="bassistin"
+        x={820}
+        y={820}
+        basis={370}
+        blick="links"
+        pose={seite({ kopf: 5 }, STAUNEN)}
+      />
+      <B
+        n="schlagzeuger"
+        x={930}
+        y={818}
+        basis={370}
+        blick="links"
+        pose={seite({ kopf: 4 }, REDET)}
+      />
+    </Leer>
+  </Blick>
+);
 const KeineMayo = () => (
   <Blick quer={[880, 700, 320]} hoch={[880, 710, 480]}>
     <Wiesenblick>
@@ -2317,6 +2425,13 @@ export const SZENEN = [
     bilder: [
       [Wichtig, 'Halbnah, von unten', 'De biese Muff macht sich auf einer Getränkekiste groß.'],
       [
+        Stempeln,
+        'Halbnah',
+        'Wer kurz draußen war, bekommt einen Stempel. Das Stempelkissen ist de breide Muff.',
+        [[KM, 'amtlich', 'Ohne Stempel kein Einlass.']],
+      ],
+      [Abdruck, 'Detail', 'Der Abdruck sabbert.'],
+      [
         Auftritt,
         'Halbtotale',
         'Dritte Runde. Der Superfan kommt und strahlt.',
@@ -2355,6 +2470,13 @@ export const SZENEN = [
           [BM, 'nach einer Pause', 'War dat ein Ja?'],
         ],
       ],
+      [Baendchen, 'Großaufnahme', 'Neuer Versuch.', [[KM, 'bellend', 'Bändchen!']]],
+      [
+        Welches,
+        'Halbnah',
+        'Der Superfan zeigt den Arm. Festivalbändchen bis zur Schulter.',
+        [[SF, 'hilfsbereit', 'Welches?']],
+      ],
       [
         ZeigTicket,
         'Über die Schulter',
@@ -2383,6 +2505,12 @@ export const SZENEN = [
         ],
       ],
       [Freundlich, 'Großaufnahme', '', [[SF, 'freundlich', 'Ha, des isch doch Deitsch.']]],
+      [
+        Kolleg,
+        'Halbnah, im Profil',
+        'Der Superfan beugt sich zu de breide Muff.',
+        [[SF, 'vertraulich, freundlich', 'Dei Kolleg schwätzt aber au a bissle ausländisch.']],
+      ],
       [
         Tobt,
         'Halbnah',
@@ -2678,6 +2806,8 @@ export const SZENEN = [
           ['Bassistin', '', 'Links hat mehr gefressen.'],
         ],
       ],
+      [Faellt, 'Detail', 'Der linke Ochse lässt hinten etwas fallen. Es klingt sehr tief.'],
+      [Subwoofer, 'Nah', '', [['Schlagzeuger', 'anerkennend', 'Subwoofer hat er auch.']]],
       [
         KeineMayo,
         'Nah',
