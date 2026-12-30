@@ -76,22 +76,32 @@ const PLAETZE = (() => {
 /**
  * Dichtes Publikum vor der Festivalbühne, von hinten, in Einheiten der Bühne (1920 × 1080).
  * reihen: welche Reihen, 0 steht direkt an der Bühne, 7 ganz vorn. schlag: Sekunden je Schlag, in dem alle hüpfen.
+ * ansicht "vorn" mit gesicht: Blick von der Bühne ins Publikum. luecke [von, bis]: Hier macht die Menge Platz.
  */
-export function Menge({ reihen = [0, 1, 2, 3, 4, 5], schlag = 0.5 }) {
+export function Menge({
+  reihen = [0, 1, 2, 3, 4, 5],
+  schlag = 0.5,
+  ansicht = 'hinten',
+  licht = 'buehne_nacht',
+  gesicht,
+  luecke: [von, bis] = [0, 0],
+}) {
   const t = useSekunde();
   return reihen.flatMap((r) =>
-    PLAETZE[r].map(({ name, x, y, hoehe, pose, takt, sprung }, i) => (
-      <Figur
-        key={`${r}-${i}`}
-        frei
-        name={name}
-        ansicht="hinten"
-        licht="buehne_nacht"
-        x={x}
-        y={y - sprung * Math.abs(Math.sin((t / schlag + takt) * Math.PI))}
-        hoehe={hoehe}
-        pose={poseFuerFrontal(name, pose)}
-      />
-    )),
+    PLAETZE[r].map(({ name, x, y, hoehe, pose, takt, sprung }, i) =>
+      x > von && x < bis ? null : (
+        <Figur
+          key={`${r}-${i}`}
+          frei
+          name={name}
+          ansicht={ansicht}
+          licht={licht}
+          x={x}
+          y={y - sprung * Math.abs(Math.sin((t / schlag + takt) * Math.PI))}
+          hoehe={hoehe}
+          pose={{ ...poseFuerFrontal(name, pose), ...(gesicht && { gesicht }) }}
+        />
+      ),
+    ),
   );
 }
