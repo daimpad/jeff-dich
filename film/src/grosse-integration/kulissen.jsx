@@ -6,6 +6,7 @@ import { Gegenblick, Seitblick } from '../musikwettbewerb/kulissen.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
 import { Lampenkette } from '../steckdose/requisiten.jsx';
 import { L, duenn, strich, ton } from '../weltstadt/strich.js';
+import { Regung } from './gemeinsam.jsx';
 import * as R from './requisiten.jsx';
 
 /* Orte der Geschichte „Die große Integration“: Haustür außen und innen, Saal, Wiese vor dem Haus, Blick von oben */
@@ -59,7 +60,7 @@ const Fluegel = ({ x, b, o = TUER.o, u = TUER.u, licht }) => (
 );
 /**
  * Bürgerhaus von vorn: links das Fenster, rechts die Tür. griff: da, weg oder neu; offen: Tür nach innen auf.
- * fenster: zu, kipp oder offen; drinnen: was im offenen Fenster zu sehen ist
+ * ruettelt: wie(t) für den Griff (siehe Regung); fenster: zu, kipp oder offen; drinnen: was im offenen Fenster zu sehen ist
  */
 export const Haus = ({
   nacht,
@@ -74,6 +75,7 @@ export const Haus = ({
   schild = true,
   children,
   imFenster,
+  ruettelt,
 }) => (
   <>
     <Flaeche style={nacht ? NACHT : undefined}>
@@ -185,8 +187,12 @@ export const Haus = ({
       <path d="M144 648L656 646L668 684L132 688Z" fill="#a9a184" {...strich} />
     </Flaeche>
     {schild && !offen && <R.Tuerschild text="ZIEHEN" x={1344} y={494} mass={0.86} dreh={-2} />}
-    {!offen && griff === 'weg' && <R.Loecher x={1284} y={596} mass={0.62} />}
-    {!offen && griff !== 'weg' && <R.Griff x={1282} y={596} mass={0.62} />}
+    {!offen && (griff === 'weg' || ruettelt) && <R.Loecher x={1284} y={596} mass={0.62} />}
+    {!offen && griff !== 'weg' && (
+      <Regung um={[1282, 596]} wie={ruettelt}>
+        <R.Griff x={1282} y={596} mass={0.62} />
+      </Regung>
+    )}
     {!offen && griff === 'neu' && (
       <Teil x={1282} y={596}>
         <path

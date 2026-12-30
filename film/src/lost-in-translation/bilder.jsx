@@ -1,5 +1,5 @@
 import { Element } from '../Element.jsx';
-import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
+import { FLUSEN_BREIT, Zerstieben } from '../Muff.jsx';
 import { Menge } from '../Menge.jsx';
 import { Terminbild } from '../Terminbild.jsx';
 import { Fundstueck } from '../fundstuecke.jsx';
@@ -9,10 +9,8 @@ import { BuehneHinten } from '../der-reifen/kulissen.jsx';
 import { Kabine, Wiesenblick } from '../klo-vier/kulissen.jsx';
 import {
   BETRETEN,
-  F,
   FREUDE,
   GESTE,
-  Leute,
   MIES,
   NEUGIER,
   STAUNEN,
@@ -21,6 +19,7 @@ import {
 import { Butterbrot } from '../musikwettbewerb/brot.jsx';
 import { Kruemel, Staub, Teil } from '../musikwettbewerb/requisiten.jsx';
 import { L, duenn, strich } from '../weltstadt/strich.js';
+import { F, Leute, Muff, useSpiel } from './leben.jsx';
 import * as K from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 import { Bayerin, Berliner, Enkel, Postbote, Schwabe } from './leute.jsx';
@@ -94,7 +93,7 @@ const Gedraenge = ({ still }) => (
     licht={TAG}
     basis={225}
     tiefe={0}
-    blick="hinten"
+    ruhig={still}
   />
 );
 /** Ab den kaputten Boxen bis zur Eröffnung ist es still: keine Band, die Menge wartet */
@@ -134,17 +133,38 @@ const DAVOR = ['punkfan'];
 const Publikum = ({ reihen = [0, 1, 2, 3], ...mehr }) => (
   <Menge licht={BT} reihen={reihen} ohne={DAVOR} {...mehr} />
 );
-const Kaputt = ({ x, dreh }) => (
-  <>
-    <Element name="bassbox" zeit="tag" x={x} y={948} mass={1.05} dreh={dreh} />
-    <Teil x={x} y={948} mass={1.05} dreh={dreh}>
-      <path d="M-14 -62l16 14l-10 12l20 16l-9 20" fill="none" {...strich} strokeWidth={6} />
-      <path d="M-34 -30Q-8 -10 24 -28L18 -14L4 -20L-2 -6L-14 -18Z" fill="#1a120a" {...duenn} />
-    </Teil>
-    <R.Schwaden x={x + 10} y={835} mass={0.9} farbe="#8d9698" tief="#5c6669" />
-    <R.Schwaden x={x - 42} y={862} mass={0.55} farbe="#8d9698" tief="#5c6669" />
-  </>
-);
+/** ab: Ab hier ist sie im Film kaputt; sackt: So weit fällt sie danach in sich zusammen */
+const Kaputt = ({ x, dreh: schief, ab = 0, sackt = 0 }) => {
+  const { film, t, zug } = useSpiel();
+  const ganz = film && t < ab;
+  const dreh = zug(0, schief, ab, ab + 0.35);
+  const platt = zug(1, 1 - sackt, ab + 0.2, ab + 1.1, 1);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        transformOrigin: `${x}px 948px`,
+        transform: `scale(${2 - platt}, ${platt})`,
+      }}
+    >
+      <Element name="bassbox" zeit="tag" x={x} y={948} mass={1.05} dreh={dreh} />
+      {!ganz && (
+        <>
+          <Teil x={x} y={948} mass={1.05} dreh={dreh}>
+            <path d="M-14 -62l16 14l-10 12l20 16l-9 20" fill="none" {...strich} strokeWidth={6} />
+            <path
+              d="M-34 -30Q-8 -10 24 -28L18 -14L4 -20L-2 -6L-14 -18Z"
+              fill="#1a120a"
+              {...duenn}
+            />
+          </Teil>
+          <R.Schwaden x={x + 10} y={835} mass={0.9} farbe="#8d9698" tief="#5c6669" />
+          <R.Schwaden x={x - 42} y={862} mass={0.55} farbe="#8d9698" tief="#5c6669" />
+        </>
+      )}
+    </div>
+  );
+};
 
 /* ---------- 1. Einlass ---------- */
 
@@ -165,6 +185,7 @@ const Abriss = () => (
   <Blick quer={[985, 640, 430]} hoch={[990, 640, 780]}>
     <Tor runde={1}>
       <Baer
+        arme={false}
         x={890}
         blick="rechts"
         pose={seite(
@@ -174,6 +195,7 @@ const Abriss = () => (
       />
       <P
         n="oma"
+        arme={false}
         x={1080}
         y={870}
         blick="links"
@@ -192,7 +214,7 @@ const Beobachter = () => (
   </Blick>
 );
 const Bauch = () => (
-  <Blick quer={[960, 690, 190]} hoch={[960, 700, 440]}>
+  <Blick quer={[960, 690, 190]} hoch={[960, 700, 440]} beben={[0.3, 1.2, 4]}>
     <Tor runde={1}>
       <Baer
         pose={tut(
@@ -200,7 +222,7 @@ const Bauch = () => (
           STAUNEN,
         )}
       />
-      <Laut x={862} y={738} text="GRRMM" groesse={34} dreh={-5} />
+      <Laut x={862} y={738} text="GRRMM" ab={0.3} groesse={34} dreh={-5} />
     </Tor>
   </Blick>
 );
@@ -219,84 +241,118 @@ const Oh = () => (
     </Tor>
   </Blick>
 );
-const Rennt = () => (
-  <Blick quer={[1480, 640, 620]} hoch={[1600, 600, 900]}>
-    <Tor runde={1} klo={{ auf: 0.8, innen: undefined }}>
-      <Baer x={1530} y={890} blick="rechts" pose="rennen" />
-      <Staub x={1370} y={898} mass={0.7} />
-      <R.Ticket x={1330} y={760} dreh={38} mass={0.4} />
-      <R.Ticket x={1270} y={840} dreh={-22} mass={0.4} />
-    </Tor>
-  </Blick>
-);
-const Riegel = ({ klopft, laut }) => (
-  <Blick quer={[960, 560, 400]} hoch={klopft ? [1010, 560, 700] : [960, 540, 660]}>
-    <Wiesenblick>
-      <Flaeche>
-        <Kabine n={1} x={920} y={1010} mass={2} rot />
-      </Flaeche>
-      {klopft && (
-        <P
-          n="kind-2"
-          x={1165}
-          y={985}
-          basis={920}
-          blick="links"
-          pose={seite({ oberarm_fern: 96, unterarm_fern: 24, hand: 'faust' }, NEUGIER)}
-        />
-      )}
-      {klopft && <Laut x={962} y={505} text="POCH POCH" groesse={26} dreh={-8} />}
-      {laut}
-    </Wiesenblick>
-  </Blick>
-);
+const Rennt = () => {
+  const { film, t } = useSpiel();
+  const flug = (x, y, dreh, i) =>
+    film
+      ? { x: x + 40 * Math.sin(t * 4 + i), y: y - 90 + 70 * t, dreh: dreh + 160 * t }
+      : { x, y, dreh };
+  return (
+    <Blick quer={[1480, 640, 620]} hoch={[1600, 600, 900]}>
+      <Tor runde={1} klo={{ auf: 0.8, innen: undefined }}>
+        <Baer x={1530} y={890} blick="rechts" pose="rennen" />
+        <Staub x={1370} y={898} mass={0.7} />
+        <R.Ticket {...flug(1330, 760, 38, 0)} mass={0.4} />
+        <R.Ticket {...flug(1270, 840, -22, 2)} mass={0.4} />
+      </Tor>
+    </Blick>
+  );
+};
+const Riegel = ({ klopft, laut }) => {
+  const { film, t, zug, ab } = useSpiel();
+  // Ohne Klopfen: Die Tür fällt zu, dann springt der Riegel auf Rot
+  const tuer = klopft
+    ? {}
+    : { innen: film && t < 0.35 ? 'dunkel' : undefined, auf: zug(0.8, 0, 0, 0.32) };
+  const schlaegt = film && t < 1.15 ? 16 * Math.abs(Math.sin(t * 13)) : 0;
+  return (
+    <Blick quer={[960, 560, 400]} hoch={klopft ? [1010, 560, 700] : [960, 540, 660]}>
+      <Wiesenblick>
+        <Flaeche>
+          <Kabine n={1} x={920} y={1010} mass={2} rot={klopft || ab(0.75)} {...tuer} />
+        </Flaeche>
+        {klopft && (
+          <P
+            n="kind-2"
+            x={1165}
+            y={985}
+            basis={920}
+            blick="links"
+            pose={seite({ oberarm_fern: 96, unterarm_fern: 24 + schlaegt, hand: 'faust' }, NEUGIER)}
+          />
+        )}
+        {klopft && <Laut x={962} y={505} text="POCH POCH" groesse={26} dreh={-8} />}
+        {laut}
+      </Wiesenblick>
+    </Blick>
+  );
+};
 
 /** Zweites Klopfen: Das Kind weicht zurück, die Kabine drückt sich durch */
-const Auchmorgen = () => (
-  <Blick quer={[1090, 700, 680]} hoch={[1085, 650, 860]}>
-    <Wiesenblick>
-      <Flaeche>
-        <Kabine n={1} x={960} y={1010} mass={1.2} dreh={-4} rot />
-      </Flaeche>
-      <R.Schwaden x={1088} y={520} mass={0.9} />
-      <R.Schwaden x={1112} y={440} mass={0.6} />
-      <R.Schwaden x={1090} y={1000} mass={0.7} />
-      <R.Schwaden x={846} y={1006} mass={0.6} />
-      <P
-        n="kind-2"
-        x={1250}
-        y={1000}
-        basis={620}
-        blick="links"
-        pose={seite(
-          { rumpf: -9, oberarm_fern: 70, unterarm_fern: 104, oberschenkel_nah: 16 },
-          { ...STAUNEN, winkel: -0.8 },
-        )}
-      />
-    </Wiesenblick>
-  </Blick>
-);
+const Auchmorgen = () => {
+  const { film, t, zug } = useSpiel();
+  const bebt = film ? 1.6 * Math.sin(t * 40) * Math.max(0, 1 - Math.abs(t - 0.5) * 1.6) : 0;
+  return (
+    <Blick quer={[1090, 700, 680]} hoch={[1085, 650, 860]}>
+      <Wiesenblick>
+        <Flaeche>
+          <Kabine n={1} x={960} y={1010} mass={1.2} dreh={-4 + bebt} rot />
+        </Flaeche>
+        <R.Schwaden x={1088} y={520} mass={0.9} />
+        <R.Schwaden x={1112} y={440} mass={0.6} />
+        <R.Schwaden x={1090} y={1000} mass={0.7} />
+        <R.Schwaden x={846} y={1006} mass={0.6} />
+        <P
+          n="kind-2"
+          x={zug(1175, 1250, 0.4, 1.2)}
+          y={1000}
+          basis={620}
+          blick="links"
+          pose={seite(
+            { rumpf: -9, oberarm_fern: 70, unterarm_fern: 104, oberschenkel_nah: 16 },
+            { ...STAUNEN, winkel: -0.8 },
+          )}
+        />
+      </Wiesenblick>
+    </Blick>
+  );
+};
 /** Drittes Bild vom Klo, ohne Worte */
-const Voegel = () => (
-  <Blick quer={[1615, 670, 335]} hoch={[1638, 650, 480]}>
-    <Tor runde={6} stelle={0.4} voll={false} klo={{ rot: true }}>
-      <R.Schwaden x={1744} y={650} mass={0.8} />
-      <R.Schwaden x={1700} y={600} mass={0.55} />
-      <R.Vogel x={1590} y={668} mass={0.62} dreh={-62} />
-      <R.Vogel x={1690} y={735} mass={0.62} dreh={172} kleid="#5c5148" bauch="#c9b48e" />
-      <R.Feder x={1650} y={630} mass={0.6} dreh={-20} />
-      <R.Feder x={1622} y={735} mass={0.5} dreh={35} />
-    </Tor>
-  </Blick>
-);
+const Voegel = () => {
+  const { zug, film, t } = useSpiel();
+  return (
+    <Blick quer={[1615, 670, 335]} hoch={[1638, 650, 480]}>
+      <Tor runde={6} stelle={0.4} voll={false} klo={{ rot: true }}>
+        <R.Schwaden x={1744} y={650} mass={0.8} />
+        <R.Schwaden x={1700} y={600} mass={0.55} />
+        <R.Vogel x={1590} y={668} mass={0.62} dreh={zug(0, -62, 0.25, 0.5)} />
+        <R.Vogel
+          x={1690}
+          y={zug(668, 735, 0.55, 0.85)}
+          mass={0.62}
+          dreh={zug(0, 172, 0.5, 0.85)}
+          kleid="#5c5148"
+          bauch="#c9b48e"
+        />
+        <R.Feder
+          x={1650 + (film ? 12 * Math.sin(t * 5) : 0)}
+          y={film ? 600 + 34 * t : 630}
+          mass={0.6}
+          dreh={-20}
+        />
+        <R.Feder x={1622} y={film ? 690 + 40 * t : 735} mass={0.5} dreh={35} />
+      </Tor>
+    </Blick>
+  );
+};
 
 /* ---------- 2. Bühne ---------- */
 
 const Pfff = () => (
   <Blick quer={[960, 560, 1000]} hoch={[470, 560, 1060]}>
     <Buehne>
-      <Kaputt x={312} dreh={-9} />
-      <Laut x={205} y={800} text="pfff" groesse={58} dreh={-10} />
+      <Kaputt x={312} dreh={-9} ab={1.5} />
+      <Laut ab={1.5} x={205} y={800} text="pfff" groesse={58} dreh={-10} />
       <Publikum reihen={[1, 2, 3]} />
     </Buehne>
   </Blick>
@@ -304,8 +360,8 @@ const Pfff = () => (
 const BoxNah = () => (
   <Blick quer={[330, 880, 300]} hoch={[312, 860, 430]}>
     <Leer>
-      <Kaputt x={312} dreh={-9} />
-      <Laut x={360} y={850} text="pf…" groesse={38} dreh={8} />
+      <Kaputt x={312} dreh={-9} sackt={0.24} />
+      <Laut ab={0.5} x={360} y={850} text="pf…" groesse={38} dreh={8} />
     </Leer>
   </Blick>
 );
@@ -329,8 +385,8 @@ const AlleLinks = () => (
 const BoxRechts = () => (
   <Blick quer={[1560, 860, 340]} hoch={[1560, 850, 460]}>
     <Leer>
-      <Kaputt x={1612} dreh={10} />
-      <Laut x={1440} y={830} text="PFFF" groesse={52} dreh={-6} />
+      <Kaputt x={1612} dreh={10} ab={0.45} sackt={0.12} />
+      <Laut ab={0.45} x={1440} y={830} text="PFFF" groesse={52} dreh={-6} />
     </Leer>
   </Blick>
 );
@@ -384,7 +440,7 @@ const Unbesetzt = () => (
   </Blick>
 );
 const Bitte = () => (
-  <Blick quer={[760, 740, 460]} hoch={[840, 700, 720]}>
+  <Blick quer={[760, 775, 460]} hoch={[840, 700, 720]}>
     <Tor still runde={1} stelle={0.97}>
       <P
         n="saengerin"
@@ -421,16 +477,51 @@ const Warum = () => (
     </Tor>
   </Blick>
 );
-const Gelaechter = () => (
-  <Blick quer={[630, 840, 310]} hoch={[680, 840, 560]}>
-    <Tor still runde={1} stelle={0.97}>
-      <Klein x={745} y={915} bild="laut_a" dreh={8} />
-      <Breit x={505} y={930} bild="mund_a" dreh={-5} />
-      <Laut x={752} y={808} text="HEHE" groesse={24} dreh={-10} />
-      <Laut x={372} y={800} text="HÖ HÖ" groesse={30} dreh={-6} />
-    </Tor>
-  </Blick>
-);
+const Gelaechter = () => {
+  const { film, t } = useSpiel();
+  // Erst Stille, dann lacht der kleine zwei Sekunden, der breite fünf
+  const lacht = (von, bis) => film && t > von && t < bis;
+  const [k, b] = [lacht(1.15, 3.15), lacht(1.6, 6.55)];
+  const takt = (n) => Math.floor(t * n) % 2;
+  const klein = !film
+    ? 'laut_a'
+    : k
+      ? ['laut_a', 'laut_e'][takt(9)]
+      : t < 1.2
+        ? 'selbstzufrieden_vorn'
+        : t < 4
+          ? 'selbstzufrieden_halb_links'
+          : 'beleidigt_halb_links';
+  const breit = !film
+    ? 'mund_a'
+    : b
+      ? ['mund_a', 'mund_o'][takt(5.5)]
+      : t < 1.6
+        ? 'ratlos_halb_rechts'
+        : 'gelangweilt_vorn';
+  return (
+    <Blick quer={[630, 840, 310]} hoch={[680, 840, 560]}>
+      <Tor still runde={1} stelle={0.97}>
+        <Klein
+          x={745}
+          y={915}
+          bild={klein}
+          dreh={film ? (k ? 6 * Math.sin(t * 18) : 0) : 8}
+          quetsch={k ? 1 + 0.06 * Math.sin(t * 36) : 1}
+        />
+        <Breit
+          x={505}
+          y={930}
+          bild={breit}
+          dreh={film ? (b ? 4 * Math.sin(t * 11) : 0) : -5}
+          quetsch={b ? 1 + 0.06 * Math.sin(t * 22) : 1}
+        />
+        <Laut ab={1.2} bis={3.1} takt={0.8} x={752} y={808} text="HEHE" groesse={24} dreh={-10} />
+        <Laut ab={1.7} bis={6.4} takt={1.1} x={372} y={800} text="HÖ HÖ" groesse={30} dreh={-6} />
+      </Tor>
+    </Blick>
+  );
+};
 
 /* ---------- 3. Bestellung ---------- */
 
@@ -501,13 +592,25 @@ const Erleichtert = () => (
     </Hinten>
   </Blick>
 );
-const Kippen = () => (
-  <Blick quer={[1080, 690, 250]} hoch={[1110, 632, 300]}>
-    <Hinten>
-      <Halbkreis miene={[EKEL, EKEL, { ...STAUNEN, winkel: -1 }, FREUDE, SELIG]} />
-    </Hinten>
-  </Blick>
-);
+const Kippen = () => {
+  const { film, t } = useSpiel();
+  const ziel = [EKEL, EKEL, { ...STAUNEN, winkel: -1 }, FREUDE, SELIG];
+  const kippt = (_, i) =>
+    film
+      ? t > 0.4 + i * 0.18 && i < 4
+        ? [...ziel.slice(0, 3), EKEL][i]
+        : i % 2
+          ? FREUDE
+          : SELIG
+      : ziel[i];
+  return (
+    <Blick quer={[1080, 690, 250]} hoch={[1110, 632, 300]}>
+      <Hinten>
+        <Halbkreis miene={ziel.map(kippt)} />
+      </Hinten>
+    </Blick>
+  );
+};
 const Drauf = () => (
   <Blick quer={[700, 710, 300]} hoch={[690, 720, 600]}>
     <Hinten>
@@ -528,33 +631,45 @@ const Drauf = () => (
 
 /* ---------- 4. Der erste Gast ---------- */
 
-const Wichtig = () => (
-  <Blick quer={[690, 760, 420]} hoch={[680, 740, 620]}>
-    <Tor runde={3} stelle={0.72}>
-      <Steht bild="selbstzufrieden_vorn" quetsch={1.18} />
-      <Breit x={875} y={935} bild="stimmt_zu_halb_links" />
-    </Tor>
-  </Blick>
-);
-const Stempeln = () => (
-  <Blick quer={[850, 745, 440]} hoch={[920, 760, 600]}>
-    <Tor runde={3} stelle={0.6}>
-      <Steht bild="meckert_halb_rechts" />
-      <Breit x={880} y={950} bild="stimmt_zu_halb_rechts" quetsch={0.9} />
-      <P
-        n="crew-1"
-        x={1052}
-        y={962}
-        blick="links"
-        pose={seite(
-          { kopf: 6, oberarm_fern: 34, unterarm_fern: 26, hand_form_fern: 'offen' },
-          EKEL,
-        )}
-      />
-      <Laut x={905} y={778} text="SCHMATZ" groesse={26} dreh={-7} />
-    </Tor>
-  </Blick>
-);
+const Wichtig = () => {
+  const { zug } = useSpiel();
+  return (
+    <Blick quer={[690, 760, 420]} hoch={[680, 740, 620]}>
+      <Tor runde={3} stelle={0.72}>
+        <Steht bild="selbstzufrieden_vorn" quetsch={zug(0.92, 1.18, 0.2, 1.1)} />
+        <Breit x={875} y={935} bild="stimmt_zu_halb_links" />
+      </Tor>
+    </Blick>
+  );
+};
+const Stempeln = () => {
+  const { film, t } = useSpiel();
+  const druck = film ? Math.max(0, 1 - Math.abs(t - 2.2) / 0.28) : 0;
+  return (
+    <Blick quer={[850, 745, 440]} hoch={[920, 760, 600]}>
+      <Tor runde={3} stelle={0.6}>
+        <Steht bild="meckert_halb_rechts" />
+        <Breit x={880} y={950} bild="stimmt_zu_halb_rechts" quetsch={0.9 - 0.24 * druck} />
+        <P
+          n="crew-1"
+          x={1052}
+          y={962}
+          blick="links"
+          pose={seite(
+            {
+              kopf: 6,
+              oberarm_fern: 34 - 8 * druck,
+              unterarm_fern: 26 - 12 * druck,
+              hand_form_fern: 'offen',
+            },
+            EKEL,
+          )}
+        />
+        <Laut ab={2.2} x={905} y={778} text="SCHMATZ" groesse={26} dreh={-7} />
+      </Tor>
+    </Blick>
+  );
+};
 const Abdruck = () => (
   <Blick quer={[1010, 660, 300]} hoch={[1010, 660, 400]}>
     <Tor runde={3} ohneTrecker>
@@ -571,15 +686,24 @@ const Abdruck = () => (
     </Tor>
   </Blick>
 );
-const Auftritt = () => (
-  <Blick quer={[640, 660, 760]} hoch={[560, 600, 960]}>
-    <Tor runde={3} stelle={0.72} funde>
-      <Fan blick="rechts" pose="schritt" x={400} />
-      <Steht bild="gelangweilt_halb_links" />
-      <Breit x={875} y={935} bild="gelangweilt_halb_links" />
-    </Tor>
-  </Blick>
-);
+const Auftritt = () => {
+  const { film, t, zug } = useSpiel();
+  const da = 1.35;
+  return (
+    <Blick quer={[640, 660, 760]} hoch={[560, 600, 960]}>
+      <Tor runde={3} stelle={0.72} funde>
+        <Fan
+          blick="rechts"
+          pose={film && t > da ? seite({}, FREUDE) : 'schritt'}
+          lauf={0}
+          x={film ? Math.min(400, 400 + (t - da) * 170) : 400}
+        />
+        <Steht bild="gelangweilt_halb_links" quetsch={zug(0.95, 1.08, 1.1, 1.4, 1)} />
+        <Breit x={875} y={935} bild="gelangweilt_halb_links" />
+      </Tor>
+    </Blick>
+  );
+};
 const Billett = () => (
   <Blick quer={[440, 640, 270]} hoch={[430, 650, 430]}>
     <Tor runde={3} stelle={0.72} ohneTrecker>
@@ -601,14 +725,17 @@ const Bulldog = ({ runde = 3, stelle = 0.72, mitBauer }) => (
     </Tor>
   </Blick>
 );
-const WatRedet = () => (
-  <Blick quer={[760, 830, 300]} hoch={[770, 810, 480]}>
-    <Tor runde={3}>
-      <Steht bild="ratlos_halb_rechts" />
-      <Breit x={875} y={935} bild="ratlos_halb_links" />
-    </Tor>
-  </Blick>
-);
+const WatRedet = () => {
+  const dreht = useSpiel().bis(0.75);
+  return (
+    <Blick quer={[760, 830, 300]} hoch={[770, 810, 480]}>
+      <Tor runde={3}>
+        <Steht bild={dreht ? 'gelangweilt_halb_links' : 'ratlos_halb_rechts'} />
+        <Breit x={875} y={935} bild="ratlos_halb_links" />
+      </Tor>
+    </Blick>
+  );
+};
 const Baendchen = () => (
   <Blick quer={[670, 760, 200]} hoch={[670, 760, 320]}>
     <Tor runde={3} ohneTrecker>
@@ -623,6 +750,7 @@ const Welches = () => (
         x={400}
         y={1120}
         basis={760}
+        arme={false}
         pose={tut(
           { ...GESTE.frei, oberarm_links: 86, unterarm_links: 0 },
           { ...FREUDE, braue: 0.8, blick_x: 0.8 },
@@ -644,7 +772,7 @@ const ZeigTicket = () => (
 );
 const Goldfischsatz = () => (
   <Blick quer={[500, 655, 230]} hoch={[480, 670, 380]}>
-    <Tor runde={3} stelle={0.4}>
+    <Tor runde={3} ohneTrecker>
       <Fan
         blick="rechts"
         pose={seite(
@@ -687,19 +815,59 @@ const Kolleg = () => (
     </Tor>
   </Blick>
 );
-const Tobt = ({ runde = 3 }) => (
-  <Blick quer={[600, 740, 460]} hoch={[610, 720, 820]}>
-    <Tor runde={runde} stelle={0.97}>
-      <Fan pose={tut(GESTE.frei, { ...NEUGIER, winkel: 0.8 }, 0.7, 7)} />
-      <R.Kiste x={KISTE[0]} y={KISTE[1]} mass={0.94} dreh={-7} />
-      <Klein x={676} y={816} bild="laut_e" mass={0.5} dreh={9} />
-      <Breit x={890} y={935} bild="ertappt_halb_links" />
-      <Laut x={712} y={690} text="KRRZZ" groesse={36} farbe="#E42441" dreh={-12} />
-      <Laut x={540} y={715} text="PIEP" groesse={28} farbe="#E9B628" dreh={-16} />
-      <Laut x={745} y={750} text="PIIEP" groesse={26} farbe="#E9B628" dreh={9} />
-    </Tor>
-  </Blick>
-);
+const Tobt = ({ runde = 3 }) => {
+  const { film, t } = useSpiel();
+  const wut = film ? Math.min(1, Math.max(0, (t - 0.25) * 4)) : 0;
+  const w = (n) => wut * Math.sin(t * n);
+  const mund = film ? ['laut_e', 'laut_a', 'laut_o', 'mund_i'][Math.floor(t * 9) % 4] : 'laut_e';
+  return (
+    <Blick quer={[600, 740, 460]} hoch={[610, 720, 820]}>
+      <Tor runde={runde} stelle={0.97}>
+        <Fan pose={tut(GESTE.frei, { ...NEUGIER, winkel: 0.8 }, 0.7, 7)} />
+        <R.Kiste x={KISTE[0]} y={KISTE[1]} mass={0.94} dreh={film ? 7 * w(13) : -7} />
+        <Klein
+          x={676 + 6 * w(47)}
+          y={816 - 14 * Math.abs(w(13))}
+          bild={mund}
+          mass={0.5}
+          dreh={film ? 11 * w(13) : 9}
+          quetsch={1 + 0.09 * w(26)}
+        />
+        <Breit x={890} y={935} bild="ertappt_halb_links" />
+        <Laut
+          x={712}
+          y={690}
+          text="KRRZZ"
+          ab={0.3}
+          takt={1.3}
+          groesse={36}
+          farbe="#E42441"
+          dreh={-12}
+        />
+        <Laut
+          x={540}
+          y={715}
+          text="PIEP"
+          ab={0.8}
+          takt={1.1}
+          groesse={28}
+          farbe="#E9B628"
+          dreh={-16}
+        />
+        <Laut
+          x={745}
+          y={750}
+          text="PIIEP"
+          ab={1.4}
+          takt={1.4}
+          groesse={26}
+          farbe="#E9B628"
+          dreh={9}
+        />
+      </Tor>
+    </Blick>
+  );
+};
 
 /* ---------- 5. Musikhaus Klomann ---------- */
 
@@ -752,6 +920,7 @@ const SchwabeSchreibt = () => (
       <Kram />
       <H
         Wer={Schwabe}
+        arme={false}
         x={760}
         y={910}
         basis={640}
@@ -773,32 +942,46 @@ const SchwabeSchreibt = () => (
     </Halle>
   </Blick>
 );
-const BestellungNah = () => (
-  <Blick quer={[960, 560, 520]} hoch={[960, 560, 620]}>
-    <Halle>
-      <Teil x={960} y={560}>
-        <path d="M-1000 -30L1000 -60V600H-1000Z" fill="#8d673e" {...strich} />
-        <path
-          d="M-900 120Q-300 96 320 122T980 110M-980 240Q-300 262 300 236T990 250"
-          fill="none"
-          stroke="#6b4a2c"
-          strokeWidth={6}
+const BestellungNah = () => {
+  const { zug, film, t } = useSpiel();
+  const zahl = film ? Math.min(4, 2 + Math.floor(t / 0.45)) : 4;
+  return (
+    <Blick quer={[960, 560, 520]} hoch={[960, 560, 620]}>
+      <Halle>
+        <Teil x={960} y={560}>
+          <path d="M-1000 -30L1000 -60V600H-1000Z" fill="#8d673e" {...strich} />
+          <path
+            d="M-900 120Q-300 96 320 122T980 110M-980 240Q-300 262 300 236T990 250"
+            fill="none"
+            stroke="#6b4a2c"
+            strokeWidth={6}
+          />
+        </Teil>
+        <R.Zettel
+          x={960}
+          y={570}
+          dreh={-4}
+          mass={1.5}
+          zeilen={[
+            ['2 Boxa'],
+            ['Pizza mit Majo', -2],
+            ['Honigkuacha', 1],
+            ['’S PRESSIERT!', -3],
+          ].slice(0, zahl)}
         />
-      </Teil>
-      <R.Zettel
-        x={960}
-        y={570}
-        dreh={-4}
-        mass={1.5}
-        zeilen={[['2 Boxa'], ['Pizza mit Majo', -2], ['Honigkuacha', 1], ['’S PRESSIERT!', -3]]}
-      />
-      <Teil x={1310} y={700} dreh={-32} mass={1.4}>
-        <path d="M-10 -100L10 -100L10 60L0 86L-10 60Z" fill="#E9B628" {...strich} />
-        <path d="M-10 60L10 60L0 86Z" fill="#efe3c0" {...duenn} />
-      </Teil>
-    </Halle>
-  </Blick>
-);
+        <Teil
+          x={zug(1180, 1310, 0.95, 1.2)}
+          y={zug(640, 700, 0.3, 1.2) + (film && t < 0.95 ? 7 * Math.sin(t * 40) : 0)}
+          dreh={-32}
+          mass={1.4}
+        >
+          <path d="M-10 -100L10 -100L10 60L0 86L-10 60Z" fill="#E9B628" {...strich} />
+          <path d="M-10 60L10 60L0 86Z" fill="#efe3c0" {...duenn} />
+        </Teil>
+      </Halle>
+    </Blick>
+  );
+};
 const BerlinerRuft = () => (
   <Blick quer={[1000, 560, 380]} hoch={[1010, 590, 560]}>
     <Halle>
@@ -840,6 +1023,7 @@ const Schulterzucken = () => (
       <Kram />
       <H
         Wer={Bayerin}
+        arme={false}
         x={960}
         y={920}
         basis={660}
@@ -864,54 +1048,74 @@ const Schulterzucken = () => (
     </Halle>
   </Blick>
 );
-const Fliessband = () => (
-  <Blick quer={[960, 660, 740]} hoch={[1180, 620, 1040]}>
-    <Halle>
-      <Kram />
-      <R.Karton x={560} y={830} b={380} h={320} t={90} />
-      <R.Schwaden x={345} y={600} mass={0.9} farbe="#c7ccc4" tief="#8d9698" />
-      <Laut x={330} y={440} text="SCHNAUF" groesse={42} dreh={-6} />
-      <R.Karton x={1030} y={822} b={250} h={220} t={60} dreh={5} />
-      <Laut x={960} y={510} text="RUCK" groesse={40} dreh={8} />
-      <R.Karton x={1400} y={830} b={130} h={100} t={36} />
-      <R.Schwaden x={1420} y={690} mass={0.8} />
-      <K.Band y={866} />
-    </Halle>
-  </Blick>
-);
-const ZweiKartons = () => (
-  <Blick quer={[1250, 700, 460]} hoch={[1060, 710, 560]}>
-    <Halle>
-      <Kram />
-      <R.Karton x={1050} y={806} b={250} h={220} t={60} dreh={-8} />
-      <Laut x={1215} y={545} text="HÜPF" groesse={34} dreh={-10} />
-      <R.Karton x={1470} y={830} b={150} h={112} t={40} />
-      <R.Schwaden x={1500} y={675} mass={0.9} />
-      <R.Schwaden x={1430} y={640} mass={0.5} />
-      <K.Band y={866} />
-    </Halle>
-  </Blick>
-);
-const KlappeZu = () => (
-  <Blick quer={[960, 560, 800]} hoch={[960, 540, 1000]}>
-    <Halle>
-      <R.Heck
-        x={960}
-        y={1000}
-        mass={1.25}
-        offen={0.72}
-        darin={
-          <g>
-            <R.Karton x={-90} y={-130} b={220} h={190} t={44} />
-            <R.Karton x={108} y={-130} b={124} h={104} t={30} />
-            <R.Karton x={106} y={-238} b={86} h={60} t={22} />
-          </g>
-        }
-      />
-      <Laut x={830} y={392} text="WUMMS" groesse={64} dreh={-7} />
-    </Halle>
-  </Blick>
-);
+const Fliessband = () => {
+  const { film, t, m } = useSpiel();
+  const vor = 55 * m;
+  const atem = film ? 8 * Math.sin(t * 5) : 0;
+  const ruck = film ? 12 * Math.max(0, Math.sin(t * 7)) : 0;
+  return (
+    <Blick quer={[960, 660, 740]} hoch={[1180, 620, 1040]}>
+      <Halle>
+        <Kram />
+        <R.Karton x={560 + vor} y={830} b={380 + atem} h={320 + atem} t={90} />
+        <R.Schwaden x={345 + vor} y={600} mass={0.9} farbe="#c7ccc4" tief="#8d9698" />
+        <Laut x={330} y={440} text="SCHNAUF" groesse={42} dreh={-6} />
+        <R.Karton x={1030 + vor + ruck} y={822 - ruck} b={250} h={220} t={60} dreh={5 - ruck / 2} />
+        <Laut x={960} y={510} ab={0.7} text="RUCK" groesse={40} dreh={8} />
+        <R.Karton x={1400 + vor} y={830} b={130} h={100} t={36} />
+        <R.Schwaden x={1420 + vor} y={690} mass={0.8} />
+        <K.Band y={866} />
+      </Halle>
+    </Blick>
+  );
+};
+const ZweiKartons = () => {
+  const { film, t, m } = useSpiel();
+  const hub = film ? Math.abs(Math.sin(t * 4.6)) : 0.3;
+  return (
+    <Blick quer={[1250, 700, 460]} hoch={[1060, 710, 560]}>
+      <Halle>
+        <Kram />
+        <R.Karton
+          x={1050 + 70 * m}
+          y={830 - 80 * hub}
+          b={250}
+          h={220}
+          t={60}
+          dreh={film ? 10 * Math.sin(t * 4.6) : -8}
+        />
+        <Laut takt={0.68} x={1215} y={545} text="HÜPF" groesse={34} dreh={-10} />
+        <R.Karton x={1470} y={830} b={150} h={112} t={40} />
+        <R.Schwaden x={1500} y={675} mass={0.9} />
+        <R.Schwaden x={1430} y={640} mass={0.5} />
+        <K.Band y={866} />
+      </Halle>
+    </Blick>
+  );
+};
+const KlappeZu = () => {
+  const { zug } = useSpiel();
+  return (
+    <Blick quer={[960, 560, 800]} hoch={[960, 540, 1000]} beben={[0.7, 0.4, 10]}>
+      <Halle>
+        <R.Heck
+          x={960}
+          y={1000}
+          mass={1.25}
+          offen={zug(1, 0, 0.35, 0.7, 0.72)}
+          darin={
+            <g>
+              <R.Karton x={-90} y={-130} b={220} h={190} t={44} />
+              <R.Karton x={108} y={-130} b={124} h={104} t={30} />
+              <R.Karton x={106} y={-238} b={86} h={60} t={22} />
+            </g>
+          }
+        />
+        <Laut x={830} y={392} text="WUMMS" ab={0.68} groesse={64} dreh={-7} />
+      </Halle>
+    </Blick>
+  );
+};
 
 /* ---------- 6. Komische Schuhe ---------- */
 
@@ -957,22 +1161,26 @@ const ZweiStueck = () => (
     </Tor>
   </Blick>
 );
-const FuenfPaar = () => (
-  <Blick quer={[900, 800, 400]} hoch={[800, 780, 640]}>
-    <Tor runde={4} ohneTrecker>
-      <K.Ort>
-        <R.Beine
-          x={420}
-          y={925}
-          mass={0.92}
-          hosen={['#6B5B3E', '#47698F', '#7a1a5a', '#2f6f4a', '#8d9698']}
-        />
-      </K.Ort>
-      <Klein x={690} y={985} bild="gelangweilt_halb_links" mass={0.34} />
-      <Breit x={905} y={990} bild="gelangweilt_halb_links" mass={0.38} />
-    </Tor>
-  </Blick>
-);
+const FuenfPaar = () => {
+  const { film, t, m } = useSpiel();
+  return (
+    <Blick quer={[900, 800, 400]} hoch={[800, 780, 640]}>
+      <Tor runde={4} ohneTrecker>
+        <K.Ort>
+          <R.Beine
+            x={420 + 150 * m}
+            y={925}
+            mass={0.92}
+            schritt={film ? Math.cos(t * 5.2) : 1}
+            hosen={['#6B5B3E', '#47698F', '#7a1a5a', '#2f6f4a', '#8d9698']}
+          />
+        </K.Ort>
+        <Klein x={690} y={985} bild="gelangweilt_halb_links" mass={0.34} />
+        <Breit x={905} y={990} bild="gelangweilt_halb_links" mass={0.38} />
+      </Tor>
+    </Blick>
+  );
+};
 const Fremder = () => (
   <Blick quer={[700, 780, 380]} hoch={[620, 760, 640]}>
     <Tor runde={4} stelle={0.4}>
@@ -982,47 +1190,82 @@ const Fremder = () => (
     </Tor>
   </Blick>
 );
-const MaeherKommt = () => (
-  <Blick quer={[660, 760, 520]} hoch={[545, 740, 680]}>
-    <Tor runde={4} ohneTrecker>
-      <Steht bild="ertappt_halb_links" mass={0.28} />
-      <Breit x={900} y={935} bild="panik_halb_links" />
-      <Element name="aufsitzmaeher-hinten" zeit="tag" x={440} y={1010} mass={3} />
-      <Laut x={330} y={685} text="BRRRUMM" groesse={44} farbe="#E42441" dreh={-7} />
-    </Tor>
-  </Blick>
-);
-const Bibbert = () => (
-  <Blick quer={[668, 800, 150]} hoch={[668, 800, 240]}>
-    <Tor runde={4} stelle={0.4}>
-      <Klein x={662} y={OBEN + 2} bild="ertappt_vorn" mass={0.3} quetsch={0.85} />
-      <Klein x={672} y={OBEN} bild="ertappt_vorn" mass={0.3} quetsch={0.85} />
-      <R.Kiste x={KISTE[0]} y={KISTE[1]} mass={0.94} />
-      <Teil x={736} y={770}>
-        {[
-          [0, 0, 7],
-          [22, -12, 5],
-          [38, 4, 4],
-        ].map(([x, y, r]) => (
-          <path
-            key={x}
-            d={`M${x - r} ${y}q${r} ${-r * 1.5} ${2 * r} 0q-${r} ${r * 1.5} -${2 * r} 0`}
-            fill="#b4b6ae"
-            {...duenn}
-            strokeWidth={2}
-          />
-        ))}
-      </Teil>
-    </Tor>
-  </Blick>
-);
-const MaeherGesicht = () => (
-  <Blick quer={[960, 760, 400]} hoch={[960, 750, 660]}>
-    <Tor runde={4} ohneTrecker>
-      <Element name="aufsitzmaeher-vorn" zeit="tag" x={960} y={960} mass={3.9} />
-    </Tor>
-  </Blick>
-);
+const MaeherKommt = () => {
+  const { film, t, zug } = useSpiel();
+  const kommt = zug(0, 1, 0, 1.3);
+  return (
+    <Blick quer={[660, 760, 520]} hoch={[545, 740, 680]}>
+      <Tor runde={4} ohneTrecker>
+        <Steht
+          bild="ertappt_halb_links"
+          mass={zug(0.42, 0.28, 0.5, 1)}
+          zittert={film && t > 0.8 ? 2 : 0}
+        />
+        <Breit x={900} y={935} bild="panik_halb_links" />
+        <Element
+          name="aufsitzmaeher-hinten"
+          zeit="tag"
+          x={440}
+          y={1180 - 170 * kommt}
+          mass={3.5 - 0.5 * kommt}
+        />
+        <Laut x={330} y={685} ab={0.5} text="BRRRUMM" groesse={44} farbe="#E42441" dreh={-7} />
+      </Tor>
+    </Blick>
+  );
+};
+const Bibbert = () => {
+  const { film, t } = useSpiel();
+  const fliegt = film ? 16 * (t % 1.4) : 0;
+  return (
+    <Blick quer={[668, 800, 150]} hoch={[668, 800, 240]}>
+      <Tor runde={4} stelle={0.4}>
+        {!film && <Klein x={662} y={OBEN + 2} bild="ertappt_vorn" mass={0.3} quetsch={0.85} />}
+        <Klein
+          x={film ? 667 : 672}
+          y={OBEN}
+          bild="ertappt_vorn"
+          mass={0.3}
+          quetsch={0.85}
+          zittert={4}
+        />
+        <R.Kiste x={KISTE[0]} y={KISTE[1]} mass={0.94} />
+        <Teil x={736 + fliegt} y={770 - fliegt * 0.7}>
+          {[
+            [0, 0, 7],
+            [22, -12, 5],
+            [38, 4, 4],
+          ].map(([x, y, r]) => (
+            <path
+              key={x}
+              d={`M${x - r} ${y}q${r} ${-r * 1.5} ${2 * r} 0q-${r} ${r * 1.5} -${2 * r} 0`}
+              fill="#b4b6ae"
+              {...duenn}
+              strokeWidth={2}
+            />
+          ))}
+        </Teil>
+      </Tor>
+    </Blick>
+  );
+};
+const MaeherGesicht = () => {
+  const { film, t } = useSpiel();
+  const heult = film ? Math.max(0, Math.sin(t * 2.6)) : 0;
+  return (
+    <Blick quer={[960, 760, 400]} hoch={[960, 750, 660]}>
+      <Tor runde={4} ohneTrecker>
+        <Element
+          name="aufsitzmaeher-vorn"
+          zeit="tag"
+          x={960 + 5 * heult * Math.sin(t * 83)}
+          y={960 + 3 * heult * Math.sin(t * 61)}
+          mass={3.9 + 0.12 * heult}
+        />
+      </Tor>
+    </Blick>
+  );
+};
 const GuderOnkel = ({ satz = 1 }) => (
   <Blick
     quer={satz === 1 ? [440, 760, 460] : [490, 640, 200]}
@@ -1070,22 +1313,30 @@ const GsaelzBrot = ({ ...ort }) => (
     />
   </Teil>
 );
-const BrotAngebot = () => (
-  <Blick quer={[670, 775, 400]} hoch={[620, 760, 700]}>
-    <Tor runde={4} stelle={0.1}>
-      <Fan
-        x={440}
-        y={960}
-        basis={460}
-        blick="rechts"
-        pose={seite({ oberarm_fern: 60, unterarm_fern: 12, oberkoerper: -5 }, FREUDE)}
-      />
-      <Steht x={735} bild="ertappt_halb_links" />
-      <Breit x={905} y={935} bild="mund_a" />
-      <GsaelzBrot x={572} y={722} mass={0.62} dreh={-6} />
-    </Tor>
-  </Blick>
-);
+const BrotAngebot = () => {
+  const { zug } = useSpiel();
+  const reicht = zug(-1, 0, 0.1, 0.9);
+  return (
+    <Blick quer={[670, 775, 400]} hoch={[620, 760, 700]}>
+      <Tor runde={4} stelle={0.1}>
+        <Fan
+          arme={false}
+          x={440}
+          y={960}
+          basis={460}
+          blick="rechts"
+          pose={seite(
+            { oberarm_fern: 60 + 26 * reicht, unterarm_fern: 12, oberkoerper: -5 },
+            FREUDE,
+          )}
+        />
+        <Steht x={735} bild="ertappt_halb_links" />
+        <Breit x={905} y={935} bild="mund_a" />
+        <GsaelzBrot x={572 + 36 * reicht} y={722 - 36 * reicht} mass={0.62} dreh={-6} />
+      </Tor>
+    </Blick>
+  );
+};
 const Meins = () => (
   <Blick quer={[735, 790, 190]} hoch={[735, 790, 300]}>
     <Tor runde={4} stelle={0.1}>
@@ -1098,33 +1349,39 @@ const Meins = () => (
   </Blick>
 );
 /** Der goldene Krümel im Fell; an: Er leuchtet */
-const Goldkrume = ({ an, ...ort }) => (
-  <Teil {...ort}>
-    {an && (
-      <g fill="#fff3c4" stroke={L} strokeWidth={1.6}>
-        {[0, 60, 120, 180, 240, 300].map((w) => (
-          <path key={w} transform={`rotate(${w})`} d="M-3.4 -16L0 -34L3.4 -16Z" />
-        ))}
-      </g>
-    )}
-    <path
-      d="M-11 2Q-12 -9 -2 -11Q10 -12 12 -1Q10 11 0 11Q-9 10 -11 2Z"
-      fill="#E9B628"
-      {...duenn}
-      strokeWidth={2.4}
-    />
-    <path d="M-5 -4L2 -7" stroke="#fbe9a6" strokeWidth={3} strokeLinecap="round" />
-  </Teil>
-);
-const Kruemelnah = () => (
-  <Blick quer={[748, 775, 105]} hoch={[765, 775, 200]}>
-    <Tor runde={4} stelle={0.1}>
-      <Steht x={735} bild="selbstzufrieden_vorn" mass={0.46} />
-      <Goldkrume x={722} y={752} mass={0.6} />
-      <Laut x={782} y={742} text="hicks" groesse={13} dreh={-8} />
-    </Tor>
-  </Blick>
-);
+const Goldkrume = ({ an, mass = 1, ...ort }) => {
+  const { film, t } = useSpiel();
+  const leuchtet = film ? 1 + 0.22 * Math.sin(t * 9) : 1;
+  return (
+    <Teil {...ort} mass={mass * (an ? leuchtet : 1)}>
+      {an && (
+        <g fill="#fff3c4" stroke={L} strokeWidth={1.6}>
+          {[0, 60, 120, 180, 240, 300].map((w) => (
+            <path key={w} transform={`rotate(${w})`} d="M-3.4 -16L0 -34L3.4 -16Z" />
+          ))}
+        </g>
+      )}
+      <path
+        d="M-11 2Q-12 -9 -2 -11Q10 -12 12 -1Q10 11 0 11Q-9 10 -11 2Z"
+        fill="#E9B628"
+        {...duenn}
+        strokeWidth={2.4}
+      />
+      <path d="M-5 -4L2 -7" stroke="#fbe9a6" strokeWidth={3} strokeLinecap="round" />
+    </Teil>
+  );
+};
+const Kruemelnah = () => {
+  return (
+    <Blick quer={[748, 775, 105]} hoch={[765, 775, 200]}>
+      <Tor runde={4} stelle={0.1}>
+        <Steht x={735} bild="selbstzufrieden_vorn" mass={0.46} />
+        <Goldkrume x={722} y={752} mass={0.6} />
+        <Laut x={782} y={742} ab={0.8} text="hicks" groesse={13} dreh={-8} />
+      </Tor>
+    </Blick>
+  );
+};
 
 /* ---------- 7. Das Postauto ---------- */
 
@@ -1205,97 +1462,109 @@ const Nichtalle = () => (
     </Tor>
   </Blick>
 );
-const Zerren = () => (
-  <Blick quer={[960, 660, 640]} hoch={[960, 640, 960]}>
-    <Tor runde={5} voll={false} ohneTrecker>
-      <R.Heck
-        x={960}
-        y={860}
-        mass={0.92}
-        darin={
-          <g>
-            <R.Karton x={-95} y={-130} b={190} h={160} t={40} />
-            <R.Karton x={100} y={-130} b={150} h={210} t={40} />
-          </g>
-        }
-      />
-      <R.Karton x={948} y={870} b={230} h={180} t={56} dreh={-5} />
-      <P
-        n="feuerwehrmann"
-        x={800}
-        y={925}
-        basis={430}
-        blick="rechts"
-        pose={{
-          oberkoerper: 10,
-          oberarm_nah: 62,
-          unterarm_nah: 6,
-          oberarm_fern: 70,
-          unterarm_fern: 8,
-          oberschenkel_nah: 26,
-          oberschenkel_fern: -22,
-        }}
-      />
-      <P
-        n="baecker"
-        x={1150}
-        y={925}
-        basis={430}
-        blick="links"
-        pose={{
-          oberkoerper: 10,
-          oberarm_nah: 62,
-          unterarm_nah: 6,
-          oberarm_fern: 70,
-          unterarm_fern: 8,
-          oberschenkel_nah: 26,
-          oberschenkel_fern: -22,
-        }}
-      />
-      <P n="lehrer" x={600} y={960} basis={430} blick="rechts" pose="rennen" />
-      <P n="wirtin" x={1330} y={960} basis={430} blick="links" pose="rennen" />
-      <P n="crew-5" x={480} y={990} basis={440} pose={tut(GESTE.jubel, FREUDE, 0.6)} />
-      <P n="buerger-3" x={1460} y={985} basis={440} pose={tut(GESTE.jubel, FREUDE, -0.6)} />
-    </Tor>
-  </Blick>
-);
-const Getragen = () => (
-  <Blick quer={[900, 640, 560]} hoch={[880, 640, 760]}>
-    <Tor runde={5} stelle={0.4}>
-      <Ort x={680} y={600} dreh={80}>
-        <Postbote
-          licht={TAG}
-          frei
-          basis={400}
-          x={0}
-          y={0}
-          pose={tut(GESTE.winken('links'), { ...STAUNEN, auf: 0.6 })}
+const Zerren = () => {
+  const { film, t } = useSpiel();
+  const zerrt = film ? 16 * Math.sin(t * 6.4) : 0;
+  return (
+    <Blick quer={[960, 660, 640]} hoch={[960, 640, 960]}>
+      <Tor runde={5} voll={false} ohneTrecker>
+        <R.Heck
+          x={960}
+          y={860}
+          mass={0.92}
+          darin={
+            <g>
+              <R.Karton x={-95} y={-130} b={190} h={160} t={40} />
+              <R.Karton x={100} y={-130} b={150} h={210} t={40} />
+            </g>
+          }
         />
-      </Ort>
-      {['crew-1', 'festivalfigur', 'buerger-1', 'tollenfigur'].map((n, i) => (
+        <R.Karton x={948 + zerrt} y={870} b={230} h={180} t={56} dreh={film ? zerrt * 0.4 : -5} />
         <P
-          key={n}
-          n={n}
-          x={700 + i * 92}
-          y={920 + (i % 2) * 14}
+          n="feuerwehrmann"
+          arme={false}
+          x={800 + zerrt}
+          y={925}
+          basis={430}
           blick="rechts"
-          pose={seite(
-            {
-              oberarm_nah: 160,
-              unterarm_nah: 8,
-              oberarm_fern: 158,
-              unterarm_fern: 6,
-              oberschenkel_nah: 24,
-              oberschenkel_fern: -20,
-            },
-            FREUDE,
-          )}
+          pose={{
+            oberkoerper: 10,
+            oberarm_nah: 62,
+            unterarm_nah: 6,
+            oberarm_fern: 70,
+            unterarm_fern: 8,
+            oberschenkel_nah: 26,
+            oberschenkel_fern: -22,
+          }}
         />
-      ))}
-      <R.Karton x={1180} y={925} b={130} h={100} t={34} />
-    </Tor>
-  </Blick>
-);
+        <P
+          n="baecker"
+          arme={false}
+          x={1150 + zerrt}
+          y={925}
+          basis={430}
+          blick="links"
+          pose={{
+            oberkoerper: 10,
+            oberarm_nah: 62,
+            unterarm_nah: 6,
+            oberarm_fern: 70,
+            unterarm_fern: 8,
+            oberschenkel_nah: 26,
+            oberschenkel_fern: -22,
+          }}
+        />
+        <P n="lehrer" x={600} y={960} basis={430} blick="rechts" pose="rennen" />
+        <P n="wirtin" x={1330} y={960} basis={430} blick="links" pose="rennen" />
+        <P n="crew-5" x={480} y={990} basis={440} pose={tut(GESTE.jubel, FREUDE, 0.6)} />
+        <P n="buerger-3" x={1460} y={985} basis={440} pose={tut(GESTE.jubel, FREUDE, -0.6)} />
+      </Tor>
+    </Blick>
+  );
+};
+const Getragen = () => {
+  const { m } = useSpiel();
+  const vor = 120 * m;
+  return (
+    <Blick quer={[900, 640, 560]} hoch={[880, 640, 760]}>
+      <Tor runde={5} stelle={0.4}>
+        <Ort x={680 + vor} y={600 + 5 * Math.sin(m * 9)} dreh={80}>
+          <Postbote
+            licht={TAG}
+            frei
+            basis={400}
+            x={0}
+            y={0}
+            pose={tut(GESTE.winken('links'), { ...STAUNEN, auf: 0.6 })}
+          />
+        </Ort>
+        {['crew-1', 'festivalfigur', 'buerger-1', 'tollenfigur'].map((n, i) => (
+          <P
+            key={n}
+            n={n}
+            x={700 + i * 92}
+            y={920 + (i % 2) * 14}
+            blick="rechts"
+            geht
+            lauf={120}
+            pose={seite(
+              {
+                oberarm_nah: 160,
+                unterarm_nah: 8,
+                oberarm_fern: 158,
+                unterarm_fern: 6,
+                oberschenkel_nah: 24,
+                oberschenkel_fern: -20,
+              },
+              FREUDE,
+            )}
+          />
+        ))}
+        <R.Karton x={1180} y={925} b={130} h={100} t={34} />
+      </Tor>
+    </Blick>
+  );
+};
 const KREIS = [
   'crew-2',
   'buerger-6',
@@ -1306,55 +1575,66 @@ const KREIS = [
   'direktorin',
   'altenpfleger',
 ];
-const Kreiskette = () => (
-  <Blick quer={[900, 650, 700]} hoch={[900, 620, 920]}>
-    <Tor runde={5} stelle={0.4}>
-      {KREIS.map((n, i) => {
-        const w = (i / 8) * Math.PI * 2 - Math.PI / 2;
-        return { n, i, x: 900 + Math.cos(w) * 330, y: 890 + Math.sin(w) * 95, vorn: Math.sin(w) };
-      })
-        .sort((a, b) => a.y - b.y)
-        .map(({ n, i, x, y, vorn }) => (
-          <K.Ort key={n}>
-            <P
-              n={n}
-              x={x}
-              y={y}
-              basis={330 + 60 * (vorn + 1) * 0.6}
-              blick={vorn > 0.9 ? 'hinten' : x > 1000 ? 'links' : x < 800 ? 'rechts' : 'vorn'}
-              pose={
-                x > 1000 || x < 800
-                  ? seite(
-                      { oberarm_nah: 66, unterarm_nah: 30, oberarm_fern: 72, unterarm_fern: 26 },
-                      REDET,
-                    )
-                  : tut(
-                      {
-                        oberarm_links: 40,
-                        unterarm_links: 20,
-                        oberarm_rechts: 40,
-                        unterarm_rechts: 20,
-                      },
-                      FREUDE,
-                    )
-              }
-            />
-            {i % 2 === 0 && (
+const Kreiskette = () => {
+  const { t } = useSpiel();
+  const ort = (i) => {
+    const w = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    return { x: 900 + Math.cos(w) * 330, y: 890 + Math.sin(w) * 95, vorn: Math.sin(w) };
+  };
+  // Die Leute stehen, die Kartons wandern: je Übergabe ein Platz weiter
+  const platz = Math.floor(t / 0.6) + Math.min(1, ((t / 0.6) % 1) * 1.8);
+  const kartons = [0, 2, 4, 6].map((i) => {
+    const { x, y } = ort(i + platz);
+    return { karton: i, x: x + 78 * Math.max(-1, Math.min(1, (900.1 - x) / 60)), y, tief: y + 1 };
+  });
+  return (
+    <Blick quer={[900, 650, 700]} hoch={[900, 620, 920]}>
+      <Tor runde={5} stelle={0.4}>
+        {[...KREIS.map((n, i) => ({ n, ...ort(i), tief: ort(i).y })), ...kartons]
+          .sort((a, b) => a.tief - b.tief)
+          .map(({ n, karton, x, y, vorn }) =>
+            n ? (
+              <P
+                key={n}
+                n={n}
+                x={x}
+                y={y}
+                basis={330 + 60 * (vorn + 1) * 0.6}
+                blick={vorn > 0.9 ? 'hinten' : x > 1000 ? 'links' : x < 800 ? 'rechts' : 'vorn'}
+                pose={
+                  x > 1000 || x < 800
+                    ? seite(
+                        { oberarm_nah: 66, unterarm_nah: 30, oberarm_fern: 72, unterarm_fern: 26 },
+                        REDET,
+                      )
+                    : tut(
+                        {
+                          oberarm_links: 40,
+                          unterarm_links: 20,
+                          oberarm_rechts: 40,
+                          unterarm_rechts: 20,
+                        },
+                        FREUDE,
+                      )
+                }
+              />
+            ) : (
               <R.Karton
-                x={x + (x > 900 ? -78 : 78)}
+                key={`k${karton}`}
+                x={x}
                 y={y - 165}
                 b={96}
                 h={74}
                 t={26}
-                dreh={i * 3 - 8}
+                dreh={karton * 3 - 8}
                 aufdruck={false}
               />
-            )}
-          </K.Ort>
-        ))}
-    </Tor>
-  </Blick>
-);
+            ),
+          )}
+      </Tor>
+    </Blick>
+  );
+};
 const Unboxing = () => (
   <Blick quer={[900, 760, 330]} hoch={[930, 750, 540]}>
     <Tor runde={5} voll={false} ohneTrecker>
@@ -1371,108 +1651,163 @@ const Unboxing = () => (
     </Tor>
   </Blick>
 );
-const Atmet = () => (
-  <Blick quer={[940, 720, 420]} hoch={[985, 680, 860]}>
-    <Tor runde={5} voll={false} ohneTrecker>
-      <R.Postauto x={1500} y={940} mass={0.9} />
-      <R.Karton x={960} y={925} b={300} h={250} t={76} />
-      <P
-        n="baeuerin"
-        x={770}
-        y={930}
-        blick="rechts"
-        pose={seite({ oberkoerper: -18, kopf: -4, oberarm_fern: 70, unterarm_fern: 8 }, STAUNEN)}
-      />
-      <P
-        n="bassistin"
-        x={1230}
-        y={935}
-        pose={tut(GESTE.huefte('rechts'), { ...MUEDE, lid: 0.4 }, -0.7, -5)}
-      />
-      <Laut x={852} y={655} text="HNNF" groesse={34} dreh={-6} />
-    </Tor>
-  </Blick>
-);
-const Hieven = () => (
-  <Blick quer={[960, 600, 960]} hoch={[1250, 600, 1040]}>
-    <Leer>
-      <R.Karton x={900} y={800} b={330} h={270} t={80} dreh={-6} />
-      <B
-        n="crew-1"
-        x={690}
-        blick="rechts"
-        pose={{
-          oberkoerper: -12,
-          oberarm_nah: 80,
-          unterarm_nah: 4,
-          oberarm_fern: 84,
-          unterarm_fern: 4,
-          oberschenkel_nah: 30,
-          oberschenkel_fern: -24,
-        }}
-      />
-      <B
-        n="gitarrist"
-        x={1180}
-        blick="links"
-        pose={{
-          oberkoerper: 8,
-          oberarm_nah: 78,
-          unterarm_nah: 6,
-          oberarm_fern: 82,
-          unterarm_fern: 4,
-        }}
-      />
-      {[
-        ['lehrer', 1440, 690, 28],
-        ['tollenfigur', 1570, 740, 74],
-        ['baecker', 1660, 850, 122],
-      ].map(([n, x, y, dreh]) => (
-        <Ort key={n} x={x} y={y} dreh={dreh}>
-          <F
-            licht={BT}
-            frei
-            n={n}
-            x={0}
-            y={150}
-            basis={360}
-            pose={tut(GESTE.jubel, { ...STAUNEN, auf: 0.7 })}
-          />
-        </Ort>
-      ))}
-      <Publikum reihen={[0, 1, 2, 3]} />
-    </Leer>
-  </Blick>
-);
-const VorsichtGlas = () => (
-  <Blick quer={[680, 830, 340]} hoch={[700, 810, 640]}>
-    <Tor runde={6} stelle={0.72}>
-      <R.Karton x={720} y={935} b={190} h={150} t={48} dreh={-3} />
-      <Breit x={500} y={950} bild="ratlos_halb_rechts" />
-      <Klein x={890} y={930} bild="selbstzufrieden_halb_links" />
-    </Tor>
-  </Blick>
-);
-const Kartonritt = () => (
-  <Blick quer={[720, 750, 500]} hoch={[760, 730, 760]}>
-    <Tor runde={6} stelle={0.72}>
-      <R.Karton x={700} y={925} b={210} h={150} t={50} dreh={4} />
-      <Breit x={722} y={772} bild="selbstzufrieden_halb_links" quetsch={0.86} />
-      <Klein x={925} y={940} bild="ertappt_halb_links" />
-      <Laut x={480} y={900} text="TRAB TRAB" groesse={24} dreh={-4} />
-    </Tor>
-  </Blick>
-);
-const Paeckchen = () => (
-  <Blick quer={[850, 840, 380]} hoch={[780, 830, 620]}>
-    <Tor runde={6} stelle={0.72}>
-      <R.Karton x={1070} y={930} b={170} h={110} t={44} offen aufdruck={false} />
-      <R.Schuh x={818} y={968} mass={0.7} spiegeln />
-      <R.Schuh x={906} y={962} mass={0.7} />
-      <Breit x={600} y={940} bild="ertappt_halb_rechts" mass={0.46} />
-    </Tor>
-  </Blick>
-);
+const Atmet = () => {
+  const { film, t } = useSpiel();
+  const atem = film ? 9 * Math.sin(t * 3.4) : 0;
+  return (
+    <Blick quer={[940, 720, 420]} hoch={[985, 680, 860]}>
+      <Tor runde={5} voll={false} ohneTrecker>
+        <R.Postauto x={1500} y={940} mass={0.9} />
+        <R.Karton x={960} y={925} b={300 + atem} h={250 + atem} t={76} />
+        <P
+          n="baeuerin"
+          x={770}
+          y={930}
+          blick="rechts"
+          pose={seite({ oberkoerper: -18, kopf: -4, oberarm_fern: 70, unterarm_fern: 8 }, STAUNEN)}
+        />
+        <P
+          n="bassistin"
+          x={1230}
+          y={935}
+          pose={tut(GESTE.huefte('rechts'), { ...MUEDE, lid: 0.4 }, -0.7, -5)}
+        />
+        <Laut x={852} y={655} ab={0.35} takt={1.85} text="HNNF" groesse={34} dreh={-6} />
+      </Tor>
+    </Blick>
+  );
+};
+const Hieven = () => {
+  const { zug, film, t } = useSpiel();
+  const hoch = zug(150, 0, 0.1, 1);
+  const fall = (i) => (film ? Math.max(0, t - 0.9 - i * 0.12) : 0);
+  return (
+    <Blick quer={[960, 600, 960]} hoch={[1250, 600, 1040]}>
+      <Leer>
+        <R.Karton x={900} y={800 + hoch} b={330} h={270} t={80} dreh={-6} />
+        <B
+          n="crew-1"
+          x={690}
+          blick="rechts"
+          pose={{
+            oberkoerper: -12,
+            oberarm_nah: 80,
+            unterarm_nah: 4,
+            oberarm_fern: 84,
+            unterarm_fern: 4,
+            oberschenkel_nah: 30,
+            oberschenkel_fern: -24,
+          }}
+        />
+        <B
+          n="gitarrist"
+          x={1180}
+          blick="links"
+          pose={{
+            oberkoerper: 8,
+            oberarm_nah: 78,
+            unterarm_nah: 6,
+            oberarm_fern: 82,
+            unterarm_fern: 4,
+          }}
+        />
+        {[
+          ['lehrer', 1440, 690, 28],
+          ['tollenfigur', 1570, 740, 74],
+          ['baecker', 1660, 850, 122],
+        ].map(([n, x, y, dreh], i) => (
+          <Ort
+            key={n}
+            x={film ? x - 120 + 170 * Math.min(1, t) + 60 * fall(i) : x}
+            y={film ? y - 60 * Math.sin(Math.min(1, t) * 3.1) + 420 * fall(i) ** 2 : y}
+            dreh={dreh * (film ? Math.min(1.4, 0.3 + t) : 1)}
+          >
+            <F
+              licht={BT}
+              frei
+              n={n}
+              x={0}
+              y={150}
+              basis={360}
+              pose={tut(GESTE.jubel, { ...STAUNEN, auf: 0.7 })}
+            />
+          </Ort>
+        ))}
+        <Publikum reihen={[0, 1, 2, 3]} />
+      </Leer>
+    </Blick>
+  );
+};
+const VorsichtGlas = () => {
+  const { zug } = useSpiel();
+  const rollt = zug(1, 0, 0, 0.35);
+  return (
+    <Blick quer={[680, 830, 340]} hoch={[700, 810, 640]}>
+      <Tor runde={6} stelle={0.72}>
+        <R.Karton
+          x={720 + 260 * rollt}
+          y={935 - 30 * Math.sin(rollt * 3.1)}
+          b={190}
+          h={150}
+          t={48}
+          dreh={-3 + 50 * rollt}
+        />
+        <Breit x={500} y={950} bild="ratlos_halb_rechts" />
+        <Klein x={890} y={930} bild="selbstzufrieden_halb_links" />
+      </Tor>
+    </Blick>
+  );
+};
+const Kartonritt = () => {
+  const { film, t, m } = useSpiel();
+  const vor = 95 * m;
+  const hub = film ? 16 * Math.abs(Math.sin(t * 7)) : 0;
+  return (
+    <Blick quer={[720, 750, 500]} hoch={[760, 730, 760]}>
+      <Tor runde={6} stelle={0.72}>
+        <R.Karton
+          x={700 + vor}
+          y={925 - hub}
+          b={210}
+          h={150}
+          t={50}
+          dreh={film ? 5 * Math.sin(t * 7) : 4}
+        />
+        <Breit x={722 + vor} y={772 - 1.3 * hub} bild="selbstzufrieden_halb_links" quetsch={0.86} />
+        <Klein x={925} y={940} bild="ertappt_halb_links" />
+        <Laut x={480} y={900} ab={0.2} takt={0.9} text="TRAB TRAB" groesse={24} dreh={-4} />
+      </Tor>
+    </Blick>
+  );
+};
+const Paeckchen = () => {
+  const { ab, zug } = useSpiel();
+  const auf = ab(0.55);
+  const raus = zug(1, 0, 0.55, 0.95);
+  return (
+    <Blick quer={[850, 840, 380]} hoch={[780, 830, 620]}>
+      <Tor runde={6} stelle={0.72}>
+        <R.Karton x={1070} y={930} b={170} h={110} t={44} offen={auf} aufdruck={false} />
+        {auf && (
+          <>
+            <R.Schuh
+              x={818 + 240 * raus}
+              y={968 - 90 * Math.sin(raus * 3.1) - 60 * raus}
+              mass={0.7}
+              spiegeln
+            />
+            <R.Schuh
+              x={906 + 160 * raus}
+              y={962 - 60 * Math.sin(raus * 3.1) - 60 * raus}
+              mass={0.7}
+            />
+          </>
+        )}
+        <Breit x={600} y={940} bild="ertappt_halb_rechts" mass={0.46} />
+      </Tor>
+    </Blick>
+  );
+};
 
 /* ---------- 8. Die Eröffnung ---------- */
 
@@ -1554,28 +1889,34 @@ const Erlaubnis = () => (
     </Leer>
   </Blick>
 );
-const Messer = () => (
-  <Blick quer={[930, 590, 190]} hoch={[930, 600, 290]}>
-    <Leer>
-      <B
-        n="buergermeister"
-        x={870}
-        y={800}
-        basis={400}
-        blick="rechts"
-        pose={seite(
-          { kopf: -8, oberarm_fern: 66, unterarm_fern: 46, hand: 'faust' },
-          { ...NEUGIER, blick_y: 0.5 },
-        )}
-      />
-      <R.Karton {...GROSS} x={1120} schnitt={9} />
-      <R.Messerchen x={946} y={612} mass={0.42} dreh={112} />
-      <Teil x={899} y={572}>
-        <path d="M0 0Q8 14 0 18Q-8 14 0 0Z" fill="#a9cdd0" {...duenn} strokeWidth={2} />
-      </Teil>
-    </Leer>
-  </Blick>
-);
+const Messer = () => {
+  const { zug, film, t } = useSpiel();
+  const saegt = film ? 5 * Math.sin(t * 11) : 0;
+  const tropfen = zug(0, 1, 0.6, 1.3, 0);
+  return (
+    <Blick quer={[930, 590, 190]} hoch={[930, 600, 290]}>
+      <Leer>
+        <B
+          n="buergermeister"
+          arme={false}
+          x={870}
+          y={800}
+          basis={400}
+          blick="rechts"
+          pose={seite(
+            { kopf: -8, oberarm_fern: 66, unterarm_fern: 46, hand: 'faust' },
+            { ...NEUGIER, blick_y: 0.5 },
+          )}
+        />
+        <R.Karton {...GROSS} x={1120} schnitt={zug(1, 9, 0.1, 1.4)} />
+        <R.Messerchen x={946 + saegt} y={612 + saegt * 0.4} mass={0.42} dreh={112} />
+        <Teil x={899 - 3 * tropfen} y={572 + 46 * tropfen}>
+          <path d="M0 0Q8 14 0 18Q-8 14 0 0Z" fill="#a9cdd0" {...duenn} strokeWidth={2} />
+        </Teil>
+      </Leer>
+    </Blick>
+  );
+};
 const Weile = () => (
   <Blick quer={[960, 640, 350]} hoch={[900, 650, 640]}>
     <Leer>
@@ -1611,60 +1952,74 @@ const Mucke = () => (
     />
   </VonOben>
 );
-const Halblang = () => (
-  <Blick quer={[1040, 545, 130]} hoch={[1040, 560, 200]}>
-    <Leer>
-      <B n="schlagzeuger" x={1270} y={816} blick="links" />
-      <R.Karton {...GROSS} x={1060} schnitt={15} />
-      <R.Messerchen x={1056} y={596} mass={0.45} dreh={16} />
-    </Leer>
-  </Blick>
-);
-const Ochsenkarton = ({ quer = [960, 600, 640], hoch = [960, 590, 820], nah }) => (
-  <Blick quer={quer} hoch={hoch}>
-    <Leer>
-      {!nah && (
-        <B
-          n="buergermeister"
-          x={590}
-          y={816}
-          blick="rechts"
-          pose={seite(
-            {
-              oberkoerper: 8,
-              oberarm_nah: 60,
-              unterarm_nah: 60,
-              oberarm_fern: 70,
-              unterarm_fern: 60,
-            },
-            STAUNEN,
-          )}
+const Halblang = () => {
+  const { film, t } = useSpiel();
+  return (
+    <Blick quer={[1040, 545, 130]} hoch={[1040, 560, 200]}>
+      <Leer>
+        <B n="schlagzeuger" x={1270} y={816} blick="links" />
+        <R.Karton {...GROSS} x={1060} schnitt={15} />
+        <R.Messerchen
+          x={1056}
+          y={596 - (film ? 5 + 3 * Math.sin(t * 4) : 0)}
+          mass={0.45}
+          dreh={16}
         />
-      )}
-      {!nah && (
-        <B
-          n="direktorin"
-          x={1330}
-          y={816}
-          blick="links"
-          pose={seite({ oberkoerper: 6 }, STAUNEN)}
+      </Leer>
+    </Blick>
+  );
+};
+const Ochsenkarton = ({ quer = [960, 600, 640], hoch = [960, 590, 820], nah }) => {
+  const { ab, zug } = useSpiel();
+  // In der Halbtotalen klappt der Karton erst auf, dann tauchen die Ochsen auf
+  const auf = nah || ab(1);
+  const taucht = nah ? 0 : zug(150, 0, 1.1, 1.7);
+  return (
+    <Blick quer={quer} hoch={hoch}>
+      <Leer>
+        {!nah && (
+          <B
+            n="buergermeister"
+            x={590}
+            y={816}
+            blick="rechts"
+            pose={seite(
+              {
+                oberkoerper: 8,
+                oberarm_nah: 60,
+                unterarm_nah: 60,
+                oberarm_fern: 70,
+                unterarm_fern: 60,
+              },
+              STAUNEN,
+            )}
+          />
+        )}
+        {!nah && (
+          <B
+            n="direktorin"
+            x={1330}
+            y={816}
+            blick="links"
+            pose={seite({ oberkoerper: 6 }, STAUNEN)}
+          />
+        )}
+        <R.Karton
+          {...GROSS}
+          b={430}
+          offen={auf}
+          darin={
+            <g transform={`translate(0 ${taucht})`}>
+              <R.Ochse fell="hell" maul="kaut" schielt={-1} x={108} y={-178} mass={0.92} />
+              <R.Ochse maul="zu" x={-92} y={-172} mass={0.98} />
+            </g>
+          }
         />
-      )}
-      <R.Karton
-        {...GROSS}
-        b={430}
-        offen
-        darin={
-          <g>
-            <R.Ochse fell="hell" maul="kaut" schielt={-1} x={108} y={-178} mass={0.92} />
-            <R.Ochse maul="zu" x={-92} y={-172} mass={0.98} />
-          </g>
-        }
-      />
-      {!nah && <Publikum reihen={[0, 1, 2]} ruhig />}
-    </Leer>
-  </Blick>
-);
+        {!nah && <Publikum reihen={[0, 1, 2]} ruhig />}
+      </Leer>
+    </Blick>
+  );
+};
 const Endlich = () => (
   <Blick quer={[1010, 610, 260]} hoch={[1045, 640, 560]}>
     <Leer>
@@ -1686,53 +2041,78 @@ const Endlich = () => (
     </Leer>
   </Blick>
 );
-const Stereo = () => (
-  <Blick quer={[960, 560, 1000]} hoch={[960, 560, 1060]}>
-    <Buehne>
-      <R.Ochse maul="auf" x={452} y={835} mass={0.95} />
-      <R.Ochse fell="hell" maul="auf" x={1470} y={835} mass={0.95} spiegeln schielt={-1} />
-      <Laut x={380} y={590} text="MUUH" groesse={56} dreh={-8} />
-      <Laut x={1400} y={600} text="MUH" groesse={46} dreh={8} />
-      <Publikum reihen={[0, 1, 2, 3, 4]} />
-    </Buehne>
-  </Blick>
-);
-const Wind = () => (
-  <VonOben quer={[950, 850, 400]} hoch={[950, 850, 600]}>
-    <Menge
-      licht={BT}
-      reihen={[0, 1, 2]}
-      ansicht="vorn"
-      gesicht={{ ...FREUDE, lid: 0.8, auf: 0.8 }}
-    />
-    {[
-      ['blondfigur', 640, 1110, -13],
-      ['fotofigur', 800, 1120, -17],
-      ['tuerkisfigur', 960, 1115, -14],
-      ['lederfigur', 1110, 1120, -18],
-      ['tollenfigur', 1260, 1112, -12],
-    ].map(([n, x, y, kopf]) => (
-      <F
-        key={n}
+const Stereo = () => {
+  // Hochkant passt nur ein Ochse ins Bild: Die Kamera schwenkt vom linken zum rechten
+  const { film } = useSpiel();
+  return (
+    <Blick
+      quer={[960, 560, 1000]}
+      hoch={[film ? 1450 : 960, 560, 1060]}
+      von={{ hoch: [470, 560, 1060] }}
+    >
+      <Buehne>
+        <R.Ochse maul="auf" x={452} y={835} mass={0.95} />
+        <R.Ochse
+          fell="hell"
+          maul="auf"
+          schlag={0.5}
+          x={1470}
+          y={835}
+          mass={0.95}
+          spiegeln
+          schielt={-1}
+        />
+        <Laut x={380} y={590} ab={0} takt={1} text="MUUH" groesse={56} dreh={-8} />
+        <Laut x={1400} y={600} ab={0.5} takt={1} text="MUH" groesse={46} dreh={8} />
+        <Publikum reihen={[0, 1, 2, 3, 4]} />
+      </Buehne>
+    </Blick>
+  );
+};
+const Wind = () => {
+  const { film, t } = useSpiel();
+  return (
+    <VonOben quer={[950, 850, 400]} hoch={[950, 850, 600]}>
+      <Menge
         licht={BT}
-        n={n}
-        x={x}
-        y={y}
-        basis={470}
-        pose={tut({ ...GESTE.jubel, oberkoerper: -7 }, { ...FREUDE, lid: 0.75, auf: 0.9 }, 0, kopf)}
+        reihen={[0, 1, 2]}
+        ansicht="vorn"
+        gesicht={{ ...FREUDE, lid: 0.8, auf: 0.8 }}
       />
-    ))}
-    <Teil x={560} y={700}>
-      {[0, 74, 150, 214].map((y, i) => (
-        <path
-          key={y}
-          d={`M${i * 60} ${y}Q${230 + i * 40} ${y - 26} ${420 + i * 50} ${y - 6}Q${230 + i * 40} ${y - 14} ${i * 60} ${y}Z`}
-          fill="#d8d2be"
+      {[
+        ['blondfigur', 640, 1110, -13],
+        ['fotofigur', 800, 1120, -17],
+        ['tuerkisfigur', 960, 1115, -14],
+        ['lederfigur', 1110, 1120, -18],
+        ['tollenfigur', 1260, 1112, -12],
+      ].map(([n, x, y, kopf]) => (
+        <F
+          key={n}
+          licht={BT}
+          n={n}
+          x={x}
+          y={y}
+          basis={470}
+          pose={tut(
+            { ...GESTE.jubel, oberkoerper: -7 },
+            { ...FREUDE, lid: 0.75, auf: 0.9 },
+            0,
+            kopf,
+          )}
         />
       ))}
-    </Teil>
-  </VonOben>
-);
+      <Teil x={film ? 1100 - 1100 * ((t / 0.9) % 1) : 560} y={700}>
+        {[0, 74, 150, 214].map((y, i) => (
+          <path
+            key={y}
+            d={`M${i * 60} ${y}Q${230 + i * 40} ${y - 26} ${420 + i * 50} ${y - 6}Q${230 + i * 40} ${y - 14} ${i * 60} ${y}Z`}
+            fill="#d8d2be"
+          />
+        ))}
+      </Teil>
+    </VonOben>
+  );
+};
 const Gefressen = () => (
   <Blick quer={[640, 660, 380]} hoch={[680, 660, 860]}>
     <Leer>
@@ -1757,15 +2137,22 @@ const Gefressen = () => (
     </Leer>
   </Blick>
 );
-const Faellt = () => (
-  <Blick quer={[620, 745, 290]} hoch={[688, 740, 440]}>
-    <Leer>
-      <R.Ochse maul="kaut" x={455} y={835} mass={1} />
-      <R.Fladen x={668} y={822} mass={0.6} />
-      <Laut x={662} y={738} text="WUMM" groesse={34} dreh={-8} />
-    </Leer>
-  </Blick>
-);
+const Faellt = () => {
+  const { zug, film, t } = useSpiel();
+  return (
+    <Blick quer={[620, 745, 290]} hoch={[688, 740, 440]} beben={[0.62, 0.6, 12]}>
+      <Leer>
+        <R.Ochse maul="kaut" x={455} y={835} mass={1} />
+        <R.Fladen
+          x={668 - (film && t < 0.6 ? 62 * (1 - t / 0.6) : 0)}
+          y={film ? Math.min(822, 712 + 306 * t * t) : 822}
+          mass={zug(0.3, 0.6, 0, 0.5)}
+        />
+        <Laut x={662} y={738} ab={0.62} text="WUMM" groesse={34} dreh={-8} />
+      </Leer>
+    </Blick>
+  );
+};
 const Subwoofer = () => (
   <Blick quer={[905, 590, 230]} hoch={[880, 600, 360]}>
     <Leer>
@@ -1795,6 +2182,7 @@ const KeineMayo = () => (
       <BuehneHinten x={1330} y={810} mass={1.05} />
       <P
         n="wuschelfigur"
+        arme={false}
         x={860}
         y={940}
         pose={tut(
@@ -1836,53 +2224,61 @@ const Sieben = () => (
     />
   </Blick>
 );
-const KussGross = () => (
-  <Blick quer={[950, 540, 760]} hoch={[930, 540, 1000]}>
-    <Finster anteil={0.4}>
-      <Umgebung name="landschaften/steiningen_tag" />
-      <Flaeche>
-        <path d="M-20 -20H1940V1100H-20Z" fill="#16302a" />
-        {Array.from({ length: 60 }, (_, i) => {
-          const [x, y] = [(i * 397) % 1920, (i * 211) % 1080];
-          return (
-            <path
-              key={i}
-              d={`M${x} ${y}q60 -10 ${90 + (i % 5) * 24} -4`}
-              fill="none"
-              stroke="#0b1d18"
-              strokeWidth={5}
-              strokeLinecap="round"
-            />
-          );
-        })}
-      </Flaeche>
-      <Kuss x={1000} y={540} mass={2.1} />
-    </Finster>
-  </Blick>
-);
-const Finsternis = () => (
-  <Blick quer={[960, 540, 1080]} hoch={[1300, 540, 1080]}>
-    <Finster>
-      <Tor runde={7} stelle={0.9} uhu funde>
-        <Kuss x={1500} y={128} mass={0.95} />
-        <Fan pose={tut(GESTE.frei, { ...FREUDE, blick_y: -0.9 }, 0.8, 6)} />
-        <Maeher x={270} y={985} mass={1.5} spiegeln />
-        <Steht bild="ratlos_halb_rechts" />
-        <Breit x={890} y={935} bild="ratlos_halb_rechts" />
-      </Tor>
-    </Finster>
-  </Blick>
-);
-const Uhu = () => (
-  <Blick quer={[600, 620, 190]} hoch={[560, 620, 360]}>
-    <Finster anteil={0.55}>
-      <Tor runde={7} stelle={0.1} uhu>
-        <Laut x={650} y={590} text="RRRING" groesse={24} dreh={-10} />
-        <Laut x={478} y={640} text="RRRING" groesse={18} dreh={12} />
-      </Tor>
-    </Finster>
-  </Blick>
-);
+const KussGross = () => {
+  const { zug, dauer } = useSpiel();
+  return (
+    <Blick quer={[950, 540, 760]} hoch={[930, 540, 1000]}>
+      <Finster anteil={zug(0, 0.4, 0.4, dauer - 0.5)}>
+        <Umgebung name="landschaften/steiningen_tag" />
+        <Flaeche>
+          <path d="M-20 -20H1940V1100H-20Z" fill="#16302a" />
+          {Array.from({ length: 60 }, (_, i) => {
+            const [x, y] = [(i * 397) % 1920, (i * 211) % 1080];
+            return (
+              <path
+                key={i}
+                d={`M${x} ${y}q60 -10 ${90 + (i % 5) * 24} -4`}
+                fill="none"
+                stroke="#0b1d18"
+                strokeWidth={5}
+                strokeLinecap="round"
+              />
+            );
+          })}
+        </Flaeche>
+        <Kuss nah={zug(-0.6, 1, 0, dauer - 0.7)} x={1000} y={540} mass={2.1} />
+      </Finster>
+    </Blick>
+  );
+};
+const Finsternis = () => {
+  const { zug } = useSpiel();
+  return (
+    <Blick quer={[960, 540, 1080]} hoch={[1300, 540, 1080]}>
+      <Finster anteil={zug(0.35, 0.72, 0, 1)}>
+        <Tor runde={7} stelle={0.9} uhu funde>
+          <Kuss x={1500} y={128} mass={0.95} />
+          <Fan pose={tut(GESTE.frei, { ...FREUDE, blick_y: -0.9 }, 0.8, 6)} />
+          <Maeher x={270} y={985} mass={1.5} spiegeln />
+          <Steht bild="ratlos_halb_rechts" />
+          <Breit x={890} y={935} bild="ratlos_halb_rechts" />
+        </Tor>
+      </Finster>
+    </Blick>
+  );
+};
+const Uhu = () => {
+  return (
+    <Blick quer={[600, 620, 190]} hoch={[560, 620, 360]} beben={[0.2, 1.5, 1.6]}>
+      <Finster anteil={0.55}>
+        <Tor runde={7} stelle={0.1} uhu>
+          <Laut ab={0.2} takt={0.8} x={650} y={590} text="RRRING" groesse={24} dreh={-10} />
+          <Laut ab={0.4} takt={0.8} x={478} y={640} text="RRRING" groesse={18} dreh={12} />
+        </Tor>
+      </Finster>
+    </Blick>
+  );
+};
 const Sodele = () => (
   <Blick quer={[460, 660, 290]} hoch={[410, 670, 520]}>
     <Finster anteil={0.45}>
@@ -1902,26 +2298,33 @@ const Sodele = () => (
 );
 /** Ab hier steht vom vorderen Klo nur noch der Umriss */
 const DANACH = { umriss: true };
-const Heraus = () => (
-  <Blick quer={[960, 610, 800]} hoch={[950, 610, 800]}>
-    <Wiesenblick>
-      <R.Umriss
-        x={960}
-        y={960}
-        mass={1.35}
-        darin={
-          <P
-            n="baerenfigur"
-            x={964}
-            y={966}
-            basis={470}
-            pose={tut(GESTE.frei, { ...SELIG, lid: 0.7 }, 0, 4)}
+const Heraus = () => {
+  const { film, t, zug } = useSpiel();
+  const kommt = zug(0, 1, 0.5, 1.7);
+  return (
+    <Blick quer={[960, 610, 800]} hoch={[950, 610, 800]}>
+      <Finster anteil={zug(0.6, 0, 0, 0.8)}>
+        <Wiesenblick>
+          <R.Umriss
+            x={960}
+            y={960}
+            mass={1.35}
+            darin={
+              <P
+                n="baerenfigur"
+                x={964}
+                y={film ? 944 + 60 * kommt : 966}
+                basis={film ? 430 + 60 * kommt : 470}
+                geht={film && t < 1.7}
+                pose={tut(GESTE.frei, { ...SELIG, lid: 0.7 }, 0, 4)}
+              />
+            }
           />
-        }
-      />
-    </Wiesenblick>
-  </Blick>
-);
+        </Wiesenblick>
+      </Finster>
+    </Blick>
+  );
+};
 const WarWas = () => (
   <Blick quer={[985, 640, 430]} hoch={[990, 640, 780]}>
     <Wiesenblick>
@@ -1939,12 +2342,14 @@ const Passt = () => (
   <Blick quer={[760, 660, 360]} hoch={[760, 670, 540]}>
     <Tor runde={7} klo={DANACH} stelle={0.9}>
       <Fan
+        arme={false}
         x={650}
         y={900}
         blick="rechts"
         pose={seite({ oberarm_fern: 62, unterarm_fern: 34 }, FREUDE)}
       />
       <Baer
+        arme={false}
         x={880}
         y={895}
         blick="links"
@@ -1954,42 +2359,49 @@ const Passt = () => (
     </Tor>
   </Blick>
 );
-const Opa = () => (
-  <Blick quer={[560, 700, 480]} hoch={[600, 690, 800]}>
-    <Tor runde={7} klo={DANACH} stelle={0.9}>
-      <Enkel
-        licht={TAG}
-        basis={400}
-        x={440}
-        y={925}
-        blick="rechts"
-        pose={seite(
-          {
-            oberschenkel_nah: 24,
-            oberschenkel_fern: -22,
-            unterschenkel_fern: 18,
-            oberarm_nah: 60,
-            unterarm_nah: 28,
-            oberarm_fern: 64,
-            unterarm_fern: 26,
-          },
-          REDET,
-        )}
-        traegt={undefined}
-      />
-      <R.Goldfische x={528} y={706} mass={0.62} />
-      <Fan
-        x={740}
-        y={905}
-        blick="links"
-        pose={seite(
-          { oberarm_nah: 50, unterarm_nah: 20, oberarm_fern: 84, unterarm_fern: 14 },
-          FREUDE,
-        )}
-      />
-    </Tor>
-  </Blick>
-);
+const Opa = () => {
+  const { film, t } = useSpiel();
+  // Er läuft herbei und bleibt dann stehen
+  const fehlt = film ? Math.min(0, (t - 0.8) * 230) : 0;
+  return (
+    <Blick quer={[560, 700, 480]} hoch={[600, 690, 800]}>
+      <Tor runde={7} klo={DANACH} stelle={0.9}>
+        <Enkel
+          arme={false}
+          licht={TAG}
+          basis={400}
+          x={440 + fehlt}
+          geht={fehlt < 0}
+          y={925}
+          blick="rechts"
+          pose={seite(
+            {
+              oberschenkel_nah: 24,
+              oberschenkel_fern: -22,
+              unterschenkel_fern: 18,
+              oberarm_nah: 60,
+              unterarm_nah: 28,
+              oberarm_fern: 64,
+              unterarm_fern: 26,
+            },
+            REDET,
+          )}
+          traegt={undefined}
+        />
+        <R.Goldfische x={528 + fehlt} y={706} mass={0.62} />
+        <Fan
+          x={740}
+          y={905}
+          blick="links"
+          pose={seite(
+            { oberarm_nah: 50, unterarm_nah: 20, oberarm_fern: 84, unterarm_fern: 14 },
+            FREUDE,
+          )}
+        />
+      </Tor>
+    </Blick>
+  );
+};
 const Bua = () => (
   <Blick quer={[620, 640, 260]} hoch={[625, 670, 500]}>
     <Tor runde={7} klo={DANACH} stelle={0.9}>
@@ -2005,18 +2417,53 @@ const Bua = () => (
     </Tor>
   </Blick>
 );
-const Hinein = () => (
-  <Blick quer={[900, 640, 700]} hoch={[910, 600, 940]}>
-    <Tor runde={7} klo={DANACH} stelle={0.9} uhu>
-      <P n="baerenfigur" x={1040} y={850} blick="hinten" pose={GESTE.winken('rechts')} />
-      <P n="punkfan" x={940} y={870} blick="hinten" pose={GESTE.jubel} />
-      <Enkel licht={TAG} basis={400} x={845} y={885} blick="hinten" traegt={undefined} />
-      <Element name="aufsitzmaeher-hinten" zeit="tag" x={960} y={990} mass={1.6} />
-      <Breit x={440} y={940} bild="ratlos_halb_rechts" />
-      <Klein x={680} y={935} bild="beleidigt_halb_rechts" />
-    </Tor>
-  </Blick>
-);
+const Hinein = () => {
+  const { zug, dauer } = useSpiel();
+  const weg = zug(0, 1, 0, dauer, 0);
+  const klein = 1 - 0.16 * weg;
+  return (
+    <Blick quer={[900, 640, 700]} hoch={[910, 600, 940]}>
+      <Tor runde={7} klo={DANACH} stelle={0.9} uhu>
+        <P
+          n="baerenfigur"
+          x={1040 - 40 * weg}
+          y={850 - 44 * weg}
+          basis={400 * klein}
+          geht
+          blick="hinten"
+          pose={GESTE.winken('rechts')}
+        />
+        <P
+          n="punkfan"
+          x={940}
+          y={870 - 50 * weg}
+          basis={400 * klein}
+          geht
+          blick="hinten"
+          pose={GESTE.jubel}
+        />
+        <Enkel
+          licht={TAG}
+          basis={400 * klein}
+          geht
+          x={845 + 40 * weg}
+          y={885 - 54 * weg}
+          blick="hinten"
+          traegt={undefined}
+        />
+        <Element
+          name="aufsitzmaeher-hinten"
+          zeit="tag"
+          x={960}
+          y={990 - 90 * weg}
+          mass={1.6 * klein}
+        />
+        <Breit x={440} y={940} bild="ratlos_halb_rechts" />
+        <Klein x={680} y={935} bild="beleidigt_halb_rechts" />
+      </Tor>
+    </Blick>
+  );
+};
 
 /* ---------- 10. Lost in Translation ---------- */
 
@@ -2037,19 +2484,28 @@ const WieDer = () => (
   </Blick>
 );
 /** De breide Muff als Türsteher: Kiste durchgesackt, die Schuhe ordentlich davor */
-const Neuer = ({ bild = 'selbstzufrieden_vorn' }) => (
-  <>
-    <R.Kiste kaputt x={860} y={912} mass={1.1} />
-    <Breit x={860} y={890} bild={bild} mass={0.56} />
-    <R.Schuh x={1052} y={936} mass={0.44} />
-    <R.Schuh x={1120} y={940} mass={0.44} />
-  </>
-);
+const Neuer = ({ bild = 'selbstzufrieden_vorn', bricht = 0 }) => {
+  const { bis, zug } = useSpiel();
+  return (
+    <>
+      <R.Kiste kaputt={!bis(bricht)} x={860} y={912} mass={1.1} />
+      <Breit
+        x={860}
+        y={zug(808, 890, bricht, bricht + 0.16)}
+        bild={bild}
+        mass={0.56}
+        quetsch={bricht ? zug(0.82, 1, bricht + 0.1, bricht + 0.4) : 1}
+      />
+      <R.Schuh x={1052} y={936} mass={0.44} />
+      <R.Schuh x={1120} y={940} mass={0.44} />
+    </>
+  );
+};
 const NeuerTuersteher = () => (
-  <Blick quer={[900, 830, 360]} hoch={[880, 800, 760]}>
+  <Blick quer={[900, 830, 360]} hoch={[880, 800, 760]} beben={[0.62, 0.4, 7]}>
     <Tor runde={7} klo={DANACH} stelle={0.9}>
-      <Neuer bild="ratlos_halb_links" />
-      <Laut x={700} y={988} text="KNACKS" groesse={28} dreh={-8} />
+      <Neuer bild="ratlos_halb_links" bricht={0.6} />
+      <Laut ab={0.6} x={700} y={988} text="KNACKS" groesse={28} dreh={-8} />
     </Tor>
   </Blick>
 );
@@ -2076,23 +2532,27 @@ const GanzKomisch = () => (
     </Tor>
   </Blick>
 );
-const KeinBier = () => (
-  <Blick quer={[640, 800, 370]} hoch={[640, 790, 680]}>
-    <Tor runde={7} klo={DANACH} stelle={0.9}>
-      <R.Karton
-        x={640}
-        y={945}
-        b={210}
-        h={120}
-        t={52}
-        offen
-        darin={<R.Honigkuchenpferd ohneSchatten x={6} y={-26} mass={0.82} />}
-      />
-      <Klein x={455} y={945} bild="ratlos_halb_rechts" mass={0.46} />
-      <Breit x={865} y={945} bild="ratlos_halb_links" mass={0.5} />
-    </Tor>
-  </Blick>
-);
+const KeinBier = () => {
+  const { zug, ab } = useSpiel();
+  const auf = ab(0.6);
+  return (
+    <Blick quer={[640, 800, 370]} hoch={[640, 790, 680]}>
+      <Tor runde={7} klo={DANACH} stelle={0.9}>
+        <R.Karton
+          x={640}
+          y={945}
+          b={210}
+          h={120}
+          t={52}
+          offen={auf}
+          darin={<R.Honigkuchenpferd ohneSchatten x={6} y={-26} mass={zug(0.4, 0.82, 0.6, 1)} />}
+        />
+        <Klein x={455} y={945} bild="ratlos_halb_rechts" mass={0.46} />
+        <Breit x={865} y={945} bild="ratlos_halb_links" mass={0.5} />
+      </Tor>
+    </Blick>
+  );
+};
 const Grinst = () => (
   <Blick quer={[740, 740, 150]} hoch={[740, 740, 220]}>
     <Tor runde={7} klo={DANACH} stelle={0.9}>
@@ -2134,7 +2594,7 @@ const Erscht = () => (
   </Blick>
 );
 const Schluessel = () => (
-  <Blick quer={[330, 590, 250]} hoch={[300, 640, 420]}>
+  <Blick quer={[330, 590, 250]} hoch={[245, 640, 440]}>
     <Tor
       runde={7}
       klo={DANACH}
@@ -2188,71 +2648,108 @@ const Jeffdich = () => (
     </Tor>
   </Blick>
 );
-const Schlussakkord = () => (
-  <Blick quer={[960, 620, 640]} hoch={[620, 640, 820]}>
-    <Buehne>
-      <R.Ochse maul="auf" x={560} y={850} mass={1.5} />
-      <R.Ochse fell="hell" maul="auf" x={1360} y={850} mass={1.5} spiegeln schielt={-1} />
-      <Laut x={480} y={500} text="MUUUUH" groesse={74} dreh={-6} />
-      <Publikum reihen={[2, 3]} />
-    </Buehne>
-  </Blick>
-);
-const Verpufft = () => (
-  <Blick quer={[760, 720, 560]} hoch={[740, 690, 780]}>
-    <Tor runde={7} klo={DANACH} stelle={0.9}>
-      <Baer x={1010} y={870} blick="links" pose={seite({ kopf: 6 }, FREUDE)} />
-      <R.Honigkuchenpferd x={450} y={935} mass={0.62} />
-      <Zerstieben x={670} y={930} mass={0.5} alter={0.32} richtung={[-420, -260]} />
-      <Zerstieben
-        x={850}
-        y={940}
-        mass={0.66}
-        alter={0.28}
-        richtung={[-360, -300]}
-        farben={FLUSEN_BREIT}
-      />
-      <Laut x={600} y={640} text="PUFF" groesse={62} dreh={-8} />
-    </Tor>
-  </Blick>
-);
-const Fluse = () => (
-  <Blick quer={[760, 890, 190]} hoch={[760, 890, 300]}>
-    <Tor runde={7} klo={DANACH} ohneTrecker>
-      <R.Schuh x={880} y={950} mass={0.5} />
-      <R.Schuh x={948} y={952} mass={0.5} />
-      <Teil x={730} y={900} dreh={12}>
-        <path
-          d="M-15 3Q-20 -12 -4 -14Q12 -18 16 -3Q18 12 3 14Q-10 15 -15 3Z"
-          fill="#b4b6ae"
-          {...duenn}
-          strokeWidth={2.6}
+const Schlussakkord = () => {
+  return (
+    <Blick quer={[960, 620, 640]} hoch={[620, 640, 820]} beben={[0.1, 2.4, 9]}>
+      <Buehne>
+        <R.Ochse maul="auf" takt={0} x={560} y={850} mass={1.5} />
+        <R.Ochse
+          fell="hell"
+          maul="auf"
+          takt={0}
+          x={1360}
+          y={850}
+          mass={1.5}
+          spiegeln
+          schielt={-1}
         />
-        <path
-          d="M-14 -6Q-26 -16 -24 -26M10 -13Q16 -26 28 -24M14 8Q26 12 28 22M-10 11Q-20 20 -30 16"
-          fill="none"
-          {...duenn}
-          strokeWidth={2.4}
+        <Laut x={480} y={500} text="MUUUUH" groesse={74} dreh={-6} />
+        <Publikum reihen={[2, 3]} />
+      </Buehne>
+    </Blick>
+  );
+};
+const Verpufft = () => {
+  const { film, t } = useSpiel();
+  // Eine halbe Sekunde begreifen, dann rollt die Druckwelle durch
+  const weg = 0.62;
+  const steht = film && t < weg;
+  const alter = (still) => (film ? t - weg : still);
+  return (
+    <Blick quer={[760, 720, 560]} hoch={[740, 690, 780]} zoom={1} beben={[0.35, 0.9, 13]}>
+      <Tor runde={7} klo={DANACH} stelle={0.9}>
+        <Baer x={1010} y={870} blick="links" pose={seite({ kopf: 6 }, FREUDE)} />
+        <R.Honigkuchenpferd x={450} y={935} mass={0.62} />
+        {steht && (
+          <>
+            <Klein
+              x={670}
+              y={930}
+              bild="ertappt_halb_rechts"
+              mass={0.46}
+              dreh={-14 * t}
+              zittert={3}
+            />
+            <Breit x={850} y={940} bild="panik_halb_rechts" mass={0.52} dreh={-9 * t} zittert={2} />
+          </>
+        )}
+        <Zerstieben x={670} y={930} mass={0.5} alter={alter(0.32)} richtung={[-420, -260]} />
+        <Zerstieben
+          x={850}
+          y={940}
+          mass={0.66}
+          alter={alter(0.28)}
+          dauer={1.4}
+          richtung={[-360, -300]}
+          farben={FLUSEN_BREIT}
         />
-        <path
-          d="M-7 -3m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0M5 -4m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0"
-          fill={L}
-        />
-        <path d="M-4 6Q0 3 4 6" fill="none" {...duenn} strokeWidth={2} />
-      </Teil>
-      <Teil x={704} y={842}>
-        <path
-          d="M0 0Q18 8 8 20T16 38"
-          fill="none"
-          stroke="#5a4a2c"
-          strokeWidth={3}
-          strokeLinecap="round"
-          strokeDasharray="6 7"
-        />
-      </Teil>
-    </Tor>
-  </Blick>
-);
+        <Laut ab={weg} x={600} y={640} text="PUFF" groesse={62} dreh={-8} />
+      </Tor>
+    </Blick>
+  );
+};
+const Fluse = () => {
+  const { film, t, zug } = useSpiel();
+  const schwebt = zug(1, 0, 0, 1.75);
+  const wiegt = film ? schwebt * Math.sin(t * 4.2) : 0;
+  return (
+    <Blick quer={[760, 890, 190]} hoch={[760, 890, 300]}>
+      <Tor runde={7} klo={DANACH} ohneTrecker>
+        <R.Schuh x={880} y={950} mass={0.5} />
+        <R.Schuh x={948} y={952} mass={0.5} />
+        <Teil x={730 + 34 * wiegt} y={900 - 130 * schwebt} dreh={12 + 26 * wiegt}>
+          <path
+            d="M-15 3Q-20 -12 -4 -14Q12 -18 16 -3Q18 12 3 14Q-10 15 -15 3Z"
+            fill="#b4b6ae"
+            {...duenn}
+            strokeWidth={2.6}
+          />
+          <path
+            d="M-14 -6Q-26 -16 -24 -26M10 -13Q16 -26 28 -24M14 8Q26 12 28 22M-10 11Q-20 20 -30 16"
+            fill="none"
+            {...duenn}
+            strokeWidth={2.4}
+          />
+          <path
+            d="M-7 -3m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0M5 -4m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0"
+            fill={L}
+          />
+          <path d="M-4 6Q0 3 4 6" fill="none" {...duenn} strokeWidth={2} />
+        </Teil>
+        <Teil x={704 + 34 * wiegt} y={842 - 130 * schwebt}>
+          <path
+            d="M0 0Q18 8 8 20T16 38"
+            fill="none"
+            stroke="#5a4a2c"
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeDasharray="6 7"
+          />
+        </Teil>
+      </Tor>
+    </Blick>
+  );
+};
 const PferdTicket = () => (
   <Blick quer={[740, 700, 340]} hoch={[790, 700, 640]}>
     <Tor runde={7} klo={DANACH} stelle={0.9}>
@@ -2266,18 +2763,37 @@ const PferdTicket = () => (
     </Tor>
   </Blick>
 );
-const Galopp = () => (
-  <Blick quer={[960, 600, 900]} hoch={[920, 580, 1060]}>
-    <Buehne>
-      <R.Ochse maul="auf" x={452} y={835} mass={0.95} />
-      <R.Ochse fell="hell" maul="auf" x={1470} y={835} mass={0.95} spiegeln schielt={-1} />
-      <Publikum reihen={[0, 1, 2, 3, 4]} />
-      <R.Honigkuchenpferd ohneSchatten x={900} y={985} dreh={-14} mass={1.2} />
-      <Laut x={650} y={735} text="HOPP" groesse={64} dreh={-10} />
-    </Buehne>
-  </Blick>
-);
-const Schlussbild = () => <Terminbild ab={-3} />;
+const Galopp = () => {
+  const { film, m, t } = useSpiel();
+  const sprung = film ? Math.abs(Math.sin(t * 4)) : 0.5;
+  return (
+    <Blick quer={[960, 600, 900]} hoch={[920, 580, 1060]}>
+      <Buehne>
+        <R.Ochse maul="auf" x={452} y={835} mass={0.95} />
+        <R.Ochse
+          fell="hell"
+          maul="auf"
+          schlag={0.5}
+          x={1470}
+          y={835}
+          mass={0.95}
+          spiegeln
+          schielt={-1}
+        />
+        <Publikum reihen={[0, 1, 2, 3, 4]} />
+        <R.Honigkuchenpferd
+          ohneSchatten
+          x={900 + 470 * m}
+          y={film ? 1035 - 110 * sprung : 985}
+          dreh={film ? -16 * Math.cos(t * 4) * Math.sign(Math.sin(t * 4)) : -14}
+          mass={1.2}
+        />
+        <Laut ab={0.2} takt={0.785} x={650} y={735} text="HOPP" groesse={64} dreh={-10} />
+      </Buehne>
+    </Blick>
+  );
+};
+const Schlussbild = () => <Terminbild ab={useSpiel().film ? 0.6 : -3} />;
 
 /* ---------- Schnittliste ---------- */
 
@@ -2782,7 +3298,7 @@ export const SZENEN = [
       ],
       [Ochsenkarton, 'Halbtotale', 'Der Karton klappt von allein auf. Zwei kleine Ochsen.'],
       [
-        () => <Ochsenkarton nah quer={[960, 520, 300]} hoch={[960, 530, 460]} />,
+        () => <Ochsenkarton nah quer={[960, 520, 300]} hoch={[964, 550, 580]} />,
         'Großaufnahme',
         'Einer kaut. Stille.',
       ],
@@ -2928,3 +3444,18 @@ export const SZENEN = [
   },
 ];
 export const BILDER = SZENEN.flatMap(({ bilder }) => bilder.map(([Bild]) => Bild));
+
+/** Nur im Film: kurze Gegenschnitte in langen Sätzen, je Einstellung [von, bis, Bild] in Sekunden */
+export const GEGENSCHNITTE = {
+  30: [[5.9, 8.4, Bulldog]],
+  36: [
+    [3.6, 5.3, SiebenBier],
+    [8.6, 9.9, WatRedet],
+  ],
+  53: [[4.0, 5.9, Schuhe]],
+  57: [
+    [3.4, 5.0, MaeherGesicht],
+    [6.4, 8.2, ZweiStueck],
+  ],
+  58: [[3.9, 5.6, MaeherGesicht]],
+};

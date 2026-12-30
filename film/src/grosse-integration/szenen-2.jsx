@@ -59,15 +59,38 @@ const Name = () => (
     </K.Innen>
   </Blick>
 );
-const Bricht = () => (
-  <Blick quer={[1000, 600, 360]} hoch={[1000, 580, 860]}>
-    <K.Innen banner={false}>
-      <R.Liste x={960} y={600} mass={1.25} dreh={-3} bruch zeilen={[['Thelen (?)'], ['Grz']]} />
-      <R.Bleistift bruch x={1004} y={606} mass={0.95} dreh={-6} />
-      <G.Wort text="knick" x={1150} y={690} groesse={48} dreh={8} />
-    </K.Innen>
-  </Blick>
-);
+const Bricht = () => {
+  const s = G.useSpiel();
+  const ab = s.bis(0) + 0.12;
+  const bruch = !s.film || s.t > ab;
+  return (
+    <Blick quer={[1000, 600, 360]} hoch={[1000, 580, 860]}>
+      <K.Innen banner={false}>
+        <R.Liste
+          x={960}
+          y={600}
+          mass={1.25}
+          dreh={-3}
+          bruch={bruch}
+          zeilen={[['Thelen (?)'], ['Grz']]}
+        />
+        <G.Regung
+          wie={(t) =>
+            bruch
+              ? { y: 14 * G.zug(t, ab, ab + 0.1) }
+              : {
+                  x: -30 + 34 * Math.min(1, t / ab) + 5 * Math.sin(t * 21),
+                  y: 6 * Math.sin(t * 27),
+                }
+          }
+        >
+          <R.Bleistift bruch={bruch} x={1004} y={606} mass={0.95} dreh={-6} />
+        </G.Regung>
+        <G.Wort ab={ab} text="knick" x={1150} y={690} groesse={48} dreh={8} />
+      </K.Innen>
+    </Blick>
+  );
+};
 const ImZeugnis = () => (
   <Blick quer={[960, 580, 520]} hoch={[960, 600, 840]} eng={[0.62, 960]}>
     <K.Innen>
@@ -187,7 +210,7 @@ const DieDaHinten = () => (
 );
 /** Zusatz aus der Witzprüfung: der Salat der Punker */
 const WoherSalat = () => (
-  <Blick quer={[600, 590, 580]} hoch={[560, 590, 900]} eng={[0.6, 560]}>
+  <Blick quer={[600, 590, 580]} hoch={[560, 590, 900]} eng={[0.72, 560]}>
     <Punkertisch
       basis={860}
       kopf={500}
@@ -204,7 +227,7 @@ const WoherSalat = () => (
             k={400}
             basis={860}
             blick="links"
-            pose={seite({ kopf: 10, oberarm_nah: 44, unterarm_nah: 40 }, NEUGIER)}
+            pose={seite({ kopf: 10, oberarm_nah: 30, unterarm_nah: 40 }, NEUGIER)}
           />
         </>
       }
@@ -407,7 +430,9 @@ const Boden = ({ children }) => (
 const HoseInSocken = () => (
   <Blick quer={[960, 700, 420]} hoch={[960, 700, 820]}>
     <Boden>
-      <R.Turnschuhe x={960} y={850} hose="#2f7a78" />
+      <G.Regung um={[960, 850]} wie={(t) => ({ sy: 1 + 0.02 * Math.max(0, Math.sin(t * 6)) })}>
+        <R.Turnschuhe x={960} y={850} hose="#2f7a78" />
+      </G.Regung>
       <Teil>
         <path
           d="M700 700q-24 -40 0 -80M1216 700q24 -40 0 -80"
@@ -420,15 +445,36 @@ const HoseInSocken = () => (
     </Boden>
   </Blick>
 );
-const SandalenKommen = () => (
-  <Blick quer={[960, 700, 520]} hoch={[960, 700, 860]}>
-    <Boden>
-      <R.Sandalen x={960} y={870} />
-      <G.Wort text="patsch" hoch={[1110, 960]} x={1290} y={800} groesse={62} dreh={-8} />
-      <G.Wort text="patsch" hoch={[820, 990]} x={600} y={910} groesse={48} dreh={6} />
-    </Boden>
-  </Blick>
-);
+const SandalenKommen = () => {
+  const { film, t } = G.useSpiel();
+  return (
+    <Blick quer={[960, 700, 520]} hoch={[960, 700, 860]}>
+      <Boden>
+        <R.Sandalen
+          x={960}
+          y={film ? G.zug(t, 0, 2.5, 760, 870) : 870}
+          mass={film ? G.zug(t, 0, 2.5, 0.62, 1) : 1}
+          schritt={
+            film && t < 2.5
+              ? [1, 0].map((i) => 46 * Math.max(0, Math.sin(Math.PI * (t * 1.6 + i))))
+              : undefined
+          }
+        />
+        <G.Wort
+          ab={1.25}
+          bis={1.9}
+          text="patsch"
+          hoch={[1110, 960]}
+          x={1290}
+          y={800}
+          groesse={62}
+          dreh={-8}
+        />
+        <G.Wort ab={1.88} text="patsch" hoch={[820, 990]} x={600} y={910} groesse={48} dreh={6} />
+      </Boden>
+    </Blick>
+  );
+};
 const SetztSichDazu = () => (
   <Blick quer={[700, 590, 820]} hoch={[640, 570, 1000]} eng={[0.56, 640]}>
     <K.Ecke>
@@ -487,7 +533,9 @@ const Handtuch = () => (
   <Blick quer={[960, 660, 780]} hoch={[1050, 560, 1050]} eng={[0.7, 960]}>
     <K.Traum>
       <N n="lehrer" x={800} y={960} basis={640} pose={tut(GESTE.huefte('rechts'), STOLZ, 0.5, 5)} />
-      <K.Frottee x={1130} y={950} />
+      <G.Regung wie={(t) => ({ y: -620 * (1 - G.fall(t, 2, 0.45)) })}>
+        <K.Frottee x={1130} y={950} />
+      </G.Regung>
     </K.Traum>
   </Blick>
 );
@@ -525,8 +573,18 @@ const WeisserMann = () => (
 const Weggelaufen = () => (
   <Blick quer={[1000, 800, 520]} hoch={[950, 720, 760]}>
     <K.Traum>
-      <Staub x={700} y={960} mass={1.2} />
-      <Staub x={1330} y={970} mass={1} />
+      <G.Regung
+        um={[700, 960]}
+        wie={(t) => ({ x: G.zug(t, 0, 1.6, 260), mass: G.zug(t, 0, 2.4, 0.5, 1.1) })}
+      >
+        <Staub x={700} y={960} mass={1.2} />
+      </G.Regung>
+      <G.Regung
+        um={[1330, 970]}
+        wie={(t) => ({ x: G.zug(t, 0, 1.6, -260), mass: G.zug(t, 0, 2.4, 0.5, 1.1) })}
+      >
+        <Staub x={1330} y={970} mass={1} />
+      </G.Regung>
       <Element name="badelatschen" zeit="tag" x={860} y={960} mass={0.8} />
       <Element name="badelatschen" zeit="tag" x={1190} y={1000} mass={0.7} spiegeln />
       <N n="lehrer" x={1010} y={1010} basis={300} blick="hinten" pose={GESTE.jubel} />
@@ -542,7 +600,15 @@ const Kuehlschrank = () => (
         fuenf={tut({}, { ...STAUNEN, auf: 0.1 }, 0)}
         handy={false}
       />
-      <G.Wort text="brrrrrrr" hoch={[960, 300]} x={700} y={360} groesse={34} farbe="#8fbcc8" />
+      <G.Wort
+        ab={0.6}
+        text="brrrrrrr"
+        hoch={[960, 300]}
+        x={700}
+        y={360}
+        groesse={34}
+        farbe="#8fbcc8"
+      />
     </K.Ecke>
   </Blick>
 );
@@ -727,17 +793,31 @@ const Digital = () => (
 const NeueGaeste = () => (
   <Blick quer={[960, 560, 800]} hoch={[960, 550, 1000]} eng={[0.62, 960]}>
     <K.Innen offen>
-      <N n="grossvater" x={780} y={840} basis={620} pose={tut({}, { ...ZWEIFEL, lid: 0.2 }, 0.4)} />
-      <N n="physiklehrerin" x={980} y={860} basis={620} pose={tut(HAELT_VOR, RUHIG, 0, 3)} />
-      <R.Schuessel frei x={980} y={648} mass={0.56} farbe="#8300E9" name="ph" />
-      <N
-        n="kursjunge"
-        x={1160}
-        y={870}
-        basis={620}
-        pose={tut(hebt('rechts'), NEUGIER, 0)}
-        haelt={ding('rechts', R.HeftForm, 620, 0.85)}
-      />
+      <G.Regung
+        um={[960, 470]}
+        wie={(t) => ({
+          mass: G.zug(t, 0, 1.6, 0.84, 1),
+          y: -7 * Math.abs(Math.sin(t * 5.5)) * (t < 1.6),
+        })}
+      >
+        <N
+          n="grossvater"
+          x={780}
+          y={840}
+          basis={620}
+          pose={tut({}, { ...ZWEIFEL, lid: 0.2 }, 0.4)}
+        />
+        <N n="physiklehrerin" x={980} y={860} basis={620} pose={tut(HAELT_VOR, RUHIG, 0, 3)} />
+        <R.Schuessel frei x={980} y={648} mass={0.56} farbe="#8300E9" name="ph" />
+        <N
+          n="kursjunge"
+          x={1160}
+          y={870}
+          basis={620}
+          pose={tut(hebt('rechts'), NEUGIER, 0)}
+          haelt={ding('rechts', R.HeftForm, 620, 0.85)}
+        />
+      </G.Regung>
     </K.Innen>
   </Blick>
 );
@@ -885,11 +965,16 @@ const VorKrieg = () => (
 const LoeffelFaellt = () => (
   <Blick quer={[960, 700, 420]} hoch={[960, 690, 620]}>
     <Boden>
-      <R.Loeffel x={960} y={730} dreh={64} mass={1.1} />
+      <G.Regung
+        um={[960, 780]}
+        wie={(t) => ({ y: 88 - 708 * (1 - G.fall(t, 0, 0.4)), dreh: 200 * (1 - G.zug(t, 0, 0.4)) })}
+      >
+        <R.Loeffel x={960} y={730} dreh={64} mass={1.1} />
+      </G.Regung>
       <Teil>
         <path d="M730 826Q960 800 1190 830Q1060 850 940 848Q800 846 730 826Z" fill="#160d07" />
       </Teil>
-      <G.Wort text="kling" x={1180} y={640} groesse={54} dreh={10} />
+      <G.Wort ab={0.38} text="kling" x={1180} y={640} groesse={54} dreh={10} />
     </Boden>
   </Blick>
 );
@@ -1320,7 +1405,9 @@ const BrotTeilen = () => (
           -4,
         )}
       />
-      <Element name="butterbrot" zeit="tag" x={966} y={850} mass={0.85} />
+      <G.Regung wie={(t) => ({ x: G.zug(t, 0.8, 2, -70, 26), y: -6 * Math.sin(t * 2) })}>
+        <Element name="butterbrot" zeit="tag" x={966} y={850} mass={0.85} />
+      </G.Regung>
     </K.Saal>
   </Blick>
 );
@@ -1475,6 +1562,12 @@ const DrehtSichLangsam = () => (
         x={960}
         k={510}
         basis={1300}
+        wie={(t) => ({
+          pose: {
+            kopf: G.zug(t, 0.5, 2.4, 5, -3),
+            gesicht: { blick_x: G.zug(t, 0.5, 2.4, -0.9, 0.95) },
+          },
+        })}
         pose={tut({}, { lid: 0.35, zorn: 0.9, braue: -0.4, winkel: -0.6 }, 0.95, -3)}
       />
     </K.Saal>
