@@ -10,7 +10,16 @@ import { Rohr } from '../abspann/Rohr.jsx';
 import { Comicschrift } from '../abspann/Comicschrift.jsx';
 import { FARBE } from '../schrift.js';
 import { Flaeche, Ort, feder, klemme, mische, stufe } from '../danke-fuers-holz/helfer.jsx';
-import { F, FREUDE, GESTE, Leute, NEUGIER, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
+import {
+  BETRETEN,
+  F,
+  FREUDE,
+  GESTE,
+  Leute,
+  NEUGIER,
+  STAUNEN,
+  tut,
+} from '../musikwettbewerb/bilder.jsx';
 import { Laut, Sabberspur, Teil } from '../musikwettbewerb/requisiten.jsx';
 import {
   FUNDE,
@@ -41,7 +50,9 @@ const ROLLE = {
   braut: 'Braut',
   pilotin: 'Pilotin',
   [GAST]: 'Gast',
-  lehrer: 'Mann an der Fünf',
+  sparkassenleitung: 'Sparkassenleitung',
+  baecker: 'Bäcker',
+  lehrer: 'Lehrer',
   baerenfigur: 'Bär',
 };
 
@@ -687,6 +698,79 @@ const OmaTisch = () => {
     </Fahrt>
   );
 };
+/** Wer vor Omas Klemmbrett dran ist, und welche Tür danach rot ist */
+const ANLIEGEN = [
+  ['sparkassenleitung', { oberarm_nah: 22, unterarm_nah: 74 }, { braue: 0.4, winkel: 0.2 }],
+  ['baecker', { oberarm_fern: 38, unterarm_fern: 78, oberkoerper: 8 }, { ...STAUNEN, zorn: 0.2 }],
+  ['lehrer', { oberarm_nah: 12, unterarm_nah: 40, kopf: 7 }, { ...BETRETEN, blick_y: 0.2 }],
+];
+/** Oma fragt jeden dasselbe, jeder umschreibt es aus seinem Beruf; mit jedem Satz rückt die Schlange auf */
+const Klemmbrett = () => {
+  const { t, satz } = useSpiel();
+  const dran = t > satz(3) - 0.15 ? 2 : t > satz(2) - 0.15 ? 1 : 0;
+  const zappelt = Math.sin(t * 12);
+  return (
+    <Fahrt
+      quer={[
+        [0, 960, 620, 640],
+        [satz(1) - 0.05, 960, 620, 620],
+        [satz(1), 1090, 560, 400, true],
+        [satz(2) - 0.15, 1090, 560, 380],
+        [satz(2) - 0.1, 1080, 560, 360, true],
+        [satz(3) - 0.15, 1080, 560, 340],
+        [satz(3) - 0.1, 1080, 560, 340, true],
+        [14, 1080, 550, 300],
+      ]}
+      hoch={[
+        [0, 940, 610, 800],
+        [satz(1) - 0.05, 940, 610, 780],
+        [satz(1), 1080, 590, 580, true],
+        [satz(2) - 0.15, 1080, 590, 560],
+        [satz(2) - 0.1, 1080, 590, 540, true],
+        [satz(3) - 0.15, 1080, 590, 520],
+        [satz(3) - 0.1, 1080, 580, 500, true],
+        [14, 1080, 570, 460],
+      ]}
+    >
+      <Kloplatz offen={{ 4: 'lissabon' }} rot={[5, 1, 2].slice(0, dran + 1)}>
+        {ANLIEGEN.map(([n, pose, miene], i) => {
+          const platz = i - dran;
+          if (platz < 0) return null;
+          const eilig = n === 'baecker' ? zappelt : 0;
+          return (
+            <P
+              key={n}
+              n={n}
+              blick="links"
+              x={1080 + 185 * platz + 3 * eilig}
+              y={905 - 5 * Math.abs(eilig)}
+              basis={435}
+              pose={seite(
+                { ...pose, ...(eilig ? { oberschenkel_nah: 14 + 6 * eilig } : {}) },
+                platz ? NEUGIER : miene,
+              )}
+            />
+          );
+        }).reverse()}
+        <P
+          n="oma"
+          blick="rechts"
+          x={850}
+          y={905}
+          basis={435}
+          pose={seite(
+            { oberarm_nah: 30, unterarm_nah: 88, hand: 'faust', kopf: 4 },
+            { auf: 0.3, blick_y: t > satz(1) ? 0.5 : 0 },
+          )}
+          haelt={{
+            hand: 'hand_nah',
+            inhalt: <R.Klemmbrett ruecken mass={0.62} y={16} dreh={-8} />,
+          }}
+        />
+      </Kloplatz>
+    </Fahrt>
+  );
+};
 const Toertchen = () => {
   const { t } = useSpiel();
   const { da, geht, ...ort } = heraus(t, 0.15, 0.55, 4, [KX(4) + 118, 818], 345);
@@ -786,6 +870,8 @@ const Besetzt = () => {
 const Hochzeit = () => {
   const { t, satz } = useSpiel();
   const kind = stufe(t, 0, 1);
+  // Für die Vier genügt ihr der Daumen über die Schulter
+  const ueber = t > satz(4) - 0.2 && t < satz(5) - 0.1;
   return (
     <Fahrt
       quer={[
@@ -793,7 +879,7 @@ const Hochzeit = () => {
         [satz(0) - 0.1, KX(2) + 170, 655, 700],
         [satz(2) - 0.1, KX(2) + 170, 655, 690],
         [satz(2), KX(2) + 430, 620, 460, true],
-        [13, KX(2) + 430, 620, 430],
+        [20, KX(2) + 430, 620, 430],
       ]}
       hoch={[
         [0, KX(2) + 60, 620, 720],
@@ -801,7 +887,7 @@ const Hochzeit = () => {
         [satz(0) - 0.1, KX(2) + 320, 620, 700, true],
         [satz(2) - 0.05, KX(2) + 330, 620, 690],
         [satz(2), KX(2) + 500, 610, 600, true],
-        [13, KX(2) + 500, 610, 570],
+        [20, KX(2) + 500, 610, 570],
       ]}
     >
       <Kloplatz funde={FUNDE.tag} offen={{ 2: 'fest' }}>
@@ -847,22 +933,37 @@ const Hochzeit = () => {
           basis={430}
           pose={seite({ oberarm_fern: 40, unterarm_fern: 70 }, { ...NEUGIER, auf: 0.5 })}
         />
-        <P
-          n="oma"
-          blick="links"
-          x={KX(2) + 560}
-          y={900}
-          basis={440}
-          pose={seite(
-            {
-              oberarm_fern: 74 * stufe(t, satz(2) - 0.2, satz(2) + 0.1),
-              unterarm_fern: 14,
-              hand_form_fern: 'zeigen',
-              kopf: 5,
-            },
-            { auf: 0.4 },
-          )}
-        />
+        {ueber ? (
+          <P
+            n="oma"
+            x={KX(2) + 560}
+            y={900}
+            basis={440}
+            pose={tut(
+              { oberarm_rechts: 128, unterarm_rechts: 48, hand_form_rechts: 'zeigen' },
+              { auf: 0.4, braue: 0.5, winkel: 0.3 },
+              -0.9,
+              -4,
+            )}
+          />
+        ) : (
+          <P
+            n="oma"
+            blick="links"
+            x={KX(2) + 560}
+            y={900}
+            basis={440}
+            pose={seite(
+              {
+                oberarm_fern: 74 * stufe(t, satz(2) - 0.2, satz(2) + 0.1),
+                unterarm_fern: 14,
+                hand_form_fern: 'zeigen',
+                kopf: 5,
+              },
+              { auf: 0.4 },
+            )}
+          />
+        )}
       </Kloplatz>
     </Fahrt>
   );
@@ -2308,6 +2409,17 @@ export const SZENEN = [
         [['Oma', 'Vier ist Lissabon, fünf ist besetzt, nach sechs fragen Sie bitte nicht.']],
       ],
       [
+        'Halbnah',
+        Klemmbrett,
+        'Oma fragt jeden nur eines. Die Schlange antwortet je nach Beruf.',
+        [
+          ['Oma', 'Groß oder klein?'],
+          ['Sparkassenleitung', 'Eine Überweisung. Größerer Betrag.'],
+          ['Bäcker', 'Ich hab einen Laib im Ofen, der muss raus.'],
+          ['Lehrer', 'Ich geb eine Arbeit zurück. Wird leider länger.'],
+        ],
+      ],
+      [
         'Schneller Schnitt',
         Toertchen,
         'Der Gast vom Morgen kommt zurück, mit Puddingtörtchen.',
@@ -2317,9 +2429,9 @@ export const SZENEN = [
       [
         'Schneller Schnitt',
         Besetzt,
-        'Jemand klopft an die Fünf.',
+        'Der Lehrer klopft an die Fünf.',
         [
-          ['Mann an der Fünf', 'Lassen Sie mich rein. Der Biber braucht Freigang.'],
+          ['Lehrer', 'Lassen Sie mich rein. Der Biber braucht Freigang.'],
           ['Aus der Fünf', 'Besetzt! Hier wird noch betoniert.'],
         ],
       ],
@@ -2335,7 +2447,9 @@ export const SZENEN = [
         [
           ['Braut', 'Wir wollten vorm Jawort nur noch mal aufs Klo!'],
           ['Braut', 'Die Kirche ist in Neroth!'],
-          ['Oma', 'Die Eins. In Daun umsteigen.'],
+          ['Oma', 'Die Eins. In Daun umsteigen. Fährt nur an Schultagen.'],
+          ['Braut', 'Heute ist Samstag.'],
+          ['Oma', 'Dann die Vier. Über Lissabon.'],
           ['Braut', 'Mit der Torte?'],
           ['Oma', 'Die Torte fährt umsonst.'],
         ],
@@ -2525,6 +2639,7 @@ export const TEILE = {
   BomDia,
   OmaMustert,
   OmaTisch,
+  Klemmbrett,
   Toertchen,
   Katze,
   Besetzt,
