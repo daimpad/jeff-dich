@@ -306,7 +306,7 @@ const fansVorn = (x, stimmung) => [
  * frei: [von, bis, ab Standlinie] bleibt offen. fans: Stelle der Superfans, hinter ihnen bleibt der Blick frei.
  * lichter: Jede zweite Person hält ein Feuerzeug.
  */
-const dicht = (
+export const dicht = (
   name,
   stimmung,
   {
