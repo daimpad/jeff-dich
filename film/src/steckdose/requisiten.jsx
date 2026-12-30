@@ -82,10 +82,10 @@ const Gehaeuse = ({ stifte, art = 0 }) => {
 };
 
 /** Loser Stecker mit einem Stück Kabel; kabel: Verlauf ab 0/-48 */
-export const Stecker = ({ farbe = '#E9B628', kabel, dicke = 8, ...ort }) => (
+export const Stecker = ({ farbe = '#E9B628', kabel, dicke = 8, art, ...ort }) => (
   <Teil {...ort}>
     {kabel && <Kabel d={`M0 -46${kabel}`} farbe={farbe} dicke={dicke} />}
-    <Gehaeuse stifte />
+    <Gehaeuse stifte art={art} />
   </Teil>
 );
 
@@ -158,7 +158,7 @@ export const Leiste = ({ ohne = [], ohneKabel = [], hoch = {}, tausch, hinten = 
         <g key={i}>
           <path
             d={`M${x - 27} -51C${x - 24} -60 ${x + 22} -61 ${x + 27} -52C${x + 25} -40 ${x - 23} -39 ${x - 27} -51Z`}
-            fill={ohne.includes(i) || hoch[i] ? '#0b1113' : '#7d745b'}
+            fill={ohne.includes(i) || hoch[i] > 8 ? '#0b1113' : '#7d745b'}
             {...duenn}
           />
           <path
@@ -216,7 +216,7 @@ export const Leiste = ({ ohne = [], ohneKabel = [], hoch = {}, tausch, hinten = 
             key={i}
             transform={`translate(${PLATZ(i)} ${-50 - (hoch[i] ?? 0)}) rotate(${((i * 53) % 9) - 4})`}
           >
-            <Gehaeuse stifte={!!hoch[i]} art={(tausch?.[i] ?? i) + 1} />
+            <Gehaeuse stifte={hoch[i] > 8} art={(tausch?.[i] ?? i) + 1} />
           </g>
         ),
     )}
@@ -433,6 +433,20 @@ export const Kalender = ({ weg, ...ort }) => (
         </g>
       );
     })}
+  </Teil>
+);
+
+/** Ein einzelner Tag, abgerissen, Mitte 0 */
+export const Kalendertag = ({ tag, ...ort }) => (
+  <Teil {...ort}>
+    <path
+      d="M-138 -34L-60 -36L-72 -26L-20 -30L40 -36L136 -38L140 34L122 26L104 22L88 36L20 33L-60 37L-138 36Z"
+      fill="#d5cbad"
+      {...duenn}
+    />
+    <text x={-118} y={14} fontFamily="Alata" fontSize={38} fill="#1b2420">
+      {tag}
+    </text>
   </Teil>
 );
 
