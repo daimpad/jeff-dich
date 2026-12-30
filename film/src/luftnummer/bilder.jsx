@@ -241,6 +241,48 @@ const Mitschrift = () => (
     </Flaeche>
   </Blick>
 );
+/** Die Bäuerin prahlt, der Polizist hat mitgezählt */
+const Scheune = () => (
+  <Blick x={960} y={650} hoehe={440}>
+    <Saal leer>
+      <Leute
+        blick="vorn"
+        basis={400}
+        liste={[
+          ['foersterin', 860, 846, tut(GESTE.arme_zu, NEUGIER, 0.4, 4)],
+          ['festivalfigur', 1010, 850, tut(GESTE.frei, STAUNEN, -0.4, -4)],
+        ]}
+      />
+      <F
+        n="baeuerin"
+        blick="rechts"
+        x={720}
+        y={930}
+        basis={540}
+        pose={{
+          oberarm_nah: 22,
+          unterarm_nah: 112,
+          hand_form_nah: 'daumen',
+          kopf: -5,
+          gesicht: { braue: 0.7, winkel: 0.8, auf: 0.4 },
+        }}
+      />
+      <F
+        n="polizist-1"
+        blick="links"
+        x={1190}
+        y={935}
+        basis={540}
+        pose={{
+          oberarm_nah: 34,
+          unterarm_nah: 98,
+          hand_form_nah: 'zeigen',
+          gesicht: { lid: 0.3, braue: 0.3, auf: 0.12 },
+        }}
+      />
+    </Saal>
+  </Blick>
+);
 const RUFER = [
   ['baeuerin', '#1f3a2c', 'My Dying Dackel!'],
   ['polizist-1', '#3a2130', 'Betrayed by Mutti!'],
@@ -1075,6 +1117,62 @@ const Leise = () => (
     </Backstage>
   </Blick>
 );
+const Landluft = () => (
+  <Blick x={960} y={655} hoehe={650}>
+    <Backstage>
+      <M.Helfer
+        x={1180}
+        y={960}
+        hoehe={600}
+        haltung={{ al: [22, 0], ar: [-22, 0], neig: -14 }}
+        mund={0}
+        seite={-0.8}
+      />
+      <F
+        n="baeuerin"
+        blick="rechts"
+        licht={TAG}
+        x={720}
+        y={960}
+        basis={560}
+        pose={{
+          oberarm_nah: -14,
+          unterarm_nah: 96,
+          kopf: -4,
+          gesicht: { braue: 0.6, winkel: 0.9, auf: 0.15 },
+        }}
+      />
+      <Flaeche>
+        <path
+          d="M800 800q26 -34 52 -8t50 -14M806 710q30 -34 60 -6t62 -16M820 620q30 -30 58 -4t56 -14"
+          fill="none"
+          stroke="#8f9a4a"
+          strokeWidth={8}
+          strokeLinecap="round"
+        />
+      </Flaeche>
+    </Backstage>
+  </Blick>
+);
+/** Drei gleiche Münder in Panik, davor die Bassistin */
+const KeineLuft = () => (
+  <Blick x={960} y={620} hoehe={620}>
+    <Backstage>
+      <M.HelferKopf x={1440} y={640} mass={1.2} mund={1} seite={-0.6} dreh={7} />
+      <M.HelferKopf x={1210} y={690} mass={1.35} mund={1} seite={-0.6} dreh={-3} />
+      <M.HelferKopf x={950} y={760} mass={1.5} mund={1} seite={-0.6} dreh={-9} />
+      <F
+        n="bassistin"
+        blick="rechts"
+        licht={TAG}
+        x={560}
+        y={1150}
+        basis={820}
+        pose={{ kopf: -5, gesicht: { braue: 0.9, lid: 0.15, auf: 0.25 } }}
+      />
+    </Backstage>
+  </Blick>
+);
 const Kostprobe = () => (
   <Blick x={960} y={640} hoehe={600}>
     <Backstage>
@@ -1519,6 +1617,37 @@ const AbendHimmel = () => (
 
 /* ---------- 9. Der Biss ---------- */
 
+/** Von hinten über die Muffs hinweg: Er hält die Hand ans Ohr */
+const NichtHoeren = () => (
+  <Blick {...GANZ}>
+    <Wiesenblick zeit="nacht">
+      {seil([
+        [840, 420, 790, 1100],
+        [1080, 420, 1130, 1100],
+      ])}
+      <M.Rocker
+        x={960}
+        y={400}
+        mass={1.2}
+        wer="ricky"
+        blick={[-1, -0.6]}
+        mund={0.9}
+        dreh={-5}
+        arme={[172, -58]}
+      />
+      <Klein bild="hinten" x={560} y={1020} mass={0.5} />
+      <Breit bild="hinten" x={1430} y={1040} mass={0.62} />
+    </Wiesenblick>
+  </Blick>
+);
+const KeineHaende = () => (
+  <Blick x={1000} y={790} hoehe={440}>
+    <Wiesenblick zeit="nacht">
+      <Klein bild="ertappt_halb_rechts" x={720} y={950} mass={0.8} />
+      <Breit bild="ratlos_vorn" x={1190} y={965} mass={0.9} />
+    </Wiesenblick>
+  </Blick>
+);
 const Huhu = () => (
   <Blick x={960} y={720} hoehe={560}>
     <Wiesenblick zeit="nacht">
@@ -1771,7 +1900,12 @@ const Stemmen = () => (
   </Blick>
 );
 /** De breide Muff steckt im G: Er füllt das Innere und quillt aus der Öffnung */
-const ImG = ({ x, y, mass, bild }) => (
+const ShirtAmG = (ort) => (
+  <Ort {...ort}>
+    <R.Tourshirt x={8} y={-106} b={196} h={98} spalten={2} zeilen={6} schrift={9.5} />
+  </Ort>
+);
+const ImG = ({ x, y, mass, bild, shirt }) => (
   <>
     <Ort {...{ x, y, mass }}>
       <div
@@ -1789,6 +1923,7 @@ const ImG = ({ x, y, mass, bild }) => (
       </div>
     </Ort>
     <M.Buchstabe i={2} {...{ x, y, mass }} />
+    {shirt && <ShirtAmG {...{ x, y, mass }} />}
   </>
 );
 /** Umgekippt: hinten die Rückwand platt auf der Wiese, vorn stehen die Buchstaben, wie sie gefallen sind */
@@ -1965,6 +2100,31 @@ const WasKostetDieLuft = () => (
     <M.Helfer x={770} y={970} hoehe={530} haltung="halten" mund={0.5} seite={0.7} />
   </Blick>
 );
+const TourshirtLiegt = () => (
+  <Blick {...GANZ}>
+    <Wiesenblick zeit="nacht" />
+    <Flaeche>
+      <path d="M-20 -20H1940V1100H-20Z" fill="#14281e" />
+      <path
+        d="M140 180q30 -50 50 -70M200 190q0 -50 20 -90M1660 260q20 -60 50 -80M1720 270q10 -40 40 -60M180 900q20 -60 50 -80M240 910q0 -40 20 -70M1700 940q30 -60 60 -70M1500 120q20 -40 40 -50"
+        fill="none"
+        stroke="#29503a"
+        strokeWidth={9}
+        strokeLinecap="round"
+      />
+    </Flaeche>
+    <R.Tourshirt x={940} y={110} mass={1.75} dreh={4} schrift={18} />
+  </Blick>
+);
+/** Er hat das Shirt an, mitsamt dem Buchstaben */
+const ImShirt = () => (
+  <Blick x={1010} y={790} hoehe={540}>
+    <Wiesenblick zeit="nacht">
+      <ImG x={1006} y={1015} mass={2.05} bild="selbstzufrieden_vorn" shirt />
+      <Fundstueck name="fischgraete" x={1420} y={950} mass={0.4} hell={0.5} dreh={14} />
+    </Wiesenblick>
+  </Blick>
+);
 const NaechstesJahr = () => (
   <Blick x={960} y={680} hoehe={620}>
     <Wiesenblick zeit="nacht">
@@ -2080,7 +2240,7 @@ const WegIstEr = () => (
 const LauwarmesBier = () => (
   <Blick x={1180} y={760} hoehe={560}>
     <Wiesenblick zeit="nacht">
-      <ImG x={1006} y={1015} mass={1.95} bild="gelangweilt_vorn" />
+      <ImG x={1006} y={1015} mass={1.95} bild="gelangweilt_vorn" shirt />
       <F
         n="wirtin"
         blick="links"
@@ -2125,6 +2285,7 @@ const LeeresG = () => (
         farben={FLUSEN_BREIT}
       />
       <M.Buchstabe i={2} x={830} y={965} mass={2.05} dreh={64} />
+      <ShirtAmG x={830} y={965} mass={2.05} dreh={64} />
       <Flaeche>
         <path
           d="M1010 560q70 40 100 110M1050 530q90 50 116 130"
@@ -2206,6 +2367,19 @@ export const SZENEN = [
           ['Oma', 'Der Hund hat die produziert.', 'aus dem Off'],
           ['Direktorin', 'Vielleicht mal eine Band, die noch keiner kennt?', 'vorsichtig'],
           ['Altenpfleger', 'Kenn ich. Früher waren die besser.', 'sofort'],
+        ],
+      ],
+      [
+        'Halbnah, im Profil',
+        Scheune,
+        'Die Bäuerin war natürlich dabei. Der Polizist hat mitgezählt.',
+        [
+          [
+            'Bäuerin',
+            'Die hab ich gesehen, da kannte die noch keiner. In der Scheune vom Pitter. Vor sieben Leuten.',
+            'stolz',
+          ],
+          ['Polizist', 'Fünf davon waren die Band.', 'dienstlich'],
         ],
       ],
       [
@@ -2453,6 +2627,22 @@ export const SZENEN = [
         [
           ['Helfer', 'Das? Das liegt hier ja einfach so rum.', 'angewidert'],
           ['Zweiter Helfer', 'Mein Gott, habt ihr hier etwa keine richtige Luft?', 'entsetzt'],
+        ],
+      ],
+      [
+        'Halbnah',
+        Landluft,
+        'Einer beugt sich vor und schnuppert. Die Bäuerin freut sich über das Interesse.',
+        [
+          ['Helfer', 'Das ist ja Landluft. Die ist benutzt.', 'schnuppert, eintönig'],
+          ['Bäuerin', 'Ich hab heut Gülle gefahren.', 'freundlich'],
+        ],
+      ],
+      [
+        'Nah, drei gleiche Köpfe',
+        KeineLuft,
+        'Jetzt bricht Panik aus, in drei gleichen Gesichtern.',
+        [
           ['Dritter Helfer', 'Wir sind am Arsch der Welt! Hier gibt es keine Luft!', 'panisch'],
           ['Bassistin', 'Und was atmet ihr?', 'neugierig'],
           ['Helfer', 'Dazu dürfen wir nichts sagen.', 'eintönig'],
@@ -2559,6 +2749,24 @@ export const SZENEN = [
           [RV, 'Ich seh euch alle!', 'in die Wolken'],
         ],
       ],
+      [
+        'Totale, von hinten',
+        NichtHoeren,
+        'Ricky Ventil hält eine Hand ans Ohr.',
+        [
+          [RV, 'Ich kann euch nicht hören!', 'fordernd'],
+          [DM, 'Wir sagen ja auch nix.', 'träge'],
+        ],
+      ],
+      [
+        'Nah, Gegenschuss',
+        KeineHaende,
+        'Zwei Wollmäuse sehen an sich herunter.',
+        [
+          [RV, 'Ich will eure Hände sehen!', 'aus dem Off'],
+          [DM, 'Ham wir net.', 'sachlich'],
+        ],
+      ],
     ],
   },
   {
@@ -2652,6 +2860,12 @@ export const SZENEN = [
           ['Feuerwehrfrau', 'Nix. War ja auch nix drin.', 'winkt ab'],
         ],
       ],
+      [
+        'Detail, von oben',
+        TourshirtLiegt,
+        'Der Helfer eilt der Kolonne nach und verliert ein Tourshirt. Auf dem Rücken steht vierzigmal dasselbe.',
+      ],
+      ['Nah', ImShirt, 'De breide Muff hat es schon an, mitsamt dem G. Niemand fragt, wie.'],
       [
         'Halbnah',
         NaechstesJahr,

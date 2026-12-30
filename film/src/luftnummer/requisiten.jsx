@@ -489,3 +489,42 @@ export const Rolle = ({ schuh, ...ort }) => (
     )}
   </Teil>
 );
+
+/**
+ * Tourshirt von Megair, Nullpunkt in der Mitte des Halsausschnitts, b breit und h lang. Auf dem Rücken steht statt der Orte
+ * immer dasselbe: spalten mal zeilen „Ortsname einsetzen“.
+ */
+export const Tourshirt = ({ b = 420, h = 520, spalten = 2, zeilen = 20, schrift = 17, ...ort }) => {
+  const r = b / 2;
+  const a = h * 0.17;
+  const oben = a + schrift;
+  const schritt = (h - oben - schrift * 0.6) / zeilen;
+  return (
+    <Teil {...ort}>
+      <path
+        d={`M${-r * 0.36} -6Q0 ${a * 0.7} ${r * 0.36} -6L${r} ${a * 0.3}L${r * 1.52} ${h * 0.34}L${r * 1.2} ${h * 0.47}L${r * 0.98} ${h * 0.33}L${r * 1.02} ${h}Q0 ${h * 1.04} ${-r * 1.03} ${h * 0.99}L${-r * 0.98} ${h * 0.33}L${-r * 1.22} ${h * 0.48}L${-r * 1.5} ${h * 0.33}L${-r} ${a * 0.28}Z`}
+        fill="#121212"
+        {...strich}
+      />
+      <path
+        d={`M${-r * 0.36} -6Q0 ${a * 0.7} ${r * 0.36} -6M${-r * 1.42} ${h * 0.36}L${-r * 1.2} ${h * 0.44}M${r * 1.43} ${h * 0.37}L${r * 1.19} ${h * 0.43}`}
+        {...linie}
+        stroke="#4a4a4a"
+        strokeWidth={5}
+      />
+      {Array.from({ length: spalten * zeilen }, (_, i) => (
+        <text
+          key={i}
+          x={((i % spalten) - (spalten - 1) / 2) * ((b * 0.94) / spalten)}
+          y={oben + schritt * (Math.floor(i / spalten) + 0.75)}
+          textAnchor="middle"
+          fontFamily="Alata"
+          fontSize={schrift}
+          fill="#f3f3f3"
+        >
+          Ortsname einsetzen
+        </text>
+      ))}
+    </Teil>
+  );
+};
