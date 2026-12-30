@@ -12,7 +12,7 @@ const ORT = 'Steiningen, Vulkaneifel';
 
 const NACHT = '#0b1113';
 /** Lage der Wortmarke auf dem Bühnendach, in Einheiten der Szene: Mitte und Breite. */
-const DACH = { x: 961, y: 370, breite: 328 };
+const DACH = { x: 964, y: 368, breite: 461 };
 /** buehne: Größe der Szene und ihre linke obere Ecke im Bild. logo, datum, ort: Mitte und Größe im Bild. */
 export const LAGE = {
   quer: {

@@ -1,9 +1,10 @@
-import { useVideoConfig } from 'remotion';
+import { Sequence, useVideoConfig } from 'remotion';
 import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { nickenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../Element.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { huschen, kriechen } from '../muffgang.js';
+import { Menge } from '../Menge.jsx';
 import { LAGE, Terminbild } from '../Terminbild.jsx';
 import { useFormat } from '../format.js';
 import { Umgebung } from '../Umgebung.jsx';
@@ -1163,10 +1164,14 @@ const BuehneFrei = ({ schrift }) => (
 );
 const RUEBER = [0, 1.7];
 const RUNTER = [1.35, 3.1];
-const ANKUNFT = [3.05, 3.4];
+/** Das Publikum kommt deckend von unten ins Bild, die Reihen an der Bühne zuerst */
+const PUBLIKUM = [2.6, 3.3];
+const ANKUNFT = [3.32, 3.5];
+/** Das Schlussbild beginnt bei 0: So viele Sekunden später gestartet, hüpft die Menge über den Schnitt im Takt weiter */
+const TAKTVERSATZ = 0.1;
 const Flug = () => {
   const { t } = useLauf();
-  const { width, height } = useVideoConfig();
+  const { width, height, fps } = useVideoConfig();
   const hoch = useFormat() === 'hoch';
   const { x, y, mass } = LAGE[hoch ? 'hoch' : 'quer'].buehne;
   const [ziel_x, ziel_y] = [x + 960 * mass, y + 905 * mass];
@@ -1264,14 +1269,34 @@ const Flug = () => {
               transform: `translate(${px}px, ${py}px) rotateX(${winkel - 86}deg) scale(${gross / 4.1}) translate(-960px, -905px)`,
             }}
           >
-            <BuehneFrei schrift={t < ANKUNFT[0] + 0.15} />
+            <BuehneFrei schrift={t < ANKUNFT[1]} />
           </div>
         )}
       </div>
-      {/* Zuletzt kommt das Publikum des Schlussbilds dazu, damit der Übergang ohne Sprung läuft */}
+      {t > PUBLIKUM[0] && (
+        <Sequence from={Math.round(TAKTVERSATZ * fps)} layout="none">
+          {buehne(
+            (hoch ? [0, 1, 2, 3, 4, 5, 6, 7] : [0, 1, 2, 3, 4, 5]).map((r) => (
+              <div
+                key={r}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  transform: `translateY(${zug(t, PUBLIKUM[0] + r * 0.03, PUBLIKUM[1] - 0.21 + r * 0.03, hoch ? 520 : 340, 0)}px)`,
+                }}
+              >
+                <Menge reihen={[r]} />
+              </div>
+            )),
+          )}
+        </Sequence>
+      )}
+      {/* Zuletzt das Schlussbild selbst, deckungsgleich, damit der Übergang ohne Sprung läuft */}
       {t > ANKUNFT[0] && (
         <div style={{ position: 'absolute', inset: 0, opacity: gerade(t, ...ANKUNFT, 0, 1) }}>
-          <Terminbild ab={99} />
+          <Sequence from={Math.round(TAKTVERSATZ * fps)} layout="none">
+            <Terminbild ab={99} />
+          </Sequence>
         </div>
       )}
     </div>
