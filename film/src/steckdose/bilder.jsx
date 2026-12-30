@@ -1,3 +1,4 @@
+import { random } from 'remotion';
 import { Element } from '../Element.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Terminbild } from '../Terminbild.jsx';
@@ -254,6 +255,13 @@ const Lauschen = () => (
 
 const BamFehlt = () => (
   <Gross n="oma" hoehe={360} pose={tut({}, { ...REDET, blick_y: 0.8 }, 0.5, 6)} />
+);
+const KeinBam = () => (
+  <Blick x={1040} y={525} hoehe={270}>
+    <Saal>
+      <Kopf n="oma" pose={tut({}, { ...REDET, lid: 0.4, blick_x: 0.8 }, 0.7, -4)} />
+    </Saal>
+  </Blick>
 );
 const Gurgelt = () => (
   <Blick x={775} y={915} hoehe={400}>
@@ -587,6 +595,7 @@ const Reicht = () => (
 const Letzter = () => (
   <Handgriff n="saengerin" x={1028} y={1230} mitte={1230} leiste={{ hoch: { 9: 40 } }} />
 );
+const Schwarz = () => <Nacht />;
 const Finster = () => (
   <Nacht>
     <Auge n="saengerin" x={420} y={520} blick={[0.8, 0]} />
@@ -623,15 +632,20 @@ const Montag = () => (
   </Nacht>
 );
 /* Das ganze Dorf im Dunkeln, vorn größer */
-const VOLK = Array.from({ length: 32 }, (_, i) => {
-  const reihe = Math.floor(i / 9);
-  return {
-    x: 110 + (i % 9) * 205 + ((i * 47) % 60) + (reihe === 3 ? 410 : 0),
-    y: 610 + reihe * 125 + ((i * 47) % 50),
-    mass: 0.55 + reihe * 0.16,
-    farbe: ['#8f7a2c', '#3f8f3a', '#2f9d9d', '#8300E9', '#7a4d28'][i % 5],
-  };
-});
+const VOLK = Array.from({ length: 8 }, (_, reihe) => {
+  const abstand = 98 + reihe * 13;
+  return Array.from({ length: Math.ceil(1920 / abstand) + 1 }, (_, i) => {
+    const z = (was) => random(`volk-${reihe}-${i}-${was}`) - 0.5;
+    return {
+      x: (i + (reihe % 2) / 2) * abstand + z('x') * abstand * 0.34,
+      y: 585 + reihe * 65 + z('y') * 28,
+      mass: 0.38 + reihe * 0.065 + z('mass') * 0.08,
+      farbe: ['#8f7a2c', '#3f8f3a', '#2f9d9d', '#8300E9', '#7a4d28'][
+        Math.floor((z('farbe') + 0.5) * 5)
+      ],
+    };
+  });
+}).flat();
 const Bam = () => (
   <Nacht>
     <R.Ruf text="Bam!" x={960} y={440} groesse={360} dreh={-3} />
@@ -687,17 +701,15 @@ const Geschafft = () => (
 );
 const Kommen = () => (
   <Nacht>
-    {VOLK.slice(0, 27).map((a, i) => (
+    {VOLK.map((a, i) => (
       <R.Augenpaar
         key={`${a.x}-${a.y}`}
         {...a}
-        x={a.x + ((i * 83) % 130) - 65}
-        y={a.y - 420 + ((i * 61) % 170)}
-        mass={a.mass * 1.25}
+        y={(a.y - 585) * 1.6 + 130}
         blick={[i % 2 ? 0.8 : 0.5, 0.2]}
       />
     ))}
-    <R.Laempchen x={1730} y={880} mass={1.6} />
+    <R.Laempchen x={1730} y={960} mass={1.6} />
   </Nacht>
 );
 const Toben = () => (
@@ -790,12 +802,7 @@ export const SZENEN = [
         'Halbnah, von hinten',
         Links,
         'Der Spiegel belegt einen Platz. Sickelzahn will noch einen zweiten.',
-        [
-          [
-            'Sickelzahn',
-            'Rechts bin ich noch gar nicht angekommen. Dafür brauch ich noch einen Platz.',
-          ],
-        ],
+        [['Sickelzahn', 'Rechts bin ich noch gar nicht angekommen.']],
       ],
       [
         'Nah',
@@ -895,7 +902,7 @@ export const SZENEN = [
         'Gegenschuss.',
         [
           ['Oma', 'Jetzt nicht mehr.'],
-          ['Bassistin', 'Muss ja.'],
+          ['Bassistin', 'Auch gut. Dann werd ich nicht älter.'],
         ],
       ],
       [
@@ -904,7 +911,7 @@ export const SZENEN = [
         'Hinter der Steckdose wird es leer.',
         [
           ['De breide Muff', 'War Dienstag net Nudeltag?'],
-          ['De biese Muff', 'Weg damit.'],
+          ['De biese Muff', 'Weg damit, du Sabberkissen.'],
         ],
       ],
     ],
@@ -931,6 +938,7 @@ export const SZENEN = [
       ['Halbtotale', TurmLaeutet, 'In Paris läutet der Eiffelturm.'],
       ['Detail', Hupen, 'Auf St. Mauritius sitzt jetzt etwas anderes.'],
       ['Totale', KircheHupt, 'Die Kirche hupt wie der Pariser Feierabendverkehr.'],
+      ['Ganz groß', KeinBam, 'Protokoll.', [['Oma', 'Kein Bam.']]],
       [
         'Halbnah',
         Verheddert,
@@ -938,7 +946,7 @@ export const SZENEN = [
         [
           ['De biese Muff', 'Wer hat das wieder angemacht?'],
           ['De breide Muff', 'Ich bin gefesselt.'],
-          ['De biese Muff', 'Das ist ein Kabel!'],
+          ['De biese Muff', 'Das ist ein Kabel, du Sockenständer!'],
         ],
       ],
       ['Halbnah', Navi, 'Der Schlagzeuger ist wieder an.', [['Schlagzeuger', 'Bitte wenden.']]],
@@ -962,23 +970,23 @@ export const SZENEN = [
       ],
       ['Detail', Letzter, 'Sie zieht Sickelzahns Stecker. Glaubt sie.'],
       [
-        'Finsternis',
-        Finster,
-        'Alles weg. Nur Augenpaare.',
+        'Schwarz',
+        Schwarz,
+        'Alles weg. Die Stimmen kommen aus dem Dunkeln, danach eine Sekunde Stille.',
         [
           ['Sickelzahn', 'Das war nicht meiner.'],
-          ['Sängerin', 'Was war es dann?'],
           ['Oma', 'Der Rest.'],
         ],
       ],
+      ['Finsternis', Finster, 'Erst jetzt gehen die Augen auf.'],
+
       [
         'Nah',
         Geschafft,
         'Hinter der Steckdose: zwei Paar Augen, hochzufrieden.',
         [
-          ['De biese Muff', 'Geschafft.'],
-          ['De breide Muff', 'Ich seh nix.'],
-          ['De biese Muff', 'Eben.'],
+          ['De biese Muff', 'Geschafft. Alles weg.'],
+          ['De breide Muff', 'Auch die Nudeln?'],
         ],
       ],
     ],
@@ -995,7 +1003,11 @@ export const SZENEN = [
           ['Sängerin', 'Dann spielen wir.'],
         ],
       ],
-      ['Totale', Kommen, 'Das ganze Dorf kommt dazu. Sonst läuft ja nirgends mehr was.'],
+      [
+        'Totale',
+        Kommen,
+        'Das ganze Dorf kommt dazu, dicht an dicht. Sonst läuft ja nirgends mehr was.',
+      ],
       [
         'Groß',
         Toben,
@@ -1021,7 +1033,7 @@ export const SZENEN = [
         'Das Lied ist aus.',
         [
           ['Gitarrist', 'Und der Mond?'],
-          ['Oma', 'Kommt Montag wieder. Erst kommt das Bam.'],
+          ['Oma', 'Kommt Montag wieder.'],
         ],
       ],
       ['Nah', Ruhe, 'Lange Stille.', [['De biese Muff', 'Na endlich. Ruhe.']]],
