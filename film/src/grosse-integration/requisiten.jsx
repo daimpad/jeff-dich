@@ -417,8 +417,8 @@ const Wolken = ({ punkte }) =>
       {...duenn}
     />
   ));
-/** Der einzige Topf. offen: Deckel daneben, etwas dreht sich um */
-export const Topf = ({ offen, dampf = true, ...ort }) => (
+/** Der einzige Topf. offen: Deckel daneben, etwas dreht sich um; auge: 0 schaut her, über 1 abgewandt; lid: 1 zu */
+export const Topf = ({ offen, dampf = true, auge = 0, lid = 0, ...ort }) => (
   <Teil {...ort}>
     <path d="M-126 5Q0 -10 136 6Q80 20 0 20Q-84 20 -126 5Z" fill="#0c1210" />
     {dampf && (
@@ -444,9 +444,15 @@ export const Topf = ({ offen, dampf = true, ...ort }) => (
           {...strich}
         />
         <path d="M14 -202Q42 -196 54 -162L22 -157Q34 -180 14 -202Z" fill="#5f3a49" />
-        <circle cx={-16} cy={-180} r={13} fill="#f2ead2" {...duenn} />
-        <circle cx={-19} cy={-179} r={5.4} fill={L} />
-        <path d="M-32 -190Q-18 -200 -2 -188" {...zug} strokeWidth={6} />
+        {Math.abs(auge) < 1 && (
+          <g
+            transform={`translate(${-16 + 52 * auge} ${-180 + 14 * auge * auge}) scale(${Math.sqrt(1 - auge * auge)} ${1 - 0.94 * lid})`}
+          >
+            <circle r={13} fill="#f2ead2" {...duenn} />
+            <circle cx={-3} cy={1} r={5.4} fill={L} />
+            <path d="M-16 -10Q-2 -20 14 -8" {...zug} strokeWidth={6} />
+          </g>
+        )}
       </>
     )}
     <path d="M-120 -160Q0 -130 120 -162L112 -8Q0 14 -112 -8Z" fill="#8c1f30" {...strich} />
@@ -550,10 +556,10 @@ export const Loeffel = (ort) => (
 /* ---------- Füße, Hände, Kleines ---------- */
 
 /** Beine in Socken und Sandalen von vorn, Sohle im Nullpunkt */
-export const Sandalen = ({ hose = '#3d4f63', ...ort }) => (
+export const Sandalen = ({ hose = '#3d4f63', schritt = [0, 0], ...ort }) => (
   <Teil {...ort}>
-    {[-1, 1].map((s) => (
-      <g key={s} transform={`translate(${s * 120} 0) scale(${s} 1)`}>
+    {[-1, 1].map((s, i) => (
+      <g key={s} transform={`translate(${s * 120} ${-schritt[i]}) scale(${s} 1)`}>
         <path d="M-84 6Q0 -14 110 8Q60 26 0 24Q-60 24 -84 6Z" fill="#0c1210" />
         <path
           d="M-52 -150L48 -150L54 -60Q88 -34 84 -4Q10 12 -62 -4Q-66 -40 -54 -62Z"
