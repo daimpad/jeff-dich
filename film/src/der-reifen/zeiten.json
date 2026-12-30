@@ -1,5 +1,5 @@
 {
-  "dauer": 207.833,
+  "dauer": 216.733,
   "bilder": [
     {
       "name": "Feldrand",
@@ -69,116 +69,116 @@
     {
       "name": "EineSpur",
       "ab": 66.833,
-      "dauer": 12.5
+      "dauer": 18.033
     },
     {
       "name": "ImReifen",
-      "ab": 79.333,
+      "ab": 84.867,
       "dauer": 14.9
     },
     {
       "name": "Pit",
-      "ab": 94.233,
+      "ab": 99.767,
       "dauer": 6.767
     },
     {
       "name": "Gefunden",
-      "ab": 101.0,
+      "ab": 106.533,
       "dauer": 8.267
     },
     {
       "name": "Schuld",
-      "ab": 109.267,
+      "ab": 114.8,
       "dauer": 9.367
     },
     {
       "name": "Schild",
-      "ab": 118.633,
+      "ab": 124.167,
       "dauer": 3.6
     },
     {
       "name": "Einparken",
-      "ab": 122.233,
+      "ab": 127.767,
       "dauer": 3.4
     },
     {
       "name": "Parkplatz",
-      "ab": 125.633,
-      "dauer": 9.8
+      "ab": 131.167,
+      "dauer": 13.2
     },
     {
       "name": "Einladung",
-      "ab": 135.433,
-      "dauer": 3.2
+      "ab": 144.367,
+      "dauer": 3.167
     },
     {
       "name": "AufDemHuegel",
-      "ab": 138.633,
+      "ab": 147.533,
       "dauer": 7.0
     },
     {
       "name": "Kante",
-      "ab": 145.633,
+      "ab": 154.533,
       "dauer": 3.5
     },
     {
       "name": "Donnert",
-      "ab": 149.133,
+      "ab": 158.033,
       "dauer": 4.0
     },
     {
       "name": "TuerAuf",
-      "ab": 153.133,
+      "ab": 162.033,
       "dauer": 6.0
     },
     {
       "name": "ImKofferraum",
-      "ab": 159.133,
+      "ab": 168.033,
       "dauer": 5.833
     },
     {
       "name": "Beweisstueck",
-      "ab": 164.967,
+      "ab": 173.867,
       "dauer": 3.2
     },
     {
       "name": "Rueckgabe",
-      "ab": 168.167,
+      "ab": 177.067,
       "dauer": 4.733
     },
     {
       "name": "Verweigert",
-      "ab": 172.9,
+      "ab": 181.8,
       "dauer": 6.2
     },
     {
       "name": "NichtAmReifen",
-      "ab": 179.1,
+      "ab": 188.0,
       "dauer": 7.567
     },
     {
       "name": "ImSchlepp",
-      "ab": 186.667,
+      "ab": 195.567,
       "dauer": 4.133
     },
     {
       "name": "Geplatzt",
-      "ab": 190.8,
+      "ab": 199.7,
       "dauer": 6.733
     },
     {
       "name": "Schluss",
-      "ab": 197.533,
+      "ab": 206.433,
       "dauer": 2.2
     },
     {
       "name": "Flug",
-      "ab": 199.733,
+      "ab": 208.633,
       "dauer": 3.6
     },
     {
       "name": "Termin",
-      "ab": 203.333,
+      "ab": 212.233,
       "dauer": 4.5
     }
   ],
@@ -310,6 +310,20 @@
       "bis": 10.9
     },
     {
+      "bild": "EineSpur",
+      "wer": "kommissarin",
+      "text": "Und er legt Eier.",
+      "von": 12.0,
+      "bis": 12.98
+    },
+    {
+      "bild": "EineSpur",
+      "wer": "kommissar",
+      "text": "Einrad. Eier. Ich will’s gar net wissen.",
+      "von": 13.58,
+      "bis": 16.53
+    },
+    {
       "bild": "ImReifen",
       "wer": "klein",
       "text": "Halt an!",
@@ -356,13 +370,13 @@
       "wer": "klein",
       "text": "Dann gib sie ihnen!",
       "von": 11.07,
-      "bis": 11.99
+      "bis": 12.0
     },
     {
       "bild": "ImReifen",
       "wer": "breit",
       "text": "Die steht mir.",
-      "von": 12.59,
+      "von": 12.6,
       "bis": 13.79
     },
     {
@@ -377,13 +391,13 @@
       "wer": "bauer",
       "text": "Na also. Gefunden.",
       "von": 2.6,
-      "bis": 4.73
+      "bis": 4.72
     },
     {
       "bild": "Gefunden",
       "wer": "oma",
       "text": "Ich such meine Wäsche.",
-      "von": 5.43,
+      "von": 5.42,
       "bis": 6.85
     },
     {
@@ -417,16 +431,30 @@
     {
       "bild": "Parkplatz",
       "wer": "bauer",
+      "text": "Mit Strom?",
+      "von": 4.19,
+      "bis": 5.13
+    },
+    {
+      "bild": "Parkplatz",
+      "wer": "ufomutter",
+      "text": "Haben wir selber.",
+      "von": 5.63,
+      "bis": 6.68
+    },
+    {
+      "bild": "Parkplatz",
+      "wer": "bauer",
       "text": "Wie habt ihr uns denn gefunden?",
-      "von": 4.29,
-      "bis": 6.49
+      "von": 7.68,
+      "bis": 9.87
     },
     {
       "bild": "Parkplatz",
       "wer": "ufomutter",
       "text": "Ist doch ausgeschildert.",
-      "von": 7.09,
-      "bis": 8.41
+      "von": 10.47,
+      "bis": 11.81
     },
     {
       "bild": "Einladung",
@@ -468,7 +496,7 @@
       "wer": "ufokind",
       "text": "Jeff dich.",
       "von": 2.2,
-      "bis": 2.72
+      "bis": 2.73
     },
     {
       "bild": "Verweigert",
@@ -482,7 +510,7 @@
       "wer": "breit",
       "text": "Hab ihn.",
       "von": 4.01,
-      "bis": 4.99
+      "bis": 5.0
     },
     {
       "bild": "NichtAmReifen",
