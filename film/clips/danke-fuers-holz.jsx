@@ -1,21 +1,22 @@
-import { AbsoluteFill } from 'remotion';
+import { AbsoluteFill, Sequence, useVideoConfig } from 'remotion';
 import { hoeheVon } from '../../shared/brand/figuren/rigs/groessen.js';
 import { poseFuerFrontal } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../src/Element.jsx';
 import { Figur } from '../src/Figur.jsx';
 import { Kamera } from '../src/Kamera.jsx';
+import { Menge } from '../src/Menge.jsx';
 import { Schicht } from '../src/Schicht.jsx';
-import { Termin } from '../src/Termin.jsx';
+import { Terminbild } from '../src/Terminbild.jsx';
 import { Untertitel } from '../src/Untertitel.jsx';
 import { Baustelle } from '../src/danke-fuers-holz/Baustelle.jsx';
 import { Traeger } from '../src/danke-fuers-holz/Traeger.jsx';
 import { Wiese } from '../src/danke-fuers-holz/Wiese.jsx';
-import { Flaeche, feder, mund } from '../src/danke-fuers-holz/helfer.jsx';
-import { SATZ, SCHNITT, TERMIN_AB } from '../src/danke-fuers-holz/zeiten.js';
+import { Flaeche, Ort, feder, mund } from '../src/danke-fuers-holz/helfer.jsx';
+import { SATZ, SCHNITT } from '../src/danke-fuers-holz/zeiten.js';
 import { useSekunde } from '../src/format.js';
 import { FARBE } from '../src/schrift.js';
 
-export const dauer = 25;
+export const dauer = 31;
 
 const zeilen = Object.values(SATZ).map((s) => ({ ...s, bis: s.bis + 0.2 }));
 
@@ -29,7 +30,7 @@ const PUBLIKUM = [
   ['tollenfigur', 1540, 'hinten', 'jubel'],
 ];
 
-/** Und das ist daraus geworden: die große Bühne, davor alle zusammen und ein freier Platz. */
+/** Und das ist daraus geworden: die große Bühne, davor eine dichte Menge und ein freier Platz. */
 function Finale() {
   const t = useSekunde();
   const wach = Math.max(mund(SATZ.ihr, t), mund(SATZ.rein, t));
@@ -53,6 +54,12 @@ function Finale() {
       <Schicht datei="buehne_nacht/3-licht" />
       <Schicht datei="band" sek={t - SCHNITT.finale} />
       <Schicht datei="buehne_nacht/4-buehne-vorn" />
+      {/* Die Menge steht zwischen Bühne und Bank, dreimal nebeneinander über die ganze Breite */}
+      {[-1382, 0, 1382].map((x) => (
+        <Ort key={x} x={269 + x} y={176} mass={0.72}>
+          <Menge reihen={[0, 1, 2]} />
+        </Ort>
+      ))}
       {/* Der freie Platz steht im Licht */}
       <Flaeche>
         <path d="M930 640L1000 640L1150 1062L780 1062Z" fill={FARBE.gold} fillOpacity={0.1} />
@@ -102,6 +109,7 @@ function Finale() {
 }
 
 export function Clip() {
+  const { fps } = useVideoConfig();
   const t = useSekunde();
   return (
     <AbsoluteFill style={{ background: '#0b1113' }}>
@@ -112,9 +120,11 @@ export function Clip() {
       ) : t < SCHNITT.finale ? (
         <Baustelle />
       ) : (
-        <Finale />
+        t < SCHNITT.termin && <Finale />
       )}
-      <Termin ab={TERMIN_AB} zeilen={['27. bis 29.', 'August 2027']} />
+      <Sequence from={SCHNITT.termin * fps}>
+        <Terminbild />
+      </Sequence>
       <Untertitel
         oben={t >= SCHNITT.watt}
         zeilen={zeilen}
