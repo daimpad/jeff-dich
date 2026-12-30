@@ -669,7 +669,7 @@ const Nordschleife = () => {
       <Strasse>
         <Bus weg={weg} ziel="Paris" x={1330} y={945} mass={0.8} />
         {/* Die Kaugummiblase platzt kurz vor „Rundenzeit?“ */}
-        <LimoMitSchildern x={x} y={970} hoehe={760} versatz={1.3} />
+        <LimoMitSchildern x={x} y={970} hoehe={760} versatz={0.7} />
       </Strasse>
     </Blick>
   );
