@@ -267,6 +267,24 @@ const Saeugetier = () => (
     </Showgegen>
   </Blick>
 );
+const KeinAuto = () => (
+  <Blick quer={[760, 600, 700]} hoch={[640, 590, 960]}>
+    <Showgegen>
+      <Volk
+        name="s5neu"
+        blick="vorn"
+        stimmung="neugier"
+        von={40}
+        bis={1880}
+        reihen={[
+          [740, 70],
+          [790, 74],
+        ]}
+      />
+      <B.Wal x={1080} y={950} mass={1.34} mund={0.55} wach={0.6} />
+    </Showgegen>
+  </Blick>
+);
 const Vorzaehlen = () => (
   <Blick quer={[1170, 520, 300]} hoch={[1200, 520, 640]}>
     <Showgegen>
@@ -510,6 +528,110 @@ const Besetzt = () => (
 
 /* ---------- 6. Grimmgurke ---------- */
 
+/** Das Logo ist unlesbar, egal wie herum */
+const Gestruepp = () => (
+  <Blick quer={[960, 690, 520]} hoch={[960, 690, 860]}>
+    <Showgegen>
+      <Volk
+        name="s6neu"
+        blick="vorn"
+        von={80}
+        bis={1840}
+        reihen={[
+          [800, 76],
+          [850, 84],
+        ]}
+      />
+      <Kid
+        handy={false}
+        x={960}
+        y={1080}
+        pose={tut(
+          {
+            oberarm_links: 40,
+            unterarm_links: -92,
+            oberarm_rechts: 40,
+            unterarm_rechts: -92,
+            hand_form: 'faust',
+          },
+          { ...ZWEIFEL, auf: 0.35, blick_y: 0.7 },
+          0,
+          17,
+        )}
+      />
+      <R.Dornenumschlag x={960} y={846} mass={0.66} dreh={14} />
+      {[-1, 1].map((s) => (
+        <Teil key={s} x={960 + s * 166} y={846 + s * 44} dreh={14 - s * 8} mass={s * 0.62}>
+          {[-30, -10, 10, 30].map((y) => (
+            <path
+              key={y}
+              d={`M22 ${y - 9}Q-30 ${y - 13} -32 ${y}Q-30 ${y + 12} 22 ${y + 9}Z`}
+              fill="#e7b58e"
+              {...duenn}
+              strokeWidth={4}
+            />
+          ))}
+        </Teil>
+      ))}
+      <Teil>
+        <path
+          d="M750 690Q790 620 850 610"
+          fill="none"
+          stroke="#f2ead2"
+          strokeWidth={8}
+          strokeLinecap="round"
+        />
+        <path
+          d="M836 592L866 608L842 630"
+          fill="none"
+          stroke="#f2ead2"
+          strokeWidth={8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Teil>
+    </Showgegen>
+  </Blick>
+);
+const StehtDoch = () => (
+  <Blick quer={[930, 640, 400]} hoch={[930, 650, 700]} eng={[0.8, 930]}>
+    <Showgegen>
+      <Volk
+        name="s6neu2"
+        blick="vorn"
+        von={80}
+        bis={1840}
+        reihen={[
+          [790, 76],
+          [840, 84],
+        ]}
+      />
+      <R.Dornenumschlag x={918} y={772} mass={0.36} dreh={-10} />
+      <N
+        n="crew-3"
+        x={760}
+        y={1070}
+        basis={820}
+        blick="rechts"
+        pose={seite(
+          { oberarm_nah: 34, unterarm_nah: 62, hand_form_nah: 'faust', kopf: -10 },
+          { ...STAUNEN, auf: 0.2 },
+        )}
+      />
+      <N
+        n="altenpfleger"
+        x={1100}
+        y={1120}
+        basis={800}
+        blick="links"
+        pose={seite(
+          { oberarm_nah: 52, unterarm_nah: 44, hand_form_nah: 'zeigen', kopf: 8 },
+          { ...REDET, lid: 0.35 },
+        )}
+      />
+    </Showgegen>
+  </Blick>
+);
 const Offline = ({ gross }) => (
   <Blick quer={[960, gross ? 640 : 680, gross ? 300 : 440]} hoch={[960, 660, gross ? 480 : 700]}>
     <Showgegen>
@@ -1174,6 +1296,28 @@ export const TEIL2 = [
           ],
         ],
       ],
+      [
+        'Großaufnahme',
+        () => (
+          <Schoene
+            pose={tut(
+              GESTE.klatschen,
+              { braue: 0.8, lid: 0.3, winkel: -0.6, auf: 0.35, blick_y: 0.8 },
+              -0.4,
+              -9,
+            )}
+            hoehe={310}
+          />
+        ),
+        'Die Schöne beugt sich vor und schaut hinunter.',
+        [['Die Schöne', 'Du hast mich nicht abgeholt.', 'enttäuscht']],
+      ],
+      [
+        'Halbnah, Gegenschuss',
+        KeinAuto,
+        'Der Wal überlegt.',
+        [['Wal', 'Ich pass in kein Auto.', 'sehr tief, entschuldigend']],
+      ],
       ['Halbtotale', () => <Haende />, 'Vier Hände gehen hoch.', []],
       [
         'Totale, von unten',
@@ -1210,8 +1354,20 @@ export const TEIL2 = [
     bilder: [
       [
         'Nah',
+        Gestruepp,
+        'Nächster Umschlag. Das Bandlogo ist ein Dornenknäuel, das Crew-Kid dreht es ringsum.',
+        [['Crew-Kid', 'Die heißen … Gestrüpp? Reisig?', 'rätselnd']],
+      ],
+      [
+        'Halbnah, von der Seite',
+        StehtDoch,
+        'Der Altenpfleger schaut ihm über die Schulter.',
+        [['Altenpfleger', 'Grimmgurke. Steht doch da.', 'selbstverständlich']],
+      ],
+      [
+        'Nah',
         () => <Offline />,
-        'Nächster Umschlag.',
+        'Das Crew-Kid schaut auf dem Handy nach.',
         [['Crew-Kid', 'Grimmgurke. Death Metal. Zuletzt online: 1994.', 'liest vor']],
       ],
       [
@@ -1399,7 +1555,7 @@ export const TEIL2 = [
         'Halbtotale',
         () => <Sofanah quer={[1010, 620, 620]} hoch={[1010, 600, 960]} />,
         'Sie setzt sich wieder und isst weiter. Das war das Lied.',
-        [],
+        [['Sänger', 'Das war unser längstes.', 'kauend, zufrieden']],
       ],
       [
         'Halbtotale, Gegenschuss',

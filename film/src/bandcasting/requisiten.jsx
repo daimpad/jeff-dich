@@ -429,3 +429,52 @@ export const CDBild = (
     <circle r={8} fill="#2b3234" />
   </g>
 );
+
+/** Umschlag mit unlesbarem Metal-Logo: ein Dornenknäuel, Mitte im Nullpunkt */
+export const Dornenumschlag = (ort) => {
+  const z = (n) => random(`dornen-${n}`);
+  const zweige = Array.from({ length: 13 }, (_, i) => {
+    const x = -150 + i * 25;
+    const [a, b, c] = ['a', 'b', 'c'].map((n) => z(`${n}${i}`) - 0.5);
+    const punkte = [
+      [x + a * 60, 62 + b * 40],
+      [x + b * 130, 22 + c * 40],
+      [x + c * 150, -20 + a * 40],
+      [x + a * 90, -66 + c * 40],
+    ];
+    const [p, q, r, t] = punkte;
+    const dornen = [p, q, r, t].map(([dx, dy], k) => {
+      const w = z(`w${i}${k}`) * 360;
+      return (
+        <path key={k} transform={`translate(${dx} ${dy}) rotate(${w})`} d="M-7 0L0 -30L7 0Z" />
+      );
+    });
+    return (
+      <g key={i}>
+        <path
+          d={`M${p}Q${q} ${(q[0] + r[0]) / 2} ${(q[1] + r[1]) / 2}T${t}`}
+          fill="none"
+          stroke="#0b1113"
+          strokeWidth={7 + a * 5}
+          strokeLinecap="round"
+        />
+        <g fill="#0b1113">{dornen}</g>
+      </g>
+    );
+  });
+  return (
+    <Teil {...ort}>
+      <path d="M-262 -150L256 -156L264 150L-258 156Z" fill="#cfc4a4" {...strich} strokeWidth={7} />
+      <path d="M-258 118L263 112L264 150L-258 156Z" fill="#a3936a" />
+      <path d="M198 -138L240 -139L241 -88L199 -87Z" fill="#8300E9" {...duenn} />
+      <g transform="translate(0 6)">{zweige}</g>
+      <path
+        d="M-196 20Q-90 -14 0 10T200 -8M-184 -30Q-60 24 40 -28T190 34"
+        fill="none"
+        stroke="#0b1113"
+        strokeWidth={8}
+        strokeLinecap="round"
+      />
+    </Teil>
+  );
+};
