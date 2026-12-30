@@ -1017,6 +1017,61 @@ export const Aufkleber = (ort) => (
 );
 
 /** Absteckband der Sonderkommission mit Zollstock, liegt am Boden */
+/** Sichergestelltes Einrad mit Anhänger der Sonderkommission; Standpunkt des Rads bei 0/0, Sattel bei -300 */
+export const Einrad = ({ rad = 0, ...ort }) => (
+  <Teil {...ort}>
+    <g transform={`translate(0 -84) rotate(${rad})`}>
+      <path
+        d="M-83 1C-84 -45 -46 -84 1 -83C46 -84 84 -46 82 1C84 46 45 83 -1 83C-46 84 -82 46 -83 1ZM-64 1C-64 36 -35 65 0 64C36 64 65 35 64 -1C64 -36 35 -64 0 -64C-35 -65 -64 -35 -64 1Z"
+        fill="#22282b"
+        fillRule="evenodd"
+        {...strich}
+      />
+      <path
+        d="M0 -62L3 62M-62 -2L62 3M-44 -44L43 45M-44 44L45 -43"
+        stroke="#aeb6b2"
+        strokeWidth={4}
+      />
+      <path
+        d="M-74 -14L-70 -30M20 -74L36 -68M74 12L69 30M-22 73L-38 67"
+        {...duenn}
+        stroke="#5c6663"
+        strokeWidth={5}
+      />
+      <path d="M-4 0L30 34M4 0L-30 -34" {...strich} strokeWidth={15} />
+      <path d="M-4 0L30 34M4 0L-30 -34" stroke="#8d9698" strokeWidth={7} />
+      <path
+        d="M18 30L46 29L46 41L18 42ZM-18 -30L-46 -29L-46 -41L-18 -42Z"
+        fill="#6b4a2c"
+        {...duenn}
+      />
+      <circle r={13} fill="#c9a24a" {...duenn} />
+    </g>
+    {/* Gabel, Sattelrohr, Sattel */}
+    <path d="M-7 -84L-9 -186L9 -187L8 -84" fill="none" {...strich} strokeWidth={17} />
+    <path d="M-7 -84L-9 -186L9 -187L8 -84" fill="none" stroke="#c23a2e" strokeWidth={8} />
+    <path d="M0 -186L-2 -282" {...strich} strokeWidth={19} />
+    <path d="M0 -186L-2 -282" stroke="#8d9698" strokeWidth={9} />
+    <path
+      d="M-52 -300Q-40 -284 0 -288Q38 -286 50 -306Q54 -290 40 -276Q0 -264 -40 -272Q-58 -282 -52 -300Z"
+      fill="#3a2b4a"
+      {...strich}
+    />
+    {/* Anhänger an der Schnur */}
+    <path d="M6 -262Q34 -244 42 -226" fill="none" stroke={L} strokeWidth={4} />
+    <g transform="translate(46 -226) rotate(9)">
+      <path d="M-14 0L6 -8L74 -7L75 44L-13 46Z" fill="#E9B628" {...strich} strokeWidth={4} />
+      <circle cx={-1} cy={6} r={4} fill={L} />
+      <text x={32} y={17} textAnchor="middle" fontFamily="Alata" fontSize={18} fill="#002808">
+        Beweis
+      </text>
+      <text x={32} y={38} textAnchor="middle" fontFamily="Alata" fontSize={20} fill="#002808">
+        Nr. 1
+      </text>
+    </g>
+  </Teil>
+);
+
 export const Zollstock = (ort) => (
   <Teil {...ort}>
     <path

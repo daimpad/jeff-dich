@@ -1,5 +1,5 @@
 {
-  "dauer": 187.267,
+  "dauer": 190.167,
   "bilder": [
     {
       "name": "Feldrand",
@@ -39,131 +39,136 @@
     {
       "name": "Gestrandet",
       "ab": 35.733,
-      "dauer": 13.1
+      "dauer": 11.033
     },
     {
       "name": "Keiner",
-      "ab": 48.833,
-      "dauer": 5.167
+      "ab": 46.767,
+      "dauer": 5.133
     },
     {
       "name": "Waesche",
-      "ab": 54.0,
+      "ab": 51.9,
       "dauer": 2.8
     },
     {
       "name": "Huhnraub",
-      "ab": 56.8,
+      "ab": 54.7,
       "dauer": 2.5
     },
     {
       "name": "Zaun",
-      "ab": 59.3,
+      "ab": 57.2,
       "dauer": 4.033
     },
     {
       "name": "EineSpur",
-      "ab": 63.333,
+      "ab": 61.233,
       "dauer": 6.4
     },
     {
       "name": "ImReifen",
-      "ab": 69.733,
-      "dauer": 13.933
+      "ab": 67.633,
+      "dauer": 14.9
     },
     {
       "name": "Gefunden",
-      "ab": 83.667,
-      "dauer": 8.667
+      "ab": 82.533,
+      "dauer": 9.067
     },
     {
       "name": "Schuld",
-      "ab": 92.333,
-      "dauer": 8.467
+      "ab": 91.6,
+      "dauer": 9.367
     },
     {
       "name": "Schild",
-      "ab": 100.8,
+      "ab": 100.967,
       "dauer": 3.6
     },
     {
       "name": "Einparken",
-      "ab": 104.4,
+      "ab": 104.567,
       "dauer": 3.4
     },
     {
       "name": "Parkplatz",
-      "ab": 107.8,
+      "ab": 107.967,
       "dauer": 9.8
     },
     {
       "name": "Einladung",
-      "ab": 117.6,
-      "dauer": 3.167
+      "ab": 117.767,
+      "dauer": 3.2
     },
     {
       "name": "AufDemHuegel",
-      "ab": 120.767,
+      "ab": 120.967,
       "dauer": 7.0
     },
     {
       "name": "Kante",
-      "ab": 127.767,
-      "dauer": 4.833
+      "ab": 127.967,
+      "dauer": 3.5
     },
     {
       "name": "Donnert",
-      "ab": 132.6,
+      "ab": 131.467,
       "dauer": 4.0
     },
     {
       "name": "TuerAuf",
-      "ab": 136.6,
+      "ab": 135.467,
       "dauer": 6.0
     },
     {
       "name": "ImKofferraum",
-      "ab": 142.6,
-      "dauer": 6.033
+      "ab": 141.467,
+      "dauer": 5.833
+    },
+    {
+      "name": "Beweisstueck",
+      "ab": 147.3,
+      "dauer": 3.2
     },
     {
       "name": "Rueckgabe",
-      "ab": 148.633,
+      "ab": 150.5,
       "dauer": 4.733
     },
     {
       "name": "Verweigert",
-      "ab": 153.367,
-      "dauer": 5.167
+      "ab": 155.233,
+      "dauer": 6.2
     },
     {
       "name": "NichtAmReifen",
-      "ab": 158.533,
+      "ab": 161.433,
       "dauer": 7.567
     },
     {
       "name": "ImSchlepp",
-      "ab": 166.1,
+      "ab": 169.0,
       "dauer": 4.133
     },
     {
       "name": "Geplatzt",
-      "ab": 170.233,
+      "ab": 173.133,
       "dauer": 6.733
     },
     {
       "name": "Schluss",
-      "ab": 176.967,
+      "ab": 179.867,
       "dauer": 2.2
     },
     {
       "name": "Flug",
-      "ab": 179.167,
+      "ab": 182.067,
       "dauer": 3.6
     },
     {
       "name": "Termin",
-      "ab": 182.767,
+      "ab": 185.667,
       "dauer": 4.5
     }
   ],
@@ -206,37 +211,37 @@
     {
       "bild": "Gestrandet",
       "wer": "bauer",
-      "text": "Da bin ich auch jedes Mal vorbeigekommen. Jetzt steht sie hier.",
+      "text": "Da bin ich auch jedes Mal vorbeigekommen.",
       "von": 3.6,
-      "bis": 8.43
+      "bis": 6.38
     },
     {
       "bild": "Gestrandet",
       "wer": "oma",
       "text": "Und wer soll euch hier finden?",
-      "von": 9.03,
-      "bis": 11.12
+      "von": 6.98,
+      "bis": 9.08
     },
     {
       "bild": "Gestrandet",
       "wer": "bauer",
       "text": "Keiner.",
-      "von": 11.82,
-      "bis": 12.29
+      "von": 9.78,
+      "bis": 10.25
     },
     {
       "bild": "Keiner",
       "wer": "klein",
       "text": "Keiner! Hast du gehört? Kei…",
       "von": 0.6,
-      "bis": 3.03
+      "bis": 3.02
     },
     {
       "bild": "Keiner",
       "wer": "breit",
       "text": "Bin wieder da.",
-      "von": 3.53,
-      "bis": 4.86
+      "von": 3.52,
+      "bis": 4.85
     },
     {
       "bild": "Waesche",
@@ -304,65 +309,65 @@
     {
       "bild": "ImReifen",
       "wer": "klein",
-      "text": "Die laufen uns nach! Häng sie ab!",
+      "text": "Die laufen uns nach! Häng sie ab, du Rollmops!",
       "von": 5.08,
-      "bis": 7.29
+      "bis": 8.25
     },
     {
       "bild": "ImReifen",
       "wer": "breit",
       "text": "Die wollen nur ihre Wäsche.",
-      "von": 7.79,
-      "bis": 9.73
+      "von": 8.75,
+      "bis": 10.67
     },
     {
       "bild": "ImReifen",
       "wer": "klein",
       "text": "Dann gib sie ihnen!",
-      "von": 10.13,
-      "bis": 11.05
+      "von": 11.07,
+      "bis": 11.99
     },
     {
       "bild": "ImReifen",
       "wer": "breit",
       "text": "Die steht mir.",
-      "von": 11.65,
-      "bis": 12.85
-    },
-    {
-      "bild": "Gefunden",
-      "wer": "oma",
-      "text": "Ach. Da ist ja die Bühne.",
-      "von": 3.4,
-      "bis": 5.73
+      "von": 12.59,
+      "bis": 13.79
     },
     {
       "bild": "Gefunden",
       "wer": "bauer",
-      "text": "Ihr seid früh.",
-      "von": 6.33,
-      "bis": 7.47
+      "text": "Na also. Gefunden.",
+      "von": 3.4,
+      "bis": 5.54
+    },
+    {
+      "bild": "Gefunden",
+      "wer": "oma",
+      "text": "Ich such meine Wäsche.",
+      "von": 6.24,
+      "bis": 7.67
     },
     {
       "bild": "Schuld",
       "wer": "klein",
-      "text": "Du hast sie hergeführt!",
+      "text": "Du hast sie hergeführt, Sabberknödel!",
       "von": 0.7,
-      "bis": 1.94
+      "bis": 2.84
     },
     {
       "bild": "Schuld",
       "wer": "breit",
       "text": "Ich hab nur gelegen.",
-      "von": 2.54,
-      "bis": 4.4
+      "von": 3.44,
+      "bis": 5.31
     },
     {
       "bild": "Schuld",
       "wer": "klein",
       "text": "Dann muss die Bühne weg. Rauf auf den Hügel!",
-      "von": 5.0,
-      "bis": 7.67
+      "von": 5.91,
+      "bis": 8.57
     },
     {
       "bild": "Parkplatz",
@@ -409,9 +414,9 @@
     {
       "bild": "Kante",
       "wer": "klein",
-      "text": "Da kannste nix machen. Außer anders. Roll!",
-      "von": 0.8,
-      "bis": 3.95
+      "text": "Roll trotzdem.",
+      "von": 1.7,
+      "bis": 2.59
     },
     {
       "bild": "ImKofferraum",
@@ -430,30 +435,30 @@
     {
       "bild": "Verweigert",
       "wer": "klein",
-      "text": "Hast du ihn noch?",
+      "text": "Hast du ihn noch, Moospantoffel?",
       "von": 1.6,
-      "bis": 2.48
+      "bis": 3.51
     },
     {
       "bild": "Verweigert",
       "wer": "breit",
       "text": "Hab ihn.",
-      "von": 2.98,
-      "bis": 3.96
+      "von": 4.01,
+      "bis": 4.99
     },
     {
       "bild": "NichtAmReifen",
       "wer": "oma",
       "text": "Der Reifen ist doch wieder dran?",
       "von": 1.4,
-      "bis": 3.71
+      "bis": 3.72
     },
     {
       "bild": "NichtAmReifen",
       "wer": "bauer",
       "text": "Dann lag’s net am Reifen.",
-      "von": 4.61,
-      "bis": 6.36
+      "von": 4.62,
+      "bis": 6.37
     },
     {
       "bild": "ImSchlepp",

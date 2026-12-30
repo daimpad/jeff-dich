@@ -1,6 +1,7 @@
 import { random } from 'remotion';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { BuehneFern, Wiesenblick } from '../klo-vier/kulissen.jsx';
+import { Menge } from '../Menge.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Rau } from '../weltstadt/requisiten.jsx';
 import { L, duenn, strich, ton } from '../weltstadt/strich.js';
@@ -117,6 +118,53 @@ export const Kornrand = ({
   <Flaeche>
     <Halme von={von} bis={bis} y={y} hoehe={hoehe} dichte={dichte} farbe={KORN[zeit]} name={name} />
   </Flaeche>
+);
+
+/** Die Bühne in der Ferne mit dichter Menge davor. ohne: Figuren, die vorne groß im Bild stehen */
+export const KonzertFern = ({ x, y, mass, reihen = [0, 1, 2, 3], ohne }) => (
+  <>
+    <BuehneFern x={x} y={y} mass={mass} />
+    <Ort x={x - 960 * mass} y={y - 960 * mass} mass={mass}>
+      <Menge licht="steiningen_tag" reihen={reihen} ohne={ohne} />
+    </Ort>
+  </>
+);
+/** Dichte Menge von nah, die Füße stehen auf dem Korn; davor ist Platz für die Figuren der Geschichte */
+const FUSS = [-160, -170, -200];
+export const Publikum = ({ ohne }) =>
+  FUSS.map((dy, r) => (
+    <Ort key={r} y={dy}>
+      <Menge licht="buehne_tag" reihen={[r]} ohne={ohne} />
+    </Ort>
+  ));
+
+/** Menschenmenge von oben: Köpfe und Schultern vor der Bühne */
+export const KoepfeOben = () => (
+  <g transform="rotate(-6 960 540)">
+    {Array.from({ length: 96 }, (_, i) => {
+      const reihe = Math.floor(i / 16);
+      const x = 960 + ((i % 16) - 7.5) * 17 + (reihe % 2) * 8 + 20 * (z(`kx${i}`) - 0.5);
+      const y = 646 + reihe * 17 + 19 * (z(`ky${i}`) - 0.5);
+      const farbe = ['#8300E9', '#E42441', '#2f6f73', '#c8772c', '#5b6f3a', '#e6dcc0', '#3c4f8a'];
+      const haar = ['#2b1d18', '#d9c08a', '#b5552a', '#4a3a6a', '#e9e4d6', '#1f4a33'];
+      return (
+        <g key={i} transform={`translate(${x} ${y}) rotate(${40 * (z(`kd${i}`) - 0.5)})`}>
+          <path
+            d="M-9 3Q-9 -4 0 -4Q9 -4 9 3Q5 7 0 6Q-6 7 -9 3Z"
+            fill={farbe[Math.floor(z(`kf${i}`) * farbe.length)]}
+            {...duenn}
+            strokeWidth={2}
+          />
+          <circle
+            r={4.8}
+            fill={haar[Math.floor(z(`kh${i}`) * haar.length)]}
+            {...duenn}
+            strokeWidth={2}
+          />
+        </g>
+      );
+    })}
+  </g>
 );
 
 /** Kornfeld vom Boden aus; der Kreis liegt als plattgewalzte Fläche darin, hinten Steiningen. buehne: steht in der Mitte. */
@@ -953,7 +1001,7 @@ export const Huegel = ({ children }) => (
         />
       ))}
     </Flaeche>
-    <BuehneFern x={1400} y={800} mass={0.52} />
+    <KonzertFern x={1400} y={800} mass={0.52} />
     <Flaeche>
       <Rau kasten={[-40, 300, 2000, 820]}>
         <path
