@@ -6,6 +6,7 @@ import {
 } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { gehen, poseFuer, rollen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
+import { mundBei } from '../../../shared/brand/figuren/rigs/mimik.js';
 import { lichtFuer, lichtfilter, schattenlage } from '../../../shared/brand/figuren/szenenlicht.js';
 import { Element } from '../Element.jsx';
 import { EINHEITEN, Figur } from '../Figur.jsx';
@@ -13,7 +14,7 @@ import { Kamera } from '../Kamera.jsx';
 import { useFormat } from '../format.js';
 import { Fundstueck } from '../fundstuecke.jsx';
 import { LEUTE } from '../Menge.jsx';
-import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
+import { FLUSEN_BREIT, Zerstieben } from '../Muff.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Terminbild } from '../Terminbild.jsx';
 import { Ort } from '../danke-fuers-holz/helfer.jsx';
@@ -21,6 +22,7 @@ import { Butterbrot } from './brot.jsx';
 import { Gegenblick, Hinterbuehne, Seitblick } from './kulissen.jsx';
 import { Laecheln } from './laecheln.jsx';
 import { FEIN, OHNE_HAENDE } from './nah.js';
+import { Muff, feder, klemme, lebendig, useFilm, weich, zug } from './film.jsx';
 import { elfeProfil } from './elfe-profil.js';
 import * as R from './requisiten.jsx';
 import { VertragAmBoden, VertragVonDerBuehne } from './papier.jsx';
@@ -39,14 +41,43 @@ const NAH = 340;
 const Grossaufnahme = createContext(false);
 
 /**
+ * Ausschnitt im Film: Schnitte innerhalb der Einstellung aus schnitte.js, [ab, x, y, Höhe, Endhöhe, End-x, End-y];
+ * ohne x, y, Höhe gilt der Ausschnitt des Storyboards. Jeder Schnitt fährt ruhig näher heran.
+ */
+function ausschnitt({ t, dauer, schnitte }, hochkant, bild) {
+  const liste = schnitte?.[hochkant ? 'hoch' : 'quer'] ?? [[0]];
+  const i = Math.max(
+    0,
+    liste.findLastIndex(([ab]) => t >= ab),
+  );
+  const [ab, x = bild.x, y = bild.y, h = bild.hoehe, nach = h * 0.94, x2 = x, y2 = y] = liste[i];
+  const lang = (liste[i + 1]?.[0] ?? dauer) - ab;
+  // Weite Fahrten bremsen am Ende, das leise Heranrücken läuft gleichmäßig durch
+  const u = klemme((t - ab) / lang);
+  const w = Math.abs(nach / h - 1) > 0.15 ? weich(u) : u;
+  const hoehe = h * (nach / h) ** w;
+  return { x: x + (x2 - x) * w, y: y + (y2 - y) * w, hoehe, weit: Math.max(h, nach) };
+}
+/**
  * Einstellung: Bildmitte und sichtbare Höhe im Querformat. hoch: [x, y, Höhe] im Hochformat, oder als Objekt nur die
  * abweichenden Werte. Bei [x, y, Höhe] richtet sich auch die Feinzeichnung nach dem Hochformat.
  * fahrt: Wegpunkte einer Kamerafahrt statt des festen Ausschnitts, siehe Kamera.jsx.
  */
 export const Blick = ({ x, y, hoehe, hoch, fahrt = [], children }) => {
   const hochkant = useFormat() === 'hoch';
+  const film = useFilm();
   const eigen = Array.isArray(hoch);
   const ziel = eigen ? { x: hoch[0], y: hoch[1], hoehe: hoch[2] } : { x, y, hoehe, ...hoch };
+  if (film.film) {
+    const jetzt = ausschnitt(film, hochkant, hochkant ? ziel : { x, y, hoehe });
+    return (
+      <Kamera hoch={[{ sek: 0, ...jetzt }]} quer={[{ sek: 0, ...jetzt }]}>
+        <Grossaufnahme.Provider value={(jetzt.weit * (hochkant ? 1080 : 1920)) / 1920 <= NAH}>
+          {children}
+        </Grossaufnahme.Provider>
+      </Kamera>
+    );
+  }
   const nah = eigen && hochkant ? (ziel.hoehe * 1080) / 1920 <= NAH : hoehe <= NAH;
   return (
     <Kamera
@@ -101,9 +132,12 @@ export const F = ({
   blick = 'vorn',
   licht = SAAL,
   ohneHaende,
+  publikum,
+  laune,
   ...mehr
 }) => {
   const nah = useContext(Grossaufnahme);
+  const film = useFilm();
   const seite = blick === 'links' || blick === 'rechts';
   const haltung =
     typeof pose === 'string' ? (seite ? poseFuer(n, pose) : poseFuerFrontal(n, pose)) : pose;
@@ -115,7 +149,7 @@ export const F = ({
       x={x}
       y={y}
       hoehe={hoeheVon(n, basis)}
-      pose={haltung}
+      pose={lebendig(n, haltung, film, { seite, publikum, ...(laune && { laune }) })}
       licht={licht}
       fein={nah}
       kleide={(ohneHaende ? OHNE_HAENDE : FEIN)[nah && blick === 'vorn' ? n : 'weit']}
@@ -125,6 +159,9 @@ export const F = ({
 };
 /** Kuh im selben Licht wie die Figuren daneben: feiner Strich, Tagfarben, Lichtrand und Schlagschatten. */
 const Kuh = ({ x, y, mass = 0.98, licht = SAAL }) => {
+  const { t, takt } = useFilm();
+  // Sie wippt gemächlich mit, die Hufe bleiben stehen
+  const wippt = takt ? 0.018 * Math.abs(Math.sin((t * Math.PI) / takt)) : 0.006 * Math.sin(t * 1.8);
   const id = `kuh${useId().replace(/\W/g, '')}`;
   // Der Lichtfilter rechnet in den Einheiten der Figuren
   const q = (mass / 0.98) * (330 / EINHEITEN);
@@ -156,7 +193,16 @@ const Kuh = ({ x, y, mass = 0.98, licht = SAAL }) => {
       >
         <div style={kasten}>{kuh}</div>
       </div>
-      <div style={{ ...kasten, filter: `url(#${id})` }}>{kuh}</div>
+      <div
+        style={{
+          ...kasten,
+          filter: `url(#${id})`,
+          transformOrigin: `50% ${(100 * -oben) / hoehe}%`,
+          transform: wippt ? `scale(1, ${1 + wippt})` : undefined,
+        }}
+      >
+        {kuh}
+      </div>
     </div>
   );
 };
@@ -171,8 +217,9 @@ export const Leute = ({
   blick = 'hinten',
   licht,
   haelt,
-}) =>
-  [...liste]
+}) => {
+  const { film } = useFilm();
+  return [...liste]
     .sort((a, b) => a[2] - b[2])
     .map(([n, x, y, pose, wohin = blick, ding], i) => {
       const seite = wohin === 'links' || wohin === 'rechts';
@@ -187,11 +234,13 @@ export const Leute = ({
           blick={wohin}
           licht={licht ?? SAAL}
           basis={basis * (1 + ((y - bezug) / bezug) * tiefe * 2)}
-          pose={seite ? haltung : nickenFrontal((i % 3) / 3, haltung)}
+          pose={seite || film ? haltung : nickenFrontal((i % 3) / 3, haltung)}
+          publikum
           haelt={seite ? undefined : (ding ?? haelt?.(n, i))}
         />
       );
     });
+};
 
 /** Leute an der langen Bühnenseite im Seitblick: von hinten, Blick hinauf zur Bühne */
 const Bruestung = ({ liste }) => <Leute basis={430} bezug={900} blick="hinten" liste={liste} />;
@@ -657,25 +706,44 @@ const FusselNah = () => (
 
 /* ---------- 2. Der Brief ---------- */
 
-const Bildnis = ({ x, y, mass = 1 }) => (
-  <>
-    <R.Strahlebrief x={x} y={y} mass={mass} />
+const Bildnis = ({ x, y, mass = 1 }) => {
+  const { film, t } = useFilm();
+  // Auf, zu, wieder auf: aufrecht 1, flach auf der Theke 0
+  const auf = film ? Math.max(1 - weich((t - 1.7) / 0.14), weich((t - 3.1) / 0.18)) : 1;
+  if (auf < 0.08)
+    return (
+      <R.Teil x={x} y={y + 100 * mass} mass={mass}>
+        <path d="M-74 -4L70 -10L78 4L-68 10Z" fill="#f7f1dc" stroke="#0b1113" strokeWidth={4} />
+        <path d="M-68 10L78 4L77 9L-67 15Z" fill="#cfc4a2" stroke="#0b1113" strokeWidth={3} />
+      </R.Teil>
+    );
+  return (
     <div
       style={{
         position: 'absolute',
-        left: x - 62 * (mass / 0.86),
-        top: y - 84 * (mass / 0.86),
-        width: 124,
-        height: 100,
-        overflow: 'hidden',
-        transformOrigin: '0 0',
-        transform: `scale(${mass / 0.86})`,
+        inset: 0,
+        transformOrigin: `${x}px ${y + 108 * mass}px`,
+        transform: auf < 1 ? `scale(1, ${auf})` : undefined,
       }}
     >
-      <Figur name="sickelzahn" ansicht="vorn" x={62} y={352} hoehe={440} pose={{}} frei />
+      <R.Strahlebrief x={x} y={y} mass={mass} />
+      <div
+        style={{
+          position: 'absolute',
+          left: x - 62 * (mass / 0.86),
+          top: y - 84 * (mass / 0.86),
+          width: 124,
+          height: 100,
+          overflow: 'hidden',
+          transformOrigin: '0 0',
+          transform: `scale(${mass / 0.86})`,
+        }}
+      >
+        <Figur name="sickelzahn" ansicht="vorn" x={62} y={352} hoehe={440} pose={{}} frei />
+      </div>
     </div>
-  </>
-);
+  );
+};
 /** Die Köpfe zusammengesteckt: der Plan. */
 const PlanSzene = () => (
   <Umgebung name={`raeume/${KNEIPE}`}>
@@ -786,15 +854,27 @@ const BriefBeerdigung = () => (
   </Blick>
 );
 /** Der Kleine lugt hinter der Theke hervor; die Thekenkante schneidet ihn unten ab. */
-const Lauscher = ({ x, bild = 'selbstzufrieden_halb_rechts' }) => (
-  <div
-    style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 572, overflow: 'hidden' }}
-  >
-    <Muff bild={bild} x={x} y={626} mass={0.46} />
-    {/* Der Krug der Kneipe noch einmal, damit er vor dem Muff und seinen Haaren steht */}
-    <Element name="bierkrug" x={648} y={568} mass={1.08} />
-  </div>
-);
+const Lauscher = ({ x, bild = 'selbstzufrieden_halb_rechts' }) => {
+  const { film, t, dauer, redet } = useFilm();
+  const tief =
+    film && redet('muff') ? 86 * (1 - feder(t - 0.2, 8, 9) + weich((t - dauer + 0.45) / 0.3)) : 0;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: 1920,
+        height: 572,
+        overflow: 'hidden',
+      }}
+    >
+      <Muff bild={bild} x={x} y={626 + tief} mass={0.46} />
+      {/* Der Krug der Kneipe noch einmal, damit er vor dem Muff und seinen Haaren steht */}
+      <Element name="bierkrug" x={648} y={568} mass={1.08} />
+    </div>
+  );
+};
 const BriefSzene = () => (
   <Umgebung name={`raeume/${KNEIPE}`}>
     <Hoch x={110}>
@@ -847,37 +927,46 @@ const BriefTotale = () => (
     <BriefSzene />
   </Blick>
 );
-const BriefBrille = () => (
-  <Blick x={960} y={530} hoehe={330} hoch={[960, 560, 560]}>
-    <Umgebung name={`raeume/${KNEIPE}`}>
-      <R.Teil x={720} y={760}>
-        {[-14, 8, 30, 52, 74].map((w, i) => (
-          <path
-            key={w}
-            transform={`rotate(${w})`}
-            d={`M-6 -40L6 -40L${i % 2 ? 62 : 86} -960L${i % 2 ? -62 : -86} -960Z`}
-            fill={i % 2 ? '#E9B628' : '#F3D683'}
-          />
-        ))}
-      </R.Teil>
-      <F
-        n="schlagzeuger"
-        licht={KNEIPE}
-        x={960}
-        y={975}
-        basis={560}
-        pose={{
-          oberarm_rechts: 20,
-          unterarm_rechts: 20,
-          oberarm_links: 46,
-          unterarm_links: 124,
-          gesicht: { auf: 0.2, winkel: -0.4 },
-        }}
-        traegt={<R.Sonnenbrille figur="schlagzeuger" />}
-      />
-    </Umgebung>
-  </Blick>
-);
+const BriefBrille = () => {
+  const { film, t } = useFilm();
+  // Die Brille rutscht ihm von der Stirn auf die Nase
+  const brille = film ? 1 - feder(t - 0.55, 10, 16) : 0;
+  return (
+    <Blick x={960} y={530} hoehe={330} hoch={[960, 560, 560]}>
+      <Umgebung name={`raeume/${KNEIPE}`}>
+        <R.Teil x={720} y={760}>
+          {[-14, 8, 30, 52, 74].map((w, i) => (
+            <path
+              key={w}
+              transform={`rotate(${w + (film ? 1.6 * Math.sin(t * 2.6 + i) : 0)})`}
+              d={`M-6 -40L6 -40L${i % 2 ? 62 : 86} -960L${i % 2 ? -62 : -86} -960Z`}
+              fill={i % 2 ? '#E9B628' : '#F3D683'}
+            />
+          ))}
+        </R.Teil>
+        <F
+          n="schlagzeuger"
+          licht={KNEIPE}
+          x={960}
+          y={975}
+          basis={560}
+          pose={{
+            oberarm_rechts: 20,
+            unterarm_rechts: 20,
+            oberarm_links: 46,
+            unterarm_links: 124,
+            gesicht: { auf: 0.2, winkel: -0.4 },
+          }}
+          traegt={
+            <g transform={brille ? `translate(0 ${-118 * brille})` : undefined}>
+              <R.Sonnenbrille figur="schlagzeuger" />
+            </g>
+          }
+        />
+      </Umgebung>
+    </Blick>
+  );
+};
 const BriefLauscher = () => (
   <Blick x={745} y={520} hoehe={230} hoch={[725, 480, 400]}>
     <Umgebung name={`raeume/${KNEIPE}`}>
@@ -888,29 +977,40 @@ const BriefLauscher = () => (
 
 /* ---------- 3. Die Plakate ---------- */
 
-const KlebenSzene = () => (
-  <Haltestelle>
-    <Hoch x={60}>
-      <R.Kleister x={560} y={770} breite={360} hoehe={84} />
-      <R.Plakat art={0} x={502} y={690} mass={0.72} dreh={-5} />
-      <R.Plakat art={2} x={612} y={782} mass={0.85} dreh={5} />
-      <R.Plakat art={1} x={724} y={668} mass={0.9} dreh={-4} />
-    </Hoch>
-    <Hoch x={-130} y={-75}>
-      {' '}
-      <Kuh x={1240} y={985} licht={HALTESTELLE} />
-      <R.Plakat art={3} x={1276} y={862} mass={0.52} dreh={6} />
-    </Hoch>{' '}
-    <R.Sabberspur x1={560} x2={930} y={972} dicke={11} />
-    <Muff figur="breider-muff" bild="eingenickt_seite_rechts" x={890} y={972} mass={0.62} />
-    <Hoch x={105}>
-      <Muff bild="meckert_seite_rechts" x={600} y={1000} mass={0.6} />
-    </Hoch>
-  </Haltestelle>
-);
+const KlebenSzene = ({ schiebt }) => {
+  const { film, t } = useFilm();
+  // In zwei Schüben über den Boden gebürstet, die Spur wächst mit
+  const zurueck = film && schiebt ? 70 - zug(t, 0.1, 0.8, 0, 34) - zug(t, 2.7, 3.4, 0, 36) : 0;
+  return (
+    <Haltestelle>
+      <Hoch x={60}>
+        <R.Kleister x={560} y={770} breite={360} hoehe={84} />
+        <R.Plakat art={0} x={502} y={690} mass={0.72} dreh={-5} />
+        <R.Plakat art={2} x={612} y={782} mass={0.85} dreh={5} />
+        <R.Plakat art={1} x={724} y={668} mass={0.9} dreh={-4} />
+      </Hoch>
+      <Hoch x={-130} y={-75}>
+        {' '}
+        <Kuh x={1240} y={985} licht={HALTESTELLE} />
+        <R.Plakat art={3} x={1276} y={862} mass={0.52} dreh={6} />
+      </Hoch>{' '}
+      <R.Sabberspur x1={560} x2={930 - zurueck} y={972} dicke={11} />
+      <Muff
+        figur="breider-muff"
+        bild="eingenickt_seite_rechts"
+        x={890 - zurueck}
+        y={972}
+        mass={0.62}
+      />
+      <Hoch x={105}>
+        <Muff bild="meckert_seite_rechts" x={600 - zurueck} y={1000} mass={0.6} />
+      </Hoch>
+    </Haltestelle>
+  );
+};
 const KlebenNah = () => (
   <Blick x={880} y={880} hoehe={290} hoch={[885, 800, 620]}>
-    <KlebenSzene />
+    <KlebenSzene schiebt />
   </Blick>
 );
 const KlebenTotale = () => (
@@ -955,6 +1055,7 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
   <>
     <PflanzeHinten x={690} y={y + 8} mass={0.72} />
     <F
+      laune="starr"
       n="bassistin"
       x={690}
       y={y}
@@ -962,8 +1063,17 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
       pose={{ oberarm_links: 24, unterarm_links: 112, oberarm_rechts: 24, unterarm_rechts: 112 }}
     />
     <PflanzeVorn x={690} y={y + 8} mass={0.72} />
-    <F n="schlagzeuger" x={798} y={y} basis={b} pose={{}} traegt={<R.Lampenschirm />} />
     <F
+      laune="starr"
+      n="schlagzeuger"
+      x={798}
+      y={y}
+      basis={b}
+      pose={{}}
+      traegt={<R.Lampenschirm />}
+    />
+    <F
+      laune="starr"
       n="saengerin"
       x={884}
       y={y + 6}
@@ -977,6 +1087,7 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
       }
     />
     <F
+      laune="starr"
       n="gitarrist"
       x={975}
       y={y}
@@ -984,9 +1095,10 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
       pose="huefte"
       traegt={<R.Sonnenbrille figur="gitarrist" />}
     />
-    <F n="pinkfigur" x={1062} y={y - 7} basis={b} pose="stehen" />
+    <F laune="starr" n="pinkfigur" x={1062} y={y - 7} basis={b} pose="stehen" />
     <Element name="bassdrum" x={1062} y={y + 14} mass={1} />
     <F
+      laune="starr"
       n="baerenfigur"
       x={1215}
       y={y - 4}
@@ -994,9 +1106,9 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
       pose={{ oberarm_links: 58, unterarm_links: 40, oberarm_rechts: 58, unterarm_rechts: 40 }}
       haelt={{ hand: 'hand_rechts', inhalt: <R.Jacke mass={0.5} y={8} /> }}
     />
-    <F n="dreadfigur" x={1302} y={y + 6} basis={b} pose={{}} />
+    <F laune="starr" n="dreadfigur" x={1302} y={y + 6} basis={b} pose={{}} />
     <R.Besen x={1302} y={y + 14} mass={0.8} />
-    <F n="tuerkisfigur" x={1135} y={y + 14} basis={b} pose="huefte" />
+    <F laune="starr" n="tuerkisfigur" x={1135} y={y + 14} basis={b} pose="huefte" />
   </>
 );
 /** Mit den Augen und dem Kopf nach rechts, zur anderen Band */
@@ -1165,12 +1277,50 @@ const StreitBaer = () => (
   </Blick>
 );
 
+/** Der Bühnenvorhang geht nach beiden Seiten auf; nur im Film, im Storyboard ist er offen. */
+const Vorhang = () => {
+  const { film, t } = useFilm();
+  const auf = film ? weich((t - 0.35) / 0.95) : 1;
+  if (auf >= 1) return null;
+  const [links, rechts, oben, unten] = [618, 1352, 330, 654];
+  const breit = ((rechts - links) / 2) * (1 - auf);
+  const falten = 9;
+  return (
+    <svg
+      width={1920}
+      height={1080}
+      style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}
+    >
+      {[1, -1].map((s) => (
+        <g
+          key={s}
+          transform={s === 1 ? `translate(${links} 0)` : `translate(${rechts} 0) scale(-1 1)`}
+        >
+          <path
+            d={`M0 ${oben}L${breit} ${oben}Q${breit - 6} ${(oben + unten) / 2} ${breit} ${unten}L0 ${unten}Z`}
+            fill="#4a1620"
+            stroke="#0b1113"
+            strokeWidth={4}
+          />
+          {Array.from({ length: falten }, (_, i) => ((i + 0.5) / falten) * breit).map((x, i) => (
+            <path
+              key={i}
+              d={`M${x} ${oben}Q${x + 3} ${(oben + unten) / 2} ${x - 1} ${unten}L${x + breit / falten / 2} ${unten}Q${x + breit / falten / 2 + 3} ${(oben + unten) / 2} ${x + breit / falten / 2} ${oben}Z`}
+              fill={i % 2 ? '#35101a' : '#3d121c'}
+            />
+          ))}
+        </g>
+      ))}
+    </svg>
+  );
+};
 const VerkleidungTotale = () => (
   <Blick x={960} y={600} hoehe={620} hoch={[990, 540, 1080]}>
     <Saal leer>
       <Hoch mass={0.85}>
         <Verkleidete />
       </Hoch>
+      <Vorhang />
       <Leute
         liste={dicht('verkleidung', 'neugier', {
           fans: 1400,
@@ -1267,45 +1417,61 @@ const VerkleidungLampe = () => (
 
 /* ---------- 5. Sickelzahns Auftritt ---------- */
 
-const AuftrittSzene = ({ gaehnt = true, spricht }) => (
-  <Saal leer>
-    <F
-      n="pfauenfigur"
-      x={955}
-      y={606}
-      basis={370}
-      pose={{ ...poseFuerFrontal('pfauenfigur', 'jubel'), rad: 1 }}
-    />
-    <R.Kegel von={[690, 372]} linse={[26, -33]} nach={[945, 622]} breite={205} deckung={0.34} />
-    <F n="spiegelfigur" x={1120} y={640} pose="spiegel" />
-    <F
-      n="sickelzahn"
-      x={925}
-      y={650}
-      pose={{
-        oberarm_links: 40,
-        unterarm_links: 40,
-        oberarm_rechts: 30,
-        unterarm_rechts: -70,
-        kopf: 5,
-        gesicht: spricht
-          ? { strahlen: 1, auf: 0.3, winkel: 0.5, blick_x: -0.8, blick_y: 0.5, braue: 0.7 }
-          : { strahlen: 1, auf: 0.25, winkel: 0.6 },
-      }}
-    />
-    <R.LeereGitarre x={927} y={545} mass={0.55} dreh={62} />
-    <R.Mikrostaender x={884} y={664} hoehe={500} neige={58} mass={0.42} />
-    {spricht && <R.Rueckkopplung x={908} y={449} mass={0.3} />}
-    <R.Scheinwerferwesen
-      x={570}
-      y={850}
-      kopf={[60, -500]}
-      blick={38}
-      lid={gaehnt ? 0.75 : 0.5}
-      gaehnt={gaehnt}
-    />
-  </Saal>
-);
+const AuftrittSzene = ({ gaehnt = true, spricht, gross }) => {
+  const { film, t } = useFilm();
+  // Das Mikrofon pfeift nach „um mich“; der Scheinwerfer reißt das Maul auf und klappt es wieder zu
+  const pfeift = film ? t > 1.88 && t < 2.72 : true;
+  const maul = !film || !gross || (t > 0.55 && t < 2.15);
+  const muede = film && gross ? 0.75 - zug(t, 0.2, 0.6, 0, 0.4) + zug(t, 1.5, 2.2, 0, 0.62) : null;
+  return (
+    <Saal leer>
+      <F
+        n="pfauenfigur"
+        x={955}
+        y={606}
+        basis={370}
+        pose={{ ...poseFuerFrontal('pfauenfigur', 'jubel'), rad: 1 }}
+      />
+      <R.Kegel von={[690, 372]} linse={[26, -33]} nach={[945, 622]} breite={205} deckung={0.34} />
+      <F n="spiegelfigur" x={1120} y={640} pose="spiegel" />
+      <F
+        n="sickelzahn"
+        laune="starr"
+        x={925}
+        y={650}
+        pose={{
+          oberarm_links: 40,
+          unterarm_links: 40,
+          oberarm_rechts: 30,
+          unterarm_rechts: -70,
+          kopf: 5,
+          gesicht: spricht
+            ? { strahlen: 1, auf: 0.3, winkel: 0.5, blick_x: -0.8, blick_y: 0.5, braue: 0.7 }
+            : { strahlen: 1, auf: 0.25, winkel: 0.6 },
+        }}
+      />
+      <R.LeereGitarre x={927} y={545} mass={0.55} dreh={62} />
+      <R.Mikrostaender x={884} y={664} hoehe={500} neige={58} mass={0.42} />
+      {spricht && pfeift && (
+        <R.Rueckkopplung x={908} y={449} mass={film ? 0.29 + 0.035 * Math.sin(t * 41) : 0.3} />
+      )}
+      <R.Scheinwerferwesen
+        x={570}
+        y={850}
+        kopf={[60, -500]}
+        blick={
+          38 +
+          (film
+            ? 2.2 * Math.sin(t * 1.3) -
+              (gross ? zug(t, 0.3, 0.9, 0, 9) - zug(t, 1.7, 2.4, 0, 12) : 0)
+            : 0)
+        }
+        lid={muede ?? (gaehnt ? 0.75 : 0.5)}
+        gaehnt={gaehnt && maul}
+      />
+    </Saal>
+  );
+};
 const AuftrittNah = () => (
   <Blick x={920} y={418} hoehe={136} hoch={[918, 440, 260]}>
     <AuftrittSzene spricht />
@@ -1356,7 +1522,7 @@ const AuftrittTotale = () => (
 );
 const AuftrittGaehnt = () => (
   <Blick x={640} y={370} hoehe={270} hoch={[640, 370, 432]}>
-    <AuftrittSzene />
+    <AuftrittSzene gross />
   </Blick>
 );
 
@@ -1420,17 +1586,52 @@ const AuftrittPfau = () => (
     </Saal>
   </Blick>
 );
+/** Er spricht, ohne das Lächeln loszulassen: Nur der Kiefer geht mit. */
+const Laechelt = () => {
+  const { film, t, spur } = useFilm();
+  if (!film) return <Laecheln />;
+  const auf = mundBei(spur('sickelzahn'), t).auf ?? 0;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        transformOrigin: '960px 380px',
+        transform: `scale(${1 - 0.012 * auf}, ${1 + 0.075 * auf})`,
+      }}
+    >
+      <Laecheln />
+    </div>
+  );
+};
 /** Nur sein Lächeln */
 const AuftrittLaecheln = () => (
   <Blick x={960} y={540} hoehe={1080} hoch={[960, 540, 1080]}>
-    <Laecheln />
+    <Laechelt />
   </Blick>
 );
 
 /* ---------- Runde eins ---------- */
 
+/** Noten, die im Film über den Köpfen tanzen */
+const Noten = ({ x, y, ...mehr }) => {
+  const { t } = useFilm();
+  const w = t * (4 + (x % 7) * 0.3) + x;
+  return (
+    <R.Noten
+      {...mehr}
+      x={x + (t && 9 * Math.sin(w * 0.7))}
+      y={y + (t && 11 * Math.sin(w))}
+      dreh={t && 7 * Math.sin(w * 0.9)}
+    />
+  );
+};
 /** Noch verkleidet: Jede Person spielt ein anderes Lied. */
-const RundeEinsBuehne = ({ hofft, rutscht }) => {
+const RundeEinsBuehne = ({ hofft, rutscht: verrutscht }) => {
+  const { film, t } = useFilm();
+  // Der Schirm hält noch einen Moment, dann kippt er
+  const kippt = !verrutscht ? 0 : film ? feder(t - 0.7, 7, 13) : 1;
+  const rutscht = kippt > 0.3;
   const miene = hofft ? { braue: 0.8, winkel: 0.4, lid: -0.1 } : { lid: 0.2 };
   return (
     <>
@@ -1447,7 +1648,13 @@ const RundeEinsBuehne = ({ hofft, rutscht }) => {
             : { winkel: hofft ? 0.9 : 0 },
         }}
         traegt={
-          <g transform={rutscht ? 'translate(52 -62) rotate(30 0 80)' : undefined}>
+          <g
+            transform={
+              kippt
+                ? `translate(${52 * kippt} ${-62 * kippt}) rotate(${30 * kippt} 0 80)`
+                : undefined
+            }
+          >
             <R.Lampenschirm />
           </g>
         }
@@ -1504,10 +1711,10 @@ const RundeEinsTotale = () => (
     <Saal leer>
       <Hoch mass={0.9}>
         <RundeEinsBuehne />
-        <R.Noten x={650} y={375} mass={0.5} farbe="#41b9ae" />
-        <R.Noten x={800} y={330} mass={0.75} />
-        <R.Noten x={1005} y={325} mass={0.4} farbe="#f2ead2" />
-        <R.Noten x={1290} y={345} mass={0.65} farbe="#E42441" />
+        <Noten x={650} y={375} mass={0.5} farbe="#41b9ae" />
+        <Noten x={800} y={330} mass={0.75} />
+        <Noten x={1005} y={325} mass={0.4} farbe="#f2ead2" />
+        <Noten x={1290} y={345} mass={0.65} farbe="#E42441" />
       </Hoch>
       <Leute
         liste={dicht('runde-eins', 'staunen', {
@@ -1583,6 +1790,7 @@ const RundeEinsJubel = () => (
 /* ---------- Runde zwei ---------- */
 
 const VertragsSaengerin = () => {
+  const { film, t } = useFilm();
   const b = 330;
   const m = b / 520;
   return (
@@ -1602,77 +1810,118 @@ const VertragsSaengerin = () => {
       }}
       haelt={{
         hand: 'hand_links',
-        inhalt: <R.Haengebahn x={0} y={-10 * m} breite={96} laenge={296} mass={m} offen />,
+        inhalt: (
+          <R.Haengebahn x={0} y={-10 * m} breite={96} laenge={296} mass={m} offen lauf={t * 1.6} />
+        ),
+        ...(film && { fuss: [0, 286 * m], nach: [786.5, 640] }),
       }}
     />
   );
 };
 /** Gitarrist der Dudus mit der Faust am Kellenstiel */
-const Kellner = () => (
+const Kellner = ({ a = 0, teil }) => (
   <F
     n="dreadfigur"
     x={1225}
     y={632}
     pose={{
-      oberarm_rechts: 30,
-      unterarm_rechts: -58,
+      oberarm_rechts: 30 + 4 * a,
+      unterarm_rechts: -58 + 9 * a,
       oberarm_links: 50,
       unterarm_links: 70,
       hand_form: 'faust',
       kopf: -7,
       gesicht: { lid: 0.55, winkel: 0.8 },
     }}
+    frei={!!teil}
+    nurHand={teil && { hand: 'hand_rechts', radius: teil === 'faust' ? 12.5 : 0 }}
+    haelt={
+      teil === 'kelle'
+        ? {
+            hand: 'hand_rechts',
+            inhalt: <R.Suppenkelle x={2} y={1} mass={0.5} dreh={-7 - 14 * a} />,
+          }
+        : undefined
+    }
   />
 );
-const RundeZweiBuehne = () => (
-  <>
-    <VertragVonDerBuehne x={756} y={640} />
-    <F
-      n="baerenfigur"
-      x={985}
-      y={606}
-      pose={{
-        ...poseFuerFrontal('baerenfigur', 'sticks'),
-        mimik: undefined,
-        kopf: 8,
-        gesicht: { lid: 0.7 },
-      }}
-    />
-    <R.Becken x={868} y={628} mass={0.62} />
-    <R.Becken x={1102} y={628} mass={0.62} neige={-8} />
-    <R.Standtrommel x={900} y={640} mass={0.8} />
-    <R.Standtrommel x={1070} y={640} mass={0.8} />
-    <Element name="bassdrum" x={985} y={644} mass={0.72} />
-    <Kellner />
-    <Gitarre x={1350} y={382} dreh={42} mass={0.52} />
-    <R.Suppenkelle x={1184} y={499} mass={0.5} dreh={-5} />
-    {/* Die Faust noch einmal, damit sie den Stiel umschließt */}
-    <div
-      style={{
-        position: 'absolute',
-        left: 0,
-        top: 0,
-        width: 1920,
-        height: 1080,
-        clipPath: 'polygon(1171px 484px, 1193.6px 484px, 1193.6px 511px, 1171px 511px)',
-      }}
-    >
-      <Kellner />
-    </div>
-    <VertragsSaengerin />
-    <F
-      n="pinkfigur"
-      x={835}
-      y={654}
-      pose={{
-        ...poseFuerFrontal('pinkfigur', 'singen'),
-        mimik: undefined,
-        kopf: -7,
-        gesicht: { lid: 0.8, auf: 0.35, rund: 0.7 },
-      }}
-    />
-  </>
-);
+/** Kelle über einen Doppelschlag, u von 0 bis 1: Treffer mit Rückprall, dann Ausholen; 1 ganz oben, -1 im Treffer */
+const kelle = (u, lang) => {
+  if (u < 0.55) return -Math.exp(-9 * u * lang) * Math.cos(16 * u * lang);
+  const v = (u - 0.55) / 0.45;
+  return v < 0.72 ? weich(v / 0.72) : 1 - 2 * weich((v - 0.72) / 0.28);
+};
+/** Die Gitarre hängt vor der Figur, Kelle und Faust liegen davor. */
+const Kellenspiel = () => {
+  const { t, takt } = useFilm();
+  const a = takt ? kelle((t / takt / 2) % 1, takt * 2) : 0;
+  return (
+    <>
+      <Kellner a={a} />
+      <Gitarre x={1350} y={382} dreh={42} mass={0.52} />
+      <Kellner a={a} teil="kelle" />
+      <Kellner a={a} teil="faust" />
+    </>
+  );
+};
+const RundeZweiBuehne = () => {
+  const { film, t } = useFilm();
+  return (
+    <>
+      <VertragVonDerBuehne x={756} y={640} lauf={t * 1.6} {...(film && { ende: 1085 })} />
+      <F
+        n="baerenfigur"
+        x={985}
+        y={606}
+        pose={{
+          ...poseFuerFrontal('baerenfigur', 'sticks'),
+          mimik: undefined,
+          kopf: 8,
+          gesicht: { lid: 0.7 },
+        }}
+      />
+      <R.Becken x={868} y={628} mass={0.62} />
+      <R.Becken x={1102} y={628} mass={0.62} neige={-8} />
+      <R.Standtrommel x={900} y={640} mass={0.8} />
+      <R.Standtrommel x={1070} y={640} mass={0.8} />
+      <Element name="bassdrum" x={985} y={644} mass={0.72} />
+      {film ? (
+        <Kellenspiel />
+      ) : (
+        <>
+          <Kellner />
+          <Gitarre x={1350} y={382} dreh={42} mass={0.52} />
+          <R.Suppenkelle x={1184} y={499} mass={0.5} dreh={-5} />
+          {/* Die Faust noch einmal, damit sie den Stiel umschließt */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              width: 1920,
+              height: 1080,
+              clipPath: 'polygon(1171px 484px, 1193.6px 484px, 1193.6px 511px, 1171px 511px)',
+            }}
+          >
+            <Kellner />
+          </div>
+        </>
+      )}
+      <VertragsSaengerin />
+      <F
+        n="pinkfigur"
+        x={835}
+        y={654}
+        pose={{
+          ...poseFuerFrontal('pinkfigur', 'singen'),
+          mimik: undefined,
+          kopf: -7,
+          gesicht: { lid: 0.8, auf: 0.35, rund: 0.7 },
+        }}
+      />
+    </>
+  );
+};
 const RundeZweiTotale = () => (
   <Blick x={960} y={580} hoehe={600} hoch={[985, 540, 1080]}>
     <Saal leer>
@@ -2153,18 +2402,31 @@ const RundeDreiBuehne = () => (
     />
   </>
 );
+/** Die Kuh trottet von rechts vor die Bühne und muht erst, wenn sie steht. */
+const Kuhauftritt = () => {
+  const { film, t } = useFilm();
+  const fort = film ? 640 * (1 - weich(t / 2.9)) : 0;
+  const tritt = film && t < 2.9 ? 5 * Math.abs(Math.sin(t * 7)) : 0;
+  return (
+    <>
+      <Kuh x={975 + fort} y={835 - tritt} mass={0.95} />
+      {(!film || t > 3.3) && (
+        <Hoch x={28} y={-22}>
+          <R.Laut text="Muuuh" x={690} y={690} groesse={44} />
+        </Hoch>
+      )}
+    </>
+  );
+};
 const RundeDreiTotale = () => (
   <Blick x={960} y={590} hoehe={640} hoch={[975, 540, 1080]}>
     <Saal leer>
       <Hoch mass={0.9} um={[965, 644]}>
         <RundeDreiBuehne />
-        <R.Noten x={740} y={330} mass={0.6} />
-        <R.Noten x={1180} y={330} mass={0.6} farbe="#E42441" />
+        <Noten x={740} y={330} mass={0.6} />
+        <Noten x={1180} y={330} mass={0.6} farbe="#E42441" />
       </Hoch>
-      <Kuh x={975} y={835} mass={0.95} />
-      <Hoch x={28} y={-22}>
-        <R.Laut text="Muuuh" x={690} y={690} groesse={44} />
-      </Hoch>
+      <Kuhauftritt />
       <Leute
         liste={dicht('runde-drei', 'jubel', {
           fans: 1330,
@@ -2184,14 +2446,20 @@ const RundeDreiTotale = () => (
     </Saal>
   </Blick>
 );
+/** Zweimal im Refrain, wie im Ton */
+const Muht = () => {
+  const { film, t } = useFilm();
+  if (film && !(t > 0.35 && t < 1.75) && !(t > 2.2 && t < 3.6)) return null;
+  return <R.Laut text="Muuuuh" x={672} y={690 + (film && 4 * Math.sin(t * 9))} groesse={34} />;
+};
 const RundeDreiKuh = () => (
   <Blick x={900} y={690} hoehe={270} hoch={[935, 650, 720]}>
     <Saal leer>
       <RundeDreiBuehne />
       <Kuh x={975} y={835} mass={0.95} />
       <Hoch x={80} y={-16}>
-        <R.Laut text="Muuuuh" x={672} y={690} groesse={34} />
-        <R.Noten x={690} y={735} mass={0.42} farbe="#f2ead2" />
+        <Muht />
+        <Noten x={690} y={735} mass={0.42} farbe="#f2ead2" />
       </Hoch>
     </Saal>
   </Blick>
@@ -2303,16 +2571,24 @@ const RundeDreiMist = () => (
 
 /* ---------- 9. Der Preis ---------- */
 
-const Pokalkuh = ({ x, y, mass = 0.98 }) => (
-  <>
-    {/* Der Pokal ersetzt die eigene Glocke der Kuh und hängt an derselben Stelle des Halsbands */}
-    <style>{'.pokalkuh .glocke { display: none; }'}</style>
-    <div className="pokalkuh">
-      <Kuh x={x} y={y} mass={mass} />
-    </div>
-    <R.Pokalglocke x={x - 75 * mass} y={y - 101 * mass} mass={0.29 * mass} pendel={5} />
-  </>
-);
+const Pokalkuh = ({ x, y, mass = 0.98 }) => {
+  const { film, t } = useFilm();
+  return (
+    <>
+      {/* Der Pokal ersetzt die eigene Glocke der Kuh und hängt an derselben Stelle des Halsbands */}
+      <style>{'.pokalkuh .glocke { display: none; }'}</style>
+      <div className="pokalkuh">
+        <Kuh x={x} y={y} mass={mass} />
+      </div>
+      <R.Pokalglocke
+        x={x - 75 * mass}
+        y={y - 101 * mass}
+        mass={0.29 * mass}
+        pendel={film ? 13 * Math.sin(t * 3.4) : 5}
+      />
+    </>
+  );
+};
 const PreisBuehne = ({ nah }) => (
   <>
     <R.Kegel von={[668, 330]} linse={[26, -33]} nach={[960, 624]} breite={200} deckung={0.36} />
@@ -2331,6 +2607,52 @@ const PreisKuh = () => (
     </Saal>
   </Blick>
 );
+/** Er springt von der Bühne, dreht sich in der Luft und fällt durch die Lücke, die alle gelassen haben. */
+const Sprung = () => {
+  const film = useFilm();
+  const { t } = film;
+  const u = film.film ? weich((t - 0.25) / 1.45) : 1;
+  const faellt = film.film ? klemme((t - 1.7) / 0.22) ** 2 : 0;
+  const x = 905 + 105 * u;
+  const y = 636 + 164 * u - (film.film ? 210 * Math.sin(Math.PI * u) : 0) + 128 * faellt;
+  return (
+    <>
+      <Hoch x={-5}>
+        <R.Bodenschatten x={1200} y={955} breite={190 * (0.35 + 0.65 * u)} />
+      </Hoch>
+      <Hoch x={-62}>
+        <Ort x={x} y={y} dreh={97 * u}>
+          <Figur
+            name="sickelzahn"
+            ansicht="vorn"
+            x={0}
+            y={0}
+            hoehe={hoeheVon('sickelzahn', 390)}
+            pose={lebendig(
+              'sickelzahn',
+              {
+                oberarm_links: 100,
+                unterarm_links: 128,
+                oberarm_rechts: 104,
+                unterarm_rechts: 14,
+                oberschenkel_links: 26,
+                unterschenkel_links: -30,
+                gesicht: { lid: 1, braue: 0.8, auf: 0.35, rund: 0.6 },
+              },
+              film,
+            )}
+            frei
+          />
+        </Ort>
+      </Hoch>
+      {faellt >= 1 && (
+        <Hoch x={-5}>
+          <R.Staub x={1200} y={955} mass={1.25 * feder(t - 1.92, 12, 5)} />
+        </Hoch>
+      )}
+    </>
+  );
+};
 /** Alle sehen zur Bühne, niemand hält ihn mehr. */
 const PreisFall = () => (
   <Blick x={1010} y={640} hoehe={740} hoch={[1000, 540, 1080]}>
@@ -2356,86 +2678,83 @@ const PreisFall = () => (
           bis: 1690,
         })}
       />
-      <Hoch x={-5}>
-        <R.Bodenschatten x={1200} y={955} breite={190} />
-      </Hoch>
-      <Hoch x={-62}>
-        <Ort x={1010} y={800} dreh={97}>
-          <Figur
-            name="sickelzahn"
-            ansicht="vorn"
-            x={0}
-            y={0}
-            hoehe={hoeheVon('sickelzahn', 390)}
-            pose={{
-              oberarm_links: 100,
-              unterarm_links: 128,
-              oberarm_rechts: 104,
-              unterarm_rechts: 14,
-              oberschenkel_links: 26,
-              unterschenkel_links: -30,
-              gesicht: { lid: 1, braue: 0.8, auf: 0.35, rund: 0.6 },
-            }}
-            frei
-          />
-        </Ort>
-      </Hoch>
+      <Sprung />
     </Saal>
   </Blick>
 );
 /** Er liegt da, winkt und strahlt, als läge ihm der Saal zu Füßen. `merkt`: Das Lächeln bleibt stehen, die Augen wissen es besser. */
-const PlumpsSzene = ({ merkt }) => (
-  <Saal leer>
-    <Leute
-      basis={430}
-      liste={dicht('plumps', 'jubel', {
-        dazu: [
-          ['brillenfigur', 750, 836, tut(GESTE.jubel, FREUDE)],
-          ['oma', 880, 826, tut(GESTE.klatschen, FREUDE)],
-          ['tollenfigur', 1010, 836, tut(GESTE.zeigen('rechts'), FREUDE)],
-          ['altenpfleger', 1140, 828, tut(GESTE.hoch('links'), FREUDE)],
-          ['festivalfigur', 1280, 836, 'faust'],
-        ],
-        von: 640,
-        bis: 1420,
-        klein: 0,
-        reihen: [
-          [790, 58],
-          [815, 60],
-          [836, 66],
-        ],
-      })}
-    />
-    <Fundstueck name="badelatschen" x={735} y={1036} mass={0.26} dreh={-18} hell={0.65} />
-    <Fundstueck name="klopapier" x={1290} y={1030} mass={0.25} hell={0.65} />
-    <R.Bodenschatten x={1010} y={1002} breite={270} />
-    <R.Staub x={1010} y={1008} mass={1.7} />
-    <Ort x={790} y={962} dreh={90}>
-      <Figur
-        name="sickelzahn"
-        ansicht="seite"
-        nach="links"
-        x={0}
-        y={0}
-        hoehe={hoeheVon('sickelzahn', 440)}
-        pose={{
-          kopf: -8,
-          oberarm_nah: 84,
-          unterarm_nah: 10,
-          oberarm_fern: 122,
-          unterarm_fern: 78,
-          hand: 'offen',
-          oberschenkel_nah: 62,
-          unterschenkel_nah: 108,
-          gesicht: merkt
-            ? { braue: 1, zorn: -0.6, lid: 0.15, blick_x: -1, auf: 0.12, zaehne: 1, winkel: 0.35 }
-            : { braue: 0.7, lid: 0.1, blick_y: -0.6, auf: 0.45, zaehne: 1, winkel: 1 },
-        }}
-        frei
+const PlumpsSzene = ({ merkt }) => {
+  const film = useFilm();
+  const { t } = film;
+  const winkt = film.film
+    ? 15 * Math.sin(t * (merkt ? 2.2 : 6.4)) * (merkt ? 1 - weich((t - 0.6) / 0.8) : 1)
+    : 0;
+  return (
+    <Saal leer>
+      <Leute
+        basis={430}
+        liste={dicht('plumps', 'jubel', {
+          dazu: [
+            ['brillenfigur', 750, 836, tut(GESTE.jubel, FREUDE)],
+            ['oma', 880, 826, tut(GESTE.klatschen, FREUDE)],
+            ['tollenfigur', 1010, 836, tut(GESTE.zeigen('rechts'), FREUDE)],
+            ['altenpfleger', 1140, 828, tut(GESTE.hoch('links'), FREUDE)],
+            ['festivalfigur', 1280, 836, 'faust'],
+          ],
+          von: 640,
+          bis: 1420,
+          klein: 0,
+          reihen: [
+            [790, 58],
+            [815, 60],
+            [836, 66],
+          ],
+        })}
       />
-    </Ort>
-  </Saal>
-);
+      <Fundstueck name="badelatschen" x={735} y={1036} mass={0.26} dreh={-18} hell={0.65} />
+      <Fundstueck name="klopapier" x={1290} y={1030} mass={0.25} hell={0.65} />
+      <R.Bodenschatten x={1010} y={1002} breite={270} />
+      <R.Staub x={1010} y={1008} mass={film.film && !merkt ? 1.2 + 0.5 * feder(t, 6, 4) : 1.7} />
+      <Ort x={790} y={962} dreh={90}>
+        <Figur
+          name="sickelzahn"
+          ansicht="seite"
+          nach="links"
+          x={0}
+          y={0}
+          hoehe={hoeheVon('sickelzahn', 440)}
+          pose={lebendig(
+            'sickelzahn',
+            {
+              kopf: -8,
+              oberarm_nah: 84,
+              unterarm_nah: 10,
+              oberarm_fern: 122,
+              unterarm_fern: 78 + winkt,
+              hand: 'offen',
+              oberschenkel_nah: 62,
+              unterschenkel_nah: 108,
+              gesicht: merkt
+                ? {
+                    braue: 1,
+                    zorn: -0.6,
+                    lid: 0.15,
+                    blick_x: film.film ? -zug(t, 0.3, 0.5, 0, 1) : -1,
+                    auf: 0.12,
+                    zaehne: 1,
+                    winkel: 0.35,
+                  }
+                : { braue: 0.7, lid: 0.1, blick_y: -0.6, auf: 0.45, zaehne: 1, winkel: 1 },
+            },
+            film,
+            { seite: true, laune: 'starr' },
+          )}
+          frei
+        />
+      </Ort>
+    </Saal>
+  );
+};
 const PreisPlumps = () => (
   <Blick x={1010} y={865} hoehe={400} hoch={[1010, 865, 660]}>
     <PlumpsSzene />
@@ -2543,58 +2862,88 @@ const Bodenfunde = () => (
     <Fundstueck name="tampon" x={782} y={955} mass={0.23} dreh={12} hell={0.6} />
   </>
 );
-const EchoSzene = () => (
-  <Saal leer>
-    <Dunkel deckung={0.55} />
-    <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
-    <Wartend />
-    <Bodenfunde />
-    {[
-      [1150, 440, 52, '#f2ead2'],
-      [1244, 398, 40, '#aaa493'],
-      [1322, 364, 30, '#716f65'],
-    ].map(([x, y, g, o]) => (
-      <R.Teil key={x} x={x} y={y}>
-        <text fontFamily="Alata" fontSize={g} fill={o}>
-          … bar
-        </text>
-      </R.Teil>
-    ))}
-    <Hoch x={215}>
-      <F n="spiegelfigur" x={760} y={860} basis={390} pose="spiegel" />
-      <F
-        n="pfauenfigur"
-        blick="rechts"
-        x={650}
-        y={866}
-        basis={390}
-        pose={{ oberarm_fern: 30, unterarm_fern: 110, gesicht: { braue: 0.6, winkel: 0.6 } }}
-      />
-    </Hoch>
-    <Hoch x={-150}>
-      <Muff figur="breider-muff" bild="ratlos_halb_links" x={1380} y={862} mass={0.5} />
-    </Hoch>
-    <Hoch x={-90}>
-      <Muff bild="beleidigt_halb_links" x={1150} y={880} mass={0.52} />
-    </Hoch>
-    <Hoch x={-270}>
-      <F n="handwerkerin" blick="rechts" x={1850} y={900} basis={430} pose={polonaise(0.1)} />
-      <F n="baerenfigur" blick="rechts" x={1735} y={910} basis={430} pose={polonaise(0.55)} />
-      <F n="oma" blick="rechts" x={1625} y={920} basis={430} pose={polonaise(0.2)} />
-    </Hoch>
+const EchoSzene = ({ zieht }) => {
+  const { film, t } = useFilm();
+  // Die drei tanzen hinter dem Scheinwerfer her zur Tür; im Detail danach zieht er seinen Stecker nach
+  const [weit, gang] = film ? [185 * t - 960, t * 0.62] : [0, 0];
+  const los = zieht && film ? 340 * weich((t - 0.45) / 1.5) : 0;
+  const hopst = los && los < 339 ? 5 * Math.abs(Math.sin(t * 9)) : 0;
+  return (
+    <Saal leer>
+      <Dunkel deckung={0.55} />
+      <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
+      <Wartend />
+      <Bodenfunde />
+      {[
+        [1150, 440, 52, '#f2ead2'],
+        [1244, 398, 40, '#aaa493'],
+        [1322, 364, 30, '#716f65'],
+      ]
+        .filter((_, i) => !film || zieht || t > 0.9 + 1.05 * i)
+        .map(([x, y, g, o]) => (
+          <R.Teil key={x} x={x} y={y}>
+            <text fontFamily="Alata" fontSize={g} fill={o}>
+              … bar
+            </text>
+          </R.Teil>
+        ))}
+      <Hoch x={215}>
+        <F n="spiegelfigur" x={760} y={860} basis={390} pose="spiegel" />
+        <F
+          n="pfauenfigur"
+          blick="rechts"
+          x={650}
+          y={866}
+          basis={390}
+          pose={{ oberarm_fern: 30, unterarm_fern: 110, gesicht: { braue: 0.6, winkel: 0.6 } }}
+        />
+      </Hoch>
+      <Hoch x={-150}>
+        <Muff figur="breider-muff" bild="ratlos_halb_links" x={1380} y={862} mass={0.5} />
+      </Hoch>
+      <Hoch x={-90}>
+        <Muff bild="beleidigt_halb_links" x={1150} y={880} mass={0.52} />
+      </Hoch>
+      <Hoch x={-270}>
+        <F
+          n="handwerkerin"
+          blick="rechts"
+          x={1850 + weit}
+          y={900}
+          basis={430}
+          pose={polonaise(0.1 + gang)}
+        />
+        <F
+          n="baerenfigur"
+          blick="rechts"
+          x={1735 + weit}
+          y={910}
+          basis={430}
+          pose={polonaise(0.55 + gang)}
+        />
+        <F
+          n="oma"
+          blick="rechts"
+          x={1625 + weit}
+          y={920}
+          basis={430}
+          pose={polonaise(0.2 + gang)}
+        />
+      </Hoch>
 
-    <R.Scheinwerferwesen
-      x={1500}
-      y={960}
-      mass={0.8}
-      kopf={[40, -400]}
-      blick={8}
-      lid={0.2}
-      stecker="M-20 -20C-160 30 -230 -30 -330 16"
-    />
-    <R.Stecker x={1218} y={974} dreh={172} mass={0.8} />
-  </Saal>
-);
+      <R.Scheinwerferwesen
+        x={1500 + los}
+        y={960 - hopst}
+        mass={0.8}
+        kopf={[40, -400]}
+        blick={8}
+        lid={0.2}
+        stecker="M-20 -20C-160 30 -230 -30 -330 16"
+      />
+      <R.Stecker x={1218 + los} y={974 - hopst * 0.6} dreh={172} mass={0.8} />
+    </Saal>
+  );
+};
 const EchoTotale = () => (
   <Blick x={1180} y={590} hoehe={800} hoch={[1160, 540, 1080]}>
     <EchoSzene />
@@ -2602,7 +2951,7 @@ const EchoTotale = () => (
 );
 const EchoStecker = () => (
   <Blick x={1300} y={935} hoehe={170} hoch={[1240, 930, 300]}>
-    <EchoSzene />
+    <EchoSzene zieht />
   </Blick>
 );
 /** An der Rückwand, neben der Tür, hängt schon das nächste Plakat. */
@@ -2613,21 +2962,27 @@ const EchoPlakat = () => (
     <Tourplakat x={1270} y={438} mass={0.74} dreh={-2} />
   </Blick>
 );
+/** Der letzte Schlag, Sekunde in seiner Einstellung (13d) */
+const SCHLAG = 0.7;
 /** Schallstriche rund um das Fell, kurz nach dem Schlag */
-const Schall = ({ x, y }) => (
-  <R.Teil x={x} y={y}>
-    <path
-      d={Array.from({ length: 14 }, (_, i) => {
-        const w = Math.PI * (1.08 + (i / 13) * 0.84);
-        const [a, b] = [92, i % 2 ? 112 : 126];
-        return `M${(Math.cos(w) * a).toFixed(1)} ${(Math.sin(w) * a).toFixed(1)}L${(Math.cos(w) * b).toFixed(1)} ${(Math.sin(w) * b).toFixed(1)}`;
-      }).join('')}
-      stroke="#f3d27a"
-      strokeWidth={4}
-      strokeLinecap="round"
-    />
-  </R.Teil>
-);
+const Schall = ({ x, y }) => {
+  const { film, t } = useFilm();
+  if (film && (t < SCHLAG || t > SCHLAG + 0.75)) return null;
+  return (
+    <R.Teil x={x} y={y} mass={film ? 0.85 + 0.5 * (t - SCHLAG) : 1}>
+      <path
+        d={Array.from({ length: 14 }, (_, i) => {
+          const w = Math.PI * (1.08 + (i / 13) * 0.84);
+          const [a, b] = [92, i % 2 ? 112 : 126];
+          return `M${(Math.cos(w) * a).toFixed(1)} ${(Math.sin(w) * a).toFixed(1)}L${(Math.cos(w) * b).toFixed(1)} ${(Math.sin(w) * b).toFixed(1)}`;
+        }).join('')}
+        stroke="#f3d27a"
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+    </R.Teil>
+  );
+};
 /** Der zweite Preis auf dem Rost, dazu Mais: Hier liegt kein Fleisch. */
 const Grillgut = () => (
   <>
@@ -2797,83 +3152,143 @@ const EchoRost = () => (
 
 /* ---------- 11. Der letzte Schlag ---------- */
 
-const SchlussSzene = ({ weg }) => (
-  <Saal leer>
-    <Dunkel />
-    <Wartend />
-    <Bodenfunde />
-    <Hoch x={-95}>
-      <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
-    </Hoch>
-    {weg ? (
-      <>
-        <Zerstieben
-          x={1262}
-          y={905}
-          mass={0.72}
-          alter={0.42}
-          richtung={[60, -90]}
-          farben={FLUSEN_BREIT}
-        />
-        <Zerstieben x={985} y={905} mass={0.5} alter={0.46} richtung={[90, -90]} />
-      </>
-    ) : (
-      <>
-        <Hoch x={-140}>
-          <Muff figur="breider-muff" bild="ertappt_halb_links" x={1410} y={862} mass={0.56} />
-        </Hoch>
-        <Hoch x={-55}>
-          <Muff bild="beleidigt_halb_links" x={1130} y={880} mass={0.58} />
-        </Hoch>
-      </>
-    )}
-    {weg ? (
-      <>
-        <Hoch x={-200}>
-          <R.Fahrtwind x={1430} y={992} mass={1} />
-          <R.Staub x={1500} y={990} mass={1.1} />
-          <Ort x={1640} y={992} dreh={-9}>
-            <Figur
-              name="elfe"
-              ansicht="seite"
-              nach="rechts"
-              x={0}
-              y={0}
-              hoehe={hoeheVon('elfe', 560)}
-              pose={{
-                ...rollen(0.4, true),
-                oberkoerper: 8,
-                gesicht: { braue: 0.4, winkel: 0.7, auf: 0.06 },
-              }}
-              licht={SAAL}
-              kleide={elfeProfil}
-            />
-          </Ort>
-        </Hoch>
-      </>
-    ) : (
-      <Hoch x={50}>
-        <F
-          n="elfe"
-          x={850}
-          y={905}
-          basis={420}
-          pose={{
-            kopf: -6,
-            gesicht: {
-              lid: 0.48,
-              braue_links: 0.9,
-              blick_x: 0.8,
-              blick_y: 0.4,
-              winkel: 0.5,
-              auf: 0.14,
-            },
-          }}
-        />
-      </Hoch>
-    )}
-  </Saal>
+const ElfeVorn = () => (
+  <Hoch x={50}>
+    <F
+      n="elfe"
+      x={850}
+      y={905}
+      basis={420}
+      pose={{
+        kopf: -6,
+        gesicht: {
+          lid: 0.48,
+          braue_links: 0.9,
+          blick_x: 0.8,
+          blick_y: 0.4,
+          winkel: 0.5,
+          auf: 0.14,
+        },
+      }}
+    />
+  </Hoch>
 );
+/** Die Elfe im Film: rollt herein und dreht sich nach vorn, zum Schluss fährt sie mit Schwung hinaus. */
+const Elfenfahrt = ({ weg }) => {
+  const { t, redet } = useFilm();
+  const naht = !weg && !redet('elfe') && t < 1.75;
+  const ab = 1.05;
+  const u = weg ? Math.max(0, t - ab) ** 1.7 * 0.92 : 0;
+  if (naht || u > 0) {
+    // Strecke in Bildpunkten, daraus drehen sich die Räder
+    const weit = naht ? -620 * (1 - weich(t / 1.75) * 0.5 - 0.5 * klemme(t / 1.75)) : 790 * u;
+    const gross = 420 + 140 * u;
+    const hoehe = hoeheVon('elfe', gross);
+    const [x, y] = [850 + weit, 905 + 87 * u];
+    const fahrt = (weit + 620) / (((131 * hoehe) / EINHEITEN) * (Math.PI / 2));
+    return (
+      <Hoch x={50 - 250 * Math.min(1, u)}>
+        {u > 0.3 && (
+          <>
+            <R.Fahrtwind x={x - 210} y={y} mass={Math.min(1, u)} />
+            <R.Staub x={x - 140} y={y - 2} mass={1.1 * Math.min(1, u)} />
+          </>
+        )}
+        <Ort x={x} y={y} dreh={weg ? -9 * Math.min(1, u * 2) : 0}>
+          <Figur
+            name="elfe"
+            ansicht="seite"
+            nach="rechts"
+            x={0}
+            y={0}
+            hoehe={hoehe}
+            pose={{
+              ...rollen(fahrt, true),
+              oberkoerper: 8 * Math.min(1, u * 2),
+              gesicht: { braue: 0.4, winkel: 0.7, auf: 0.06 },
+            }}
+            licht={SAAL}
+            kleide={elfeProfil}
+          />
+        </Ort>
+      </Hoch>
+    );
+  }
+  return <ElfeVorn />;
+};
+const SchlussSzene = ({ weg: verpufft }) => {
+  const { film, t } = useFilm();
+  // Der Schlag kommt an, dann zerreißt es beide
+  const weg = verpufft && (!film || t > 0.3);
+  const alter = film ? t - 0.3 : null;
+  return (
+    <Saal leer>
+      <Dunkel />
+      <Wartend />
+      <Bodenfunde />
+      <Hoch x={-95}>
+        <R.Plakat art={2} x={1425} y={548} mass={1.55} dreh={-3} />
+      </Hoch>
+      {weg ? (
+        <>
+          <Zerstieben
+            x={1262}
+            y={905}
+            mass={0.72}
+            alter={alter ?? 0.42}
+            richtung={[60, -90]}
+            farben={FLUSEN_BREIT}
+          />
+          <Zerstieben x={985} y={905} mass={0.5} alter={alter ?? 0.46} richtung={[90, -90]} />
+        </>
+      ) : (
+        <>
+          <Hoch x={-140}>
+            <Muff
+              figur="breider-muff"
+              bild={verpufft ? 'panik_halb_links' : 'ertappt_halb_links'}
+              x={1410}
+              y={862}
+              mass={0.56}
+            />
+          </Hoch>
+          <Hoch x={-55}>
+            <Muff bild="beleidigt_halb_links" x={1130} y={880} mass={0.58} />
+          </Hoch>
+        </>
+      )}
+      {film ? (
+        <Elfenfahrt weg={verpufft} />
+      ) : weg ? (
+        <>
+          <Hoch x={-200}>
+            <R.Fahrtwind x={1430} y={992} mass={1} />
+            <R.Staub x={1500} y={990} mass={1.1} />
+            <Ort x={1640} y={992} dreh={-9}>
+              <Figur
+                name="elfe"
+                ansicht="seite"
+                nach="rechts"
+                x={0}
+                y={0}
+                hoehe={hoeheVon('elfe', 560)}
+                pose={{
+                  ...rollen(0.4, true),
+                  oberkoerper: 8,
+                  gesicht: { braue: 0.4, winkel: 0.7, auf: 0.06 },
+                }}
+                licht={SAAL}
+                kleide={elfeProfil}
+              />
+            </Ort>
+          </Hoch>
+        </>
+      ) : (
+        <ElfeVorn />
+      )}
+    </Saal>
+  );
+};
 const SchlussElfe = () => (
   <Blick x={1130} y={665} hoehe={620} hoch={[1110, 540, 1080]}>
     <SchlussSzene />
@@ -2909,19 +3324,48 @@ const SchlussAerger = () => (
   </Blick>
 );
 /** Was übrig bleibt: zwei Flusen, auf die gerade ihr eigenes Plakat fällt. */
-const SchlussRest = () => (
-  <Blick x={1400} y={738} hoehe={330} hoch={[1400, 738, 528]}>
-    <Saal leer>
-      <Dunkel />
-      <R.Plakat art={2} x={1405} y={712} mass={1.4} dreh={13} />
-      <Muff figur="breider-muff" bild="ratlos_halb_links" x={1470} y={874} mass={0.115} />
-      <Muff bild="meckert_halb_rechts" x={1335} y={878} mass={0.14} />
-    </Saal>
-  </Blick>
-);
+const SchlussRest = () => {
+  const { film, t } = useFilm();
+  const ab = 5.0;
+  const u = klemme((t - ab) / 0.34) ** 2;
+  // Unter dem Plakat rumort es noch einmal
+  const ruckt = t > ab + 0.55 ? 1.6 * Math.sin((t - ab) * 26) * Math.exp(-(t - ab - 0.55) * 4) : 0;
+  const flusen = (
+    <>
+      <Muff
+        figur="breider-muff"
+        bild="ratlos_halb_links"
+        x={film ? 1462 : 1470}
+        y={874}
+        mass={0.115}
+      />
+      <Muff bild="meckert_halb_rechts" x={film ? 1343 : 1335} y={878} mass={0.14} />
+    </>
+  );
+  return (
+    <Blick x={1400} y={738} hoehe={330} hoch={[1400, 738, 528]}>
+      <Saal leer>
+        <Dunkel />
+        {film && flusen}
+        {film ? (
+          <R.Plakat
+            art={2}
+            x={1425 - 12 * u}
+            y={548 + 262 * u}
+            mass={1.66}
+            dreh={-3 + 13 * u + ruckt}
+          />
+        ) : (
+          <R.Plakat art={2} x={1405} y={712} mass={1.4} dreh={13} />
+        )}
+        {!film && flusen}
+      </Saal>
+    </Blick>
+  );
+};
 
 /** Gemeinsames Schlussbild aller Clips, als Standbild mit fertig gelandetem Logo. */
-const SchlussTermin = () => <Terminbild ab={-6} />;
+const SchlussTermin = () => (useFilm().film ? <Terminbild /> : <Terminbild ab={-6} />);
 
 /** Szenen mit ihren Einstellungen: [Kamera, Bild, was geschieht, Sätze], jeder Satz als [wer, was, wie gesprochen]. */
 export const SZENEN = [
