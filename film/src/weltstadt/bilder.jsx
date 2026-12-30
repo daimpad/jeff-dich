@@ -11,6 +11,7 @@ import { huschen, kriechen } from '../muffgang.js';
 import { Menge } from '../Menge.jsx';
 import { Terminbild } from '../Terminbild.jsx';
 import { Umgebung } from '../Umgebung.jsx';
+import { Fundstueck } from '../fundstuecke.jsx';
 import { Flaeche, Ort, klemme, stufe } from '../danke-fuers-holz/helfer.jsx';
 import { Grasrand, Wiesenblick } from '../klo-vier/kulissen.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
@@ -89,6 +90,11 @@ const MitMuff = ({ figur, wer, bild, tag = true, quetsch = 1, ...ort }) => {
     />
   );
 };
+/** Sinnlose Dinge auf leerem Boden, je Stück [Name, x, y, Maß, Drehung] */
+const Funde = ({ hell = 0.8, liste }) =>
+  liste.map(([name, x, y, mass, dreh]) => (
+    <Fundstueck key={name} name={name} x={x} y={y} mass={mass} dreh={dreh} hell={hell} />
+  ));
 const Klein = (props) => <MitMuff figur="muff" wer={KM} {...props} />;
 const Breit = (props) => <MitMuff figur="breider-muff" wer={BM} {...props} />;
 
@@ -289,6 +295,12 @@ const Horizont = () => {
   const nah = Math.exp(0.11 * m);
   return (
     <StrasseTief>
+      <Funde
+        liste={[
+          ['fischgraete', 300, 890, 0.42, -8],
+          ['ente', 150, 730, 0.24],
+        ]}
+      />
       <Flaeche>
         <Schwebt x={1290} y={130} mass={0.46} dreh={5} />
       </Flaeche>
@@ -380,6 +392,13 @@ const Gestalten = ['Tokio', 'Paris', null, 'New York', 'Lagos'];
 const Plan = () => (
   <Blick x={900} y={740} hoehe={640}>
     <Wiesenblick zeit="nacht">
+      <Funde
+        hell={0.5}
+        liste={[
+          ['gummihuhn', 520, 735, 0.28, -8],
+          ['kassette', 800, 800, 0.26, 10],
+        ]}
+      />
       {Gestalten.map((ort, i) => (
         <Schild
           key={i}
@@ -514,6 +533,13 @@ const Verfolgung = () => {
   const weg = 520 * m;
   return (
     <Strasse>
+      <Funde
+        liste={[
+          ['klopapier', 300, 700, 0.22],
+          ['ente', 520, 1058, 0.4],
+          ['badelatschen', 1560, 1045, 0.4, 10],
+        ]}
+      />
       <Bus weg={weg} ziel="Lagos" x={2290} y={905} mass={0.56} />
       <Bus weg={weg} ziel="Tokio" x={1570} y={905} mass={0.56} />
       <Bus weg={weg} ziel="Paris" x={800} y={935} mass={0.64} rede={laut('Busfahrer') ?? true}>
@@ -644,6 +670,12 @@ const FalscherBus = () => {
   const weg = 150 * m;
   return (
     <Strasse>
+      <Funde
+        liste={[
+          ['badelatschen', 330, 1048, 0.4, -12],
+          ['tampon', 1560, 1045, 0.36, 9],
+        ]}
+      />
       <Flaeche>
         <Schwebt x={1120} y={120} mass={0.46} dreh={-4} />
       </Flaeche>
@@ -757,6 +789,13 @@ const LeereBuehne = () => (
 );
 const Vorbei = () => (
   <Innenraum buehne>
+    <Funde
+      hell={0.9}
+      liste={[
+        ['kassette', 990, 1000, 0.42, -7],
+        ['klopapier', 300, 985, 0.38],
+      ]}
+    />
     <P
       n="bassistin"
       wer="Bassistin"
@@ -1003,6 +1042,12 @@ const Umsteigen = () => {
   return (
     <Blick x={960} y={630} hoehe={760} bis={{ hoehe: 725 }}>
       <Wiesenblick>
+        <Funde
+          liste={[
+            ['gummihuhn', 860, 880, 0.42, -6],
+            ['tampon', 1150, 940, 0.3, 14],
+          ]}
+        />
         <R.Netzplan x={980} y={560} mass={0.5} dreh={1} />
         <Flaeche>
           <path
@@ -1056,6 +1101,12 @@ const Umsteigen = () => {
 /** Am Straßenrand; busse: alle stehen da, Türen offen */
 const Draussen = ({ busse, children }) => (
   <Strasse>
+    <Funde
+      liste={[
+        ['fischgraete', 430, 735, 0.26, 7],
+        ['ente', 1480, 735, 0.24],
+      ]}
+    />
     {busse && (
       <>
         <Bus ziel="Lagos" x={1560} y={885} mass={0.62} offen />
@@ -1137,6 +1188,12 @@ const AnUns = () => {
 const NaechsterHalt = () => (
   <Blick x={960} y={640} hoehe={860} bis={{ hoehe: 920 }}>
     <Strasse>
+      <Funde
+        liste={[
+          ['code-zettel', 1400, 1035, 0.42, -8],
+          ['kassette', 380, 725, 0.24, 6],
+        ]}
+      />
       <Schild x={1010} y={1040} mass={0.95} dreh={2} wiegt={1} />
       <P
         n="lehrer"
