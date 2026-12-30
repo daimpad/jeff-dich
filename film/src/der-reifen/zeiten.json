@@ -1,5 +1,5 @@
 {
-  "dauer": 216.733,
+  "dauer": 226.9,
   "bilder": [
     {
       "name": "Feldrand",
@@ -14,171 +14,171 @@
     {
       "name": "Abmachung",
       "ab": 8.2,
-      "dauer": 7.1
+      "dauer": 8.7
     },
     {
       "name": "RolltLos",
-      "ab": 15.3,
-      "dauer": 4.467
+      "ab": 16.9,
+      "dauer": 5.2
     },
     {
       "name": "Rechnet",
-      "ab": 19.767,
-      "dauer": 5.867
+      "ab": 22.1,
+      "dauer": 5.667
     },
     {
       "name": "Runden",
-      "ab": 25.633,
+      "ab": 27.767,
       "dauer": 6.5
     },
     {
       "name": "Solo",
-      "ab": 32.133,
-      "dauer": 5.533
+      "ab": 34.267,
+      "dauer": 6.1
     },
     {
       "name": "VonOben",
-      "ab": 37.667,
+      "ab": 40.367,
       "dauer": 3.6
     },
     {
       "name": "Gestrandet",
-      "ab": 41.267,
-      "dauer": 11.067
+      "ab": 43.967,
+      "dauer": 10.8
     },
     {
       "name": "Keiner",
-      "ab": 52.333,
-      "dauer": 5.167
+      "ab": 54.767,
+      "dauer": 4.9
     },
     {
       "name": "Waesche",
-      "ab": 57.5,
-      "dauer": 2.8
+      "ab": 59.667,
+      "dauer": 3.333
     },
     {
       "name": "Huhnraub",
-      "ab": 60.3,
-      "dauer": 2.5
+      "ab": 63.0,
+      "dauer": 3.1
     },
     {
       "name": "Zaun",
-      "ab": 62.8,
-      "dauer": 4.033
+      "ab": 66.1,
+      "dauer": 4.467
     },
     {
       "name": "EineSpur",
-      "ab": 66.833,
-      "dauer": 18.033
+      "ab": 70.567,
+      "dauer": 21.567
     },
     {
       "name": "ImReifen",
-      "ab": 84.867,
-      "dauer": 14.9
+      "ab": 92.133,
+      "dauer": 15.7
     },
     {
       "name": "Pit",
-      "ab": 99.767,
-      "dauer": 6.767
+      "ab": 107.833,
+      "dauer": 7.033
     },
     {
       "name": "Gefunden",
-      "ab": 106.533,
-      "dauer": 8.267
+      "ab": 114.867,
+      "dauer": 7.967
     },
     {
       "name": "Schuld",
-      "ab": 114.8,
-      "dauer": 9.367
+      "ab": 122.833,
+      "dauer": 9.3
     },
     {
       "name": "Schild",
-      "ab": 124.167,
+      "ab": 132.133,
       "dauer": 3.6
     },
     {
       "name": "Einparken",
-      "ab": 127.767,
+      "ab": 135.733,
       "dauer": 3.4
     },
     {
       "name": "Parkplatz",
-      "ab": 131.167,
-      "dauer": 13.2
+      "ab": 139.133,
+      "dauer": 13.7
     },
     {
       "name": "Einladung",
-      "ab": 144.367,
-      "dauer": 3.167
+      "ab": 152.833,
+      "dauer": 3.133
     },
     {
       "name": "AufDemHuegel",
-      "ab": 147.533,
-      "dauer": 7.0
+      "ab": 155.967,
+      "dauer": 7.933
     },
     {
       "name": "Kante",
-      "ab": 154.533,
-      "dauer": 3.5
+      "ab": 163.9,
+      "dauer": 3.8
     },
     {
       "name": "Donnert",
-      "ab": 158.033,
+      "ab": 167.7,
       "dauer": 4.0
     },
     {
       "name": "TuerAuf",
-      "ab": 162.033,
+      "ab": 171.7,
       "dauer": 6.0
     },
     {
       "name": "ImKofferraum",
-      "ab": 168.033,
-      "dauer": 5.833
+      "ab": 177.7,
+      "dauer": 6.367
     },
     {
       "name": "Beweisstueck",
-      "ab": 173.867,
+      "ab": 184.067,
       "dauer": 3.2
     },
     {
       "name": "Rueckgabe",
-      "ab": 177.067,
-      "dauer": 4.733
+      "ab": 187.267,
+      "dauer": 5.133
     },
     {
       "name": "Verweigert",
-      "ab": 181.8,
-      "dauer": 6.2
+      "ab": 192.4,
+      "dauer": 5.867
     },
     {
       "name": "NichtAmReifen",
-      "ab": 188.0,
-      "dauer": 7.567
+      "ab": 198.267,
+      "dauer": 7.0
     },
     {
       "name": "ImSchlepp",
-      "ab": 195.567,
-      "dauer": 4.133
+      "ab": 205.267,
+      "dauer": 4.6
     },
     {
       "name": "Geplatzt",
-      "ab": 199.7,
+      "ab": 209.867,
       "dauer": 6.733
     },
     {
       "name": "Schluss",
-      "ab": 206.433,
+      "ab": 216.6,
       "dauer": 2.2
     },
     {
       "name": "Flug",
-      "ab": 208.633,
+      "ab": 218.8,
       "dauer": 3.6
     },
     {
       "name": "Termin",
-      "ab": 212.233,
+      "ab": 222.4,
       "dauer": 4.5
     }
   ],
@@ -188,357 +188,357 @@
       "wer": "klein",
       "text": "Ohne Reifen keine Bühne. Ohne Bühne keine Leute.",
       "von": 0.8,
-      "bis": 3.73
+      "bis": 5.38
     },
     {
       "bild": "Abmachung",
       "wer": "klein",
       "text": "Hast du ihn, Heubirne?",
-      "von": 4.73,
-      "bis": 6.19
+      "von": 6.38,
+      "bis": 7.78
     },
     {
       "bild": "RolltLos",
       "wer": "breit",
       "text": "Er hat mich.",
       "von": 1.7,
-      "bis": 2.56
+      "bis": 3.3
     },
     {
       "bild": "Rechnet",
       "wer": "bauer",
       "text": "Drei von vier. Das ist die Mehrheit.",
       "von": 1.6,
-      "bis": 4.66
+      "bis": 4.46
     },
     {
       "bild": "Solo",
       "wer": "crew-1",
       "text": "Bro, der macht einen Circle Pit. Solo.",
       "von": 1.4,
-      "bis": 4.02
+      "bis": 4.58
     },
     {
       "bild": "Gestrandet",
       "wer": "oma",
       "text": "Die Festwiese ist da drüben.",
       "von": 1.2,
-      "bis": 3.1
+      "bis": 3.26
     },
     {
       "bild": "Gestrandet",
       "wer": "bauer",
       "text": "Da bin ich auch jedes Mal vorbeigekommen.",
-      "von": 3.6,
-      "bis": 6.4
+      "von": 3.76,
+      "bis": 5.92
     },
     {
       "bild": "Gestrandet",
       "wer": "oma",
       "text": "Und wer soll euch hier finden?",
-      "von": 7.0,
-      "bis": 9.1
+      "von": 6.52,
+      "bis": 8.68
     },
     {
       "bild": "Gestrandet",
       "wer": "bauer",
       "text": "Keiner.",
-      "von": 9.8,
-      "bis": 10.26
+      "von": 9.38,
+      "bis": 9.98
     },
     {
       "bild": "Keiner",
       "wer": "klein",
       "text": "Keiner! Hast du gehört? Kei…",
       "von": 0.6,
-      "bis": 3.02
+      "bis": 3.06
     },
     {
       "bild": "Keiner",
       "wer": "breit",
       "text": "Bin wieder da.",
-      "von": 3.52,
-      "bis": 4.85
+      "von": 3.56,
+      "bis": 4.57
     },
     {
       "bild": "Waesche",
       "wer": "oma",
       "text": "Meine Wäsche!",
       "von": 1.0,
-      "bis": 1.89
+      "bis": 2.42
     },
     {
       "bild": "Huhnraub",
       "wer": "buerger-3",
       "text": "Mein Huhn!",
       "von": 0.9,
-      "bis": 1.6
+      "bis": 2.2
     },
     {
       "bild": "Zaun",
       "wer": "crew-1",
       "text": "Bro, der hat unseren Zaun gesnackt!",
       "von": 0.9,
-      "bis": 2.94
+      "bis": 3.36
     },
     {
       "bild": "EineSpur",
       "wer": "kommissar",
       "text": "Bei uns gibt’s sonst nur erfundene Fälle.",
       "von": 2.4,
-      "bis": 4.69
+      "bis": 5.34
     },
     {
       "bild": "EineSpur",
       "wer": "kommissarin",
       "text": "Das ist unser erster echter.",
-      "von": 5.09,
-      "bis": 6.49
+      "von": 5.74,
+      "bis": 7.92
     },
     {
       "bild": "EineSpur",
       "wer": "kommissarin",
       "text": "Eine Spur.",
-      "von": 7.29,
-      "bis": 7.87
+      "von": 8.72,
+      "bis": 9.78
     },
     {
       "bild": "EineSpur",
       "wer": "kommissar",
       "text": "Nur eine. Der Täter fährt Einrad.",
-      "von": 8.57,
-      "bis": 10.9
+      "von": 10.48,
+      "bis": 13.42
     },
     {
       "bild": "EineSpur",
       "wer": "kommissarin",
       "text": "Und er legt Eier.",
-      "von": 12.0,
-      "bis": 12.98
+      "von": 14.52,
+      "bis": 16.22
     },
     {
       "bild": "EineSpur",
       "wer": "kommissar",
       "text": "Einrad. Eier. Ich will’s gar net wissen.",
-      "von": 13.58,
-      "bis": 16.53
+      "von": 16.82,
+      "bis": 20.08
     },
     {
       "bild": "ImReifen",
       "wer": "klein",
       "text": "Halt an!",
       "von": 0.6,
-      "bis": 1.18
+      "bis": 1.26
     },
     {
       "bild": "ImReifen",
       "wer": "breit",
       "text": "Wo?",
-      "von": 1.48,
-      "bis": 2.03
+      "von": 1.56,
+      "bis": 2.11
     },
     {
       "bild": "ImReifen",
       "wer": "klein",
       "text": "Hier!",
-      "von": 2.28,
-      "bis": 2.62
+      "von": 2.36,
+      "bis": 2.88
     },
     {
       "bild": "ImReifen",
       "wer": "breit",
       "text": "Da waren wir schon.",
-      "von": 2.97,
-      "bis": 4.58
+      "von": 3.23,
+      "bis": 5.23
     },
     {
       "bild": "ImReifen",
       "wer": "klein",
       "text": "Die laufen uns nach! Häng sie ab, du Rollmops!",
-      "von": 5.08,
-      "bis": 8.25
+      "von": 5.73,
+      "bis": 8.63
     },
     {
       "bild": "ImReifen",
       "wer": "breit",
       "text": "Die wollen nur ihre Wäsche.",
-      "von": 8.75,
-      "bis": 10.67
+      "von": 9.13,
+      "bis": 10.9
     },
     {
       "bild": "ImReifen",
       "wer": "klein",
       "text": "Dann gib sie ihnen!",
-      "von": 11.07,
-      "bis": 12.0
+      "von": 11.3,
+      "bis": 12.64
     },
     {
       "bild": "ImReifen",
       "wer": "breit",
       "text": "Die steht mir.",
-      "von": 12.6,
-      "bis": 13.79
+      "von": 13.24,
+      "bis": 14.59
     },
     {
       "bild": "Pit",
       "wer": "bassistin",
       "text": "Circle Pit. Und keiner musste was sagen.",
       "von": 2.8,
-      "bis": 5.86
+      "bis": 6.12
     },
     {
       "bild": "Gefunden",
       "wer": "bauer",
       "text": "Na also. Gefunden.",
       "von": 2.6,
-      "bis": 4.72
+      "bis": 4.28
     },
     {
       "bild": "Gefunden",
       "wer": "oma",
       "text": "Ich such meine Wäsche.",
-      "von": 5.42,
-      "bis": 6.85
+      "von": 4.98,
+      "bis": 6.56
     },
     {
       "bild": "Schuld",
       "wer": "klein",
       "text": "Du hast sie hergeführt, Sabberknödel!",
       "von": 0.7,
-      "bis": 2.84
+      "bis": 2.78
     },
     {
       "bild": "Schuld",
       "wer": "breit",
       "text": "Ich hab nur gelegen.",
-      "von": 3.44,
-      "bis": 5.31
+      "von": 3.38,
+      "bis": 5.13
     },
     {
       "bild": "Schuld",
       "wer": "klein",
       "text": "Dann muss die Bühne weg. Rauf auf den Hügel!",
-      "von": 5.91,
-      "bis": 8.57
+      "von": 5.73,
+      "bis": 8.51
     },
     {
       "bild": "Parkplatz",
       "wer": "ufomutter",
       "text": "Zwei Erwachsene, ein Kind. Eine Nacht.",
       "von": 0.9,
-      "bis": 3.69
+      "bis": 3.96
     },
     {
       "bild": "Parkplatz",
       "wer": "bauer",
       "text": "Mit Strom?",
-      "von": 4.19,
-      "bis": 5.13
+      "von": 4.46,
+      "bis": 5.26
     },
     {
       "bild": "Parkplatz",
       "wer": "ufomutter",
       "text": "Haben wir selber.",
-      "von": 5.63,
-      "bis": 6.68
+      "von": 5.76,
+      "bis": 6.92
     },
     {
       "bild": "Parkplatz",
       "wer": "bauer",
       "text": "Wie habt ihr uns denn gefunden?",
-      "von": 7.68,
-      "bis": 9.87
+      "von": 7.92,
+      "bis": 9.7
     },
     {
       "bild": "Parkplatz",
       "wer": "ufomutter",
       "text": "Ist doch ausgeschildert.",
-      "von": 10.47,
-      "bis": 11.81
+      "von": 10.3,
+      "bis": 12.3
     },
     {
       "bild": "Einladung",
       "wer": "saengerin",
       "text": "Un ihr? Kommt rein!",
       "von": 0.6,
-      "bis": 2.28
+      "bis": 2.25
     },
     {
       "bild": "AufDemHuegel",
       "wer": "klein",
       "text": "Ohne Bühne keine Leute.",
       "von": 2.2,
-      "bis": 3.43
+      "bis": 4.2
     },
     {
       "bild": "AufDemHuegel",
       "wer": "breit",
       "text": "Die Leute sind schon da.",
-      "von": 3.93,
-      "bis": 6.01
+      "von": 4.7,
+      "bis": 6.96
     },
     {
       "bild": "Kante",
       "wer": "klein",
       "text": "Roll trotzdem.",
       "von": 1.7,
-      "bis": 2.59
+      "bis": 2.88
     },
     {
       "bild": "ImKofferraum",
       "wer": "ufokind",
       "text": "Mama, im Kofferraum cringt was.",
       "von": 2.2,
-      "bis": 4.44
+      "bis": 4.96
     },
     {
       "bild": "Rueckgabe",
       "wer": "ufokind",
       "text": "Jeff dich.",
       "von": 2.2,
-      "bis": 2.73
+      "bis": 3.12
     },
     {
       "bild": "Verweigert",
       "wer": "klein",
       "text": "Hast du ihn noch, Moospantoffel?",
       "von": 1.6,
-      "bis": 3.51
+      "bis": 3.28
     },
     {
       "bild": "Verweigert",
       "wer": "breit",
       "text": "Hab ihn.",
-      "von": 4.01,
-      "bis": 5.0
+      "von": 3.78,
+      "bis": 4.65
     },
     {
       "bild": "NichtAmReifen",
       "wer": "oma",
       "text": "Der Reifen ist doch wieder dran?",
       "von": 1.4,
-      "bis": 3.71
+      "bis": 3.2
     },
     {
       "bild": "NichtAmReifen",
       "wer": "bauer",
       "text": "Dann lag’s net am Reifen.",
-      "von": 4.61,
-      "bis": 6.36
+      "von": 4.1,
+      "bis": 5.8
     },
     {
       "bild": "ImSchlepp",
       "wer": "klein",
       "text": "Ohne uns wär keiner gekommen!",
       "von": 2.2,
-      "bis": 3.64
+      "bis": 4.1
     },
     {
       "bild": "Geplatzt",
       "wer": "breit",
       "text": "Gern geschehen.",
       "von": 1.4,
-      "bis": 2.42
+      "bis": 2.33
     }
   ]
 }

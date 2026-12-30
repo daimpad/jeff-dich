@@ -1,7 +1,7 @@
 import { AbsoluteFill } from 'remotion';
 import { DAUER, Film } from '../src/der-reifen/film.jsx';
 
-// Erste bewegte Fassung zur Leitspur, noch nicht zur Veröffentlichung.
+// Endgültige Fassung: Zeiten und Schnitte folgen den aufgenommenen Stimmen.
 export const dauer = DAUER;
 
 export function Clip() {

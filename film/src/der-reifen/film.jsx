@@ -11,7 +11,7 @@ import { Lauf } from './lauf.jsx';
 import { SCHNITT, wegpunkte } from './schnitt.js';
 import ZEITEN from './zeiten.json';
 
-/* Die Geschichte am Stück. Zeiten und Sätze kommen aus der Leitspur (zeiten.json), Schnitte aus schnitt.js. */
+/* Die Geschichte am Stück. Zeiten und Sätze kommen aus den aufgenommenen Stimmen (zeiten.json), Schnitte aus schnitt.js. */
 
 const punkt = (sek, [x, y, hoehe]) => ({ sek, x, y, hoehe });
 const Schlagzeug = () => <Umgebung name="buehne_tag" bewegt band />;
