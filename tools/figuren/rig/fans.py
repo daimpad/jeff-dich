@@ -336,9 +336,25 @@ f['manschette']=stulpen(unterarmmass('133,480 121,530','170,482 154,536'))
 f['aufdruck']=dict(schiene=lambda t:(t.fl('strumpf','121,806! 150,812 180,806! 180,850 179,866 180,893! 150,898 123,893! 126,868 126,842',2.4).fl('pink','120,802! 150,810 181,802! 181,815! 150,823 122,815!',2),logo(t,'dachs',153,855,52,'druck1',86,.7)))
 teamgesicht.anmelden(F)
 NAMEN=('punkfan','corefan')
-if __name__=='__main__': # python3 tools/figuren/rig/fans.py baut nur diese beiden
+# ================================================================ Bibliothek: jede erfundene Band als Aufnaeher zum Weiterverwenden, dazu der Kuchen
+BANDS=dict(kuchen=('Asche zu Kuchen','tinte','druck1',-2),mutti=('Betrayed by Mutti','tinte','pink',2),gurke=('Grimmgurke','tinte','iro',-3),dackel=('My Dying Dackel','flieder','druck1',2),toast=('When Tears Burn Toast','tuerkis_','druck1',-2),
+ dachs=('Bury Your Dachs','tinte','druck1',3),schmerz=('This Is Schmerz','flieder','druck1',-2),hobbyraum=('Anarchie im Hobbyraum','rot','druck1',2),pfand=('Pfandflasche','lila','druck1',-3),bier=('Lauwarmes Bier','gruen_','gelb',2),
+ akkorde=('Zweieinhalb Akkorde','gelb','tinte',-2),dosen=('Die Kaputten Dosen','druck1','druck2',2),rotz=('Rotz am Stiel','tinte','iro',-3),gully=('Gullykinder','orange','tinte',3),punx=('Küchenpunx','gelb','tinte',-2))
+def bibliothek(ordner):
+    """schreibt band-<name>.svg und aschekuchen.svg als Vorlagen, Titel stehen in tools/umgebungen/vorlagen.py"""
+    pal={**PAL['punkfan'],'pink':PAL['corefan']['pink'],'kohle':PAL['corefan']['kohle'],'kohle_s':PAL['corefan']['kohle_s'],'flieder':'#4A2A7A','linie':'#0b1113'}
+    def ab(name,t,b,h): (ordner/f'{name}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-b} {-h} {2*b} {2*h}">\n'+str(t).replace('/><','/>\n<')+'\n</svg>\n')
+    for n,(titel,grund,farbe,w) in BANDS.items():
+        x0,y0,x1,y1=LOGO[n]['box']; k=(x1-x0)/100; B,H=1.5*(x1-x0)+22,1.5*(y1-y0)+24; q=lagen(0,0,w); u,v=B/2,H/2; t=Teil(pal)
+        t.fl(grund,q(f'{-u},{-v+2}! {-u*.3:.1f},{-v-2.4} {u*.4:.1f},{-v+1.6} {u+2},{-v}! {u-1.2},{v*.2:.1f} {u},{v}! {u*.2:.1f},{v+2.8} {-u*.5:.1f},{v-1.2} {-u+2},{v+1.2}!'),4)
+        st=[f'{a*(u-6):.1f},{e*v*.5:.1f} {a*(u+7):.1f},{e*v*.56:.1f}' for a in(-1,1) for e in(-1,1)]+[f'{a*u*.62:.1f},{e*(v-6):.1f} {a*u*.66:.1f},{e*(v+7):.1f}' for a in(-1,1) for e in(-1,1)]
+        t.ls([q(z) for z in st],6.4).s('faden',[q(z) for z in st],3.6)
+        mx,my=q(f'{-1.5*(x0+x1)/2:.2f},{-1.5*(y0+y1)/2:.2f}')[0][:2]; logo(t,n,mx,my,150,farbe,w); ab('band-'+n,t,math.ceil(u+22),math.ceil(v+22))
+    t=Teil(pal); aschekuchen(t,0,-10,2.4); ab('aschekuchen',t,128,82)
+if __name__=='__main__': # python3 tools/figuren/rig/fans.py baut nur diese beiden und die Aufnaeher
     import sys,rig
     from bau_frontal import baue
-    ziel=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else pathlib.Path(__file__).resolve().parents[3]/'shared/brand/figuren/rigs'
+    wurzel=pathlib.Path(__file__).resolve().parents[3]; ziel=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else wurzel/'shared/brand/figuren/rigs'
+    bibliothek(ziel if len(sys.argv)>1 else wurzel/'tools/umgebungen/vorlagen')
     for n_ in NAMEN:
         for endung,t_ in(('',rig.baue(n_)),('_front',baue(n_,'vorn',None)),('_ruecken',baue(n_,'hinten',None))): (ziel/f'{n_}{endung}.svg').write_text(t_)

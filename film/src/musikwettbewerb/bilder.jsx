@@ -276,9 +276,35 @@ const REIHEN = [
   [1070, 92],
 ];
 const FEUERFARBEN = ['#8300E9', '#E42441', '#1f6f63', '#3563b0', '#E9B628', '#c9c2ae'];
+/** Die beiden Superfans stehen immer vorn an der Bühne. Haltung je Stimmung, von vorn und von hinten verwendbar. */
+const ROCK = { hand_form: 'rock' };
+const SUPERFANS = {
+  neugier: {
+    punkfan: tut({ ...GESTE.jubel, hand_form: 'faust' }, FREUDE, 0.4, 5),
+    corefan: tut({ ...GESTE.hoch('rechts'), ...ROCK }, { ...FREUDE, zaehne: 0 }, 0.3, -6),
+  },
+  jubel: {
+    punkfan: tut({ ...GESTE.jubel, hand_form: 'faust' }, { ...FREUDE, auf: 0.9 }, 0.2, -6),
+    corefan: tut({ ...GESTE.jubel, ...ROCK }, { ...FREUDE, lid: 1, braue: 0.8 }, 0, 7),
+  },
+  staunen: {
+    punkfan: tut(GESTE.hand_am_mund, { ...STAUNEN, blick_y: -0.5 }, 0.5, 8),
+    corefan: tut(GESTE.huefte('rechts'), { ...STAUNEN, auf: 0.12, winkel: 0.4 }, 0.5, -7),
+  },
+  mies: {
+    punkfan: tut(GESTE.frei, BETRETEN, 0, 7),
+    corefan: tut(GESTE.huefte('rechts'), MIES, 0.4, -5),
+  },
+};
+/** Vorn an der Bühne, von hinten gesehen: er bei x, sie rechts daneben */
+const fansVorn = (x, stimmung) => [
+  ['punkfan', x, 852, SUPERFANS[stimmung].punkfan],
+  ['corefan', x + 94, 902, SUPERFANS[stimmung].corefan],
+];
 /**
  * Liste für `Leute`: `dazu` steht fest, der Rest des Saals füllt sich dicht auf. Gleiche Figuren halten Abstand.
- * frei: [von, bis, ab Standlinie] bleibt offen. lichter: Jede zweite Person hält ein Feuerzeug.
+ * frei: [von, bis, ab Standlinie] bleibt offen. fans: Stelle der Superfans, hinter ihnen bleibt der Blick frei.
+ * lichter: Jede zweite Person hält ein Feuerzeug.
  */
 const dicht = (
   name,
@@ -293,18 +319,28 @@ const dicht = (
     posen,
     klein = 2,
     lichter,
+    fans,
   } = {},
 ) => {
-  const alle = [...dazu];
+  const fest = fans
+    ? [
+        ...dazu.filter(([, x, y]) => x < fans - 55 || x > fans + 150 || y < 830 || y > 985),
+        ...fansVorn(fans, stimmung),
+      ]
+    : dazu;
+  const luecken = fans
+    ? [...frei, [fans - 45, fans + 140, 860, 945], [fans + 45, fans + 150, 940, 990]]
+    : frei;
+  const alle = [...fest];
   reihen.forEach(([y, abstand], r) => {
     for (let i = 0; von + i * abstand <= bis; i += 1) {
       const z = (n) => random(`${name}-${r}-${i}-${n}`);
       const x = von + (i + (r % 2) / 2) * abstand + (z('x') - 0.5) * abstand * 0.35;
       const steht = y + (z('y') - 0.5) * 14;
-      const belegt = dazu.some(
+      const belegt = fest.some(
         ([, a, b]) => Math.abs(a - x) < abstand * 0.62 && Math.abs(b - y) < 24,
       );
-      const offen = frei.some(
+      const offen = luecken.some(
         ([a, b, ab = 0, unter = 2000]) => x > a && x < b && y >= ab && y < unter,
       );
       if (belegt || offen) continue;
@@ -346,17 +382,17 @@ const PLATZ = {
   feuerwehrfrau: [1240, 798],
   bauer: [1360, 802],
   'buerger-1': [1482, 798],
-  wirtin: [400, 888],
+  wirtin: [392, 880],
   tollenfigur: [524, 884],
   handwerkerin: [452, 800],
-  blondfigur: [780, 884],
+  blondfigur: [408, 990],
   lederfigur: [1052, 884],
   altenpfleger: [1106, 990],
   'buerger-3': [1304, 884],
   'buerger-2': [1420, 890],
   brillenfigur: [470, 985],
-  'crew-4': [592, 990],
-  'kind-2': [712, 984],
+  'crew-4': [560, 985],
+  'kind-2': [752, 1092],
   elfe: [930, 1000],
   oma: [1180, 890],
   'kind-1': [1232, 1072],
@@ -374,7 +410,6 @@ const GEDRAENGE = {
   sanitaeterin: [1300, 758],
   rapfigur: [1421, 752],
   'crew-5': [410, 1070],
-  'buerger-6': [655, 1082],
   direktorin: [1128, 1078],
   baeuerin: [1338, 1086],
   tierforscherin: [1452, 1074],
@@ -393,6 +428,8 @@ const Dorf = ({ tun, stimmung }) => (
         const mitte = (960 - ort[0]) / 900;
         return [n, ...ort, tut(gesten[(i * 3 + 1) % gesten.length], miene, mitte, i % 2 ? 6 : -5)];
       }),
+      ['punkfan', 806, 992, SUPERFANS[stimmung].punkfan],
+      ['corefan', 668, 1062, SUPERFANS[stimmung].corefan],
     ]}
   />
 );
@@ -988,6 +1025,7 @@ const VerkleidungTotale = () => (
       <Verkleidete />
       <Leute
         liste={dicht('verkleidung', 'neugier', {
+          fans: 1400,
           dazu: [
             ['blondfigur', 455, 800, 'zeigen', 'rechts'],
             ['buerger-3', 545, 838, tut(GESTE.klatschen, NEUGIER)],
@@ -1165,7 +1203,7 @@ const AuftrittSchweigen = () => (
 const AuftrittTotale = () => (
   <Blick x={940} y={530} hoehe={680}>
     <AuftrittSzene />
-    <Leute liste={dicht('auftritt', 'mies', { von: 320, bis: 1580 })} />
+    <Leute liste={dicht('auftritt', 'mies', { von: 320, bis: 1580, fans: 1330 })} />
   </Blick>
 );
 const AuftrittGaehnt = () => (
@@ -1319,6 +1357,7 @@ const RundeEinsTotale = () => (
       <R.Noten x={1290} y={345} mass={0.65} farbe="#E42441" />
       <Leute
         liste={dicht('runde-eins', 'staunen', {
+          fans: 1330,
           dazu: [
             ['sparkassenleitung', 480, 790, staunt(), 'rechts'],
             ['bauer', 580, 845, { kopf: 6 }],
@@ -1487,6 +1526,7 @@ const RundeZweiTotale = () => (
       <RundeZweiBuehne />
       <Leute
         liste={dicht('runde-zwei', 'neugier', {
+          fans: 1330,
           dazu: [
             ['baeuerin', 480, 795, { gesicht: FREUDE }, 'rechts'],
             ['handwerkerin', 560, 850, wiegt('rechts', 7), 'hinten', FEUER('#8300E9')],
@@ -1679,6 +1719,7 @@ const ZugabeTotale = () => (
       <Dudus />
       <Leute
         liste={dicht('zugabe', 'staunen', {
+          fans: 1330,
           dazu: [
             ['buerger-3', 470, 790, staunt(), 'rechts'],
             ['kind-1', 560, 815, staunt(), 'rechts'],
@@ -1800,7 +1841,17 @@ const ZugabeJubel = () => (
           ['wuschelfigur', 710, 880, 'rock'],
           ['wirtin', 560, 862, 'faust'],
           ['buerger-5', 430, 870, 'winken'],
-          ['oma', 1080, 965, 'faust'],
+          ['oma', 880, 925, 'faust'],
+          ['punkfan', 1010, 915, 'faust'],
+          [
+            'corefan',
+            1095,
+            972,
+            {
+              ...{ kopf: -6, oberarm_nah: 118, unterarm_nah: 24, hand_form_nah: 'rock' },
+              gesicht: { braue: 0.9, auf: 0.6, winkel: 0.7, blick_y: -0.4 },
+            },
+          ],
           ['brillenfigur', 945, 975, 'sprung'],
           [
             'festivalfigur',
@@ -1832,7 +1883,7 @@ const ZugabeJubel = () => (
     <Bruestung
       liste={dicht('kante', 'jubel', {
         dazu: [
-          ['kind-2', 1170, 985, tut(GESTE.jubel, FREUDE, 0, 6)],
+          ['kind-2', 1215, 985, tut(GESTE.jubel, FREUDE, 0, 6)],
           ['buerger-2', 1325, 1060, tut(GESTE.huefte('rechts'), FREUDE, 0, 6)],
           ['crew-2', 1500, 1035, tut(GESTE.klatschen, FREUDE, 0, -6)],
           ['baecker', 1615, 985, tut(GESTE.jubel, FREUDE, 0, 5)],
@@ -1944,6 +1995,7 @@ const RundeDreiTotale = () => (
       <R.Laut text="Muuuh" x={690} y={690} groesse={44} />
       <Leute
         liste={dicht('runde-drei', 'jubel', {
+          fans: 1330,
           dazu: [
             ['buerger-1', 455, 795, 'faust', 'rechts'],
             ['wirtin', 540, 850, tut(GESTE.klatschen, FREUDE, 0, 5)],
@@ -2039,6 +2091,7 @@ const PreisFall = () => (
       <PreisBuehne />
       <Leute
         liste={dicht('preis', 'jubel', {
+          fans: 1440,
           dazu: [
             ['pfauenfigur', 620, 850, tut(GESTE.klatschen, FREUDE, 0, 5)],
             ['spiegelfigur', 735, 872, 'winken'],
@@ -2368,13 +2421,20 @@ const Grillhuette = ({ schlag }) => (
         ['buerger-3', 1290, 965, tut(GESTE.jubel, FREUDE, -0.5, 6)],
         ['altenpfleger', 1610, 1030, tut(GESTE.hoch('links'), FREUDE, -0.7, -5)],
         ['direktorin', 1700, 1040, tut(GESTE.klatschen, FREUDE, -0.8, 5)],
+        ['corefan', 1290, 1034, tut({ ...GESTE.jubel, ...ROCK }, { ...FREUDE, lid: 1 }, 0, 7)],
+        [
+          'punkfan',
+          1395,
+          1022,
+          tut({ ...GESTE.hoch('links'), hand_form: 'faust' }, FREUDE, -0.4, 6),
+        ],
         ['kind-1', 750, 1030, 'sprung', 'links'],
         ['kind-2', 1070, 1025, tut(GESTE.jubel, FREUDE, 0.5, 7)],
       ]}
     />
     <Element name="bassdrum" x={620} y={985} mass={0.8} />
     {schlag && <Schall x={620} y={925} />}
-    <Element name="dorfhund" x={1340} y={1035} mass={0.3} />
+    <Element name="dorfhund" x={965} y={1062} mass={0.3} />
     <R.Scheinwerferwesen x={335} y={1000} mass={0.75} kopf={[50, -430]} blick={12} lid={0.1} />
   </Umgebung>
 );
@@ -2777,6 +2837,13 @@ export const SZENEN = [
         'Detail, dann Zoom heraus',
         RundeZweiKelle,
         'Die Gitarre wird mit einer Suppenkelle gespielt.',
+        [
+          [
+            'Punk-Superfan, im Off',
+            'Drei Akkord, meh braucht koi Mensch. Welche, woiß i grad au net.',
+            'fachkundig, dann ehrlich',
+          ],
+        ],
       ],
       [
         'Halbnah, hinter dem Vorhang',
@@ -2821,6 +2888,13 @@ export const SZENEN = [
         'Halbtotale, von der Seite',
         ZugabeJubel,
         'Dann bricht der Jubel los. Die Dudus sind entsetzt.',
+        [
+          [
+            'Metalcore-Superfan',
+            'Das ist so brutal ehrlich. Was ist das für ein Instrument?',
+            'ergriffen',
+          ],
+        ],
       ],
     ],
   },

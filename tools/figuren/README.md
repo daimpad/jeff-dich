@@ -105,6 +105,8 @@ und Körperbau nutzen die Bausteine aus `dorf.py` und `statur.py`. Röcke stehen
 
 **Superfans:** `python3 tools/figuren/rig/fans.py` baut `punkfan` und `corefan`. Die Bandlogos stehen als Pfade in `fanlogos.json`, `fanlogos.py` baut
 sie aus freien Schriften. `logo()` und `aufnaeher()` setzen sie auf die Kleidung, `aufdruck` in den Maßen bringt sie je Seite lesbar auf Oberarm, Oberschenkel und Schienbein.
+Das Skript schreibt außerdem jede Band als Aufnäher (`band-<name>`) und den verbrannten Kuchen (`aschekuchen`) nach `tools/umgebungen/vorlagen/`; `bauen.py`
+stellt sie unter „Bands der Superfans“ in die Bibliothek.
 
 **Schatten der fertigen Motive:** `schattenton.mjs` ersetzt schwarze Flecken durch den dunkleren Ton der Farbe daneben und legt einen
 gleichmäßigen Schatten auf die abgewandte Seite (Umrisse mit `umriss.mjs`). Danach `rig/bau_frontal.py`, `rig/rig.py`, `band-licht.mjs`,
