@@ -357,8 +357,10 @@ export const Block = ({ zeilen, groesse = 46, ...ort }) => (
 );
 
 /** Ordentlicher Halbschuh auf dem dritten Pedal, Hosenbein hochgekrempelt. Nullpunkt: Ferse */
-export const Halbschuh = (ort) => (
+/** lang: Das Hosenbein reicht weit nach oben aus dem Bild */
+export const Halbschuh = ({ lang, ...ort }) => (
   <Teil {...ort}>
+    {lang && <path d="M-120 -1200L60 -1200L96 -400L-60 -400Z" fill="#39424c" {...strich} />}
     <path d="M-34 -330L74 -334L70 -196L-28 -190Z" fill="#c99a78" {...strich} />
     <path d="M44 -330L74 -334L70 -196L44 -194Z" fill="#a97a5a" />
     <path d="M-60 -420L96 -426L92 -318L-52 -312Z" fill="#39424c" {...strich} />
