@@ -2933,7 +2933,7 @@ export const SZENEN = [
         SchlussAerger,
         'Die Muffs kleben am eigenen Plakat. Draußen feiern alle, und de biese Muff tobt.',
         [
-          ['De biese Muff', 'Das sollte schiefgehen, du Sabberlappen!', 'tobt'],
+          ['De biese Muff', 'Das sollte schiefgehen, du Fransenfladen!', 'tobt'],
           ['De breide Muff', 'Ist es doch.', 'ruhig'],
           ['De biese Muff', 'Aber net so schön!', 'heult fast'],
         ],
