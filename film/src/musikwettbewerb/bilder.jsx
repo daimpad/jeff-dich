@@ -26,6 +26,7 @@ import { VertragAmBoden, VertragVonDerBuehne } from './papier.jsx';
 import { Tourplakat } from './tourplakat.jsx';
 import { Festivalplakat, Haltestelle } from './wartehaus.jsx';
 import { PflanzeHinten, PflanzeVorn } from './pflanze.jsx';
+import { Maiskolben, Preisliste, Sojaschwein } from './zweiter-preis.jsx';
 
 const SAAL = 'dorfgemeinschaftshaus_nacht';
 const KNEIPE = 'kneipe_nacht';
@@ -304,7 +305,7 @@ const fansVorn = (x, stimmung) => [
 /**
  * Liste für `Leute`: `dazu` steht fest, der Rest des Saals füllt sich dicht auf. Gleiche Figuren halten Abstand.
  * frei: [von, bis, ab Standlinie] bleibt offen. fans: Stelle der Superfans, hinter ihnen bleibt der Blick frei.
- * lichter: Jede zweite Person hält ein Feuerzeug.
+ * lichter: Jede zweite erwachsene Person hält ein Feuerzeug.
  */
 export const dicht = (
   name,
@@ -356,7 +357,7 @@ export const dicht = (
       );
       const { miene, gesten } = STIMMUNG[stimmung];
       const seite = z('seite') < 0.5 ? 'links' : 'rechts';
-      const licht = lichter && z('licht') < 0.5;
+      const licht = lichter && !wer.startsWith('kind') && z('licht') < 0.5;
       const neigung = Math.round((z('kopf') - 0.5) * 16);
       const haltung = posen
         ? posen[Math.floor(z('pose') * posen.length)]
@@ -414,8 +415,19 @@ const GEDRAENGE = {
   baeuerin: [1338, 1086],
   tierforscherin: [1452, 1074],
 };
-/** tun: je Person [Haltung, Blickrichtung, was sie hält]; wer fehlt, ist nicht im Bild. */
-const Dorf = ({ tun, stimmung }) => (
+/** Selig, mit geschlossenen Augen */
+const SELIG = { lid: 1, braue: 0.8, winkel: 0.9 };
+/** Hält ein Feuerzeug hoch und wiegt sich; alle neigen sich zur selben Seite. */
+const leuchtet = (i, miene = i % 3 ? SELIG : { ...FREUDE, auf: 0.25 }) => {
+  const seite = i % 2 ? 'links' : 'rechts';
+  return [
+    { ...wiegt(seite, 6 + (i % 3) * 2), gesicht: miene },
+    undefined,
+    FEUER(FEUERFARBEN[i % 6], `hand_${seite}`),
+  ];
+};
+/** tun: je Person [Haltung, Blickrichtung, was sie hält]; wer fehlt, ist nicht im Bild. lichter: auch hinten Feuerzeuge. */
+const Dorf = ({ tun, stimmung, lichter }) => (
   <Leute
     blick="vorn"
     basis={500}
@@ -424,12 +436,13 @@ const Dorf = ({ tun, stimmung }) => (
     liste={[
       ...Object.entries(tun).map(([n, [pose, wohin, ding]]) => [n, ...PLATZ[n], pose, wohin, ding]),
       ...Object.entries(GEDRAENGE).map(([n, ort], i) => {
+        if (lichter) return [n, ...ort, ...leuchtet(i)];
         const { miene, gesten } = STIMMUNG[stimmung];
         const mitte = (960 - ort[0]) / 900;
         return [n, ...ort, tut(gesten[(i * 3 + 1) % gesten.length], miene, mitte, i % 2 ? 6 : -5)];
       }),
-      ['punkfan', 806, 992, SUPERFANS[stimmung].punkfan],
-      ['corefan', 668, 1062, SUPERFANS[stimmung].corefan],
+      ['punkfan', 806, 992, ...(lichter ? leuchtet(0) : [SUPERFANS[stimmung].punkfan])],
+      ['corefan', 668, 1062, ...(lichter ? leuchtet(1) : [SUPERFANS[stimmung].corefan])],
     ]}
   />
 );
@@ -667,6 +680,44 @@ const PlanSzene = () => (
 const BriefPlan = () => (
   <Blick x={995} y={560} hoehe={340}>
     <PlanSzene />
+  </Blick>
+);
+/** Im Vertrag, an der Stelle mit den Preisen */
+const BriefPreise = () => (
+  <Blick x={1000} y={762} hoehe={150}>
+    <Umgebung name={`raeume/${KNEIPE}`}>
+      <R.Griff x={926} y={703} seite={-1} hinten />
+      <R.Griff x={1074} y={698} hinten />
+      <Preisliste x={1000} y={700} />
+      <R.Griff x={926} y={703} seite={-1} />
+      <R.Griff x={1074} y={698} />
+    </Umgebung>
+  </Blick>
+);
+const BriefHunger = () => (
+  <Blick x={1010} y={500} hoehe={190}>
+    <Umgebung name={`raeume/${KNEIPE}`}>
+      <F
+        n="schlagzeuger"
+        licht={KNEIPE}
+        x={960}
+        y={962}
+        basis={560}
+        pose={{
+          kopf: -5,
+          gesicht: { braue: 0.9, auf: 0.4, winkel: 0.9, zaehne: 0.8, blick_x: 0.7 },
+        }}
+      />
+      <F
+        n="saengerin"
+        blick="links"
+        licht={KNEIPE}
+        x={1140}
+        y={950}
+        basis={560}
+        pose={{ gesicht: { braue: 0.3, winkel: 0.5, lid: 0.2 } }}
+      />
+    </Umgebung>
   </Blick>
 );
 const BriefBeerdigung = () => (
@@ -2054,6 +2105,71 @@ const RundeDreiSatz = () => (
   </Blick>
 );
 
+/** Der letzte Versuch, den Saal zu leeren */
+const BassSolo = ({ mist }) => (
+  <Saal leer>
+    {!mist && (
+      <>
+        <F
+          n="schlagzeuger"
+          x={1085}
+          y={606}
+          pose={{ ...GESTE.arme_zu, kopf: 4, gesicht: { ...FREUDE, auf: 0, blick_x: -0.9 } }}
+        />
+        <F
+          n="gitarrist"
+          x={742}
+          y={622}
+          pose={{ ...GESTE.arme_zu, kopf: -4, gesicht: { winkel: 0.5, blick_x: 0.9, lid: 0.2 } }}
+        />
+      </>
+    )}
+    <R.Kegel von={[930, 120]} linse={[24, 0]} nach={[912, 650]} breite={120} deckung={0.3} />
+    <F
+      n="bassistin"
+      x={912}
+      y={652}
+      pose={{
+        spiel: { griff: mist ? 0.1 : 0.85, schlag: mist ? 0 : -0.6 },
+        kopf: mist ? 7 : -5,
+        gesicht: mist
+          ? { braue: 0.5, lid: 0.35, winkel: -1, auf: 0.15, blick_y: 0.7 }
+          : { braue: 0.4, winkel: 0.9, blick_x: -0.6 },
+      }}
+    />
+  </Saal>
+);
+const RundeDreiSolo = () => (
+  <Blick x={912} y={462} hoehe={410}>
+    <BassSolo />
+  </Blick>
+);
+/** Alle halten ein Feuerzeug hoch, niemand geht. */
+const RundeDreiLichter = () => (
+  <Blick x={955} y={640} hoehe={620}>
+    <Gegenblick />
+    <Dorf
+      stimmung="jubel"
+      lichter
+      tun={{
+        ...Object.fromEntries(Object.keys(PLATZ).map((n, i) => [n, leuchtet(i)])),
+        'kind-1': [tut(GESTE.winken('rechts'), SELIG, 0, 8)],
+        'kind-2': [tut(GESTE.hoch('links'), SELIG, 0, 7)],
+        elfe: leuchtet(8, { lid: 0.4, winkel: 0.5, braue: 0.4 }),
+      }}
+    />
+  </Blick>
+);
+const RundeDreiMist = () => (
+  <Blick x={912} y={470} hoehe={180}>
+    <BassSolo mist />
+    <Leute
+      basis={490}
+      liste={dicht('bass-solo', 'jubel', { lichter: true, von: 620, bis: 1210 })}
+    />
+  </Blick>
+);
+
 /* ---------- 9. Der Preis ---------- */
 
 const Pokalkuh = ({ x, y, mass = 0.98 }) => (
@@ -2356,9 +2472,20 @@ const Schall = ({ x, y }) => (
     />
   </R.Teil>
 );
+/** Der zweite Preis auf dem Rost, dazu Mais: Hier liegt kein Fleisch. */
+const Grillgut = () => (
+  <>
+    <Sojaschwein x={966} y={672} mass={0.8} fahne />
+    <Maiskolben x={874} y={660} mass={0.62} dreh={-8} />
+    <Maiskolben x={936} y={673} mass={0.62} dreh={5} />
+    <Maiskolben x={999} y={668} mass={0.62} dreh={-6} />
+    <Maiskolben x={1053} y={664} mass={0.62} dreh={8} />
+  </>
+);
 /** Draußen feiern alle zusammen, beide Bands mitten im Dorf. */
 const Grillhuette = ({ schlag }) => (
   <Umgebung name={`raeume/${GRILLHUETTE}`} bewegt>
+    <Grillgut />
     <Leute
       blick="vorn"
       licht={GRILLHUETTE}
@@ -2441,6 +2568,62 @@ const Grillhuette = ({ schlag }) => (
 const EchoDraussen = () => (
   <Blick x={960} y={650} hoehe={800}>
     <Grillhuette />
+  </Blick>
+);
+
+/** Am Rost: Beide Bands teilen sich den zweiten Preis. */
+const EchoRost = () => (
+  <Blick x={960} y={632} hoehe={350}>
+    <Umgebung name={`raeume/${GRILLHUETTE}`} bewegt>
+      <Grillgut />
+      <F
+        n="gitarrist"
+        blick="rechts"
+        licht={GRILLHUETTE}
+        x={695}
+        y={885}
+        basis={400}
+        pose={{ gesicht: { braue: 0.4, winkel: 0.7 } }}
+      />
+      <F
+        n="baerenfigur"
+        blick="links"
+        licht={GRILLHUETTE}
+        x={1210}
+        y={885}
+        basis={400}
+        pose={{ oberarm_nah: 30, unterarm_nah: 90, gesicht: { braue: 0.6, auf: 0.3, winkel: 0.8 } }}
+      />
+      <F
+        n="schlagzeuger"
+        blick="rechts"
+        licht={GRILLHUETTE}
+        x={765}
+        y={905}
+        basis={400}
+        pose={{
+          oberarm_fern: 62,
+          unterarm_fern: 30,
+          hand_form_fern: 'zeigen',
+          gesicht: { braue: 0.7, auf: 0.4, winkel: 0.9 },
+        }}
+      />
+      <F
+        n="tuerkisfigur"
+        blick="links"
+        licht={GRILLHUETTE}
+        x={1135}
+        y={905}
+        basis={400}
+        pose={{
+          oberarm_nah: 20,
+          unterarm_nah: 112,
+          oberarm_fern: 24,
+          unterarm_fern: 104,
+          gesicht: { braue: 0.6, auf: 0.3, winkel: 0.8 },
+        }}
+      />
+    </Umgebung>
   </Blick>
 );
 
@@ -2594,7 +2777,7 @@ export const SZENEN = [
         [
           [
             'Bassistin',
-            'Absage: Vertragsstrafe. Krankheit: Vertragsstrafe.',
+            'Absage: Vertragsstrafe. Krankheit: Vertragsstrafe. Ableben: gilt als Zugabe.',
             'liest vor, wird langsamer',
           ],
         ],
@@ -2653,6 +2836,21 @@ export const SZENEN = [
           ['Sängerin', 'Dann verlieren wir einfach.', 'beiläufig'],
           ['Schlagzeuger', 'Können wir das?', 'ernsthaft besorgt'],
           ['Bassistin', 'Wir haben nie was anderes geübt.', 'stolz'],
+          ['Schlagzeuger', 'Und der zweite Preis?', 'neugierig'],
+        ],
+      ],
+      [
+        'Detail',
+        BriefPreise,
+        'Im Vertrag, an der Stelle mit den Preisen. Unten steht noch etwas, sehr klein.',
+        [['Bassistin, im Off', 'Ein halbes Schwein.', 'liest vor, sachlich']],
+      ],
+      [
+        'Großaufnahme',
+        BriefHunger,
+        'Der Schlagzeuger liest das Kleingedruckte.',
+        [
+          ['Schlagzeuger', 'Aus Soja? Wir werden Zweiter.', 'erst misstrauisch, dann entschlossen'],
           ['Sängerin', 'Und keiner erfährt davon.', 'verschwörerisch'],
         ],
       ],
@@ -2938,6 +3136,23 @@ export const SZENEN = [
           ['Sängerin', 'Nimm das zurück!', 'beleidigt'],
         ],
       ],
+      [
+        'Halbtotale',
+        RundeDreiSolo,
+        'Der letzte Versuch, den Saal zu leeren.',
+        [['Bassistin', 'Ich mach ein Bass-Solo. Da geht jeder.', 'siegessicher']],
+      ],
+      [
+        'Gegenschuss, Halbtotale',
+        RundeDreiLichter,
+        'Niemand geht. Der ganze Saal hält Feuerzeuge hoch und wiegt sich.',
+      ],
+      [
+        'Nah, über die Feuerzeuge hinweg',
+        RundeDreiMist,
+        'Sie spielt noch einen Ton. Er wird bejubelt.',
+        [['Bassistin', 'Mist.', 'leise, geschlagen']],
+      ],
     ],
   },
   {
@@ -3018,6 +3233,11 @@ export const SZENEN = [
         'Totale, draußen',
         EchoDraussen,
         'Beide Bands und das Dorf feiern zusammen. Drinnen bleiben nur die Veranstalter und die Muffs.',
+      ],
+      [
+        'Nah',
+        EchoRost,
+        'Auf dem Rost liegt der zweite Preis: vorn ein Schwein, hinten Tofu. Beide Bands teilen ihn sich.',
       ],
     ],
   },
