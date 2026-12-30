@@ -6,7 +6,7 @@ Verbindlich für Bilder, Figuren, Szenen, Clips, Stimmen und Webseite. Hier steh
 - **Ändern:** nur nach ausdrücklicher Entscheidung. Die neue Regel ersetzt die alte, beide stehen nie nebeneinander.
 - **Unklar oder widersprüchlich:** nachfragen, nicht selbst auslegen. Vorschläge gehören nicht in diese Datei.
 
-Stand: 29.12.2026
+Stand: 30.12.2026
 
 ## 1. CI
 
@@ -52,6 +52,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   Links und rechts stehen Sidewings mit einer Abbildung des Vulkans. Fantastisches darf rund um die Bühne passieren.
 - Vor der Bühne steht kein Absperrgitter oder Geländer, das gibt es beim Festival nicht.
 - Auf der Bühne stehen die Füße der Band immer hinter den Monitorboxen, nie davor.
+- Ist bei einem Konzert Publikum zu sehen, ist es immer eine dichte Menschenmenge wie im gemeinsamen Schlussbild
+  ([`film/src/Menge.jsx`](film/src/Menge.jsx)).
 - Tiere und Fabelwesen müssen im Stil nicht identisch sein, sind aber vor allem in der Linienführung aneinander angeglichen.
   Kein ganz glatter Comic-Stil, sondern etwas dazwischen, wie anfangs ausprobiert.
 - Belebte Pilze sind gut, aber fein gezeichnet und nicht zu wild.
@@ -114,6 +116,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   - Bürgermeister und Ältere: etwas altklug, aber nicht übertrieben, dazu Mundart und Sprüche, die es schon länger gibt.
   - Band und Team: dazwischen, nicht zu altklug und nicht zu neu, vor allem keine plumpen oder blöden Sprüche.
   - Muffs: je dümmer ein Spruch, desto eher sagen sie ihn. Narzissten-Crew: je selbstbezogener. Autoprolls: je prolliger.
+- De biese Muff beschimpft de breide Muff regelmäßig, aber nicht immer, wenn er mit ihm spricht, und mit wechselnden Schimpfwörtern.
 - Keine diskriminierenden Äußerungen in Dialogen.
 - Nichts zeigen, was es beim Festival noch nicht gibt: kein Rollstuhl, der auf die Bühne fährt.
 - Rampen, Hublift und Rollstuhlpodest sind zurückgestellt und erscheinen in keinem Bild, bis neu entschieden wird.
