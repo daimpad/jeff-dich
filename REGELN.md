@@ -121,6 +121,9 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   - Muffs: je dümmer ein Spruch, desto eher sagen sie ihn. Narzissten-Crew: je selbstbezogener. Autoprolls: je prolliger.
 - De biese Muff beschimpft de breide Muff regelmäßig, aber nicht immer, wenn er mit ihm spricht, und mit wechselnden Schimpfwörtern.
 - Keine diskriminierenden Äußerungen in Dialogen.
+  Ausnahme ist nur die Geschichte „Die große Integration“: Dort zeigen unreflektierte Redewendungen aus dem Alltag, ins Absurde gesteigert,
+  wie fehlgeleitet der Lehrer, andere Figuren und vor allem die Muffs sind. Nie offen beleidigend, und niemand wird bloßgestellt.
+  Bevölkerungsgruppen und Herkunftsländer bleiben dort möglichst vage; Orte in der Eifel und weltbekannte Städte dürfen genannt werden.
 - Nichts zeigen, was es beim Festival noch nicht gibt: kein Rollstuhl, der auf die Bühne fährt.
 - Rampen, Hublift und Rollstuhlpodest sind zurückgestellt und erscheinen in keinem Bild, bis neu entschieden wird.
   Die Rollstuhlplätze im Kino und das Rollstuhlzeichen an der Bushaltestelle bleiben.
