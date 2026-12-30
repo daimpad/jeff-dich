@@ -5,7 +5,7 @@ import { Figur } from './Figur.jsx';
 import { useSekunde } from './format.js';
 
 /** Team, Dorf und Gäste. Ohne Band, Muffs und Narzissten-Crew, ohne Shirts mit Parolen. */
-const LEUTE = [
+export const LEUTE = [
   ...[
     'festivalfigur',
     'oma',

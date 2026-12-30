@@ -1,4 +1,5 @@
 import { createContext, useContext, useId } from 'react';
+import { random } from 'remotion';
 import {
   poseFuerFrontal,
   nickenFrontal,
@@ -9,6 +10,7 @@ import { lichtFuer, lichtfilter, schattenlage } from '../../../shared/brand/figu
 import { Element } from '../Element.jsx';
 import { EINHEITEN, Figur } from '../Figur.jsx';
 import { Kamera } from '../Kamera.jsx';
+import { LEUTE } from '../Menge.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Terminbild } from '../Terminbild.jsx';
@@ -20,6 +22,7 @@ import { FEIN, OHNE_HAENDE } from './nah.js';
 import { elfeProfil } from './elfe-profil.js';
 import * as R from './requisiten.jsx';
 import { VertragAmBoden, VertragVonDerBuehne } from './papier.jsx';
+import { Tourplakat } from './tourplakat.jsx';
 import { Festivalplakat, Haltestelle } from './wartehaus.jsx';
 import { PflanzeHinten, PflanzeVorn } from './pflanze.jsx';
 
@@ -142,7 +145,7 @@ export const Leute = ({
         typeof pose === 'string' ? (seite ? poseFuer(n, pose) : poseFuerFrontal(n, pose)) : pose;
       return (
         <F
-          key={n}
+          key={`${n}-${x}`}
           n={n}
           x={x}
           y={y}
@@ -221,6 +224,116 @@ const HERZCHEN = (farbe = '#E42441', hand = 'hand_rechts', mass = 0.75) => ({
   hand,
   inhalt: <R.Pappherz y={-104 * mass} mass={mass} farbe={farbe} />,
 });
+const wiegt = (seite, kopf) => ({ ...GESTE.hoch(seite), [`hand_form_${seite}`]: 'faust', kopf });
+const FEUER = (farbe, hand = 'hand_rechts') => ({
+  hand,
+  inhalt: <R.Feuerzeug mass={0.5} y={-6} farbe={farbe} />,
+});
+
+/* ---------- Dichtes Publikum im Saal ---------- */
+
+/** Haltungen je Stimmung, dazu die passende Miene für Bilder von vorn */
+const STIMMUNG = {
+  jubel: {
+    miene: FREUDE,
+    gesten: [
+      ...[GESTE.jubel, GESTE.hoch('rechts'), GESTE.klatschen, GESTE.hoch('links'), GESTE.frei],
+      ...[GESTE.jubel, GESTE.winken('rechts'), GESTE.klatschen, GESTE.huefte('links')],
+    ],
+  },
+  neugier: {
+    miene: NEUGIER,
+    gesten: [
+      ...[GESTE.frei, GESTE.klatschen, GESTE.huefte('rechts'), GESTE.frei, GESTE.winken('links')],
+      ...[GESTE.arme_zu, GESTE.hoch('rechts'), GESTE.frei],
+    ],
+  },
+  staunen: {
+    miene: STAUNEN,
+    gesten: [
+      ...[GESTE.frei, GESTE.arme_zu, GESTE.frei, GESTE.huefte('links'), GESTE.spaehen],
+      ...[GESTE.frei, GESTE.hand_am_mund, GESTE.huefte('rechts')],
+    ],
+  },
+  mies: {
+    miene: MIES,
+    gesten: [
+      ...[GESTE.frei, GESTE.arme_zu, GESTE.huefte('links'), GESTE.frei, GESTE.arme_zu],
+      ...[GESTE.ohren_zu, GESTE.frei, GESTE.huefte('rechts')],
+    ],
+  },
+};
+const DUDUS = ['tuerkisfigur', 'pinkfigur', 'dreadfigur', 'baerenfigur'];
+const GAESTE = LEUTE.filter((n) => !DUDUS.includes(n));
+/** Von der Bühne zur Kamera: Standlinie und Abstand. Vorn an der Bühne stehen nur Kleinere, sie verdecken die Band nicht. */
+const REIHEN = [
+  [845, 60],
+  [880, 64],
+  [920, 70],
+  [965, 76],
+  [1015, 84],
+  [1070, 92],
+];
+const FEUERFARBEN = ['#8300E9', '#E42441', '#1f6f63', '#3563b0', '#E9B628', '#c9c2ae'];
+/**
+ * Liste für `Leute`: `dazu` steht fest, der Rest des Saals füllt sich dicht auf. Gleiche Figuren halten Abstand.
+ * frei: [von, bis, ab Standlinie] bleibt offen. lichter: Jede zweite Person hält ein Feuerzeug.
+ */
+const dicht = (
+  name,
+  stimmung,
+  {
+    dazu = [],
+    frei = [],
+    von = 400,
+    bis = 1520,
+    reihen = REIHEN,
+    blick,
+    posen,
+    klein = 2,
+    lichter,
+  } = {},
+) => {
+  const alle = [...dazu];
+  reihen.forEach(([y, abstand], r) => {
+    for (let i = 0; von + i * abstand <= bis; i += 1) {
+      const z = (n) => random(`${name}-${r}-${i}-${n}`);
+      const x = von + (i + (r % 2) / 2) * abstand + (z('x') - 0.5) * abstand * 0.35;
+      const steht = y + (z('y') - 0.5) * 14;
+      const belegt = dazu.some(
+        ([, a, b]) => Math.abs(a - x) < abstand * 0.62 && Math.abs(b - y) < 24,
+      );
+      const offen = frei.some(
+        ([a, b, ab = 0, unter = 2000]) => x > a && x < b && y >= ab && y < unter,
+      );
+      if (belegt || offen) continue;
+      const fern = (n) =>
+        Math.min(
+          900,
+          ...alle.filter((e) => e[0] === n).map((e) => Math.hypot(e[1] - x, (e[2] - y) * 2)),
+        ) +
+        90 * z(n);
+      const hoch = [0.87, 0.97, 9][r < klein ? 0 : r < klein + 2 ? 1 : 2];
+      const wer = GAESTE.filter((n) => hoeheVon(n, 1) < hoch).reduce((a, b) =>
+        fern(b) > fern(a) ? b : a,
+      );
+      const { miene, gesten } = STIMMUNG[stimmung];
+      const seite = z('seite') < 0.5 ? 'links' : 'rechts';
+      const licht = lichter && z('licht') < 0.5;
+      const neigung = Math.round((z('kopf') - 0.5) * 16);
+      const haltung = posen
+        ? posen[Math.floor(z('pose') * posen.length)]
+        : licht
+          ? wiegt(seite, neigung)
+          : tut(gesten[Math.floor(z('pose') * gesten.length)], miene, 0, neigung);
+      alle.push([
+        ...[wer, x, steht, haltung, blick],
+        licht ? FEUER(FEUERFARBEN[Math.floor(z('farbe') * 6)], `hand_${seite}`) : undefined,
+      ]);
+    }
+  });
+  return alle;
+};
 /** Das Dorf im Saal, von der Bühne aus: feste Plätze für alle Gegenschüsse. */
 const PLATZ = {
   buergermeister: [652, 890],
@@ -245,24 +358,41 @@ const PLATZ = {
   'kind-2': [712, 984],
   elfe: [930, 1000],
   oma: [1180, 890],
-  'kind-1': [1222, 984],
+  'kind-1': [1232, 1072],
   fotofigur: [1350, 990],
   'crew-2': [1500, 984],
 };
+/** Dazwischen, dahinter und davor: Damit ist der Saal voll. */
+const GEDRAENGE = {
+  sparkassenleitung: [520, 756],
+  'crew-1': [653, 752],
+  steinbrucharbeiter: [781, 758],
+  feuerwehrmann: [905, 750],
+  'crew-3': [1052, 756],
+  'buerger-4': [1180, 752],
+  sanitaeterin: [1300, 758],
+  rapfigur: [1421, 752],
+  'crew-5': [410, 1070],
+  'buerger-6': [655, 1082],
+  direktorin: [1128, 1078],
+  baeuerin: [1338, 1086],
+  tierforscherin: [1452, 1074],
+};
 /** tun: je Person [Haltung, Blickrichtung, was sie hält]; wer fehlt, ist nicht im Bild. */
-const Dorf = ({ tun }) => (
+const Dorf = ({ tun, stimmung }) => (
   <Leute
     blick="vorn"
     basis={500}
     bezug={900}
     tiefe={0.5}
-    liste={Object.entries(tun).map(([n, [pose, wohin, ding]]) => [
-      n,
-      ...PLATZ[n],
-      pose,
-      wohin,
-      ding,
-    ])}
+    liste={[
+      ...Object.entries(tun).map(([n, [pose, wohin, ding]]) => [n, ...PLATZ[n], pose, wohin, ding]),
+      ...Object.entries(GEDRAENGE).map(([n, ort], i) => {
+        const { miene, gesten } = STIMMUNG[stimmung];
+        const mitte = (960 - ort[0]) / 900;
+        return [n, ...ort, tut(gesten[(i * 3 + 1) % gesten.length], miene, mitte, i % 2 ? 6 : -5)];
+      }),
+    ]}
   />
 );
 
@@ -849,33 +979,36 @@ const VerkleidungTotale = () => (
     <Saal leer>
       <Verkleidete />
       <Leute
-        liste={[
-          ['blondfigur', 455, 800, 'zeigen', 'rechts'],
-          ['buerger-3', 545, 838, tut(GESTE.klatschen, NEUGIER)],
-          ['tollenfigur', 640, 880, tut(GESTE.hoch('rechts'), FREUDE), 'hinten', HERZCHEN()],
-          ['kind-2', 742, 905, tut(GESTE.zeigen('links'), FREUDE)],
-          ['brillenfigur', 835, 862, tut(GESTE.jubel, FREUDE)],
-          ['elfe', 960, 908, { oberarm_rechts: 84, unterarm_rechts: 36 }],
-          ['oma', 1075, 868, tut(GESTE.huefte('links'), FREUDE, 0, 6)],
-          ['buergermeister', 1185, 896, tut(GESTE.klatschen, NEUGIER, 0, -6)],
-          [
-            'buerger-2',
-            1310,
-            862,
-            tut(GESTE.hoch('links'), FREUDE, 0, 4),
-            'hinten',
-            HERZCHEN('#8300E9', 'hand_links'),
+        liste={dicht('verkleidung', 'neugier', {
+          dazu: [
+            ['blondfigur', 455, 800, 'zeigen', 'rechts'],
+            ['buerger-3', 545, 838, tut(GESTE.klatschen, NEUGIER)],
+            ['tollenfigur', 640, 880, tut(GESTE.hoch('rechts'), FREUDE), 'hinten', HERZCHEN()],
+            ['kind-2', 742, 905, tut(GESTE.zeigen('links'), FREUDE)],
+            ['brillenfigur', 835, 862, tut(GESTE.jubel, FREUDE)],
+            ['elfe', 960, 908, { oberarm_rechts: 84, unterarm_rechts: 36 }],
+            ['oma', 1075, 868, tut(GESTE.huefte('links'), FREUDE, 0, 6)],
+            ['buergermeister', 1185, 896, tut(GESTE.klatschen, NEUGIER, 0, -6)],
+            [
+              'buerger-2',
+              1310,
+              862,
+              tut(GESTE.hoch('links'), FREUDE, 0, 4),
+              'hinten',
+              HERZCHEN('#8300E9', 'hand_links'),
+            ],
+            [
+              'foersterin',
+              1405,
+              832,
+              tut(GESTE.krug('rechts'), FREUDE),
+              'hinten',
+              KRUG('hand_rechts', 0.45),
+            ],
+            ['crew-2', 1490, 795, 'daumen', 'links'],
           ],
-          [
-            'foersterin',
-            1405,
-            832,
-            tut(GESTE.krug('rechts'), FREUDE),
-            'hinten',
-            KRUG('hand_rechts', 0.45),
-          ],
-          ['crew-2', 1490, 795, 'daumen', 'links'],
-        ]}
+          frei: [[890, 1035, 912]],
+        })}
       />
     </Saal>
   </Blick>
@@ -884,6 +1017,7 @@ const VerkleidungFreunde = () => (
   <Blick x={955} y={655} hoehe={640}>
     <Gegenblick />
     <Dorf
+      stimmung="neugier"
       tun={{
         buergermeister: [tut(GESTE.klatschen, NEUGIER, 0.8, -4)],
         lehrer: [tut(GESTE.hand_am_mund, NEUGIER, 0.4, 6, { rund: 0.5, auf: 0.2 })],
@@ -988,6 +1122,7 @@ const AuftrittSchweigen = () => (
   <Blick x={955} y={600} hoehe={530}>
     <Gegenblick />
     <Dorf
+      stimmung="mies"
       tun={{
         buergermeister: [tut(GESTE.frei, BETRETEN, 0.3, 5)],
         lehrer: [GRUEBELT],
@@ -1022,6 +1157,7 @@ const AuftrittSchweigen = () => (
 const AuftrittTotale = () => (
   <Blick x={940} y={530} hoehe={680}>
     <AuftrittSzene />
+    <Leute liste={dicht('auftritt', 'mies', { von: 320, bis: 1580 })} />
   </Blick>
 );
 const AuftrittGaehnt = () => (
@@ -1096,7 +1232,7 @@ const AuftrittLaecheln = () => (
 /* ---------- Runde eins ---------- */
 
 /** Noch verkleidet: Jede Person spielt ein anderes Lied. */
-const RundeEinsBuehne = ({ hofft }) => {
+const RundeEinsBuehne = ({ hofft, rutscht }) => {
   const miene = hofft ? { braue: 0.8, winkel: 0.4, lid: -0.1 } : { lid: 0.2 };
   return (
     <>
@@ -1107,9 +1243,16 @@ const RundeEinsBuehne = ({ hofft }) => {
         pose={{
           ...poseFuerFrontal('schlagzeuger', 'sticks'),
           mimik: undefined,
-          gesicht: { winkel: hofft ? 0.9 : 0 },
+          ...(rutscht && { kopf: -7 }),
+          gesicht: rutscht
+            ? { ...STAUNEN, blick_x: 0.8, blick_y: 0.4 }
+            : { winkel: hofft ? 0.9 : 0 },
         }}
-        traegt={<R.Lampenschirm />}
+        traegt={
+          <g transform={rutscht ? 'translate(52 -62) rotate(30 0 80)' : undefined}>
+            <R.Lampenschirm />
+          </g>
+        }
       />
       <R.Becken x={868} y={628} mass={0.62} />
       <R.Becken x={1102} y={628} mass={0.62} neige={-8} />
@@ -1167,18 +1310,20 @@ const RundeEinsTotale = () => (
       <R.Noten x={1005} y={325} mass={0.4} farbe="#f2ead2" />
       <R.Noten x={1290} y={345} mass={0.65} farbe="#E42441" />
       <Leute
-        liste={[
-          ['sparkassenleitung', 480, 790, staunt(), 'rechts'],
-          ['bauer', 580, 845, { kopf: 6 }],
-          ['wirtin', 700, 885, tut(GESTE.huefte('links'), STAUNEN, 0, -7)],
-          ['tollenfigur', 820, 850, { kopf: 8 }],
-          ['kind-2', 900, 900, { kopf: -9 }],
-          ['festivalfigur', 1010, 868, { kopf: 7 }],
-          ['oma', 1130, 890, tut(GESTE.arme_zu, STAUNEN, 0, 6)],
-          ['feuerwehrmann', 1240, 850, tut(GESTE.huefte('rechts'), STAUNEN, 0, -6)],
-          ['fotofigur', 1350, 885, { kopf: 9 }],
-          ['lehrer', 1460, 795, GRUEBELT, 'links'],
-        ]}
+        liste={dicht('runde-eins', 'staunen', {
+          dazu: [
+            ['sparkassenleitung', 480, 790, staunt(), 'rechts'],
+            ['bauer', 580, 845, { kopf: 6 }],
+            ['wirtin', 700, 885, tut(GESTE.huefte('links'), STAUNEN, 0, -7)],
+            ['tollenfigur', 820, 850, { kopf: 8 }],
+            ['kind-2', 900, 900, { kopf: -9 }],
+            ['brillenfigur', 1010, 868, { kopf: 7 }],
+            ['oma', 1130, 890, tut(GESTE.arme_zu, STAUNEN, 0, 6)],
+            ['feuerwehrmann', 1240, 850, tut(GESTE.huefte('rechts'), STAUNEN, 0, -6)],
+            ['fotofigur', 1350, 885, { kopf: 9 }],
+            ['lehrer', 1460, 795, GRUEBELT, 'links'],
+          ],
+        })}
       />
     </Saal>
   </Blick>
@@ -1190,10 +1335,19 @@ const RundeEinsHoffnung = () => (
     </Saal>
   </Blick>
 );
+/** Der Schirm verrutscht: Darunter ist kein Stehlampenfuß, sondern der Schlagzeuger. */
+const RundeEinsSchirm = () => (
+  <Blick x={1000} y={330} hoehe={170}>
+    <Saal leer>
+      <RundeEinsBuehne hofft rutscht />
+    </Saal>
+  </Blick>
+);
 const RundeEinsJubel = () => (
   <Blick x={955} y={640} hoehe={620}>
     <Gegenblick />
     <Dorf
+      stimmung="jubel"
       tun={{
         buergermeister: [tut(GESTE.jubel, FREUDE, 0.4, 5)],
         lehrer: [tut(GESTE.klatschen, FREUDE, 0.3, -6)],
@@ -1318,27 +1472,33 @@ const RundeZweiBuehne = () => (
     />
   </>
 );
-const FEUER = (farbe, hand = 'hand_rechts') => ({
-  hand,
-  inhalt: <R.Feuerzeug mass={0.5} y={-6} farbe={farbe} />,
-});
-const wiegt = (seite, kopf) => ({ ...GESTE.hoch(seite), [`hand_form_${seite}`]: 'faust', kopf });
 const RundeZweiTotale = () => (
   <Blick x={960} y={580} hoehe={600}>
     <Saal leer>
       <Dunkel deckung={0.28} />
       <RundeZweiBuehne />
       <Leute
-        liste={[
-          ['baeuerin', 480, 795, { gesicht: FREUDE }, 'rechts'],
-          ['handwerkerin', 560, 850, wiegt('rechts', 7), 'hinten', FEUER('#8300E9')],
-          ['tollenfigur', 662, 888, wiegt('links', 8), 'hinten', FEUER('#E42441', 'hand_links')],
-          ['oma', 868, 860, wiegt('rechts', 7), 'hinten', FEUER('#1f6f63')],
-          ['brillenfigur', 1095, 862, wiegt('rechts', 8), 'hinten', FEUER('#3563b0')],
-          ['festivalfigur', 1205, 890, wiegt('links', 7), 'hinten', FEUER('#E9B628', 'hand_links')],
-          ['buergermeister', 1330, 858, wiegt('rechts', 6), 'hinten', FEUER('#c9c2ae')],
-          ['buerger-3', 1440, 800, { gesicht: FREUDE }, 'links'],
-        ]}
+        liste={dicht('runde-zwei', 'neugier', {
+          dazu: [
+            ['baeuerin', 480, 795, { gesicht: FREUDE }, 'rechts'],
+            ['handwerkerin', 560, 850, wiegt('rechts', 7), 'hinten', FEUER('#8300E9')],
+            ['tollenfigur', 662, 888, wiegt('links', 8), 'hinten', FEUER('#E42441', 'hand_links')],
+            ['oma', 868, 860, wiegt('rechts', 7), 'hinten', FEUER('#1f6f63')],
+            ['brillenfigur', 1095, 862, wiegt('rechts', 8), 'hinten', FEUER('#3563b0')],
+            [
+              'festivalfigur',
+              1205,
+              890,
+              wiegt('links', 7),
+              'hinten',
+              FEUER('#E9B628', 'hand_links'),
+            ],
+            ['buergermeister', 1330, 858, wiegt('rechts', 6), 'hinten', FEUER('#c9c2ae')],
+            ['buerger-3', 1440, 800, { gesicht: FREUDE }, 'links'],
+          ],
+          frei: [[665, 855]],
+          lichter: true,
+        })}
       />
     </Saal>
   </Blick>
@@ -1420,7 +1580,8 @@ export const Gitarre = ({ x, y, dreh, mass }) => (
     </div>
   </Ort>
 );
-const Dudus = () => (
+/** fluestert: Die Pinke beugt sich zur Türkisen hinüber, die weiterkaut. */
+const Dudus = ({ fluestert }) => (
   <>
     <F
       n="baerenfigur"
@@ -1459,18 +1620,48 @@ const Dudus = () => (
       x={710}
       y={644}
       basis={330}
-      pose={beisst('tuerkisfigur')}
+      pose={
+        fluestert
+          ? {
+              ...beisst('tuerkisfigur', 0.05),
+              kopf: 6,
+              gesicht: { auf: 0.05, blick_x: 0.9, braue: 0.5, winkel: 0.3 },
+            }
+          : beisst('tuerkisfigur')
+      }
       haelt={Stulle(0.23, HAND_TUERKIS)}
     />
-    <R.Mikrostaender x={745} y={656} hoehe={432} mass={0.45} neige={-20} />
-    <F
-      n="pinkfigur"
-      x={820}
-      y={654}
-      basis={330}
-      pose={beisst('pinkfigur', 0.3)}
-      haelt={Stulle(0.21, HAND_GELB, 4)}
+    <R.Mikrostaender
+      x={fluestert ? 655 : 745}
+      y={656}
+      hoehe={432}
+      mass={0.45}
+      neige={fluestert ? 20 : -20}
     />
+    {fluestert ? (
+      <F
+        n="pinkfigur"
+        blick="links"
+        x={786}
+        y={630}
+        basis={330}
+        pose={{
+          oberkoerper: -6,
+          oberarm_nah: 40,
+          unterarm_nah: 118,
+          gesicht: { braue: 0.6, auf: 0.25, lid: 0.2 },
+        }}
+      />
+    ) : (
+      <F
+        n="pinkfigur"
+        x={820}
+        y={654}
+        basis={330}
+        pose={beisst('pinkfigur', 0.3)}
+        haelt={Stulle(0.21, HAND_GELB, 4)}
+      />
+    )}
     <R.Mikrostaender x={855} y={664} hoehe={350} mass={0.45} neige={-20} />
   </>
 );
@@ -1479,18 +1670,20 @@ const ZugabeTotale = () => (
     <Saal leer>
       <Dudus />
       <Leute
-        liste={[
-          ['buerger-3', 470, 790, staunt(), 'rechts'],
-          ['kind-1', 560, 815, staunt(), 'rechts'],
-          ['lehrer', 640, 860, tut(GESTE.huefte('rechts'), STAUNEN, 0, 7)],
-          ['festivalfigur', 780, 900, { kopf: -7 }],
-          ['brillenfigur', 905, 865, { kopf: 10 }],
-          ['baecker', 1020, 895, tut(GESTE.arme_zu, STAUNEN, 0, 6)],
-          ['foersterin', 1150, 865, tut(GESTE.huefte('links'), STAUNEN, 0, -9)],
-          ['tollenfigur', 1275, 895, { kopf: 8, oberarm_links: 104, unterarm_links: 132 }],
-          ['wirtin', 1385, 820, staunt(), 'links'],
-          ['buerger-5', 1475, 790, staunt(), 'links'],
-        ]}
+        liste={dicht('zugabe', 'staunen', {
+          dazu: [
+            ['buerger-3', 470, 790, staunt(), 'rechts'],
+            ['kind-1', 560, 815, staunt(), 'rechts'],
+            ['lehrer', 640, 860, tut(GESTE.huefte('rechts'), STAUNEN, 0, 7)],
+            ['crew-3', 780, 900, { kopf: -7 }],
+            ['brillenfigur', 905, 865, { kopf: 10 }],
+            ['baecker', 1020, 895, tut(GESTE.arme_zu, STAUNEN, 0, 6)],
+            ['foersterin', 1150, 865, tut(GESTE.huefte('links'), STAUNEN, 0, -9)],
+            ['tollenfigur', 1275, 895, { kopf: 8, oberarm_links: 104, unterarm_links: 132 }],
+            ['wirtin', 1385, 820, staunt(), 'links'],
+            ['buerger-5', 1475, 790, staunt(), 'links'],
+          ],
+        })}
       />
     </Saal>
   </Blick>
@@ -1502,10 +1695,18 @@ const ZugabeNah = () => (
     </Saal>
   </Blick>
 );
+const ZugabeFluestern = () => (
+  <Blick x={745} y={440} hoehe={140}>
+    <Saal leer>
+      <Dudus fluestert />
+    </Saal>
+  </Blick>
+);
 const ZugabeVerdutzt = () => (
   <Blick x={955} y={600} hoehe={530}>
     <Gegenblick />
     <Dorf
+      stimmung="staunen"
       tun={{
         buergermeister: [staunt({ kopf: 6 })],
         lehrer: [GRUEBELT],
@@ -1539,6 +1740,7 @@ const ZugabeVerdutzt = () => (
     <F n="pinkfigur" blick="hinten" x={1372} y={1095} basis={640} pose={{ kopf: -5 }} />
   </Blick>
 );
+const SEITLICH = ['faust', 'winken', 'rock', 'daumen', 'zeigen', 'faust', 'sprung'];
 /** Danach: derselbe Saal von der Seite, jetzt jubelt er. */
 const ZugabeJubel = () => (
   <Blick x={1170} y={620} hoehe={760}>
@@ -1582,33 +1784,60 @@ const ZugabeJubel = () => (
       basis={430}
       bezug={900}
       blick="rechts"
-      liste={[
-        ['lederfigur', 1010, 880, 'faust'],
-        ['fotofigur', 865, 862, 'winken'],
-        ['bauer', 930, 790, 'daumen'],
-        ['wuschelfigur', 710, 880, 'rock'],
-        ['wirtin', 560, 862, 'faust'],
-        ['buerger-5', 430, 870, 'winken'],
-        ['oma', 1080, 965, 'faust'],
-        ['brillenfigur', 945, 975, 'sprung'],
-        [
-          'festivalfigur',
-          780,
-          985,
-          { gesicht: { auf: 0.8, winkel: 1 }, oberarm_nah: 20, unterarm_nah: 70 },
+      liste={dicht('seite', 'jubel', {
+        dazu: [
+          ['lederfigur', 1010, 880, 'faust'],
+          ['fotofigur', 865, 862, 'winken'],
+          ['bauer', 930, 790, 'daumen'],
+          ['wuschelfigur', 710, 880, 'rock'],
+          ['wirtin', 560, 862, 'faust'],
+          ['buerger-5', 430, 870, 'winken'],
+          ['oma', 1080, 965, 'faust'],
+          ['brillenfigur', 945, 975, 'sprung'],
+          [
+            'festivalfigur',
+            780,
+            985,
+            { gesicht: { auf: 0.8, winkel: 1 }, oberarm_nah: 20, unterarm_nah: 70 },
+          ],
+          ['kind-1', 640, 975, 'sprung'],
+          ['tollenfigur', 500, 985, 'faust'],
         ],
-        ['kind-1', 640, 975, 'sprung'],
-        ['tollenfigur', 500, 985, 'faust'],
-      ]}
+        von: 420,
+        bis: 1080,
+        blick: 'rechts',
+        klein: 0,
+        posen: SEITLICH,
+        frei: [
+          [860, 2000, 0, 850],
+          [960, 2000, 0, 900],
+        ],
+        reihen: [
+          [790, 64],
+          [830, 68],
+          [875, 72],
+          [925, 78],
+          [980, 84],
+        ],
+      })}
     />
     <Bruestung
-      liste={[
-        ['kind-2', 1170, 985, tut(GESTE.jubel, FREUDE, 0, 6)],
-        ['buerger-2', 1325, 1060, tut(GESTE.huefte('rechts'), FREUDE, 0, 6)],
-        ['crew-2', 1500, 1035, tut(GESTE.klatschen, FREUDE, 0, -6)],
-        ['baecker', 1615, 985, tut(GESTE.jubel, FREUDE, 0, 5)],
-        ['buerger-1', 1765, 1050, 'faust', 'links'],
-      ]}
+      liste={dicht('kante', 'jubel', {
+        dazu: [
+          ['kind-2', 1170, 985, tut(GESTE.jubel, FREUDE, 0, 6)],
+          ['buerger-2', 1325, 1060, tut(GESTE.huefte('rechts'), FREUDE, 0, 6)],
+          ['crew-2', 1500, 1035, tut(GESTE.klatschen, FREUDE, 0, -6)],
+          ['baecker', 1615, 985, tut(GESTE.jubel, FREUDE, 0, 5)],
+          ['buerger-1', 1765, 1050, 'faust', 'links'],
+        ],
+        von: 1150,
+        bis: 1860,
+        klein: 1,
+        reihen: [
+          [985, 78],
+          [1050, 86],
+        ],
+      })}
     />
   </Blick>
 );
@@ -1704,16 +1933,19 @@ const RundeDreiTotale = () => (
       <Kuh x={975} y={835} mass={0.95} />
       <R.Laut text="Muuuh" x={690} y={690} groesse={44} />
       <Leute
-        liste={[
-          ['buerger-1', 455, 795, 'faust', 'rechts'],
-          ['wirtin', 540, 850, tut(GESTE.klatschen, FREUDE, 0, 5)],
-          ['tollenfigur', 640, 890, tut(GESTE.hoch('links'), FREUDE, 0, -6)],
-          ['kind-1', 745, 905, tut(GESTE.zeigen('rechts'), FREUDE, 0, 8)],
-          ['fotofigur', 1215, 890, tut(GESTE.jubel, FREUDE, 0, 6)],
-          ['festivalfigur', 1330, 862, 'faust'],
-          ['bauer', 1430, 890, tut(GESTE.huefte('links'), FREUDE, 0, -6)],
-          ['foersterin', 1500, 795, 'daumen', 'links'],
-        ]}
+        liste={dicht('runde-drei', 'jubel', {
+          dazu: [
+            ['buerger-1', 455, 795, 'faust', 'rechts'],
+            ['wirtin', 540, 850, tut(GESTE.klatschen, FREUDE, 0, 5)],
+            ['tollenfigur', 640, 890, tut(GESTE.hoch('links'), FREUDE, 0, -6)],
+            ['kind-1', 745, 905, tut(GESTE.zeigen('rechts'), FREUDE, 0, 8)],
+            ['fotofigur', 1215, 890, tut(GESTE.jubel, FREUDE, 0, 6)],
+            ['festivalfigur', 1330, 862, 'faust'],
+            ['bauer', 1430, 890, tut(GESTE.huefte('links'), FREUDE, 0, -6)],
+            ['foersterin', 1500, 795, 'daumen', 'links'],
+          ],
+          frei: [[665, 1200, 0, 1050]],
+        })}
       />
     </Saal>
   </Blick>
@@ -1796,16 +2028,21 @@ const PreisFall = () => (
     <Saal leer>
       <PreisBuehne />
       <Leute
-        liste={[
-          ['pfauenfigur', 620, 850, tut(GESTE.klatschen, FREUDE, 0, 5)],
-          ['spiegelfigur', 735, 872, 'winken'],
-          ['brillenfigur', 840, 846, tut(GESTE.jubel, FREUDE, 0, 6)],
-          ['tollenfigur', 950, 868, tut(GESTE.hoch('rechts'), FREUDE, 0, 5)],
-          ['oma', 1055, 846, tut(GESTE.klatschen, FREUDE, 0, -5)],
-          ['altenpfleger', 1330, 846, tut(GESTE.hoch('links'), FREUDE, 0, -4)],
-          ['festivalfigur', 1440, 880, 'faust'],
-          ['kind-2', 1540, 860, tut(GESTE.jubel, FREUDE, 0, 6)],
-        ]}
+        liste={dicht('preis', 'jubel', {
+          dazu: [
+            ['pfauenfigur', 620, 850, tut(GESTE.klatschen, FREUDE, 0, 5)],
+            ['spiegelfigur', 735, 872, 'winken'],
+            ['brillenfigur', 840, 846, tut(GESTE.jubel, FREUDE, 0, 6)],
+            ['tollenfigur', 950, 868, tut(GESTE.hoch('rechts'), FREUDE, 0, 5)],
+            ['oma', 1055, 846, tut(GESTE.klatschen, FREUDE, 0, -5)],
+            ['altenpfleger', 1330, 846, tut(GESTE.hoch('links'), FREUDE, 0, -4)],
+            ['festivalfigur', 1440, 880, 'faust'],
+            ['kind-2', 1540, 860, tut(GESTE.jubel, FREUDE, 0, 6)],
+          ],
+          frei: [[955, 1380, 870]],
+          von: 330,
+          bis: 1690,
+        })}
       />
       <R.Bodenschatten x={1200} y={955} breite={190} />
       <Ort x={1010} y={800} dreh={97}>
@@ -1835,13 +2072,23 @@ const PlumpsSzene = ({ merkt }) => (
   <Saal leer>
     <Leute
       basis={430}
-      liste={[
-        ['brillenfigur', 750, 836, tut(GESTE.jubel, FREUDE)],
-        ['oma', 880, 826, tut(GESTE.klatschen, FREUDE)],
-        ['tollenfigur', 1010, 836, tut(GESTE.zeigen('rechts'), FREUDE)],
-        ['altenpfleger', 1140, 828, tut(GESTE.hoch('links'), FREUDE)],
-        ['festivalfigur', 1280, 836, 'faust'],
-      ]}
+      liste={dicht('plumps', 'jubel', {
+        dazu: [
+          ['brillenfigur', 750, 836, tut(GESTE.jubel, FREUDE)],
+          ['oma', 880, 826, tut(GESTE.klatschen, FREUDE)],
+          ['tollenfigur', 1010, 836, tut(GESTE.zeigen('rechts'), FREUDE)],
+          ['altenpfleger', 1140, 828, tut(GESTE.hoch('links'), FREUDE)],
+          ['festivalfigur', 1280, 836, 'faust'],
+        ],
+        von: 640,
+        bis: 1420,
+        klein: 0,
+        reihen: [
+          [790, 58],
+          [815, 60],
+          [836, 66],
+        ],
+      })}
     />
     <R.Bodenschatten x={1010} y={1002} breite={270} />
     <R.Staub x={1010} y={1008} mass={1.7} />
@@ -2012,6 +2259,14 @@ const EchoStecker = () => (
     <EchoSzene />
   </Blick>
 );
+/** An der Rückwand, neben der Tür, hängt schon das nächste Plakat. */
+const EchoPlakat = () => (
+  <Blick x={1270} y={440} hoehe={300}>
+    <Gegenblick />
+    <Dunkel deckung={0.34} />
+    <Tourplakat x={1270} y={438} mass={0.74} dreh={-2} />
+  </Blick>
+);
 /** Schallstriche rund um das Fell, kurz nach dem Schlag */
 const Schall = ({ x, y }) => (
   <R.Teil x={x} y={y}>
@@ -2030,6 +2285,26 @@ const Schall = ({ x, y }) => (
 /** Draußen feiern alle zusammen, beide Bands mitten im Dorf. */
 const Grillhuette = ({ schlag }) => (
   <Umgebung name={`raeume/${GRILLHUETTE}`} bewegt>
+    <Leute
+      blick="vorn"
+      licht={GRILLHUETTE}
+      basis={350}
+      bezug={930}
+      tiefe={0.6}
+      liste={[
+        ['crew-2', 455, 836, tut(GESTE.jubel, FREUDE, 0.5, 5)],
+        ['buerger-5', 565, 832, tut(GESTE.klatschen, FREUDE, 0.4, -5)],
+        ['lederfigur', 665, 838, tut(GESTE.hoch('links'), FREUDE, 0.2, 6)],
+        ['buergermeister', 765, 830, tut(GESTE.jubel, FREUDE, 0, -6)],
+        ['baecker', 862, 834, tut(GESTE.klatschen, FREUDE, 0.3, 5)],
+        ['handwerkerin', 1062, 832, tut(GESTE.hoch('rechts'), FREUDE, -0.3, -5)],
+        ['feuerwehrfrau', 1165, 836, tut(GESTE.klatschen, FREUDE, -0.4, 6)],
+        ['bauer', 1250, 830, tut(GESTE.krug('rechts'), FREUDE, 0, -4), 'vorn', KRUG()],
+        ['buerger-1', 1335, 836, tut(GESTE.jubel, FREUDE, -0.5, 5)],
+        ['blondfigur', 1425, 832, tut(GESTE.winken('links'), FREUDE, -0.5, -6)],
+        ['crew-1', 1540, 836, tut(GESTE.klatschen, FREUDE, -0.6, 4)],
+      ]}
+    />
     <Kuh x={1390} y={852} mass={0.8} licht={GRILLHUETTE} />
     <Leute
       blick="vorn"
@@ -2065,6 +2340,13 @@ const Grillhuette = ({ schlag }) => (
         ['pinkfigur', 965, 1012, 'sprung', 'links'],
         ['saengerin', 1180, 1000, 'singen'],
         ['brillenfigur', 1510, 1012, tut(GESTE.zeigen('links'), FREUDE, -0.8, 6)],
+        ['buerger-4', 690, 902, tut(GESTE.hoch('rechts'), FREUDE, 0.3, 6)],
+        ['baeuerin', 535, 985, tut(GESTE.klatschen, FREUDE, 0.4, -5)],
+        ['crew-4', 1130, 945, tut(GESTE.hoch('links'), FREUDE, -0.4, 5)],
+        ['crew-3', 1250, 905, tut(GESTE.klatschen, FREUDE, -0.5, -6)],
+        ['buerger-3', 1290, 965, tut(GESTE.jubel, FREUDE, -0.5, 6)],
+        ['altenpfleger', 1610, 1030, tut(GESTE.hoch('links'), FREUDE, -0.7, -5)],
+        ['direktorin', 1700, 1040, tut(GESTE.klatschen, FREUDE, -0.8, 5)],
         ['kind-1', 750, 1030, 'sprung', 'links'],
         ['kind-2', 1070, 1025, tut(GESTE.jubel, FREUDE, 0.5, 7)],
       ]}
@@ -2314,7 +2596,7 @@ export const SZENEN = [
         KlebenTotale,
         'Die Kuh hält still.',
         [
-          ['De biese Muff', 'Egal. Hauptsache groß.', 'gehetzt'],
+          ['De biese Muff', 'Egal, du Kleistersack. Hauptsache groß.', 'gehetzt'],
           [
             'De biese Muff',
             'Wir sorgen dafür, dass es für alle richtig cringe wird. Die werden sich zu Boden schämen.',
@@ -2337,13 +2619,7 @@ export const SZENEN = [
         'Großaufnahme',
         StreitLampe,
         'Der Schlagzeuger unter dem Lampenschirm.',
-        [
-          [
-            'Schlagzeuger',
-            'So könnte ich mir vielleicht vorstellen, dass es ein gutes Konzert wird. Ich sehe nichts.',
-            'ganz trocken',
-          ],
-        ],
+        [['Schlagzeuger', 'Ich sehe nichts. Könnte ein gutes Konzert werden.', 'ganz trocken']],
       ],
       [
         'Nah',
@@ -2453,13 +2729,14 @@ export const SZENEN = [
     bilder: [
       ['Totale', RundeEinsTotale, 'Alle vier spielen verschiedene Lieder.'],
       ['Halbnah', RundeEinsHoffnung, 'Stille im Saal. Die Band schöpft Hoffnung.'],
+      ['Großaufnahme', RundeEinsSchirm, 'Der Lampenschirm verrutscht. Alle sehen es.'],
       [
         'Gegenschuss, Halbtotale',
         RundeEinsJubel,
-        'Dann bricht Jubel los, und die Verkleidung ist aufgeflogen.',
+        'Dann bricht Jubel los.',
         [
-          ['Kind', 'Die Stehlampe ist ja der Schlagzeuger!', 'begeistert'],
-          ['Elfe', 'Sag ich doch.', 'trocken'],
+          ['Kind', 'Die Stehlampe kann Schlagzeug!', 'begeistert'],
+          ['Elfe', 'Und schön ist sie auch.', 'trocken'],
           ['Schlagzeuger, im Off', 'Mist, das war zu gut.', 'ehrlich enttäuscht'],
         ],
       ],
@@ -2503,20 +2780,25 @@ export const SZENEN = [
         'Totale',
         ZugabeTotale,
         'Auch die Schnulze gefällt allen. Die Dudus legen nach: Die beiden Stimmen essen Butterbrote.',
+      ],
+      ['Nah', ZugabeNah, 'Direkt ins Mikrofon. Man hört nur das Kauen.'],
+      ['Über die Schulter der Band', ZugabeVerdutzt, 'Der Saal wundert sich. Lange Stille.'],
+      [
+        'Nah, im Profil',
+        ZugabeFluestern,
+        'In die Stille hinein flüstert sie ihrer Kollegin den Plan ins Ohr.',
         [
           [
             'Pinke Haare',
             'Butterbrot essen. Ist wahrscheinlich die niceste Aktion, die man hier bringen kann. Damit werden wir auf jeden Fall Letzte.',
-            'mit vollem Mund',
+            'geflüstert, siegessicher',
           ],
         ],
       ],
-      ['Nah', ZugabeNah, 'Direkt ins Mikrofon.'],
-      ['Über die Schulter der Band', ZugabeVerdutzt, 'Der Saal wundert sich. Lange.'],
       [
         'Halbtotale, von der Seite',
         ZugabeJubel,
-        'Dann findet er es großartig. Die Dudus sind entsetzt.',
+        'Dann bricht der Jubel los. Die Dudus sind entsetzt.',
       ],
     ],
   },
@@ -2608,9 +2890,8 @@ export const SZENEN = [
         [
           ['Sängerin', 'Haben wir verloren?', 'hoffnungsvoll'],
           ['Türkise Frau', 'Keine Ahnung. Den Pokal hat die Kuh.', 'glücklich'],
-          ['Gitarrist', 'Dann muss die mit ihm auf Tournee.', 'ganz lässig'],
           ['Schlagzeuger', 'Das ist vollkommen egal.', 'gelassen'],
-          ['Bassistin', 'Super.', 'knapp'],
+          ['Gitarrist', 'Dann muss die Kuh mit ihm auf Tournee.', 'ganz lässig'],
           ['Bassistin', 'Abflug jetzt.', 'im Gehen'],
         ],
       ],
@@ -2631,6 +2912,11 @@ export const SZENEN = [
         'Der Chor bricht mitten im Ton ab. Er ist hohl. Alle ziehen zur Tür hinaus.',
         [['Echo', '…bar. …bar. …bar.', 'wird leiser']],
       ],
+      [
+        'Detail',
+        EchoPlakat,
+        'An der Rückwand hängt schon das Plakat der Tournee: die Kuh groß, Sickelzahn klein. Niemand sagt etwas dazu.',
+      ],
       ['Detail', EchoStecker, 'Der Scheinwerfer nimmt seinen Stecker mit.'],
       [
         'Totale, draußen',
@@ -2647,7 +2933,7 @@ export const SZENEN = [
         SchlussAerger,
         'Die Muffs kleben am eigenen Plakat. Draußen feiern alle, und de biese Muff tobt.',
         [
-          ['De biese Muff', 'Das sollte schiefgehen!', 'tobt'],
+          ['De biese Muff', 'Das sollte schiefgehen, du Fransenfladen!', 'tobt'],
           ['De breide Muff', 'Ist es doch.', 'ruhig'],
           ['De biese Muff', 'Aber net so schön!', 'heult fast'],
         ],
@@ -2675,7 +2961,7 @@ export const SZENEN = [
         'Übrig bleiben zwei Flusen, die sich ärgern. Ihr eigenes Plakat fällt herunter und deckt sie zu.',
         [
           ['De breide Muff, winzig', 'Nächstes Jahr wieder?', 'harmlos'],
-          ['De biese Muff, winzig', 'Halt die Klappe.', 'gepresst, winzige Stimme'],
+          ['De biese Muff, winzig', 'Halt die Klappe, du Sofaritze.', 'gepresst, winzige Stimme'],
         ],
       ],
       [
