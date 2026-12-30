@@ -1332,7 +1332,12 @@ export const TEIL2 = [
         () => (
           <BmNah
             pose={tut(
-              { oberarm_links: 44, unterarm_links: 118, oberarm_rechts: 44, unterarm_rechts: 118 },
+              {
+                oberarm_links: 20,
+                unterarm_links: -146,
+                oberarm_rechts: 20,
+                unterarm_rechts: -146,
+              },
               { ...REDET, winkel: 0.9 },
               0,
               4,

@@ -138,7 +138,7 @@ const Untergegangen = () => (
         <T
           n="pinkfigur"
           x={900}
-          y={1262}
+          y={1218}
           basis={900}
           pose={{ oberarm_rechts: 164, unterarm_rechts: 4, hand_form: 'faust' }}
           haelt={ding('rechts', R.CDBild, 900, 1.15)}
@@ -884,7 +884,7 @@ export const TEIL1 = [
       [
         'Nah',
         Untergegangen,
-        'Die pinkfigur geht unter. Nur ihre Hand taucht wieder auf, mit einer CD.',
+        'Die pinkfigur geht unter. Dann taucht ihre Faust wieder auf, mit einer CD.',
         [],
       ],
       [

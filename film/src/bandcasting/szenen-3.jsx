@@ -448,7 +448,7 @@ const Knack = () => (
       <K.Kugel x={960} y={700} mass={1.05} riss fuss={false}>
         <Inhalt zahl={4} muffs={MUFFS_OBEN} />
       </K.Kugel>
-      <Laut text="Knack" x={985} y={350} groesse={64} farbe="#f2ead2" />
+      <Laut text="Knack" x={1025} y={350} groesse={52} farbe="#f2ead2" />
     </Showsaal>
   </Blick>
 );
