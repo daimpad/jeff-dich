@@ -18,6 +18,8 @@ import {
 import { Noten } from '../musikwettbewerb/requisiten.jsx';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Stadt } from '../weltstadt/kulissen.jsx';
+import { ding } from '../bandcasting/gemeinsam.jsx';
+import { HandyInHand, HandyRuecken, Maibaum, Tonne } from './eifel.jsx';
 import { Abfluss, Duschhaube, Ente, Glocke } from './feinsachen.jsx';
 import { Dahinter, Glockenstube, Kabelsalat, Kirchplatz, LeeresMaar, Saal } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
@@ -287,6 +289,7 @@ const Leergelaufen = () => (
   <LeeresMaar>
     <Fundstueck name="fischgraete" x={205} y={1020} mass={0.42} dreh={-9} hell={0.65} />
     <Fundstueck name="badelatschen" x={1650} y={1000} mass={0.42} dreh={12} hell={0.65} />
+    <Maibaum x={225} y={790} mass={0.36} dreh={-3} />
     <Element name="ungeheuer" zeit="nacht" x={820} y={850} mass={1.15} />
     <Duschhaube x={903} y={462} mass={0.8} dreh={-6} />
     <Abfluss x={620} y={960} mass={0.9} />
@@ -298,6 +301,15 @@ const Frech = () => (
     <LeeresMaar>
       <Element name="ungeheuer" zeit="nacht" x={820} y={850} mass={1.6} />
       <Duschhaube x={935} y={306} mass={1.1} dreh={-6} />
+    </LeeresMaar>
+  </Blick>
+);
+
+const AmGrund = () => (
+  <Blick x={820} y={800} hoehe={540}>
+    <LeeresMaar>
+      <Maibaum x={650} y={820} mass={0.9} dreh={-3} />
+      <Fundstueck name="fischgraete" x={1130} y={985} mass={0.5} dreh={-9} hell={0.65} />
     </LeeresMaar>
   </Blick>
 );
@@ -400,6 +412,58 @@ const WarIchDrauf = () => (
     hoehe={480}
     pose={seite({ kopf: -4, oberarm_fern: 40, unterarm_fern: 96 }, { ...STRAHLT, lid: 0.3 })}
   />
+);
+const KeinNetz = () => (
+  <Blick x={700} y={480} hoehe={560}>
+    <Saal>
+      <HandyInHand x={690} y={480} mass={0.86} dreh={-5} />
+    </Saal>
+  </Blick>
+);
+const MerktMan = () => (
+  <Blick x={940} y={520} hoehe={560}>
+    <Saal>
+      <Kopf
+        n="gitarrist"
+        gross={1150}
+        x={960}
+        y={450}
+        pose={tut(
+          {
+            oberarm_links: 14,
+            unterarm_links: -104,
+            kurz_oberarm_links: 0.86,
+            hand_form_links: 'faust',
+          },
+          { ...TROCKEN, auf: 0.2, blick_y: 0.8 },
+          0.4,
+          5,
+        )}
+        haelt={[ding('links', HandyRuecken, 1150, 0.95)]}
+      />
+    </Saal>
+  </Blick>
+);
+/* Von hinten nach vorn: [x, y, Größe, Deckelspalt] */
+const TONNEN = [
+  [1700, 800, 0.36, 0],
+  [1610, 815, 0.42, 0],
+  [1510, 832, 0.49, 5],
+  [1398, 852, 0.57, 0],
+  [1270, 876, 0.67, 0],
+  [1118, 905, 0.79, 9],
+  [935, 942, 0.95, 0],
+  [710, 988, 1.15, 0],
+];
+const Tonnen = () => (
+  <Blick x={1130} y={730} hoehe={640}>
+    <Kirchplatz>
+      {TONNEN.map(([x, y, mass, offen]) => (
+        <Tonne key={x} x={x} y={y} mass={mass} offen={offen} aufkleber="dienstags" />
+      ))}
+      <Element name="dorfkatze-sitzt" zeit="nacht" x={935} y={712} mass={0.3} />
+    </Kirchplatz>
+  </Blick>
 );
 const Dienstag = () => (
   <Blick x={1418} y={470} hoehe={330}>
@@ -883,6 +947,12 @@ export const SZENEN = [
         'Es war gerade beim Baden.',
         [['Ungeheuer', 'Kann man hier nicht mal anklopfen?']],
       ],
+      [
+        'Halbnah',
+        AmGrund,
+        'Am Grund liegt noch etwas. Omas Stimme kommt aus dem Bürgerhaus.',
+        [['Oma', 'Den suchen die in Mehren seit vierundachtzig.']],
+      ],
     ],
   },
   {
@@ -898,6 +968,13 @@ export const SZENEN = [
       ['Totale', ParisAus, 'Paris geht aus.'],
       ['Groß', Wichtig, 'Kurzes Innehalten.', [['Gitarrist', 'War das wichtig?']]],
       ['Nah', WarIchDrauf, 'Gegenschuss.', [['Sickelzahn', 'War ich drauf?']]],
+      [
+        'Detail',
+        KeinNetz,
+        'Noch ein Stecker. Der Gitarrist schaut aufs Handy.',
+        [['Oma', 'Das war das Handynetz.']],
+      ],
+      ['Halbnah', MerktMan, 'Gegenschuss.', [['Gitarrist', 'Merkt man gar nicht.']]],
       [
         'Detail',
         Dienstag,
@@ -918,6 +995,11 @@ export const SZENEN = [
           ['Oma', 'Jetzt nicht mehr.'],
           ['Bassistin', 'Auch gut. Dann werd ich nicht älter.'],
         ],
+      ],
+      [
+        'Halbtotale',
+        Tonnen,
+        'Ohne Worte: Alle Restmülltonnen des Dorfs stehen an der Straße und warten auf den Dienstag.',
       ],
       [
         'Nah',
