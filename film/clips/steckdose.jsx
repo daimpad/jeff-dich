@@ -1,48 +1,48 @@
-import { AbsoluteFill, Sequence, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Sequence } from 'remotion';
 import { Untertitel } from '../src/Untertitel.jsx';
 import { useSekunde } from '../src/format.js';
-import { BILDER } from '../src/steckdose/bilder.jsx';
-import { DAUER, SAETZE } from '../src/steckdose/zeiten.js';
+import { BILDER, ZWISCHENBILDER } from '../src/steckdose/bilder.jsx';
+import PLAN from '../src/steckdose/schnitt.json';
 import { MitLage } from '../src/weltstadt/lage.jsx';
 
 // „Eine Steckdose“ im Quer- und im Hochformat. Der Ton liegt nicht im Repo (npm run film -- steckdose quer --ton=…).
-const AB = DAUER.map((_, i) => DAUER.slice(0, i).reduce((s, d) => s + d, 0));
-export const dauer = AB.at(-1) + DAUER.at(-1);
+export const dauer = PLAN.n / 30;
 
-const zeilen = SAETZE.map(([bild, , text, von, bis]) => ({
-  text,
-  von: AB[bild - 1] + von - 0.05,
-  bis: AB[bild - 1] + Math.min(bis + 0.3, DAUER[bild - 1] - 0.04),
-}));
-
-function Einstellung({ nummer }) {
-  const Bild = BILDER[nummer - 1];
+/**
+ * Ein Schnitt. Eine Zahl in `bild` ist eine Einstellung aus BILDER: Ihre Zeit läuft ab `start` durch, auch wenn
+ * dazwischen etwas anderes zu sehen ist (t0: späterer Einstieg, tempo: Zeitraffer). Ein Name ist ein Zwischenbild ab null.
+ */
+function Schnitt({ schnitt }) {
+  const { bild, ab, n, start, laenge, t0 = 0, tempo = 1, kamera, ...mehr } = schnitt;
+  const s = useSekunde();
+  const eigen = typeof bild === 'string' || bild !== schnitt.szene;
+  const Bild = ZWISCHENBILDER[bild] ?? BILDER[bild - 1];
+  const null0 = (eigen ? ab : start) / 30;
+  const zeit = (sek) => (sek - null0) * tempo + t0;
   return (
     <MitLage
-      t={useSekunde()}
-      dauer={DAUER[nummer - 1]}
-      saetze={SAETZE.filter(([b]) => b === nummer)}
+      t={zeit(ab / 30 + s)}
+      dauer={((eigen ? n : laenge) / 30) * tempo + t0}
+      kamera={kamera}
+      saetze={PLAN.saetze
+        .filter(([, , von, bis]) => bis > start / 30 && von < (start + laenge) / 30)
+        .map(([wer, text, von, bis]) => [0, wer, text, zeit(von), zeit(bis)])}
     >
-      <Bild />
+      <Bild {...mehr} />
     </MitLage>
   );
 }
 
-export function Clip() {
-  const { fps } = useVideoConfig();
-  return (
-    <AbsoluteFill style={{ background: '#0b1113' }}>
-      {DAUER.map((d, i) => (
-        <Sequence
-          key={i}
-          layout="none"
-          from={Math.round(AB[i] * fps)}
-          durationInFrames={Math.round(d * fps)}
-        >
-          <Einstellung nummer={i + 1} />
-        </Sequence>
-      ))}
-      <Untertitel zeilen={zeilen} />
-    </AbsoluteFill>
-  );
-}
+export const Clip = () => (
+  <AbsoluteFill style={{ background: '#0b1113' }}>
+    {PLAN.schnitte.map((s) => (
+      <Sequence key={s.ab} layout="none" from={s.ab} durationInFrames={s.n}>
+        <Schnitt schnitt={s} />
+      </Sequence>
+    ))}
+    <Untertitel
+      zeilen={PLAN.saetze.map(([, text, von, bis]) => ({ text, von, bis: bis + 0.04 }))}
+      hochAb={150}
+    />
+  </AbsoluteFill>
+);

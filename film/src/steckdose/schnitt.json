@@ -1,0 +1,1359 @@
+{
+  "n": 4521,
+  "schnitte": [
+    {
+      "szene": 1,
+      "bild": 1,
+      "ab": 0,
+      "n": 28,
+      "start": 0,
+      "laenge": 48,
+      "tempo": 2.4
+    },
+    {
+      "szene": 1,
+      "bild": 1,
+      "ab": 28,
+      "n": 20,
+      "start": 0,
+      "laenge": 48,
+      "tempo": 2.4,
+      "kamera": {
+        "x": 1010,
+        "y": 560,
+        "hoehe": 230,
+        "hoch": {
+          "hoehe": 414.0
+        }
+      }
+    },
+    {
+      "szene": 2,
+      "bild": 2,
+      "ab": 48,
+      "n": 33,
+      "start": 48,
+      "laenge": 130
+    },
+    {
+      "szene": 2,
+      "bild": "zwischen",
+      "ab": 81,
+      "n": 24,
+      "start": 48,
+      "laenge": 130,
+      "wer": "gitarrist",
+      "blick": "rechts",
+      "miene": "NEUGIER",
+      "geste": "frei"
+    },
+    {
+      "szene": 2,
+      "bild": "zwischen",
+      "ab": 105,
+      "n": 15,
+      "start": 48,
+      "laenge": 130,
+      "wer": "schlagzeuger",
+      "miene": "FREUDE",
+      "geste": "jubel",
+      "hoehe": 440
+    },
+    {
+      "szene": 2,
+      "bild": "zwischen",
+      "ab": 120,
+      "n": 15,
+      "start": 48,
+      "laenge": 130,
+      "wer": "bassistin",
+      "blick": "rechts",
+      "miene": "STAUNEN"
+    },
+    {
+      "szene": 2,
+      "bild": "zwischen",
+      "ab": 135,
+      "n": 43,
+      "start": 48,
+      "laenge": 130,
+      "wer": "oma",
+      "miene": "TROCKEN",
+      "hoehe": 300
+    },
+    {
+      "szene": 3,
+      "bild": 3,
+      "ab": 178,
+      "n": 40,
+      "start": 178,
+      "laenge": 57
+    },
+    {
+      "szene": 3,
+      "bild": "zwischen",
+      "ab": 218,
+      "n": 17,
+      "start": 178,
+      "laenge": 57,
+      "wer": "oma",
+      "miene": "TROCKEN",
+      "hoehe": 230
+    },
+    {
+      "szene": 4,
+      "bild": 4,
+      "ab": 235,
+      "n": 22,
+      "start": 235,
+      "laenge": 43
+    },
+    {
+      "szene": 4,
+      "bild": "zwischen",
+      "ab": 257,
+      "n": 21,
+      "start": 235,
+      "laenge": 43,
+      "wer": "gitarrist",
+      "miene": "NEUGIER",
+      "hoehe": 190,
+      "kopf": 8
+    },
+    {
+      "szene": 5,
+      "bild": 5,
+      "ab": 278,
+      "n": 59,
+      "start": 278,
+      "laenge": 59
+    },
+    {
+      "szene": 6,
+      "bild": 6,
+      "ab": 337,
+      "n": 62,
+      "start": 337,
+      "laenge": 137
+    },
+    {
+      "szene": 6,
+      "bild": 6,
+      "ab": 399,
+      "n": 42,
+      "start": 337,
+      "laenge": 137,
+      "kamera": {
+        "x": 700,
+        "y": 720,
+        "hoehe": 460,
+        "hoch": {
+          "x": 870,
+          "y": 720,
+          "hoehe": 560
+        }
+      }
+    },
+    {
+      "szene": 6,
+      "bild": 6,
+      "ab": 441,
+      "n": 33,
+      "start": 337,
+      "laenge": 137,
+      "kamera": {
+        "x": 1270,
+        "y": 760,
+        "hoehe": 380,
+        "hoch": {
+          "x": 1120,
+          "y": 900,
+          "hoehe": 520
+        }
+      }
+    },
+    {
+      "szene": 7,
+      "bild": 7,
+      "ab": 474,
+      "n": 60,
+      "start": 474,
+      "laenge": 60
+    },
+    {
+      "szene": 8,
+      "bild": 8,
+      "ab": 534,
+      "n": 36,
+      "start": 534,
+      "laenge": 72
+    },
+    {
+      "szene": 8,
+      "bild": "zwischen",
+      "ab": 570,
+      "n": 14,
+      "start": 534,
+      "laenge": 72,
+      "wer": "saengerin",
+      "blick": "rechts",
+      "miene": "MIES",
+      "hoehe": 330
+    },
+    {
+      "szene": 8,
+      "bild": 8,
+      "ab": 584,
+      "n": 22,
+      "start": 534,
+      "laenge": 72
+    },
+    {
+      "szene": 9,
+      "bild": 9,
+      "ab": 606,
+      "n": 27,
+      "start": 606,
+      "laenge": 49
+    },
+    {
+      "szene": 9,
+      "bild": "zwischen",
+      "ab": 633,
+      "n": 22,
+      "start": 606,
+      "laenge": 49,
+      "wer": "saengerin",
+      "miene": "WUT",
+      "geste": ["zeigen", "links"],
+      "hoehe": 520
+    },
+    {
+      "szene": 10,
+      "bild": 10,
+      "ab": 655,
+      "n": 30,
+      "start": 655,
+      "laenge": 146
+    },
+    {
+      "szene": 10,
+      "bild": "zwischen",
+      "ab": 685,
+      "n": 27,
+      "start": 655,
+      "laenge": 146,
+      "wer": "sickelzahn",
+      "miene": "STRAHLT",
+      "geste": "hand_am_mund",
+      "hoehe": 420,
+      "kopf": -6
+    },
+    {
+      "szene": 10,
+      "bild": "zwischen",
+      "ab": 712,
+      "n": 27,
+      "start": 655,
+      "laenge": 146,
+      "wer": "saengerin",
+      "blick": "rechts",
+      "miene": "MIES",
+      "hoehe": 250
+    },
+    {
+      "szene": 10,
+      "bild": "zwischen",
+      "ab": 739,
+      "n": 23,
+      "start": 655,
+      "laenge": 146,
+      "wer": "sickelzahn",
+      "blick": "links",
+      "miene": "STRAHLT",
+      "hoehe": 420
+    },
+    {
+      "szene": 10,
+      "bild": 10,
+      "ab": 762,
+      "n": 20,
+      "start": 655,
+      "laenge": 146
+    },
+    {
+      "szene": 10,
+      "bild": "zwischen",
+      "ab": 782,
+      "n": 19,
+      "start": 655,
+      "laenge": 146,
+      "wer": "oma",
+      "miene": "TROCKEN",
+      "schaut": 0.9,
+      "hoehe": 260
+    },
+    {
+      "szene": 11,
+      "bild": 11,
+      "ab": 801,
+      "n": 38,
+      "start": 801,
+      "laenge": 94
+    },
+    {
+      "szene": 11,
+      "bild": "zwischen",
+      "ab": 839,
+      "n": 37,
+      "start": 801,
+      "laenge": 94,
+      "wer": "sickelzahn",
+      "miene": "STRAHLT",
+      "geste": ["huefte", "rechts"],
+      "hoehe": 480
+    },
+    {
+      "szene": 11,
+      "bild": 11,
+      "ab": 876,
+      "n": 19,
+      "start": 801,
+      "laenge": 94
+    },
+    {
+      "szene": 12,
+      "bild": 12,
+      "ab": 895,
+      "n": 46,
+      "start": 895,
+      "laenge": 46,
+      "t0": 0.35,
+      "tempo": 1.25
+    },
+    {
+      "szene": 13,
+      "bild": 13,
+      "ab": 941,
+      "n": 26,
+      "start": 941,
+      "laenge": 70,
+      "t0": 0.3
+    },
+    {
+      "szene": 13,
+      "bild": "zwischen",
+      "ab": 967,
+      "n": 10,
+      "start": 941,
+      "laenge": 70,
+      "wer": "buergermeister",
+      "ort": "platz",
+      "miene": "STAUNEN",
+      "geste": "spaehen",
+      "hoehe": 460
+    },
+    {
+      "szene": 13,
+      "bild": "zwischen",
+      "ab": 977,
+      "n": 10,
+      "start": 941,
+      "laenge": 70,
+      "wer": "kind-1",
+      "ort": "platz",
+      "miene": "STAUNEN",
+      "hoehe": 420
+    },
+    {
+      "szene": 13,
+      "bild": "zwischen",
+      "ab": 987,
+      "n": 11,
+      "start": 941,
+      "laenge": 70,
+      "wer": "handwerkerin",
+      "ort": "platz",
+      "miene": "STAUNEN",
+      "geste": "hand_am_mund",
+      "hoehe": 460
+    },
+    {
+      "szene": 13,
+      "bild": 13,
+      "ab": 998,
+      "n": 13,
+      "start": 941,
+      "laenge": 70,
+      "kamera": {
+        "x": 1640,
+        "y": 960,
+        "hoehe": 260,
+        "hoch": {
+          "x": 1185,
+          "y": 980,
+          "hoehe": 420
+        }
+      }
+    },
+    {
+      "szene": 14,
+      "bild": 14,
+      "ab": 1011,
+      "n": 55,
+      "start": 1011,
+      "laenge": 55
+    },
+    {
+      "szene": 15,
+      "bild": 15,
+      "ab": 1066,
+      "n": 40,
+      "start": 1066,
+      "laenge": 116
+    },
+    {
+      "szene": 15,
+      "bild": 15,
+      "ab": 1106,
+      "n": 33,
+      "start": 1066,
+      "laenge": 116,
+      "kamera": {
+        "x": 820,
+        "y": 740,
+        "hoehe": 420,
+        "hoch": {
+          "x": 1110,
+          "y": 740,
+          "hoehe": 560
+        }
+      }
+    },
+    {
+      "szene": 15,
+      "bild": 15,
+      "ab": 1139,
+      "n": 43,
+      "start": 1066,
+      "laenge": 116
+    },
+    {
+      "szene": 16,
+      "bild": "zwischen",
+      "ab": 1182,
+      "n": 23,
+      "start": 1182,
+      "laenge": 73,
+      "wer": "saengerin",
+      "miene": "FREUDE",
+      "geste": "jubel",
+      "hoehe": 520
+    },
+    {
+      "szene": 16,
+      "bild": 16,
+      "ab": 1205,
+      "n": 38,
+      "start": 1182,
+      "laenge": 73
+    },
+    {
+      "szene": 16,
+      "bild": "zwischen",
+      "ab": 1243,
+      "n": 12,
+      "start": 1182,
+      "laenge": 73,
+      "wer": "saengerin",
+      "miene": "WUT",
+      "hoehe": 230
+    },
+    {
+      "szene": 17,
+      "bild": 17,
+      "ab": 1255,
+      "n": 22,
+      "start": 1255,
+      "laenge": 40,
+      "tempo": 2
+    },
+    {
+      "szene": 17,
+      "bild": 17,
+      "ab": 1277,
+      "n": 18,
+      "start": 1255,
+      "laenge": 40,
+      "tempo": 2.4,
+      "kamera": {
+        "x": 1010,
+        "y": 880,
+        "hoehe": 250,
+        "hoch": {
+          "x": 1010,
+          "y": 900,
+          "hoehe": 480
+        }
+      }
+    },
+    {
+      "szene": 18,
+      "bild": 18,
+      "ab": 1295,
+      "n": 30,
+      "start": 1295,
+      "laenge": 30
+    },
+    {
+      "szene": 19,
+      "bild": 19,
+      "ab": 1325,
+      "n": 46,
+      "start": 1325,
+      "laenge": 80
+    },
+    {
+      "szene": 19,
+      "bild": 19,
+      "ab": 1371,
+      "n": 34,
+      "start": 1325,
+      "laenge": 80,
+      "kamera": {
+        "x": 985,
+        "y": 370,
+        "hoehe": 210,
+        "hoch": {
+          "x": 985,
+          "y": 370,
+          "hoehe": 420
+        }
+      }
+    },
+    {
+      "szene": 20,
+      "bild": 20,
+      "ab": 1405,
+      "n": 44,
+      "start": 1405,
+      "laenge": 104
+    },
+    {
+      "szene": 20,
+      "bild": "zwischen",
+      "ab": 1449,
+      "n": 26,
+      "start": 1405,
+      "laenge": 104,
+      "wer": "oma",
+      "miene": "TROCKEN",
+      "hoehe": 300
+    },
+    {
+      "szene": 20,
+      "bild": 20,
+      "ab": 1475,
+      "n": 34,
+      "start": 1405,
+      "laenge": 104,
+      "kamera": {
+        "x": 1140,
+        "y": 730,
+        "hoehe": 300,
+        "hoch": {
+          "x": 1140,
+          "y": 740,
+          "hoehe": 560
+        }
+      }
+    },
+    {
+      "szene": 21,
+      "bild": 21,
+      "ab": 1509,
+      "n": 28,
+      "start": 1509,
+      "laenge": 28,
+      "t0": 0.35
+    },
+    {
+      "szene": 22,
+      "bild": 22,
+      "ab": 1537,
+      "n": 26,
+      "start": 1537,
+      "laenge": 105
+    },
+    {
+      "szene": 22,
+      "bild": 21,
+      "ab": 1563,
+      "n": 13,
+      "start": 1537,
+      "laenge": 105,
+      "t0": 0.45
+    },
+    {
+      "szene": 22,
+      "bild": "zwischen",
+      "ab": 1576,
+      "n": 11,
+      "start": 1537,
+      "laenge": 105,
+      "wer": "saengerin",
+      "blick": "rechts",
+      "miene": "WUT",
+      "hoehe": 300
+    },
+    {
+      "szene": 22,
+      "bild": "zwischen",
+      "ab": 1587,
+      "n": 19,
+      "start": 1537,
+      "laenge": 105,
+      "wer": "sickelzahn",
+      "miene": "STRAHLT",
+      "geste": ["hoch", "rechts"],
+      "hoehe": 520
+    },
+    {
+      "szene": 22,
+      "bild": 22,
+      "ab": 1606,
+      "n": 15,
+      "start": 1537,
+      "laenge": 105
+    },
+    {
+      "szene": 22,
+      "bild": "zwischen",
+      "ab": 1621,
+      "n": 21,
+      "start": 1537,
+      "laenge": 105,
+      "wer": "sickelzahn",
+      "miene": "STRAHLT",
+      "geste": "jubel",
+      "hoehe": 640,
+      "kopf": -8
+    },
+    {
+      "szene": 23,
+      "bild": 23,
+      "ab": 1642,
+      "n": 52,
+      "start": 1642,
+      "laenge": 52,
+      "t0": 0.35
+    },
+    {
+      "szene": 24,
+      "bild": 24,
+      "ab": 1694,
+      "n": 35,
+      "start": 1694,
+      "laenge": 35
+    },
+    {
+      "szene": 25,
+      "bild": 25,
+      "ab": 1729,
+      "n": 30,
+      "start": 1729,
+      "laenge": 30
+    },
+    {
+      "szene": 26,
+      "bild": 26,
+      "ab": 1759,
+      "n": 34,
+      "start": 1759,
+      "laenge": 59
+    },
+    {
+      "szene": 26,
+      "bild": "zwischen",
+      "ab": 1793,
+      "n": 25,
+      "start": 1759,
+      "laenge": 59,
+      "wer": "oma",
+      "miene": "TROCKEN",
+      "hoehe": 300
+    },
+    {
+      "szene": 27,
+      "bild": 27,
+      "ab": 1818,
+      "n": 37,
+      "start": 1818,
+      "laenge": 37
+    },
+    {
+      "szene": 28,
+      "bild": 28,
+      "ab": 1855,
+      "n": 38,
+      "start": 1855,
+      "laenge": 61,
+      "t0": 0.35
+    },
+    {
+      "szene": 28,
+      "bild": "zwischen",
+      "ab": 1893,
+      "n": 23,
+      "start": 1855,
+      "laenge": 61,
+      "wer": "oma",
+      "miene": "TROCKEN",
+      "schaut": -0.5,
+      "hoehe": 230
+    },
+    {
+      "szene": 29,
+      "bild": 29,
+      "ab": 1916,
+      "n": 35,
+      "start": 1916,
+      "laenge": 61
+    },
+    {
+      "szene": 29,
+      "bild": "zwischen",
+      "ab": 1951,
+      "n": 26,
+      "start": 1916,
+      "laenge": 61,
+      "wer": "bassistin",
+      "miene": "STAUNEN",
+      "hoehe": 230
+    },
+    {
+      "szene": 30,
+      "bild": 30,
+      "ab": 1977,
+      "n": 34,
+      "start": 1977,
+      "laenge": 113
+    },
+    {
+      "szene": 30,
+      "bild": "zwischen",
+      "ab": 2011,
+      "n": 32,
+      "start": 1977,
+      "laenge": 113,
+      "wer": "bassistin",
+      "blick": "rechts",
+      "miene": "STAUNEN",
+      "hoehe": 320
+    },
+    {
+      "szene": 30,
+      "bild": "zwischen",
+      "ab": 2043,
+      "n": 47,
+      "start": 1977,
+      "laenge": 113,
+      "wer": "bassistin",
+      "miene": "FREUDE",
+      "geste": "daumen",
+      "hoehe": 460
+    },
+    {
+      "szene": 31,
+      "bild": 31,
+      "ab": 2090,
+      "n": 24,
+      "start": 2090,
+      "laenge": 42,
+      "t0": 1,
+      "tempo": 2
+    },
+    {
+      "szene": 31,
+      "bild": 31,
+      "ab": 2114,
+      "n": 18,
+      "start": 2090,
+      "laenge": 42,
+      "t0": 1,
+      "tempo": 2,
+      "kamera": {
+        "x": 935,
+        "y": 690,
+        "hoehe": 230,
+        "hoch": {
+          "x": 935,
+          "y": 700,
+          "hoehe": 420
+        }
+      }
+    },
+    {
+      "szene": 32,
+      "bild": 32,
+      "ab": 2132,
+      "n": 81,
+      "start": 2132,
+      "laenge": 140
+    },
+    {
+      "szene": 32,
+      "bild": 32,
+      "ab": 2213,
+      "n": 59,
+      "start": 2132,
+      "laenge": 140,
+      "kamera": {
+        "x": 1360,
+        "y": 760,
+        "hoehe": 380,
+        "hoch": {
+          "x": 895,
+          "y": 900,
+          "hoehe": 520
+        }
+      }
+    },
+    {
+      "szene": 33,
+      "bild": "redner",
+      "ab": 2272,
+      "n": 40,
+      "start": 2272,
+      "laenge": 290
+    },
+    {
+      "szene": 33,
+      "bild": "nah",
+      "ab": 2312,
+      "n": 22,
+      "start": 2272,
+      "laenge": 290
+    },
+    {
+      "szene": 33,
+      "bild": "popp",
+      "ab": 2334,
+      "n": 18,
+      "start": 2272,
+      "laenge": 290
+    },
+    {
+      "szene": 33,
+      "bild": "grau",
+      "ab": 2352,
+      "n": 24,
+      "start": 2272,
+      "laenge": 290
+    },
+    {
+      "szene": 33,
+      "bild": "schreck",
+      "ab": 2376,
+      "n": 12,
+      "start": 2272,
+      "laenge": 290,
+      "wer": "gitarrist"
+    },
+    {
+      "szene": 33,
+      "bild": "rettung",
+      "ab": 2388,
+      "n": 44,
+      "start": 2272,
+      "laenge": 290
+    },
+    {
+      "szene": 33,
+      "bild": "geniesst",
+      "ab": 2432,
+      "n": 34,
+      "start": 2272,
+      "laenge": 290
+    },
+    {
+      "szene": 33,
+      "bild": "stecken",
+      "ab": 2466,
+      "n": 10,
+      "start": 2272,
+      "laenge": 290,
+      "k": 0
+    },
+    {
+      "szene": 33,
+      "bild": "stecken",
+      "ab": 2476,
+      "n": 10,
+      "start": 2272,
+      "laenge": 290,
+      "k": 1
+    },
+    {
+      "szene": 33,
+      "bild": "prasselt",
+      "ab": 2486,
+      "n": 30,
+      "start": 2272,
+      "laenge": 290
+    },
+    {
+      "szene": 33,
+      "bild": "welcher",
+      "ab": 2516,
+      "n": 46,
+      "start": 2272,
+      "laenge": 290
+    },
+    {
+      "szene": 39,
+      "bild": 39,
+      "ab": 2562,
+      "n": 40,
+      "start": 2562,
+      "laenge": 40,
+      "t0": 0.45
+    },
+    {
+      "szene": 40,
+      "bild": 40,
+      "ab": 2602,
+      "n": 21,
+      "start": 2602,
+      "laenge": 21,
+      "t0": 0.2
+    },
+    {
+      "szene": 41,
+      "bild": 41,
+      "ab": 2623,
+      "n": 22,
+      "start": 2623,
+      "laenge": 66,
+      "t0": 0.05
+    },
+    {
+      "szene": 41,
+      "bild": "zwischen",
+      "ab": 2645,
+      "n": 11,
+      "start": 2623,
+      "laenge": 66,
+      "wer": "baecker",
+      "ort": "platz",
+      "miene": "WUT",
+      "geste": "ohren_zu",
+      "hoehe": 480
+    },
+    {
+      "szene": 41,
+      "bild": "zwischen",
+      "ab": 2656,
+      "n": 11,
+      "start": 2623,
+      "laenge": 66,
+      "wer": "kind-1",
+      "ort": "platz",
+      "miene": "FREUDE",
+      "geste": "jubel",
+      "hoehe": 520
+    },
+    {
+      "szene": 41,
+      "bild": 41,
+      "ab": 2667,
+      "n": 22,
+      "start": 2623,
+      "laenge": 66,
+      "t0": 0.2
+    },
+    {
+      "szene": 42,
+      "bild": 42,
+      "ab": 2689,
+      "n": 42,
+      "start": 2689,
+      "laenge": 42
+    },
+    {
+      "szene": 43,
+      "bild": 43,
+      "ab": 2731,
+      "n": 64,
+      "start": 2731,
+      "laenge": 194
+    },
+    {
+      "szene": 43,
+      "bild": 43,
+      "ab": 2795,
+      "n": 51,
+      "start": 2731,
+      "laenge": 194,
+      "kamera": {
+        "x": 680,
+        "y": 720,
+        "hoehe": 440,
+        "hoch": {
+          "x": 860,
+          "y": 740,
+          "hoehe": 560
+        }
+      }
+    },
+    {
+      "szene": 43,
+      "bild": 43,
+      "ab": 2846,
+      "n": 40,
+      "start": 2731,
+      "laenge": 194,
+      "kamera": {
+        "x": 1290,
+        "y": 740,
+        "hoehe": 380,
+        "hoch": {
+          "x": 1120,
+          "y": 900,
+          "hoehe": 520
+        }
+      }
+    },
+    {
+      "szene": 43,
+      "bild": 43,
+      "ab": 2886,
+      "n": 39,
+      "start": 2731,
+      "laenge": 194
+    },
+    {
+      "szene": 44,
+      "bild": 44,
+      "ab": 2925,
+      "n": 39,
+      "start": 2925,
+      "laenge": 39
+    },
+    {
+      "szene": 45,
+      "bild": 45,
+      "ab": 2964,
+      "n": 24,
+      "start": 2964,
+      "laenge": 48
+    },
+    {
+      "szene": 45,
+      "bild": "zwischen",
+      "ab": 2988,
+      "n": 24,
+      "start": 2964,
+      "laenge": 48,
+      "wer": "gitarrist",
+      "miene": "FREUDE",
+      "geste": "daumen",
+      "hoehe": 500
+    },
+    {
+      "szene": 46,
+      "bild": 46,
+      "ab": 3012,
+      "n": 44,
+      "start": 3012,
+      "laenge": 84
+    },
+    {
+      "szene": 46,
+      "bild": "zwischen",
+      "ab": 3056,
+      "n": 17,
+      "start": 3012,
+      "laenge": 84,
+      "wer": "sickelzahn",
+      "miene": "STRAHLT",
+      "geste": "haende_am_mund",
+      "hoehe": 420
+    },
+    {
+      "szene": 46,
+      "bild": 46,
+      "ab": 3073,
+      "n": 23,
+      "start": 3012,
+      "laenge": 84,
+      "kamera": {
+        "x": 1060,
+        "y": 500,
+        "hoehe": 430,
+        "hoch": {
+          "x": 1060,
+          "y": 500,
+          "hoehe": 640
+        }
+      }
+    },
+    {
+      "szene": 47,
+      "bild": 47,
+      "ab": 3096,
+      "n": 26,
+      "start": 3096,
+      "laenge": 79
+    },
+    {
+      "szene": 47,
+      "bild": "zwischen",
+      "ab": 3122,
+      "n": 26,
+      "start": 3096,
+      "laenge": 79,
+      "wer": "saengerin",
+      "miene": "WUT",
+      "geste": ["zeigen", "rechts"],
+      "hoehe": 520
+    },
+    {
+      "szene": 47,
+      "bild": "zwischen",
+      "ab": 3148,
+      "n": 27,
+      "start": 3096,
+      "laenge": 79,
+      "wer": "sickelzahn",
+      "miene": "SCHRECK",
+      "geste": "ohren_zu",
+      "hoehe": 460
+    },
+    {
+      "szene": 48,
+      "bild": 48,
+      "ab": 3175,
+      "n": 22,
+      "start": 3175,
+      "laenge": 22
+    },
+    {
+      "szene": 49,
+      "bild": 49,
+      "ab": 3197,
+      "n": 114,
+      "start": 3197,
+      "laenge": 114
+    },
+    {
+      "szene": 50,
+      "bild": 50,
+      "ab": 3311,
+      "n": 51,
+      "start": 3311,
+      "laenge": 51,
+      "t0": 0.3,
+      "tempo": 1.6
+    },
+    {
+      "szene": 51,
+      "bild": 51,
+      "ab": 3362,
+      "n": 140,
+      "start": 3362,
+      "laenge": 140
+    },
+    {
+      "szene": 52,
+      "bild": 52,
+      "ab": 3502,
+      "n": 142,
+      "start": 3502,
+      "laenge": 142
+    },
+    {
+      "szene": 53,
+      "bild": 53,
+      "ab": 3644,
+      "n": 72,
+      "start": 3644,
+      "laenge": 72,
+      "tempo": 1.5
+    },
+    {
+      "szene": 54,
+      "bild": 54,
+      "ab": 3716,
+      "n": 68,
+      "start": 3716,
+      "laenge": 134
+    },
+    {
+      "szene": 54,
+      "bild": 54,
+      "ab": 3784,
+      "n": 66,
+      "start": 3716,
+      "laenge": 134,
+      "kamera": {
+        "x": 330,
+        "y": 760,
+        "hoehe": 520,
+        "hoch": {
+          "x": 370,
+          "y": 1330,
+          "hoehe": 1000
+        }
+      }
+    },
+    {
+      "szene": 55,
+      "bild": 55,
+      "ab": 3850,
+      "n": 42,
+      "start": 3850,
+      "laenge": 132
+    },
+    {
+      "szene": 55,
+      "bild": 55,
+      "ab": 3892,
+      "n": 24,
+      "start": 3850,
+      "laenge": 132,
+      "kamera": {
+        "x": 430,
+        "y": 560,
+        "hoehe": 480,
+        "hoch": {
+          "x": 330,
+          "y": 1240,
+          "hoehe": 1000
+        }
+      }
+    },
+    {
+      "szene": 55,
+      "bild": 55,
+      "ab": 3916,
+      "n": 66,
+      "start": 3850,
+      "laenge": 132
+    },
+    {
+      "szene": 56,
+      "bild": 56,
+      "ab": 3982,
+      "n": 100,
+      "start": 3982,
+      "laenge": 100
+    },
+    {
+      "szene": 57,
+      "bild": 57,
+      "ab": 4082,
+      "n": 107,
+      "start": 4082,
+      "laenge": 107
+    },
+    {
+      "szene": 58,
+      "bild": 58,
+      "ab": 4189,
+      "n": 86,
+      "start": 4189,
+      "laenge": 86
+    },
+    {
+      "szene": 59,
+      "bild": 59,
+      "ab": 4275,
+      "n": 45,
+      "start": 4275,
+      "laenge": 45
+    },
+    {
+      "szene": 60,
+      "bild": 60,
+      "ab": 4320,
+      "n": 66,
+      "start": 4320,
+      "laenge": 66
+    },
+    {
+      "szene": 61,
+      "bild": 61,
+      "ab": 4386,
+      "n": 135,
+      "start": 4386,
+      "laenge": 135
+    }
+  ],
+  "saetze": [
+    ["gitarrist", "Wir brauchen einen Platz. Nur für den Verstärker.", 1.95, 4.45, 0],
+    ["oma", "Alles voll.", 4.55, 5.81, 1],
+    ["gitarrist", "Was hängt da alles dran?", 5.983, 7.223, 2],
+    ["oma", "Alles.", 7.323, 7.703, 3],
+    ["gitarrist", "Und was genau?", 7.883, 9.203, 4],
+    ["oma", "Genau alles.", 9.567, 10.887, 5],
+    ["klein", "Dieses Gebrumm.", 11.583, 13.103, 6],
+    ["breit", "Welches?", 13.353, 14.513, 7],
+    ["klein", "Alles.", 14.763, 15.503, 8],
+    ["sickelzahn", "Links bin ich fertig.", 15.95, 17.67, 9],
+    ["sickelzahn", "Rechts bin ich noch gar nicht angekommen.", 17.85, 20.09, 10],
+    ["saengerin", "Zieh den Spiegel raus.", 20.25, 21.71, 11],
+    ["sickelzahn", "Der ist lebenswichtig.", 21.883, 23.663, 12],
+    ["saengerin", "Für wen?", 23.763, 24.563, 13],
+    ["sickelzahn", "Für alle, die mich ansehen.", 24.663, 26.583, 14],
+    ["saengerin", "Welcher ist deiner?", 26.75, 27.91, 15],
+    ["sickelzahn", "Der schönste.", 28.01, 29.21, 16],
+    ["oma", "Bam fehlt.", 34.0, 35.27, 17],
+    ["klein", "Hörst du das?", 35.733, 36.553, 18],
+    ["breit", "Nee.", 36.903, 37.723, 19],
+    ["klein", "Schön, ne?", 38.073, 39.133, 20],
+    ["saengerin", "Da ist ein Platz frei!", 39.45, 40.69, 21],
+    ["sickelzahn", "War.", 40.94, 41.44, 22],
+    ["ungeheuer", "Kann man hier nicht mal anklopfen?", 44.267, 46.667, 23],
+    ["oma", "Den suchen die in Mehren seit vierundachtzig.", 46.983, 50.083, 24],
+    ["sickelzahn", "Einer für links. Einer für rechts. Einer für oben.", 51.283, 54.623, 25],
+    ["gitarrist", "War das wichtig?", 56.617, 57.537, 26],
+    ["sickelzahn", "War ich drauf?", 57.663, 58.483, 27],
+    ["oma", "Das war das Handynetz.", 58.883, 60.463, 28],
+    ["gitarrist", "Merkt man gar nicht.", 60.63, 61.69, 29],
+    ["oma", "Das war der Dienstag.", 62.333, 63.753, 30],
+    ["bassistin", "Ich hab Dienstag Geburtstag.", 63.917, 65.797, 31],
+    ["oma", "Jetzt nicht mehr.", 65.95, 66.95, 32],
+    ["bassistin", "Auch gut. Dann werd ich nicht älter.", 67.35, 69.53, 33],
+    ["breit", "War Dienstag net Nudeltag?", 71.267, 73.727, 34],
+    ["klein", "Weg damit, du Sabberkissen.", 73.827, 75.547, 35],
+    ["schlagzeuger", "Leute, ich glaub, das ist mei…", 75.883, 77.813, 36],
+    ["gitarrist", "Schnell, wieder rein!", 79.833, 81.013, 37],
+    ["bassistin", "Gleich.", 81.283, 82.063, 38],
+    ["gitarrist", "Welcher war welcher?", 84.033, 85.353, 39],
+    ["oma", "Kein Bam.", 89.883, 90.783, 40],
+    ["klein", "Wer hat das wieder angemacht?", 91.183, 93.083, 41],
+    ["breit", "Ich bin gefesselt.", 93.203, 94.783, 42],
+    ["klein", "Das ist ein Kabel, du Sockenständer!", 94.903, 97.283, 43],
+    ["schlagzeuger", "Bitte wenden.", 97.65, 98.59, 44],
+    ["gitarrist", "Immerhin redet er wieder.", 98.85, 100.27, 45],
+    ["sickelzahn", "So gut sah ich noch nie aus.", 100.65, 102.95, 46],
+    ["saengerin", "Schluss. Der Spiegel geht jetzt aus.", 103.3, 105.78, 47],
+    ["sickelzahn", "Das war nicht meiner.", 107.167, 108.347, 48],
+    ["oma", "Der Rest.", 108.847, 109.667, 49],
+    ["klein", "Geschafft. Alles weg.", 112.317, 114.277, 50],
+    ["breit", "Auch die Nudeln?", 114.477, 116.337, 51],
+    ["gitarrist", "Jetzt ist ein Platz frei.", 117.233, 118.653, 52],
+    ["saengerin", "Dann spielen wir.", 118.753, 119.873, 53],
+    ["klein", "Die spielen einfach weiter!", 124.017, 126.057, 54],
+    ["breit", "Mach doch die Augen zu.", 126.177, 128.017, 55],
+    ["sickelzahn", "Sieht man mich noch?", 128.583, 129.483, 56],
+    ["saengerin", "Nein.", 129.783, 130.383, 57],
+    ["sickelzahn", "Dann bin ich ja gar nicht da.", 130.683, 132.383, 58],
+    ["gitarrist", "Und der Mond?", 133.183, 134.023, 59],
+    ["oma", "Kommt Montag wieder.", 134.323, 135.703, 60],
+    ["klein", "Na endlich. Ruhe.", 136.867, 138.937, 61],
+    ["dorf", "Ah.", 140.733, 142.133, 62],
+    ["oma", "Bam ist da.", 144.45, 145.7, 63]
+  ]
+}

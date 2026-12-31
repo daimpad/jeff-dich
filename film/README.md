@@ -83,6 +83,17 @@ das, bitte die Bedingungen erneut prüfen.
 Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Folge vor der Stille in `film.jsx`. `zeiten.json` und die Schnittzeiten rechnet
 `ton-final/plan.py` in der Projektablage aus den Längen der Aufnahmen, `zeiten.json` nicht von Hand ändern.
 
+## Tempo der Clips
+
+`src/zackig.jsx` enthält die springenden Bewegungen (Regel: REGELN.md, Abschnitt 5): `Zackig` springt von Haltung zu Haltung, kippt und
+hüpft, `Rennt` rennt mit Staub. Beide lesen die Zeit aus `MitLage`.
+
+## Eine Steckdose
+
+`clips/steckdose.jsx`, 2:31 Minuten, 123 Schnitte. `src/steckdose/schnitt.json` rechnet `schnitt-2/plan.py` in der Projektablage aus den
+Längen der Aufnahmen, nicht von Hand ändern. Ein Schnitt ist ein Bild aus `bilder.jsx`, ein anderer Ausschnitt davon (`kamera`) oder ein
+Zwischenbild.
+
 ## Lost in Translation
 
 `clips/lost-in-translation.jsx`, 6:53 Minuten. Die 121 Einstellungen stehen in `src/lost-in-translation/bilder.jsx` und dienen auch dem
