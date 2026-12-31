@@ -90,7 +90,7 @@ hüpft, `Rennt` rennt mit Staub. Beide lesen die Zeit aus `MitLage`.
 
 ## Eine Steckdose
 
-`clips/steckdose.jsx`, 2:31 Minuten, 123 Schnitte. `src/steckdose/schnitt.json` rechnet `schnitt-2/plan.py` in der Projektablage aus den
+`clips/steckdose.jsx`, 2:42 Minuten, 125 Schnitte. `src/steckdose/schnitt.json` rechnet `schnitt-2/plan.py` in der Projektablage aus den
 Längen der Aufnahmen, nicht von Hand ändern. Ein Schnitt ist ein Bild aus `bilder.jsx`, ein anderer Ausschnitt davon (`kamera`) oder ein
 Zwischenbild.
 

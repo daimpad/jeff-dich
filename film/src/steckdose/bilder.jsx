@@ -60,7 +60,7 @@ const NICKEN = [-9, 8, -4, 11];
  * bei jedem Satz zusammen und schaut woandershin. fest: Die Arme behalten ihre Haltung. starr: bleibt ganz stehen.
  */
 const Figur = ({ starr, fest, ...angaben }) => {
-  const { film, t, spur, saetze } = useLage();
+  const { film, t, spur, saetze, ruhe } = useLage();
   const { n, blick, pose, basis = 620, haelt } = angaben;
   if (!film || starr) return <StilleFigur {...angaben} />;
   const redet = spur(n).length > 0;
@@ -95,6 +95,8 @@ const Figur = ({ starr, fest, ...angaben }) => {
       />
     );
   }
+  // Ruhepause: Alle stehen still, nur die Lider bewegen sich
+  if (ruhe) return <Zackig {...angaben} stumm folge={[[0, pose]]} />;
   // Zuhörer: Ein Satzanfang lässt sie hüpfen, dazwischen rucken Kopf und Blick
   const anlass = saetze.map((s) => s[3]).findLast((s) => t >= s) ?? -9;
   const takt = 0.55 + 0.11 * w;
