@@ -110,6 +110,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Immer Hoch- und Querformat, von Anfang an.
 - Vor dem Rendern eines Clips liegt Damian zweierlei vor: ein Storyboard für jede Szene und alle Dialoge in Textform.
   Gerendert wird erst, wenn Damian das Storyboard endgültig freigegeben hat.
+- Gerendert wird immer zuerst nur als Probe. Die endgültige Fassung folgt erst, wenn Damian die Probe freigegeben hat.
 - Witzig, zugänglich, nicht zu ernst, mit positiver Botschaft. Keine Plattitüden; Haltung zeigen, statt Begriffe zu benennen.
 - Haltung: gegen Rassismus, inklusiv, demokratisch. Die Eifel ist weltoffene Heimat, die ganze Dorfgemeinschaft kommt vor.
   Extrem rechte Parteien gehören nicht dazu.
