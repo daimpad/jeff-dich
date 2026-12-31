@@ -1,9 +1,12 @@
 import { random } from 'remotion';
 import { Element } from '../Element.jsx';
-import { FLUSEN_BREIT, Muff, Zerstieben as ZerstiebenQuer } from '../Muff.jsx';
+import { Menge } from '../Menge.jsx';
+import { Muff } from '../Muff.jsx';
+import { winkt } from '../publikum.js';
 import { useFormat } from '../format.js';
 import { Fundstueck as FundstueckQuer } from '../fundstuecke.jsx';
 import { Terminbild } from '../Terminbild.jsx';
+import { Umgebung } from '../Umgebung.jsx';
 import { Flaeche, Ort } from '../danke-fuers-holz/helfer.jsx';
 import { Klemmbrett } from '../klo-vier/requisiten.jsx';
 import {
@@ -27,6 +30,7 @@ import { HandyInHand, HandyRuecken, Maibaum as MaibaumQuer, Tonne } from './eife
 import { Abfluss, Duschhaube, Ente as EnteQuer, Glocke } from './feinsachen.jsx';
 import { Dahinter, Glockenstube, Kabelsalat, Kirchplatz, LeeresMaar, Saal } from './kulissen.jsx';
 import { AUSGESTECKT } from './ausgesteckt.jsx';
+import { Pulver } from './pulver.jsx';
 import * as R from './requisiten.jsx';
 
 /** Bildausschnitt: im Hochformat ohne eigene Angabe doppelt so hoch, damit die Breite reicht. hoch: { x, y, hoehe } */
@@ -136,11 +140,10 @@ const je = (Teil) =>
     const istHoch = useFormat() === 'hoch';
     return <Teil {...mehr} {...(istHoch ? hoch : undefined)} />;
   };
-const [F, Noten, Fundstueck, Zerstieben, Maibaum, Ente, Ruf, Laempchen, StilleAugen] = [
+const [F, Noten, Fundstueck, Maibaum, Ente, Ruf, Laempchen, StilleAugen] = [
   Figur,
   NotenQuer,
   FundstueckQuer,
-  ZerstiebenQuer,
   MaibaumQuer,
   EnteQuer,
   R.Ruf,
@@ -1415,17 +1418,14 @@ const VOLK = {
   kommt: { quer: volk(1920, 8, 130, 104), hoch: volk(1080, 20, 130, 205) },
 };
 /** auf(anteil): Sekunde, in der die Augen aufgehen; anteil 0 ganz hinten, 1 ganz vorn */
-const Volk = ({ was, blick, auf = () => -1, wippt, froh }) => {
+const Volk = ({ was, blick, auf = () => -1, froh }) => {
   const { film, t } = useLage();
   const alle = VOLK[was][useFormat()];
   return alle.map((a, i) => {
     const w = phase(`volk-${i}`);
     if (film && (t < auf(i / alle.length) + w * 0.07 || (!froh && blinzeln(t, w) > 0.6)))
       return null;
-    const takt = wippt ? 8 * a.mass * Math.abs(Math.sin(t * TAKT + (i % 3) * 0.2)) : 0;
-    return (
-      <R.Augenpaar key={`${a.x}-${a.y}`} {...a} y={a.y - takt} blick={blick(a, i)} froh={froh} />
-    );
+    return <R.Augenpaar key={`${a.x}-${a.y}`} {...a} blick={blick(a, i)} froh={froh} />;
   });
 };
 const Bam = () => {
@@ -1544,7 +1544,6 @@ const Kommen = () => (
   <Nacht>
     <Volk
       was="kommt"
-      wippt={useLage().film}
       auf={(anteil) => 0.1 + 2.1 * anteil}
       blick={(_, i) => [i % 2 ? 0.8 : 0.5, 0.2]}
     />
@@ -1585,62 +1584,148 @@ const Ruhe = () => (
     <BreitAuge x={520} hoch={{ x: 400, y: 1180, mass: 2.6 }} y={560} mass={2.4} lid={0.8} />
   </Nacht>
 );
-/** So lange reißen sie noch die Augen auf, dann zerstiebt es sie */
-const SCHRECK = 0.3;
-const Verpufft = () => {
+/** So lange starren sie ins Licht, dann zerfallen sie */
+const ERTAPPT = 0.5;
+const Pulverisiert = () => {
   const { film, t } = useLage();
-  const alter = film ? t - SCHRECK : 0.46;
+  const hoch = useFormat() === 'hoch';
+  const alter = film ? t - ERTAPPT : 0.42;
+  // Aus den Häufchen schauen sie noch einmal heraus
+  const schaut = film && alter > 1.15 && blinzeln(alter - 1.15 + 3.0) < 0.6;
+  const breit = hoch ? { x: 815, y: 880, mass: 0.6 } : { x: 700, y: 910, mass: 0.95 };
+  const klein = hoch ? { x: 1120, y: 930, mass: 0.72 } : { x: 1260, y: 900, mass: 0.95 };
   return (
-    <Nacht>
+    <Blick x={960} y={690} hoehe={760} hoch={{ x: 960 }}>
+      <Dahinter>
+        <Pulver figur="breider-muff" bild="panik_vorn" alter={alter} {...breit} />
+        <Pulver bild="ertappt_vorn" alter={alter} {...klein} />
+        {schaut && (
+          <>
+            <R.Augenpaar {...BREIT_AUGE} {...breit} y={breit.y - 62} mass={breit.mass} lid={0} />
+            <R.Augenpaar
+              {...KLEIN_AUGE}
+              {...klein}
+              y={klein.y - 40}
+              mass={klein.mass * 0.9}
+              lid={0}
+            />
+          </>
+        )}
+      </Dahinter>
+    </Blick>
+  );
+};
+/** Sekunde, in der die Oma auf den Schalter drückt */
+const KLICK = 0.5;
+const Klick = () => {
+  const { film, t } = useLage();
+  const an = !film || t > KLICK;
+  if (!an)
+    return (
+      <Nacht>
+        <Auge
+          n="oma"
+          x={860}
+          y={470}
+          mass={2.6}
+          hoch={{ x: 400, y: 900, mass: 2.6 }}
+          lid={0.35}
+          blick={[0.9, 0]}
+        />
+      </Nacht>
+    );
+  return (
+    <Blick x={1010} y={540} hoehe={640} hoch={{ x: 1040, y: 560, hoehe: 860 }}>
+      <Flaeche>
+        <path d="M-20 -20H1940V1100H-20Z" fill="#1c4238" />
+        {[330, 560, 800, 1050, 1290, 1530].map((x, i) => (
+          <path
+            key={x}
+            d={`M${x} -20Q${x + (i % 2 ? 7 : -6)} 420 ${x + 3} 860`}
+            fill="none"
+            stroke="#0b1113"
+            strokeWidth={6}
+          />
+        ))}
+        <path
+          d="M430 260q22 70 6 150M690 180q-16 60 4 110M1180 120q18 60 2 120M1410 520q-18 60 2 130"
+          fill="none"
+          stroke="#2d5f51"
+          strokeWidth={7}
+          strokeLinecap="round"
+        />
+        <path d="M1188 -20Q1194 200 1186 500" fill="none" stroke="#0b1113" strokeWidth={16} />
+        <path d="M1188 -20Q1194 200 1186 500" fill="none" stroke="#6d7f88" strokeWidth={8} />
+      </Flaeche>
+      <R.Lichtschalter an x={1186} y={590} mass={0.85} />
+      <Kopf
+        n="oma"
+        x={900}
+        y={520}
+        gross={1150}
+        starr
+        blick="rechts"
+        pose={seite({ oberarm_fern: 96, unterarm_fern: 8, hand_form_fern: 'zeigen' }, TROCKEN)}
+      />
       <Ruf
-        text="Bam!"
-        mass={film ? 1 + 0.03 * Math.sin(t * 40) * Math.exp(-t * 2) : 1}
-        x={960}
-        y={400}
-        groesse={330}
-        hoch={{ x: 540, y: 790, groesse: 330 }}
-        dreh={-3}
+        text="Klick!"
+        mass={film ? sprung(t, KLICK) : 1}
+        x={1270}
+        y={410}
+        groesse={110}
+        dreh={5}
+        hoch={{ x: 1130, y: 400, groesse: 84 }}
       />
-      <Zerstieben
-        hoch={{ x: 400, y: 1290, mass: 1 }}
-        x={560}
-        y={960}
-        mass={1.15}
-        alter={alter}
-        dauer={film ? 1.6 : undefined}
-        richtung={[-420, -80]}
-        farben={FLUSEN_BREIT}
-      />
-      <Zerstieben
-        x={1390}
-        hoch={{ x: 710, y: 1010, mass: 0.8 }}
-        y={940}
-        mass={0.85}
-        alter={alter}
-        dauer={film ? 1.6 : undefined}
-        richtung={[460, -120]}
-      />
-      {film && alter < 0 && (
-        <>
-          <StilleAugen
-            {...BREIT_AUGE}
-            x={560}
-            y={840}
-            mass={2.2}
-            hoch={{ x: 400, y: 1190, mass: 2 }}
-            lid={0}
-          />
-          <StilleAugen
-            {...KLEIN_AUGE}
-            x={1390}
-            y={850}
-            mass={2}
-            hoch={{ x: 710, y: 930, mass: 1.9 }}
-            lid={0}
-          />
-        </>
-      )}
-    </Nacht>
+    </Blick>
+  );
+};
+/** So lange wundern sich alle, wo sie auf einmal sind, dann winken sie */
+const WO_BIN_ICH = 0.6;
+const AUF_DEM_FESTIVAL = [
+  ['bauer', 215, 1150],
+  ['handwerkerin', 420, 1165],
+  ['baecker', 600, 1150],
+  ['kind-1', 775, 1130],
+  ['oma', 945, 1120],
+  ['sickelzahn', 1130, 1190],
+  ['buergermeister', 1330, 1165],
+  ['feuerwehrfrau', 1525, 1175],
+  ['kind-2', 1700, 1130],
+];
+/** Von der Bühne aus: Das ganze Dorf steht auf einmal vor uns */
+const Wiedergefunden = () => {
+  const { film, t } = useLage();
+  const staunt = film && t < WO_BIN_ICH;
+  return (
+    <Ganz hoch={{ x: 960 }}>
+      <Umgebung name="vulkaneifel_nacht" bewegt ohne="gestirn" />
+      <Ort x={0} y={-340} mass={1}>
+        <Menge
+          ansicht="vorn"
+          ruhig={staunt}
+          gesicht={staunt ? MIENEN.STAUNEN : FREUDE}
+          ohne={AUF_DEM_FESTIVAL.map(([n]) => n)}
+        />
+      </Ort>
+      {AUF_DEM_FESTIVAL.map(([n, x, y], i) => (
+        <StilleFigur
+          key={n}
+          n={n}
+          x={x}
+          y={y}
+          basis={560}
+          licht="buehne_nacht"
+          pose={
+            staunt
+              ? tut({}, MIENEN.STAUNEN, i % 2 ? 0.7 : -0.7, i % 2 ? 6 : -6)
+              : winkt(n, `vorn-${n}`, t, {
+                  ansicht: 'vorn',
+                  gesicht: n === 'sickelzahn' ? STRAHLT : FREUDE,
+                })
+          }
+        />
+      ))}
+    </Ganz>
   );
 };
 const BamDa = () => (
@@ -1973,8 +2058,18 @@ export const SZENEN = [
         'Da kommt, sehr laut, das Bam. Das ganze Dorf hat darauf gewartet.',
         [['Dorf', 'Ah.']],
       ],
-      ['Nah', Verpufft, 'Es pustet die Muffs auseinander. Übrig bleiben zwei Staubwolken.'],
       ['Ganz groß', BamDa, 'Protokoll.', [['Oma', 'Bam ist da.']]],
+      ['Nah', Klick, 'Die Oma knipst das Licht an.'],
+      [
+        'Halbtotale',
+        Pulverisiert,
+        'Ertappt. Die Muffs starren ins Licht und zerfallen zu Pulver, übrig bleiben zwei Häufchen.',
+      ],
+      [
+        'Totale',
+        Wiedergefunden,
+        'Von der Bühne aus: Plötzlich steht das ganze Dorf auf dem Festival, staunt und winkt.',
+      ],
       ['Totale', Schluss, 'Schlussbild aller Clips: Logo, Datum und Ort des Festivals.'],
     ],
   },

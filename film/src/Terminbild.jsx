@@ -92,7 +92,7 @@ const Himmel = ({ hoehe }) => (
  *
  *   <Sequence from={…}><Terminbild /></Sequence>
  *
- * ab: Sekunde, in der das Logo springt (für Standbilder negativ), schlag: Sekunden je Schlag.
+ * ab: Sekunde, in der das Logo springt (für Standbilder negativ), schlag: Sekunden je Schlag, in dem die Schrift pocht.
  * children: Figuren der Geschichte, die mitten in der Menge stehen, in Einheiten der Bühne (1920 × 1080, Standlinie
  * etwa y 1070, Höhe etwa 330). Unten verdecken sie die vorderen Reihen. Im Hochformat ist x 360 bis 1560 zu sehen.
  */
@@ -121,9 +121,9 @@ export function Terminbild({ ab = 0.6, schlag = 0.5, children }) {
         }}
       >
         <Umgebung name="buehne_nacht" bewegt band ohne="wortmarke gestirn milane" />
-        <Menge reihen={[0, 1, 2]} schlag={schlag} />
+        <Menge reihen={[0, 1, 2]} />
         {children}
-        <Menge reihen={format === 'hoch' ? [3, 4, 5, 6, 7] : [3, 4, 5]} schlag={schlag} />
+        <Menge reihen={format === 'hoch' ? [3, 4, 5, 6, 7] : [3, 4, 5]} />
       </div>
       <AbsoluteFill
         style={{

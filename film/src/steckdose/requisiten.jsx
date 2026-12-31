@@ -555,3 +555,35 @@ export const Ruf = ({ text, groesse = 90, farbe = '#E9B628', ...ort }) => (
     </text>
   </Teil>
 );
+
+/** Alter Lichtschalter an der Wand: Blechplatte, Kippschalter. an: Der Hebel zeigt nach oben */
+export const Lichtschalter = ({ an, ...ort }) => (
+  <Teil {...ort}>
+    <path
+      d="M-76 -98Q0 -108 78 -96Q86 4 76 102Q-4 110 -80 98Q-86 -4 -76 -98Z"
+      fill="#8d876f"
+      {...strich}
+      strokeWidth={7}
+    />
+    <path d="M52 -94Q62 4 52 100L76 102Q86 4 78 -96Z" fill="#5f5a49" />
+    <path
+      d="M-34 -52Q0 -58 36 -51Q40 0 35 53Q0 58 -37 52Q-40 0 -34 -52Z"
+      fill="#23282b"
+      {...duenn}
+      strokeWidth={5}
+    />
+    <path
+      d={an ? 'M-20 14L-26 -78Q0 -92 27 -77L20 15Z' : 'M-20 -14L-26 78Q0 92 27 77L20 -15Z'}
+      fill="#e6ddc4"
+      {...strich}
+      strokeWidth={6}
+    />
+    <path d={an ? 'M8 13L13 -80L27 -77L20 15Z' : 'M8 -13L13 82L27 77L20 -15Z'} fill="#b3a988" />
+    {[-82, 82].map((y) => (
+      <g key={y}>
+        <path d={`M-9 ${y}Q0 ${y - 11} 9 ${y}Q0 ${y + 11} -9 ${y}Z`} fill="#5f5a49" {...duenn} />
+        <path d={`M-5 ${y + 3}L5 ${y - 3}`} {...duenn} />
+      </g>
+    ))}
+  </Teil>
+);

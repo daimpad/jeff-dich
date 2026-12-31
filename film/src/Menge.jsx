@@ -1,8 +1,8 @@
 import { random } from 'remotion';
 import { hoeheVon } from '../../shared/brand/figuren/rigs/groessen.js';
-import { poseFuerFrontal } from '../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Figur } from './Figur.jsx';
 import { useSekunde } from './format.js';
+import { winkt } from './publikum.js';
 
 /** Team, Dorf und Gäste. Ohne Band, Muffs und Narzissten-Crew, ohne Shirts mit Parolen. */
 export const LEUTE = [
@@ -31,20 +31,6 @@ export const LEUTE = [
   ],
   ...['buerger-3', 'steinbrucharbeiter', 'sanitaeterin', 'buerger-4', 'sparkassenleitung'],
 ];
-/** Vor dem Konzert: Alle warten, niemand hüpft. Gleiche Länge wie POSEN. */
-const RUHIG = [
-  'stehen',
-  'breit',
-  'stehen',
-  'stehen',
-  'breit',
-  'stehen',
-  'stehen',
-  'winken',
-  'breit',
-];
-const POSEN = ['jubel', 'rock', 'faust', 'jubel', 'winken', 'stehen', 'jubel', 'peace', 'breit'];
-
 /**
  * Reihen von der Bühne zur Kamera: Scheitelhöhe einer Figur der Größe 1, Körperhöhe, Abstand. Die Füße liegen
  * verdeckt hinter der nächsten Reihe oder unter dem Bildrand. Die letzten beiden sieht man nur im Hochformat.
@@ -77,9 +63,6 @@ const PLAETZE = (() => {
         x,
         y: scheitel + hoehe + (z('y') - 0.5) * 22,
         hoehe: hoeheVon(name, hoehe),
-        pose: Math.floor(z('pose') * POSEN.length),
-        takt: z('takt') * 0.35,
-        sprung: 7 + 11 * z('sprung'),
       };
     }),
   );
@@ -87,14 +70,13 @@ const PLAETZE = (() => {
 
 /**
  * Dichtes Publikum vor der Festivalbühne, von hinten, in Einheiten der Bühne (1920 × 1080).
- * reihen: welche Reihen, 0 steht direkt an der Bühne, 7 ganz vorn. schlag: Sekunden je Schlag, in dem alle hüpfen.
+ * reihen: welche Reihen, 0 steht direkt an der Bühne, 7 ganz vorn. Jeder winkt anders, niemand hüpft (publikum.js).
  * ansicht "vorn" mit gesicht: Blick von der Bühne ins Publikum. luecke [von, bis]: Hier macht die Menge Platz.
  * ohne: Figuren, die in der Szene schon groß vorkommen, an ihrer Stelle steht jemand anderes.
- * ruhig: Das Publikum wartet noch und steht still.
+ * ruhig: Das Publikum wartet noch, niemand winkt.
  */
 export function Menge({
   reihen = [0, 1, 2, 3, 4, 5],
-  schlag = 0.5,
   ansicht = 'hinten',
   licht = 'buehne_nacht',
   gesicht,
@@ -105,7 +87,7 @@ export function Menge({
   const t = useSekunde();
   const ersatz = LEUTE.filter((name) => !ohne.includes(name));
   return reihen.flatMap((r) =>
-    PLAETZE[r].map(({ name: wer, x, y, hoehe: hoch, pose, takt, sprung }, i) => {
+    PLAETZE[r].map(({ name: wer, x, y, hoehe: hoch }, i) => {
       if (x > von && x < bis) return null;
       const name = ohne.includes(wer) ? ersatz[(i * 7 + r * 3) % ersatz.length] : wer;
       const hoehe = name === wer ? hoch : hoeheVon(name, REIHEN[r].hoehe);
@@ -117,12 +99,9 @@ export function Menge({
           ansicht={ansicht}
           licht={licht}
           x={x}
-          y={y - (ruhig ? 0 : sprung) * Math.abs(Math.sin((t / schlag + takt) * Math.PI))}
+          y={y}
           hoehe={hoehe}
-          pose={{
-            ...poseFuerFrontal(name, (ruhig ? RUHIG : POSEN)[pose]),
-            ...(gesicht && { gesicht }),
-          }}
+          pose={winkt(name, `${r}-${i}`, t, { ansicht, ruhig, gesicht })}
         />
       );
     }),

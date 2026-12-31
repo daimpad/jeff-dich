@@ -100,6 +100,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Wo jemand ruhig geht, hat jede Bandfigur ihren eigenen Gang: aufrecht, nicht nach hinten gekippt, Knie wenig gewinkelt, Kopf ruhig, Arme locker.
 - Bewegungen dürfen je Person leicht verschieden sein, natürliche Verschiedenheit ist erwünscht.
 - Stampfen und Grooven nur in bestimmten Szenen.
+- Die Leute im Publikum hüpfen nicht, das gilt für alle Filme. Sie winken ungleichmäßig, mal mit beiden Armen, mal mit einem,
+  nicht alle gleich und nicht gleich stark, manche gar nicht. Alle haben eine lebendige Mimik ([`film/src/publikum.js`](film/src/publikum.js)).
 - Beim Sprechen springt der Mund in Clips deutlich mit; auf der Webseite bleiben die Mundbewegungen klein und subtil.
 - Räume bewegen sich ruhig, so wie in der jetzigen Fassung.
 
