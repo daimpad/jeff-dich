@@ -1,5 +1,4 @@
 import { random } from 'remotion';
-import { gesichtBei, kopfBeimSprechen } from '../../../shared/brand/figuren/rigs/mimik.js';
 import { Element } from '../Element.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben as ZerstiebenQuer } from '../Muff.jsx';
 import { useFormat } from '../format.js';
@@ -19,6 +18,7 @@ import {
 } from '../musikwettbewerb/bilder.jsx';
 import { zug } from '../der-reifen/lauf.jsx';
 import { blinzeln, useLage } from '../weltstadt/lage.jsx';
+import { HALT, Zackig } from '../zackig.jsx';
 import { Noten as NotenQuer } from '../musikwettbewerb/requisiten.jsx';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { Stadt } from '../weltstadt/kulissen.jsx';
@@ -26,42 +26,98 @@ import { ding } from '../bandcasting/gemeinsam.jsx';
 import { HandyInHand, HandyRuecken, Maibaum as MaibaumQuer, Tonne } from './eifel.jsx';
 import { Abfluss, Duschhaube, Ente as EnteQuer, Glocke } from './feinsachen.jsx';
 import { Dahinter, Glockenstube, Kabelsalat, Kirchplatz, LeeresMaar, Saal } from './kulissen.jsx';
+import { AUSGESTECKT } from './ausgesteckt.jsx';
 import * as R from './requisiten.jsx';
 
 /** Bildausschnitt: im Hochformat ohne eigene Angabe doppelt so hoch, damit die Breite reicht. hoch: { x, y, hoehe } */
 const Blick = ({ hoehe, hoch, ...mehr }) => {
-  const { film, u } = useLage();
-  // Im Film rückt die Kamera langsam näher; 340 ist die Grenze zur Feinzeichnung, sie darf mitten im Bild nicht fallen
-  const nah = (h, grenze = 0) => (film ? Math.max(Math.min(h, grenze), h * (1 - 0.055 * u)) : h);
-  const hochkant = { hoehe: Math.min(hoehe * 2, 1080), ...hoch };
+  // kamera: anderer Ausschnitt derselben Einstellung, so wird aus einem Bild ein weiterer Schnitt
+  const { kamera } = useLage();
+  if (kamera) return <Einstellung {...mehr} {...kamera} />;
   return (
-    <Einstellung
-      hoehe={nah(hoehe, hoehe > 340 ? 341 : 0)}
-      hoch={{ ...hochkant, hoehe: nah(hochkant.hoehe) }}
-      {...mehr}
-    />
+    <Einstellung hoehe={hoehe} hoch={{ hoehe: Math.min(hoehe * 2, 1080), ...hoch }} {...mehr} />
   );
 };
 const phase = (n) => random(`phase-${n}`) * 6;
-const spaeter = (laute, um) => laute.map((l) => ({ ...l, von: l.von + um, bis: l.bis + um }));
-/** Im Film lebt jede Figur: Lidschläge, Blicke, kleine Kopfbewegung, Mund zur eigenen Stimme. starr: bleibt stehen */
-const Figur = ({ starr, ...angaben }) => {
-  const { film, t, spur } = useLage();
-  const { n, blick, pose } = angaben;
+/* Fuchteln beim Reden: Zusätze zur Haltung des Bildes, von vorn und von der Seite */
+const FUCHTELN = {
+  vorn: [
+    { ...GESTE.huefte('links'), ...GESTE.hoch('rechts') },
+    GESTE.zeigen('links'),
+    { ...GESTE.hoch('links'), ...GESTE.zeigen('rechts') },
+    { oberarm_links: 48, unterarm_links: 60, oberarm_rechts: 48, unterarm_rechts: 60 },
+  ],
+  seite: [
+    { oberarm_fern: 66, unterarm_fern: 10 },
+    { oberarm_fern: 24, unterarm_fern: 112, oberarm_nah: -34, unterarm_nah: 60 },
+    { oberarm_fern: 104, unterarm_fern: 30 },
+    { oberarm_fern: 40, unterarm_fern: 70, oberarm_nah: 60, unterarm_nah: 50 },
+  ],
+};
+const NICKEN = [-9, 8, -4, 11];
+/**
+ * Im Film springt jede Figur: Wer spricht, wirft alle HALT Sekunden Arme, Kopf und Körper herum; wer zuhört, zuckt
+ * bei jedem Satz zusammen und schaut woandershin. fest: Die Arme behalten ihre Haltung. starr: bleibt ganz stehen.
+ */
+const Figur = ({ starr, fest, ...angaben }) => {
+  const { film, t, spur, saetze } = useLage();
+  const { n, blick, pose, basis = 620, haelt } = angaben;
   if (!film || starr) return <StilleFigur {...angaben} />;
-  const laute = spur(n);
-  const w = phase(n);
-  const kopf = (pose.kopf ?? 0) + 1.1 * Math.sin(t * 1.3 + w) + kopfBeimSprechen(n, t, laute);
-  const arm = 1.4 * Math.sin(t * 1.7 + w);
-  const lebt = Object.fromEntries(
-    Object.keys(pose)
-      .filter((k) => k.startsWith('unterarm'))
-      .map((k) => [k, pose[k] + arm]),
+  const redet = spur(n).length > 0;
+  const w = Math.floor(random(`takt-${n}`) * 4);
+  const seitlich = blick === 'links' || blick === 'rechts';
+  const klein = Math.min(1, 700 / basis);
+  if (redet) {
+    const eigene = saetze.filter(([, wer]) => wer === n);
+    const los = Math.min(...eigene.map((s) => s[3]));
+    const bis = Math.max(...eigene.map((s) => s[4]));
+    const k = Math.floor((Math.min(t, bis) - los) / HALT);
+    // Was die Figur schon in der linken Hand hält, bleibt dort
+    const gesten = fest
+      ? [{}]
+      : FUCHTELN[seitlich ? 'seite' : 'vorn'].map((g) =>
+          haelt ? Object.fromEntries(Object.entries(g).filter(([m]) => !m.endsWith('_links'))) : g,
+        );
+    const haltung = (i) => ({
+      ...pose,
+      ...gesten[(i + w) % gesten.length],
+      kopf: (pose.kopf ?? 0) + NICKEN[(i + w) % 4],
+    });
+    const folge = [[-1, pose]];
+    for (let i = 0; i <= Math.max(0, k); i++)
+      if (t >= los) folge.push([los + i * HALT, haltung(i)]);
+    return (
+      <Zackig
+        {...angaben}
+        folge={folge}
+        kipp={(k >= 0 ? (k % 2 ? 4 : -4) : 0) * klein * klein}
+        huepf={k > 0 && k % 2 && t < bis ? 20 * klein : 0}
+      />
+    );
+  }
+  // Zuhörer: Ein Satzanfang lässt sie hüpfen, dazwischen rucken Kopf und Blick
+  const anlass = saetze.map((s) => s[3]).findLast((s) => t >= s) ?? -9;
+  const takt = 0.55 + 0.11 * w;
+  const k = Math.floor((t + 0.2 * w) / takt);
+  const schaut = (i) => ({
+    ...pose,
+    kopf: (pose.kopf ?? 0) + [0, 5, -4][(i + w) % 3],
+    gesicht: {
+      ...pose.gesicht,
+      blick_x: (pose.gesicht?.blick_x ?? 0) + [0, 0.35, -0.35][(i + w) % 3],
+    },
+  });
+  return (
+    <Zackig
+      {...angaben}
+      stumm
+      folge={[
+        [-9, schaut(k - 1)],
+        [k * takt - 0.2 * w, schaut(k)],
+      ]}
+      huepf={t - anlass < 0.1 && !fest ? 16 * klein : 0}
+    />
   );
-  const grund = { ...pose.gesicht, ...(laute.length && { auf: 0, rund: 0 }) };
-  const gesicht =
-    blick === 'hinten' ? undefined : gesichtBei(n, t + w, { grund, spur: spaeter(laute, w) });
-  return <StilleFigur {...angaben} pose={{ ...pose, ...lebt, kopf, gesicht }} />;
 };
 /** Verschiebt den Inhalt, unabhängig davon, wo er im jeweiligen Format steht */
 const Ruck = ({ x = 0, y = 0, children }) => (
@@ -171,8 +227,13 @@ const Augenpaar = ({ wer, ab = 0, wippt, ...mehr }) => {
   if (zu > 0.85) return null;
   const lid = Math.max(mehr.lid ?? 0, zu);
   const takt = wippt !== undefined && t > wippt ? 9 * Math.abs(Math.sin((t - wippt) * TAKT)) : 0;
+  // Die Muffs behalten ihre ruhigen Bewegungen, alle anderen rucken und hüpfen beim Reden
+  const muff = wer === 'klein' || wer === 'breit';
+  const ruck = muff
+    ? { x: 2.5 * Math.sin(t * 0.9 + w), y: -16 * laut(wer) }
+    : { x: [0, 9, -7][Math.floor((t + w) / 0.6) % 3], y: (laut(wer) > 0.35 ? -26 : 0) - takt };
   return (
-    <Ruck x={2.5 * Math.sin(t * 0.9 + w)} y={-16 * laut(wer) - takt}>
+    <Ruck {...ruck}>
       <StilleAugen {...mehr} froh={mehr.froh && zu < 0.2} lid={mehr.froh && zu < 0.2 ? 0 : lid} />
     </Ruck>
   );
@@ -180,17 +241,35 @@ const Augenpaar = ({ wer, ab = 0, wippt, ...mehr }) => {
 /** Die Band spielt 120 Schläge je Minute, die Augen wippen auf jeden Schlag */
 const TAKT = Math.PI * 2;
 const Auge = ({ n, ...mehr }) => <Augenpaar wer={n} {...AUGEN[n]} {...mehr} />;
-const Nacht = ({ children }) => (
-  <div style={{ position: 'absolute', inset: 0, background: '#04070a' }}>{children}</div>
-);
+const Nacht = ({ children }) => {
+  const { kamera } = useLage();
+  const hoch = useFormat() === 'hoch';
+  const { x, y, hoehe } = (hoch ? kamera?.hoch : kamera) ?? {};
+  const [b, h] = hoch ? [1080, 1920] : [1920, 1080];
+  const nah = kamera && `scale(${h / hoehe}) translate(${b / 2 - x}px, ${h / 2 - y}px)`;
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: '#04070a', overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', inset: 0, transform: nah }}>{children}</div>
+    </div>
+  );
+};
 
 /** Eine Figur so groß, dass nur ein Ausschnitt ins Bild passt; x/y: Mitte des Kopfes */
 const Kopf = ({ n, x = 960, y = 470, gross = 1500, sitz = 0.73, ...mehr }) => (
   <P n={n} x={x} y={y + sitz * hoeheVon(n, gross)} basis={gross} {...mehr} />
 );
+/** So viel tiefer schaut die Kamera, damit der Untertitel bei niedrigen Köpfen nicht auf dem Mund liegt */
+const KOPFLAGE = {
+  oma: 85,
+  bassistin: 70,
+  sickelzahn: 75,
+  'kind-1': 190,
+  buergermeister: 110,
+  handwerkerin: 60,
+};
 /** Nahaufnahme im Bürgerhaus */
 const Gross = ({ davor, x = 960, y = 470, hoehe = 440, mitte = x, hoch, ...figur }) => (
-  <Blick x={mitte} y={y} hoehe={hoehe} hoch={hoch}>
+  <Blick x={mitte} y={y + (KOPFLAGE[figur.n] ?? 0)} hoehe={hoehe} hoch={hoch}>
     <Saal>
       <Kopf x={x} y={y} {...figur} />
       {davor}
@@ -219,6 +298,7 @@ const Handgriff = ({
       {hinter}
       <P
         n={n}
+        fest
         blick={blick}
         x={x}
         y={y - (hub - 40) * 1.5}
@@ -229,6 +309,50 @@ const Handgriff = ({
     </Saal>
   </Blick>
 );
+
+/* Zwischenschnitte: wer gerade spricht oder schaut, groß im Bild */
+const MIENEN = {
+  STAUNEN: { ...STAUNEN, auf: 0.5 },
+  MIES,
+  NEUGIER,
+  FREUDE,
+  TROCKEN,
+  STRAHLT,
+  SCHRECK: { braue: 0.9, lid: -0.3, auf: 1, rund: 0.4 },
+  WUT: { zorn: 1, braue: -0.4, lid: 0.1, winkel: -0.8, auf: 0.4 },
+};
+const KULISSEN = { saal: [Saal, S], platz: [Kirchplatz, DORF] };
+/** wer: Name der Figur. miene: Name aus MIENEN. geste: Name aus GESTE oder [Name, Seite]. ort: Name aus KULISSEN */
+const Zwischen = ({
+  wer: n,
+  blick = 'vorn',
+  miene = 'TROCKEN',
+  geste = 'frei',
+  schaut = 0,
+  kopf = 0,
+  hoehe = 380,
+  ort = 'saal',
+}) => {
+  const [Raum, licht] = KULISSEN[ort];
+  const [name, seite] = [geste].flat();
+  const haltung = seite ? GESTE[name](seite) : GESTE[name];
+  const nase = { links: -60, rechts: 60 }[blick] ?? 0;
+  const { t } = useLage();
+  // Die ersten zwei Bilder zeigen das ruhige Gesicht, dann springt die Miene hinein
+  const da = t > 0.06;
+  return (
+    <Blick x={960 + nase} y={470 + (KOPFLAGE[n] ?? 0)} hoehe={hoehe}>
+      <Raum>
+        <Kopf
+          n={n}
+          licht={licht}
+          blick={blick}
+          pose={tut(da ? haltung : {}, da ? MIENEN[miene] : {}, schaut, da ? kopf : 0)}
+        />
+      </Raum>
+    </Blick>
+  );
+};
 
 /* ---------- 1. Die Steckdose der Welt ---------- */
 
@@ -447,7 +571,7 @@ const Zieht = () => {
       y={1240}
       hoch={{ x: 790, hoehe: 900 }}
       platz={3}
-      hub={heraus(lage, lage.ende + 0.45)}
+      hub={heraus(lage, lage.ende + 0.2)}
     />
   );
 };
@@ -636,6 +760,7 @@ const Wettziehen = () => {
             mass={0.6}
           />
           <P
+            fest
             n="saengerin"
             blick="rechts"
             x={480}
@@ -643,6 +768,7 @@ const Wettziehen = () => {
             pose={seite(greift({ unterarm_fern: 44 + sie * 0.5 }), { ...MIES, auf: 0.3 })}
           />
           <P
+            fest
             n="sickelzahn"
             blick="links"
             x={1450}
@@ -775,6 +901,7 @@ const MerktMan = () => (
   <Blick x={940} y={520} hoehe={560}>
     <Saal>
       <Kopf
+        fest
         n="gitarrist"
         gross={1150}
         x={960}
@@ -1118,7 +1245,7 @@ const Letzter = () => (
     y={1230}
     mitte={1230}
     platz={9}
-    hub={heraus(useLage(), 1.75, 70)}
+    hub={heraus(useLage(), 0.45, 70)}
   />
 );
 const Schwarz = () => <Nacht />;
@@ -1850,4 +1977,5 @@ export const SZENEN = [
     ],
   },
 ];
+export const ZWISCHENBILDER = { ...AUSGESTECKT, zwischen: Zwischen };
 export const BILDER = SZENEN.flatMap(({ bilder }) => bilder.map(([, Bild]) => Bild));

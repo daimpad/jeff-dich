@@ -6,7 +6,7 @@ Verbindlich für Bilder, Figuren, Szenen, Clips, Stimmen und Webseite. Hier steh
 - **Ändern:** nur nach ausdrücklicher Entscheidung. Die neue Regel ersetzt die alte, beide stehen nie nebeneinander.
 - **Unklar oder widersprüchlich:** nachfragen, nicht selbst auslegen. Vorschläge gehören nicht in diese Datei.
 
-Stand: 30.12.2026
+Stand: 31.12.2026
 
 ## 1. CI
 
@@ -94,10 +94,13 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 
 ## 5. Bewegung
 
-- Jede Bandfigur hat ihren eigenen Gang: aufrecht, nicht nach hinten gekippt, Knie wenig gewinkelt, Kopf ruhig, Arme locker.
+- **Clips sind überdrehte, lustige Comicfilme, nicht gewollt natürlich.** Arme und Beine springen schnell und hart von Haltung zu Haltung,
+  nicht weich. Figuren dürfen hektisch gehen und agieren. Maßstab ist Entwurf A vom 31.12.2026 ([`film/src/zackig.jsx`](film/src/zackig.jsx)).
+- Die Muffs behalten ihre Bewegungen genau so, wie sie sind.
+- Wo jemand ruhig geht, hat jede Bandfigur ihren eigenen Gang: aufrecht, nicht nach hinten gekippt, Knie wenig gewinkelt, Kopf ruhig, Arme locker.
 - Bewegungen dürfen je Person leicht verschieden sein, natürliche Verschiedenheit ist erwünscht.
 - Stampfen und Grooven nur in bestimmten Szenen.
-- Beim Sprechen kleine, subtile Mundbewegungen.
+- Beim Sprechen springt der Mund in Clips deutlich mit; auf der Webseite bleiben die Mundbewegungen klein und subtil.
 - Räume bewegen sich ruhig, so wie in der jetzigen Fassung.
 
 ## 6. Clips und Storys
@@ -128,6 +131,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Rampen, Hublift und Rollstuhlpodest sind zurückgestellt und erscheinen in keinem Bild, bis neu entschieden wird.
   Die Rollstuhlplätze im Kino und das Rollstuhlzeichen an der Bushaltestelle bleiben.
 - In Clips keine Shirts mit politischen Parolen.
+- Schnitte kommen schnell, im Schnitt etwa alle ein bis eineinhalb Sekunden. Vor einem Gag darf ein Bild kurz stehen.
 - Kamera: Perspektive und Einstellungsgröße wechseln regelmäßig und sinnvoll, damit es aufregend bleibt: Totale, Halbtotale, Nahaufnahme,
   Schuss und Gegenschuss, Blick von der Seite oder von hinten, Zoom hinein und hinaus, Schnitte aufs Licht. Nicht durchgehend Halbtotale.
   Figuren nicht ständig in ganzer Größe zeigen: Auch nur ein Ausschnitt eines Gesichts, eine Hand oder ein Gegenstand füllt das Bild.
@@ -179,6 +183,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Unter jeder Szene liegt ein leises Hintergrundgeräusch, das zum Ort passt: nachts am ruhigsten und mit Grillen, auf dem Festivalgelände leise,
   in der Stadt etwas mehr, in der Kneipe etwas lauter.
 - Die Stimmen kommen auch auf dem Handy klar heraus. Außer beim Konzert und in der Kneipe bleibt alles andere deutlich leiser als sie.
+- Jede Aktion im Bild hat ihr eigenes Geräusch.
 - Bei Gags, kurz davor oder kurz danach darf Stille herrschen.
 - Bestätigte Aufnahmen wiederverwenden. Neue Sätze zuerst mit kostenloser Leitspur planen.
 
@@ -188,3 +193,4 @@ Offene Punkte hier sammeln; bis zur Entscheidung nicht als Regel behandeln und n
 
 - Spricht der Muff „Und ich?“ im Abspann ebenfalls mit der neuen Comicstimme, oder bleibt dort die eingesprochene Aufnahme?
   Vorläufig läuft dort die neue Comicstimme, die Aufnahme bleibt aufbewahrt.
+- Bleiben Hintergrundgeräusch und Musik in den schnellen Fassungen der Clips stumm? Im nächsten Entwurf sind sie es, danach entscheidet Damian.
