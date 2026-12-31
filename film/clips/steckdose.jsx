@@ -10,10 +10,10 @@ export const dauer = PLAN.n / 30;
 
 /**
  * Ein Schnitt. Eine Zahl in `bild` ist eine Einstellung aus BILDER: Ihre Zeit läuft ab `start` durch, auch wenn
- * dazwischen etwas anderes zu sehen ist (t0: späterer Einstieg, tempo: Zeitraffer). Ein Name ist ein Zwischenbild ab null.
+ * dazwischen etwas anderes zu sehen ist (t0: späterer Einstieg, tempo: Zeitraffer, ruhe: Zuhörer stehen still). Ein Name ist ein Zwischenbild ab null.
  */
 function Schnitt({ schnitt }) {
-  const { bild, ab, n, start, laenge, t0 = 0, tempo = 1, kamera, ...mehr } = schnitt;
+  const { bild, ab, n, start, laenge, t0 = 0, tempo = 1, kamera, ruhe, ...mehr } = schnitt;
   const s = useSekunde();
   const eigen = typeof bild === 'string' || bild !== schnitt.szene;
   const Bild = ZWISCHENBILDER[bild] ?? BILDER[bild - 1];
@@ -24,6 +24,7 @@ function Schnitt({ schnitt }) {
       t={zeit(ab / 30 + s)}
       dauer={((eigen ? n : laenge) / 30) * tempo + t0}
       kamera={kamera}
+      ruhe={ruhe}
       saetze={PLAN.saetze
         .filter(([, , von, bis]) => bis > start / 30 && von < (start + laenge) / 30)
         .map(([wer, text, von, bis]) => [0, wer, text, zeit(von), zeit(bis)])}
