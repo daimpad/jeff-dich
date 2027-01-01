@@ -17,7 +17,9 @@ import { LEUTE } from '../Menge.jsx';
 import { FLUSEN_BREIT, Zerstieben } from '../Muff.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Terminbild } from '../Terminbild.jsx';
+import { Wurf } from '../klo-vier/papier.jsx';
 import { Ort } from '../danke-fuers-holz/helfer.jsx';
+import { PapierF } from './aus-papier.jsx';
 import { Butterbrot } from './brot.jsx';
 import { Gegenblick, Hinterbuehne, Seitblick } from './kulissen.jsx';
 import { Laecheln } from './laecheln.jsx';
@@ -46,6 +48,7 @@ const Grossaufnahme = createContext(false);
  */
 function ausschnitt({ t, dauer, schnitte }, hochkant, bild) {
   const liste = schnitte?.[hochkant ? 'hoch' : 'quer'] ?? [[0]];
+  if (schnitte?.fest) return { ...schnitte.fest, weit: schnitte.fest.hoehe };
   const i = Math.max(
     0,
     liste.findLastIndex(([ab]) => t >= ab),
@@ -141,6 +144,14 @@ export const F = ({
   const seite = blick === 'links' || blick === 'rechts';
   const haltung =
     typeof pose === 'string' ? (seite ? poseFuer(n, pose) : poseFuerFrontal(n, pose)) : pose;
+  if (film.papier)
+    return (
+      <PapierF
+        {...{ n, x, y, blick, haltung, film, publikum, laune, ...mehr }}
+        haende={!ohneHaende}
+        hoehe={hoeheVon(n, basis)}
+      />
+    );
   return (
     <Figur
       name={n}
@@ -159,10 +170,16 @@ export const F = ({
 };
 /** Kuh im selben Licht wie die Figuren daneben: feiner Strich, Tagfarben, Lichtrand und Schlagschatten. */
 const Kuh = ({ x, y, mass = 0.98, licht = SAAL }) => {
-  const { t, takt } = useFilm();
+  const { t, takt, papier } = useFilm();
   // Sie wippt gemächlich mit, die Hufe bleiben stehen
   const wippt = takt ? 0.018 * Math.abs(Math.sin((t * Math.PI) / takt)) : 0.006 * Math.sin(t * 1.8);
   const id = `kuh${useId().replace(/\W/g, '')}`;
+  if (papier)
+    return (
+      <Wurf zoom={papier.zoom} kante>
+        <Element name="kuh-fein" zeit="tag" x={x} y={y} mass={mass} />
+      </Wurf>
+    );
   // Der Lichtfilter rechnet in den Einheiten der Figuren
   const q = (mass / 0.98) * (330 / EINHEITEN);
   const [links, oben, breite, hoehe] = [-175, -240, 345, 250].map((v) => (v * mass) / q);
@@ -1588,9 +1605,9 @@ const AuftrittPfau = () => (
 );
 /** Er spricht, ohne das Lächeln loszulassen: Nur der Kiefer geht mit. */
 const Laechelt = () => {
-  const { film, t, spur } = useFilm();
+  const { film, uhr, spur } = useFilm();
   if (!film) return <Laecheln />;
-  const auf = mundBei(spur('sickelzahn'), t).auf ?? 0;
+  const auf = mundBei(spur('sickelzahn'), uhr).auf ?? 0;
   return (
     <div
       style={{
