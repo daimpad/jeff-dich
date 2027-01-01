@@ -6,7 +6,7 @@ Verbindlich für Bilder, Figuren, Szenen, Clips, Stimmen und Webseite. Hier steh
 - **Ändern:** nur nach ausdrücklicher Entscheidung. Die neue Regel ersetzt die alte, beide stehen nie nebeneinander.
 - **Unklar oder widersprüchlich:** nachfragen, nicht selbst auslegen. Vorschläge gehören nicht in diese Datei.
 
-Stand: 31.12.2026
+Stand: 1.1.2027
 
 ## 1. CI
 
@@ -36,6 +36,9 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 
 - Stil „Metal-Plattencover“ für alle Landschaften, Räume und Gegenstände: dunkle Grün- und Petroltöne, Glut als Akzent.
 - Rau und wie von Hand gezeichnet, nicht geometrisch. Nicht kindlich, nicht quietschbunt.
+- **Clips sehen aus wie Scherenschnitt:** farbige Papierlagen mit heller Schnittkante und hartem Schlagschatten, Kulissen mit geraden
+  Schnitten, Figuren in flachen Farben ohne schwarze Umrisse. Keine schwarzen Silhouetten, die Gesichter bleiben erkennbar.
+  Muster: [`film/clips/scherenschnitt.jsx`](film/clips/scherenschnitt.jsx), Bausteine: [`film/src/scherenschnitt.jsx`](film/src/scherenschnitt.jsx).
 - Kontraste statt Halbtransparenzen: Flächen sind deckend. Licht und Schatten entstehen durch klar abgesetzte Farbtöne, nicht durch
   durchscheinende Flächen oder einen Lichtschein. Ausnahmen wie das Bühnenlicht sind möglich, sonst sparsam bis gar nicht.
 - Gegenstände mit wenigen großen statt vielen kleinteiligen Texturen. Schatten sind ein dunklerer Ton des Materials mit ruhiger Kante,
@@ -89,20 +92,20 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Autoprolls, Mofa-Fahrer und Zweier-Gang gibt es wie die Band aus allen Perspektiven, dazu in Varianten.
 - Historische Figuren sind historisch korrekt und immer behutsam dargestellt.
   Beim Festival erscheinen sie wie eine alte Fotografie: Braun- und Cremetöne mit goldenem Schein, fest auf dem Boden, kein Spuk.
-- Figuren stehen immer im Licht ihrer Szene. Form, Gesicht und Farben bleiben dabei unverändert.
+- Figuren stehen immer im Licht ihrer Szene, außer im Scherenschnitt, dort sind die Farben flach. Form, Gesicht und Farben bleiben dabei unverändert.
 - Figuren stehen auf einer sichtbaren Fläche: auf dem Weg, auf dem Boden, auf der Bühne. Niemand schwebt.
 
 ## 5. Bewegung
 
-- **Clips sind überdrehte, lustige Comicfilme, nicht gewollt natürlich.** Arme und Beine springen schnell und hart von Haltung zu Haltung,
-  nicht weich. Figuren dürfen hektisch gehen und agieren. Maßstab ist Entwurf A vom 31.12.2026 ([`film/src/zackig.jsx`](film/src/zackig.jsx)).
+- **Clips sind lustige Comicfilme mit sparsamer Bewegung.** Figuren wackeln nicht: Körper und Kopf stehen still, wenn die Handlung nichts
+  anderes verlangt. Mund, Augen und Brauen wechseln, Dinge bewegen sich in wenigen harten Stufen. Die Kamera steht, den Ausschnitt wechselt der Schnitt.
 - Die Muffs behalten ihre Bewegungen genau so, wie sie sind.
 - Wo jemand ruhig geht, hat jede Bandfigur ihren eigenen Gang: aufrecht, nicht nach hinten gekippt, Knie wenig gewinkelt, Kopf ruhig, Arme locker.
 - Bewegungen dürfen je Person leicht verschieden sein, natürliche Verschiedenheit ist erwünscht.
 - Stampfen und Grooven nur in bestimmten Szenen.
 - Die Leute im Publikum hüpfen nicht, das gilt für alle Filme. Sie winken ungleichmäßig, mal mit beiden Armen, mal mit einem,
   nicht alle gleich und nicht gleich stark, manche gar nicht. Alle haben eine lebendige Mimik ([`film/src/publikum.js`](film/src/publikum.js)).
-- Beim Sprechen springt der Mund in Clips deutlich mit; auf der Webseite bleiben die Mundbewegungen klein und subtil.
+- Beim Sprechen wechselt der Mund in Clips deutlich die Form, besonders in Nahaufnahmen; auf der Webseite bleiben die Mundbewegungen klein und subtil.
 - Räume bewegen sich ruhig, so wie in der jetzigen Fassung.
 
 ## 6. Clips und Storys
@@ -134,9 +137,9 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Rampen, Hublift und Rollstuhlpodest sind zurückgestellt und erscheinen in keinem Bild, bis neu entschieden wird.
   Die Rollstuhlplätze im Kino und das Rollstuhlzeichen an der Bushaltestelle bleiben.
 - In Clips keine Shirts mit politischen Parolen.
-- Schnitte kommen schnell, im Schnitt etwa alle ein bis eineinhalb Sekunden. Vor einem Gag darf ein Bild kurz stehen.
+- Schnitte: etwa 2,5 Sekunden je Einstellung, wo grafisch viel passiert, bis zu 4 Sekunden, wenn gesprochen wird.
 - Kamera: Perspektive und Einstellungsgröße wechseln regelmäßig und sinnvoll, damit es aufregend bleibt: Totale, Halbtotale, Nahaufnahme,
-  Schuss und Gegenschuss, Blick von der Seite oder von hinten, Zoom hinein und hinaus, Schnitte aufs Licht. Nicht durchgehend Halbtotale.
+  Schuss und Gegenschuss, Blick von der Seite oder von hinten, Schnitte aufs Licht. Nicht durchgehend Halbtotale.
   Figuren nicht ständig in ganzer Größe zeigen: Auch nur ein Ausschnitt eines Gesichts, eine Hand oder ein Gegenstand füllt das Bild.
   Jede Einstellung zeigt etwas Bestimmtes, nicht immer alles; Größe und Position wechseln von Schnitt zu Schnitt. Das gilt für alle Clips.
 - Wer miteinander spricht, ist einander zugewandt und spielt nicht zum Publikum.
@@ -186,7 +189,7 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Unter jeder Szene liegt ein leises Hintergrundgeräusch, das zum Ort passt: nachts am ruhigsten und mit Grillen, auf dem Festivalgelände leise,
   in der Stadt etwas mehr, in der Kneipe etwas lauter.
 - Die Stimmen kommen auch auf dem Handy klar heraus. Außer beim Konzert und in der Kneipe bleibt alles andere deutlich leiser als sie.
-- Jede Aktion im Bild hat ihr eigenes Geräusch.
+- Jede Aktion im Bild hat ihr eigenes Geräusch. Gesten und Reden bekommen keines, die Figuren machen keine komischen Geräusche.
 - Bei Gags, kurz davor oder kurz danach darf Stille herrschen.
 - Bestätigte Aufnahmen wiederverwenden. Neue Sätze zuerst mit kostenloser Leitspur planen.
 

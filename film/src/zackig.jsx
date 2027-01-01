@@ -4,7 +4,7 @@ import { Staub } from './Staub.jsx';
 import { useLage } from './weltstadt/lage.jsx';
 
 /*
- * Tempo der Clips (REGELN.md, Abschnitt 5): Figuren springen hart von Haltung zu Haltung, statt weich zu gleiten.
+ * Frühere Fassung, nur noch für „Eine Steckdose“ (neu: scherenschnitt.jsx): Figuren springen hart von Haltung zu Haltung, statt weich zu gleiten.
  * Alles hängt an der Sekunde t aus useLage(). Angesehen und gewählt als „Entwurf A“ am 31.12.2026.
  */
 /** So lange steht eine Haltung, in Sekunden */
