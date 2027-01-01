@@ -541,6 +541,9 @@ export const Leitung = ({ d, farbe, breite = 62, muffen = [] }) => (
       d={d}
       stroke={ton(farbe, L, 0.42)}
       strokeWidth={breite * 0.36}
+      // Der Schatten endet kurz vor dem Rohr, sonst schaut er unten heraus
+      pathLength={100}
+      strokeDasharray="97 9"
       transform={`translate(${breite * 0.26} ${breite * 0.2})`}
     />
     <path

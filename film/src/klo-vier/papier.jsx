@@ -1,0 +1,100 @@
+import { useContext, useLayoutEffect, useRef } from 'react';
+import { useCurrentFrame } from 'remotion';
+import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
+import { lautspur } from '../../../shared/brand/figuren/rigs/mimik.js';
+import { Figur } from '../Figur.jsx';
+import { ausPapier, papiermund } from '../scherenschnitt.jsx';
+import { F } from '../musikwettbewerb/bilder.jsx';
+import { Spiel } from './spiel.jsx';
+import { KANTE, WURF, schneide } from './schere.js';
+
+/* „Klo vier“ als Scherenschnitt: dieselben Bilder wie im Film, aus Papier geschnitten */
+
+/** Kante und Schlagschatten in Bildpunkten, gleich stark bei jedem Ausschnitt */
+const wurf = (zoom, weit = 7) =>
+  `drop-shadow(${weit / zoom}px ${(weit * 1.25) / zoom}px 0 ${WURF})`;
+const saum = (zoom) =>
+  [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ]
+    .map(([x, y]) => `drop-shadow(${(1.5 * x) / zoom}px ${(1.5 * y) / zoom}px 0 ${KANTE})`)
+    .join(' ');
+export const Wurf = ({ zoom, kante, children }) => (
+  <div
+    style={{
+      position: 'absolute',
+      inset: 0,
+      filter: kante ? `${saum(zoom)} ${wurf(zoom)}` : wurf(zoom),
+    }}
+  >
+    {children}
+  </div>
+);
+
+/** Schneidet nach jedem Bild zu, was React gezeichnet hat. Fertige Dateien und Figuren sind schon aus Papier. */
+export const Schere = ({ children }) => {
+  const huelle = useRef(null);
+  useCurrentFrame();
+  useLayoutEffect(() => {
+    for (const e of huelle.current.querySelectorAll('path,rect,circle,ellipse'))
+      if (!e.closest('[data-fertig],clipPath,mask,defs,symbol')) schneide(e);
+  });
+  return (
+    <div ref={huelle} style={{ position: 'absolute', inset: 0 }}>
+      {children}
+    </div>
+  );
+};
+
+const FORM = { a: 'weit', e: 'breit', i: 'breit', s: 'breit', o: 'rund', u: 'rund', sch: 'rund' };
+/** Mundform eines Muffs nach dem Laut: weit, breit, rund, klein oder nichts bei geschlossenem Mund */
+export const muffmund = (wer, { t, saetze }) => {
+  const laut = saetze
+    .filter(([w, , von, bis]) => w === wer && t >= von && t < bis)
+    .flatMap(([, text, von, bis]) => lautspur(text, von, bis))
+    .find((l) => t >= l.von && t < l.bis)?.laut;
+  return !laut || laut === 'ruhe' || laut === 'm' ? undefined : (FORM[laut] ?? 'klein');
+};
+
+const kleide = (svg) => ausPapier(svg).replace('<svg ', '<svg data-fertig="" ');
+const zahl = (n) => [...n].reduce((s, z) => (s * 31 + z.charCodeAt(0)) % 997, 7) / 100;
+
+/** Figur aus Papier: Der Körper steht, es wechseln Mund, Lid und beim Sprechen die Brauen */
+export const AusPapier = ({ n, blick = 'vorn', basis, pose = {}, papier, wer, ...mehr }) => {
+  const { t, saetze, zoom } = papier;
+  const seite = blick === 'links' || blick === 'rechts';
+  const redet = saetze.some(([w, , von, bis]) => w === wer && t >= von && t < bis);
+  const gesicht = { ...pose.gesicht };
+  // Von der Seite ist vom Mund wenig zu sehen, darum geht er dort weiter auf
+  const weit = (n === 'oma' ? 2.5 : 2.2) * (seite ? 1.7 : 1);
+  if (saetze.some(([w, , von, bis]) => w === wer && t >= von - 2 && t < bis + 2))
+    Object.assign(gesicht, { auf: 0, rund: 0 }, papiermund(wer, t, saetze, weit));
+  if (redet && Math.floor(t / 0.7) % 2) gesicht.braue = (gesicht.braue ?? 0) + 0.35;
+  if ((t * 0.31 + zahl(n)) % 1 < 0.045) gesicht.lid = 1;
+  return (
+    <Wurf zoom={zoom} kante>
+      <Figur
+        name={n}
+        ansicht={seite ? 'seite' : blick}
+        nach={seite ? blick : undefined}
+        hoehe={hoeheVon(n, basis)}
+        pose={blick === 'hinten' ? pose : { ...pose, gesicht }}
+        frei
+        kleide={kleide}
+        {...mehr}
+      />
+    </Wurf>
+  );
+};
+/** Figur im gerade laufenden Stil, für Bilder ohne P */
+export const Mensch = ({ n, ...mehr }) => {
+  const { papier } = useContext(Spiel);
+  return papier ? (
+    <AusPapier n={n} {...mehr} papier={papier} licht={undefined} />
+  ) : (
+    <F n={n} {...mehr} />
+  );
+};

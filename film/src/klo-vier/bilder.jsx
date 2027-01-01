@@ -38,6 +38,7 @@ import { BM, Breit, KM, Klein } from './muffs.jsx';
 import { Ruck, TauschAnfang, TauschEnde, Wirbel } from './rohrtausch.jsx';
 import { Globus, ImRohr } from './weltkugel.jsx';
 import { Cockpit, Zittern } from './cockpit.jsx';
+import { AusPapier } from './papier.jsx';
 import * as R from './requisiten.jsx';
 import { Rutsche } from './rutsche.jsx';
 import { GAST, Fahrt, fall, huepf, lebt, tuer, tuerZu, useHoch, useSpiel } from './spiel.jsx';
@@ -58,8 +59,9 @@ const ROLLE = {
 
 // Das Maß der Figuren hat oben Luft, daher der Zuschlag: So reichen Erwachsene bis über den Riegel der Tür
 export const P = ({ basis = 345, pose, ...props }) => {
-  const { t, mund, spricht } = useSpiel();
+  const { t, mund, spricht, papier } = useSpiel();
   const wer = ROLLE[props.n];
+  if (papier) return <AusPapier {...props} {...{ papier, pose, wer }} basis={basis * 1.22} />;
   return (
     <F
       licht={TAG}
@@ -484,7 +486,7 @@ const HineinVier = () => {
   );
 };
 const Plopp = () => {
-  const { t } = useSpiel();
+  const { t, papier } = useSpiel();
   return (
     <Fahrt
       quer={[
@@ -497,7 +499,15 @@ const Plopp = () => {
       ]}
     >
       <Kloplatz offen={{ 4: ['leer', tuer(t, 0.55, 0.5)] }}>
-        <Knall ab={0.35} bis={1.7} text="Plopp" x={KX(4) - 66} y={458} dreh={-8} groesse={38} />
+        <Knall
+          ab={papier ? 0.8 : 0.35}
+          bis={papier ? 2 : 1.7}
+          text="Plopp"
+          x={KX(4) - 66}
+          y={458}
+          dreh={-8}
+          groesse={38}
+        />
       </Kloplatz>
     </Fahrt>
   );

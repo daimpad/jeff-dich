@@ -5,7 +5,10 @@ import { klemme, stufe } from '../danke-fuers-holz/helfer.jsx';
 
 /* Bewegung in den Einstellungen: alles aus der Sekunde seit Beginn der Einstellung gerechnet */
 
-/** saetze: [{ wer, von, bis, echt }] der laufenden Einstellung, mal: Durchgang bei wiederkehrenden Bildern */
+/**
+ * saetze: [{ wer, von, bis, echt }] der laufenden Einstellung, mal: Durchgang bei wiederkehrenden Bildern.
+ * papier: im Scherenschnitt { t, saetze: [[wer, Text, von, bis]], zoom } auf der Uhr des Films; das Bild steht, nur der Mund läuft.
+ */
 export const Spiel = createContext({ saetze: [], mal: 3 });
 
 const SILBE = 0.19;
@@ -15,21 +18,26 @@ export const GAST = 'buerger-1';
 
 /** t: Sekunde, mal: Durchgang, spricht(wer): kommt zu Wort?, mund(wer): Öffnung 0 bis 1, satz(i): Beginn des Satzes i */
 export function useSpiel() {
-  const { saetze, mal } = useContext(Spiel);
-  const t = useSekunde();
+  const { saetze: geplant, mal, papier } = useContext(Spiel);
+  const sekunde = useSekunde();
+  // Im Scherenschnitt zählt für den Mund die Uhr des Films, für alles andere die des Bildes
+  const saetze = papier ? papier.saetze.map(([wer, , von, bis]) => ({ wer, von, bis })) : geplant;
+  const uhr = papier ? papier.t : sekunde;
   return {
-    t,
+    t: sekunde,
+    uhr,
+    papier,
     mal,
     spricht: (wer) => saetze.some((s) => s.wer === wer),
     mund: (wer) => {
-      const s = saetze.find((a) => a.wer === wer && t >= a.von && t < a.bis);
+      const s = saetze.find((a) => a.wer === wer && uhr >= a.von && uhr < a.bis);
       if (!s) return 0;
       const n = Math.max(1, Math.round((s.echt ?? s.bis - s.von) / SILBE));
-      const u = ((t - s.von) / (s.bis - s.von)) * n;
+      const u = ((uhr - s.von) / (s.bis - s.von)) * n;
       // Silben sind verschieden stark, sonst klappert der Mund wie ein Metronom
       return Math.abs(Math.sin(u * Math.PI)) ** 0.7 * (0.72 + 0.28 * Math.sin(Math.floor(u) * 2.4));
     },
-    satz: (i) => saetze[i]?.von ?? 0,
+    satz: (i) => geplant[i]?.von ?? 0,
   };
 }
 

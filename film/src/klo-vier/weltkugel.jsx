@@ -1,8 +1,8 @@
 import { Flaeche, feder, klemme, mische, stufe } from '../danke-fuers-holz/helfer.jsx';
-import { F } from '../musikwettbewerb/bilder.jsx';
 import { Kabine, Leitung, ROHRFARBE } from './kulissen.jsx';
 import { Breit, Klein } from './muffs.jsx';
 import { Poempel } from './rohrtausch.jsx';
+import { Mensch } from './papier.jsx';
 import * as R from './requisiten.jsx';
 import { GAST, Fahrt, useHoch, useSpiel } from './spiel.jsx';
 
@@ -744,7 +744,7 @@ const Reisender = ({ n, ort: [x, y, , f], dreh }) => (
         transform: `rotate(${dreh}deg)`,
       }}
     >
-      <F n={n} licht="steiningen_tag" x={x} y={y + 44 * f} basis={98 * f} frei pose={{}} />
+      <Mensch n={n} licht="steiningen_tag" x={x} y={y + 44 * f} basis={98 * f} frei pose={{}} />
     </div>
   </>
 );
@@ -1008,7 +1008,7 @@ export const ImRohr = () => {
           transform: `rotate(${-38 + 26 * Math.sin(t * 2)}deg)`,
         }}
       >
-        <F
+        <Mensch
           n={GAST}
           frei
           licht="steiningen_tag"
