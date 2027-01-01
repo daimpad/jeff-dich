@@ -1,5 +1,6 @@
 /*
- * Schneidet im fertigen Bündel die Muffs, Steiningen und die Dinge der Bibliothek als Papier zu (Scherenschnitt von „Klo vier“).
+ * Schneidet im fertigen Bündel die Muffs, die Orte und die Dinge der Bibliothek als Papier zu (Scherenschnitt von „Klo vier“ und
+ * „Musikwettbewerb“).
  * Aufruf: node papierdateien.mjs <Bündel> [Browser]. Die Dateien in shared/brand bleiben unverändert.
  */
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,7 +10,8 @@ import { openBrowser } from '@remotion/renderer';
 const [buendel, browserExecutable] = process.argv.slice(2);
 const ordner = join(buendel, 'public');
 const DINGE =
-  /^(biergarnitur|hufeisen|kaffeekanne|lavalampe|tasse|treckerreifen|trompete|klopapier|fischgraete|ente|badelatschen|gummihuhn|kassette)[_.]/;
+  /^(biergarnitur|hufeisen|kaffeekanne|lavalampe|tasse|treckerreifen|trompete|klopapier|fischgraete|ente|badelatschen|gummihuhn|kassette|tampon|bassdrum|bierkrug|kuh-fein|dorfhund)[_.]/;
+const RAEUME = /^(kneipe|dorfgemeinschaftshaus)_nacht$|^bushaltestelle_(nacht|tag)$/;
 const MUENDER = {
   weit: '1.05 1.4',
   breit: '1.2 0.6',
@@ -25,6 +27,10 @@ const liste = [
   ...['figuren/muff', 'figuren/breider-muff'].flatMap((p) => svgs(p).map((f) => [f, 'muff'])),
   ...svgs('umgebungen/landschaften', /^steiningen_(tag|nacht)\.svg$/).map((f) => [f, 'ding']),
   ...svgs('bibliothek', DINGE).map((f) => [f, 'ding']),
+  ...['raeume', 'landschaften', 'ebenen']
+    .flatMap((p) => svgs(`umgebungen/${p}`))
+    .filter((f) => f.split(/[/.]/).some((teil) => RAEUME.test(teil)))
+    .map((f) => [f, 'ding']),
 ];
 // Beide Module als ein Skript für den Browser
 const quelle = ['schere.js', 'arten.js']
