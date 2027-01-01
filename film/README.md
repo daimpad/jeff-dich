@@ -83,9 +83,21 @@ das, bitte die Bedingungen erneut prüfen.
 Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Folge vor der Stille in `film.jsx`. `zeiten.json` und die Schnittzeiten rechnet
 `ton-final/plan.py` in der Projektablage aus den Längen der Aufnahmen, `zeiten.json` nicht von Hand ändern.
 
-## Tempo der Clips
+## Scherenschnitt
 
-`src/zackig.jsx` enthält die springenden Bewegungen (Regel: REGELN.md, Abschnitt 5): `Zackig` springt von Haltung zu Haltung, kippt und
+Stil aller neuen Clips (Regel: REGELN.md, Abschnitte 3, 5 und 6). `src/scherenschnitt.jsx` enthält die Bausteine, `clips/scherenschnitt.jsx` ist
+das gewählte Muster:
+
+- `Papierfilter` einmal in den Clip stellen, sonst wirken die Papierfilter nicht.
+- `PapierFigur` ist `Figur` aus Papier für alle Figuren und Ansichten; `t` und `saetze` tauschen die Mundformen.
+- `Lage` macht aus allem anderen ein Blatt, etwa aus einem Muff oder einem Element. `Blatt` und `papier()` gelten für eigene SVG-Flächen.
+- `tanne`, `scheibe`, `eckig` zeichnen Kulissen mit geraden Schnitten.
+
+## Frühere Fassung: springende Bewegung
+
+`Zackig` nur noch für die bestehende Fassung von „Eine Steckdose“, nicht für neue Clips.
+
+`src/zackig.jsx` enthält die springenden Bewegungen: `Zackig` springt von Haltung zu Haltung, kippt und
 hüpft, `Rennt` rennt mit Staub. Beide lesen die Zeit aus `MitLage`.
 
 ## Eine Steckdose
