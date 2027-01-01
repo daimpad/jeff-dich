@@ -1,0 +1,60 @@
+/*
+ * Schneidet im fertigen Bündel die Muffs, Steiningen und die Dinge der Bibliothek als Papier zu (Scherenschnitt von „Klo vier“).
+ * Aufruf: node papierdateien.mjs <Bündel> [Browser]. Die Dateien in shared/brand bleiben unverändert.
+ */
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { openBrowser } from '@remotion/renderer';
+
+const [buendel, browserExecutable] = process.argv.slice(2);
+const ordner = join(buendel, 'public');
+const DINGE =
+  /^(biergarnitur|hufeisen|kaffeekanne|lavalampe|tasse|treckerreifen|trompete|klopapier|fischgraete|ente|badelatschen|gummihuhn|kassette)[_.]/;
+const MUENDER = {
+  weit: '1.05 1.4',
+  breit: '1.2 0.6',
+  rund: '0.55 1.05',
+  klein: '0.75 0.45',
+  zu: '0.9 0.13',
+};
+const svgs = (pfad, muster = /./) =>
+  readdirSync(join(ordner, pfad), { recursive: true })
+    .filter((f) => f.endsWith('.svg') && muster.test(f.split('/').at(-1)))
+    .map((f) => join(ordner, pfad, f));
+const liste = [
+  ...['figuren/muff', 'figuren/breider-muff'].flatMap((p) => svgs(p).map((f) => [f, 'muff'])),
+  ...svgs('umgebungen/landschaften', /^steiningen_(tag|nacht)\.svg$/).map((f) => [f, 'ding']),
+  ...svgs('bibliothek', DINGE).map((f) => [f, 'ding']),
+];
+// Beide Module als ein Skript für den Browser
+const quelle = ['schere.js', 'arten.js']
+  .map((f) => readFileSync(new URL(`src/klo-vier/${f}`, import.meta.url), 'utf8'))
+  .join('\n')
+  .replace(/^import .*$/gm, '')
+  .replace(/^export /gm, '');
+const browser = await openBrowser('chrome', { browserExecutable });
+const seite = await browser.newPage({ context: () => null, logLevel: 'error', indent: false });
+const skript = join(ordner, 'papier.html');
+writeFileSync(
+  skript,
+  `<!doctype html><meta charset="utf8"><body><script>${quelle}\nwindow.alsPapier = alsPapier;</script>`,
+);
+await seite.goto({ url: `file://${skript}`, timeout: 30000 });
+let neu = 0;
+for (const [datei, art] of liste) {
+  const text = readFileSync(datei, 'utf8');
+  if (text.includes('data-fertig')) continue;
+  const papier = await seite.evaluate((t, a) => globalThis.alsPapier(t, a), text, art);
+  writeFileSync(datei, papier);
+  // Ausgetauschte Münder für die halben Ansichten, ausgewählt in muffs.jsx
+  if (/\/meckert_(halb|seite)_/.test(datei))
+    for (const [form, mass] of Object.entries(MUENDER))
+      writeFileSync(
+        datei.replace('meckert_', `meckert-${form}_`),
+        papier.replace('<g data-teil="mund"', `<g transform="scale(${mass})" data-teil="mund"`),
+      );
+  neu += 1;
+}
+await browser.close({ silent: true });
+if (existsSync(skript)) rmSync(skript);
+console.log(`${neu} von ${liste.length} Zeichnungen zugeschnitten`);

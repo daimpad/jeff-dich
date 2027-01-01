@@ -2,6 +2,7 @@ import { AbsoluteFill, Freeze, Sequence } from 'remotion';
 import { useSekunde } from '../format.js';
 import { Untertitel } from '../Untertitel.jsx';
 import { SZENEN, TEILE } from './bilder.jsx';
+import * as BLICKE from './blicke.jsx';
 import { EINSTELLUNGEN } from './einstellungen.jsx';
 import SCHNITT from './schnitt.json';
 import { Ausschnitt, Spiel } from './spiel.jsx';
@@ -28,6 +29,10 @@ export const ABLAUF = ZEITEN.map(({ bild, saetze }) => {
     }),
   };
 });
+
+/** Bild mit seinen Sätzen, auch die Zwischenbilder aus blicke.jsx, die keine eigene Uhr haben */
+export const BILDER = (name) =>
+  ABLAUF.find((a) => a.bild === name) ?? { bild: name, Bild: BLICKE[name], saetze: [] };
 
 const LINIE = zeitlinie(ZEITEN, SCHNITT);
 if (LINIE.length !== EINSTELLUNGEN.length)
