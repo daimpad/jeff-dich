@@ -6,7 +6,7 @@ Verbindlich für Bilder, Figuren, Szenen, Clips, Stimmen und Webseite. Hier steh
 - **Ändern:** nur nach ausdrücklicher Entscheidung. Die neue Regel ersetzt die alte, beide stehen nie nebeneinander.
 - **Unklar oder widersprüchlich:** nachfragen, nicht selbst auslegen. Vorschläge gehören nicht in diese Datei.
 
-Stand: 1.1.2027
+Stand: 2.1.2027
 
 ## 1. CI
 
@@ -97,9 +97,13 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 
 ## 5. Bewegung
 
-- **Clips sind lustige Comicfilme mit sparsamer Bewegung.** Figuren wackeln nicht: Körper und Kopf stehen still, wenn die Handlung nichts
-  anderes verlangt. Mund, Augen und Brauen wechseln, Dinge bewegen sich in wenigen harten Stufen. Die Kamera steht, den Ausschnitt wechselt der Schnitt.
-- Die Muffs behalten ihre Bewegungen genau so, wie sie sind.
+- **Clips sind lustige Comicfilme, jede Bewegung hat einen Anlass.** Figuren wackeln nicht: Ohne Gefühl, Rede oder Handlung stehen Körper und
+  Kopf still. Bewegungen springen in wenigen harten Stufen. Die Kamera steht, den Ausschnitt wechselt der Schnitt.
+- **Mimik ist überzeichnet und übertrieben, sobald eine Figur etwas fühlt:** Glubschaugen beim Wundern und Überraschtsein, panisch die Hände
+  nach oben bei Aufregung. Der Normalzustand ist ein neutraler, doofer Blick.
+- **Alle Figuren gestikulieren deutlich:** Die Arme bewegen sich passend zur Stimmung und immer beim Sprechen.
+  Vorrat an Stimmungen und Gesten: [`stimmung.js`](shared/brand/figuren/rigs/stimmung.js).
+- Die Muffs bewegen sich nicht grundlos, auch nicht durch Atmen oder Wippen. Mit Anlass bewegen sie sich wie bisher.
 - Wo jemand ruhig geht, hat jede Bandfigur ihren eigenen Gang: aufrecht, nicht nach hinten gekippt, Knie wenig gewinkelt, Kopf ruhig, Arme locker.
 - Bewegungen dürfen je Person leicht verschieden sein, natürliche Verschiedenheit ist erwünscht.
 - Stampfen und Grooven nur in bestimmten Szenen.

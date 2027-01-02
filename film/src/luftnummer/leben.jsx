@@ -117,8 +117,8 @@ export const MitMuff = ({ figur = 'muff', bild, tag, quetsch = 1, ...ort }) => {
         .replace(/^gaehnt/, 'gelangweilt')
         .replace(/^laut_./, 'mund_zu');
   }
-  const atem = film ? 1 + 0.012 * Math.sin(t * 2.2 + figur.length) + 0.05 * auf : 1;
+  const druck = film ? 1 + 0.05 * auf : 1;
   return (
-    <Muff figur={figur} bild={`${tag ? 'tag/' : ''}${zeigt}`} quetsch={quetsch * atem} {...ort} />
+    <Muff figur={figur} bild={`${tag ? 'tag/' : ''}${zeigt}`} quetsch={quetsch * druck} {...ort} />
   );
 };

@@ -84,14 +84,7 @@ export const Fussel = ({ figur = 'muff', bild, quetsch = 1, ...ort }) => {
   let zeigt = bild;
   if (auf > 0.3) zeigt = `meckert_${seite}`;
   else if (spricht) zeigt = bild.replace('meckert', 'beleidigt');
-  return (
-    <Muff
-      figur={figur}
-      bild={zeigt}
-      quetsch={quetsch * (1 + 0.014 * Math.sin(t * 2.2 + figur.length) + 0.05 * auf)}
-      {...ort}
-    />
-  );
+  return <Muff figur={figur} bild={zeigt} quetsch={quetsch * (1 + 0.05 * auf)} {...ort} />;
 };
 
 /** Geräuschwort: springt zu jeder seiner Zeiten auf, zittert kurz nach und bleibt bis zum Schnitt stehen */

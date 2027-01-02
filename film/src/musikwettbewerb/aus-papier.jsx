@@ -1,7 +1,7 @@
 import { random } from 'remotion';
 import { Figur } from '../Figur.jsx';
 import { Wurf } from '../klo-vier/papier.jsx';
-import { ausPapier, papiermund } from '../scherenschnitt.jsx';
+import { ausPapier, papiermund, papierspiel } from '../scherenschnitt.jsx';
 import { OHNE_HAENDE } from './nah.js';
 
 /*
@@ -84,7 +84,25 @@ function steht(n, haltung, film, { seite, blick, publikum, x }) {
   };
 }
 
-/** Wie F in bilder.jsx, aus Papier geschnitten */
+/** Haltung mit stimmung (rigs/stimmung.js, Zeiten auf der Uhr des Films): übertriebene Mimik und Gesten */
+const gespielt = (
+  n,
+  { stimmung, frei, mimik, ...pose },
+  { uhr, gespraech, wer },
+  { seite, blick },
+) =>
+  papierspiel(n, {
+    ...{
+      wer: wer[n],
+      t: uhr,
+      saetze: gespraech,
+      ansicht: seite ? 'seite' : blick,
+      weit: seite ? 3.7 : 2.2,
+    },
+    ...{ stimmung, frei, pose: { ...pose, gesicht: { ...MIMIK[mimik], ...pose.gesicht } } },
+  });
+
+/** Wie F in bilder.jsx, aus Papier geschnitten. haltung.stimmung schaltet Mimik und Gesten aus stimmung.js ein. */
 export const PapierF = ({ n, blick, haltung, film, publikum, haende, laune, ...figur }) => {
   const seite = blick === 'links' || blick === 'rechts';
   const lage = laune ? { ...film, laune } : film;
@@ -97,7 +115,9 @@ export const PapierF = ({ n, blick, haltung, film, publikum, haende, laune, ...f
         pose={
           typeof haltung === 'function'
             ? haltung
-            : steht(n, haltung, lage, { seite, blick, publikum, x: figur.x })
+            : haltung?.stimmung
+              ? gespielt(n, haltung, lage, { seite, blick })
+              : steht(n, haltung, lage, { seite, blick, publikum, x: figur.x })
         }
         kleide={haende ? fertig : ohneHaende}
         frei

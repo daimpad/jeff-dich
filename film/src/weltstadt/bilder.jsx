@@ -58,7 +58,7 @@ const MitMuff = ({ figur, wer, bild, tag = true, quetsch = 1, ...ort }) => {
     <Muff
       figur={figur}
       bild={`${tag ? 'tag/' : ''}${zeigt}`}
-      quetsch={quetsch * (film ? 1 + 0.012 * Math.sin(t * 2.2 + figur.length) + 0.05 * auf : 1)}
+      quetsch={quetsch * (film ? 1 + 0.05 * auf : 1)}
       {...ort}
     />
   );

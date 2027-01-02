@@ -13,7 +13,7 @@ const PAPIER = {
   [KM]: { weit: 'laut_a', breit: 'mund_i', rund: 'mund_u', klein: 'mund_n' },
   [BM]: { weit: 'mund_a', breit: 'mund_e', rund: 'mund_o', klein: 'mund_u' },
 };
-/** Muff mit Atem; zu: Miene zwischen den Silben, laute: Mundbilder von vorn; spricht er, wechselt der Mund je Silbe zwischen offen und zu, und der Körper geht mit */
+/** Muff, der ohne Anlass still sitzt; zu: Miene zwischen den Silben, laute: Mundbilder von vorn; spricht er, wechselt der Mund je Silbe zwischen offen und zu, und der Körper geht mit */
 const Wolle = ({ wer, bild, tag = true, quetsch = 1, zu, laute = LAUTE[wer], ...ort }) => {
   const { uhr: t, mund, papier } = useSpiel();
   const m = mund(wer);
@@ -28,9 +28,8 @@ const Wolle = ({ wer, bild, tag = true, quetsch = 1, zu, laute = LAUTE[wer], ...
       name = auf ? laute[Math.floor(t / 0.19) % laute.length] : zu ? `${zu}_vorn` : 'mund_zu';
     else name = `${auf ? 'meckert' : (zu ?? 'gelangweilt')}_${blick}`;
   }
-  const atem = 0.018 * Math.sin(t * (wer === KM ? 3.4 : 1.7));
   const muff = (
-    <Muff bild={`${tag ? 'tag/' : ''}${name}`} quetsch={quetsch * (1 + atem + 0.05 * m)} {...ort} />
+    <Muff bild={`${tag ? 'tag/' : ''}${name}`} quetsch={quetsch * (1 + 0.05 * m)} {...ort} />
   );
   return papier ? <Wurf zoom={papier.zoom}>{muff}</Wurf> : muff;
 };

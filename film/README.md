@@ -97,7 +97,10 @@ Ebenso „Musikwettbewerb“, erste Hälfte (`clips/musikwettbewerb-scherenschni
 ersetzt darin die Figuren.
 
 - `Papierfilter` einmal in den Clip stellen, sonst wirken die Papierfilter nicht.
-- `PapierFigur` ist `Figur` aus Papier für alle Figuren und Ansichten; `t` und `saetze` tauschen die Mundformen.
+- `PapierFigur` ist `Figur` aus Papier für alle Figuren und Ansichten; `t` und `saetze` tauschen die Mundformen und lassen sie gestikulieren.
+  `stimmung="panik"` oder `stimmung={[[0, 'neutral'], [1.2, 'staunen']]}` gibt übertriebene Mimik und Arme dazu, `frei={['links']}` lässt den
+  Arm in Ruhe, der etwas hält. Alle Stimmungen zeigt `clips/stimmungen.jsx`, sie stehen in `shared/brand/figuren/rigs/stimmung.js`.
+- In „Klo vier“ und „Musikwettbewerb“ steht `stimmung` (Zeiten auf der Uhr des Films) und `frei` in der Haltung der Figur.
 - `Lage` macht aus allem anderen ein Blatt, etwa aus einem Muff oder einem Element. `Blatt` und `papier()` gelten für eigene SVG-Flächen.
 - `tanne`, `scheibe`, `eckig` zeichnen Kulissen mit geraden Schnitten.
 

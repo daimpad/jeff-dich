@@ -112,13 +112,12 @@ const LIPPEN = {
     halb: { zu: 'gelangweilt', a: 'meckert', e: 'meckert', o: 'meckert' },
   },
 };
-/** Bild, Stauchung und Neigung eines Muffs: Er atmet und bewegt beim Sprechen den Mund */
+/** Bild, Stauchung und Neigung eines Muffs: Er sitzt ohne Anlass still und bewegt beim Sprechen den Mund */
 export function muffspiel(figur, bild, s) {
   if (!s.film || !bild) return { bild };
   const breit = figur === 'breider-muff';
   const { t } = s;
-  const atem = 1 + (breit ? 0.022 : 0.016) * Math.sin(t * (breit ? 1.9 : 3.1) + s.nummer);
-  if (bild === 'hinten') return { bild, quetsch: atem };
+  if (bild === 'hinten') return { bild };
   const satz = s.saetze.find((a) => a.wer === figur && t >= a.von && t < a.bis);
   const redet = s.saetze.some((a) => a.wer === figur);
   const [, seite] = bild.match(/_(halb_links|halb_rechts|seite_links|seite_rechts)$/) ?? [];
@@ -126,7 +125,7 @@ export function muffspiel(figur, bild, s) {
     // Wer im Bild noch zu Wort kommt, hat den Mund bis dahin zu
     const zu = redet && /^(meckert|laut)/.test(bild);
     const still = seite ? `beleidigt_${seite}` : 'beleidigt_vorn';
-    return { bild: zu ? still : bild, quetsch: atem };
+    return { bild: zu ? still : bild };
   }
   // Die Mundbilder wechseln zwölfmal in der Sekunde, wie von Hand gezeichnet
   const takt = Math.floor(t * 12) / 12 + s.nummer * 7.3;
@@ -138,7 +137,7 @@ export function muffspiel(figur, bild, s) {
     : (satz.text.includes('!') && lippen.ruf ? lippen.ruf : lippen.vorn)[laut];
   return {
     bild: name,
-    quetsch: atem * (1 + 0.05 * (g.auf ?? 0)),
+    quetsch: 1 + 0.05 * (g.auf ?? 0),
     dreh: breit ? 0 : 0.9 * Math.sin(t * 9),
   };
 }

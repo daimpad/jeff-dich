@@ -10,6 +10,7 @@
  *
  * Werte des Gesichts, 0 = Ruhe:
  *   lid, lid_links, lid_rechts    0 bis 1 geschlossen, bis -0.3 aufgerissen
+ *   glotz                         0 bis 1 Glubschaugen: Die Augen quellen rund hervor, die Pupillen werden klein
  *   unterlid                      0 bis 1, zum Beispiel beim Lächeln
  *   blick_x, blick_y              -1 bis 1, im Bild nach rechts und nach unten (Seite: x positiv = nach vorn)
  *   braue, braue_links, …_rechts  -1 bis 1 heben; zorn -1 bis 1 neigt die inneren Enden nach unten
@@ -69,12 +70,35 @@ function glatt(kurve, je = 4) {
 const zone = ([cx, cy], [rx, ry], x, y) =>
   1 - weich((Math.hypot((x - cx) / rx, (y - cy) / ry) - 0.45) / 0.55);
 
+/** Um Glubschaugen herum weichen Lidfalten und Schminke nach außen, sonst lägen sie quer über dem Auge. */
+function platzFuerAugen(mass, g) {
+  const glotz = klemme(g.glotz ?? 0, 0, 1);
+  if (!glotz) return () => [0, 0];
+  const umriss = (a) => {
+    const [xs, ys] = [0, 1].map((i) => [...a.oben, ...a.unten].map((p) => p[i]));
+    const [l, r, o, u] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    return [(l + r) / 2, (o + u) / 2, (r - l) / 2, (u - o) / 2];
+  };
+  const augen = Object.values(mass.augen ?? {}).map((a) => [umriss(a), umriss(glubsch(a, glotz))]);
+  return (x, y) => {
+    let [dx, dy] = [0, 0];
+    for (const [[cx, cy, rx, ry], [, , gx, gy]] of augen) {
+      const weg = Math.hypot((x - cx) / gx, (y - cy) / gy);
+      const w = 1 - weich((weg - 0.9) / 1.1);
+      if (!w) continue;
+      dx += 0.5 * w * (gx - rx) * klemme((x - cx) / rx, -1, 1);
+      dy += w * (gy - ry) * klemme((y - cy) / ry, -1, 1);
+    }
+    return [dx, dy];
+  };
+}
+
 /** Verschiebung jedes Punktes im Kopf. seite: -1 gehört zur Oberlippe, 1 zur Unterlippe, 0 nach Lage. */
 export function verformung(mass, g) {
   const { mund, brauen = {} } = mass;
+  const schub = platzFuerAugen(mass, g);
   return (x, y, seite = 0) => {
-    let dx = 0;
-    let dy = 0;
+    let [dx, dy] = schub(x, y);
     for (const [name, b] of Object.entries(brauen)) {
       const w = zone(b.mitte, b.radius, x, y);
       if (!w) continue;
@@ -170,8 +194,50 @@ function verformePfad(pfad, feld) {
   pfad.setAttribute('d', d + schluss);
 }
 
+/** Glubschauge: Die Öffnung wächst aus der gezeichneten Form zum runden Auge, um ihre Mitte. */
+function glubsch(auge, k) {
+  const [a, b] = [auge.oben[0][0], auge.oben[auge.oben.length - 1][0]];
+  const halb = (b - a) / 2;
+  const mx = (a + b) / 2;
+  const xs = Array.from({ length: 13 }, (_, i) => -Math.cos((Math.PI * i) / 12));
+  const hoehen = xs.map((u) => [
+    hoeheBei(auge.oben, mx + u * halb),
+    hoeheBei(auge.unten, mx + u * halb),
+  ]);
+  const my = (Math.min(...hoehen.map((h) => h[0])) + Math.max(...hoehen.map((h) => h[1]))) / 2;
+  const hoch = (Math.max(...hoehen.map((h) => h[1])) - Math.min(...hoehen.map((h) => h[0]))) / 2;
+  // Große runde Augen wachsen weniger als schmale
+  const weit = halb * (hoch > halb * 0.8 ? 1.18 : 1.34);
+  const rand = (seite) =>
+    xs.map((u, i) => [
+      mx + u * misch(halb, weit, k),
+      misch(hoehen[i][seite], my + (seite ? 1 : -1) * weit * 1.04 * Math.sqrt(1 - u * u), k),
+    ]);
+  const [oben, unten] = [rand(0), rand(1)];
+  const [px, py, prx, pry] = auge.pupille;
+  const klein = misch(1, Math.min(1, (weit * 0.3) / Math.max(prx, pry)), k);
+  const iris =
+    auge.iris &&
+    auge.iris.map((r) => r * misch(1, Math.min(1, (weit * 0.5) / Math.max(...auge.iris)), k));
+  const mitte = [misch(px, mx + (px - mx) * 0.35, k), misch(py, my, k)];
+  return {
+    ...auge,
+    oben,
+    unten,
+    iris,
+    pupille: [...mitte, prx * klein, pry * klein],
+    glanz: auge.glanz && auge.glanz.map((v) => v * klein),
+    licht: auge.licht && auge.licht.map((v) => v * klein),
+    blick: [0, 1].map((i) => misch(auge.blick[i], Math.sign(auge.blick[i]) * weit * 0.45, k)),
+    punkt: false,
+    ...(auge.lidlinie && { lidlinie: oben, unterstrich: unten }),
+  };
+}
+
 /** Ein Auge: Öffnung, Iris und Pupille auf die Öffnung begrenzt, Lider als Haut mit Lidlinie. */
-export function augeForm(auge, name, g, feld) {
+export function augeForm(gezeichnet, name, g, feld) {
+  const glotz = klemme(g.glotz ?? 0, 0, 1);
+  const auge = glotz ? glubsch(gezeichnet, glotz) : gezeichnet;
   const seitlich = g.blick_x ?? 0;
   const tief = g.blick_y ?? 0;
   // Runde Augen mit gezeichnetem Rand (fest) bleiben in ihrem Umriss
@@ -180,7 +246,7 @@ export function augeForm(auge, name, g, feld) {
   const lid = zu < 0 ? zu : misch(tief > 0 ? tief * 0.3 : tief * 0.1, 1, zu);
   const verschoben = (kurve) =>
     glatt(kurve).map(([x, y]) => {
-      const [dx, dy] = auge.fest ? [0, 0] : feld(x, y);
+      const [dx, dy] = auge.fest || glotz ? [0, 0] : feld(x, y);
       return [x + dx, y + dy];
     });
   const oben = verschoben(auge.oben);

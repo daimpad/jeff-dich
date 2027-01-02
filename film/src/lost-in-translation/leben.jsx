@@ -201,12 +201,11 @@ export function Muff({ bild, figur = 'muff', quetsch = 1, x, y, zittert = 0, ...
     zeigt = bild.replace('meckert', 'beleidigt');
     if (redet) zeigt = zeigt.replace(/laut_a|mund_a/, 'mund_zu').replace('gaehnt', 'gelangweilt');
   }
-  const atem = 1 + 0.012 * Math.sin(t * 2.2 + figur.length) + 0.05 * auf;
   return (
     <StillerMuff
       bild={zeigt}
       figur={figur}
-      quetsch={quetsch * atem}
+      quetsch={quetsch * (1 + 0.05 * auf)}
       x={x + zittert * Math.sin(t * 71)}
       y={y}
       {...ort}

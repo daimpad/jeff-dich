@@ -4,7 +4,7 @@ import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { lautspur } from '../../../shared/brand/figuren/rigs/mimik.js';
 import { Figur } from '../Figur.jsx';
 import { Menge as Dicht } from '../Menge.jsx';
-import { ausPapier, papiermund } from '../scherenschnitt.jsx';
+import { ausPapier, papiermund, papierspiel } from '../scherenschnitt.jsx';
 import { F } from '../musikwettbewerb/bilder.jsx';
 import { Spiel } from './spiel.jsx';
 import { KANTE, WURF, schneide } from './schere.js';
@@ -66,15 +66,32 @@ const kleide = (svg) => ausPapier(svg).replace('<svg ', '<svg data-fertig="" ');
 const weit = (svg) => kleide(svg).replaceAll('filter:url(#papier-fein)', '');
 const zahl = (n) => [...n].reduce((s, z) => (s * 31 + z.charCodeAt(0)) % 997, 7) / 100;
 
-/** Figur aus Papier: Der Körper steht, es wechseln Mund, Lid und beim Sprechen die Brauen */
+/**
+ * Figur aus Papier: Der Körper steht, es wechseln Mund, Lid und beim Sprechen die Brauen.
+ * Mit pose.stimmung (rigs/stimmung.js, Zeiten auf der Uhr des Films) kommen übertriebene Mimik und Gesten dazu, pose.frei nennt die freien Arme.
+ */
 export const AusPapier = ({ n, blick = 'vorn', basis, pose = {}, papier, wer, ...mehr }) => {
   const { t, saetze, zoom } = papier;
   const seite = blick === 'links' || blick === 'rechts';
+  const { stimmung, frei, ...eigene } = pose;
+  const ansicht = seite ? 'seite' : blick;
+  const haltung = stimmung
+    ? papierspiel(n, {
+        wer,
+        t,
+        saetze,
+        ansicht,
+        stimmung,
+        frei,
+        pose: eigene,
+        weit: seite ? 3.7 : 2.2,
+      })
+    : eigene;
   const redet = saetze.some(([w, , von, bis]) => w === wer && t >= von && t < bis);
-  const gesicht = { ...pose.gesicht };
+  const gesicht = { ...haltung.gesicht };
   // Von der Seite ist vom Mund wenig zu sehen, darum geht er dort weiter auf
   const weit = (n === 'oma' ? 2.5 : 2.2) * (seite ? 1.7 : 1);
-  if (saetze.some(([w, , von, bis]) => w === wer && t >= von - 2 && t < bis + 2))
+  if (!stimmung && saetze.some(([w, , von, bis]) => w === wer && t >= von - 2 && t < bis + 2))
     Object.assign(gesicht, { auf: 0, rund: 0 }, papiermund(wer, t, saetze, weit));
   if (redet && Math.floor(t / 0.7) % 2) gesicht.braue = (gesicht.braue ?? 0) + 0.35;
   if ((t * 0.31 + zahl(n)) % 1 < 0.045) gesicht.lid = 1;
@@ -82,10 +99,10 @@ export const AusPapier = ({ n, blick = 'vorn', basis, pose = {}, papier, wer, ..
     <Wurf zoom={zoom} kante>
       <Figur
         name={n}
-        ansicht={seite ? 'seite' : blick}
+        ansicht={ansicht}
         nach={seite ? blick : undefined}
         hoehe={hoeheVon(n, basis)}
-        pose={blick === 'hinten' ? pose : { ...pose, gesicht }}
+        pose={blick === 'hinten' ? haltung : { ...haltung, gesicht }}
         frei
         kleide={kleide}
         {...mehr}
