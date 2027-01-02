@@ -92,9 +92,10 @@ Ein fertiger Clip wird ohne Neuzeichnen zum Scherenschnitt, so wie „Klo vier�
 Schnittfolgen in `src/klo-vier/schnitt-papier*.js`): `src/klo-vier/papier.jsx` schneidet beim Zeichnen zu, was aus React kommt, und `papierdateien.mjs <Bündel>`
 einmal vor dem Rendern die Muffs, Steiningen, die Bühne mit Band und die Dinge der Bibliothek im Bündel. Alles bewegt sich in Zehntelsekunden, darum genügt
 es, jedes dritte Bild zu rechnen.
-Ebenso „Musikwettbewerb“, erste Hälfte (`clips/musikwettbewerb-scherenschnitt.jsx`, Schnittfolge und Sätze in
-`src/musikwettbewerb/schnitt-papier.js`): Die vorhandenen Szenen laufen mit angehaltener Bilduhr, `src/musikwettbewerb/aus-papier.jsx`
-ersetzt darin die Figuren.
+Ebenso „Musikwettbewerb“ in zwei Hälften (`clips/musikwettbewerb-scherenschnitt.jsx` und `-2.jsx`, Schnittfolgen und Sätze in
+`src/musikwettbewerb/schnitt-papier.js` und `-2.js`, der Clip in `papierfilm.jsx`): Die vorhandenen Szenen laufen mit angehaltener Bilduhr,
+`src/musikwettbewerb/aus-papier.jsx` ersetzt darin die Figuren. Ein Satz kann in Teilen stehen (`[[Text, von, bis], …]`), dann wechselt der
+Untertitel mit den Teilen.
 
 - `Papierfilter` einmal in den Clip stellen, sonst wirken die Papierfilter nicht.
 - `PapierFigur` ist `Figur` aus Papier für alle Figuren und Ansichten; `t` und `saetze` tauschen die Mundformen und lassen sie gestikulieren.
