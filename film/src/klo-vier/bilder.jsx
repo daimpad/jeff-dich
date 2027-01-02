@@ -280,13 +280,7 @@ const InsKlo = () => {
           />
         )}
         {!klemmt && (
-          <Breit
-            tag={false}
-            bild="gelangweilt_halb_rechts"
-            x={KX(3) - 235 + 10 * t}
-            y={905}
-            mass={0.46}
-          />
+          <Breit tag={false} bild="gelangweilt_halb_rechts" x={KX(3) - 220} y={905} mass={0.46} />
         )}
         <Knall ab={3.8} bis={4.6} text="Plopp" x={KX(3) - 66} y={458} dreh={-8} groesse={38} />
       </Kloplatz>
@@ -2065,7 +2059,7 @@ const Steckt = ({ bild = 'ratlos_vorn', zappelt = 0 }) => {
       tag={false}
       bild={bild}
       x={430 + 7 * zappelt * Math.sin(t * 21)}
-      y={432 + 3 * Math.sin(t * 1.7)}
+      y={432}
       mass={0.42}
       quetsch={1.32}
     />
@@ -2196,7 +2190,7 @@ const VonRechts = () => {
     >
       <Auslauf spritzer={false} hinten={<Steckt />}>
         <Klein tag={false} bild="ertappt_halb_rechts" x={455} y={925} mass={1.35} />
-        <R.Kronhaufen x={426} y={638 - 5 * Math.sin(t * 3.4)} dreh={3} />
+        <R.Kronhaufen x={426} y={638} dreh={3} />
         <Putzer
           blick="links"
           traegt={<R.ZahnbuersteSeite />}
