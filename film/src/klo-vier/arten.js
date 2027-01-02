@@ -166,7 +166,67 @@ function ding(svg) {
   if (!land) svg.style.filter = `drop-shadow(3px 4px 0 ${WURF})`;
 }
 
-export const ARTEN = { muff, ding };
+/** Festivalbühne: Tinte und Haarstriche weg, große Teile mit gedeckter Kante; Logo und Lavabilder behalten ihre Zeichnung */
+function buehne(svg) {
+  svg.querySelectorAll('#milane').forEach((e) => e.remove());
+  for (const e of [...svg.querySelectorAll('path,rect,circle,ellipse')]) {
+    if (e.closest('clipPath,mask,defs,symbol,#wortmarke,.logo')) continue;
+    const d = e.getAttribute('d');
+    const b = e.getBBox();
+    const g = Math.max(b.width, b.height);
+    const stil = (a) => e.closest(`[${a}]`)?.getAttribute(a);
+    const fuellung = stil('fill') ?? '#000';
+    const strich = stil('stroke') ?? 'none';
+    const voll = fuellung !== 'none';
+    const n = d ? teileVon(d) : 1;
+    if ((voll && n > 6 && strich === 'none') || (!voll && g < 45)) e.remove();
+    else {
+      if (d) e.setAttribute('d', geschnitten(d, Math.min(2.2, Math.max(0.4, g * 0.02))));
+      if (voll && schwarz(strich)) {
+        e.setAttribute('stroke', '#7f9a86');
+        e.setAttribute('stroke-width', 1.4);
+      }
+    }
+  }
+}
+
+/** Die spielende Band auf der Bühne: jede Person ein eigenes Blatt */
+function band(svg) {
+  for (const wer of ['schlagzeuger', 'gitarrist', 'bassistin', 'saengerin']) {
+    const e = svg.querySelector(`#${wer}`);
+    if (!e) throw new Error(`${wer} fehlt in der Band`);
+    e.style.filter = [
+      [6, 0],
+      [-6, 0],
+      [0, 6],
+      [0, -6],
+    ]
+      .map(([x, y]) => `drop-shadow(${x}px ${y}px 0 ${KANTE})`)
+      .concat(`drop-shadow(18px 24px 0 ${WURF})`)
+      .join(' ');
+  }
+}
+
+/** Nachgezeichnetes mit schwarzem Grundblatt (Katze, Tasse): Grundblatt und lange Striche werden zur Schnittkante */
+function tinte(svg) {
+  const k = svg.viewBox.baseVal;
+  const q = Math.max(k.width, k.height) / 300;
+  const mass = svg.getScreenCTM().inverse();
+  for (const e of [...svg.querySelectorAll('path')]) {
+    if (e.closest('clipPath,mask,defs')) continue;
+    const m = mass.multiply(e.getScreenCTM());
+    const f = Math.hypot(m.a, m.b);
+    const b = e.getBBox();
+    const g = Math.max(b.width, b.height) * f;
+    // Auf weißem Fell braucht die Kante einen dunkleren Papierton
+    if (schwarz(e.closest('[fill]')?.getAttribute('fill')) && g > 0.13 * k.width)
+      e.setAttribute('fill', '#a2957a');
+    e.setAttribute('d', geschnitten(e.getAttribute('d'), Math.max(0.3, g * 0.008) / f));
+  }
+  svg.style.filter = `drop-shadow(${3 * q}px ${4 * q}px 0 ${WURF})`;
+}
+
+export const ARTEN = { muff, ding, buehne, band, tinte };
 /** SVG-Text als Papier; data-fertig sagt schneide(), dass hier nichts mehr zu tun ist */
 export const alsPapier = (text, art) => {
   const huelle = document.body.appendChild(document.createElement('div'));

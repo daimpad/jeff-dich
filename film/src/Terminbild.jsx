@@ -1,7 +1,7 @@
 import { AbsoluteFill, Img, random, staticFile } from 'remotion';
 import { Comicschrift } from './abspann/Comicschrift.jsx';
 import { useFormat, useSekunde } from './format.js';
-import { Menge } from './Menge.jsx';
+import { Menge as Dicht } from './Menge.jsx';
 import { feder, mische } from './riss.js';
 import { FARBE } from './schrift.js';
 import { Umgebung } from './Umgebung.jsx';
@@ -95,8 +95,9 @@ const Himmel = ({ hoehe }) => (
  * ab: Sekunde, in der das Logo springt (für Standbilder negativ), schlag: Sekunden je Schlag, in dem die Schrift pocht.
  * children: Figuren der Geschichte, die mitten in der Menge stehen, in Einheiten der Bühne (1920 × 1080, Standlinie
  * etwa y 1070, Höhe etwa 330). Unten verdecken sie die vorderen Reihen. Im Hochformat ist x 360 bis 1560 zu sehen.
+ * Menge: anderes Publikum mit denselben Angaben, etwa aus Papier.
  */
-export function Terminbild({ ab = 0.6, schlag = 0.5, children }) {
+export function Terminbild({ ab = 0.6, schlag = 0.5, Menge = Dicht, children }) {
   const t = useSekunde();
   const format = useFormat();
   const { buehne, logo, datum, ort } = LAGE[format];

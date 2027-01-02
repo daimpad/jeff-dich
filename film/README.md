@@ -88,9 +88,9 @@ Alle Schnitte und Ausschnitte je Format stehen in `schnitt.js`, die schnelle Fol
 Stil aller neuen Clips (Regel: REGELN.md, Abschnitte 3, 5 und 6). `src/scherenschnitt.jsx` enthält die Bausteine, `clips/scherenschnitt.jsx` ist
 das gewählte Muster:
 
-Ein fertiger Clip wird ohne Neuzeichnen zum Scherenschnitt, so wie „Klo vier“ (`clips/klo-vier-scherenschnitt.jsx`, Schnittfolge in
-`src/klo-vier/schnitt-papier.js`): `src/klo-vier/papier.jsx` schneidet beim Zeichnen zu, was aus React kommt, und `papierdateien.mjs <Bündel>`
-einmal vor dem Rendern die Muffs, Steiningen und die Dinge der Bibliothek im Bündel. Alles bewegt sich in Zehntelsekunden, darum genügt
+Ein fertiger Clip wird ohne Neuzeichnen zum Scherenschnitt, so wie „Klo vier“ (`clips/klo-vier-scherenschnitt.jsx` und `-2.jsx`,
+Schnittfolgen in `src/klo-vier/schnitt-papier*.js`): `src/klo-vier/papier.jsx` schneidet beim Zeichnen zu, was aus React kommt, und `papierdateien.mjs <Bündel>`
+einmal vor dem Rendern die Muffs, Steiningen, die Bühne mit Band und die Dinge der Bibliothek im Bündel. Alles bewegt sich in Zehntelsekunden, darum genügt
 es, jedes dritte Bild zu rechnen.
 
 - `Papierfilter` einmal in den Clip stellen, sonst wirken die Papierfilter nicht.

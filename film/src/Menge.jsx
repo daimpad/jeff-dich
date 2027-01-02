@@ -74,6 +74,7 @@ const PLAETZE = (() => {
  * ansicht "vorn" mit gesicht: Blick von der Bühne ins Publikum. luecke [von, bis]: Hier macht die Menge Platz.
  * ohne: Figuren, die in der Szene schon groß vorkommen, an ihrer Stelle steht jemand anderes.
  * ruhig: Das Publikum wartet noch, niemand winkt.
+ * kleide: wie bei Figur. teil 0 oder 1: nur jeder zweite Platz, damit sich Nachbarn als eigene Papierlagen abheben.
  */
 export function Menge({
   reihen = [0, 1, 2, 3, 4, 5],
@@ -83,12 +84,14 @@ export function Menge({
   ruhig,
   luecke: [von, bis] = [0, 0],
   ohne = [],
+  kleide,
+  teil,
 }) {
   const t = useSekunde();
   const ersatz = LEUTE.filter((name) => !ohne.includes(name));
   return reihen.flatMap((r) =>
     PLAETZE[r].map(({ name: wer, x, y, hoehe: hoch }, i) => {
-      if (x > von && x < bis) return null;
+      if ((x > von && x < bis) || (teil !== undefined && i % 2 !== teil)) return null;
       const name = ohne.includes(wer) ? ersatz[(i * 7 + r * 3) % ersatz.length] : wer;
       const hoehe = name === wer ? hoch : hoeheVon(name, REIHEN[r].hoehe);
       return (
@@ -98,6 +101,7 @@ export function Menge({
           name={name}
           ansicht={ansicht}
           licht={licht}
+          kleide={kleide}
           x={x}
           y={y}
           hoehe={hoehe}

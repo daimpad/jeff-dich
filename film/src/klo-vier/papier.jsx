@@ -3,6 +3,7 @@ import { useCurrentFrame } from 'remotion';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { lautspur } from '../../../shared/brand/figuren/rigs/mimik.js';
 import { Figur } from '../Figur.jsx';
+import { Menge as Dicht } from '../Menge.jsx';
 import { ausPapier, papiermund } from '../scherenschnitt.jsx';
 import { F } from '../musikwettbewerb/bilder.jsx';
 import { Spiel } from './spiel.jsx';
@@ -40,7 +41,8 @@ export const Schere = ({ children }) => {
   useCurrentFrame();
   useLayoutEffect(() => {
     for (const e of huelle.current.querySelectorAll('path,rect,circle,ellipse'))
-      if (!e.closest('[data-fertig],clipPath,mask,defs,symbol')) schneide(e);
+      if (e.closest('[data-wolke]') && e.getAttribute('fill') === '#0b1113') e.style.fill = WURF;
+      else if (!e.closest('[data-fertig],clipPath,mask,defs,symbol')) schneide(e);
   });
   return (
     <div ref={huelle} style={{ position: 'absolute', inset: 0 }}>
@@ -60,6 +62,8 @@ export const muffmund = (wer, { t, saetze }) => {
 };
 
 const kleide = (svg) => ausPapier(svg).replace('<svg ', '<svg data-fertig="" ');
+/** Für kleine Figuren ohne eigene Kanten am Kopf */
+const weit = (svg) => kleide(svg).replaceAll('filter:url(#papier-fein)', '');
 const zahl = (n) => [...n].reduce((s, z) => (s * 31 + z.charCodeAt(0)) % 997, 7) / 100;
 
 /** Figur aus Papier: Der Körper steht, es wechseln Mund, Lid und beim Sprechen die Brauen */
@@ -96,5 +100,18 @@ export const Mensch = ({ n, ...mehr }) => {
     <AusPapier n={n} {...mehr} papier={papier} licht={undefined} />
   ) : (
     <F n={n} {...mehr} />
+  );
+};
+
+/** Publikum im gerade laufenden Stil. Aus Papier ist jede Reihe zwei Lagen, so hebt sich jede Person von der nächsten ab. */
+export const Menge = ({ reihen = [0, 1, 2, 3, 4, 5], ...mehr }) => {
+  const { papier } = useContext(Spiel);
+  if (!papier) return <Dicht reihen={reihen} {...mehr} />;
+  return reihen.flatMap((r) =>
+    [0, 1].map((teil) => (
+      <Wurf key={`${r}-${teil}`} zoom={papier.zoom * 2} kante>
+        <Dicht {...mehr} reihen={[r]} teil={teil} licht={null} kleide={weit} />
+      </Wurf>
+    )),
   );
 };

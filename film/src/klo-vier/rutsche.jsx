@@ -1,6 +1,9 @@
 import { Muff } from '../Muff.jsx';
 import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
+import { BM, KM } from './muffs.jsx';
+import { muffmund } from './papier.jsx';
 import * as R from './requisiten.jsx';
+import { useSpiel } from './spiel.jsx';
 
 /*
  * Die Rutsche unter der Wiese: aufgeschnittenes Rohr, darin Brühe, Urin, Häufchen und die beiden Muffs.
@@ -216,6 +219,7 @@ const BEUTE = [
  * klein, breit: Stelle der Muffs (u). Sie schlingern, der Strom zieht an ihnen vorbei.
  */
 export function Rutsche({ punkte, radius, zeit = 0, klein, breit, farbe = '#a83a46' }) {
+  const { papier } = useSpiel();
   const bahn = mittellinie(punkte, radius);
   const { laenge, ort, winkel } = bahn;
   const t = zeit;
@@ -229,9 +233,14 @@ export function Rutsche({ punkte, radius, zeit = 0, klein, breit, farbe = '#a83a
   const runde = laenge + 3;
   const treibt = (u0, eile = 1) => rest(u0 + t * tempo * eile, runde) - 1.5;
 
+  // Aus Papier wechselt beim Sprechen der Mund, sonst bleiben sie beim Gähnen und beim Schreck
+  const redet = (wer, miene) =>
+    papier?.saetze.some(([w, , von, bis]) => w === wer && papier.t >= von && papier.t < bis)
+      ? `${miene}-${muffmund(wer, papier) ?? 'zu'}_halb_links`
+      : `${miene}_halb_links`;
   const muffs = [
-    { figur: 'breider-muff', bild: 'gaehnt_halb_links', u: breit, g: 0.0043, sink: 0.52, p: 1.1 },
-    { figur: undefined, bild: 'ertappt_halb_links', u: klein, g: 0.0043, sink: 0.46, p: 2.9 },
+    { figur: 'breider-muff', bild: redet(BM, 'gaehnt'), u: breit, g: 0.0043, sink: 0.52, p: 1.1 },
+    { figur: undefined, bild: redet(KM, 'ertappt'), u: klein, g: 0.0043, sink: 0.46, p: 2.9 },
   ].map((m) => {
     const u = m.u + 0.1 * Math.sin(t * 2.3 + m.p);
     const v = oben(u) + m.sink + 0.05 * Math.sin(t * 5.7 + m.p);
@@ -464,7 +473,7 @@ export function Rutsche({ punkte, radius, zeit = 0, klein, breit, farbe = '#a83a
       </Flaeche>
       {muffs.map((m) => (
         <Muff
-          key={m.bild}
+          key={m.p}
           figur={m.figur}
           bild={`tag/${m.bild}`}
           x={m.x}

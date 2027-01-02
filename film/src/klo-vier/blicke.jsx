@@ -1,12 +1,12 @@
 import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { gehenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Flaeche } from '../danke-fuers-holz/helfer.jsx';
-import { Menge } from '../Menge.jsx';
-import { F, FREUDE, GESTE, Leute, NEUGIER, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
+import { F, FREUDE, GESTE, NEUGIER, STAUNEN, tut } from '../musikwettbewerb/bilder.jsx';
 import { Teil } from '../musikwettbewerb/requisiten.jsx';
 import {
   BRETT,
   HAELT_BRETT,
+  Leute,
   P,
   Putzer,
   TAG,
@@ -16,6 +16,7 @@ import {
   seite,
 } from './bilder.jsx';
 import { Breit, Klein } from './muffs.jsx';
+import { Menge } from './papier.jsx';
 import { Grasrand, KX, Kabine, Kloplatz, Leitung, Wiesenblick } from './kulissen.jsx';
 import * as R from './requisiten.jsx';
 import { GAST, Fahrt, useHoch, useSpiel } from './spiel.jsx';

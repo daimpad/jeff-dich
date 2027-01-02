@@ -9,14 +9,16 @@ import { openBrowser } from '@remotion/renderer';
 const [buendel, browserExecutable] = process.argv.slice(2);
 const ordner = join(buendel, 'public');
 const DINGE =
-  /^(biergarnitur|hufeisen|kaffeekanne|lavalampe|tasse|treckerreifen|trompete|klopapier|fischgraete|ente|badelatschen|gummihuhn|kassette)[_.]/;
+  /^(biergarnitur|hufeisen|kaffeekanne|lavalampe|treckerreifen|trompete|klopapier|fischgraete|ente|badelatschen|gummihuhn|kassette)[_.]/;
 const MUENDER = {
-  weit: '1.05 1.4',
-  breit: '1.2 0.6',
-  rund: '0.55 1.05',
-  klein: '0.75 0.45',
-  zu: '0.9 0.13',
+  weit: [1.05, 1.4],
+  breit: [1.2, 0.6],
+  rund: [0.55, 1.05],
+  klein: [0.75, 0.45],
+  zu: [0.9, 0.13],
 };
+/** Erschrocken ist der Mund klein, gähnend groß */
+const GROESSE = { meckert: 1, ertappt: 1.8, gaehnt: 0.75 };
 const svgs = (pfad, muster = /./) =>
   readdirSync(join(ordner, pfad), { recursive: true })
     .filter((f) => f.endsWith('.svg') && muster.test(f.split('/').at(-1)))
@@ -24,7 +26,11 @@ const svgs = (pfad, muster = /./) =>
 const liste = [
   ...['figuren/muff', 'figuren/breider-muff'].flatMap((p) => svgs(p).map((f) => [f, 'muff'])),
   ...svgs('umgebungen/landschaften', /^steiningen_(tag|nacht)\.svg$/).map((f) => [f, 'ding']),
+  ...svgs('umgebungen/ebenen/buehne_tag', /hint|vorn/).map((f) => [f, 'buehne']),
+  ...svgs('umgebungen/ebenen/buehne_nacht', /hint|vorn/).map((f) => [f, 'buehne']),
+  ...svgs('umgebungen/ebenen', /^band\.svg$/).map((f) => [f, 'band']),
   ...svgs('bibliothek', DINGE).map((f) => [f, 'ding']),
+  ...svgs('bibliothek', /^(dorfkatze-sitzt|tasse)_/).map((f) => [f, 'tinte']),
 ];
 // Beide Module als ein Skript für den Browser
 const quelle = ['schere.js', 'arten.js']
@@ -46,13 +52,16 @@ for (const [datei, art] of liste) {
   if (text.includes('data-fertig')) continue;
   const papier = await seite.evaluate((t, a) => globalThis.alsPapier(t, a), text, art);
   writeFileSync(datei, papier);
-  // Ausgetauschte Münder für die halben Ansichten, ausgewählt in muffs.jsx
-  if (/\/meckert_(halb|seite)_/.test(datei))
-    for (const [form, mass] of Object.entries(MUENDER))
+  // Ausgetauschte Münder für die halben Ansichten, ausgewählt in muffs.jsx und rutsche.jsx
+  const [, miene] = datei.match(/\/(meckert|ertappt|gaehnt)_(?:halb|seite)_/) ?? [];
+  if (miene)
+    for (const [form, mass] of Object.entries(MUENDER)) {
+      const [b, h] = mass.map((m) => (m * GROESSE[miene]).toFixed(2));
       writeFileSync(
-        datei.replace('meckert_', `meckert-${form}_`),
-        papier.replace('<g data-teil="mund"', `<g transform="scale(${mass})" data-teil="mund"`),
+        datei.replace(`${miene}_`, `${miene}-${form}_`),
+        papier.replace('<g data-teil="mund"', `<g transform="scale(${b} ${h})" data-teil="mund"`),
       );
+    }
   neu += 1;
 }
 await browser.close({ silent: true });
