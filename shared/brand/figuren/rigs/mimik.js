@@ -79,7 +79,10 @@ function platzFuerAugen(mass, g) {
     const [l, r, o, u] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     return [(l + r) / 2, (o + u) / 2, (r - l) / 2, (u - o) / 2];
   };
-  const augen = Object.values(mass.augen ?? {}).map((a) => [umriss(a), umriss(glubsch(a, glotz))]);
+  const augen = Object.values(mass.augen ?? {}).map((a) => [
+    umriss(a),
+    umriss(glubsch(a, glotz, g.gross)),
+  ]);
   return (x, y) => {
     let [dx, dy] = [0, 0];
     for (const [[cx, cy, rx, ry], [, , gx, gy]] of augen) {
@@ -91,6 +94,43 @@ function platzFuerAugen(mass, g) {
     }
     return [dx, dy];
   };
+}
+
+/** Die Band und die Fabelwesen behalten ihre gezeichneten Augen, historische Figuren bleiben behutsam dargestellt. */
+const EIGENE_AUGEN = new Set([
+  ...['saengerin', 'gitarrist', 'bassistin', 'schlagzeuger'],
+  ...['wuschelfigur', 'baerenfigur', 'festivalfigur', 'dreadfigur', 'elfe', 'grossauge'],
+  ...['mausefallenkraemer', 'auswanderer', 'auswanderin', 'auswanderkind'],
+]);
+export const hatGrosseAugen = (figur) => !EIGENE_AUGEN.has(figur);
+
+/** Dümmlicher Normalzustand, je Figur fest: Mund leicht offen oder klein und geschlossen. null: eigenes Gesicht */
+export function standardgesicht(figur) {
+  if (!hatGrosseAugen(figur)) return null;
+  const offen = wuerfel(figur, 77) < 0.5;
+  return {
+    // doof: Im Profil ist der Mundwinkel lächelnd gezeichnet, dort muss er weiter herunter
+    ...{ doof: 1, lid: 0.16, zorn: -0.9, braue: 0.9, braue_links: 0.4 },
+    ...(offen ? { auf: 0.6, rund: 0.4, winkel: -1.4 } : { rund: 0.9, breit: -0.9, winkel: -0.8 }),
+  };
+}
+
+/** Hektischer Blick beim Sprechen: springt von links nach rechts, mal schneller, mal langsamer. */
+export function hektischerBlick(figur, t) {
+  const n = Math.floor(t / 0.16 + wuerfel(figur, 78) * 9);
+  // Ab und zu bleibt der Blick einen Schritt länger stehen
+  const m = wuerfel(figur, n + 900) < 0.3 ? n - 1 : n;
+  return [(m % 2 ? 1 : -1) * (0.7 + 0.3 * wuerfel(figur, m + 700)), 0];
+}
+
+/** Vergrößerte Augen gelten in jeder Stimmung, Glubschaugen kommen obendrauf. */
+function mitGrossenAugen(svg, mass, g) {
+  if (!g || !hatGrosseAugen(svg.dataset.figur)) return g;
+  const lage = Object.values(mass.augen ?? {})
+    .map((a) => [a.oben[0][0], a.oben[a.oben.length - 1][0]])
+    .sort((a, b) => a[0] - b[0]);
+  const gross = lage.length > 1 ? Math.max(1, lage[1][0] - lage[0][1]) : 40;
+  return { ...g, gross, glotz: 0.68 + 0.32 * klemme(g.glotz ?? 0, 0, 1) };
 }
 
 /** Verschiebung jedes Punktes im Kopf. seite: -1 gehört zur Oberlippe, 1 zur Unterlippe, 0 nach Lage. */
@@ -111,7 +151,7 @@ export function verformung(mass, g) {
       const w = zone(mund.mitte, mund.radius, x, y);
       return [
         dx + w * mund.vor * ((g.breit ?? 0) * 0.5 - (g.rund ?? 0)),
-        dy - zone(mund.ecke, mund.eckradius, x, y) * (g.winkel ?? 0) * 4,
+        dy - zone(mund.ecke, mund.eckradius, x, y) * ((g.winkel ?? 0) - 2.6 * (g.doof ?? 0)) * 4,
       ];
     }
     const linie = mund.linie;
@@ -195,7 +235,7 @@ function verformePfad(pfad, feld) {
 }
 
 /** Glubschauge: Die Öffnung wächst aus der gezeichneten Form zum runden Auge, um ihre Mitte. */
-function glubsch(auge, k) {
+function glubsch(auge, k, gross) {
   const [a, b] = [auge.oben[0][0], auge.oben[auge.oben.length - 1][0]];
   const halb = (b - a) / 2;
   const mx = (a + b) / 2;
@@ -207,7 +247,10 @@ function glubsch(auge, k) {
   const my = (Math.min(...hoehen.map((h) => h[0])) + Math.max(...hoehen.map((h) => h[1]))) / 2;
   const hoch = (Math.max(...hoehen.map((h) => h[1])) - Math.min(...hoehen.map((h) => h[0]))) / 2;
   // Große runde Augen wachsen weniger als schmale
-  const weit = halb * (hoch > halb * 0.8 ? 1.18 : 1.34);
+  const rundlich = hoch > halb * 0.8;
+  // Im Standardgesicht stoßen zwei vergrößerte Augen nicht aneinander
+  const platz = gross ? halb + gross * 0.42 : Infinity;
+  const weit = Math.min(platz, halb * (gross ? (rundlich ? 1.32 : 1.58) : rundlich ? 1.18 : 1.34));
   const rand = (seite) =>
     xs.map((u, i) => [
       mx + u * misch(halb, weit, k),
@@ -237,7 +280,7 @@ function glubsch(auge, k) {
 /** Ein Auge: Öffnung, Iris und Pupille auf die Öffnung begrenzt, Lider als Haut mit Lidlinie. */
 export function augeForm(gezeichnet, name, g, feld) {
   const glotz = klemme(g.glotz ?? 0, 0, 1);
-  const auge = glotz ? glubsch(gezeichnet, glotz) : gezeichnet;
+  const auge = glotz ? glubsch(gezeichnet, glotz, g.gross) : gezeichnet;
   const seitlich = g.blick_x ?? 0;
   const tief = g.blick_y ?? 0;
   // Runde Augen mit gezeichnetem Rand (fest) bleiben in ihrem Umriss
@@ -404,13 +447,16 @@ const massVon = (kopf) => {
 /** Verschiebung für Teile, die eine andere Steuerung zeichnet, zum Beispiel die Mundhöhle im Profil. */
 export const verformungFuer = (svg, g) => {
   const kopf = g && svg.querySelector('[data-gesicht]');
-  return kopf ? verformung(massVon(kopf), g) : null;
+  if (!kopf) return null;
+  const mass = massVon(kopf);
+  return verformung(mass, mitGrossenAugen(svg, mass, g));
 };
 
 /** Gesicht auf ein geladenes Rig anwenden. Ohne Werte erscheint wieder die unveränderte Zeichnung. */
-export function setzeGesicht(svg, g) {
+export function setzeGesicht(svg, werte) {
   for (const kopf of svg.querySelectorAll('[data-gesicht]')) {
     const mass = massVon(kopf);
+    const g = mitGrossenAugen(svg, mass, werte);
     const feld = g && verformung(mass, g);
     for (const p of kopf.querySelectorAll('[data-verformbar] path')) verformePfad(p, feld);
     const zeige = (auswahl, an) => {
@@ -1493,10 +1539,15 @@ function blickBei(figur, t, k) {
  */
 export function gesichtBei(figur, t, { spur = [], blick, grund: ausdruck = {} } = {}) {
   const k = kinetik(figur);
-  const grund = { ...k.grund, ...ausdruck };
+  const redet = spur.some((l) => t >= l.von && t < l.bis);
+  const normal = Object.keys(ausdruck).length ? null : standardgesicht(figur);
+  // Beim Sprechen formt allein die Lautspur den Mund
+  if (normal && redet) Object.assign(normal, { auf: 0, rund: 0, breit: 0 });
+  const grund = { ...k.grund, ...normal, ...ausdruck };
   const mund = mundBei(spur, t, k);
   const zu = lidschlag(figur, t, k);
-  const [bx, by] = blick ?? blickBei(figur, t, k);
+  const [bx, by] =
+    blick ?? (redet && hatGrosseAugen(figur) ? hektischerBlick(figur, t) : blickBei(figur, t, k));
   // Die Brauen folgen der Betonung, also den offenen Vokalen, nur träger als der Mund
   const betont = spur.reduce((s, l) => {
     const m = (l.von + l.bis) / 2;
