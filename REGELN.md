@@ -101,6 +101,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
   Kopf still. Bewegungen springen in wenigen harten Stufen. Die Kamera steht, den Ausschnitt wechselt der Schnitt.
 - **Mimik ist überzeichnet und übertrieben, sobald eine Figur etwas fühlt:** Glubschaugen beim Wundern und Überraschtsein, panisch die Hände
   nach oben bei Aufregung. Der Normalzustand ist ein neutraler, doofer Blick.
+- **Alle außer der Band und den Fabelwesen haben vergrößerte Augen und schauen im Normalzustand etwas dümmlich:** große Augen, dazu der
+  Mund leicht offen oder klein und geschlossen. Beim Sprechen wandern ihre Augen meist hektisch von links nach rechts.
 - **Alle Figuren gestikulieren deutlich:** Die Arme bewegen sich passend zur Stimmung und immer beim Sprechen.
   Vorrat an Stimmungen und Gesten: [`stimmung.js`](shared/brand/figuren/rigs/stimmung.js).
 - Die Muffs bewegen sich nicht grundlos, auch nicht durch Atmen oder Wippen. Mit Anlass bewegen sie sich wie bisher.

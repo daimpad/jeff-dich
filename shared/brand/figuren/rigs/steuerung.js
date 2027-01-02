@@ -11,7 +11,7 @@
 import { setzeRad } from './rad.js';
 import { setzeSpiel } from './instrument.js';
 import { setzeRock } from './rock.js';
-import { setzeGesicht, verformungFuer } from './mimik.js';
+import { setzeGesicht, standardgesicht, verformungFuer } from './mimik.js';
 
 export const GELENKE = {
   kopf: ['Kopf', -20, 20],
@@ -348,6 +348,7 @@ function kuerzeBeckenlinie(svg, winkel) {
 /** Pose auf ein geladenes Rig-SVG anwenden; nicht genannte Gelenke gehen in die Ruhelage. */
 export function setzePose(svg, winkelwerte = {}) {
   const pose = { ...grundpose(svg), ...winkelwerte };
+  pose.gesicht ??= standardgesicht(svg.dataset.figur);
   // Beim Sprechen geht der Kiefer mit, höchstens 8 Grad
   if (pose.gesicht) pose.kiefer = (pose.kiefer ?? 0) + 8 * (pose.gesicht.auf ?? 0);
   for (const g of svg.querySelectorAll('[data-teil]')) {

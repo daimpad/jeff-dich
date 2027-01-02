@@ -7,6 +7,7 @@
  * Alles springt in harten Stufen und steht dann still. Den Mund beim Sprechen setzt der Film (papiermund) oder gesichtBei().
  */
 import { IM_ROLLSTUHL } from './steuerung.js';
+import { hatGrosseAugen, hektischerBlick, standardgesicht } from './mimik.js';
 
 /** Kurzform: Schulter, Ellbogen, Handgelenk, Handform */
 const arm = (oberarm, unterarm, hand = 0, form = 'offen') => ({ oberarm, unterarm, hand, form });
@@ -17,7 +18,7 @@ const HAENGT = arm(0, 0);
  * zittert: Die Arme springen hin und her, solange die Stimmung anhält. kopf: Neigung in Grad.
  */
 export const STIMMUNGEN = {
-  // Normalzustand: schaut doof in die Gegend
+  // Normalzustand: schaut doof in die Gegend. Außer bei Band und Fabelwesen gilt standardgesicht() aus mimik.js
   neutral: {
     gesicht: {
       glotz: 0.22,
@@ -256,6 +257,8 @@ const mischArm = (a, b, k) => {
   const { form, ...zu } = b;
   return { ...misch(von, zu, k), form: k < 0.5 ? alt : form };
 };
+const mienenspiel = (figur, stimmung) =>
+  (stimmung === STIMMUNGEN.neutral && standardgesicht(figur)) || stimmung.gesicht;
 /** Umschlag in Stufen: erst halb, dann etwas zu weit, dann still */
 const stufe = (seit) => (seit < 0 ? 0 : seit < 0.1 ? 0.5 : seit < 0.2 ? 1.12 : 1);
 
@@ -325,8 +328,13 @@ export function spiele(
   const { gesicht, ...fest } = pose;
   Object.assign(neu, fest);
   if (ansicht === 'hinten') return neu;
-  const miene = misch(vorher.gesicht, ziel.gesicht, k);
+  const miene = misch(mienenspiel(figur, vorher), mienenspiel(figur, ziel), k);
   for (const n in miene) miene[n] *= leise < 1 && name === 'neutral' ? 0 : leise;
+  if (satz && hatGrosseAugen(figur)) {
+    [miene.blick_x, miene.blick_y] = hektischerBlick(figur, t);
+    // Der kleine geschlossene Mund gibt beim Reden seine volle Breite frei
+    if (name === 'neutral') miene.breit = 0;
+  }
   neu.gesicht = { ...miene, ...gesicht };
   return neu;
 }
