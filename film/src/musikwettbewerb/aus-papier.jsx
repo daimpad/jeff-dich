@@ -84,25 +84,51 @@ function steht(n, haltung, film, { seite, blick, publikum, x }) {
   };
 }
 
-/** Haltung mit stimmung (rigs/stimmung.js, Zeiten auf der Uhr des Films): übertriebene Mimik und Gesten */
-const gespielt = (
-  n,
-  { stimmung, frei, mimik, ...pose },
-  { uhr, gespraech, wer },
-  { seite, blick },
-) =>
-  papierspiel(n, {
-    ...{
-      wer: wer[n],
-      t: uhr,
-      saetze: gespraech,
-      ansicht: seite ? 'seite' : blick,
-      weit: seite ? 3.7 : 2.2,
-    },
-    ...{ stimmung, frei, pose: { ...pose, gesicht: { ...MIMIK[mimik], ...pose.gesicht } } },
+/** Was von der gezeichneten Miene bleibt, wenn eine Stimmung sie ersetzt: wohin jemand schaut und Sickelzahns Strahlen */
+const BLEIBT = ['blick_x', 'blick_y', 'strahlen'];
+/**
+ * Haltung mit Stimmung (rigs/stimmung.js): übertriebene Mimik, und die freien Arme spielen mit. Stimmung und freie Arme stehen in
+ * schnitt-papier.js. Im Publikum verteilen sich die Stimmungen, und viele Arme bleiben bei ihrer gezeichneten Geste.
+ */
+function gespielt(n, haltung, film, lage) {
+  const { uhr, gespraech, wer, spiel, laune } = film;
+  const { seite, blick, publikum, x, haelt } = lage;
+  const keim = random(`${n}-${Math.round(x)}`);
+  const { gesicht: miene, ...p } = steht(n, haltung, film, lage);
+  const saal = publikum && spiel.saal;
+  const stimmung =
+    spiel.stimmung(n) ??
+    (saal ? saal[Math.floor(random(`stimmung-${keim}`) * saal.length)] : 'neutral');
+  const redet = gespraech.some(([w, , von, bis]) => w === wer[n] && uhr >= von && uhr < bis);
+  const arme = seite ? ['nah', 'fern'] : ['links', 'rechts'];
+  const bleibt = publikum && !spiel.stimmung(n);
+  let frei = haelt ? [] : (spiel.frei[n] ?? arme);
+  if (stimmung === 'neutral' && !redet) frei = [];
+  if (bleibt && (laune === 'jubel' || random(`arme-${keim}`) > 0.4)) frei = [];
+  for (const s of frei)
+    for (const teil of [
+      'oberarm',
+      'kurz_oberarm',
+      'unterarm',
+      'kurz_unterarm',
+      'hand',
+      'hand_form',
+    ])
+      delete p[`${teil}_${s}`];
+  if (frei.length) delete p.hand_form;
+  if (frei.length && !p.instrument && !p.spiel) delete p.kopf;
+  const gesicht = {};
+  for (const k of BLEIBT) if (haltung?.gesicht?.[k] !== undefined) gesicht[k] = haltung.gesicht[k];
+  if (miene?.lid === 1) gesicht.lid = 1;
+  if ((haltung?.mimik === 'singen' || haltung?.instrument === 'mikro') && film.takt)
+    for (const k of ['auf', 'rund', 'breit']) gesicht[k] = (miene[k] ?? 0) * (k === 'auf' ? 2 : 1);
+  return papierspiel(n, {
+    ...{ wer: wer[n], t: uhr, saetze: gespraech, ansicht: seite ? 'seite' : blick },
+    ...{ weit: seite ? 3.7 : 2.2, stimmung, frei, pose: { ...p, gesicht } },
   });
+}
 
-/** Wie F in bilder.jsx, aus Papier geschnitten. haltung.stimmung schaltet Mimik und Gesten aus stimmung.js ein. */
+/** Wie F in bilder.jsx, aus Papier geschnitten. Wer kichert, behält die gezeichnete Haltung. */
 export const PapierF = ({ n, blick, haltung, film, publikum, haende, laune, ...figur }) => {
   const seite = blick === 'links' || blick === 'rechts';
   const lage = laune ? { ...film, laune } : film;
@@ -115,9 +141,9 @@ export const PapierF = ({ n, blick, haltung, film, publikum, haende, laune, ...f
         pose={
           typeof haltung === 'function'
             ? haltung
-            : haltung?.stimmung
-              ? gespielt(n, haltung, lage, { seite, blick })
-              : steht(n, haltung, lage, { seite, blick, publikum, x: figur.x })
+            : (film.spiel && !haltung?.still ? gespielt : steht)(n, haltung, lage, {
+                ...{ seite, blick, publikum, x: figur.x, haelt: publikum && figur.haelt },
+              })
         }
         kleide={haende ? fertig : ohneHaende}
         frei
