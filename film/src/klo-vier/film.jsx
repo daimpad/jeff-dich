@@ -31,8 +31,17 @@ export const ABLAUF = ZEITEN.map(({ bild, saetze }) => {
 });
 
 /** Bild mit seinen Sätzen, auch die Zwischenbilder aus blicke.jsx, die keine eigene Uhr haben */
-export const BILDER = (name) =>
-  ABLAUF.find((a) => a.bild === name) ?? { bild: name, Bild: BLICKE[name], saetze: [] };
+export const BILDER = (bild) => {
+  const [, name, mal] = bild.match(/^(\D+)(\d?)$/);
+  return (
+    ABLAUF.find((a) => a.bild === bild) ?? {
+      bild,
+      Bild: BLICKE[name],
+      mal: Number(mal) || undefined,
+      saetze: [],
+    }
+  );
+};
 
 const LINIE = zeitlinie(ZEITEN, SCHNITT);
 if (LINIE.length !== EINSTELLUNGEN.length)

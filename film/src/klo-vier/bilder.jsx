@@ -1,11 +1,10 @@
-import { Menge } from '../Menge.jsx';
 import { Img, staticFile, useVideoConfig } from 'remotion';
 import { gehen } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { gehenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Element } from '../Element.jsx';
 import { FLUSEN_BREIT, Muff, Zerstieben } from '../Muff.jsx';
 import { huschen, kriechen } from '../muffgang.js';
-import { Terminbild } from '../Terminbild.jsx';
+import { Terminbild as Schlussbild } from '../Terminbild.jsx';
 import { Rohr } from '../abspann/Rohr.jsx';
 import { Comicschrift } from '../abspann/Comicschrift.jsx';
 import { FARBE } from '../schrift.js';
@@ -15,7 +14,7 @@ import {
   F,
   FREUDE,
   GESTE,
-  Leute,
+  Leute as Reihe,
   NEUGIER,
   STAUNEN,
   tut,
@@ -38,7 +37,7 @@ import { BM, Breit, KM, Klein } from './muffs.jsx';
 import { Ruck, TauschAnfang, TauschEnde, Wirbel } from './rohrtausch.jsx';
 import { Globus, ImRohr } from './weltkugel.jsx';
 import { Cockpit, Zittern } from './cockpit.jsx';
-import { AusPapier } from './papier.jsx';
+import { AusPapier, Menge } from './papier.jsx';
 import * as R from './requisiten.jsx';
 import { Rutsche } from './rutsche.jsx';
 import { GAST, Fahrt, fall, huepf, lebt, tuer, tuerZu, useHoch, useSpiel } from './spiel.jsx';
@@ -71,6 +70,28 @@ export const P = ({ basis = 345, pose, ...props }) => {
     />
   );
 };
+/** Mehrere Personen, die weiter vorn vor denen dahinter; Angaben wie bei Leute im „Musikwettbewerb“ */
+export const Leute = (props) => {
+  const { papier } = useSpiel();
+  if (!papier) return <Reihe {...props} />;
+  const { liste, basis, bezug } = props;
+  return [...liste]
+    .sort((a, b) => a[2] - b[2])
+    .map(([n, x, y, pose, blick = 'hinten']) => (
+      <P
+        key={`${n}-${x}`}
+        {...{ n, x, y, pose, blick }}
+        basis={(basis * (1 + (y / bezug - 1) * 1.4)) / 1.22}
+      />
+    ));
+};
+/** Staubwolke eines Muffs; aus Papier sind die Flocken kleiner und ohne Umriss */
+const Staub = (props) => {
+  const { papier } = useSpiel();
+  const wolke = <Zerstieben {...props} />;
+  return papier ? <div data-wolke="">{wolke}</div> : wolke;
+};
+const Terminbild = () => <Schlussbild Menge={Menge} />;
 export const seite = (werte, gesicht = {}) => ({ ...werte, gesicht });
 /** Lautschrift, die aufspringt und wieder verschwindet */
 const Knall = ({ ab, bis = ab + 1.1, mass = 1, ...laut }) => {
@@ -2216,7 +2237,7 @@ const Verpufft = () => {
       ]}
     >
       <Auslauf spritzer={false} hinten={<Steckt bild="ertappt_vorn" />}>
-        <Zerstieben x={455} y={925} mass={1.45} alter={t} richtung={[-260, -200]} />
+        <Staub x={455} y={925} mass={1.45} alter={t} richtung={[-260, -200]} />
         <R.Haufen x={452} y={934 - krone.hoch} mass={2} dreh={-3} />
         <Knall ab={0.05} bis={1.5} text="Pff" x={520} y={560} dreh={-8} groesse={84} />
         <Putzer
@@ -2255,7 +2276,7 @@ const RohrFrei = () => {
       ]}
     >
       <Auslauf spritzer={false} hinten={t < AB && <Steckt bild="stimmt_zu_vorn" />}>
-        <Zerstieben
+        <Staub
           x={430}
           y={440}
           mass={0.8}
