@@ -756,7 +756,15 @@ const Bildnis = ({ x, y, mass = 1 }) => {
           transform: `scale(${mass / 0.86})`,
         }}
       >
-        <Figur name="sickelzahn" ansicht="vorn" x={62} y={352} hoehe={440} pose={{}} frei />
+        <Figur
+          name="sickelzahn"
+          ansicht="vorn"
+          x={62}
+          y={352}
+          hoehe={440}
+          pose={{ gesicht: { strahlen: 1, winkel: 1 } }}
+          frei
+        />
       </div>
     </div>
   );

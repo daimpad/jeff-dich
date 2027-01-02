@@ -185,7 +185,15 @@ export const Preisliste = ({ x, y }) => (
         boxSizing: 'border-box',
       }}
     >
-      <Figur name="sickelzahn" ansicht="vorn" x={54} y={372} hoehe={440} pose={{}} frei />
+      <Figur
+        name="sickelzahn"
+        ansicht="vorn"
+        x={54}
+        y={372}
+        hoehe={440}
+        pose={{ gesicht: { strahlen: 1, winkel: 1 } }}
+        frei
+      />
     </div>
   </>
 );
