@@ -210,7 +210,6 @@ export function Abspann({ besetzung }) {
   const druck = stufe(f, ENDE.wind, ENDE.ab);
   const flug = klemme((f - ENDE.ab) / (ENDE.zu - ENDE.ab - 0.1));
   const zittern = f > ENDE.wind && f < ENDE.ab ? Math.sin(f * 90) * 5 : 0;
-  const atem = 0.012 * Math.sin(t * 3);
   const muff = {
     x: mische(platz.muff.x, ziel.x, flug ** 0.9) + zittern + 55 * druck * (1 - flug),
     y:
@@ -218,7 +217,7 @@ export function Abspann({ besetzung }) {
       Math.sin(Math.PI * flug) * hoehe * 0.16,
     mass: platz.muff.mass * (1 - flug) ** 1.25,
   };
-  const quetsch = 1 + atem + ruck - 0.12 * druck * (1 - flug);
+  const quetsch = 1 + ruck - 0.12 * druck * (1 - flug);
   const verform = `rotate(${9 * druck + 830 * flug ** 1.2}deg) skewX(${-16 * druck * (1 - flug)}deg) scale(${1 / Math.sqrt(quetsch)}, ${quetsch})`;
   const blinzelt = (t * 0.41) % 1 < 0.028 && f < ENDE.satz;
 

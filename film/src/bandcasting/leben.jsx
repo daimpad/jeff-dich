@@ -120,7 +120,7 @@ export const muffLebt = (lage, figur, bild, r) => {
   } else if (!r.bild) zeigt = zeigt.replace('meckert', 'beleidigt');
   return {
     bild: zeigt,
-    quetsch: (1 + 0.014 * Math.sin(t * (breit ? 1.9 : 3.1)) + 0.06 * auf) * (r.quetsch ?? 1),
+    quetsch: (1 + 0.06 * auf) * (r.quetsch ?? 1),
     dreh: breit ? 0 : auf * 1.6 * Math.sin(t * 11),
   };
 };

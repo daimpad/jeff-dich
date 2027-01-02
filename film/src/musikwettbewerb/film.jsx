@@ -178,7 +178,7 @@ const PAPIER = {
   muff: { weit: 'laut_a', breit: 'mund_i', rund: 'mund_u', klein: 'mund_n' },
   'breider-muff': { weit: 'mund_a', breit: 'mund_e', rund: 'mund_o', klein: 'mund_u' },
 };
-/** Im Scherenschnitt behält der Muff seine Bewegung, nur der Mund wird ausgetauscht. */
+/** Im Scherenschnitt sitzt der Muff still, solange nichts geschieht; beim Sprechen wird der Mund ausgetauscht. */
 function PapierMuff({ film, bild, figur, quetsch, ...ort }) {
   const { uhr, gespraech, wut, papier } = film;
   const spricht = gespraech.some(
@@ -192,7 +192,6 @@ function PapierMuff({ film, bild, figur, quetsch, ...ort }) {
     if (blick === 'vorn') name = form ? PAPIER[figur][form] : 'mund_zu';
     else name = `meckert-${form ?? 'zu'}_${blick}`;
   }
-  const atem = klein ? 0.018 * Math.sin(uhr * 3.1) : 0.028 * Math.sin(uhr * 1.7);
   return (
     <Wurf zoom={papier.zoom}>
       <MuffBild
@@ -200,13 +199,13 @@ function PapierMuff({ film, bild, figur, quetsch, ...ort }) {
         x={ort.x + (wut && klein && spricht ? 2.5 * Math.sin(uhr * 46) : 0)}
         figur={figur}
         bild={name}
-        quetsch={quetsch * (1 + atem + (spricht ? 0.03 : 0))}
+        quetsch={quetsch * (1 + (spricht ? 0.03 : 0))}
       />
     </Wurf>
   );
 }
 
-/** Ein Muff, der atmet und beim Sprechen den Mund bewegt; im Storyboard steht er wie gezeichnet. */
+/** Ein Muff, der ohne Anlass still sitzt und beim Sprechen den Mund bewegt; im Storyboard steht er wie gezeichnet. */
 export function Muff({ bild, figur = 'muff', quetsch = 1, ...ort }) {
   const film = useFilm();
   if (!film.film) return <MuffBild {...{ bild, figur, quetsch, ...ort }} />;
@@ -218,7 +217,6 @@ export function Muff({ bild, figur = 'muff', quetsch = 1, ...ort }) {
     ([, wer, , von, bis]) => wer === WER[figur] && t > von - 0.08 && t < bis + 0.1,
   );
   const klein = figur === 'muff';
-  const atem = klein ? 0.018 * Math.sin(t * 3.1) : 0.028 * Math.sin(t * 1.7);
   const druck = spricht ? (klein ? 0.05 : 0.025) * (mundBei(spur, t).auf ?? 0) : 0;
   return (
     <MuffBild
@@ -226,7 +224,7 @@ export function Muff({ bild, figur = 'muff', quetsch = 1, ...ort }) {
       x={ort.x + (film.wut && klein && spricht ? 2.5 * Math.sin(t * 46) : 0)}
       figur={figur}
       bild={spricht ? mundbild(figur, spur, t) : bild}
-      quetsch={quetsch * (1 + atem + druck)}
+      quetsch={quetsch * (1 + druck)}
     />
   );
 }

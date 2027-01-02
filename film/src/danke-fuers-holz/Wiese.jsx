@@ -442,7 +442,7 @@ export function Wiese() {
               y={-wut * 34 * Math.abs(Math.sin((t - latten) * Math.PI * 4))}
               dreh={wut * 5 * Math.sin(t * 25)}
               mass={0.56}
-              quetsch={1 + 0.012 * Math.sin(t * 3) + 0.16 * schreck - zucken + staunen}
+              quetsch={1 + 0.16 * schreck - zucken + staunen}
             />
             {t >= k && <Flug t={t} ort={ort} />}
             <ElfeMitSeil t={t} ort={ort} />

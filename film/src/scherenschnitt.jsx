@@ -1,10 +1,11 @@
 import { random } from 'remotion';
 import { LAUTE, lautspur } from '../../shared/brand/figuren/rigs/mimik.js';
+import { spiele } from '../../shared/brand/figuren/rigs/stimmung.js';
 import { Figur } from './Figur.jsx';
 
 /*
  * Scherenschnitt (REGELN.md, Abschnitte 3 und 5): farbiges Papier in Lagen, jede mit heller Schnittkante und hartem Schlagschatten.
- * Figuren und Kamera stehen still, es wechseln Mund, Augen und Brauen. Beispiel: clips/scherenschnitt.jsx.
+ * Die Kamera steht, Figuren bewegen sich nur mit Anlass: Mimik und Gestik springen mit Stimmung und Sprechen. Beispiel: clips/scherenschnitt.jsx.
  */
 
 /** Kante in Einheiten, Versatz des Schattens, Farbe der Kante */
@@ -157,8 +158,28 @@ export const papiermund = (wer, t, saetze, weit = 2.2) => {
 export const lidschlag = (t, ...wann) => (wann.some((w) => t >= w && t < w + 0.13) ? 1 : 0);
 
 /**
- * Figur aus Papier, steht still. Angaben wie bei Figur, dazu t und saetze für den Mund (siehe papiermund).
- * Was sich am Gesicht ändern soll, steht in pose.gesicht und springt hart um.
+ * Haltung mit übertriebener Mimik und Gestik (rigs/stimmung.js), dazu der Mund nach den Sätzen.
+ * wer: Name in saetze. ansicht: seite, vorn, hinten. Übrige Angaben wie bei spiele().
+ */
+export const papierspiel = (
+  name,
+  { wer = name, t, saetze = [], weit, ansicht = 'seite', ...mehr },
+) => {
+  const rede = saetze.filter(([w]) => w === wer).map(([, , von, bis]) => [von, bis]);
+  const pose = spiele(name, { t, ansicht, rede, ...mehr });
+  if (ansicht === 'hinten') return pose;
+  // Zwischen zwei Lauten ist der Mund zu, sonst bliebe er in der Form der Stimmung stehen
+  const redet = rede.some(([von, bis]) => t >= von && t < bis);
+  const { winkel = 0 } = pose.gesicht;
+  const mund = redet && { auf: 0, ober: 0, rund: 0, breit: 0, winkel: winkel * 0.5 };
+  return { ...pose, gesicht: { ...pose.gesicht, ...mund, ...papiermund(wer, t, saetze, weit) } };
+};
+
+/**
+ * Figur aus Papier. Angaben wie bei Figur, dazu t und saetze für Mund und Gesten (siehe papiermund).
+ * stimmung: Name aus rigs/stimmung.js oder Folge [[ab Sekunde, Name], …]; ohne Angabe schaut sie neutral.
+ * frei: Arme, die sie bewegen darf, etwa ['links'], wenn die rechte Hand etwas hält.
+ * Was in pose steht, geht vor. Ohne Anlass bewegt sich nichts.
  */
 export const PapierFigur = ({
   name,
@@ -166,6 +187,8 @@ export const PapierFigur = ({
   saetze = [],
   weit = name === 'oma' ? 2.5 : undefined,
   pose,
+  stimmung,
+  frei,
   ...mehr
 }) => (
   <Lage>
@@ -173,12 +196,7 @@ export const PapierFigur = ({
       name={name}
       frei
       kleide={ausPapier}
-      pose={{
-        ...pose,
-        ...(mehr.ansicht !== 'hinten' && {
-          gesicht: { ...pose?.gesicht, ...papiermund(name, t, saetze, weit) },
-        }),
-      }}
+      pose={papierspiel(name, { t, saetze, weit, ansicht: mehr.ansicht, stimmung, frei, pose })}
       {...mehr}
     />
   </Lage>

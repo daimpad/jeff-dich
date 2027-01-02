@@ -422,7 +422,7 @@ export function Baustelle() {
   const chaos = t < fertig;
   const vorn = t >= watt && t < fertig;
   const rede = Math.max(mund(SATZ.holz, t), mund(SATZ.jeff, t));
-  const quetsch = 1 + 0.012 * Math.sin(t * 3) + 0.12 * stufe(t, SCHLAG - 0.3, SCHLAG - 0.15);
+  const quetsch = 1 + 0.12 * stufe(t, SCHLAG - 0.3, SCHLAG - 0.15);
   return (
     <Kamera
       hoch={wackeln(fahrt.hoch)}

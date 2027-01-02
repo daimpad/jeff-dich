@@ -1469,7 +1469,7 @@ const LebenderMuff = ({ wer, bild, dreh = 0, zappelt = 0, ...ort }) => {
     <Muff
       bild={spur(wer).length ? mundbild(bild, auf) : bild}
       dreh={dreh + zappelt * Math.sin(t * (wer === 'klein' ? 13 : 5) + w) * Math.max(0.35, auf)}
-      quetsch={1 + 0.014 * Math.sin(t * 2.2 + w) + 0.05 * auf}
+      quetsch={1 + 0.05 * auf}
       {...ort}
     />
   );
