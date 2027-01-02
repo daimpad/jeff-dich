@@ -4,7 +4,7 @@ import { useFormat, useSekunde } from '../src/format.js';
 import { Schere } from '../src/klo-vier/papier.jsx';
 import { BILDER } from '../src/musikwettbewerb/bilder.jsx';
 import { MitFilm } from '../src/musikwettbewerb/film.jsx';
-import { SATZ, SCHNITT } from '../src/musikwettbewerb/schnitt-papier.js';
+import { FREI, SATZ, SCHNITT } from '../src/musikwettbewerb/schnitt-papier.js';
 import { EINSTELLUNG } from '../src/musikwettbewerb/schnitte.js';
 import { Papierfilter } from '../src/scherenschnitt.jsx';
 
@@ -13,10 +13,10 @@ import { Papierfilter } from '../src/scherenschnitt.jsx';
  * Sätze in schnitt-papier.js. Die Zeichnungen schneidet vor dem Rendern papierdateien.mjs im Bündel zu.
  */
 let ende = 0;
-const LINIE = SCHNITT.map(([nummer, uhr, dauer, quer, saetze = [], schritte = 5]) => {
+const LINIE = SCHNITT.map(([nummer, uhr, dauer, quer, saetze = [], spiel = {}, schritte = 5]) => {
   const ab = ende;
   ende = Math.round((ende + dauer) * 10) / 10;
-  return { nummer, uhr: [uhr].flat(), ab, dauer, quer, saetze, schritte };
+  return { nummer, uhr: [uhr].flat(), ab, dauer, quer, saetze, spiel, schritte };
 });
 export const dauer = ende;
 
@@ -33,7 +33,15 @@ const ZEILEN = SAETZE.map(([, , text, von, bis]) => {
   return { text, von: von - 0.05, bis: Math.min(bis + 0.35, ab + laenge) };
 });
 
-const Einstellung = ({ nummer, uhr: [von, bis], ab, dauer: laenge, quer, schritte }) => {
+/** 'neutral 1.3 schreck' wird zu [[ab, 'neutral'], [ab + 1.3, 'schreck']] auf der Uhr des Films */
+const folge = (text, ab) => {
+  const [erste, ...rest] = text.split(' ');
+  const liste = [[ab - 9, erste]];
+  for (let i = 0; i < rest.length; i += 2) liste.push([ab + Number(rest[i]), rest[i + 1]]);
+  return liste;
+};
+
+const Einstellung = ({ nummer, uhr: [von, bis], ab, dauer: laenge, quer, spiel, schritte }) => {
   const s = useSekunde();
   const hoch = useFormat() === 'hoch';
   const Bild = BILDER[nummer - 1];
@@ -55,6 +63,11 @@ const Einstellung = ({ nummer, uhr: [von, bis], ab, dauer: laenge, quer, schritt
           dauer={30}
           saetze={SAETZE}
           schnitte={{ fest }}
+          spiel={{
+            saal: spiel.saal,
+            frei: FREI[nummer] ?? {},
+            stimmung: (n) => spiel[n] && folge(spiel[n], ab),
+          }}
           papier={{ zoom: (hoch ? 1920 : 1080) / (fest?.hoehe ?? 600) }}
           {...{ takt, laune, wut }}
         >
