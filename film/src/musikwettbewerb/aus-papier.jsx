@@ -118,7 +118,10 @@ function gespielt(n, haltung, film, lage) {
   if (frei.length) delete p.hand_form;
   if (frei.length && !p.instrument && !p.spiel) delete p.kopf;
   const gesicht = {};
-  for (const k of BLEIBT) if (haltung?.gesicht?.[k] !== undefined) gesicht[k] = haltung.gesicht[k];
+  // Wer spricht, dessen Blick wandert von selbst (stimmung.js)
+  for (const k of BLEIBT)
+    if (haltung?.gesicht?.[k] !== undefined && !(redet && k.startsWith('blick')))
+      gesicht[k] = haltung.gesicht[k];
   if (miene?.lid === 1) gesicht.lid = 1;
   if ((haltung?.mimik === 'singen' || haltung?.instrument === 'mikro') && film.takt)
     for (const k of ['auf', 'rund', 'breit']) gesicht[k] = (miene[k] ?? 0) * (k === 'auf' ? 2 : 1);
