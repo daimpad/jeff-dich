@@ -7,14 +7,14 @@ import { Blatt, Lage, PapierFigur, Papierfilter, scheibe, tanne } from '../src/s
 /* Probe für Mimik und Gestik, nicht zum Veröffentlichen: neutral, staunen, Panik, Streit. Der Muff sitzt still, bis er redet. */
 export const dauer = 14;
 const SAETZE = [
-  ['bassistin', 'Da hinten raucht der Vulkan.', 3.2, 5],
-  ['gitarrist', 'Der Vulkan? Der raucht? Alle raus hier!', 5.3, 7.7],
+  ['wirtin', 'Da hinten raucht der Vulkan.', 3.2, 5],
+  ['polizist-2', 'Der Vulkan? Der raucht? Alle raus hier!', 5.3, 7.7],
   ['oma', 'Dat is der Grill. Ihr macht mich wahnsinnig!', 8.6, 11.2],
   ['muff', 'Schade.', 12.2, 12.9],
 ];
 const LEUTE = [
   [
-    'gitarrist',
+    'polizist-2',
     [
       [0, 'neutral'],
       [2.1, 'staunen'],
@@ -32,7 +32,7 @@ const LEUTE = [
     ],
   ],
   [
-    'bassistin',
+    'wirtin',
     [
       [0, 'neutral'],
       [1.9, 'schreck'],

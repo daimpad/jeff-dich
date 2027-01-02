@@ -1,7 +1,7 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
 import { useCurrentFrame } from 'remotion';
 import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
-import { lautspur } from '../../../shared/brand/figuren/rigs/mimik.js';
+import { hatGrosseAugen, lautspur } from '../../../shared/brand/figuren/rigs/mimik.js';
 import { Figur } from '../Figur.jsx';
 import { Menge as Dicht } from '../Menge.jsx';
 import { ausPapier, papierspiel } from '../scherenschnitt.jsx';
@@ -111,8 +111,12 @@ export const AusPapier = ({ n, blick = 'vorn', basis, pose = {}, papier, wer, ha
         arme[`hand_form_${a}`] ??= pose[teil];
       delete beine[teil];
     }
-  if (blick_x !== undefined) beine.gesicht.blick_x = blick_x;
-  if (blick_y !== undefined) beine.gesicht.blick_y = blick_y;
+  // Beim Sprechen wandern große Augen hektisch, sonst schaut die Figur dorthin, wo es im Bild steht
+  const redet = saetze.some(([w, , von, bis]) => w === (wer ?? n) && t >= von && t < bis);
+  if (!redet || !hatGrosseAugen(n)) {
+    if (blick_x !== undefined) beine.gesicht.blick_x = blick_x;
+    if (blick_y !== undefined) beine.gesicht.blick_y = blick_y;
+  }
   const haltung = papierspiel(n, {
     ...{ wer, t, saetze, ansicht, pose: beine, weit: seite ? 3.7 : 2.2 },
     ...regie(spiel[n], pose, haelt, ab),

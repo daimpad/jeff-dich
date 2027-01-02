@@ -1132,6 +1132,7 @@ const Verkleidete = ({ b = 300, y = 628 }) => (
 const HIN = (mehr) => ({ kopf: -4, gesicht: { blick_x: 1, braue: 0.4, winkel: 0.4, ...mehr } });
 /** Hinter dem Vorhang stehen sich beide Bands verkleidet gegenüber. */
 const KICHERN = {
+  still: true,
   oberarm_rechts: 20,
   kurz_oberarm_rechts: 0.6,
   unterarm_rechts: -163,

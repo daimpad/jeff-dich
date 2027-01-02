@@ -13,7 +13,7 @@
  */
 import { setzeRad } from './rad.js';
 import { setzeSpiel } from './instrument.js';
-import { setzeGesicht } from './mimik.js';
+import { setzeGesicht, standardgesicht } from './mimik.js';
 import { setzeRock } from './rock.js';
 import { DORF, IM_ROLLSTUHL, armeBewegen, grundpose, ohneBeine } from './steuerung.js';
 
@@ -314,13 +314,13 @@ export function setzePoseFrontal(svg, winkelwerte = {}) {
   const ersatz = { singen: 'schreien', schreien: 'singen', lachen: 'grinsen', grinsen: 'lachen' };
   const wunsch = pose.mimik ? [pose.mimik, ersatz[pose.mimik], 'lachen'] : [];
   // Lebendiges Gesicht: der Kopf mit den Maßen für mimik.js, meist der neutrale
-  const lebendig =
-    pose.gesicht && !pose.mimik ? svg.querySelector('[data-mimik] [data-gesicht]') : null;
+  const gesicht = pose.gesicht ?? standardgesicht(svg.dataset.figur);
+  const lebendig = gesicht && !pose.mimik ? svg.querySelector('[data-mimik] [data-gesicht]') : null;
   const mimik =
     lebendig?.closest('[data-mimik]').dataset.mimik ??
     wunsch.find((m) => koepfe.some((k) => k.dataset.mimik === m)) ??
     'neutral';
-  setzeGesicht(svg, lebendig ? pose.gesicht : null);
+  setzeGesicht(svg, lebendig ? gesicht : null);
   for (const k of koepfe) zeige(k, k.dataset.mimik === mimik);
   setzeRock(svg);
 }

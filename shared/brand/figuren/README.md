@@ -121,6 +121,8 @@ setzePoseFrontal(svg, {
 
 - Übertriebene Stimmungen mit Armen für alle Figuren und Ansichten: `spiele(figur, { t, ansicht, stimmung, rede })` aus
   [`rigs/stimmung.js`](rigs/stimmung.js). `glotz` in `gesicht` macht Glubschaugen.
+  Vergrößerte Augen und das dümmliche Standardgesicht kommen von selbst dazu (`standardgesicht()`, `hektischerBlick()` in `rigs/mimik.js`);
+  wer seine eigenen Augen behält, steht dort in `EIGENE_AUGEN`.
 - Einzelwerte in `gesicht`: `lid`, `unterlid`, `blick_x`, `blick_y`, `braue`, `zorn`, `auf`, `breit`, `rund`, `winkel` und weitere, siehe Dateikopf.
 - Teamfiguren sprechen aus dem Gesicht `ernst` mit geschlossenem Mund; das Gesicht der Vorlage bleibt als `neutral` erhalten.
   Maße: `tools/figuren/rig/teamgesicht.py`.
