@@ -183,9 +183,8 @@ Quelle: [jeff-dich.de/design](https://jeff-dich.de/design/). Technische Werte: [
 - Beide Muffs sprechen in allen Clips mit überzeichneten Comicstimmen aus ElevenLabs, die nicht wie ein Mensch klingen.
   De biese Muff: hoch, gepresst und bösartig. De breide Muff: wie ein kleiner Dicker, nicht wie ein großes Monster, sehr dümmlich,
   träge und schlabberig, mit viel Sabber. Einstellungen: [`film/stimmen`](film/stimmen/README.md).
-- Rollstuhlfahrerin (`elfe`) und Sängerin behalten ihre gewählten Stimmen.
-- Die Band klingt natürlich. Die anderen Figuren aus ElevenLabs, etwa Dorf, Autoprolls und Narzissten-Crew, bekommen witzige,
-  comichafte und deutlich überzeichnete Stimmen. Das übrige Team klingt leicht überzeichnet, zahmer als diese Figuren.
+- Die Band klingt natürlich und behält ihre gewählten Stimmen. Alle anderen Figuren haben Comicstimmen: witzig und deutlich überzeichnet,
+  auch das Team und die Rollstuhlfahrerin (`elfe`). Wer schon eine Stimme hat, behält die Person dahinter, nur die Spielweise ändert sich.
 - Unter jeder Szene liegt ein leises Hintergrundgeräusch, das zum Ort passt: nachts am ruhigsten und mit Grillen, auf dem Festivalgelände leise,
   in der Stadt etwas mehr, in der Kneipe etwas lauter.
 - Die Stimmen kommen auch auf dem Handy klar heraus. Außer beim Konzert und in der Kneipe bleibt alles andere deutlich leiser als sie.

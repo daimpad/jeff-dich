@@ -1,0 +1,83 @@
+import { AbsoluteFill, Freeze, Sequence } from 'remotion';
+import { Untertitel } from '../src/Untertitel.jsx';
+import { useFormat, useSekunde } from '../src/format.js';
+import { Schere } from '../src/klo-vier/papier.jsx';
+import { BILDER } from '../src/musikwettbewerb/bilder.jsx';
+import { MitFilm } from '../src/musikwettbewerb/film.jsx';
+import { SATZ, SCHNITT } from '../src/musikwettbewerb/schnitt-papier.js';
+import { EINSTELLUNG } from '../src/musikwettbewerb/schnitte.js';
+import { Papierfilter } from '../src/scherenschnitt.jsx';
+
+/*
+ * „Musikwettbewerb“ als Scherenschnitt, erste Hälfte zur Probe (Damian, 1.1.2027). Bilder wie im Film, Schnittfolge und
+ * Sätze in schnitt-papier.js. Die Zeichnungen schneidet vor dem Rendern papierdateien.mjs im Bündel zu.
+ */
+let ende = 0;
+const LINIE = SCHNITT.map(([nummer, uhr, dauer, quer, saetze = [], schritte = 5]) => {
+  const ab = ende;
+  ende = Math.round((ende + dauer) * 10) / 10;
+  return { nummer, uhr: [uhr].flat(), ab, dauer, quer, saetze, schritte };
+});
+export const dauer = ende;
+
+/** [Einstellung, wer, Text, von, bis] auf der Uhr des Films */
+const SAETZE = LINIE.flatMap(({ nummer, ab, saetze }) =>
+  saetze.map(([i, los]) => {
+    const [wer, text, lang] = SATZ[i];
+    return [nummer, wer, text, ab + los, ab + los + lang];
+  }),
+);
+// Die Zeile geht spätestens mit der Einstellung, in der ihr Satz endet
+const ZEILEN = SAETZE.map(([, , text, von, bis]) => {
+  const { ab, dauer: laenge } = LINIE.find((l) => l.ab + l.dauer > bis - 0.01);
+  return { text, von: von - 0.05, bis: Math.min(bis + 0.35, ab + laenge) };
+});
+
+const Einstellung = ({ nummer, uhr: [von, bis], ab, dauer: laenge, quer, schritte }) => {
+  const s = useSekunde();
+  const hoch = useFormat() === 'hoch';
+  const Bild = BILDER[nummer - 1];
+  const { takt, laune, wut } = EINSTELLUNG[nummer] ?? {};
+  const anteil = Math.floor(s * schritte + 0.01) / schritte / laenge;
+  const stand = bis === undefined ? von : von + (bis - von) * anteil;
+  // Im Hochformat vorläufig derselbe Blickpunkt mit mehr Höhe
+  const fest = quer && {
+    x: quer[0],
+    y: quer[1],
+    hoehe: hoch ? Math.min(1080, quer[2] * 1.45) : quer[2],
+  };
+  return (
+    <Schere>
+      <Freeze frame={stand * 30}>
+        <MitFilm
+          t={stand}
+          uhr={ab + Math.floor(s * 10 + 0.01) / 10 + 0.05}
+          dauer={30}
+          saetze={SAETZE}
+          schnitte={{ fest }}
+          papier={{ zoom: (hoch ? 1920 : 1080) / (fest?.hoehe ?? 600) }}
+          {...{ takt, laune, wut }}
+        >
+          <Bild />
+        </MitFilm>
+      </Freeze>
+    </Schere>
+  );
+};
+
+export const Clip = () => (
+  <AbsoluteFill style={{ background: '#0b1113' }}>
+    <Papierfilter />
+    {LINIE.map((l, i) => (
+      <Sequence
+        key={i}
+        from={Math.round(l.ab * 30)}
+        durationInFrames={Math.round(l.dauer * 30)}
+        name={`${l.nummer}`}
+      >
+        <Einstellung {...l} />
+      </Sequence>
+    ))}
+    <Untertitel zeilen={ZEILEN} hochAb={150} />
+  </AbsoluteFill>
+);

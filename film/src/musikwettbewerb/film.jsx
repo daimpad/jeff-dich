@@ -8,6 +8,7 @@ import {
 import { armeBewegen, nicken } from '../../../shared/brand/figuren/rigs/steuerung.js';
 import { nickenFrontal } from '../../../shared/brand/figuren/rigs/steuerung-frontal.js';
 import { Muff as MuffBild } from '../Muff.jsx';
+import { Wurf, muffmund } from '../klo-vier/papier.jsx';
 
 /*
  * Zeit und Gespräch der laufenden Einstellung. Im Storyboard steht alles still (film: false), im Film atmen,
@@ -39,8 +40,9 @@ const WER = {
 /**
  * mehr: takt, laune, kaut, hieb, wut und schnitte aus schnitte.js. zweier: Totale mit dichtem Publikum, die sich „auf
  * Zweien“ bewegt (15 Bilder je Sekunde), dadurch genügt es, jedes zweite Bild zu rechnen.
+ * papier: { zoom } schaltet auf Scherenschnitt um, siehe aus-papier.jsx; die Sätze laufen dann auf uhr, der Uhr des Films.
  */
-export function MitFilm({ t: sekunde, dauer, saetze, takt = 0, zweier, children, ...mehr }) {
+export function MitFilm({ t: sekunde, dauer, saetze, takt = 0, zweier, uhr, children, ...mehr }) {
   const t = zweier ? Math.floor(sekunde * 15 + 1e-6) / 15 : sekunde;
   const spur = (n) =>
     saetze
@@ -48,7 +50,8 @@ export function MitFilm({ t: sekunde, dauer, saetze, takt = 0, zweier, children,
       .flatMap(([, , text, von, bis]) => lautspur(text, von, bis));
   const wert = {
     film: true,
-    ...{ t, dauer, saetze, takt, ...mehr, spur },
+    ...{ t, uhr: uhr ?? t, dauer, saetze, takt, ...mehr, spur, wer: WER },
+    gespraech: saetze.map(([, ...satz]) => satz),
     redet: (n) => saetze.some((s) => s[1] === WER[n]),
   };
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;
@@ -170,10 +173,44 @@ const mundbild = (wer, spur, t) => {
   return auf > 0.5 ? LAUT[wer].a : auf > 0.26 ? LAUT[wer].e : LAUT[wer].i;
 };
 
+/** Mundbild von vorn je Mundform; die halben Ansichten schneidet papierdateien.mjs dazu */
+const PAPIER = {
+  muff: { weit: 'laut_a', breit: 'mund_i', rund: 'mund_u', klein: 'mund_n' },
+  'breider-muff': { weit: 'mund_a', breit: 'mund_e', rund: 'mund_o', klein: 'mund_u' },
+};
+/** Im Scherenschnitt behält der Muff seine Bewegung, nur der Mund wird ausgetauscht. */
+function PapierMuff({ film, bild, figur, quetsch, ...ort }) {
+  const { uhr, gespraech, wut, papier } = film;
+  const spricht = gespraech.some(
+    ([wer, , von, bis]) => wer === WER[figur] && uhr >= von && uhr < bis,
+  );
+  const klein = figur === 'muff';
+  let name = bild;
+  if (spricht) {
+    const blick = bild.match(/_(vorn|halb_\w+|seite_\w+)$/)?.[1];
+    const form = muffmund(WER[figur], { t: uhr, saetze: gespraech });
+    if (blick === 'vorn') name = form ? PAPIER[figur][form] : 'mund_zu';
+    else name = `meckert-${form ?? 'zu'}_${blick}`;
+  }
+  const atem = klein ? 0.018 * Math.sin(uhr * 3.1) : 0.028 * Math.sin(uhr * 1.7);
+  return (
+    <Wurf zoom={papier.zoom}>
+      <MuffBild
+        {...ort}
+        x={ort.x + (wut && klein && spricht ? 2.5 * Math.sin(uhr * 46) : 0)}
+        figur={figur}
+        bild={name}
+        quetsch={quetsch * (1 + atem + (spricht ? 0.03 : 0))}
+      />
+    </Wurf>
+  );
+}
+
 /** Ein Muff, der atmet und beim Sprechen den Mund bewegt; im Storyboard steht er wie gezeichnet. */
 export function Muff({ bild, figur = 'muff', quetsch = 1, ...ort }) {
   const film = useFilm();
   if (!film.film) return <MuffBild {...{ bild, figur, quetsch, ...ort }} />;
+  if (film.papier) return <PapierMuff {...{ film, bild, figur, quetsch, ...ort }} />;
   const { t } = film;
   const spur = film.spur(figur);
   // Zwischen zwei Silben bleibt er zugewandt, nach dem Satz fällt er in seine Haltung zurück
