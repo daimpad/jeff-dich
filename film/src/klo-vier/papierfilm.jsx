@@ -17,6 +17,7 @@ const Einstellung = ({
   dauer: laenge,
   quer,
   schritte,
+  spiel,
   saetze: SAETZE,
 }) => {
   const s = useSekunde();
@@ -27,7 +28,7 @@ const Einstellung = ({
   // Im Hochformat vorläufig derselbe Blickpunkt mit mehr Höhe
   const ausschnitt = hoch ? [quer[0], quer[1], Math.min(1080, quer[2] * 1.45)] : quer;
   const zoom = (hoch ? 1920 : 1080) / ausschnitt[2];
-  const papier = { t: ab + Math.floor(s * 10 + 0.01) / 10 + 0.05, saetze: SAETZE, zoom };
+  const papier = { t: ab + Math.floor(s * 10 + 0.01) / 10 + 0.05, ab, saetze: SAETZE, zoom, spiel };
   return (
     <Schere>
       <Freeze frame={stand * 30}>
@@ -44,10 +45,13 @@ const Einstellung = ({
 /** Clip aus einer Schnittfolge: { dauer, Clip } */
 export function papierfilm(SCHNITT) {
   let ende = 0;
-  const LINIE = SCHNITT.map(([bild, uhr, dauer, quer, saetze = [], schritte = 5]) => {
+  const LINIE = SCHNITT.map(([bild, uhr, dauer, quer, ...rest]) => {
+    const saetze = rest.find(Array.isArray) ?? [];
+    const schritte = rest.find(Number.isFinite) ?? 5;
+    const spiel = rest.find((r) => typeof r === 'object' && !Array.isArray(r)) ?? {};
     const ab = ende;
     ende = Math.round((ende + dauer) * 10) / 10;
-    return { bild, uhr: [uhr].flat(), ab, dauer, quer, saetze, schritte };
+    return { bild, uhr: [uhr].flat(), ab, dauer, quer, saetze, schritte, spiel };
   });
 
   /** [[wer, Text, von, bis, deutsch]] auf der Uhr des Films; aus: Bild, dessen Satz über einem Zwischenbild liegt */

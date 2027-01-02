@@ -100,7 +100,8 @@ ersetzt darin die Figuren.
 - `PapierFigur` ist `Figur` aus Papier für alle Figuren und Ansichten; `t` und `saetze` tauschen die Mundformen und lassen sie gestikulieren.
   `stimmung="panik"` oder `stimmung={[[0, 'neutral'], [1.2, 'staunen']]}` gibt übertriebene Mimik und Arme dazu, `frei={['links']}` lässt den
   Arm in Ruhe, der etwas hält. Alle Stimmungen zeigt `clips/stimmungen.jsx`, sie stehen in `shared/brand/figuren/rigs/stimmung.js`.
-- In „Klo vier“ und „Musikwettbewerb“ steht `stimmung` (Zeiten auf der Uhr des Films) und `frei` in der Haltung der Figur.
+- Im „Musikwettbewerb“ steht `stimmung` (Zeiten auf der Uhr des Films) und `frei` in der Haltung der Figur. In „Klo vier“ steht sie in der
+  Schnittfolge (`schnitt-papier*.js`) als `{ oma: 'genervt' }` mit Sekunden der Einstellung, frei ist jeder Arm, der nichts hält.
 - `Lage` macht aus allem anderen ein Blatt, etwa aus einem Muff oder einem Element. `Blatt` und `papier()` gelten für eigene SVG-Flächen.
 - `tanne`, `scheibe`, `eckig` zeichnen Kulissen mit geraden Schnitten.
 

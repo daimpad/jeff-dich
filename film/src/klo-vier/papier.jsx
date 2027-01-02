@@ -4,7 +4,7 @@ import { hoeheVon } from '../../../shared/brand/figuren/rigs/groessen.js';
 import { lautspur } from '../../../shared/brand/figuren/rigs/mimik.js';
 import { Figur } from '../Figur.jsx';
 import { Menge as Dicht } from '../Menge.jsx';
-import { ausPapier, papiermund, papierspiel } from '../scherenschnitt.jsx';
+import { ausPapier, papierspiel } from '../scherenschnitt.jsx';
 import { F } from '../musikwettbewerb/bilder.jsx';
 import { Spiel } from './spiel.jsx';
 import { KANTE, WURF, schneide } from './schere.js';
@@ -66,35 +66,61 @@ const kleide = (svg) => ausPapier(svg).replace('<svg ', '<svg data-fertig="" ');
 const weit = (svg) => kleide(svg).replaceAll('filter:url(#papier-fein)', '');
 const zahl = (n) => [...n].reduce((s, z) => (s * 31 + z.charCodeAt(0)) % 997, 7) / 100;
 
+const ARM = /^(?:kurz_)?(?:oberarm|unterarm|hand_form|hand)_(links|rechts|nah|fern)$/;
+/** Ohne Angabe in der Schnittfolge folgt die Stimmung aus der Miene im Bild, die Arme bleiben dort, wo sie sind */
+const ausMiene = ({ gesicht: g = {}, ...pose }) => {
+  const oben = Math.max(pose.oberarm_rechts ?? 0, pose.oberarm_links ?? 0) > 100;
+  const stimmung =
+    g.winkel >= 0.9 ? (oben ? 'begeistert' : 'freude') : g.rund >= 0.7 ? 'staunen' : 'neutral';
+  return { stimmung, frei: [] };
+};
 /**
- * Figur aus Papier: Der Körper steht, es wechseln Mund, Lid und beim Sprechen die Brauen.
- * Mit pose.stimmung (rigs/stimmung.js, Zeiten auf der Uhr des Films) kommen übertriebene Mimik und Gesten dazu, pose.frei nennt die freien Arme.
+ * Stimmung einer Figur aus der Schnittfolge: Name, Folge [[Sekunde der Einstellung, Name], …] oder { stimmung, frei }.
+ * Frei ist ohne Angabe jeder Arm, der nichts in der Hand hält.
  */
-export const AusPapier = ({ n, blick = 'vorn', basis, pose = {}, papier, wer, ...mehr }) => {
-  const { t, saetze, zoom } = papier;
+const regie = (angabe, pose, haelt, ab) => {
+  if (!angabe) return ausMiene(pose);
+  const { stimmung, frei } =
+    typeof angabe === 'string' || Array.isArray(angabe) ? { stimmung: angabe } : angabe;
+  const voll = [haelt ?? []].flat().map((h) => h.hand.replace('hand_', ''));
+  return {
+    stimmung:
+      typeof stimmung === 'string' ? stimmung : stimmung.map(([sek, name]) => [ab + sek, name]),
+    frei: frei ?? ['links', 'rechts', 'nah', 'fern'].filter((a) => !voll.includes(a)),
+  };
+};
+
+/**
+ * Figur aus Papier mit übertriebener Mimik und Gestik (rigs/stimmung.js). Die Stimmung steht in der Schnittfolge.
+ * Aus dem Bild bleiben Beine, Blickrichtung und alle Arme, denen die Stimmung nichts zu tun gibt.
+ */
+export const AusPapier = ({ n, blick = 'vorn', basis, pose = {}, papier, wer, haelt, ...mehr }) => {
+  const { t, ab, saetze, zoom, spiel = {} } = papier;
   const seite = blick === 'links' || blick === 'rechts';
-  const { stimmung, frei, ...eigene } = pose;
   const ansicht = seite ? 'seite' : blick;
-  const haltung = stimmung
-    ? papierspiel(n, {
-        wer,
-        t,
-        saetze,
-        ansicht,
-        stimmung,
-        frei,
-        pose: eigene,
-        weit: seite ? 3.7 : 2.2,
-      })
-    : eigene;
-  const redet = saetze.some(([w, , von, bis]) => w === wer && t >= von && t < bis);
-  const gesicht = { ...haltung.gesicht };
-  // Von der Seite ist vom Mund wenig zu sehen, darum geht er dort weiter auf
-  const weit = (n === 'oma' ? 2.5 : 2.2) * (seite ? 1.7 : 1);
-  if (!stimmung && saetze.some(([w, , von, bis]) => w === wer && t >= von - 2 && t < bis + 2))
-    Object.assign(gesicht, { auf: 0, rund: 0 }, papiermund(wer, t, saetze, weit));
-  if (redet && Math.floor(t / 0.7) % 2) gesicht.braue = (gesicht.braue ?? 0) + 0.35;
-  if ((t * 0.31 + zahl(n)) % 1 < 0.045) gesicht.lid = 1;
+  const { blick_x, blick_y } = pose.gesicht ?? {};
+  const beine = { ...pose, gesicht: {} };
+  const arme = {};
+  for (const teil in pose)
+    if (ARM.test(teil)) {
+      arme[teil] = pose[teil];
+      delete beine[teil];
+    } else if (teil === 'hand' || teil === 'hand_form') {
+      // Gilt für beide Hände, soll aber die Gesten der freien Arme nicht festhalten
+      for (const a of seite ? ['nah', 'fern'] : ['links', 'rechts'])
+        arme[`hand_form_${a}`] ??= pose[teil];
+      delete beine[teil];
+    }
+  if (blick_x !== undefined) beine.gesicht.blick_x = blick_x;
+  if (blick_y !== undefined) beine.gesicht.blick_y = blick_y;
+  const haltung = papierspiel(n, {
+    ...{ wer, t, saetze, ansicht, pose: beine, weit: seite ? 3.7 : 2.2 },
+    ...regie(spiel[n], pose, haelt, ab),
+  });
+  for (const teil in arme)
+    if (haltung[`oberarm_${teil.match(ARM)[1]}`] === undefined) beine[teil] = arme[teil];
+  Object.assign(haltung, { ...beine, gesicht: haltung.gesicht });
+  if (haltung.gesicht && (t * 0.31 + zahl(n)) % 1 < 0.045) haltung.gesicht.lid = 1;
   return (
     <Wurf zoom={zoom} kante>
       <Figur
@@ -102,9 +128,10 @@ export const AusPapier = ({ n, blick = 'vorn', basis, pose = {}, papier, wer, ..
         ansicht={ansicht}
         nach={seite ? blick : undefined}
         hoehe={hoeheVon(n, basis)}
-        pose={blick === 'hinten' ? haltung : { ...haltung, gesicht }}
+        pose={haltung}
         frei
         kleide={kleide}
+        haelt={haelt}
         {...mehr}
       />
     </Wurf>

@@ -4,7 +4,7 @@ import { KX } from './kulissen.jsx';
  * Erste Hälfte von „Klo vier“ als Scherenschnitt, Schnittfolge für das Querformat:
  * [Bild, Stand der Bilduhr oder [von, bis], Länge, Ausschnitt [x, y, Höhe], [[Satz, Beginn]], Schritte je Sekunde]
  * Rund 2,5 s, wo viel zu sehen ist, höchstens 4 s, wo gesprochen wird. Lange Sätze laufen über einen Schnitt in ihrer Pause hinweg.
- * Längen in Zehntelsekunden. Steht die Bilduhr, steht das Bild, und nur die Gesichter bewegen sich.
+ * Zuletzt { Figur: Stimmung }, siehe regie() in papier.jsx. Längen in Zehntelsekunden. Steht die Bilduhr, steht das Bild, und nur die Gesichter bewegen sich.
  */
 const G = [960, 540, 1080];
 
@@ -49,13 +49,37 @@ export const SCHNITT = [
   ['Globus1', 10.3, 2.2, [365, 880, 330], [[3, 0.3]]],
   ['Umstecken', 4.2, 2, [1090, 900, 200]],
   // 2. Einer weniger
-  ['Muss', [0, 2], 2.1, [745, 640, 620], [[0, 0.1]]],
-  ['Muss', [2, 4], 2.4, [875, 570, 190]],
-  ['Muss', 5.4, 1.9, [700, 590, 360], [[1, 0.2]]],
+  [
+    'Muss',
+    [0, 2],
+    2.1,
+    [745, 640, 620],
+    [[0, 0.1]],
+    {
+      'buerger-1': 'freude',
+      'buerger-6': [
+        [0, 'neutral'],
+        [1.3, 'ratlos'],
+      ],
+    },
+  ],
+  [
+    'Muss',
+    [2, 4],
+    2.4,
+    [875, 570, 190],
+    {
+      'buerger-1': [
+        [0, 'freude'],
+        [1.5, 'panik'],
+      ],
+    },
+  ],
+  ['Muss', 5.4, 1.9, [700, 590, 360], [[1, 0.2]], { 'buerger-1': 'panik', 'buerger-6': 'staunen' }],
   ['HineinVier', [0, 2], 2.5, [1010, 600, 760]],
-  ['VonInnen', 1, 2.2, G],
+  ['VonInnen', 1, 2.2, G, { 'buerger-1': 'freude' }],
   ['HineinVier', [2.7, 4.2], 2.2, [1146, 588, 130]],
-  ['ImRohr', [0, 2.4], 2.5, G, [], 10],
+  ['ImRohr', [0, 2.4], 2.5, G, [], 10, { 'buerger-1': 'panik' }],
   ['Globus2', [0.2, 2.7], 2.5, [900, 560, 860]],
   ['Plopp', [0.1, 2.3], 2.5, [1080, 590, 480]],
   ['Triumph', [0, 0.9], 1.6, [872, 950, 170]],
@@ -65,30 +89,132 @@ export const SCHNITT = [
   // 3. Vier ist Lissabon
   ['Ruck', [0, 0.95], 1.6, [KX(4), 560, 480]],
   ['Ruck', [0.95, 2.1], 2, [KX(4), 560, 760], [], 10],
-  ['BomDia', [0, 1.4], 2.3, [1090, 580, 480]],
-  ['BomDia', 1.6, 1.9, [1215, 520, 200], [[0, 0.3]]],
-  ['AusDemBad', 1, 2.5, G],
-  ['OmaMustert', [0, 1.6], 2.5, [790, 480, 210]],
-  ['OmaMustert', 2.6, 3.1, [1010, 530, 420], [[0, 0.2]]],
+  [
+    'BomDia',
+    [0, 1.4],
+    2.3,
+    [1090, 580, 480],
+    {
+      zahnputzer: [
+        [0, 'neutral'],
+        [1.5, 'staunen'],
+      ],
+    },
+  ],
+  ['BomDia', 1.6, 1.9, [1215, 520, 200], [[0, 0.3]], { zahnputzer: 'staunen' }],
+  [
+    'AusDemBad',
+    1,
+    2.5,
+    G,
+    {
+      oma: [
+        [0, 'neutral'],
+        [1, 'skeptisch'],
+      ],
+      zahnputzer: 'ratlos',
+    },
+  ],
+  [
+    'OmaMustert',
+    [0, 1.6],
+    2.5,
+    [790, 480, 210],
+    {
+      oma: [
+        [0, 'neutral'],
+        [1.8, 'skeptisch'],
+      ],
+    },
+  ],
+  [
+    'OmaMustert',
+    2.6,
+    3.1,
+    [1010, 530, 420],
+    [[0, 0.2]],
+    {
+      oma: 'genervt',
+      zahnputzer: [
+        [0, 'neutral'],
+        [1.6, 'ratlos'],
+      ],
+    },
+  ],
   ['BadLissabon', 1, 2.6, G],
   ['Zweifel', 1.35, 2.3, [1010, 740, 640], [[0, 0.3]]],
   ['Zweifel', 3.7, 2.8, [800, 930, 270], [[1, 0.2]]],
   ['Liste', 1, 2.5, G],
-  ['Schlange', 1, 2.5, G],
-  ['OmaTisch', 1.5, 1.6, [800, 610, 400], [[0, 0.2]]],
-  ['OmaTisch', 3, 1.4, [KX(5), 560, 330]],
-  ['OmaTisch', 3, 2.5, [780, 520, 240]],
-  ['OmaTisch', 3, 1.8, [1310, 640, 330]],
-  ['Klemmbrett', 1.2, 2, [980, 640, 620], [[0, 0.2]]],
-  ['Klemmbrett', 3.4, 3.3, [1080, 530, 210], [[1, 0.1]]],
-  ['Klemmbrett', 6.6, 3.3, [1070, 560, 300], [[2, 0.1]]],
-  ['Klemmbrett', 9.8, 3.7, [1075, 520, 180], [[3, 0.1]]],
-  ['Toertchen', 2.146, 3.4, [1130, 590, 440], [[0, 0.3]]],
-  ['Toertchen', 1.2, 1.8, [1118, 548, 130]],
+  ['Schlange', 1, 2.5, G, { 'buerger-3': 'genervt' }],
+  ['OmaTisch', 1.5, 1.6, [800, 610, 400], [[0, 0.2]], { oma: { stimmung: 'genervt', frei: [] } }],
+  [
+    'OmaTisch',
+    3,
+    1.4,
+    [KX(5), 560, 330],
+    {
+      'buerger-3': 'ratlos',
+      'crew-2': [
+        [0, 'neutral'],
+        [0.5, 'staunen'],
+      ],
+      'kind-1': 'panik',
+    },
+  ],
+  ['OmaTisch', 3, 2.5, [780, 520, 240], { oma: 'genervt' }],
+  [
+    'OmaTisch',
+    3,
+    1.8,
+    [1310, 640, 330],
+    { 'buerger-3': 'schreck', 'crew-2': 'genervt', 'kind-1': 'panik' },
+  ],
+  [
+    'Klemmbrett',
+    1.2,
+    2,
+    [980, 640, 620],
+    [[0, 0.2]],
+    {
+      oma: 'neutral',
+      sparkassenleitung: [
+        [0, 'neutral'],
+        [1.3, 'schreck'],
+      ],
+      baecker: 'panik',
+    },
+  ],
+  [
+    'Klemmbrett',
+    3.4,
+    3.3,
+    [1080, 530, 210],
+    [[1, 0.1]],
+    { sparkassenleitung: 'stolz', baecker: 'panik' },
+  ],
+  [
+    'Klemmbrett',
+    6.6,
+    3.3,
+    [1070, 560, 300],
+    [[2, 0.1]],
+    { oma: 'staunen', baecker: 'panik', lehrer: 'schreck' },
+  ],
+  ['Klemmbrett', 9.8, 3.7, [1075, 520, 180], [[3, 0.1]], { lehrer: 'traurig' }],
+  ['Toertchen', 2.146, 3.4, [1130, 590, 440], [[0, 0.3]], { 'buerger-1': 'begeistert' }],
+  ['Toertchen', 1.2, 1.8, [1118, 548, 130], { 'buerger-1': 'stolz' }],
   ['Katze', [0, 1.2], 2, [817, 585, 230]],
-  ['Besetzt', [0, 0.65], 1.4, [1290, 550, 190], [], 10],
-  ['Besetzt', 1.96, 3.1, [1225, 530, 200], [[0, 0.1]]],
-  ['Besetzt', 4.4, 3.2, [1310, 590, 460], [[1, 0.2]]],
-  ['Besetzt', [6.1, 7.5], 2, [KX(5) + 70, 700, 360], [], 10],
-  ['Besetzt', 8, 2.8, [1190, 540, 190], [[2, 0.4]]],
+  [
+    'Besetzt',
+    [0, 0.65],
+    1.4,
+    [1290, 550, 190],
+    [],
+    10,
+    { lehrer: { stimmung: 'panik', frei: ['nah'] } },
+  ],
+  ['Besetzt', 1.96, 3.1, [1225, 530, 200], [[0, 0.1]], { lehrer: 'panik' }],
+  ['Besetzt', 4.4, 3.2, [1310, 590, 460], [[1, 0.2]], { lehrer: 'schreck' }],
+  ['Besetzt', [6.1, 7.5], 2, [KX(5) + 70, 700, 360], [], 10, { lehrer: 'schreck' }],
+  ['Besetzt', 8, 2.8, [1190, 540, 190], [[2, 0.4]], { lehrer: 'traurig' }],
 ];
