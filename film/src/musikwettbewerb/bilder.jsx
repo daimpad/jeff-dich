@@ -17,7 +17,8 @@ import { LEUTE } from '../Menge.jsx';
 import { FLUSEN_BREIT, Zerstieben } from '../Muff.jsx';
 import { Umgebung } from '../Umgebung.jsx';
 import { Terminbild } from '../Terminbild.jsx';
-import { Wurf } from '../klo-vier/papier.jsx';
+import { Menge, Wurf } from '../klo-vier/papier.jsx';
+import { Spiel } from '../klo-vier/spiel.jsx';
 import { Ort } from '../danke-fuers-holz/helfer.jsx';
 import { PapierF } from './aus-papier.jsx';
 import { Butterbrot } from './brot.jsx';
@@ -2633,6 +2634,24 @@ const PreisKuh = () => (
     </Saal>
   </Blick>
 );
+/** Sickelzahn im gedrehten Ort, ohne Licht und Schatten */
+const Liegend = ({ blick = 'vorn', basis, pose, ...lage }) => {
+  const film = useFilm();
+  if (film.papier) return <F n="sickelzahn" x={0} y={0} {...{ blick, basis, pose }} />;
+  const seite = blick !== 'vorn';
+  return (
+    <Figur
+      name="sickelzahn"
+      ansicht={seite ? 'seite' : 'vorn'}
+      nach={seite ? blick : undefined}
+      x={0}
+      y={0}
+      hoehe={hoeheVon('sickelzahn', basis)}
+      pose={lebendig('sickelzahn', pose, film, { seite, ...lage })}
+      frei
+    />
+  );
+};
 /** Er springt von der Bühne, dreht sich in der Luft und fällt durch die Lücke, die alle gelassen haben. */
 const Sprung = () => {
   const film = useFilm();
@@ -2648,26 +2667,17 @@ const Sprung = () => {
       </Hoch>
       <Hoch x={-62}>
         <Ort x={x} y={y} dreh={97 * u}>
-          <Figur
-            name="sickelzahn"
-            ansicht="vorn"
-            x={0}
-            y={0}
-            hoehe={hoeheVon('sickelzahn', 390)}
-            pose={lebendig(
-              'sickelzahn',
-              {
-                oberarm_links: 100,
-                unterarm_links: 128,
-                oberarm_rechts: 104,
-                unterarm_rechts: 14,
-                oberschenkel_links: 26,
-                unterschenkel_links: -30,
-                gesicht: { lid: 1, braue: 0.8, auf: 0.35, rund: 0.6 },
-              },
-              film,
-            )}
-            frei
+          <Liegend
+            basis={390}
+            pose={{
+              oberarm_links: 100,
+              unterarm_links: 128,
+              oberarm_rechts: 104,
+              unterarm_rechts: 14,
+              oberschenkel_links: 26,
+              unterschenkel_links: -30,
+              gesicht: { lid: 1, braue: 0.8, auf: 0.35, rund: 0.6 },
+            }}
           />
         </Ort>
       </Hoch>
@@ -2742,40 +2752,33 @@ const PlumpsSzene = ({ merkt }) => {
       <R.Bodenschatten x={1010} y={1002} breite={270} />
       <R.Staub x={1010} y={1008} mass={film.film && !merkt ? 1.2 + 0.5 * feder(t, 6, 4) : 1.7} />
       <Ort x={790} y={962} dreh={90}>
-        <Figur
-          name="sickelzahn"
-          ansicht="seite"
-          nach="links"
-          x={0}
-          y={0}
-          hoehe={hoeheVon('sickelzahn', 440)}
-          pose={lebendig(
-            'sickelzahn',
-            {
-              kopf: -8,
-              oberarm_nah: 84,
-              unterarm_nah: 10,
-              oberarm_fern: 122,
-              unterarm_fern: 78 + winkt,
-              hand: 'offen',
-              oberschenkel_nah: 62,
-              unterschenkel_nah: 108,
-              gesicht: merkt
-                ? {
-                    braue: 1,
-                    zorn: -0.6,
-                    lid: 0.15,
-                    blick_x: film.film ? -zug(t, 0.3, 0.5, 0, 1) : -1,
-                    auf: 0.12,
-                    zaehne: 1,
-                    winkel: 0.35,
-                  }
-                : { braue: 0.7, lid: 0.1, blick_y: -0.6, auf: 0.45, zaehne: 1, winkel: 1 },
-            },
-            film,
-            { seite: true, laune: 'starr' },
-          )}
-          frei
+        <Liegend
+          blick="links"
+          laune="starr"
+          basis={440}
+          pose={{
+            kopf: -8,
+            oberarm_nah: 84,
+            unterarm_nah: 10,
+            oberarm_fern: 122,
+            unterarm_fern: 78 + winkt,
+            hand: 'offen',
+            oberschenkel_nah: 62,
+            unterschenkel_nah: 108,
+            // Aus Papier behält er hier die gezeichnete Miene
+            still: merkt,
+            gesicht: merkt
+              ? {
+                  braue: 1,
+                  zorn: -0.6,
+                  lid: 0.15,
+                  blick_x: film.film ? -zug(t, 0.3, 0.5, 0, 1) : -1,
+                  auf: 0.12,
+                  zaehne: 1,
+                  winkel: 0.35,
+                }
+              : { braue: 0.7, lid: 0.1, blick_y: -0.6, auf: 0.45, zaehne: 1, winkel: 1 },
+          }}
         />
       </Ort>
     </Saal>
@@ -3178,6 +3181,7 @@ const EchoRost = () => (
 
 /* ---------- 11. Der letzte Schlag ---------- */
 
+/** Ihr gelangweilter Blick bleibt auch aus Papier, wie er gezeichnet ist */
 const ElfeVorn = () => (
   <Hoch x={50}>
     <F
@@ -3187,6 +3191,7 @@ const ElfeVorn = () => (
       basis={420}
       pose={{
         kopf: -6,
+        still: true,
         gesicht: {
           lid: 0.48,
           braue_links: 0.9,
@@ -3201,7 +3206,7 @@ const ElfeVorn = () => (
 );
 /** Die Elfe im Film: rollt herein und dreht sich nach vorn, zum Schluss fährt sie mit Schwung hinaus. */
 const Elfenfahrt = ({ weg }) => {
-  const { t, redet } = useFilm();
+  const { t, redet, papier } = useFilm();
   const naht = !weg && !redet('elfe') && t < 1.75;
   const ab = 1.05;
   const u = weg ? Math.max(0, t - ab) ** 1.7 * 0.92 : 0;
@@ -3212,6 +3217,11 @@ const Elfenfahrt = ({ weg }) => {
     const hoehe = hoeheVon('elfe', gross);
     const [x, y] = [850 + weit, 905 + 87 * u];
     const fahrt = (weit + 620) / (((131 * hoehe) / EINHEITEN) * (Math.PI / 2));
+    const pose = {
+      ...rollen(fahrt, true),
+      oberkoerper: 8 * Math.min(1, u * 2),
+      gesicht: { braue: 0.4, winkel: 0.7, auf: 0.06 },
+    };
     return (
       <Hoch x={50 - 250 * Math.min(1, u)}>
         {u > 0.3 && (
@@ -3221,26 +3231,31 @@ const Elfenfahrt = ({ weg }) => {
           </>
         )}
         <Ort x={x} y={y} dreh={weg ? -9 * Math.min(1, u * 2) : 0}>
-          <Figur
-            name="elfe"
-            ansicht="seite"
-            nach="rechts"
-            x={0}
-            y={0}
-            hoehe={hoehe}
-            pose={{
-              ...rollen(fahrt, true),
-              oberkoerper: 8 * Math.min(1, u * 2),
-              gesicht: { braue: 0.4, winkel: 0.7, auf: 0.06 },
-            }}
-            licht={SAAL}
-            kleide={elfeProfil}
-          />
+          {papier ? (
+            <F n="elfe" blick="rechts" x={0} y={0} basis={gross} pose={{ ...pose, still: true }} />
+          ) : (
+            <Figur
+              name="elfe"
+              ansicht="seite"
+              nach="rechts"
+              x={0}
+              y={0}
+              hoehe={hoehe}
+              pose={pose}
+              licht={SAAL}
+              kleide={elfeProfil}
+            />
+          )}
         </Ort>
       </Hoch>
     );
   }
   return <ElfeVorn />;
+};
+/** Aus Papier sind die Flocken kleiner und ohne Umriss, siehe Schere */
+const Staubwolke = (props) => {
+  const wolke = <Zerstieben {...props} />;
+  return useFilm().papier ? <div data-wolke="">{wolke}</div> : wolke;
 };
 const SchlussSzene = ({ weg: verpufft }) => {
   const { film, t } = useFilm();
@@ -3257,7 +3272,7 @@ const SchlussSzene = ({ weg: verpufft }) => {
       </Hoch>
       {weg ? (
         <>
-          <Zerstieben
+          <Staubwolke
             x={1262}
             y={905}
             mass={0.72}
@@ -3265,7 +3280,7 @@ const SchlussSzene = ({ weg: verpufft }) => {
             richtung={[60, -90]}
             farben={FLUSEN_BREIT}
           />
-          <Zerstieben x={985} y={905} mass={0.5} alter={alter ?? 0.46} richtung={[90, -90]} />
+          <Staubwolke x={985} y={905} mass={0.5} alter={alter ?? 0.46} richtung={[90, -90]} />
         </>
       ) : (
         <>
@@ -3391,7 +3406,16 @@ const SchlussRest = () => {
 };
 
 /** Gemeinsames Schlussbild aller Clips, als Standbild mit fertig gelandetem Logo. */
-const SchlussTermin = () => (useFilm().film ? <Terminbild /> : <Terminbild ab={-6} />);
+const SchlussTermin = () => {
+  const { film, papier } = useFilm();
+  if (papier)
+    return (
+      <Spiel.Provider value={{ papier }}>
+        <Terminbild Menge={Menge} />
+      </Spiel.Provider>
+    );
+  return film ? <Terminbild /> : <Terminbild ab={-6} />;
+};
 
 /** Szenen mit ihren Einstellungen: [Kamera, Bild, was geschieht, Sätze], jeder Satz als [wer, was, wie gesprochen]. */
 export const SZENEN = [

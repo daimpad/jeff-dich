@@ -10,8 +10,8 @@ import { openBrowser } from '@remotion/renderer';
 const [buendel, browserExecutable] = process.argv.slice(2);
 const ordner = join(buendel, 'public');
 const DINGE =
-  /^(biergarnitur|hufeisen|kaffeekanne|lavalampe|tasse_nacht|treckerreifen|trompete|klopapier|fischgraete|ente|badelatschen|gummihuhn|kassette|tampon|bassdrum|bierkrug|kuh-fein|dorfhund)[_.]/;
-const RAEUME = /^(kneipe|dorfgemeinschaftshaus)_nacht$|^bushaltestelle_(nacht|tag)$/;
+  /^(biergarnitur|hufeisen|kaffeekanne|lavalampe|tasse_nacht|treckerreifen|trompete|klopapier|fischgraete|ente|badelatschen|gummihuhn|kassette|tampon|bassdrum|bierkrug|kuh-fein|dorfhund|gitarre-v)[_.]/;
+const RAEUME = /^(kneipe|dorfgemeinschaftshaus|grillhuette)_nacht$|^bushaltestelle_(nacht|tag)$/;
 const MUENDER = {
   weit: [1.05, 1.4],
   breit: [1.2, 0.6],

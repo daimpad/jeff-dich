@@ -40,9 +40,20 @@ const WER = {
 /**
  * mehr: takt, laune, kaut, hieb, wut und schnitte aus schnitte.js. zweier: Totale mit dichtem Publikum, die sich „auf
  * Zweien“ bewegt (15 Bilder je Sekunde), dadurch genügt es, jedes zweite Bild zu rechnen.
+ * nummer: laufende Einstellung, wenn saetze die des ganzen Films sind.
  * papier: { zoom } schaltet auf Scherenschnitt um, siehe aus-papier.jsx; die Sätze laufen dann auf uhr, der Uhr des Films.
  */
-export function MitFilm({ t: sekunde, dauer, saetze, takt = 0, zweier, uhr, children, ...mehr }) {
+export function MitFilm({
+  t: sekunde,
+  dauer,
+  saetze,
+  takt = 0,
+  zweier,
+  uhr,
+  nummer,
+  children,
+  ...mehr
+}) {
   const t = zweier ? Math.floor(sekunde * 15 + 1e-6) / 15 : sekunde;
   const spur = (n) =>
     saetze
@@ -52,7 +63,7 @@ export function MitFilm({ t: sekunde, dauer, saetze, takt = 0, zweier, uhr, chil
     film: true,
     ...{ t, uhr: uhr ?? t, dauer, saetze, takt, ...mehr, spur, wer: WER },
     gespraech: saetze.map(([, ...satz]) => satz),
-    redet: (n) => saetze.some((s) => s[1] === WER[n]),
+    redet: (n) => saetze.some((s) => s[1] === WER[n] && (!nummer || s[0] === nummer)),
   };
   return <Kontext.Provider value={wert}>{children}</Kontext.Provider>;
 }

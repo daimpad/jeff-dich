@@ -21,6 +21,13 @@ const SINGT = [
   { auf: 0.12 },
 ];
 
+const KAUT = [
+  { auf: 0.3, rund: 0 },
+  { auf: 0.04, rund: 0.5 },
+  { auf: 0.2, breit: 0.5 },
+  { auf: 0.04, breit: -0.3 },
+];
+
 /** Gesicht: geschlossener Mund, solange jemand anderes spricht, sonst die gezeichnete Miene */
 function miene(n, grund, film, keim, { seite, singt, publikum }) {
   const { uhr, gespraech, wer } = film;
@@ -31,7 +38,8 @@ function miene(n, grund, film, keim, { seite, singt, publikum }) {
   if (nah) {
     const weit = (n === 'oma' ? 2.5 : 2.2) * (seite ? 1.7 : 1);
     Object.assign(g, { auf: 0, rund: 0 }, papiermund(wer[n], uhr, gespraech, weit));
-  } else if (singt) Object.assign(g, SINGT[Math.floor(uhr / 0.3 + keim * 5) % SINGT.length]);
+  } else if (film.kaut?.includes(n)) Object.assign(g, KAUT[Math.floor(uhr / 0.2) % KAUT.length]);
+  else if (singt) Object.assign(g, SINGT[Math.floor(uhr / 0.3 + keim * 5) % SINGT.length]);
   if (jetzt && Math.floor(uhr / 0.7) % 2) g.braue = (g.braue ?? 0) + 0.35;
   // Im Saal bleibt keine Miene lange dieselbe
   if (publikum) {
@@ -61,6 +69,10 @@ function steht(n, haltung, film, { seite, blick, publikum, x }) {
     arme.forEach((s, i) => {
       p[`unterarm_${s}`] += (schlag + i) % 2 ? 14 : -14;
     });
+  else if (p.instrument === 'stick' && film.hieb)
+    // Ein einziger Schlag: beide Arme hoch, dann fallen die Stöcke auf die Trommel
+    for (const s of arme)
+      [p[`oberarm_${s}`], p[`unterarm_${s}`]] = film.t < film.hieb ? [118, 40] : [24, -14];
   else if (publikum && laune === 'jubel' && !p.spiel) {
     // Die einen winken schnell, andere träge, manche halten den Arm nur hoch
     const kraft = random(`kraft-${keim}`);
@@ -104,7 +116,8 @@ function gespielt(n, haltung, film, lage) {
   const bleibt = publikum && !spiel.stimmung(n);
   let frei = haelt ? [] : (spiel.frei[n] ?? arme);
   if (stimmung === 'neutral' && !redet) frei = [];
-  if (bleibt && (laune === 'jubel' || random(`arme-${keim}`) > 0.4)) frei = [];
+  if (p.spiel && !spiel.frei[n]) frei = [];
+  if (bleibt && (laune === 'jubel' || p.instrument || random(`arme-${keim}`) > 0.4)) frei = [];
   for (const s of frei)
     for (const teil of [
       'oberarm',
@@ -124,6 +137,8 @@ function gespielt(n, haltung, film, lage) {
       gesicht[k] = haltung.gesicht[k];
   if (miene?.lid === 1) gesicht.lid = 1;
   if ((haltung?.mimik === 'singen' || haltung?.instrument === 'mikro') && film.takt)
+    for (const k of ['auf', 'rund', 'breit']) gesicht[k] = (miene[k] ?? 0) * (k === 'auf' ? 2 : 1);
+  if (!redet && film.kaut?.includes(n))
     for (const k of ['auf', 'rund', 'breit']) gesicht[k] = (miene[k] ?? 0) * (k === 'auf' ? 2 : 1);
   return papierspiel(n, {
     ...{ wer: wer[n], t: uhr, saetze: gespraech, ansicht: seite ? 'seite' : blick },
